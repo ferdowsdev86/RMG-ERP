@@ -394,7 +394,7 @@ class RollUpdateController extends Controller
         $challanIds = collect($challans)->pluck('gi_id')->unique();
         if(count($challanIds) > 0){
             $piInfos = DB::table('mbm_store_inventory.gate_in_details as d')
-                ->select('d.gate_in_id', 'pid.order_id', 'o.order_code')
+                ->select('d.gate_in_id', 'pid.order_id', 'o.order_code', 'o.order_qty')
                 ->leftJoin('cm_pi_details as pid', 'pid.id', 'd.cm_pi_details_id')
                 ->leftJoin('mr_order_entry as o', 'pid.order_id', 'o.order_id')
                 ->whereIn('gate_in_id', $challanIds)->groupBy('pid.order_id')->get()->groupBy('gate_in_id', true);
@@ -457,7 +457,16 @@ class RollUpdateController extends Controller
                     $challan_no = $getChallan['challan_no'];
                 }
             }
-            
+            $ordIds = collect($orderList)->pluck('order_id')->values()->toArray();
+            $getPO = DB::table('mr_purchase_order as p')
+                ->select('p.mr_order_entry_order_id', 'p.clr_id', 'c.clr_name', 'c.clr_addt_name',DB::raw('SUM(p.po_qty) as clr_qty'))
+                ->leftJoin('mr_material_color as c', 'p.clr_id', 'c.clr_id')
+                ->whereIn('mr_order_entry_order_id', $ordIds)
+                ->groupBy('mr_order_entry_order_id', 'clr_id')
+                ->get()
+                ->groupBy('mr_order_entry_order_id', true);
+            dd($ordIds, $getPO);
+
             $giInIds = rtrim($giInIds, ',');
             $rolls = DB::table('mbm_store_inventory.gate_in_details as gid')
                 ->select('gid.id as gi_child_id', 'gid.gate_in_id', 'gid.cm_pi_details_id', 'f.inspection_id', 'f.sup_roll_no', 'f.shrinkage_group', 'f.shade', 'f.before_wash_width', 'f.cutable_witdh', 'f.before_wash_length', 'f.avg_width', 'f.avg_length', 'f.avg_shrinkage_length', 'f.avg_shrinkage_width','f.remarks', 'f.roll_no', 'f.lot_no', 'f.inv_yds', 'f.act_yds', 'f.shrinkage_length', 'f.shrinkage_width', 'f.after_clr_group_id as clr_id', 'f.total_point', 'f.avg_point', 'f.fabric_length', 'gid.mr_cat_item_id as item_id', 'f.id as fab_id', 'f.stl_id', 'f.order_id', 'f.after_clr_group_id', 'f.after_clr_group_name', 'f.after_clr_group_code', 'f.art_id','f.order_id',

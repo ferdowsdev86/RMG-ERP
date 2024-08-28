@@ -140,7 +140,7 @@
                                             </div> -->
                                             <div>
                                                 <v-select id="after-clr-id_bulk" name="after-clr-id_bulk"  v-model="blukColor"
-                                                :options="color" label="label"
+                                                :options="Object.values(color)" label="label"
                                                 :reduce="(clr) => clr.value" placeholder="After Color" @input="changeBulkColor"></v-select>
                                             </div>
                                             <div class="custom-control custom-checkbox d-inline">
@@ -319,7 +319,7 @@
                                                 <v-select :id="`after-clr-id_${index}`" :name="`after-clr-id_${index}`"
                                                     :style="{ width: '150px' }" v-model="row.after_clr_id"
                                                     :options="Object.values(color)" label="label"
-                                                    :reduce="(clr) => clr.clr_id" placeholder="After Color"></v-select>
+                                                    :reduce="(clr) => clr.value" placeholder="After Color"></v-select>
                                             </div>
                                         </td>
                                         <td class="text-center" :class="row.art_id ? '' : 'table-danger'" >

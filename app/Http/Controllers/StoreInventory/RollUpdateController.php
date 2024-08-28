@@ -451,7 +451,7 @@ class RollUpdateController extends Controller
             
             $giInIds = rtrim($giInIds, ',');
             $rolls = DB::table('mbm_store_inventory.gate_in_details as gid')
-                ->select('gid.id as gi_child_id', 'gid.gate_in_id', 'f.sup_roll_no', 'f.shrinkage_group', 'f.shade', 'f.before_wash_width', 'f.cutable_witdh', 'f.before_wash_length', 'f.avg_width', 'f.avg_length', 'f.avg_shrinkage_length', 'f.avg_shrinkage_width','f.remarks', 'f.roll_no', 'f.lot_no', 'f.inv_yds', 'f.act_yds', 'f.shrinkage_length', 'f.shrinkage_width', 'f.clr_id', 'f.total_point', 'f.avg_point', 'f.fabric_length', 'f.stl_id', 'f.order_id', 'f.after_clr_group_id', 'f.after_clr_group_name', 'f.after_clr_group_code', 'f.art_id','f.order_id',
+                ->select('gid.id as gi_child_id', 'gid.gate_in_id', 'gid.cm_pi_details_id as pi_details_id', 'f.sup_roll_no', 'f.shrinkage_group', 'f.shade', 'f.before_wash_width', 'f.cutable_witdh', 'f.before_wash_length', 'f.avg_width', 'f.avg_length', 'f.avg_shrinkage_length', 'f.avg_shrinkage_width','f.remarks', 'f.roll_no', 'f.lot_no', 'f.inv_yds', 'f.act_yds', 'f.shrinkage_length', 'f.shrinkage_width', 'f.clr_id', 'f.total_point', 'f.avg_point', 'f.fabric_length', 'f.stl_id', 'f.order_id', 'f.after_clr_group_id', 'f.after_clr_group_name', 'f.after_clr_group_code', 'f.art_id','f.order_id',
                     DB::raw('CASE WHEN f.act_width != null THEN f.act_width ELSE f.inv_width END as act_width'),
                     DB::raw('CASE WHEN f.act_yds != null THEN f.act_yds ELSE f.inv_yds END as act_yds'))
                 ->leftJoin('mbm_store_inventory.st_inspection_fabric as f', 'f.gi_child_id', 'gid.id')
@@ -783,23 +783,6 @@ class RollUpdateController extends Controller
                     // dd($clrWiseStock, $stItemClr);
                     foreach ($clrWiseStock as $key => $value) {
                         $p = $value->first();
-
-                        /*$stQuery = StStocks::select('id', 'qty', 'stock', 'receive_stock', 'receive_qty', 'garment_qty', 'order_qty')
-                        ->where('unit_id', $p['unit_id'])
-                        ->where('order_id', $p['order_id'])
-                        ->where('item_id', $p['item_id']);
-                        if((int)$p['clr_id'] == 0){
-                            $stQuery->whereNull('clr_id');
-                        }else{
-                            $stQuery->where('clr_id', $p['clr_id']);
-                        }
-                        if((int)$p['art_id'] == 0){
-                            $stQuery->whereNull('art_id');
-                        }else{
-                            $stQuery->where('art_id', $p['art_id']);
-                        }
-                        $stStock = $stQuery->first();
-                        dd($stStock);*/
                         
                         $st = [];
                         $st['order_id'] = $p['order_id'];
@@ -817,14 +800,7 @@ class RollUpdateController extends Controller
                         $st['created_by'] = auth()->user()->id;
                         $st['qty'] = $value->sum('qty')??0;
                         $st['receive_qty'] = $value->sum('qty')??0;
-
-
                         if(isset($stItemClr[$key])){
-                            /*if(isset($stBomId[$st['unit_id'].'-'.$st['bom_id']])){
-                                $preStock = $stBomId[$st['unit_id'].'-'.$st['bom_id']]->first();
-                            }else{
-                                $preStock = $stItemClr[$key]->first();
-                            }*/
                             $preStock = $stItemClr[$key]->first();
                             $stockUpdate[] =
                             [
@@ -884,6 +860,7 @@ class RollUpdateController extends Controller
                     ->bulkup($update);
                 }
             }
+            dd("HI");
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Successfully update stock';
@@ -891,6 +868,7 @@ class RollUpdateController extends Controller
             DB::rollback();
             $data["message"] = $e->getMessage();
         }
+        dd($data);
         return $data;
     }
 }

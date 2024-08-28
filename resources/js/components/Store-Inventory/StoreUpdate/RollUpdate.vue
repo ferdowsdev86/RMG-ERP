@@ -102,10 +102,16 @@
             </div>
             <div class="panel panel-info border-panel">
                 <div class="panel-heading">
-                    Details  
-                    <!-- <button v-if="rolls.length > 0" type="button" class="btn btn-xs btn-outline-success pull-right" @click="approvedUpdate"> <i class="fa fa-check"></i> Approved</button> -->
+                    <div class="row">
+                        <div class="col">
+                            Details
+                        </div>
+                        <div class="col text-right">
+                            <button v-if="rolls.length > 0" type="button" class="btn btn-sm btn-outline-success" @click="approvedUpdate"> <i class="fa fa-check"></i> Approved</button>
+                        </div>
+                    </div>
                 </div>
-                <div class="panel-body"> 
+                <div class="panel-body p-5"> 
                     <div class="table-container" style="position: relative;">
                         <div class="fixed_making">
                             <table class="table table-bordered table-hover table-fixed table-head table-fiexed-section " id="itemList">
@@ -146,7 +152,7 @@
                                         <tr :class="roll.is_bin == 'Yes'?'table-success':''">
                                             <td class="text-center">
                                                 <!-- <input type="checkbox" v-model="ids" :id="'checkbox_'+roll.id" :value="roll.id" @change='updateCheckall($event, value)' :disabled="roll.already_bin"> -->
-                                                <input if="roll.is_bin == 'No'" type="checkbox" v-model="rolls" :id="'checkbox_'+roll.roll_no" :value="roll" style="width:20px; height: 20px;">
+                                                <input if="roll.is_bin === 'No'" type="checkbox" v-model="rolls" :id="'checkbox_'+roll.roll_no" :value="roll" style="width:20px; height: 20px;">
                                             </td>
                                             <td>{{ roll.sup_roll_no }}</td>
                                             <td>{{ roll.roll_no }}</td>

@@ -204,7 +204,7 @@ class FabricInspectionController extends Controller
                 }
             }                
         });
-        $query->get();
+        // $query->get();
         // dd(DB::getQueryLog());
         
         // Initial and Paginated HTTP Response

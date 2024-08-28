@@ -121,7 +121,7 @@ class InitialInventoryController extends Controller
                                             $q->where('gi.package', '=', $value);
                                             break;
                                         case 'inv_no':
-                                            $q->where('gi.inv_no', '=', $value);
+                                            $q->where('gi.inv_no', 'like', "%$value%");
                                             break;
                                         default:
                                             $q->where($name, 'like', "%{$value}%");
@@ -134,7 +134,7 @@ class InitialInventoryController extends Controller
                     ->orderBy('gi.id', 'DESC');
             
         $gateInIds = $query->pluck('gate_in_id');
-        // DB::enableQueryLog();
+        
         $rollCounts = DB::table('mbm_store_inventory.st_inspection_fabric as f')
                             ->select('g.id', DB::raw('COUNT(f.id) as roll_count'))
                             ->leftJoin('mbm_store_inventory.st_inspection_master as m', 'm.id', 'f.inspection_id')

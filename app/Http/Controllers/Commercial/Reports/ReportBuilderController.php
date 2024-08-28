@@ -3030,38 +3030,38 @@ class ReportBuilderController extends Controller
                 ->on('EXPORT01B.invdt', 'inv.invdt');
             })
             ->select('inv.invno','EXPORT01B.exqty AS inv_qty','EXPORT01B.upx',DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS po_value"),
-            DB::raw("COALESCE(EXPORT01B.br4,EXPORT01B.febric_code) as po_no"),DB::raw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
-            OR EXPORT123_ERP_INT.dest = 'INDIA'
-            OR EXPORT123_ERP_INT.dest = 'PAKISTAN'
-            OR EXPORT123_ERP_INT.dest = 'BRAZIL'
-            OR EXPORT123_ERP_INT.dest = 'EGYPT'
-            OR EXPORT123_ERP_INT.dest = 'LEBANON'
-            OR EXPORT123_ERP_INT.dest = 'MONACO'
-            OR EXPORT123_ERP_INT.dest = 'CHINA'
-            OR EXPORT123_ERP_INT.dest = 'ALGERIA'
-            OR EXPORT123_ERP_INT.dest = 'UAE'
-            OR EXPORT123_ERP_INT.dest = 'SAUDI ARABIA'
-            OR EXPORT123_ERP_INT.dest = 'GUAM'
-            OR EXPORT123_ERP_INT.dest = 'LYBIA'
-            OR EXPORT123_ERP_INT.dest = 'SINGAPORE'
-            OR EXPORT123_ERP_INT.dest = 'VIETNAM'
-            OR EXPORT123_ERP_INT.dest = 'QATAR'
-            OR EXPORT123_ERP_INT.dest = 'IRAQ'
-            ) THEN to_char(EXPORT123_ERP_INT.ex_fty + 90,'yyyy-mm-dd')
-            WHEN EXPORT123_ERP_INT.byr = 'HNM' AND (EXPORT123_ERP_INT.dest = 'CHILE'
-            OR EXPORT123_ERP_INT.dest = 'TAIWAN'
-            OR EXPORT123_ERP_INT.dest = 'INDIA'
-            OR EXPORT123_ERP_INT.dest = 'PHILIPPINE'
-            OR EXPORT123_ERP_INT.dest = 'SERBIA'
-            OR EXPORT123_ERP_INT.dest = 'PERU'
-            OR EXPORT123_ERP_INT.dest = 'KOREA'
-            OR EXPORT123_ERP_INT.dest = 'CANADA'
-            ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.ex_fty + 63),'yyyy-mm-dd')
-            ELSE to_char(EXPORT123_ERP_INT.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as expected_dt"),'EXPORT123_ERP_INT.ex_fty as po_ex_fty'
+            DB::raw("COALESCE(EXPORT01B.br4,EXPORT01B.febric_code) as po_no"),DB::raw("(CASE WHEN inv.byr = 'LVI' AND (inv.dest = 'TURKEY'
+            OR inv.dest = 'INDIA'
+            OR inv.dest = 'PAKISTAN'
+            OR inv.dest = 'BRAZIL'
+            OR inv.dest = 'EGYPT'
+            OR inv.dest = 'LEBANON'
+            OR inv.dest = 'MONACO'
+            OR inv.dest = 'CHINA'
+            OR inv.dest = 'ALGERIA'
+            OR inv.dest = 'UAE'
+            OR inv.dest = 'SAUDI ARABIA'
+            OR inv.dest = 'GUAM'
+            OR inv.dest = 'LYBIA'
+            OR inv.dest = 'SINGAPORE'
+            OR inv.dest = 'VIETNAM'
+            OR inv.dest = 'QATAR'
+            OR inv.dest = 'IRAQ'
+            ) THEN to_char(inv.ex_fty + 90,'yyyy-mm-dd')
+            WHEN inv.byr = 'HNM' AND (inv.dest = 'CHILE'
+            OR inv.dest = 'TAIWAN'
+            OR inv.dest = 'INDIA'
+            OR inv.dest = 'PHILIPPINE'
+            OR inv.dest = 'SERBIA'
+            OR inv.dest = 'PERU'
+            OR inv.dest = 'KOREA'
+            OR inv.dest = 'CANADA'
+            ) THEN to_char(LAST_DAY(inv.ex_fty + 63),'yyyy-mm-dd')
+            ELSE to_char(inv.ex_fty + 10 + NUMTODSINTERVAL((select ageing from BYER_PAYMENT_PLAN where buyer_name = inv.byr),'DAY'),'yyyy-mm-dd') END) as expected_dt"),'inv.ex_fty as po_ex_fty'
             )
             ->whereIn("EXPORT01B.invno",collect($oracle_invoices)->pluck('invoice_no')->all())
             ->get())->groupBy('invno');
-
+            
             $oracle_invoices = collect($oracle_invoices)->map(function($q) use ($oracle_po,$incentives){
                 $q->pct = isset($incentives[$q->invoice_no]) ? $incentives[$q->invoice_no]->pct : 1;
                 $q->po_list = isset($oracle_po[$q->invoice_no]) ? $oracle_po[$q->invoice_no] : [];

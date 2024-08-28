@@ -79,7 +79,7 @@
 
                                                         <v-select v-model="roll_color.clr_id" 
                                                             style="width:200px;background:white;" :id="`item-color-${i}-${j}`" 
-                                                            :options="piColors" label="label" :reduce="color=>color.value" placeholder="Select Color">
+                                                            :options="color_list" label="clr_name" :reduce="color=>color.clr_id" placeholder="Select Color">
 
                                                         </v-select>
 
@@ -344,7 +344,6 @@ export default {
             },
             slip_data: {},
             printDialog: false,
-            piColors: [],
         };
     },
     computed: {
@@ -424,15 +423,6 @@ export default {
             }
             return resultArray;
         },
-    },
-    mounted() {
-        console.log('khlkjlkj')
-        let params = $.param({'pi_data': this.fields.pi_data});
-        axios.get("/xhr-get-color-from-pi-data?pi_data="+params)
-            .then(res => {
-                this.piColors = res.data;
-                console.log(res.data)
-            })
     },
     methods: {
         setExistingRollCountAndYds(orderId, allOrder, [a, b]) {

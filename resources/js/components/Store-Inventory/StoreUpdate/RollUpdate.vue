@@ -44,7 +44,14 @@
         <div v-if="resultFlag">
             <div class="panel panel-info border-panel">
                 <div class="panel-heading">
-                    <b><i style="font-size: 18px;margin-right: 5px;background:#ececec;" class="fa" @click="summary_expand = !summary_expand" :class="summary_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i> Summary</b>
+                    <div class="row">
+                        <div class="col">
+                            <b><i style="font-size: 18px;margin-right: 5px;background:#ececec;" class="fa" @click="summary_expand = !summary_expand" :class="summary_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i> Summary</b>
+                        </div>
+                        <div class="col text-right">
+                            <button v-if="result.rolls.length > 0" type="button" class="btn btn-sm btn-outline-primary" @click="excelDownload"> <i class="fa fa-file-excel-o"></i> Excel</button>
+                        </div>
+                    </div>
                 </div>
                 <div v-if="summary_expand" class="panel-body">
                     <div class="row">
@@ -65,6 +72,35 @@
                                     </td>
                                 </tr>
                                 
+                            </table>
+
+                            <table class="table table-bordered table-sm" id="app-table" >
+                                <thead>
+                                    <tr>
+                                        <th>Order</th>
+                                        <th>Code</th>
+                                        <th>Garment Qty</th>
+                                        <th>Rolls</th>
+                                        <th>Yds</th>
+                                        <th>Shrinkage</th>
+                                        <th>Shade</th>
+                                        <th>
+
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="sum in result.roll_summary">
+                                        <td>{{ sum.order_no }}</td>
+                                        <td>{{ sum.clr_code }}</td>
+                                        <td>{{ sum.clr_qty }}</td>
+                                        <td>{{ sum.total_roll }}</td>
+                                        <td>{{ sum.total_yds }}</td>
+                                        <td>{{ sum.shrinkages }}</td>
+                                        <td>{{ sum.shades }}</td>
+                                        <td></td>
+                                    </tr>
+                                </tbody>
                             </table>
                         </div>
                         <div class="col-5">
@@ -441,6 +477,8 @@
                         console.log(this.search)
                         if(response.data.type === 'success'){
                             this.result.rolls = response.data.values.rolls;
+                            this.result.shrinkageWiseRoll = response.data.values.shrinkageWiseRoll;
+                            this.result.roll_summary = response.data.values.roll_summary;
                             if(this.search.colors == null || this.search.colors.length == 0){
                                 this.result.colorList = response.data.values.colorList
                             }
@@ -537,6 +575,28 @@
                     .finally(error => {
                         $('.app-loader').hide(); 
                     })
+            },
+            async excelDownload(){
+                $('.app-loader').show();
+                let rolls = [];
+                $.each(this.result.rolls, function(index, val){
+                    rolls.push(val.roll_no);
+                });
+                if(rolls.length > 0){
+                    await http.get('store_inventory/challan-roll-excel', {
+                        params: {
+                            fields: this.fields,
+                            rolls: rolls
+                        }
+                    })
+                    .then(response => {
+                        $('.app-loader').hide(); 
+                        console.log(response.data)
+                    })
+                    .finally(error => {
+                        $('.app-loader').hide(); 
+                    })
+                }
             }
         },
     };

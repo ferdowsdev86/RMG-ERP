@@ -150,12 +150,13 @@ class FabricInspectionController extends Controller
             $q->where(function ($o) use ($request) {
                 $o->where('g.challan_no', 'like', "%{$request->search}%")
        ->orWhere('im.inv_no', 'like', "%{$request->search}%")
-                ->orWhere('f.after_clr_group_name', 'like', "%{$request->search}%")
-                ->orWhere('g.package', $request->search);
+                ->orWhere('f.after_clr_group_name', 'like', "%{$request->search}%");
+                // ->orWhere('g.package', $request->search);
             });
         })
         ->when($request->filled('filter'), function ($q) use ($request) {
-            $filter = json_decode($request->filter, true);                
+            $filter = json_decode($request->filter, true);   
+
             if ($filter) {
                 foreach ($filter as $name => $value) {
                     $value = trim($value);
@@ -192,6 +193,9 @@ class FabricInspectionController extends Controller
                             case 'package':
                                 $q->where('g.package', '=', $value);
                                 break;
+                            case 'challan_no':
+                                $q->where('g.challan_no', 'like', "%{$value}%");
+                                break;
                             default:
                                 $q->where($name, 'like', "%{$value}%");
                                 break;
@@ -200,7 +204,8 @@ class FabricInspectionController extends Controller
                 }
             }                
         });
-        // $query->get();
+        $query->get();
+        // dd(DB::getQueryLog());
         
         // Initial and Paginated HTTP Response
         if (!$request->has('export') || strlen($request->export) == 0) {

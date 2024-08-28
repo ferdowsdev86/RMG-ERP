@@ -77,6 +77,7 @@ class OrderPoBookingController extends Controller
         $data['create_pi'] = auth()->user()->can("Create PI Booking");
         $data['userId'] = auth()->user()->id;
         $data['superAdmin'] = auth()->user()->hasRole("Super Admin");
+        $data['user_id'] = auth()->user()->id;
         return view("merch.order_booking.order_po_booking.order_po_booking_list_new", compact('data'));
     }
 
@@ -430,6 +431,7 @@ class OrderPoBookingController extends Controller
                 'mbm.total_booking_qty',
                 'mbm.ref_date',
                 'mbm.delivery_date',
+                'mbm.created_by',
                 'mbm.created_at',
                 'mbm.status',
             )

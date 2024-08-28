@@ -13,6 +13,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use App\Models\StoreInventory\WarehouseInventory;
 use App\Exports\StoreInventory\WarehouseInventoryReportExport;
 use App\Packages\QueryExtra\QueryExtra;
+use App\Models\StoreInventory\StInventory;
 
 class RollUpdateController extends Controller
 {
@@ -435,6 +436,8 @@ class RollUpdateController extends Controller
             $orderList = [];
             $shrinkage_sheet = '';
             $b_id = '';
+            $sup_id = '';
+            $challan_no = '';
             foreach ($request->all() as $key => $challan) {
                 $getChallan = (array)json_decode($challan);
                 $giInIds .= $getChallan['gi_id'].',';
@@ -447,11 +450,17 @@ class RollUpdateController extends Controller
                 if($b_id == ''){
                     $b_id = $getChallan['b_id'];
                 }
+                if($sup_id == ''){
+                    $sup_id = $getChallan['mr_supplier_id'];
+                }
+                if($challan_no == ''){
+                    $challan_no = $getChallan['challan_no'];
+                }
             }
             
             $giInIds = rtrim($giInIds, ',');
             $rolls = DB::table('mbm_store_inventory.gate_in_details as gid')
-                ->select('gid.id as gi_child_id', 'gid.gate_in_id', 'gid.cm_pi_details_id as pi_details_id', 'f.sup_roll_no', 'f.shrinkage_group', 'f.shade', 'f.before_wash_width', 'f.cutable_witdh', 'f.before_wash_length', 'f.avg_width', 'f.avg_length', 'f.avg_shrinkage_length', 'f.avg_shrinkage_width','f.remarks', 'f.roll_no', 'f.lot_no', 'f.inv_yds', 'f.act_yds', 'f.shrinkage_length', 'f.shrinkage_width', 'f.clr_id', 'f.total_point', 'f.avg_point', 'f.fabric_length', 'f.stl_id', 'f.order_id', 'f.after_clr_group_id', 'f.after_clr_group_name', 'f.after_clr_group_code', 'f.art_id','f.order_id',
+                ->select('gid.id as gi_child_id', 'gid.gate_in_id', 'gid.cm_pi_details_id', 'f.inspection_id', 'f.sup_roll_no', 'f.shrinkage_group', 'f.shade', 'f.before_wash_width', 'f.cutable_witdh', 'f.before_wash_length', 'f.avg_width', 'f.avg_length', 'f.avg_shrinkage_length', 'f.avg_shrinkage_width','f.remarks', 'f.roll_no', 'f.lot_no', 'f.inv_yds', 'f.act_yds', 'f.shrinkage_length', 'f.shrinkage_width', 'f.after_clr_group_id as clr_id', 'f.total_point', 'f.avg_point', 'f.fabric_length', 'gid.mr_cat_item_id as item_id', 'f.id as fab_id', 'f.stl_id', 'f.order_id', 'f.after_clr_group_id', 'f.after_clr_group_name', 'f.after_clr_group_code', 'f.art_id','f.order_id',
                     DB::raw('CASE WHEN f.act_width != null THEN f.act_width ELSE f.inv_width END as act_width'),
                     DB::raw('CASE WHEN f.act_yds != null THEN f.act_yds ELSE f.inv_yds END as act_yds'))
                 ->leftJoin('mbm_store_inventory.st_inspection_fabric as f', 'f.gi_child_id', 'gid.id')
@@ -460,6 +469,7 @@ class RollUpdateController extends Controller
                 ->groupBy('f.roll_no')
                 ->orderBy('f.roll_no', 'ASC')
                 ->get();
+            // dd($rolls);
             $getOrdIds = collect($rolls)->pluck('order_id')->unique();
             $getArticle = article_by_id();
             $getOrder = DB::table('mr_order_entry')
@@ -467,13 +477,17 @@ class RollUpdateController extends Controller
                 ->pluck('order_code', 'order_id');
             // dd($getOrder, $getOrdIds);
             $stInventory = DB::table('mbm_store_inventory.st_inventory as si')
-                ->select('si.roll', 'bin_id')
+                ->select('si.id as inv_id', 'si.roll', 'bin_id')
                 ->whereIn('si.order_id', $getOrdIds)
                 ->whereNotNull('si.roll')
                 ->get()
                 ->keyBy('roll');
-            $rolls = collect($rolls)->map(function($q)use($stInventory, $getOrder, $getArticle){
+            $rolls = collect($rolls)->map(function($q)use($stInventory, $getOrder, $getArticle, $sup_id, $b_id, $challan_no){
                 $q->is_bin = isset($stInventory[$q->roll_no])?'Yes':'No';
+                $q->inv_id = isset($stInventory[$q->roll_no])?$stInventory[$q->roll_no]->inv_id:null;
+                $q->sup_id = $sup_id;
+                $q->b_id = $b_id;
+                $q->challan_no = $challan_no;
                 $q->art_name = $getArticle[$q->art_id]->art_name??'';
                 $q->order_no = $getOrder[$q->order_id]??'';
                 $q->shade_filter = $q->shade == null?'(Blank)':$q->shade;
@@ -674,7 +688,7 @@ class RollUpdateController extends Controller
 
     public function approvedRolls(Request $request)
     {
-        dd($request->all());
+        // dd($request->all());
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
@@ -683,149 +697,146 @@ class RollUpdateController extends Controller
             $invUpdate = [];
             $stockInsert = [];
             $stockUpdate = [];
-            $selectItem = collect($request->selectedData)->keyby('id');
-            // process select item 
-            $selectItem = $this->processSelectItems($request->selectedData);
-            // dd($selectItem);
-            // st inventory
-            $currentInv = StInventory::select('id', 'item_inspection_id', 'qty', 'stock_qty')
-                ->whereIn('item_inspection_id', $input['ids'])
-                ->where('inspection_type','Fabric')
-                ->get()
-                ->keyBy('item_inspection_id');
+            $rolls = $request->rolls;
+            $input = $request->fields;
+            $ordIds = collect($rolls)->pluck('order_id')->unique();
+            
+            $wareHouse = DB::table('mbm_store_inventory.st_warehouse as w')
+                ->select('w.id as w_id', 'b.id as b_id')
+                ->where('unit_id', $input['unit_id'])
+                ->leftJoin('mbm_store_inventory.st_bin as b', 'w.id', 'b.warehouse_id')
+                ->orderBy('w.id', 'asc')
+                ->first();
+            
+            if($wareHouse == null){
+                $data['message'] = 'Unit WareHouse setup Not Found, please warehouse create first!';
+                return $data;
+            }
+            
             $prev_stock_qty = 0;
-            $getPiIds = collect($selectItem)->pluck('cm_pi_details_id')->unique();
+            $getPiIds = collect($rolls)->pluck('cm_pi_details_id')->unique();
             $piInfo = DB::table('cm_pi_details')
-                ->select('id', 'consumption', 'pi_qty', 'pi_value')
+                ->select('id', 'consumption', 'pi_qty', 'pi_value', 'mr_order_bom_costing_booking_id as bom_id')
                 ->whereIn('id',$getPiIds)
                 ->get()->keyBy('id');
-            if($request->item['mr_cat_id'] == '1'){
-                // dd($selectItem);
-                foreach ($selectItem as $key => $row) {
-                    $current_st_inventory = $currentInv[$row['id']]??null;
-                    $pi_details_info = $piInfo[$row['cm_pi_details_id']]??(object)[];
-                    $pi_consumption= isset($pi_details_info->consumption) ? $pi_details_info->consumption : 0;
-                    $pi_qty = $pi_details_info->pi_qty??0;
-                    $pi_value = $pi_details_info->pi_value??0;
-                    $unitPrice = 0;
-                    if($pi_qty > 0 && $pi_value > 0){
-                        $unitPrice = number_format((float)$pi_value/$pi_qty, 2, '.', '');
-                    }
-                    if($current_st_inventory != null){
-                        $stId = $current_st_inventory['id'];
-                        $invUpdate[] =
-                        [
-                            'data' => 
-                            [
-                                'ware_house_id' => $request->ware_house_id,
-                                'bin_id' => $request->bin_id,
-                                'pi_details_id' => $row['cm_pi_details_id'],
-                                'unit_price' => $unitPrice,
-                                'updated_by' => auth()->user()->id
-                            ],
-                            'keyval' => $stId
-                        ];
-                        
-                    }else{
-                        $prev_stock_qty = $current_st_inventory['qty']??0;
-                        // dd($row);
-                        $p = [
-                            'inspection_id' => $row['inspection_id'],
-                            'roll' => $row['roll_no'],
-                            'item_inspection_id' => $row['id'],
-                            'ware_house_id' => $request->ware_house_id,
-                            'bin_id' => $request->bin_id,
-                            'gate_in_id' => $row['gi_id'],
-                            'gate_in_details_id' => $row['gid_id'],
+            
+            foreach ($rolls as $key => $row) {
+                // dd($row);
+                $pi_details_info = $piInfo[$row['cm_pi_details_id']]??(object)[];
+                $pi_consumption= isset($pi_details_info->consumption) ? $pi_details_info->consumption : 0;
+                $pi_qty = $pi_details_info->pi_qty??0;
+                $pi_value = $pi_details_info->pi_value??0;
+                $bom_id = $pi_details_info->bom_id??0;
+                $unitPrice = 0;
+                if($pi_qty > 0 && $pi_value > 0){
+                    $unitPrice = number_format((float)$pi_value/$pi_qty, 2, '.', '');
+                }
+                if($row['inv_id'] != null){
+                    $stId = $row['inv_id'];
+                    $invUpdate[] = [
+                        'data' => [
+                            'ware_house_id' => $wareHouse->w_id,
+                            'bin_id' => $wareHouse->b_id,
                             'pi_details_id' => $row['cm_pi_details_id'],
                             'unit_price' => $unitPrice,
-                            'clr_id' => $row['clr_id'],
-                            'art_id' => $row['art_id']??null,
-                            'sup_id' => $row['sup_id'],
-                            'style_id' => $row['stl_id'],
-                            'buyer_id' => $row['b_id'],
-                            'challan_no' => $row['challan_no'], //
-                            'order_id' => $row['order_id'],
-                            'item_id' => $row['item_id'],
-                            'uom_id' => $row['uom_id'],
-                            'qty' => $row['qty'],
-                            'roll_stage' => 1,
-                            'stock_qty' => $prev_stock_qty,
-                            'remaining_qty' => $row['qty'],
-                            'inspection_type' => 'Fabric',
-                            'created_by' => auth()->user()->id
-                        ];
-                        $invInsert[] = $p;
+                            'updated_by' => auth()->user()->id
+                        ],
+                        'keyval' => $stId
+                    ];
+                    
+                }else{
+                    $p = [
+                        'inspection_id' => $row['inspection_id'],
+                        'roll' => $row['roll_no'],
+                        'item_inspection_id' => $row['fab_id'],
+                        'ware_house_id' => $wareHouse->w_id,
+                        'bin_id' => $wareHouse->b_id,
+                        'gate_in_id' => $row['gate_in_id'],
+                        'gate_in_details_id' => $row['gi_child_id'],
+                        'pi_details_id' => $row['cm_pi_details_id'],
+                        'unit_price' => $unitPrice,
+                        'clr_id' => $row['clr_id'],
+                        'art_id' => $row['art_id']??null,
+                        'sup_id' => $row['sup_id'],
+                        'style_id' => $row['stl_id'],
+                        'buyer_id' => $row['b_id'],
+                        'challan_no' => $row['challan_no'], //
+                        'order_id' => $row['order_id'],
+                        'item_id' => $row['item_id'],
+                        'uom_id' => 6,
+                        'qty' => $row['act_yds'],
+                        'roll_stage' => 1,
+                        'stock_qty' => 0,
+                        'remaining_qty' => $row['act_yds'],
+                        'inspection_type' => 'Fabric',
+                        'created_by' => auth()->user()->id
+                    ];
+                    $invInsert[] = $p;
 
-                        $p['groupKey'] = $request->unit_id.'-'.$row['order_id'].'-'.$row['item_id'].'-'.$row['clr_id'].'-'.$row['art_id'];
-                        $p['pi_consumption'] = $pi_consumption;
-                        $p['garment_qty'] = $row['garments_qty'];
-                        $p['order_qty'] = $row['item_order_qty'];
-                        $p['bom_id'] = $row['bom_id'];
-                        $p['unit_id'] = $request->unit_id;
-                        $stInvData[] = $p;
-                    }
+                    $p['groupKey'] = $request->unit_id.'-'.$row['order_id'].'-'.$row['item_id'].'-'.$row['clr_id'].'-'.$row['art_id'];
+                    $p['pi_consumption'] = $pi_consumption;
+                    $p['garment_qty'] = 0; // $row['garments_qty'];
+                    $p['order_qty'] = 0; // $row['item_order_qty'];
+                    $p['bom_id'] = $bom_id;
+                    $p['unit_id'] = $input['unit_id'];
+                    $stInvData[] = $p;
                 }
-                // stock update
-                // dd($stInvData);
-                if(count($stInvData) > 0){
-                    $clrWiseStock = collect($stInvData)->groupBy('groupKey', true);
-                    $ordId = collect($selectItem)->pluck('order_id')->first();
-                    $itemId = collect($selectItem)->pluck('item_id')->first();
-                    $stQuery = StStocks::where('order_id', $ordId)
-                        ->select('id', 'qty', 'receive_qty', 'garment_qty', 'order_qty',DB::raw("CONCAT(unit_id, '-', bom_id) as unit_bom_id"), 'bom_id', DB::raw("CONCAT(CONCAT(CONCAT(order_id, '-', item_id), '-', clr_id), '-', IFNULL (art_id, '')) as item_clr"), DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(unit_id, '-', order_id), '-', item_id), '-', clr_id), '-', IFNULL (art_id, '')) as unit_item_clr"))
-                        ->where('item_id', $itemId)
-                        ->get();
-                    // dd($clrWiseStock, $stQuery);
-                    $stBomId = $stQuery->groupBy('unit_bom_id', true);
-                    // dd($stBomId);
-                    $stItemClr = $stQuery->groupBy('unit_item_clr', true);
-                    // dd($clrWiseStock, $stItemClr);
-                    foreach ($clrWiseStock as $key => $value) {
-                        $p = $value->first();
-                        
-                        $st = [];
-                        $st['order_id'] = $p['order_id'];
-                        $st['item_id'] = $p['item_id'];
-                        $st['clr_id'] = $p['clr_id'];
-                        $st['art_id'] = $p['art_id']??null;
-                        $st['garment_qty'] = $p['garment_qty'];
-                        $st['order_qty'] = $p['order_qty'];
-                        $st['bom_id'] = $p['bom_id'];
-                        $st['pi_consumption'] = $p['pi_consumption'];
-                        $st['uom_id'] = $p['uom_id'];
-                        $st['bin_id'] = $p['bin_id'];
-                        $st['unit_id'] = $p['unit_id'];
-                        $st['item_type'] = 1;
-                        $st['created_by'] = auth()->user()->id;
-                        $st['qty'] = $value->sum('qty')??0;
-                        $st['receive_qty'] = $value->sum('qty')??0;
-                        if(isset($stItemClr[$key])){
-                            $preStock = $stItemClr[$key]->first();
-                            $stockUpdate[] =
-                            [
-                                'data' => 
-                                [
-                                    'garment_qty' => $st['garment_qty'] > $preStock->garment_qty?$st['garment_qty']:$preStock->garment_qty,
-                                    'order_qty' => $preStock->order_qty == 0 ? $st['order_qty']:$preStock->order_qty,
-                                    'qty' => $preStock->qty+$st['qty'],
-                                    'receive_qty' => $preStock->receive_qty+$st['qty'],
-                                    'bin_id' => $st['bin_id'],
-                                    'bom_id' => $st['bom_id'],
-                                    'unit_id' => $st['unit_id'],
-                                    'updated_by' => auth()->user()->id
-                                ],
-                                'keyval' => $preStock->id
-                            ];
-                        }else{
-                            $stockInsert[] = $st;
-                        }
-                    }
-                }
-            }else{
-
             }
-            // dd($invInsert, $invUpdate, $stockInsert, $stockUpdate);
+            // stock update
+            dd($stInvData, $invInsert, $invUpdate);
+            if(count($stInvData) > 0){
+                $clrWiseStock = collect($stInvData)->groupBy('groupKey', true);
+                $ordId = collect($rolls)->pluck('order_id')->first();
+                $itemId = collect($rolls)->pluck('item_id')->first();
+                $stQuery = StStocks::where('order_id', $ordId)
+                    ->select('id', 'qty', 'receive_qty', 'garment_qty', 'order_qty',DB::raw("CONCAT(unit_id, '-', bom_id) as unit_bom_id"), 'bom_id', DB::raw("CONCAT(CONCAT(CONCAT(order_id, '-', item_id), '-', clr_id), '-', IFNULL (art_id, '')) as item_clr"), DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(unit_id, '-', order_id), '-', item_id), '-', clr_id), '-', IFNULL (art_id, '')) as unit_item_clr"))
+                    ->where('item_id', $itemId)
+                    ->get();
+                // dd($clrWiseStock, $stQuery);
+                $stBomId = $stQuery->groupBy('unit_bom_id', true);
+                // dd($stBomId);
+                $stItemClr = $stQuery->groupBy('unit_item_clr', true);
+                // dd($clrWiseStock, $stItemClr);
+                foreach ($clrWiseStock as $key => $value) {
+                    $p = $value->first();
+                    
+                    $st = [];
+                    $st['order_id'] = $p['order_id'];
+                    $st['item_id'] = $p['item_id'];
+                    $st['clr_id'] = $p['clr_id'];
+                    $st['art_id'] = $p['art_id']??null;
+                    $st['garment_qty'] = $p['garment_qty'];
+                    $st['order_qty'] = $p['order_qty'];
+                    $st['bom_id'] = $p['bom_id'];
+                    $st['pi_consumption'] = $p['pi_consumption'];
+                    $st['uom_id'] = $p['uom_id'];
+                    $st['bin_id'] = $p['bin_id'];
+                    $st['unit_id'] = $p['unit_id'];
+                    $st['item_type'] = 1;
+                    $st['created_by'] = auth()->user()->id;
+                    $st['qty'] = $value->sum('qty')??0;
+                    $st['receive_qty'] = $value->sum('qty')??0;
+                    if(isset($stItemClr[$key])){
+                        $preStock = $stItemClr[$key]->first();
+                        $stockUpdate[] = [
+                            'data' => [
+                                'garment_qty' => $st['garment_qty'] > $preStock->garment_qty?$st['garment_qty']:$preStock->garment_qty,
+                                'order_qty' => $preStock->order_qty == 0 ? $st['order_qty']:$preStock->order_qty,
+                                'qty' => $preStock->qty+$st['qty'],
+                                'receive_qty' => $preStock->receive_qty+$st['qty'],
+                                'bin_id' => $st['bin_id'],
+                                'bom_id' => $st['bom_id'],
+                                'unit_id' => $st['unit_id'],
+                                'updated_by' => auth()->user()->id
+                            ],
+                            'keyval' => $preStock->id
+                        ];
+                    }else{
+                        $stockInsert[] = $st;
+                    }
+                }
+            }
+            dd($invInsert, $invUpdate, $stockInsert, $stockUpdate);
             // inventory insert
             if(count($invInsert) > 0){
                 $chunk = collect($invInsert)->chunk(70);

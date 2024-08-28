@@ -238,9 +238,11 @@ export default {
                                 if(row.status == '0'){
                                     if(this.attr.edit_booking){
                                         return false;
-                                    }else{
-                                        return true;
                                     }
+                                    if(this.attr.user_id == row.created_by){
+                                        return false;
+                                    }
+                                    return true;
                                 }else{
                                     return true;
                                 }
@@ -270,9 +272,11 @@ export default {
                                 if(row.status == '0'){
                                     if(this.attr.delete_booking){
                                         return false;
-                                    }else{
-                                        return true;
                                     }
+                                    if(this.attr.user_id == row.created_by){
+                                        return false;
+                                    }
+                                    return true;
                                 }else{
                                     return true;
                                 }

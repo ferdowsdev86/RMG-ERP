@@ -111,6 +111,7 @@
                     :super_admin="{{ json_encode($super_admin) }}"
                     :edit_block_pi="{{ json_encode($edit_block_pi) }}"
                     :users="{{ json_encode($users) }}"
+                    :user_id="{{ json_encode($user_id) }}"
                 />
             </div><!-- /.Widget Body -->
         </div><!-- /.row -->

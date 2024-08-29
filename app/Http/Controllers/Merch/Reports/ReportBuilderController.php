@@ -2806,6 +2806,11 @@ $category_wise_items = collect($ord_bom_cost_bk)->groupBy('main_item')->map(func
         // }
         // dd($oracleOrderList);
         // $oracleOrders = collect($oracleOrderList)->whereNotNull('erp_id')->pluck('order_no')->all();
+        if(isset($input['unit_category']) && $input['unit_category'] == 'production'){
+            $unitName = 'b.prod_unit';
+        }else{
+            $unitName = 'b.unit_id';
+        }
         $erpOrderList = collect(DB::table('mr_purchase_order as a')
                 ->select(
                     'a.inco_term as inco_term',
@@ -2895,7 +2900,8 @@ $category_wise_items = collect($ord_bom_cost_bk)->groupBy('main_item')->map(func
                 ->leftJoin('mr_order_bom_other_costing as g', 'b.order_id', '=', 'g.mr_order_entry_order_id')
                 ->leftJoin('mr_buyer as d', 'b.mr_buyer_b_id', '=', 'd.b_id')
                 ->leftJoin('mr_brand as f', 'b.mr_brand_br_id', '=', 'f.br_id')
-                ->leftJoin('hr_unit as e', 'b.unit_id', '=', 'e.hr_unit_id')
+                // ->leftJoin('hr_unit as e', 'b.unit_id', '=', 'e.hr_unit_id')
+                ->leftJoin('hr_unit as e', $unitName, '=', 'e.hr_unit_id')
                 ->leftJoin('users as u', 'a.sent_by', '=', 'u.id')
                 ->leftJoin('mr_order_operation_n_cost as wsh', function ($join) {
                     $join->on('b.order_id', '=', 'wsh.mr_order_entry_order_id')

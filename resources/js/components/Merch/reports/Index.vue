@@ -566,14 +566,11 @@
 
                             <div class="month_section" v-if="monthSection">
                                 <div class="form-inline mb-3 mt-10">
-                                    <div
-                                        class="custom-control custom-radio custom-control-inline"
-                                        v-if="
+                                    <div class="custom-control custom-radio custom-control-inline" v-if="
                                             fields.report_type !=
                                             'shipment_schedule' && fields.report_type !=
                                             'shipment_plan' &&  fields.report_type !== 'cutting_to_ship' && fields.report_type !== 'order_consumption_monitoring'
-                                        "
-                                    >
+                                        ">
                                         <input
                                             type="radio"
                                             id="form-year"
@@ -589,13 +586,10 @@
                                             Year
                                         </label>
                                     </div>
-                                    <div
-                                        class="custom-control custom-radio custom-control-inline"
-                                        v-if="
-                                            fields.report_type !=
+                                    <div class="custom-control custom-radio custom-control-inline"
+                                        v-if="fields.report_type !=
                                             'shipment_schedule' &&  fields.report_type != 'cutting_to_ship' && fields.report_type !== 'order_consumption_monitoring'
-                                        "
-                                    >
+                                        ">
                                         <input
                                             type="radio"
                                             id="form-month"
@@ -1866,6 +1860,7 @@ export default {
                 ];
             } else if (this.fields.report_type === "shipment_schedule") {
                 this.brandSection = true;
+                this.unitCatFlag = true;
                 this.styleSection = true;
                 this.orderSection = true;
                 this.poSection = true;

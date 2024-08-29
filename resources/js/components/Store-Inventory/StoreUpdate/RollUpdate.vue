@@ -9,11 +9,8 @@
                             <label for="unit">Unit</label>
                         </div>
                     </div>
-                    <div class="col-sm-5 pr-0">
-                        <!-- <div class="form-group has-float-label has-required select-search-group">
-                            <input type="text" class="form-control border-primary" id="challan_no" v-model="fields.challan_no" @keyup.enter="getAllRolls" autofocus placeholder="Search Challan" />
-                            <label for="challan_no">Challan/Invoice No.</label>
-                        </div> -->
+                    <div class="col-sm-5 pr-0 pb-0">
+                        
                         <div class="form-group has-float-label has-required">
                             <v-select v-model="challans" :filterable="false" :options="challan_list" label="challan_key"
                                 :reduce="(challan) =>challan" id="challan_id" @search="onChallanSearch" @input="setData()" placeholder="Search challan/invoice No. ..." multiple>
@@ -25,10 +22,10 @@
                         </div>
                     </div>
                     
-                    <div class="col-sm-1">
+                    <div class="col-sm-1 pb-0">
                         <button type="button" class="btn btn-outline-success btn-sm" @click="getAllRolls" :disabled="disableGetRollBtn"><i class="fa fa-search"></i></button>
                     </div>
-                    <div class="col-sm-4 pl-0" v-if="base_result.colorList && base_result.colorList.length > 0">
+                    <div class="col-sm-4 pl-0 pb-0" v-if="base_result.colorList && base_result.colorList.length > 0">
                         <div class="form-group has-float-label has-required">
                             <v-select v-model="search.colors" multiple @input="onChangeSearch()" :options="base_result.colorList" id="clr_id" placeholder="Search Color ...">
                                 <template slot="no-options">
@@ -48,7 +45,7 @@
                         <div class="col">
                             <b><i style="font-size: 18px;margin-right: 5px;background:#ececec;" class="fa" @click="summary_expand = !summary_expand" :class="summary_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i> Summary</b>
                         </div>
-                        <div class="col text-right">
+                        <div class="col text-right pa-7">
                             <button v-if="result.rolls.length > 0" type="button" class="btn btn-sm btn-outline-primary" @click="excelDownload"> <i class="fa fa-file-excel-o"></i> Excel</button>
                         </div>
                     </div>

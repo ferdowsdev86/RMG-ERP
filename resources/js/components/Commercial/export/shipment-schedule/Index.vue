@@ -14,8 +14,8 @@
                                             <v-select v-model="query.unit" multiple id="unit"
                                                 :options="attributes.units" label="hr_unit_short_name"
                                                 :reduce="(unit) => unit.hr_unit_id"
-                                                placeholder="Choose Unit..."></v-select>
-                                            <label for="unit">Unit</label>
+                                                placeholder="Choose Production Unit..."></v-select>
+                                            <label for="unit">Production Unit</label>
                                         </div>
                                         <!-- End :: Brand Select Box -->
                                     </div>
@@ -199,7 +199,7 @@
             </div>
         </div>
         <div class="col-md-12">
-            <div class="panel panel-info">
+            <div class="panel panel-info mb-0">
                 <div class="panel-body">
                     <div class="row">
                         <!-- Start :: PO Number Input Box -->

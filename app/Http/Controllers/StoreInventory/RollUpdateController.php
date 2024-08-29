@@ -704,8 +704,8 @@ class RollUpdateController extends Controller
                 if($input['remarks'] != null && $input['remarks'] != ''){
                     $p['remarks'] = $input['remarks'];
                 }
-                if($input['shades'] != null && $input['shades'] != ''){
-                    $p['shades'] = $input['shades'];
+                if($input['shade'] != null && $input['shade'] != ''){
+                    $p['shade'] = $input['shade'];
                 }
                 if($input['shrinkage_group'] != null && $input['shrinkage_group'] != ''){
                     $p['shrinkage_group'] = $input['shrinkage_group'];

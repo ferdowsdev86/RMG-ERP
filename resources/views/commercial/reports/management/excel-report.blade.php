@@ -1009,11 +1009,11 @@
         <tr>
             <td colspan="6"><b>Run Time: </b> {{ $data['run_time'] }}</td>
             <td colspan="5" style="text-align:right;"><b>{{ $data['from_month'] }} Total Value:</b> ${{ number_format($data['from_month_value'],2,'.',',') }}</td>
-            <td colspan="4" style="text-align:right;"><b>After {{ $data['from_month'] }} Total Value:</b> ${{ number_format($data['next_month_value'],2,'.',',') }}</td>
+            <td colspan="6" style="text-align:right;"><b>After {{ $data['from_month'] }} Total Value:</b> ${{ number_format($data['next_month_value'],2,'.',',') }}</td>
         </tr>
         @else
         <tr>
-            <td colspan="15"><b>Run Time: </b> {{ $data['run_time'] }}</td>
+            <td colspan="17"><b>Run Time: </b> {{ $data['run_time'] }}</td>
         </tr>
         @endif
 
@@ -1033,6 +1033,8 @@
             <td style="text-align:center;border: 1px solid #000;"><b>VALUE</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>EX-FTY DATE</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>EXPECTED DATE</b></td>
+            <td style="text-align:center;border: 1px solid #000;"><b>BL DATE</b></td>
+            <td style="text-align:center;border: 1px solid #000;"><b>RDT</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>STATUS</b></td>
         </tr>
 
@@ -1054,6 +1056,8 @@
                 <td style="border: 1px solid #000;text-align:right;">{{ $po->value }}</td>
                 <td style="border: 1px solid #000;text-align: center;">{{ $po->po_ex_fty }}</td>
                 <td style="border: 1px solid #000;text-align: center;">{{ $po->expected_dt }}</td>
+                <td style="border: 1px solid #000;text-align: center;">{{ $po->bl_date }}</td>
+                <td style="border: 1px solid #000;text-align: center;">{{ $po->rdt }}</td>
                 <td style="border: 1px solid #000;text-align: center;">{{ $po->status }}</td>
             @endforeach
             <tr class="bg-primary text-white">
@@ -1061,7 +1065,7 @@
                 <th style="border: 1px solid #000;text-align: center;"><b>{{$data['total_qty']}}</b></th>
                 <th style="border: 1px solid #000;text-align: right;"></th>
                 <th style="border: 1px solid #000;text-align: right;"><b>{{$data['total_value']}}</b></th>
-                <th colspan="3" style="border: 1px solid #000;text-align: right;"></th>
+                <th colspan="5" style="border: 1px solid #000;text-align: right;"></th>
             </tr>
 
         @endif

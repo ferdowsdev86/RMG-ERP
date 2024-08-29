@@ -259,6 +259,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::post('challan-filter-roll-info', 'RollUpdateController@filterRolls');
     Route::post('challan-roll-update', 'RollUpdateController@updateRolls');
     Route::post('challan-roll-approved', 'RollUpdateController@approvedRolls');
+    Route::get('challan-roll-excel', 'RollUpdateController@rollsExcel');
 
     Route::get('erp-stock', 'StockController@eprStock');
     Route::get('erp-inventory-stock', 'StockController@eprInventoryStock');

@@ -335,7 +335,7 @@
                     unit_id:null,
                     order_id: null,
                     shrinkage_group: null,
-                    shades: null,
+                    shade: null,
                     remarks: null,
                 },
                 search: {

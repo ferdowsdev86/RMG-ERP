@@ -2,19 +2,20 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
-use Validator, Excel;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade as PDF;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use Maatwebsite\Excel\Facades\Excel;
 use App\Services\Common\CommonService;
+use App\Models\StoreInventory\StStocks;
+use App\Packages\QueryExtra\QueryExtra;
+use App\Exports\StoreInventory\RollExcel;
+use App\Models\StoreInventory\StInventory;
 use App\Exceptions\UserDisplayableException;
 use Illuminate\Pagination\LengthAwarePaginator;
 use App\Models\StoreInventory\WarehouseInventory;
 use App\Exports\StoreInventory\WarehouseInventoryReportExport;
-use App\Packages\QueryExtra\QueryExtra;
-use App\Models\StoreInventory\StInventory;
-use App\Models\StoreInventory\StStocks;
 
 class RollUpdateController extends Controller
 {
@@ -962,6 +963,247 @@ class RollUpdateController extends Controller
 
     public function rollsExcel(Request $request)
     {
-        dd($request->all());
+        // dd($request->all());
+        if (!$request->has('rolls')) {
+            throw new UserDisplayableException('There is no rolls within your specified filteration. Thank You!');
+        }
+
+        $query = DB::table('mbm_store_inventory.st_inspection_fabric AS f')
+                    ->select(
+                        'f.*',
+                        'o.order_code',
+                        DB::raw("COALESCE((CASE WHEN f.order_id = '0' THEN NULL ELSE f.order_id END),gid.order_id) as order_id"),
+                        DB::raw("COALESCE((CASE WHEN f.stl_id = '0' THEN NULL ELSE f.stl_id END),gid.stl_id) as stl_id"),
+                        DB::raw('IFNULL(f.before_wash_length, 50) AS before_wash_length'),
+                        DB::raw('IFNULL(f.before_wash_width, 50) AS before_wash_width'),
+                        'im.imp_code',
+                        'im.inv_no',
+                        's.sup_name',
+                        'b.b_name',
+                        'g.package',
+                        DB::raw("COALESCE(st.stl_no,gst.stl_no) as stl_no"),
+                        'g.challan_no',
+                        'clr.clr_name',
+                        'f.after_clr_group_name',
+                        DB::raw("CASE WHEN f.after_clr_group_name = null THEN f.clr_name ELSE f.after_clr_group_name END as ref_clr_name"),
+                        DB::raw("CASE WHEN f.after_clr_group_id = null THEN f.clr_name ELSE f.after_clr_group_id END as ref_clr_id"),
+                        'gid.gate_in_id',
+                        'pim.pi_no',
+                        'art.composition',
+                        'art.art_name',
+                        'g.shrinkage_sheet',
+                        'g.mr_buyer_b_id',
+                    )
+                    ->leftJoin('mbm_store_inventory.st_inspection_master AS inm', 'f.inspection_id', 'inm.id')
+                    ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'f.gi_child_id', 'gid.id')
+                    ->leftJoin('cm_pi_master AS pim', 'pim.id', 'gid.pi_id')
+                    ->leftJoin('mbm_store_inventory.gate_in AS g', 'gid.gate_in_id', 'g.id')
+                    ->leftJoin('mbmcomm.import_master AS im', 'gid.import_master_id', 'im.id')
+                    ->leftJoin('mr_supplier AS s', 'g.mr_supplier_id', 's.sup_id')
+                    ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
+                    ->leftJoin('mr_style AS st', 'f.stl_id', 'st.stl_id')
+                    ->leftJoin('mr_style AS gst', 'gid.stl_id', 'gst.stl_id')
+                    ->leftJoin('mr_material_color AS clr', 'f.clr_id', 'clr.clr_id')
+                    ->leftJoin('mr_article AS art', 'f.art_id', 'art.id')
+                    ->leftJoin('mr_order_entry as o', 'o.order_id', 'f.order_id')
+                    ->whereIn('f.roll_no', $request->rolls);
+
+        $data['inspection_data'] = $query->get();
+
+        $afterColorGrpIds = $data['inspection_data']->pluck('after_clr_group_id')->unique()->toArray();
+
+        $gateIns = $data['inspection_data']->pluck('gate_in_id')->unique()->toArray();
+        $clrNames = $data['inspection_data']->pluck('clr_name')->unique()->toArray();
+        $clrIds = $data['inspection_data']->pluck('referance_clr_id')->unique()->toArray();
+        $clrCodes = $data['inspection_data']->pluck('referance_clr_code   ')->unique()->toArray();
+        $styles = $data['inspection_data']->pluck('stl_id')->unique()->toArray();
+        $orderList = array_unique($data['inspection_data']->pluck('order_code')->toArray());
+
+        $orderIdList = array_unique($data['inspection_data']->pluck('order_id')->toArray());
+        $data['orders'] = implode(', ', $orderList);
+
+        $color = material_color_by_id();
+        $clrArray = [];
+
+        collect($afterColorGrpIds)->map(function ($clr) use ($color, &$clrArray) {
+            if (isset($color[$clr]) && !is_null($color[$clr]->clr_name)) {
+                $clrArray[] = $color[$clr]->clr_name;
+            }
+        });
+        $data['imploded_crls'] = implode(', ', $clrArray);
+
+        $stls = style_by_id();
+        $stlArray = [];
+
+        collect($afterColorGrpIds)->map(function ($s) use ($stls, &$stlArray) {
+            if (isset($stls[$s]) && !is_null($stls[$s]['stl_no'])) {
+                $stlArray[] = $stls[$s]['stl_no'];
+            }
+        });
+        $data['imploded_stls'] = implode(', ', $stlArray);
+
+        $st_inspection_fabric_child = DB::table('mbm_store_inventory.st_inspection_fabric_child')->whereIn('inspection_fabric_id', $data['inspection_data']->pluck('id'))->get();
+
+        collect($data['inspection_data'])->map(function ($q) use ($st_inspection_fabric_child, $color) {
+            $child = $st_inspection_fabric_child->where('inspection_fabric_id', $q->id)->sortBy('serial');
+            if ($child->count() == 0) {
+                $wash = [];
+                array_push($wash, [
+                    'id' => null,
+                    'before_wash_length' => '50',
+                    'length_1' => null,
+                    'length_2' => null,
+                    'length_3' => null,
+                    'before_wash_width' => '50',
+                    'width_1' => null,
+                    'width_2' => null,
+                    'width_3' => null,
+                    'avg_length' => null,
+                    'avg_width' => null,
+                    'shrinkage_length' => null,
+                    'shrinkage_width' => null,
+                ]);
+
+                $q->wash_data = collect($wash);
+            } else {
+                $q->wash_data = $child->values();
+            }
+
+            $q->color_addt_name = isset($color[$q->ref_clr_id]) && isset($color[$q->ref_clr_id]->clr_addt_name) ? $color[$q->ref_clr_id]->clr_addt_name : '';
+
+            return $q;
+        });
+
+        $no_of_wash = $data['inspection_data'][0]->wash_data->count();
+        $shrinkage_sheet = null;
+        $buyer_id = null;
+        if (isset($data['inspection_data'][0])) {
+            $shrinkage_sheet = $data['inspection_data'][0]->shrinkage_sheet;
+            $buyer_id = $data['inspection_data'][0]->mr_buyer_b_id;
+        }
+
+        $shrinkage_group_id =  collect($data['inspection_data'])->unique('shrinkage_group')->whereNotNull('shrinkage_group')->pluck('shrinkage_group');
+
+        if (count($shrinkage_group_id) > 0) {
+            $data_shrinkage_group = DB::table('mbm_store_inventory.st_shrinkage_group')
+            ->select('min_length_percentage', 'max_length_percentage', 'min_width_percentage', 'max_width_percentage', 'group')
+                ->whereIn('group', $shrinkage_group_id);
+
+            if ($buyer_id == '68' && $shrinkage_sheet == '1') {
+                $data_shrinkage_group->where('buyer_id', $buyer_id);
+            } else {
+                $data_shrinkage_group->where('buyer_id', 0);
+            }
+            if ($no_of_wash == 1) {
+                $data_shrinkage_group->where('stage', 'one');
+            } else {
+                $data_shrinkage_group->where('stage', 'many');
+            }
+            $data_shrinkage_group = $data_shrinkage_group->get()->keyBy('group');
+
+            $inspection_data_all = $data['inspection_data'];
+
+            $data['shrinkageGroupData'] = collect($data['inspection_data']->unique('shrinkage_group')->whereNotNull('shrinkage_group')->groupBy(['shrinkage_group']))->map(function ($value, $key) use ($data_shrinkage_group, $inspection_data_all) {
+
+                $data = $value[0];
+                $countAllData = collect($inspection_data_all)->where('shrinkage_group', $key)->count();
+
+                $data_sg = $data_shrinkage_group[$data->shrinkage_group]??'';
+                if($data_sg != ''){
+                    $value->shrinkage_string = 'SG# ' . $key . ' : L= ' . $data_sg->min_length_percentage . ' to ' . $data_sg->max_length_percentage . ' %, ' . 'W= ' . $data_sg->min_width_percentage . ' to ' . $data_sg->max_width_percentage . ' %= ' . $countAllData . ' rl ';
+                }else{
+                    $value->shrinkage_string = 'SG# ' . $key . ' : L= ' . '' . ' to ' . '' . ' %, ' . 'W= ' . '' . ' to ' . '' . ' %= ' . $countAllData . ' rl ';
+                }
+
+                return $value->shrinkage_string;
+            });
+        } else {
+            $data['shrinkageGroupData'] = [];
+        }
+
+        $gate_id_details = DB::table('mbm_store_inventory.gate_in_details as gid')
+                                ->leftJoin('cm_pi_details as cpd', 'gid.cm_pi_details_id', 'cpd.id')
+                                ->leftJoin('cm_pi_master as cpm', 'cpd.pi_id', 'cpm.id')
+                                ->leftJoin('mr_order_entry as o', 'gid.order_id', 'o.order_id')
+                                ->leftJoin('mr_style AS gst', 'gid.stl_id', 'gst.stl_id')
+                                ->leftJoin('mr_article as art', 'gid.art_id', 'art.id')
+                                ->whereIn('gid.gate_in_id', $gateIns)
+                                ->select('gid.id', 'cpm.pi_no', 'gid.order_id', 'o.order_code', 'gid.stl_id', 'gst.stl_no', DB::raw("CONCAT(gst.stl_no,' | ',o.order_code) as style_order"), 'art.art_name')
+                                ->get()->keyBy('id');
+
+        $order_list = collect($gate_id_details)->unique('order_id')->keyBy('order_id');
+        $po_list = DB::table('mr_purchase_order')->whereIn('po_id', collect($data['inspection_data'])->pluck('po_id')->unique()->all())->select('po_id', 'po_no', 'clr_id')->get();
+
+        collect($po_list)->map(function ($q) use ($color) {
+            $q->po_no = $q->po_no . ' | ' . $color[$q->clr_id]->clr_name ?? null;
+            return $q;
+        })->values()->all();
+        
+        $po_list = $po_list->keyBy('po_id');
+        $data['invoice_no'] = collect($data['inspection_data'])->first()->inv_no;
+        $data['clr_name'] = collect($data['inspection_data'])->first()->ref_clr_name;
+
+        collect($data['inspection_data'])->map(function ($q) use ($order_list, $po_list, $gate_id_details, $color) {
+            $q->style_order = $order_list[$q->order_id]->style_order ?? null;
+            $q->po_no = $po_list[$q->po_id]->po_no ?? null;
+            $q->pi_no = $gate_id_details[$q->gi_child_id]->pi_no ?? null;
+            $q->after_clr_name = $color[$q->after_clr_id]->clr_name ?? null;
+            return $q;
+        });
+
+        $data['gate'] = DB::table('mbm_store_inventory.gate_in')->whereIn('id', $gateIns)->get()->map(function($x) {
+            return collect($x);
+        });
+            
+        $receiverUnitId = $data['gate']->first()['receiver_unit_id'];
+        $unit_data = unit_by_id()[$receiverUnitId] ?? null;
+        if (is_null($unit_data)) {
+            throw new UserDisplayableException("You do not have the unit permission to download this Shade Shrinkage Report. Challan: " . $data['gate']->challan_no . " and Color: " . $request->ref_clr_name);
+        }
+        $data['gate']->unit_name = $unit_data['hr_unit_name'] ?? null;
+        $data['gate']->hr_unit_logo = $unit_data['hr_unit_logo'] ?? null;
+        $data['gate']->pkg_uom_name = uom_by_id()[$data['gate']->first()['pkg_uom_id']]->measurement_name ?? null;
+        $data['gate']->current_date = date('d-M-y');
+        $data['gate']->buyer_name = buyer_by_id()[$data['gate']->first()['mr_buyer_b_id']]->b_shortname ?? null;
+        $data['gate']->supplier_name = supplier_by_id()[$data['gate']->first()['mr_supplier_id']]->sup_name ?? null;
+        $data['gate']->composition = $data['inspection_data']->first()->composition ?? null;
+        $data['gate']->art_name = $data['inspection_data']->first()->art_name ?? null;
+        $data['gate']->color = $request->ref_clr_name ?? null;
+        $data['exp_type'] = $request->type;
+        // dd($data['gate'],$data['gate']->first(), $data['gate']->first()['package']);
+        $filename = 'Ins_PKG_' . $data['gate']->first()['package'] . '_' . str_replace('/', '-', $data['gate']->color);
+
+        DB::enableQueryLog();
+        $data['additional_info'] = DB::table('mbm_store_inventory.st_inspection_fabric_additional_info')->whereIn('gate_in_id', $gateIns)->whereIn('reference_clr_id', $clrIds)->whereIn('stl_id', $styles)->first();
+        
+        // dd($orderIdList);
+        $orderFromDB = DB::table('mr_order_entry')->select('order_id', 'order_delivery_date')->where('order_id', $orderIdList)->get()->keyBy('order_id')->toArray();
+        // dd($orderFromDB);
+
+        $poData = [];
+
+        // $orderList = [];
+        $orderData = collect($request->order_data)->map(function ($order) use (&$poData, $orderFromDB) {
+            $data = json_decode($order, true);
+            collect($data)->map(function($d) use (&$poData, $orderFromDB) {
+                collect($d['po_data'])->map(function ($x, $k) use (&$poData, $d, $orderFromDB) {
+                    $poData[] = [
+                        'order_code' => $d['order_code'],
+                        'clr_name' => $x['clr_name'],
+                        'clr_qty' => $x['clr_qty'],
+                        'order_qty' => $d['order_qty'],
+                        'ex_fty_date' => isset($orderFromDB[$d['order_id']]) ? $orderFromDB[$d['order_id']]->order_delivery_date : '',
+                    ];
+                });
+            });
+        });
+        
+
+        $data['po_data'] = $poData;
+        // dd($data);
+        $filename .= '.xlsx';
+
+        return Excel::download(new RollExcel($data), $filename);
+        
     }
 }

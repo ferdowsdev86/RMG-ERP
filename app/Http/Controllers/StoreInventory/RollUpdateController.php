@@ -14,6 +14,7 @@ use App\Models\StoreInventory\WarehouseInventory;
 use App\Exports\StoreInventory\WarehouseInventoryReportExport;
 use App\Packages\QueryExtra\QueryExtra;
 use App\Models\StoreInventory\StInventory;
+use App\Models\StoreInventory\StStocks;
 
 class RollUpdateController extends Controller
 {
@@ -852,7 +853,7 @@ class RollUpdateController extends Controller
                     ];
                     $invInsert[] = $p;
 
-                    $p['groupKey'] = $request->unit_id.'-'.$row['order_id'].'-'.$row['item_id'].'-'.$row['clr_id'].'-'.$row['art_id'];
+                    $p['groupKey'] = $input['unit_id'].'-'.$row['order_id'].'-'.$row['item_id'].'-'.$row['clr_id'].'-'.$row['art_id'];
                     $p['pi_consumption'] = $pi_consumption;
                     $p['garment_qty'] = $row['garment_qty'];
                     $p['order_qty'] = $row['clr_qty'];
@@ -862,23 +863,22 @@ class RollUpdateController extends Controller
                 }
             }
             // stock update
-            dd($stInvData, $invInsert, $invUpdate);
+            // dd($stInvData, $invInsert, $invUpdate);
             if(count($stInvData) > 0){
                 $clrWiseStock = collect($stInvData)->groupBy('groupKey', true);
-                $ordId = collect($rolls)->pluck('order_id')->first();
-                $itemId = collect($rolls)->pluck('item_id')->first();
-                $stQuery = StStocks::where('order_id', $ordId)
+                $ordIds = collect($stInvData)->pluck('order_id')->unique();
+                $itemIds = collect($stInvData)->pluck('item_id')->unique();
+                $stQuery = StStocks::whereIn('order_id', $ordIds)
                     ->select('id', 'qty', 'receive_qty', 'garment_qty', 'order_qty',DB::raw("CONCAT(unit_id, '-', bom_id) as unit_bom_id"), 'bom_id', DB::raw("CONCAT(CONCAT(CONCAT(order_id, '-', item_id), '-', clr_id), '-', IFNULL (art_id, '')) as item_clr"), DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(unit_id, '-', order_id), '-', item_id), '-', clr_id), '-', IFNULL (art_id, '')) as unit_item_clr"))
-                    ->where('item_id', $itemId)
+                    //->whereIn('item_id', $itemIds)
                     ->get();
-                // dd($clrWiseStock, $stQuery);
+                // dd($ordIds, $itemIds, $clrWiseStock, $stQuery);
                 $stBomId = $stQuery->groupBy('unit_bom_id', true);
                 // dd($stBomId);
                 $stItemClr = $stQuery->groupBy('unit_item_clr', true);
                 // dd($clrWiseStock, $stItemClr);
                 foreach ($clrWiseStock as $key => $value) {
                     $p = $value->first();
-                    
                     $st = [];
                     $st['order_id'] = $p['order_id'];
                     $st['item_id'] = $p['item_id'];
@@ -915,7 +915,7 @@ class RollUpdateController extends Controller
                     }
                 }
             }
-            dd($invInsert, $invUpdate, $stockInsert, $stockUpdate);
+            // dd($invInsert, $invUpdate, $stockInsert, $stockUpdate);
             // inventory insert
             if(count($invInsert) > 0){
                 $chunk = collect($invInsert)->chunk(70);
@@ -950,7 +950,6 @@ class RollUpdateController extends Controller
                     ->bulkup($update);
                 }
             }
-            dd("HI");
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Successfully update stock';
@@ -958,7 +957,6 @@ class RollUpdateController extends Controller
             DB::rollback();
             $data["message"] = $e->getMessage();
         }
-        dd($data);
         return $data;
     }
 

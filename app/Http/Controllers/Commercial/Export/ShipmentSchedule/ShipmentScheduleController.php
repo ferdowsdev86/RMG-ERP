@@ -177,7 +177,7 @@ class ShipmentScheduleController extends Controller
                 $request->request_status==2?$q->where('a.po_status',2):$q->where('a.request_status',$request->request_status);
             })
             ->when(count($unit) > 0, function($q) use ($unit){
-                $q->whereIn('b.unit_id',$unit);
+                $q->whereIn('b.prod_unit',$unit);
             })
             ->when(count($buyer) > 0, function($q) use ($buyer){
                 $q->whereIn('b.mr_buyer_b_id',$buyer);

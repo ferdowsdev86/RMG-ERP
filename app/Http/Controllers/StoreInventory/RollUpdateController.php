@@ -854,8 +854,8 @@ class RollUpdateController extends Controller
 
                     $p['groupKey'] = $request->unit_id.'-'.$row['order_id'].'-'.$row['item_id'].'-'.$row['clr_id'].'-'.$row['art_id'];
                     $p['pi_consumption'] = $pi_consumption;
-                    $p['garment_qty'] = 0; // $row['garments_qty'];
-                    $p['order_qty'] = 0; // $row['item_order_qty'];
+                    $p['garment_qty'] = $row['garment_qty'];
+                    $p['order_qty'] = $row['clr_qty'];
                     $p['bom_id'] = $bom_id;
                     $p['unit_id'] = $input['unit_id'];
                     $stInvData[] = $p;

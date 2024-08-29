@@ -1099,11 +1099,11 @@ class SalesContractController extends Controller
                 $contract_prev_value    = $sales_contract_prev_amend->contract_value - ($sales_contract_prev_amend->contract_value * 0.06);
                 $sales_contract->amend_value = number_format(abs($contract_current_value - $contract_prev_value),2,'.',',');
                 $diff_value = ($contract_current_value - $contract_prev_value);
-                $sales_contract->inc_dec =  $diff_value == 0 ? 'Description' : ($diff_value > 0 ? 'Increase Value' : 'Descrease Value');
+                $sales_contract->inc_dec =  $diff_value == 0 ? 'Description' : ($diff_value > 0 ? 'Increase Value' : 'Decrease Value');
             }else{
                 $sales_contract->amend_value = number_format(abs($sales_contract_amend->contract_value - $sales_contract_prev_amend->contract_value),2,'.',',');
                 $diff_value = ($sales_contract_amend->contract_value - $sales_contract_prev_amend->contract_value);
-                $sales_contract->inc_dec =  $diff_value == 0 ? 'Description' : ($diff_value > 0 ? 'Increase Value' : 'Descrease Value');
+                $sales_contract->inc_dec =  $diff_value == 0 ? 'Description' : ($diff_value > 0 ? 'Increase Value' : 'Decrease Value');
             }
 
         }else

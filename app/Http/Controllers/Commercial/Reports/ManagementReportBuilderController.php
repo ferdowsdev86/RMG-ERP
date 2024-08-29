@@ -3602,9 +3602,10 @@ class ManagementReportBuilderController extends Controller
 
         $exportInvoices = DB::table('mbmcomm.export_child_po_info as epo')
         ->join('mbmcomm.export_master as e','epo.export_master_id','e.id')
+        ->leftJoin('mbmcomm.cm_bank_advice_child as a','e.id','a.export_master_id')
         ->where('epo.export_master_id','>',0)
         ->whereIn('epo.mr_purchase_order_id',$poIds)
-        ->selectRaw("epo.mr_purchase_order_id as po_id,e.dad_status,e.invoice_no,epo.value,e.bl_date")
+        ->selectRaw("epo.mr_purchase_order_id as po_id,e.dad_status,e.invoice_no,epo.value,e.bl_date,a.rdt")
         ->get()
         ->groupBy('po_id');
 
@@ -3631,8 +3632,12 @@ class ManagementReportBuilderController extends Controller
                     $q->status = 'Receivable';
                 }
                 $q->expected_dt = $q->b_id == 68 && $q->cnt_id == 99 ? (collect($exportInvoices[$q->po_id])->sortBy('bl_date')->first()->bl_date ?? $q->expected_dt) : $q->expected_dt;
+                $q->bl_date = collect($exportInvoices[$q->po_id])->sortBy('bl_date')->first()->bl_date ?? null;
+                $q->rdt = collect($exportInvoices[$q->po_id])->sortBy('rdt')->first()->rdt ?? null;
             }else{
                 $q->status = 'Receivable';
+                $q->bl_date = '';
+                $q->rdt = '';
             }
             // $q->invoices = isset($exportInvoices[$q->po_id]) ? $exportInvoices[$q->po_id] : [];
             return $q;

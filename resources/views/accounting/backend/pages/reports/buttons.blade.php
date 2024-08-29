@@ -24,6 +24,7 @@
 
 @section('page-script')
     <meta http-equiv="content-type" content="text/plain; charset=UTF-8"/>
+    <script type="text/javascript" src="https://unpkg.com/xlsx@0.15.1/dist/xlsx.full.min.js"></script>
     <script type="text/javascript">
         $(document).ready(function() {
             var form = $('#report-form');
@@ -76,7 +77,7 @@
         // });
 
         function html_table_to_excel(type){
-            var data = document.getElementById('export_data_excel');
+            var data = document.getElementById('dataTable');
             var file = XLSX.utils.table_to_book(data, {sheet: "sheet1"});
             XLSX.write(file, { bookType: type, bookSST: true, type: 'base64' });
             XLSX.writeFile(file, 'file.' + type);

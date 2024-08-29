@@ -583,7 +583,8 @@
                     await http.get('store_inventory/challan-roll-excel', {
                         params: {
                             fields: this.fields,
-                            rolls: rolls
+                            rolls: rolls,
+                            order_data: JSON.stringify(this.result.orderData)
                         }
                     })
                     .then(response => {

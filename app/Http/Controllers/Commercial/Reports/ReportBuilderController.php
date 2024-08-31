@@ -8677,7 +8677,7 @@ class ReportBuilderController extends Controller
             $file_data[$key]['consignments'] = $consignments[$file->id] ?? [];
             $file_data[$key]['ud_list'] = $ud[$file->id] ?? [];
             $file_data[$key]['invoices'] = $invoices[$file->id] ?? [];
-            $file_data[$key]['description'] = collect($order_consumptoin)->where('file_id',$file->id)->first()->stl_description ?? [];
+            $file_data[$key]['description'] = collect($order_consumptoin)->where('file_id',$file->id)->first()->stl_description ?? '';
 
 
             $file_data[$key]['total_imp_gmt_qty'] = $file_import_garments_qty[$file->id]->garments_qty ?? 0;

@@ -120,7 +120,7 @@
                                                 </tbody>
                                             </table>
                                         </td>
-                                        <td style="vertical-align: top;font-size:10px;">{{ file.description }}</td>
+                                        <td style="vertical-align: top;font-size:10px;">{{ file.construction }}</td>
                                         <td style="vertical-align: top;padding: 0 !important;font-size:10px;">
                                             <table class="table table-borderless table-sm last-row-border-bottom" style="width: 100%;">
                                                 <tbody>
@@ -233,8 +233,8 @@
                                                 </tbody>
                                             </table>
                                         </td>
-                                        <td style="vertical-align: top;white-space: nowrap;font-size:10px;text-align: center;">{{ numberFormat(file.total_remaining_fab_qty,2) }}</td>
                                         <td style="vertical-align: top;white-space: nowrap;font-size:10px;text-align: center;">NILL</td>
+                                        <td style="vertical-align: top;white-space: nowrap;font-size:10px;text-align: center;">{{ numberFormat(file.total_remaining_fab_qty,2) }}</td>
                                         <td style="vertical-align: top;white-space: nowrap;font-size:10px;text-align: center;">{{ file.fno }}</td>
                                     </tr>
                                 </tbody>

@@ -25,10 +25,10 @@
                 <div class="panel">
                     <div class="panel-body" id="report-section">
 
-                        <table class="table table-borderless table-sm" style="width:100%;margin: 0;">
+                        <table class="table table-borderless table-sm table-header" style="width:100%;margin: 0;">
                             <tbody>
                                 <tr>
-                                    <td style="width:20%;text-align:left;" colspan="2">
+                                    <td style="width:20%;text-align:left;border: 1px solid white;" colspan="2">
                                         <button type="button" class="btn btn-sm btn-warning hidden-print"
                                             @click="printReport()" data-toggle="tooltip" data-placement="top" title=""
                                             data-original-title="Print Report" style="font-size: 14px">
@@ -40,113 +40,202 @@
                                             <i class="fa fa-file-excel-o"></i>
                                         </button>
                                     </td>
-                                    <td style="width:60%;text-align:center;" colspan="16">
-                                        <h4 style="font-weight: bold;text-align: center;text-transform: capitalize;margin: 0;">Import Export Performance Report<br> {{ item.unit }}</h4>
-                                        <p style="font-weight: bold;margin: 0;">{{ item.unit_address }}<br>File No. :{{ item.fno }}</p>
+                                    <td style="width:60%;text-align:center;border: 1px solid white;" colspan="16">
+                                        <h4 style="font-weight: bold;text-align: center;text-transform: uppercase;margin: 0;">Import Export Performance Of {{ item[0].unit }}</h4>
+                                        <h4 style="font-weight: bold;text-align: center;text-transform: uppercase;margin: 0;">{{ item[0].unit_address }}</h4>
+                                        <h4 style="font-weight: bold;text-align: center;text-transform: uppercase;margin: 0;">For the period of {{ fields.ie_from_date ? dateFormat(fields.ie_from_date) : null }} To {{ fields.ie_to_date ? dateFormat(fields.ie_to_date) : null }} Licence No. {{ fields.licence_no ?? '' }}</h4>
                                     </td>
-                                    <td style="width:20%;text-align:left;" colspan="2"></td>
+                                    <td style="width:20%;text-align:left;border: 1px solid white;" colspan="4"></td>
                                 </tr>
                             </tbody>
                         </table>
                         <div class="report-section-fixed" style="margin: 0;padding: 0;" v-on:scroll="onScroll">
-                            <table class="table table-bordered table-sm" style="width:100%;margin:0;" border="1">
+                            <table class="table table-bordered table-sm content-table" border="1" style="width:100%;margin:0 0 15px 0;">
                                 <thead>
                                     <tr class="sticky-head">
-                                        <th style="font-size:10px;text-align: center;">L/C No & Value</th>
-                                        <th style="font-size:10px;text-align: center;white-space: nowrap;">Import L/C No Dt. & Value</th>
-                                        <th style="font-size:10px;text-align: center;" colspan='2'>UD No & Date <br>Qty Of Gmts As Per UD</th>
-                                        <th style="font-size:10px;text-align: center;white-space: nowrap;">Qty Of R.M. <br>& Acc as per UD</th>
-                                        <th style="font-size:10px;text-align: center;white-space: nowrap;">Bill Of Entry No<br> & Date</th>
-                                        <th style="font-size:10px;text-align: center;white-space: nowrap;" colspan='2'>Description (Const) <br>& Qty Of Imported<br> R.M. & Acc</th>
-                                        <th style="font-size:10px;text-align: center;white-space: nowrap;">Pass Book <br>Page No (Import)</th>
-                                        <th style="font-size:10px;text-align: center;white-space: nowrap;">Description (Const) <br>& Qty Of R.M. <br>& Acc use in Production</th>
-                                        <th style="font-size:10px;text-align: center;white-space: nowrap;">Description & <br>Qty Of Goods Mfgd</th>
-                                        <th style="font-size:10px;text-align: center;white-space: nowrap;">S.B. No & Date</th>
-                                        <th style="font-size:10px;text-align: center;white-space: nowrap;" colspan='2'>Description & <br>Qty Of Exported Goods</th>
-                                        <th style="font-size:10px;text-align: center;white-space: nowrap;">Passbook Page no <br>& V (Export)</th>
-                                        <th style="font-size:10px;text-align: center;white-space: nowrap;">Export Value</th>
-                                        <th style="font-size:10px;text-align: center;white-space: nowrap;">Realise Value & Date</th>
-                                        <th style="font-size:10px;text-align: center;white-space: nowrap;">Lien Bank Ref. No & Date</th>
-                                        <th style="font-size:10px;text-align: center;white-space: nowrap;">Exp No & Date</th>
-                                        <th style="font-size:10px;text-align: center;white-space: nowrap;">BL No & Date</th>
+                                        <th rowspan="2" style="font-size:10px;text-align: center;">SL No.</th>
+                                        <th rowspan="2" style="font-size:10px;text-align: center;">Export L/C No<br>Dt. & Value</th>
+                                        <th rowspan="2" style="font-size:10px;text-align: center;white-space: nowrap;">Import L/C No Dt. & Value</th>
+                                        <th rowspan="2" style="font-size:10px;text-align: center;">UD No & Date <br>Amend No & Dt<br>Qty Of Gmts As Per UD</th>
+                                        <th rowspan="2" style="font-size:10px;text-align: center;white-space: nowrap;">Qty Of R.M. <br>& Acc as per UD</th>
+                                        <th rowspan="2" style="font-size:10px;text-align: center;white-space: nowrap;">Bill Of Entry No<br> & Date</th>
+                                        <th rowspan="2" style="font-size:10px;text-align: center;white-space: nowrap;">Description (Const) <br>& Qty Of Imported<br> R.M. & Acc</th>
+                                        <th rowspan="2" style="font-size:10px;text-align: center;white-space: nowrap;">Pass Book <br>Page No (Import)</th>
+                                        <th rowspan="2" style="font-size:10px;text-align: center;white-space: nowrap;">Description (Const) <br>& Qty Of R.M. <br>& Acc use in Production</th>
+                                        <th rowspan="2" style="font-size:10px;text-align: center;white-space: nowrap;">Description & <br>Qty Of Goods Mfgd</th>
+                                        <th rowspan="2" style="font-size:10px;text-align: center;white-space: nowrap;">S.B. No & Date</th>
+                                        <th rowspan="2" style="font-size:10px;text-align: center;white-space: nowrap;">Description & <br>Qty Of Exported Goods</th>
+                                        <th rowspan="2" style="font-size:10px;text-align: center;white-space: nowrap;">Passbook Page no <br>& V (Export)</th>
+                                        <th rowspan="2" style="font-size:10px;text-align: center;white-space: nowrap;">Export Value</th>
+                                        <th rowspan="2" style="font-size:10px;text-align: center;white-space: nowrap;">Realise Value & Date</th>
+                                        <th rowspan="2" style="font-size:10px;text-align: center;white-space: nowrap;">Lien Bank Ref. No & Date</th>
+                                        <th rowspan="2" style="font-size:10px;text-align: center;white-space: nowrap;">Exp No & Date</th>
+                                        <th rowspan="2" style="font-size:10px;text-align: center;white-space: nowrap;">BL No & Date</th>
+                                        <th style="font-size:10px;text-align: center;white-space: nowrap;" colspan="2">Closing Blalance</th>
+                                        <th rowspan="2" style="font-size:10px;text-align: center;white-space: nowrap;">Our Ref #<br>Remarks</th>
+                                    </tr>
+                                    <tr class="sticky-head2">
+                                        <th style="font-size:10px;text-align: center;white-space: nowrap;">Finished Goods</th>
+                                        <th style="font-size:10px;text-align: center;white-space: nowrap;">R.M. & Accs</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="(i,k) in item.rows" :key="k">
-                                        <td style="font-size:10px;text-align: center;white-space: nowrap;">{{ item.sc.hasOwnProperty(k) ? item.sc[k].elc_no : null}}<br>{{item.sc.hasOwnProperty(k) ? item.sc[k].elc_dt  : null}}<br>{{item.sc.hasOwnProperty(k) ? 'US$  '+numberFormat(item.sc[k].sc_value)  : null}}</td>
-                                        <td style="font-size:10px;text-align: center;white-space: nowrap;">{{item.btb.hasOwnProperty(k) ? item.btb[k].btb_no : null }}<br>{{item.btb.hasOwnProperty(k) ? item.btb[k].btb_date : null }}<br>{{item.btb.hasOwnProperty(k) ? item.currencies[item.btb[k].lc_currency].currency_name+item.currencies[item.btb[k].lc_currency].currency_symbol+' '+numberFormat(item.btb[k].btb_value) : null }}</td>
-                                        <td style="font-size:10px;text-align: center;white-space: nowrap;">{{ item.ud_list.hasOwnProperty(k) ? item.ud_list[k].ud_no : null }}</td>
-                                        <td style="font-size:10px;text-align: center;white-space: nowrap;">{{ item.ud_list.hasOwnProperty(k) ? item.ud_list[k].ud_date : null }}</td>
-                                        <td></td>
-                                        <td style="font-size:10px;text-align: center;white-space: nowrap;">{{ item.consignments.hasOwnProperty(k) ? item.consignments[k].entry_no : null }}<br>{{ item.consignments.hasOwnProperty(k) ? item.consignments[k].entry_date : null }}</td>
-                                        <td style="font-size:10px;text-align: center;white-space: nowrap;">{{ item.consignments.hasOwnProperty(k) ? parseFloat(item.consignments[k].imp_qty||0) : null }}</td>
-                                        <td style="font-size:10px;text-align: center;white-space: nowrap;">{{ item.consignments.hasOwnProperty(k) ? item.consignments[k].imp_unit : null }}</td>
-                                        <td style="font-size:10px;text-align: center;white-space: nowrap;">{{ item.consignments.hasOwnProperty(k) ? item.consignments[k].passbook_page_no : null }}<br>{{ item.consignments.hasOwnProperty(k) ? item.consignments[k].passbook_volume_no : null }}</td>
-                                        <td v-if="k===0" :rowspan="item.rows" style="vertical-align: top;white-space: nowrap;white-space: nowrap;font-size:10px;text-align: center;"> {{ item.total_imp_qty.length > 0 ? item.total_imp_qty.join('\n') : null }}</td>
-                                        <td v-if="k===0" :rowspan="item.rows" style="vertical-align: top;white-space: nowrap;white-space: nowrap;font-size:10px;text-align: center;"> {{ item.total_exp_qty ?? null }}</td>
-                                        <td style="font-size:10px;text-align: center;white-space: nowrap;">{{ item.invoices.hasOwnProperty(k) ? item.invoices[k].ship_bill_no : null }}<br>{{ item.invoices.hasOwnProperty(k) ? item.invoices[k].ship_bill_dt : null }}</td>
-                                        <td style="font-size:10px;text-align: center;white-space: nowrap;">{{ item.invoices.hasOwnProperty(k) ? item.invoices[k].qty : null }}</td>
-                                        <td style="font-size:10px;">Pcs</td>
-                                        <td style="font-size:10px;text-align: center;white-space: nowrap;">{{ item.invoices.hasOwnProperty(k) ? item.invoices[k].passbook_page_no : null }}<br>{{ item.invoices.hasOwnProperty(k) ? item.invoices[k].passbook_vol_no : null }}</td>
-                                        <td style="font-size:10px;text-align: center;white-space: nowrap;">{{ item.invoices.hasOwnProperty(k) ? 'US$ '+numberFormat(item.invoices[k].value) : null }}</td>
-                                        <td style="font-size:10px;text-align: center;white-space: nowrap;">{{ item.invoices.hasOwnProperty(k) ? 'US$ '+numberFormat(item.invoices[k].ram) : null }}<br>{{ item.invoices.hasOwnProperty(k) ? item.invoices[k].rdt : null }}</td>
-                                        <td style="font-size:10px;text-align: center;white-space: nowrap;">{{ item.invoices.hasOwnProperty(k) ? item.invoices[k].bank_bill_no : null }}<br>{{ item.invoices.hasOwnProperty(k) ? item.invoices[k].bank_sub_date : null }}</td>
-                                        <td style="font-size:10px;text-align: center;white-space: nowrap;">{{ item.invoices.hasOwnProperty(k) ? item.invoices[k].exp_no : null }}<br>{{ item.invoices.hasOwnProperty(k) ? item.invoices[k].exp_date : null }}</td>
-                                        <td style="font-size:10px;text-align: center;white-space: nowrap;">{{ item.invoices.hasOwnProperty(k) ? item.invoices[k].bl_no : null }}<br>{{ item.invoices.hasOwnProperty(k) ? item.invoices[k].bl_date : null }}</td>
-
-                                    </tr>
-                                    <tr>
-                                        <td colspan='2' rowspan='6' style='vertical-align:top;font-size:10px;'>{{ item.fno }} Total
+                                    <tr v-for="(file,i) in item" :key="i">
+                                        <td style="vertical-align: top;font-size:10px;text-align: center;">{{ i+1 }}</td>
+                                        <td style="vertical-align: top;padding: 0 !important;font-size:10px;">
+                                            <table class="table table-borderless table-sm each-row-border-bottom" style="width: 100%;">
+                                               <tbody>
+                                                <template v-for="(sc,k) in file.sc">
+                                                    <tr><td style="white-space: nowrap;text-align: center;font-size:10px;">{{ sc.elc_no ?? null }}</td></tr>
+                                                    <tr><td style="white-space: nowrap;text-align: center;font-size:10px;">{{ sc.elc_dt  ?? null }}</td></tr>
+                                                    <tr><td style="white-space: nowrap;text-align: center;font-size:10px;">{{ sc.sc_value ? 'US$  '+numberFormat(sc.sc_value) : null }}</td></tr>
+                                                </template>
+                                               </tbody>
+                                            </table>
                                         </td>
-                                        <td rowspan='6' colspan='2' style='vertical-align:top;white-space: nowrap;font-size:10px;'>
-                                            {{item.total_gmt_qty ?? 0}}
-                                            Pcs<br>{{ item.total_fab_qty.length > 0 ? item.total_fab_qty.join('\n') : null }}
+                                        <td style="vertical-align: top;padding: 0 !important;font-size:10px;">
+                                            <table class="table table-borderless table-sm each-row-border-bottom"  style="width: 100%;">
+                                               <tbody>
+                                                <template v-for="(btb,k) in file.btb">
+                                                    <tr><td style="white-space: nowrap;text-align: center;font-size:10px;">{{btb.btb_no ?? null }}</td></tr>
+                                                    <tr><td style="white-space: nowrap;text-align: center;font-size:10px;">{{btb.btb_date ?? null }}</td></tr>
+                                                    <tr><td style="white-space: nowrap;text-align: center;font-size:10px;">{{ btb.btb_value ? file.currencies[btb.lc_currency].currency_name+file.currencies[btb.lc_currency].currency_symbol+' '+numberFormat(btb.btb_value) : null }}</td></tr>
+                                                </template>
+                                               </tbody>
+                                            </table>
                                         </td>
-                                        <td rowspan='6' style='vertical-align:top;'></td>
-                                        <td rowspan='6' style='vertical-align:top;'></td>
-                                        <td colspan='3' rowspan='6' style='vertical-align:top;'></td>
-                                        <td rowspan='6' style='vertical-align:top;white-space: nowrap;text-align: center;font-size:10px;'>
-                                            {{ item.total_imp_qty.length > 0 ? item.total_imp_qty.join('\n')  : null }}
+                                        <td style="vertical-align: top;padding: 0 !important;font-size:10px;">
+                                            <table class="table table-borderless table-sm" style="width: 100%;">
+                                                <tbody>
+                                                    <template v-for="(ud,k) in file.ud_list">
+                                                        <tr><td colspan="2" class="border-bottom" style="white-space: nowrap;text-align: center;font-size:10px;">{{ud.ud_no ?? null }}</td></tr>
+                                                        <tr><td colspan="2" class="border-bottom" style="white-space: nowrap;text-align: center;font-size:10px;">{{ud.ud_date ?? null }}</td></tr>
+                                                        <tr v-for="(amend,j) in ud.amends" :key="`amend_${k}_${j}`">
+                                                            <td  class="border-right border-bottom" style="white-space: nowrap;width:50%;text-align: center;font-size:10px;">{{ amend.amend_no }}</td>
+                                                            <td  class="border-left border-bottom" style="white-space: nowrap;width: 50%;text-align: center;font-size:10px;">{{ amend.amend_date }}</td>
+                                                        </tr>
+                                                    </template>
+                                                    <tr><td colspan="2"  class="border-bottom" style="white-space: nowrap;text-align: center;font-size:10px;">{{ file.total_imp_gmt_qty }} Pcs</td></tr>
+                                                    <tr><td colspan="2"  class="border-bottom" style="white-space: nowrap;text-align: center;font-size:10px;">Total: {{ numberFormat(file.total_imp_fab_qty,2) }}</td></tr>
+                                                </tbody>
+                                            </table>
                                         </td>
-                                        <td rowspan='6' style='vertical-align:top;text-align: center;font-size:10px;'>{{item.total_exp_qty ?? 0}} Pcs</td>
-                                        <td colspan='9' style="font-size:10px;"><b>Accessories:</b></td>
-                                    </tr>
-                                    <tr>
-                                        <td colspan='3' style="font-size:10px;"><b>UD Declaration</b></td>
-                                        <td colspan='3' style="font-size:10px;"><b>Imported</b></td>
-                                        <td colspan='3' style="font-size:10px;"><b>Used</b></td>
-                                    </tr>
-                                    <tr>
-                                        <td style="font-size:10px;">CARTON</td>
-                                        <td colspan='2' style="font-size:10px;">{{item.total_ud_ctn}} PCS</td>
-                                        <td style="font-size:10px;">CARTON</td>
-                                        <td colspan='2' style="font-size:10px;">{{item.total_import_ctn}} PCS</td>
-                                        <td style="font-size:10px;">CARTON</td>
-                                        <td colspan='2'></td>
-                                    </tr>
-                                    <tr>
-                                        <td style="font-size:10px;">THREAD</td>
-                                        <td colspan='2' style="font-size:10px;">{{item.total_ud_thread}} CONE</td>
-                                        <td style="font-size:10px;">THREAD</td>
-                                        <td colspan='2' style="font-size:10px;">{{item.total_import_thread}} CONE</td>
-                                        <td style="font-size:10px;">THREAD</td>
-                                        <td colspan='2'></td>
-                                    </tr>
-                                    <tr>
-                                        <td style="font-size:10px;">HANGER</td>
-                                        <td colspan='2' style="font-size:10px;">{{item.total_ud_hanger}} PCS</td>
-                                        <td style="font-size:10px;">HANGER</td>
-                                        <td colspan='2' style="font-size:10px;">{{item.total_import_hanger}} PCS</td>
-                                        <td style="font-size:10px;">HANGER</td>
-                                        <td colspan='2'></td>
-                                    </tr>
-                                    <tr>
-                                        <td style="font-size:10px;">POLYBAG</td>
-                                        <td colspan='2' style="font-size:10px;">{{item.total_ud_polybag}} DZN</td>
-                                        <td style="font-size:10px;">POLYBAG</td>
-                                        <td colspan='2' style="font-size:10px;">{{item.total_import_polybag}} DZN</td>
-                                        <td style="font-size:10px;">POLYBAG</td>
-                                        <td colspan='2'></td>
+                                        <td style="vertical-align: top;font-size:10px;">{{ file.description }}</td>
+                                        <td style="vertical-align: top;padding: 0 !important;font-size:10px;">
+                                            <table class="table table-borderless table-sm last-row-border-bottom" style="width: 100%;">
+                                                <tbody>
+                                                    <template v-for="(consignment,k) in file.consignments">
+                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{consignment.entry_no ?? null }}</td></tr>
+                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{consignment.entry_date ?? null }}</td></tr>
+                                                    </template>
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                        <td style="vertical-align: top;padding: 0 !important;white-space: nowrap;font-size:10px;">
+                                            <table class="table table-borderless table-sm last-row-border-bottom" style="width: 100%;">
+                                                <tbody>
+                                                    <template v-for="(consignment,k) in file.consignments">
+                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{parseFloat(consignment.imp_qty||0) ?? null }} - YDS</td></tr>
+                                                        <tr><td></td></tr>
+                                                    </template>
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                        <td style="vertical-align: top;padding: 0 !important;white-space: nowrap;font-size:10px;">
+                                            <table class="table table-borderless table-sm last-row-border-bottom"  style="width: 100%;">
+                                                <tbody>
+                                                    <template v-for="(consignment,k) in file.consignments">
+                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{consignment.passbook_page_no ?? null }}</td></tr>
+                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{consignment.passbook_vol_no ?? null }}</td></tr>
+                                                    </template>
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                        <td style="vertical-align: top;padding: 0 !important;white-space: nowrap;font-size:10px;text-align: center;">{{  numberFormat(file.total_exp_fab_qty,2) }}</td>
+                                        <td style="vertical-align: top;padding: 0 !important;white-space: nowrap;font-size:10px;text-align: center;">{{ numberFormat(file.total_exp_qty,0) }} Pcs</td>
+                                        <td style="vertical-align: top;padding: 0 !important;white-space: nowrap;font-size:10px;">
+                                            <table class="table table-borderless table-sm last-row-border-bottom"  style="width: 100%;">
+                                                <tbody>
+                                                    <template v-for="(invoice,k) in file.invoices">
+                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{invoice.ship_bill_no ?? null }}</td></tr>
+                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{invoice.ship_bill_dt ?? null }}</td></tr>
+                                                    </template>
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                        <td style="vertical-align: top;padding: 0 !important;white-space: nowrap;font-size:10px;">
+                                            <table class="table table-borderless table-sm last-row-border-bottom"  style="width: 100%;">
+                                                <tbody>
+                                                    <template v-for="(invoice,k) in file.invoices">
+                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{numberFormat(invoice.qty,0) }} Pcs</td></tr>
+                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;"></td></tr>
+                                                    </template>
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                        <td style="vertical-align: top;padding: 0 !important;white-space: nowrap;font-size:10px;">
+                                            <table class="table table-borderless table-sm last-row-border-bottom"  style="width: 100%;">
+                                                <tbody>
+                                                    <template v-for="(invoice,k) in file.invoices">
+                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{invoice.passbook_page_no ?? null }}</td></tr>
+                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{invoice.passbook_vol_no ?? null }}</td></tr>
+                                                    </template>
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                        <td style="vertical-align: top;padding: 0 !important;white-space: nowrap;font-size:10px;">
+                                            <table class="table table-borderless table-sm last-row-border-bottom"  style="width: 100%;">
+                                                <tbody>
+                                                    <template v-for="(invoice,k) in file.invoices">
+                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">US$ {{numberFormat(invoice.value,2) }}</td></tr>
+                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;"></td></tr>
+                                                    </template>
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                        <td style="vertical-align: top;padding: 0 !important;white-space: nowrap;font-size:10px;">
+                                            <table class="table table-borderless table-sm last-row-border-bottom"   style="width: 100%;">
+                                                <tbody>
+                                                    <template v-for="(invoice,k) in file.invoices" >
+                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">US$ {{numberFormat(invoice.ram,2) }}</td></tr>
+                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{ invoice.rdt }}</td></tr>
+                                                    </template>
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                        <td style="vertical-align: top;padding: 0 !important;white-space: nowrap;font-size:10px;">
+                                            <table class="table table-borderless table-sm last-row-border-bottom"  style="width: 100%;">
+                                                <tbody>
+                                                    <template v-for="(invoice,k) in file.invoices">
+                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{invoice.bank_bill_no }}</td></tr>
+                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{ invoice.bank_sub_date }}</td></tr>
+                                                    </template>
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                        <td style="vertical-align: top;padding: 0 !important;white-space: nowrap;font-size:10px;">
+                                            <table class="table table-borderless table-sm last-row-border-bottom"  style="width: 100%;">
+                                                <tbody>
+                                                    <template v-for="(invoice,k) in file.invoices">
+                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{invoice.exp_no }}</td></tr>
+                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{ invoice.exp_date }}</td></tr>
+                                                    </template>
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                        <td style="vertical-align: top;padding: 0 !important;white-space: nowrap;font-size:10px;">
+                                            <table class="table table-borderless table-sm last-row-border-bottom"  style="width: 100%;">
+                                                <tbody>
+                                                    <template v-for="(invoice,k) in file.invoices">
+                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{invoice.bl_no }}</td></tr>
+                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{ invoice.bl_date }}</td></tr>
+                                                    </template>
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                        <td style="vertical-align: top;white-space: nowrap;font-size:10px;text-align: center;">{{ numberFormat(file.total_remaining_fab_qty,2) }}</td>
+                                        <td style="vertical-align: top;white-space: nowrap;font-size:10px;text-align: center;">NILL</td>
+                                        <td style="vertical-align: top;white-space: nowrap;font-size:10px;text-align: center;">{{ file.fno }}</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -187,19 +276,72 @@
                 print.render(document.getElementById("printarea"));
             },
 
+            // excelDownload() {
+            //     document.querySelector('.table-borderless').setAttribute('border', '1');
+            //     var myBlob =  new Blob( [$("#printarea").html()] , {type:'application/vnd.ms-excel'});
+            //     var url = window.URL.createObjectURL(myBlob);
+            //     var a = document.createElement("a");
+            //     document.body.appendChild(a);
+            //     a.href = url;
+            //     a.download = "import-export-performance"+this.item.fno+".xls";
+            //     a.click();
+            //     setTimeout(function() {window.URL.revokeObjectURL(url);},0);
+            //     document.querySelector('.table-borderless').removeAttribute('border');
+            // },
             excelDownload() {
-                var myBlob =  new Blob( [$("#printarea").html()] , {type:'application/vnd.ms-excel'});
-                var url = window.URL.createObjectURL(myBlob);
-                var a = document.createElement("a");
-                document.body.appendChild(a);
-                a.href = url;
-                a.download = "import-export-performance"+this.item.fno+".xls";
-                a.click();
-                setTimeout(function() {window.URL.revokeObjectURL(url);},0);
-            },
-            numberFormat(value)
+    // Clone the print area HTML
+    let printAreaClone = document.querySelector('#printarea').cloneNode(true);
+
+    // Apply inline styles
+    printAreaClone.querySelectorAll('td').forEach(td => {
+        td.style.textAlign = 'center';
+        td.style.fontSize = '10px';
+        td.style.padding = '0';
+    });
+
+    printAreaClone.querySelectorAll('.last-row-border-bottom tr:nth-child(even) td').forEach(td => {
+        td.style.borderBottom = '1px solid #000';
+    });
+
+    printAreaClone.querySelectorAll('.each-row-border-bottom tr td').forEach(td => {
+        td.style.borderBottom = '1px solid #000';
+    });
+
+    printAreaClone.querySelectorAll('.border-bottom').forEach(td => {
+        td.style.borderBottom = '1px solid #000';
+    });
+
+    printAreaClone.querySelectorAll('.border-left').forEach(td => {
+        td.style.borderLeft = '1px solid #000';
+    });
+
+    printAreaClone.querySelectorAll('.border-right').forEach(td => {
+        td.style.borderRight = '1px solid #000';
+    });
+
+    printAreaClone.querySelector('.table-borderless').setAttribute('border', '1');
+    printAreaClone.querySelector('.table-borderless').style.borderCollapse = 'collapse';
+
+    // Generate the Excel file
+    var myBlob = new Blob([printAreaClone.outerHTML], { type: 'application/vnd.ms-excel' });
+    var url = window.URL.createObjectURL(myBlob);
+    var a = document.createElement("a");
+    document.body.appendChild(a);
+    a.href = url;
+    a.download = "import-export-performance" + this.item.fno + ".xls";
+    a.click();
+
+    // Cleanup
+    setTimeout(function() {
+        window.URL.revokeObjectURL(url);
+        a.remove();
+    }, 0);
+},
+
+
+            numberFormat(value,decimal)
             {
-                return new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(value);
+                return new Intl.NumberFormat('en-IN',{ minimumFractionDigits: decimal }).format(value);
             },
             dateFormat(date)
             {
@@ -226,4 +368,13 @@
 .summary-btn.active {
     box-shadow: inset 7px 6px 15px -7px rgba(0, 0, 0, 0.17), inset -6px -5px 26px -6px rgba(255, 255, 255, 0.6);
 }
+.sticky-head2{position: sticky;top: 42px;background: white;}
+.content-table td{text-align: center;font-size: 10px !important;padding:0 !important;}
+.content-table td table td{text-align: center;height: 20px !important;font-size: 10px !important;}
+.last-row-border-bottom tr:nth-child(even) td{border-bottom: 1px solid #dee2e6;}
+.each-row-border-bottom tr td{border-bottom: 1px solid #dee2e6;}
+.border-bottom{border-bottom: 1px solid #dee2e6;}
+.border-left{border-left: 1px solid #dee2e6;}
+.border-right{border-right: 1px solid #dee2e6;}
+.table-borderlss{border-collapse: collapse !important;}
 </style>

@@ -8635,10 +8635,9 @@ class ReportBuilderController extends Controller
         ->join('mbmcomm.export_master as e','ep.export_master_id','e.id')
         ->join('mr_purchase_order as p','ep.mr_purchase_order_id','p.po_id')
         ->join('mr_order_entry as o','p.mr_order_entry_order_id','o.order_id')
-        ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
         ->whereIn('e.lc_type',[1,2])
         ->whereIn('e.file_id',$file_id)
-        ->selectRaw("e.file_id,ep.inv_qty,o.order_id,s.stl_description")
+        ->selectRaw("e.file_id,ep.inv_qty,o.order_id")
         ->get();
         $orderIds = collect($order_consumptoin)->pluck('order_id')->unique()->all();
 
@@ -8653,16 +8652,22 @@ class ReportBuilderController extends Controller
                         WHERE bom_inner.order_id = o.order_id
                     )'));
             })
+            ->leftJoin('mr_article as a', 'bom.mr_article_id', '=', 'a.id')
             ->where('bom.mr_material_category_mcat_id', 1)
             ->whereIn('o.order_id',$orderIds)
-            ->select('o.order_id','bom.consumption')
+            ->select('o.order_id','bom.consumption','a.construction','bom.mr_article_id')
             ->get()->keyBy('order_id');
+
         $file_export_garments_qty = $order_consumptoin->map(function($q) use ($order_fabric_consumption){
             $q->gmt_qty = $q->inv_qty * ($order_fabric_consumption[$q->order_id]->consumption??0);
+            $q->construction = $order_fabric_consumption[$q->order_id]->construction ?? null;
             return $q;
         })->groupBy('file_id')->map(function($f){
-            return number_format($f->sum('gmt_qty'),2,'.','');
+            return (Object)['gmt_qty'=>number_format($f->sum('gmt_qty'),2,'.',''),'construction' => collect($f)->whereNotNull('construction')->sortByDesc(function ($item) {
+                return strlen($item->construction);
+            })->first()->construction ?? null];
         });
+
         $currencies =  DB::table('currencies')->select('id','currency_name','currency_symbol')->get()->keyBy('id');
         $file_data = [];
         $key = 0;
@@ -8677,12 +8682,12 @@ class ReportBuilderController extends Controller
             $file_data[$key]['consignments'] = $consignments[$file->id] ?? [];
             $file_data[$key]['ud_list'] = $ud[$file->id] ?? [];
             $file_data[$key]['invoices'] = $invoices[$file->id] ?? [];
-            $file_data[$key]['description'] = collect($order_consumptoin)->where('file_id',$file->id)->first()->stl_description ?? '';
+            $file_data[$key]['construction'] = $file_export_garments_qty[$file->id]->construction ?? null;
 
 
             $file_data[$key]['total_imp_gmt_qty'] = $file_import_garments_qty[$file->id]->garments_qty ?? 0;
             $file_data[$key]['total_imp_fab_qty'] = collect($file_data[$key]['consignments'])->sum('imp_qty') ?? 0;
-            $file_data[$key]['total_exp_fab_qty'] = $file_export_garments_qty[$file->id] ?? 0;
+            $file_data[$key]['total_exp_fab_qty'] = $file_export_garments_qty[$file->id]->gmt_qty ?? 0;
             $file_data[$key]['total_exp_qty'] = isset($invoices[$file->id]) ? collect($invoices[$file->id])->sum('qty') : 0;
             $file_data[$key]['total_remaining_fab_qty'] = $file_data[$key]['total_imp_fab_qty'] - $file_data[$key]['total_exp_fab_qty'];
             $file_data[$key]['rows'] = count($file_data[$key]['invoices']);

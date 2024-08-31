@@ -139,8 +139,11 @@
                         <div class="col">
                             Details
                         </div>
+                        <div class="col text-center" v-if="roll_ids.length > 0">
+                            <b>Selected Rolls: {{ roll_ids.length }}, Total selected yds: {{ total_selected_yds }}</b>
+                        </div>
                         <div class="col text-right pa-7">
-                            <button v-if="rolls.length > 0" type="button" class="btn btn-sm btn-outline-success" @click="approvedUpdate"> <i class="fa fa-check"></i> Approved</button>
+                            <button v-if="roll_ids.length > 0" type="button" class="btn btn-sm btn-outline-success" @click="approvedUpdate"> <i class="fa fa-check"></i> Approved</button>
                         </div>
                     </div>
                 </div>
@@ -151,7 +154,7 @@
                                 <thead class="top_fixed_area">
                                     <tr class="text-center active">
                                         <th class="capitalize cursor-pointer text-center" width="50">
-                                            <!-- <input type="checkbox" id="check_all" v-model="isCheckAll" style="width:20px; height: 20px;"> -->
+                                            <input type="checkbox" id="check_all" v-model="isCheckAll" style="width:20px; height: 20px;" @click="checkAll($event)">
                                         </th>
                                         <th class="vertical-align" width="80">Sup Roll</th>
                                         <th class="vertical-align" width="120">
@@ -184,8 +187,7 @@
                                     <template v-if="result.rolls && result.rolls.length > 0" v-for="(roll, r) in result.rolls">
                                         <tr :class="roll.is_bin == 'Yes'?'table-success':''">
                                             <td class="text-center">
-                                                <!-- <input type="checkbox" v-model="ids" :id="'checkbox_'+roll.id" :value="roll.id" @change='updateCheckall($event, value)' :disabled="roll.already_bin"> -->
-                                                <input v-if="roll.is_bin === 'No'" type="checkbox" v-model="rolls" :id="'checkbox_'+roll.roll_no" :value="roll" style="width:20px; height: 20px;">
+                                                <input v-if="roll.is_bin === 'No'" type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.roll_no" @change="onChangeRoll($event, roll)" style="width:20px; height: 20px;">
                                             </td>
                                             <td>{{ roll.sup_roll_no }}</td>
                                             <td>{{ roll.roll_no }}</td>
@@ -194,7 +196,7 @@
                                             <td>{{ roll.shade }}</td>
                                             <td>{{ roll.act_yds }}</td>
                                             <td>{{ roll.act_width }}</td>
-                                            <td>{{ roll.before_wash_width }}</td>
+                                            <td>{{ roll.inv_width }}</td>
                                             <td>{{ roll.after_clr_group_name }}</td>
                                             <td>{{ roll.art_name }}</td>
                                             <td>{{ roll.is_bin }}</td>
@@ -210,57 +212,7 @@
                                 </tbody>
                             </table>
                         </div>
-                        <!-- <table class="table table-bordered table-sm" id="app-table" v-if="result.rolls && result.rolls.length > 0">
-                            <tbody>
-                                <tr>
-                                    <th colspan="19" class="text-center">Details</th>
-                                </tr>
-                                <tr>
-                                    <th>&nbsp;</th>
-                                    <th>Serial</th>
-                                    <th>Unit</th>
-                                    <th>Supplier Roll</th>
-                                    <th>ERP Roll</th>
-                                    <th>Width</th>
-                                    <th>Inv Yd.</th>
-                                    <th>Inv Mtr.</th>
-                                    <th>Buyer</th>
-                                    <th>Supplier</th>
-                                    <th>Style</th>
-                                    <th>Order</th>
-                                    <th>PO</th>
-                                    <th>Article</th>
-                                    <th>Color</th>
-                                    <th>Shade</th>
-                                    <th>Shrinkage Group</th>
-                                    <th>Shrinkage Length</th>
-                                    <th>Shrinkage Width</th>
-                                </tr>
-                                <tr v-for="(roll, r) in result.rolls" :key="r">
-                                    <td>
-                                        
-                                    </td>
-                                    <td>{{ r + 1 }}</td>
-                                    <td>{{ roll.unit }}</td>
-                                    <td>{{ roll.sup_roll_no }}</td>
-                                    <td>{{ roll.roll_no }}</td>
-                                    <td>{{ roll.act_witdh ?? roll.inv_width }}</td>
-                                    <td>{{ roll.inv_yds }}</td>
-                                    <td>{{ roll.inv_mtr }}</td>
-                                    <td>{{ roll.buyer }}</td>
-                                    <td>{{ roll.supplier }}</td>
-                                    <td>{{ roll.style }}</td>
-                                    <td>{{ roll.order }}</td>
-                                    <td>{{ roll.po }}</td>
-                                    <td>{{ roll.article }}</td>
-                                    <td>{{ roll.after_clr_group_name }}</td>
-                                    <td>{{ roll.shade ?? '-' }}</td>
-                                    <td>{{ roll.shrinkage_group ?? '-' }}</td>
-                                    <td>{{ roll.shrinkage_length ?? '-' }}</td>
-                                    <td>{{ roll.shrinkage_width ?? '-' }}</td>
-                                </tr>
-                            </tbody>
-                        </table> -->
+                        
                     </div>
                     <div class="panel panel-info border-panel">
                         <div class="panel-body">
@@ -348,6 +300,7 @@
                     remarks: null,
                 },
                 rolls: [],
+                roll_ids: [],
                 styleFromPi: [],
                 orderFromPi: [],
                 poFromPi: [],
@@ -363,7 +316,8 @@
                 disableGetRollBtn: false,
                 disableSaveBtn: false,
                 base_result:[],
-                result:[]
+                result:[],
+                checked_qty: 0
             };
         },
         props:['attributes'],
@@ -376,13 +330,13 @@
             this.fields.unit_id = this.attributes.unit_id;
         },
         computed: {
-            isChecked() {
-                let checkedRolls = this.rolls.filter(roll => roll.checked)
-                if (checkedRolls.length > 0) {
-                    return true;
-                }
-
-                return false
+            total_selected_yds() {
+                return this.base_result.rolls.reduce((yds, val) => {
+                    if (this.roll_ids.includes(val.roll_no)) {
+                        yds += parseFloat(val.act_yds);
+                    }
+                    return yds;
+                }, 0);
             },
             excelDownloadUrl() {
                 let rolls = [];
@@ -401,9 +355,6 @@
 
                 return false
             }
-            // po() {
-            //     return this.poFromPi;
-            // }
         },
         methods: {
             onChallanSearch(search, loading) {
@@ -438,8 +389,8 @@
             async getAllRolls() {
                 this.itemLoading = true;
                 this.disableGetRollBtn = true;
-                this.base_result = [];
-                this.result = [];
+                // this.base_result = [];
+                // this.result = [];
                 await axios.get(this.url+'/store_inventory/challan-roll-info', {
                         params: this.challans
                     })
@@ -480,17 +431,23 @@
                 }
                 if (flag === 1) {
                     $('.app-loader').show();
+                    // let selectedRoll = [];
+                    // $.each(this.rolls, function(index, val){
+                    //     selectedRoll.push(val.roll_no);
+                    // });
                     let data = {
                         search: this.search,
                         rolls: this.base_result.rolls,
                         order_list: this.base_result.orderData,
+                        selected_rolls: this.roll_ids,
                     };
                     await axios.post(this.url+'/store_inventory/challan-filter-roll-info', data)
                     .then(response => {
                         $('.app-loader').hide();
-                        console.log(this.search)
+                        // console.log(this.search)
                         if(response.data.type === 'success'){
                             this.result.rolls = response.data.values.rolls;
+                            this.checkStatus();
                             this.result.shrinkageWiseRoll = response.data.values.shrinkageWiseRoll;
                             this.result.roll_summary = response.data.values.roll_summary;
                             if(this.search.colors == null || this.search.colors.length == 0){
@@ -530,32 +487,33 @@
                 let checkedRoll = this.rolls.filter(r => r.checked)
                 let data = Object.assign({}, { rolls: checkedRoll }, this.fields);
                 await http.post('store_inventory/roll-update', data)
-                            .then(response => {
-                                this.disableSaveBtn = false;
-                                if (response.data.message) {
-                                    $.notify(response.data.message, 'success');
-                                }
-                                if (response.data.rolls.length == 0) {
-                                    this.getAllRolls();
-                                } else {
-                                    let rolls = response.data.rolls;
+                .then(response => {
+                    this.disableSaveBtn = false;
+                    if (response.data.message) {
+                        $.notify(response.data.message, 'success');
+                    }
+                    if (response.data.rolls.length == 0) {
+                        this.getAllRolls();
+                    } else {
+                        let rolls = response.data.rolls;
 
-                                    rolls.map(roll => {
-                                        let index = this.rolls.findIndex(r => r.roll_no == roll.roll_no)
-                                        if (index != -1) {
-                                            this.rolls[index] = roll;
-                                        }
-                                    })
-                                }
-                            })
-                            .finally(error => {
-                                this.disableSaveBtn = false;
-                            })
+                        rolls.map(roll => {
+                            let index = this.rolls.findIndex(r => r.roll_no == roll.roll_no)
+                            if (index != -1) {
+                                this.rolls[index] = roll;
+                            }
+                        })
+                    }
+                })
+                .finally(error => {
+                    this.disableSaveBtn = false;
+                })
             },
             async approvedUpdate(){
                 $('.app-loader').show();
                 let data = {
-                    rolls: this.rolls,
+                    selected_roll_ids: this.roll_ids,
+                    rolls: this.base_result.rolls,
                     fields: this.fields,
                 };
                 await http.post('store_inventory/challan-roll-approved', data)
@@ -574,7 +532,8 @@
             async formSubmit(){
                 $('.app-loader').show();
                 let data = {
-                    rolls: this.rolls,
+                    selected_roll_ids: this.roll_ids,
+                    rolls: this.base_result.rolls,
                     fields: this.fields,
                 };
                 await http.post('store_inventory/challan-roll-update', data)
@@ -612,7 +571,48 @@
                         $('.app-loader').hide(); 
                     })
                 }
+            },
+            onChangeRoll(event, roll){
+                if (event.target.checked) {
+                    this.roll_ids.push(roll.roll_no);
+                }else{
+                    const index = this.roll_ids.indexOf(roll.roll_no);
+                    if (index !== -1) {
+                        this.roll_ids.splice(index, 1); // Remove unchecked item from this.rolls
+                    }
+                }
+                this.checkStatus()
+            },
+            checkAll(event) {
+                if (event.target.checked) {
+                    // User is checking all items
+                    this.isCheckAll = true;
+                    this.result.rolls.forEach((item) => {
+                        if (item.is_bin === 'No' && !item.checked) {
+                            item.checked = true;
+                            if (!this.roll_ids.includes(item.roll_no)) {
+                                this.roll_ids.push(item.roll_no);
+                            }
+                        }
+                    });
+                } else {
+                    // User is unchecking all items
+                    this.isCheckAll = false;
+                    this.result.rolls.forEach((item) => {
+                        if (item.checked) {
+                            item.checked = false;
+                            const index = this.roll_ids.indexOf(item.roll_no);
+                            if (index !== -1) {
+                                this.roll_ids.splice(index, 1); // Remove unchecked item from this.rolls
+                            }
+                        }
+                    });
+                }
+            },
+            checkStatus(){
+                this.isCheckAll = this.result.rolls.every(item => item.checked);
             }
+
         },
     };
 </script>

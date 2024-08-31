@@ -638,6 +638,26 @@
                                     <label class="custom-control-label cursor-pointer" for="rdt_type"> RDT </label>
                                 </div>
                             </div>
+                            <div class="row" v-if="fields.report_type === 'import_export_performance'">
+                                <div class="col-md-6" >
+                                    <div class="form-group has-float-label" >
+                                        <input type="date" class="form-control" v-model="fields.ie_from_date"/>
+                                        <label for="ie_from_date"> From Date </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group has-float-label">
+                                        <input type="date" class="form-control" v-model="fields.ie_to_date" />
+                                        <label for="ie_to_date">To Date </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group has-float-label">
+                                        <input type="text" class="form-control" v-model="fields.licence_no" />
+                                        <label for="licence_no">Licence No </label>
+                                    </div>
+                                </div>
+                            </div>
                             <div
                                 class="row"
                                 id="range-form"
@@ -1215,6 +1235,9 @@ export default {
                 lc_app_bank: 0,
                 consignment_type:1,
                 export_invoices:"",
+                ie_from_date:"",
+                ie_to_date:"",
+                licence_no:"",
                 columns: [
                     { sl: 1, name: "file_no" },
                     { sl: 2, name: "import_l_c_number" },

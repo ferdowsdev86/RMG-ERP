@@ -1,6 +1,7 @@
 @php
 $no_of_wash = $export['inspection_data'][0]->wash_data->count();
 @endphp
+
 <table>
     <thead>
         <tr>
@@ -149,12 +150,25 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
                 </td>
 
                 <td colspan="6"></td>
+                <td colspan="1" style="font-size: large;text-align: right;">
+                    <b>Supplier/Mill:</b>
+                </td>
+                <td colspan="2" style="font-size: large;">
+                    <b>
+                        {{ $export['gate']->supplier_name}}
+                    </b>
+                </td>
+                <td style="font-size: large;">
+                    <b>
+                        {{ $export['inspection_data']->count()}}
+                    </b>
+                </td>
                 @if ($no_of_wash==1)
                 <td colspan="3" style=" font-weight: bold; border: 1px solid black;">
                     {{$shrinkageGroupDataLastPart[2]??''}}
                 </td>
                 @else
-                <td colspan="{{ (4*($no_of_wash-1)) }}"></td>
+                {{-- <td colspan="{{ (4*($no_of_wash-1)) }}"></td> --}}
                 <td colspan="3" style=" font-weight: bold; border: 1px solid black;">
                     {{$shrinkageGroupDataLastPart[2]??''}}
                 </td>
@@ -166,9 +180,20 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
                         PC9/Style:
                     </b>
                 </td>
-                <td style="font-size: large;" colspan="4">
+                <td colspan="4" style="font-size: large;">
                     <b>
                         {{ $export['imploded_stls'] }}
+                    </b>
+                </td>
+                <td colspan="4">&nbsp;</td>
+                <td style="font-size: large; text-align: right">
+                    <b>
+                        Wash Detail:
+                    </b>
+                </td>
+                <td colspan="3" style="font-size: large;">
+                    <b>
+                        --
                     </b>
                 </td>
             </tr>
@@ -183,18 +208,12 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
                         {{ $export['gate'][0]['challan_no'] }}
                     </b>
                 </td>
-                <td style="font-size: large;">
+                <td colspan="6" style="font-size: large;"></td>
+                <td style="text-align: right"><b>Fabric Content:</b></td>
+                <td colspan="3" style="font-size: large;">
                     <b>
-
+                        --
                     </b>
-                </td>
-                <td style="font-size: large;">
-                    <b>
-
-                    </b>
-                </td>
-                <td></td>
-                <td>
                 </td>
             </tr>
         @elseif (collect($export['shrinkageGroupData'])->count()==3)
@@ -202,44 +221,31 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             $shrinkageGroupDataArray=collect($export['shrinkageGroupData'])->values()->toArray();
             @endphp
             <tr>
-                <td style="font-size: large;">
-                    <b>
-                        Buyer:
-                    </b>
-                </td>
-                <td style="font-size: large;">
-                    <b>
-                        {{ $export['gate']->buyer_name }}
-                    </b>
-                </td>
-                <td style="font-size: large;background:#ffd966;">
-                    <b>
-                        {{ $export['gate']->buyer_name }}
-                    </b>
-                </td>
-                <td colspan="4"></td>
+                <td colspan="7"></td>
                 @foreach ($export['po_data'] as $po)
                 <td style="text-align: center;"><b>{{ $po['order_code'] }}</b></td>
                 @endforeach
+                @if ($no_of_wash==1)
+                <td colspan="4" style=" font-weight: bold; border: 1px solid black;">
+                    {{$shrinkageGroupDataArray[0]}}
+                </td>
+                @else
+                <td colspan="{{ (4*($no_of_wash-1)) }}"></td>
+                <td colspan="4" style=" font-weight: bold; border: 1px solid black;">
+                    {{$shrinkageGroupDataArray[0]}}
+                </td>
+                @endif
+                <td colspan="2">&nbsp;</td>
+                
+                <td>
+                    <b>
+                        {{ $export['additional_info']->ex_factory_dt??null }}
+                    </b>
+                </td>
 
             </tr>
             <tr>
-                <td style="font-size: large;">
-                    <b>
-                        PC9/Style:
-                    </b>
-                </td>
-                <td style="font-size: large;">
-                    <b>
-                        {{ $export['imploded_stls'] }}
-                    </b>
-                </td>
-                <td style="font-size: large;">
-                    <b>
-
-                    </b>
-                </td>
-                <td colspan="2">&nbsp;</td>
+                <td colspan="5">&nbsp;</td>
                 <td colspan="2" style="font-size: large;background: #ffff00;">
                     <b>
                         Group&nbsp;Qty:
@@ -249,46 +255,22 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
                 @foreach ($export['po_data'] as $po)
                 <td style="text-align: center;"><b>{{ $po['order_qty'] }} pcs</b></td>
                 @endforeach
-                <td colspan="4">
-                </td>
+                
                 @if ($no_of_wash==1)
                 <td colspan="4" style=" font-weight: bold; border: 1px solid black;">
-                    {{$shrinkageGroupDataArray[0]}}
+                    {{$shrinkageGroupDataArray[2]??''}}
                 </td>
                 @else
                 <td colspan="{{ (4*($no_of_wash-1)) }}"></td>
                 <td colspan="4" style=" font-weight: bold; border: 1px solid black;">
-                    {{$shrinkageGroupDataArray[0]}}
+                    {{$shrinkageGroupDataArray[2]??''}}
                 </td>
                 @endif
-                <td colspan="2">&nbsp;</td>
-                
-                <td>
-                    <b>
-                        {{ $export['additional_info']->ex_factory_dt??null }}
-                    </b>
-                </td>
-                <td>
-                </td>
                 
             </tr>
             
             <tr>
-                <td style="font-size: large;">
-                    <b>
-                        Invoice#
-                    </b>
-                </td>
-                <td style="font-size: large;">
-                    <b>
-                        {{ $export['gate'][0]['challan_no'] }}
-                    </b>
-                </td>
-                <td colspan="3" style="font-size: large;">
-                    <b>
-
-                    </b>
-                </td>
+                <td colspan="5">&nbsp;</td>
                 <td colspan="2" style="font-size: large;background: #ffff00;">
                     <b>
                         Ex&nbsp;Fty&nbsp;Dt:
@@ -297,30 +279,92 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
                 @foreach ($export['po_data'] as $po)
                 <td style="text-align: center;"><b>{{ $po['ex_fty_date'] }}</b></td>
                 @endforeach
-                <td colspan="4"></td>
+                
                 @if ($no_of_wash==1)
                 <td colspan="4" style=" font-weight: bold; border: 1px solid black;">
-                    {{$shrinkageGroupDataArray[2]??''}}
+                    {{$shrinkageGroupDataArray[1]??''}}
                 </td>
                 @else
                 <td colspan="{{ (4*($no_of_wash-1)) }}"></td>
                 <td colspan="4" style=" font-weight: bold; border: 1px solid black;">
-                    {{$shrinkageGroupDataArray[2]??''}}
+                    {{$shrinkageGroupDataArray[1]??''}}
                 </td>
                 @endif
+                
             </tr>
             <tr>
-                <td colspan="13"></td>
-                @if ($no_of_wash==1)
-                <td colspan="4" style=" font-weight: bold; border: 1px solid black;">
-                    {{$shrinkageGroupDataArray[1]??''}}
+                <td style="font-size: large;">
+                    <b>
+                        Buyer:
+                    </b>
                 </td>
-                @else
-                <td colspan="{{ (4*($no_of_wash-1)) }}"></td>
-                <td colspan="4" style=" font-weight: bold; border: 1px solid black;">
-                    {{$shrinkageGroupDataArray[1]??''}}
+                <td style="font-size: large;">
+                    <b>
+                        {{ $export['gate']->buyer_name }}
+                    </b>
                 </td>
-                @endif
+                <td style="font-size: large;background:#ffd966;">
+                    <b>
+                        {{ $export['gate']->buyer_name }}
+                    </b>
+                </td>
+
+                <td colspan="6"></td>
+                <td colspan="1" style="font-size: large;text-align: right;">
+                    <b>Supplier/Mill:</b>
+                </td>
+                <td colspan="2" style="font-size: large;">
+                    <b>
+                        {{ $export['gate']->supplier_name}}
+                    </b>
+                </td>
+                <td style="font-size: large;">
+                    <b>
+                        {{ $export['inspection_data']->count()}}
+                    </b>
+                </td>
+            </tr>
+            <tr>
+                <td style="font-size: large;">
+                    <b>
+                        PC9/Style:
+                    </b>
+                </td>
+                <td colspan="4" style="font-size: large;">
+                    <b>
+                        {{ $export['imploded_stls'] }}
+                    </b>
+                </td>
+                <td colspan="4">&nbsp;</td>
+                <td style="font-size: large; text-align: right">
+                    <b>
+                        Wash Detail:
+                    </b>
+                </td>
+                <td colspan="3" style="font-size: large;">
+                    <b>
+                        --
+                    </b>
+                </td>
+            </tr>
+            <tr>
+                <td style="font-size: large;">
+                    <b>
+                        Invoice#
+                    </b>
+                </td>
+                <td colspan="2" style="font-size: large;">
+                    <b>
+                        {{ $export['gate'][0]['challan_no'] }}
+                    </b>
+                </td>
+                <td colspan="6" style="font-size: large;"></td>
+                <td style="text-align: right"><b>Fabric Content:</b></td>
+                <td colspan="3" style="font-size: large;">
+                    <b>
+                        --
+                    </b>
+                </td>
             </tr>
 
         @elseif (collect($export['shrinkageGroupData'])->count()==2)
@@ -328,6 +372,59 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             $shrinkageGroupDataArray=collect($export['shrinkageGroupData'])->values()->toArray();
             @endphp
             <tr>
+                <td colspan="7"></td>
+                @foreach ($export['po_data'] as $po)
+                <td style="text-align: center;"><b>{{ $po['order_code'] }}</b></td>
+                @endforeach
+                @if ($no_of_wash==1)
+                <td colspan="3" style=" font-weight: bold; border: 1px solid black;">
+                    {{$shrinkageGroupDataArray[0]}}
+                </td>
+                @else
+                <td colspan="{{ (4*($no_of_wash-1)) }}"></td>
+                <td colspan="3" style=" font-weight: bold; border: 1px solid black;">
+                    {{$shrinkageGroupDataArray[0]??''}}
+                </td>
+                @endif
+            </tr>
+            <tr>
+                <td colspan="5">&nbsp;</td>
+                <td colspan="2" style="font-size: large;background: #ffff00;">
+                    <b>
+                        Group&nbsp;Qty:
+                    </b>
+                </td>
+                @foreach ($export['po_data'] as $po)
+                <td style="text-align: center;"><b>{{ $po['order_qty'] }} pcs</b></td>
+                @endforeach
+                
+                @if ($no_of_wash==1)
+                <td colspan="3" style=" font-weight: bold; border: 1px solid black;">
+                    {{$shrinkageGroupDataArray[1]??''}}
+                </td>
+                @else
+                <td colspan="{{ (4*($no_of_wash-1)) }}"></td>
+                <td colspan="3" style=" font-weight: bold; border: 1px solid black;">
+                    {{$shrinkageGroupDataArray[1]??''}}
+                </td>
+                @endif
+
+            </tr>
+            <tr>
+                <td colspan="5"></td>
+                <td colspan="2" style="font-size: large;background: #ffff00;">
+                    <b>
+                        Ex&nbsp;Fty&nbsp;Dt:
+                    </b>
+                </td>
+                @foreach ($export['po_data'] as $po)
+                <td style="text-align: center;"><b>{{ $po['ex_fty_date'] }}</b></td>
+                @endforeach
+                <td colspan="2"></td>
+            </tr>
+            
+            
+            <tr>
                 <td style="font-size: large;">
                     <b>
                         Buyer:
@@ -343,19 +440,9 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
                         {{ $export['gate']->buyer_name }}
                     </b>
                 </td>
-                <td style="font-size: large;background: #ffff00;">
-                    <b>
-                        Group&nbsp;Qty:
-                    </b>
-                </td>
-                <td>
-                    <b>
-                        {{ $export['additional_info']->group_qty??null }}
-                    </b>
-                </td>
-                <td>
-                </td>
-                {{-- <td colspan="2" style="font-size: large;text-align: right;">
+
+                <td colspan="6"></td>
+                <td colspan="1" style="font-size: large;text-align: right;">
                     <b>Supplier/Mill:</b>
                 </td>
                 <td colspan="2" style="font-size: large;">
@@ -367,16 +454,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
                     <b>
                         {{ $export['inspection_data']->count()}}
                     </b>
-                </td> --}}
-                @if ($no_of_wash==1)
-                <td colspan="3" style=" font-weight: bold; border: 1px solid black;">
                 </td>
-                @else
-                <td colspan="{{ (4*($no_of_wash-1)) }}"></td>
-                <td colspan="3" style=" font-weight: bold; border: 1px solid black;">
-                </td>
-                @endif
-
             </tr>
             <tr>
                 <td style="font-size: large;">
@@ -384,247 +462,51 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
                         PC9/Style:
                     </b>
                 </td>
-                <td style="font-size: large;">
+                <td colspan="4" style="font-size: large;">
                     <b>
                         {{ $export['imploded_stls'] }}
                     </b>
                 </td>
-                <td style="font-size: large;">
+                <td colspan="4">&nbsp;</td>
+                <td style="font-size: large; text-align: right">
                     <b>
-
+                        Wash Detail:
                     </b>
                 </td>
-                <td style="font-size: large;background: #ffff00;">
+                <td colspan="3" style="font-size: large;">
                     <b>
-                        Ex&nbsp;Fty&nbsp;Dt:
-                    </b>
-                </td>
-                <td>
-                    <b>
-                        {{ $export['additional_info']->ex_factory_dt??null }}
-                    </b>
-                </td>
-                <td>
-                </td>
-                {{-- <td colspan="2" style="font-size: large;text-align: right;">
-                    <b> Wash&nbsp;Detail:</b>
-                </td>
-                <td style="font-size: large;">
-                    <b>
-                        {{ $export['additional_info']->wash_detail??null }}
-                    </b>
-                </td> --}}
-                <td colspan="2"></td>
-                @if ($no_of_wash==1)
-                <td colspan="3" style=" font-weight: bold; border: 1px solid black;">
-                    {{$shrinkageGroupDataArray[0]}}
-                </td>
-                @else
-                <td colspan="{{ (4*($no_of_wash-1)) }}"></td>
-                <td colspan="3" style=" font-weight: bold; border: 1px solid black;">
-                    {{$shrinkageGroupDataArray[0]??''}}
-                </td>
-                @endif
-            </tr>
-            @if(strpos($export['orders'], ',') == false)
-            <tr>
-                <td style="font-size: large;">
-                    <b>
-                        Orders:
-                    </b>
-                </td>
-                <td style="font-size: large;">
-                    <b>
-                        {{ $export['orders'] }}
+                        --
                     </b>
                 </td>
             </tr>
-            @endif
             <tr>
                 <td style="font-size: large;">
                     <b>
                         Invoice#
                     </b>
                 </td>
-                <td style="font-size: large;">
+                <td colspan="2" style="font-size: large;">
                     <b>
                         {{ $export['gate'][0]['challan_no'] }}
                     </b>
                 </td>
-                <td style="font-size: large;">
+                <td colspan="6" style="font-size: large;"></td>
+                <td style="text-align: right"><b>Fabric Content:</b></td>
+                <td colspan="3" style="font-size: large;">
                     <b>
-
+                        --
                     </b>
                 </td>
-                <td style="font-size: large;">
-                    <b>
-
-                    </b>
-                </td>
-                <td></td>
-                <td>
-                </td>
-                {{-- <td colspan="2" style="font-size: large;text-align: right;">
-                    <b>Fabric&nbsp;content:</b>
-                </td>
-                <td style="font-size: large;">
-                    <b>
-                        {{ $export['additional_info']->fabric_content??null }}
-                    </b>
-                </td> --}}
-                <td colspan="2"></td>
-                @if ($no_of_wash==1)
-                <td colspan="3" style=" font-weight: bold; border: 1px solid black;">
-                    {{$shrinkageGroupDataArray[1]??''}}
-                </td>
-                @else
-                <td colspan="{{ (4*($no_of_wash-1)) }}"></td>
-                <td colspan="3" style=" font-weight: bold; border: 1px solid black;">
-                    {{$shrinkageGroupDataArray[1]??''}}
-                </td>
-                @endif
             </tr>
         @elseif (collect($export['shrinkageGroupData'])->count()==1)
             @php
             $shrinkageGroupDataArray=collect($export['shrinkageGroupData'])->values()->toArray();
             @endphp
             <tr>
-                <td style="font-size: large;">
-                    <b>
-                        Buyer:
-                    </b>
-                </td>
-                <td style="font-size: large;">
-                    <b>
-                        {{ $export['gate']->buyer_name }}
-                    </b>
-                </td>
-                <td style="font-size: large;background:#ffd966;">
-                    <b>
-                        {{ $export['gate']->buyer_name }}
-                    </b>
-                </td>
-                <td style="font-size: large;background: #ffff00;">
-                    <b>
-                        Group&nbsp;Qty:
-                    </b>
-                </td>
-                <td>
-                    <b>
-                        {{ $export['additional_info']->group_qty??null }}
-                    </b>
-                </td>
-                <td>
-                </td>
-                {{-- <td colspan="2" style="font-size: large;text-align: right;">
-                    <b>Supplier/Mill:</b>
-                </td>
-                <td colspan="2" style="font-size: large;">
-                    <b>
-                        {{ $export['gate']->supplier_name}}
-                    </b>
-                </td>
-                <td style="font-size: large;">
-                    <b>
-                        {{ $export['inspection_data']->count()}}
-                    </b>
-                </td> --}}
-                @if ($no_of_wash==1)
-                <td colspan="3" style=" font-weight: bold; border: 1px solid black;">
-                </td>
-                @else
-                <td colspan="{{ (4*($no_of_wash-1)) }}"></td>
-                <td colspan="3" style=" font-weight: bold; border: 1px solid black;">
-                </td>
-                @endif
-
-            </tr>
-            <tr>
-                <td style="font-size: large;">
-                    <b>
-                        PC9/Style:
-                    </b>
-                </td>
-                <td style="font-size: large;">
-                    <b>
-                        {{ $export['imploded_stls'] }}
-                    </b>
-                </td>
-                <td style="font-size: large;">
-                    <b>
-
-                    </b>
-                </td>
-                <td style="font-size: large;background: #ffff00;">
-                    <b>
-                        Ex&nbsp;Fty&nbsp;Dt:
-                    </b>
-                </td>
-                <td>
-                    <b>
-                        {{ $export['additional_info']->ex_factory_dt??null }}
-                    </b>
-                </td>
-                <td>
-                </td>
-                
-                <td colspan="2"></td>
-                @if ($no_of_wash==1)
-                <td colspan="3" style=" font-weight: bold; border: 1px solid black;">
-                </td>
-                @else
-                <td colspan="{{ (4*($no_of_wash-1)) }}"></td>
-                <td colspan="3" style=" font-weight: bold; border: 1px solid black;">
-                </td>
-                @endif
-            </tr>
-            @if(strpos($export['orders'], ',') == false)
-            <tr>
-                <td style="font-size: large;">
-                    <b>
-                        Orders:
-                    </b>
-                </td>
-                <td style="font-size: large;">
-                    <b>
-                        {{ $export['orders'] }}
-                    </b>
-                </td>
-            </tr>
-            @endif
-            <tr>
-                <td style="font-size: large;">
-                    <b>
-                        Invoice#
-                    </b>
-                </td>
-                <td style="font-size: large;">
-                    <b>
-                        {{ $export['gate'][0]['challan_no'] }}
-                    </b>
-                </td>
-                <td style="font-size: large;">
-                    <b>
-
-                    </b>
-                </td>
-                <td style="font-size: large;">
-                    <b>
-
-                    </b>
-                </td>
-                <td></td>
-                <td>
-                </td>
-                {{-- <td colspan="2" style="font-size: large;text-align: right;">
-                    <b>Fabric&nbsp;content:</b>
-                </td>
-                <td style="font-size: large;">
-                    <b>
-                        {{ $export['additional_info']->fabric_content??null }}
-                    </b>
-                </td> --}}
-                <td colspan="2"></td>
+                <td colspan="7"></td>
+                @foreach ($export['po_data'] as $po)
+                <td style="text-align: center;"><b>{{ $po['order_code'] }}</b></td>
+                @endforeach
                 @if ($no_of_wash==1)
                 <td colspan="3" style=" font-weight: bold; border: 1px solid black;">
                     {{$shrinkageGroupDataArray[0]}}
@@ -636,7 +518,30 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
                 </td>
                 @endif
             </tr>
-        @else
+            <tr>
+                <td colspan="5">&nbsp;</td>
+                <td colspan="2" style="font-size: large;background: #ffff00;">
+                    <b>
+                        Group&nbsp;Qty:
+                    </b>
+                </td>
+                @foreach ($export['po_data'] as $po)
+                <td style="text-align: center;"><b>{{ $po['order_qty'] }} pcs</b></td>
+                @endforeach
+
+            </tr>
+            <tr>
+                <td colspan="5"></td>
+                <td colspan="2" style="font-size: large;background: #ffff00;">
+                    <b>
+                        Ex&nbsp;Fty&nbsp;Dt:
+                    </b>
+                </td>
+                @foreach ($export['po_data'] as $po)
+                <td style="text-align: center;"><b>{{ $po['ex_fty_date'] }}</b></td>
+                @endforeach
+                <td colspan="2"></td>
+            </tr>
             <tr>
                 <td style="font-size: large;">
                     <b>
@@ -653,28 +558,21 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
                         {{ $export['gate']->buyer_name }}
                     </b>
                 </td>
-                <td style="font-size: large;background: #ffff00;">
-                    <b>
-                        Group&nbsp;Qty:
-                    </b>
-                </td>
-                <td>
-                    <b>
-                        {{ $export['additional_info']->group_qty??null }}
-                    </b>
-                </td>
-                <td>
-                </td>
-                
-                @if ($no_of_wash==1)
-                <td colspan="3" style=" font-weight: bold; border: 1px solid black;">
-                </td>
-                @else
-                <td colspan="{{ (4*($no_of_wash-1)) }}"></td>
-                <td colspan="3" style=" font-weight: bold; border: 1px solid black;">
-                </td>
-                @endif
 
+                <td colspan="6"></td>
+                <td colspan="1" style="font-size: large;text-align: right;">
+                    <b>Supplier/Mill:</b>
+                </td>
+                <td colspan="2" style="font-size: large;">
+                    <b>
+                        {{ $export['gate']->supplier_name}}
+                    </b>
+                </td>
+                <td style="font-size: large;">
+                    <b>
+                        {{ $export['inspection_data']->count()}}
+                    </b>
+                </td>
             </tr>
             <tr>
                 <td style="font-size: large;">
@@ -682,93 +580,146 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
                         PC9/Style:
                     </b>
                 </td>
-                <td style="font-size: large;">
+                <td colspan="4" style="font-size: large;">
                     <b>
                         {{ $export['imploded_stls'] }}
                     </b>
                 </td>
-                <td style="font-size: large;">
+                <td colspan="4">&nbsp;</td>
+                <td style="font-size: large; text-align: right">
                     <b>
-
+                        Wash Detail:
                     </b>
                 </td>
-                <td style="font-size: large;background: #ffff00;">
+                <td colspan="3" style="font-size: large;">
                     <b>
-                        Ex&nbsp;Fty&nbsp;Dt:
-                    </b>
-                </td>
-                <td>
-                    <b>
-                        {{ $export['additional_info']->ex_factory_dt??null }}
-                    </b>
-                </td>
-                <td>
-                </td>
-                <td colspan="2"></td>
-                @if ($no_of_wash==1)
-                <td colspan="3" style=" font-weight: bold; border: 1px solid black;">
-                </td>
-                @else
-                <td colspan="{{ (4*($no_of_wash-1)) }}"></td>
-                <td colspan="3" style=" font-weight: bold; border: 1px solid black;">
-                </td>
-                @endif
-            </tr>
-            @if(strpos($export['orders'], ',') == false)
-            <tr>
-                <td style="font-size: large;">
-                    <b>
-                        Orders:
-                    </b>
-                </td>
-                <td style="font-size: large;">
-                    <b>
-                        {{ $export['orders'] }}
+                        --
                     </b>
                 </td>
             </tr>
-            @endif
             <tr>
                 <td style="font-size: large;">
                     <b>
                         Invoice#
                     </b>
                 </td>
-                <td style="font-size: large;">
+                <td colspan="2" style="font-size: large;">
                     <b>
                         {{ $export['gate'][0]['challan_no'] }}
                     </b>
                 </td>
-                <td style="font-size: large;">
+                <td colspan="6" style="font-size: large;"></td>
+                <td style="text-align: right"><b>Fabric Content:</b></td>
+                <td colspan="3" style="font-size: large;">
                     <b>
-
+                        --
                     </b>
                 </td>
-                <td style="font-size: large;">
+            </tr>
+        @else
+            <tr>
+                <td colspan="7"></td>
+                @foreach ($export['po_data'] as $po)
+                <td style="text-align: center;"><b>{{ $po['order_code'] }}</b></td>
+                @endforeach
+            </tr>
+            <tr>
+                <td colspan="5">&nbsp;</td>
+                <td colspan="2" style="font-size: large;background: #ffff00;">
                     <b>
-
+                        Group&nbsp;Qty:
                     </b>
                 </td>
-                <td></td>
-                <td>
-                </td>
-                {{-- <td colspan="2" style="font-size: large;text-align: right;">
-                    <b>Fabric&nbsp;content:</b>
-                </td>
-                <td style="font-size: large;">
+                @foreach ($export['po_data'] as $po)
+                <td style="text-align: center;"><b>{{ $po['order_qty'] }} pcs</b></td>
+                @endforeach
+
+            </tr>
+            <tr>
+                <td colspan="5"></td>
+                <td colspan="2" style="font-size: large;background: #ffff00;">
                     <b>
-                        {{ $export['additional_info']->fabric_content??null }}
-                    </b> --}}
+                        Ex&nbsp;Fty&nbsp;Dt:
+                    </b>
                 </td>
+                @foreach ($export['po_data'] as $po)
+                <td style="text-align: center;"><b>{{ $po['ex_fty_date'] }}</b></td>
+                @endforeach
                 <td colspan="2"></td>
-                @if ($no_of_wash==1)
-                <td colspan="3" style=" font-weight: bold; border: 1px solid black;">
+            </tr>
+            <tr>
+                <td style="font-size: large;">
+                    <b>
+                        Buyer:
+                    </b>
                 </td>
-                @else
-                <td colspan="{{ (4*($no_of_wash-1)) }}"></td>
-                <td colspan="3" style=" font-weight: bold; border: 1px solid black;">
+                <td style="font-size: large;">
+                    <b>
+                        {{ $export['gate']->buyer_name }}
+                    </b>
                 </td>
-                @endif
+                <td style="font-size: large;background:#ffd966;">
+                    <b>
+                        {{ $export['gate']->buyer_name }}
+                    </b>
+                </td>
+
+                <td colspan="6"></td>
+                <td colspan="1" style="font-size: large;text-align: right;">
+                    <b>Supplier/Mill:</b>
+                </td>
+                <td colspan="2" style="font-size: large;">
+                    <b>
+                        {{ $export['gate']->supplier_name}}
+                    </b>
+                </td>
+                <td style="font-size: large;">
+                    <b>
+                        {{ $export['inspection_data']->count()}}
+                    </b>
+                </td>
+            </tr>
+            <tr>
+                <td style="font-size: large;">
+                    <b>
+                        PC9/Style:
+                    </b>
+                </td>
+                <td colspan="4" style="font-size: large;">
+                    <b>
+                        {{ $export['imploded_stls'] }}
+                    </b>
+                </td>
+                <td colspan="4">&nbsp;</td>
+                <td style="font-size: large; text-align: right">
+                    <b>
+                        Wash Detail:
+                    </b>
+                </td>
+                <td colspan="3" style="font-size: large;">
+                    <b>
+                        --
+                    </b>
+                </td>
+            </tr>
+            <tr>
+                <td style="font-size: large;">
+                    <b>
+                        Invoice#
+                    </b>
+                </td>
+                <td colspan="2" style="font-size: large;">
+                    <b>
+                        {{ $export['gate'][0]['challan_no'] }}
+                    </b>
+                </td>
+                <td colspan="6" style="font-size: large;"></td>
+                <td style="text-align: right"><b>Fabric Content:</b></td>
+                <td colspan="3" style="font-size: large;">
+                    <b>
+                        --
+                    </b>
+                </td>
             </tr>
             @endif
 
@@ -1029,4 +980,3 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
         @endforeach
     </tbody>
 </table>
-

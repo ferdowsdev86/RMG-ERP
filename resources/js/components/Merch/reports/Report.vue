@@ -3976,6 +3976,9 @@
                                                             <td v-for="(col, key2) in columnSequence" :key="bkey+'_'+key+'_'+key2" style="white-space: nowrap;" :style="numeric_columns.includes(col.name) ? 'text-align:right;' : (center_columns.includes(col.name) ? 'text-align:center;' : 'text-align:left;') ">
                                                                 <p v-if="col.name === 'wash_type'" @click="washTypeData(d)" style="cursor: pointer;font-size:11px;" class="text-success">{{ d[col.name] }}</p>
                                                                 <p v-else-if="col.name === 'order_no'" @click="orderHistory(d)" style="cursor: pointer;font-size:11px;" class="text-success">{{ d[col.name] }}</p>
+                                                                <p v-else-if="col.name === 'saved_access'" :class="parseFloat(d[col.name]||0) >= 0 ? 'text-success' : 'text-danger'">
+                                                                    {{ d[col.name] }}
+                                                                </p>
                                                                 <p style="font-size:11px;" v-else>{{ d[col.name] }}</p>
                                                             </td>
                                                             <td class="d-none hidden_button"  v-html="d['button']"></td>
@@ -3990,6 +3993,7 @@
                                                             <p style="font-size:11px;" v-else-if="col.name === 'wash_cm'"><b>{{numberFormat(buyer.reduce((total,{wash_cm}) => parseFloat(total) + parseFloat((wash_cm === 'N/A' ? 0 : wash_cm)||0),0),2)}}</b></p>
                                                             <p style="font-size:11px;" v-else-if="col.name === 'total_fob'"><b>{{numberFormat(buyer.reduce((total,{total_fob}) => parseFloat(total) + parseFloat(total_fob||0),0),2)}}</b></p>
                                                             <p style="font-size:11px;" v-else-if="col.name === 'total_receive'"><b>{{numberFormat(buyer.reduce((total,{total_receive}) => parseFloat(total) + parseFloat(total_receive||0),0),0)}}</b></p>
+                                                            <p style="font-size:11px;" v-else-if="col.name === 'booking_required_qty'"><b>{{numberFormat(buyer.reduce((total,{booking_required_qty}) => parseFloat(total) + parseFloat(booking_required_qty||0),0),0)}}</b></p>
                                                             <p style="font-size:11px;" v-else-if="col.name === 'total_issue'"><b>{{numberFormat(buyer.reduce((total,{total_issue}) => parseFloat(total) + parseFloat(total_issue||0),0),0)}}</b></p>
                                                             <p style="font-size:11px;" v-else-if="col.name === 'required_qty'"><b>{{numberFormat(buyer.reduce((total,{required_qty}) => parseFloat(total) + parseFloat(required_qty||0),0),0)}}</b></p>
                                                             <p style="font-size:11px;" v-else-if="col.name === 'total_return'"><b>{{numberFormat(buyer.reduce((total,{total_return}) => parseFloat(total) + parseFloat(total_return||0),0),0)}}</b></p>
@@ -4042,9 +4046,10 @@
                                                                 <p v-else-if="col.name === 'pi_date' || col.name === 'stl_no'" style="white-space:nowrap; text-wrap: nowrap; display:flex;">
                                                                     {{ d[col.name] }}
                                                                 </p>
-                                                                <a v-else-if="col.name === 'supplier'" class="text-black"data-toggle="tooltip" data-placement="top" title="" :data-original-title="d.supplier_full" style="white-space:nowrap; text-wrap: nowrap; display:flex;">
+                                                                <a v-else-if="col.name === 'supplier'" class="text-black" data-toggle="tooltip" data-placement="top" title="" :data-original-title="d.supplier_full" style="white-space:nowrap; text-wrap: nowrap; display:flex;">
                                                                     {{ d[col.name] }}
                                                                 </a>
+
                                                                 <p v-else>
                                                                     {{ d[col.name] }}
                                                                 </p>
@@ -4446,8 +4451,9 @@ export default {
             reservation_search_params: {},
             washType: [],
             orderSummaryFlag:false,
-            center_columns:['unit','order_no','file_no','sales_contract_no','month','year','buyer','brand','product_type','season','pcd_date','ex_factory_date','wash_type','lsa_status'],
-            numeric_columns:['order_qty','cm','wash_cm','total_fob','smv','sah','costing_cons','booking_cons','pi_cons','bulk_cons','total_receive','total_issue'],
+            center_columns:['unit','order_no','file_no','sales_contract_no','month','year','buyer','brand','product_type','season','pcd_date','ex_factory_date',
+            'wash_type','lsa_status','total_receive','total_issue','booking_required_qty','booking_width','received_width','saved_access','balance','total_return','required_qty'],
+            numeric_columns:['order_qty','cm','wash_cm','total_fob','smv','sah','costing_cons','booking_cons','pi_cons','bulk_cons'],
             showDetails:false,
             showOrderPODetails:false,
             orderDetailsSummary:{},
@@ -5140,6 +5146,8 @@ export default {
                 return 'W_Type';
             }else if(text.name === 'style'){
                 return 'Style Number';
+            }else if(text.name === 'saved_access'){
+                return 'Saved/Access';
             }else{
                 return text.name.replace(/(?:_)/g, " ");
             }

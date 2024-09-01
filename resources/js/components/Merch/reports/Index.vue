@@ -1699,13 +1699,17 @@ export default {
                     { sl: 21, name: "sah" },
                     { sl: 22, name: "costing_cons" },
                     { sl: 23, name: "booking_cons" },
-                    { sl: 24, name: "pi_cons" },
-                    { sl: 25, name: "total_receive" },
-                    { sl: 26, name: "bulk_cons" },
-                    { sl: 27, name: "required_qty" },
-                    { sl: 28, name: "total_issue" },
-                    { sl: 29, name: "total_return" },
-                    { sl: 30, name: "balance" },
+                    { sl: 24, name: "booking_width" },
+                    { sl: 25, name: "booking_required_qty" },
+                    { sl: 26, name: "pi_cons" },
+                    { sl: 27, name: "received_width" },
+                    { sl: 28, name: "total_receive" },
+                    { sl: 29, name: "bulk_cons" },
+                    { sl: 30, name: "required_qty" },
+                    { sl: 31, name: "total_issue" },
+                    { sl: 32, name: "total_return" },
+                    { sl: 33, name: "balance" },
+                    { sl: 34, name: "saved_access" },
                 ];
             } else if (this.fields.report_type === "order_reconciliation") {
                 this.brandSection = true;
@@ -2115,11 +2119,12 @@ export default {
             this.reportChange();
             if(this.fields.report_type === 'capacity_utilization' || this.fields.report_type === 'capacity_utilization_prod_unit_base' ||  this.fields.report_type === 'order_consumption_monitoring'){
                 if(this.fields.report_type === 'order_consumption_monitoring')
-            {
-                this.fields.from_date = this.attributes.input.from_date;
-                this.fields.to_date = this.attributes.input.to_date;
-                this.fields.range_type = this.attributes.input.range_type;
-            }
+                {
+                    this.fields.from_date = this.attributes.input.from_date;
+                    this.fields.to_date = this.attributes.input.to_date;
+                    this.fields.range_type = this.attributes.input.range_type;
+                    this.fields.order_id = this.attributes.input.order_id;
+                }
                 this.filter();
             }
             // console.log(this.fields);

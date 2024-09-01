@@ -1710,13 +1710,14 @@ class ReportBuilderController extends Controller
 
         $ord_bom_cost_bk = collect(DB::table('mr_order_bom_costing_booking')
             ->select('mr_cat_item_id', 'id as bom_cost_bk_id', 'consumption','order_id',
-            'extra_percent', DB::raw('FORMAT(((consumption * IFNULL(extra_percent,0))/100) + consumption, 4) as unit_consumption'))
+            'extra_percent', DB::raw('FORMAT(((consumption * IFNULL(extra_percent,0))/100) + consumption, 4) as unit_consumption'),'size')
             ->whereIn('order_id', $order_ids)
             ->where('mr_material_category_mcat_id', 1)
             ->get()
             ->groupBy('order_id'))->map(function($q){
                 return $q->sortByDesc('unit_consumption')->first();
             });
+
 
         $booking_details = collect(DB::table('mr_booking')
             ->select('mr_order_bom_costing_booking_id as bom_cost_bk_id', 'booking_consumption', 'mr_booking_id', 'booking_qty','order_id')
@@ -1745,6 +1746,13 @@ class ReportBuilderController extends Controller
                     'pi_consumption' => $q->avg('pi_consumption'),
                 ];
             });
+
+        $order_received_widths = DB::table('mbm_store_inventory.st_inspection_fabric')
+        ->whereIn('order_id',$order_ids)
+        ->selectRaw("order_id,MAX(act_width) as act_width")
+        ->groupBy('order_id')
+        ->get()
+        ->keyBy('order_id');
 
         $issue_details = collect(DB::table('mbm_store_inventory.st_stocks')
         ->select(DB::raw("COALESCE(approved_consumption,pi_consumption) as issue_consumption"),'order_id','item_id','receive_qty','receive_stock','issued_qty','issued_stock','qty','stock')
@@ -1849,7 +1857,8 @@ class ReportBuilderController extends Controller
         // dd($queries);
         $unitsSortingOrder = ['MBM' => 1,'CEIL'=>2,'AQL'=>3,'GSL'=>4];
         $report_data = collect($erpOrders)->map(function ($q) use ( $orderFob, $wash_types, $input,$orderPoQty,$oracleOrdersFile,
-            $sales_contact_info,$units,$brands,$buyers,$seasons, $productType, $gmtType,$order_productions,$unitsSortingOrder,$ord_bom_cost_bk,$booking_details,$pi_details,$issue_details,$stock_return) {
+            $sales_contact_info,$units,$brands,$buyers,$seasons, $productType, $gmtType,$order_productions,$unitsSortingOrder,$ord_bom_cost_bk,
+            $booking_details,$pi_details,$issue_details,$stock_return,$order_received_widths) {
             // $q->cm =  $q->cm != null ? $q->cm : $styleFob[$q->stl_id]->styleCM ?? 0;
             // $q->total_fob = $styleFob[$q->stl_id]->styleFob ?? 0;
             $q->unit = isset($units[$q->unit]) ? $units[$q->unit]['hr_unit_short_name'] : $q->unit;
@@ -1887,6 +1896,8 @@ class ReportBuilderController extends Controller
 
             $q->costing_cons = number_format($ord_bom_cost_bk[$q->order_id]->unit_consumption ?? 0,4,'.','') ?? 0;
             $q->booking_cons = number_format($booking_details[$q->order_id]->booking_consumption ?? 0,4,'.','') ?? 0;
+            $q->booking_width =$ord_bom_cost_bk[$q->order_id]->size ?? null;
+            $q->booking_required_qty = round($q->booking_cons*$q->order_qty);
             $q->pi_cons = number_format($pi_details[$q->order_id]->pi_consumption ?? 0,4,'.','') ?? 0;
             $q->bulk_cons = number_format($issue_details[$q->order_id]->issue_consumption ?? 0,4,'.','') ?? 0;
             if($q->bulk_cons <= 0)
@@ -1894,11 +1905,13 @@ class ReportBuilderController extends Controller
                 $q->bulk_cons = $q->pi_cons;
             }
             $q->total_receive = isset($issue_details[$q->order_id]) ? round($issue_details[$q->order_id]->total_receive) : 0;
+            $q->received_width = isset($order_received_widths[$q->order_id]) ? round($order_received_widths[$q->order_id]->act_width) : null;
             $q->required_qty = round($q->bulk_cons * $q->order_qty);
             $q->total_issue = isset($issue_details[$q->order_id]) ? round($issue_details[$q->order_id]->total_issue) : 0;
 
             $q->total_return = isset($stock_return[$q->order_id]->total_return_qty) ? round($stock_return[$q->order_id]->total_return_qty) : 0;
             $q->balance = isset($issue_details[$q->order_id]) ? round($issue_details[$q->order_id]->balance) : 0;
+            $q->saved_access = ($q->booking_required_qty - $q->required_qty);
 
 
             // dd(($order_productions[$q->order_id]->manpower ?? 0),($order_productions[$q->order_id]->working_hour ?? 0), $q->total_order_cm,$available_minute);

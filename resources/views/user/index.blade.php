@@ -103,7 +103,7 @@
                </div>
             </div>
          </div>
-         
+
          <div class="col-sm-12 mbm-erp left-end-div" style="">
             <div class="panel iq-card-block iq-card-stretch iq-card-height">
                <div class="panel-heading d-flex justify-content-between">
@@ -157,7 +157,7 @@
               </div>
             </div>
          </div>
-         
+
       </div>
       <div class="col-lg-8 pl-0">
 
@@ -381,6 +381,7 @@
                                                         </div>
                                                       </a>
                                                     </div>
+
                                                     <div class="col-sm-25  ml-4 mr-0">
                                                       <a href="{{ url('production/reports/builder') }}">
                                                         <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
@@ -402,6 +403,21 @@
                                                             </div>
                                                             <div class="feature-icon-small">
                                                                 <h5>Employee Search</h5>
+                                                            </div>
+                                                        </div>
+                                                      </a>
+                                                    </div>
+                                                    <div class="col-sm-25  ml-4 mr-0">
+                                                        @php
+                                                        $url = "merch/reports/builder?report_type=order_consumption_monitoring&cutting_to_ship_type=1&from_date=".date('Y-m-01')."&to_date=".date('Y-m-t')."&range_type=order&export=";
+                                                        @endphp
+                                                      <a href="{{ url($url) }}">
+                                                        <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                          <div class="feature-i-small iq-bg-success d-block mauto">
+                                                            <i class="las la-balance-scale"></i>
+                                                          </div>
+                                                            <div class="feature-icon-small">
+                                                                <h5>Order Consumption Monitoring</h5>
                                                             </div>
                                                         </div>
                                                       </a>
@@ -704,7 +720,7 @@
                                           </a>
                                         </div>
                                       @endif
-                                      
+
                                       @if($user->can('Journal Monitoring Report'))
                                       <div class="col-md-4 pr-0">
                                         <a href="{{ url('journal-monitoring-report') }}">

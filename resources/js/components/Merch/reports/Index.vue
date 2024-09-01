@@ -2113,7 +2113,13 @@ export default {
         ) {
             this.fields.report_type = this.attributes.input.report_type;
             this.reportChange();
-            if(this.fields.report_type === 'capacity_utilization' || this.fields.report_type === 'capacity_utilization_prod_unit_base'){
+            if(this.fields.report_type === 'capacity_utilization' || this.fields.report_type === 'capacity_utilization_prod_unit_base' ||  this.fields.report_type === 'order_consumption_monitoring'){
+                if(this.fields.report_type === 'order_consumption_monitoring')
+            {
+                this.fields.from_date = this.attributes.input.from_date;
+                this.fields.to_date = this.attributes.input.to_date;
+                this.fields.range_type = this.attributes.input.range_type;
+            }
                 this.filter();
             }
             // console.log(this.fields);

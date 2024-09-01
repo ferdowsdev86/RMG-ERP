@@ -72,7 +72,7 @@
                                 class="select-data"
                                 id="buyer_bank"
                                 v-model="inputField.buyer_bank"
-                                :options="resultData.bank"
+                                :options="resultData.bank.filter(bnk => parseInt(bnk.type) === 2)"
                                 label="bank_name"
                                 :reduce="(bank_name) => bank_name.id"
                                 placeholder="Choose Bank..."
@@ -95,13 +95,42 @@
                             <label for="buyer_bank_branch_id">Buyer Bank Branch</label>
                         </div>
                     </div>
+                    <div class="col-4" v-if="parseInt(data.sales.lsa_status) === 1">
+                        <div class="form-group has-required has-float-label">
+                            <v-select
+                                class="select-data"
+                                id="buyer_apparel_bank_id"
+                                v-model="inputField.buyer_apparel_bank_id"
+                                :options="resultData.bank.filter(bnk => parseInt(bnk.type) === 2)"
+                                label="bank_name"
+                                :reduce="(bank_name) => bank_name.id"
+                                placeholder="Choose Bank..."
+                                @input="bankToBranch(inputField.buyer_apparel_bank_id,3)"
+                            ></v-select>
+                            <label for="buyer_apparel_bank_id">Apparel Buyer Bank</label>
+                        </div>
+                    </div>
+                       <div class="col-4" v-if="parseInt(data.sales.lsa_status) === 1">
+                        <div class="form-group has-float-label">
+                            <v-select
+                                class="select-data"
+                                 id="buyer_apparel_bank_branch_id"
+                                v-model="inputField.buyer_apparel_bank_branch_id"
+                                :options="buyer_apparel_bank_branch_id"
+                                label="branch_name"
+                                :reduce="(branch_name) => branch_name.id"
+                            ></v-select>
+
+                            <label for="buyer_apparel_bank_branch_id">Apparel Buyer Bank Branch</label>
+                        </div>
+                    </div>
                     <div class="col-4">
                         <div class="form-group has-required has-float-label">
                             <v-select
                                 class="select-data"
                                 id="supplier_bank"
                                 v-model="inputField.supplier_bank"
-                                :options="resultData.bank"
+                                :options="resultData.bank.filter(bnk => parseInt(bnk.type) === 1)"
                                  label="bank_name"
                                 :reduce="(bank_name) => bank_name.id"
                                 placeholder="Choose Bank..."
@@ -199,7 +228,7 @@
                         </div>
                     </div>
                 </div>
-                 
+
 
             </div>
         </div>
@@ -221,9 +250,12 @@ export default {
                 lc_bank_branch_id:null,
                 value: null,
                 currency: null,
+                buyer_apparel_bank_id:null,
+                buyer_apparel_bank_branch_id:null,
             },
             lc_bank_branch_id:[],
             buyer_bank_branch_id:[],
+            buyer_apparel_bank_branch_id:[],
         };
     },
 
@@ -238,7 +270,14 @@ export default {
         this.inputField.buyer_bank_branch_id = this.resultData.sales.buyer_bank_branch_id
             ? parseInt(this.resultData.sales.buyer_bank_branch_id)
             : null;
-       
+
+        this.inputField.buyer_apparel_bank_id = this.resultData.sales.buyer_apparel_bank_id
+            ? parseInt(this.resultData.sales.buyer_apparel_bank_id)
+            : null;
+        this.inputField.buyer_apparel_bank_branch_id = this.resultData.sales.buyer_apparel_bank_branch_id
+            ? parseInt(this.resultData.sales.buyer_apparel_bank_branch_id)
+            : null;
+
         this.inputField.supplier_bank = this.resultData.sales.lc_open_bank_id
             ? parseInt(this.resultData.sales.lc_open_bank_id)
             : null;
@@ -257,9 +296,10 @@ export default {
     created() {
         this.resultData = this.data;
         this.buyer_bank_branch_id = this.data.branch;
+        this.buyer_apparel_bank_branch_id = this.data.branch;
         this.lc_bank_branch_id = this.data.branch;
         this.inputField.id = this.resultData.sales.id;
-        
+
     },
     computed: {},
     methods: {
@@ -269,12 +309,15 @@ export default {
             .then((response) => {
 
                   if(condition==1){
-                 this.buyer_bank_branch_id=response.data;
-                 this.inputField.buyer_bank_branch_id=null;
-                  }else{
-                 this.lc_bank_branch_id=response.data;
-                 this.inputField.lc_bank_branch_id=null;
-                  }
+                    this.buyer_bank_branch_id=response.data;
+                    this.inputField.buyer_bank_branch_id=null;
+                }else if(condition==2){
+                    this.lc_bank_branch_id=response.data;
+                    this.inputField.lc_bank_branch_id=null;
+                }else{
+                    this.buyer_apparel_bank_branch_id=response.data;
+                    this.inputField.buyer_apparel_bank_branch_id=null;
+                }
             })
             .catch((error) => {
                 console.log(error);

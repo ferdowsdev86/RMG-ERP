@@ -106,7 +106,7 @@
                                                                     </a> -->
                                                                     <a v-if="attributes.invoice_view" type="button"
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                        @click="viewItem(row)"><i
+                                                                        @click="viewItem(row.id)"><i
                                                                             class="text-success fa fa-file-text bigger-120"></i>
                                                                         <span class="text-black">View</span>
                                                                     </a>
@@ -267,7 +267,7 @@
 
         <div id="right_modal_item" v-if="dialog" role="dialog" aria-labelledby="right_modal_item"
             class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
-            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 95% !important;">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 100% !important;">
                 <div class="modal-content">
                     <div class="modal-header">
                         <div class="row">
@@ -821,7 +821,7 @@
                                                                     }}</small>
                                                             </div>
                                                         </div>
-                                                        <div class="col-md-12 col-sm-12 px-1 pt-0 pb-3">
+                                                        <div class="col-sm-12 px-1 pt-0 pb-3" :class="fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 'col-md-6' : 'col-md-12'">
                                                             <div class="form-group has-required has-float-label">
                                                                 <v-select v-model="fields.buyer_address_id"
                                                                  :options="buyer_address" label="address" :reduce="(address) =>address.id"
@@ -833,6 +833,21 @@
                                                                     " class="text-danger">{{
                                                                         errors
                                                                             .buyer_address_id[0]
+                                                                    }}</small>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-6 col-sm-12 px-1 pt-0 pb-3" v-if="fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0">
+                                                            <div class="form-group has-required has-float-label">
+                                                                <v-select v-model="fields.buyer_apparel_address_id"
+                                                                 :options="buyer_apparel_address" label="address" :reduce="(address) =>address.id"
+                                                                  id="buyer_apparel_address_id" placeholder="Select Address">
+                                                                </v-select>
+                                                                <label for="buyer_apparel_address_id">Buyer Apparel Address</label>
+                                                                <small v-if="
+                                                                        errors.buyer_apparel_address_id
+                                                                    " class="text-danger">{{
+                                                                        errors
+                                                                            .buyer_apparel_address_id[0]
                                                                     }}</small>
                                                             </div>
                                                         </div>
@@ -944,6 +959,7 @@
                                                                     <th class="text-center">Country</th>
                                                                     <th class="text-center">Color</th>
                                                                     <th class="text-center" style="width: 80px;" v-if="parseInt(fields.buyer_id) === 72">FOB $</th>
+                                                                    <th class="text-center" v-if="fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0">Actual UPX $</th>
                                                                     <th class="text-center" style="width: 80px;">UPX $</th>
                                                                     <th></th>
                                                                     <th class="text-center" style="width: 100px;">Order Qty</th>
@@ -986,6 +1002,7 @@
                                                                         <td v-if="parseInt(fields.buyer_id) === 72">
                                                                             <input type="text" class="form-control text-right" style="width: 60px;" v-model="po_list.custom_price"  />
                                                                         </td>
+                                                                        <td class="text-center" v-if="fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0">{{po_list.actual_upx}}</td>
                                                                         <td class="text-right"  :class="
                                                                                 po_list.price_status ===
                                                                                 true
@@ -1204,7 +1221,7 @@
                                                                     </tr>
                                                                     <template v-if="parseInt(fields.buyer_id) === 44">
                                                                         <tr>
-                                                                            <td colspan="12"></td>
+                                                                            <td :colspan="fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : 12"></td>
                                                                             <td>
                                                                                 <input type="text"
                                                                                     class="form-control wd100 text-right"
@@ -1215,7 +1232,7 @@
                                                                             <td></td>
                                                                         </tr>
                                                                         <tr>
-                                                                            <td colspan="12">DEDUCT {{ fields.pli_discount }} PERCENT FOR P.L.I. ( - )</td>
+                                                                            <td :colspan="fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : 12">DEDUCT {{ fields.pli_discount }} PERCENT FOR P.L.I. ( - )</td>
                                                                             <td>
                                                                                 <input type="text"
                                                                                     class="form-control wd100 text-right"
@@ -1226,7 +1243,7 @@
                                                                             <td></td>
                                                                         </tr>
                                                                         <tr>
-                                                                            <td colspan="12">DEDUCT {{ fields.spl_discount }} PERCENT FOR SPECIAL PROGRAM ( - )</td>
+                                                                            <td  :colspan="fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : 12">DEDUCT {{ fields.spl_discount }} PERCENT FOR SPECIAL PROGRAM ( - )</td>
                                                                             <td>
                                                                                 <input type="text"
                                                                                     class="form-control wd100 text-right"
@@ -1238,12 +1255,12 @@
                                                                         </tr>
                                                                         <template v-if="parseInt(fields.buyer_id) === 44">
                                                                             <tr>
-                                                                                <td colspan="12">Subtotal</td>
+                                                                                <td  :colspan="fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : 12">Subtotal</td>
                                                                                 <td><span class="form-control wd100 text-right">{{ (parseFloat(fields.total_invoice_value) - parseFloat(fields.transport_value||0)).toFixed(2) }}</span> </td>
                                                                                 <td></td>
                                                                             </tr>
                                                                             <tr>
-                                                                                <td colspan="12">
+                                                                                <td  :colspan="fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : 12">
                                                                                     <p style="display: flex;align-items: center;">
                                                                                         Inland Transport Charge:
                                                                                         <input type="text" class="form-control wd100 text-right ml-2"
@@ -1266,7 +1283,7 @@
 
                                                                     <template v-if="parseInt(fields.buyer_id) === 51">
                                                                         <tr>
-                                                                            <td colspan="12"></td>
+                                                                            <td  :colspan="fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : 12"></td>
                                                                             <td>
                                                                                 <input type="text"
                                                                                     class="form-control wd100 text-right"
@@ -1277,7 +1294,7 @@
                                                                             <td></td>
                                                                         </tr>
                                                                         <tr>
-                                                                            <td colspan="12"><b>Less {{fields.inspection_charge}} % Inspection Charge</b></td>
+                                                                            <td  :colspan="fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : 12"><b>Less {{fields.inspection_charge}} % Inspection Charge</b></td>
                                                                             <td>
                                                                                 <input type="text"
                                                                                     class="form-control wd100 text-right"
@@ -1290,7 +1307,7 @@
                                                                     </template>
                                                                     <template v-if="![44,51].includes(parseInt(fields.buyer_id))">
                                                                         <tr>
-                                                                            <td colspan="12"></td>
+                                                                            <td  :colspan="fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : 12"></td>
                                                                             <td>
                                                                                 <input type="text"
                                                                                     class="form-control wd100 text-right"
@@ -1301,7 +1318,7 @@
                                                                             <td></td>
                                                                         </tr>
                                                                         <tr>
-                                                                            <td colspan="12">
+                                                                            <td  :colspan="fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : 12">
                                                                                 <div class="form-group">
                                                                                     <input type="text" v-model="fields.discount_remarks" class="form-control" placeholder="Discount Remarks" />
                                                                                 </div>
@@ -1314,7 +1331,7 @@
                                                                             <td></td>
                                                                         </tr>
                                                                         <tr v-if="parseInt(fields.buyer_id) === 171">
-                                                                            <td colspan="12">
+                                                                            <td  :colspan="fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : 12">
                                                                                 <div class="form-group">
                                                                                     <input type="text" v-model="fields.prc_remarks" class="form-control" placeholder="Discount Remarks" />
                                                                                 </div>
@@ -1338,7 +1355,7 @@
                                                                             <i class="fa fa-list"></i>
                                                                         </button>
                                                                     </td>
-                                                                    <td :colspan="parseInt(fields.buyer_id) === 72 ? 7 : 6"><b>Total</b></td>
+                                                                    <td :colspan="fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? (parseInt(fields.buyer_id) === 72 ? 8 : 7) : (parseInt(fields.buyer_id) === 72 ? 7 : 6)"><b>Total</b></td>
                                                                     <td>
                                                                         <input type="text"
                                                                             class="form-control text-right" style="
@@ -2540,6 +2557,7 @@ export default {
             viewJCPReportData:{},
             viewJCPReportModal:false,
             buyer_address:[],
+            buyer_apparel_address:[],
             ex_fty:'',
             invoice_stage:'',
             top: "0px",
@@ -2900,7 +2918,8 @@ export default {
                     `/commercial/export/export-entry/buyer-address/${this.fields.buyer_id}/${this.fields.country_id}`
                 )
                 .then((response) => {
-                    this.buyer_address = response.data;
+                    this.buyer_address = response.data.length > 0 ? response.data.filter(item => item.type.toLowerCase() !== 'apparel') : [];
+                    this.buyer_apparel_address = response.data.length > 0 ? response.data.filter(item => item.type.toLowerCase() === 'apparel') : [];
                     if(!this.fields.id && response.data.length === 1)
                     {
                         this.fields.buyer_address_id = response.data[0].id;
@@ -3146,6 +3165,7 @@ export default {
                 notify_party_contact_id: [],
                 delivery_address_id: "",
                 warehouse_address_id: "",
+                buyer_apparel_address_id:"",
                 inspection_charge:0,
                 pli_discount:0,
                 spl_discount:0,
@@ -3245,6 +3265,7 @@ export default {
             this.fields.master_lc = "";
             this.fields.master_lc_dt = "";
             this.fields.prc_remarks = "";
+            this.fields.buyer_apparel_address_id = "";
             this.fields.total_prc_amount = 0;
         },
         invoice_info(contract_id)
@@ -3435,9 +3456,11 @@ export default {
                     $.notify(res.data.message, res.data.type);
                     if (res.data.type === 'success') {
                         this.invoice_no = res.data.invoice_no;
+                        this.options.request.search = res.data.invoice_no;
                         this.dialog = false;
                         this.invoiceModal = true;
                         this.getListData();
+                        this.viewItem(res.data.invoice_id);
                     } else {
                         this.errors = res.data.errors;
                     }
@@ -3521,6 +3544,7 @@ export default {
                 po_list: [],
                 io_no:data.io_no,
                 buyer_address_id:data.buyer_address_id,
+                buyer_apparel_address_id:data.buyer_apparel_address_id,
                 master_lc:data.master_lc,
                 master_lc_dt:data.master_lc_dt,
                 transport_charge:data.transport_charge,
@@ -3725,11 +3749,11 @@ export default {
 
         },
 
-        viewItem(data) {
+        viewItem(id) {
             this.viewData = {};
             try {
                 axios
-                    .get("/commercial/export/export-entry/show/" + data.id)
+                    .get("/commercial/export/export-entry/show/" + id)
                     .then((response) => {
                         this.viewData = response.data;
                         this.viewModal = true;

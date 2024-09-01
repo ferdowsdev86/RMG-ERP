@@ -426,7 +426,7 @@ class ExportEntryController extends Controller
                 }
 
                 $data['invoice_no'] = $invoice_no;
-                $data['invoice_id'] = $$export->id;
+                $data['invoice_id'] = $export->id;
                 $export_child = ExportChildPOInfo::where('export_master_id',$export->id)->get();
                 $po_log_activity = [];
                 $po_log_activity[]['create'] = [

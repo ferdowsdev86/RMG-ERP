@@ -687,6 +687,10 @@
                                                 <input type="radio" id="range_order_type" class=" custom-control-input" v-model="fields.range_type" value="order" />
                                                 <label class="custom-control-label cursor-pointer" for="range_order_type"> Order </label>
                                             </div>
+                                            <div class="custom-control custom-radio custom-control-inline" v-if="fields.report_type === 'order_consumption_monitoring'">
+                                                <input type="radio" id="range_issue_type" class=" custom-control-input" v-model="fields.range_type" value="issue" />
+                                                <label class="custom-control-label cursor-pointer" for="range_issue_type"> Issue </label>
+                                            </div>
                                         </div>
                                     </div>
                                     <div class="row" id="range-form">
@@ -1696,9 +1700,12 @@ export default {
                     { sl: 22, name: "costing_cons" },
                     { sl: 23, name: "booking_cons" },
                     { sl: 24, name: "pi_cons" },
-                    { sl: 25, name: "bulk_cons" },
-                    { sl: 26, name: "total_receive" },
-                    { sl: 27, name: "total_issue" },
+                    { sl: 25, name: "total_receive" },
+                    { sl: 26, name: "bulk_cons" },
+                    { sl: 27, name: "required_qty" },
+                    { sl: 28, name: "total_issue" },
+                    { sl: 29, name: "total_return" },
+                    { sl: 30, name: "balance" },
                 ];
             } else if (this.fields.report_type === "order_reconciliation") {
                 this.brandSection = true;

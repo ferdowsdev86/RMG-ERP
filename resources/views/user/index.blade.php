@@ -417,7 +417,7 @@
                                                             <i class="las la-balance-scale"></i>
                                                           </div>
                                                             <div class="feature-icon-small">
-                                                                <h5>Order Consumption Monitoring</h5>
+                                                                <h5>Consumption Monitoring</h5>
                                                             </div>
                                                         </div>
                                                       </a>

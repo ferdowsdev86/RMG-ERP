@@ -1106,6 +1106,7 @@
             </tbody>
         </table>
     </div>
+
     @else
     <div class="col-sm-12 table-responsive">
         <table class="table table-bordered" style="width: 100% !important;">

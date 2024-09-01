@@ -146,8 +146,16 @@ class ExportInvoiceExport extends DefaultValueBinder implements FromView, WithHe
                 }
                 elseif($export->mr_buyer_b_id == 68)
                 {
-                    // $event->sheet->getDelegate()->getRowDimension('5')->setRowHeight(80);
-                    // $event->sheet->getDelegate()->getRowDimension('6')->setRowHeight(80);
+                    if($export->lsa_status == 1)
+                    {
+                        $event->sheet->getDelegate()->getRowDimension('7')->setRowHeight(90);
+                        $event->sheet->getDelegate()->getRowDimension('8')->setRowHeight(90);
+                        $event->sheet->getDelegate()->getRowDimension('9')->setRowHeight(90);
+                        $event->sheet->getDelegate()->getRowDimension('10')->setRowHeight(100);
+                        $event->sheet->getDelegate()->getColumnDimension('A')->setWidth(15);
+                        $event->sheet->getDelegate()->getColumnDimension('D')->setWidth(25);
+                    }
+
                 }
                 elseif($export->mr_buyer_b_id == 134)
                 {

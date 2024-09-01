@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
+use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade as PDF;
 use Illuminate\Support\Facades\DB;
@@ -1029,6 +1030,7 @@ class RollUpdateController extends Controller
 
         $data['inspection_data'] = $query->get();
 
+        $filename = '';
         $afterColorGrpIds = $data['inspection_data']->pluck('after_clr_group_id')->unique()->toArray();
 
         $gateIns = $data['inspection_data']->pluck('gate_in_id')->unique()->toArray();
@@ -1036,6 +1038,23 @@ class RollUpdateController extends Controller
         $clrIds = $data['inspection_data']->pluck('referance_clr_id')->unique()->toArray();
         $clrCodes = $data['inspection_data']->pluck('referance_clr_code   ')->unique()->toArray();
         $styles = $data['inspection_data']->pluck('stl_id')->unique()->toArray();
+        $stylesFromCache = style_by_id();
+        $styleNames = [];
+        collect($styles)->map(function ($stlId) use ($stylesFromCache, &$styleNames) {
+            $styleNames[] = Str::slug($stylesFromCache[$stlId]['stl_no']);
+        })->toArray();
+        unset($stylesFromCache);
+        $filename .= implode('-', $styleNames);
+        $filename .= '-' . $data['inspection_data']->first()->package;
+        $filename .= implode('-', $clrNames);
+        $articleFromCache = article_by_id();
+        $articleNames = [];
+        $data['inspection_data']->pluck('art_id')->unique()->map(function ($a) use ($articleFromCache, &$articleNames) {
+            $articleNames[] = str_replace('/', '-', $articleFromCache[$a]->art_name);
+        });
+        unset($articleFromCache);
+        $filename .= '-' . implode('-', $articleNames);
+
         $orderList = array_unique($data['inspection_data']->pluck('order_code')->toArray());
 
         $orderIdList = array_unique($data['inspection_data']->pluck('order_id')->toArray());
@@ -1190,7 +1209,7 @@ class RollUpdateController extends Controller
         $data['gate']->color = $request->ref_clr_name ?? null;
         $data['exp_type'] = $request->type;
         // dd($data['gate'],$data['gate']->first(), $data['gate']->first()['package']);
-        $filename = 'Ins_PKG_' . $data['gate']->first()['package'] . '_' . str_replace('/', '-', $data['gate']->color);
+        // $filename = 'Ins_PKG_' . $data['gate']->first()['package'] . '_' . str_replace('/', '-', $data['gate']->color);
 
         DB::enableQueryLog();
         $data['additional_info'] = DB::table('mbm_store_inventory.st_inspection_fabric_additional_info')->whereIn('gate_in_id', $gateIns)->whereIn('reference_clr_id', $clrIds)->whereIn('stl_id', $styles)->first();
@@ -1219,7 +1238,13 @@ class RollUpdateController extends Controller
         
 
         $data['po_data'] = $poData;
-        // dd($data);
+        // $serial = 0;
+        // $data['shrinkageGroupData'] = $data['shrinkageGroupData']->map(function ($x) use (&$serial) {
+        //     $serial ++;
+
+        //     return $serial > 0 ? false : $x;
+        // })->filter();
+        // // dd($data);
         $filename .= '.xlsx';
 
         return Excel::download(new RollExcel($data), $filename);

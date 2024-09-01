@@ -51,8 +51,10 @@ class ExportMaster extends Model
             ->leftJoin('currencies as cr', 'b.currency_id', '=', 'cr.id')
             ->leftJoin('bank as btb_bnk', 'b.btb_bank_id', '=', 'btb_bnk.id')
             ->leftJoin('bank as lean_bnk', 'b.lc_open_bank_id', '=', 'lean_bnk.id')
+            ->leftJoin('bank as lsa_bnk', 'b.buyer_apparel_bank_id', 'lsa_bnk.id')
             ->leftJoin('bank_branch as bbb', 'b.buyer_bank_branch_id', '=', 'bbb.id')
             ->leftJoin('bank_branch as lbb', 'b.lc_bank_branch_id', '=', 'lbb.id')
+            ->leftJoin('bank_branch as lsa_branch', 'b.buyer_apparel_bank_branch_id', '=', 'lsa_branch.id')
             ->leftJoin('mr_buyer as g', 'b.mr_buyer_b_id', '=', 'g.b_id')
 
             ->leftJoin('mbmcomm.elc as elc', 'a.elc_id', '=', 'elc.id')
@@ -67,6 +69,7 @@ class ExportMaster extends Model
             ->leftJoin('mbmcomm.ud_master as ud', 'b.file_no_id', '=', 'ud.file_id')
             ->leftJoin('mbmcomm.setup_shipping_company_name as e', 'a.shipping_company_id', '=', 'e.id')
             ->leftJoin('buyer_addresses as f', 'a.buyer_address_id', '=', 'f.id')
+            ->leftJoin('buyer_addresses as ba', 'a.buyer_apparel_address_id', '=', 'ba.id')
             ->leftJoin('mr_country as h', 'f.country_id', '=', 'h.cnt_id')
             ->leftJoin('mr_country as des', 'a.country_id', '=', 'des.cnt_id')
             ->leftJoin('mr_port as j', 'a.mr_port_id', '=', 'j.id')
@@ -84,7 +87,7 @@ class ExportMaster extends Model
                 'a.id','a.lc_type',
                 'a.staffing_date',
                 'a.invoice_no', DB::raw('DATE_FORMAT(a.invoice_date,"%d-%m-%Y") as invoice_date'),
-                'a.exp_no', DB::raw('DATE_FORMAT(a.exp_date,"%d-%m-%Y") as exp_date'),
+                'a.exp_no', DB::raw('DATE_FORMAT(a.exp_date,"%d-%m-%Y") as exp_date'),'lsa_bnk.bank_name as lsa_bank_name','lsa_branch.address as lsa_bank_branch_address',
 
                 DB::raw("COALESCE(bbb.branch_name,buyerbb.branch_name) as buyer_bank_branch_name"),
                 DB::raw("COALESCE(bbb.address,buyerbb.address) as buyer_bank_branch_address"),
@@ -123,7 +126,7 @@ class ExportMaster extends Model
                 'f.road',
                 'f.city',
                 'f.zip',
-                'f.address',
+                'f.address','ba.address as apparel_address',
                 'j.port_name',
                 'it.name as incoterm',
                 'np.name as np_name',

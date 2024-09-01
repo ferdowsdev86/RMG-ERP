@@ -1831,7 +1831,7 @@ $category_wise_items = collect($ord_bom_cost_bk)->groupBy('main_item')->map(func
             $q->required_qty = round($q->bulk_cons * $q->order_qty);
             $q->total_issue = isset($issue_details[$q->order_id]) ? round($issue_details[$q->order_id]->total_issue) : 0;
 
-            $q->total_return = isset($$stock_return[$q->order_id]->total_return_qty) ? round($$stock_return[$q->order_id]->total_return_qty) : 0;
+            $q->total_return = isset($stock_return[$q->order_id]->total_return_qty) ? round($stock_return[$q->order_id]->total_return_qty) : 0;
             $q->balance = isset($issue_details[$q->order_id]) ? round($issue_details[$q->order_id]->balance) : 0;
 
 

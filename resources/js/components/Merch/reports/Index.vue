@@ -730,7 +730,7 @@
                                 </div>
 
                             </div>
-                            
+
                             <!-- Start :: Year Input Box -->
                             <div
                                 class="form-group has-float-label select-search-group"
@@ -878,8 +878,8 @@
                                 v-if="
                                     columnSection &&
                                     fields.report_type !== 'po_cutting_sheet' &&
-                                    fields.report_type !== 'capacity_utilization' && 
-                                    fields.report_type !== 'capacity_utilization_prod_unit_base' && 
+                                    fields.report_type !== 'capacity_utilization' &&
+                                    fields.report_type !== 'capacity_utilization_prod_unit_base' &&
                                     fields.report_type !== 'shipment_plan' &&
                                     fields.report_type !== 'load_vs_capacity' &&
                                     fields.report_type !== 'tna' &&
@@ -1693,12 +1693,12 @@ export default {
                     // { sl: 19, name: "wash_type" },
                     { sl: 20, name: "total_fob" },
                     { sl: 21, name: "sah" },
-                    { sl: 22, name: "costing_consumption" },
-                    { sl: 23, name: "booking_consumption" },
-                    { sl: 24, name: "pi_consumption" },
-                    { sl: 25, name: "issue_consumption" },
-                    // { sl: 26, name: "style_description" },
-                    // { sl: 27, name: "lsa_status" },
+                    { sl: 22, name: "costing_cons" },
+                    { sl: 23, name: "booking_cons" },
+                    { sl: 24, name: "pi_cons" },
+                    { sl: 25, name: "bulk_cons" },
+                    { sl: 26, name: "total_receive" },
+                    { sl: 27, name: "total_issue" },
                 ];
             } else if (this.fields.report_type === "order_reconciliation") {
                 this.brandSection = true;
@@ -1979,7 +1979,7 @@ export default {
                 this.styleSection = true;
                 this.orderSection = true;
                 this.styles = styles;
-                this.orders = orders;    
+                this.orders = orders;
             } else if (this.fields.report_type === "cutting_to_ship") {
                 this.styleSection = true;
                 this.orderSection = true;

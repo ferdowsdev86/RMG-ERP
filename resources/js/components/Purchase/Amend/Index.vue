@@ -15,7 +15,7 @@
                                             <td>{{ fields.project_name }}</td>
                                             <th>Reference No.</th>
                                             <td colspan="3">{{ fields.reference_no }}</td>
-                                            <td v-if="fields.amends[amend_index].id">
+                                            <td v-if="fields.amends[amend_index].id && parseInt(fields.amends[amend_index].approval_status) === 5">
                                                 <a :href="`/pms/billing-audit/po-invoice-print/${fields.amends[amend_index].po_id}?amend_id=${fields.amends[amend_index].id}`" target="_blank" class="btn btn-sm btn-danger"><i class="fa fa-file-pdf-o"></i></a>
                                             </td>
                                         </tr>

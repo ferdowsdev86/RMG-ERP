@@ -3962,7 +3962,7 @@
                                                         ></i>
                                                         </span>
                                                     </div>
-                                                    
+
                                                 </th>
                                             </tr>
                                         </thead>
@@ -3989,6 +3989,11 @@
                                                             <p style="font-size:11px;" v-else-if="col.name === 'cm'"><b>{{numberFormat(buyer.reduce((total,{cm}) => parseFloat(total) + parseFloat(cm||0),0),2)}}</b></p>
                                                             <p style="font-size:11px;" v-else-if="col.name === 'wash_cm'"><b>{{numberFormat(buyer.reduce((total,{wash_cm}) => parseFloat(total) + parseFloat((wash_cm === 'N/A' ? 0 : wash_cm)||0),0),2)}}</b></p>
                                                             <p style="font-size:11px;" v-else-if="col.name === 'total_fob'"><b>{{numberFormat(buyer.reduce((total,{total_fob}) => parseFloat(total) + parseFloat(total_fob||0),0),2)}}</b></p>
+                                                            <p style="font-size:11px;" v-else-if="col.name === 'total_receive'"><b>{{numberFormat(buyer.reduce((total,{total_receive}) => parseFloat(total) + parseFloat(total_receive||0),0),0)}}</b></p>
+                                                            <p style="font-size:11px;" v-else-if="col.name === 'total_issue'"><b>{{numberFormat(buyer.reduce((total,{total_issue}) => parseFloat(total) + parseFloat(total_issue||0),0),0)}}</b></p>
+                                                            <p style="font-size:11px;" v-else-if="col.name === 'required_qty'"><b>{{numberFormat(buyer.reduce((total,{required_qty}) => parseFloat(total) + parseFloat(required_qty||0),0),0)}}</b></p>
+                                                            <p style="font-size:11px;" v-else-if="col.name === 'total_return'"><b>{{numberFormat(buyer.reduce((total,{total_return}) => parseFloat(total) + parseFloat(total_return||0),0),0)}}</b></p>
+                                                            <p style="font-size:11px;" v-else-if="col.name === 'balance'"><b>{{numberFormat(buyer.reduce((total,{balance}) => parseFloat(total) + parseFloat(balance||0),0),0)}}</b></p>
                                                             <p style="font-size:11px;" v-else></p>
                                                         </td>
                                                     </tr>
@@ -4442,7 +4447,7 @@ export default {
             washType: [],
             orderSummaryFlag:false,
             center_columns:['unit','order_no','file_no','sales_contract_no','month','year','buyer','brand','product_type','season','pcd_date','ex_factory_date','wash_type','lsa_status'],
-            numeric_columns:['order_qty','cm','wash_cm','total_fob','smv','sah','costing_consumption','booking_consumption','pi_consumption','issue_consumption'],
+            numeric_columns:['order_qty','cm','wash_cm','total_fob','smv','sah','costing_cons','booking_cons','pi_cons','bulk_cons','total_receive','total_issue'],
             showDetails:false,
             showOrderPODetails:false,
             orderDetailsSummary:{},

@@ -1174,6 +1174,7 @@ function getPoGrnList(po_id)
                                 <td class="text-center">${item.rel_product.category.name}</td>
                                 <td class="text-right sub_total_amount">${item.sub_total_price}</td>
                                 <td class="text-right vat_amount">${item.vat}</td>
+                                <td class="text-right vat_amount">0</td>
                                 <td class="text-right bill_amount">${item.total_price}</td>
                             </tr>`;
                     });

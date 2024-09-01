@@ -687,6 +687,10 @@
                                                 <input type="radio" id="range_order_type" class=" custom-control-input" v-model="fields.range_type" value="order" />
                                                 <label class="custom-control-label cursor-pointer" for="range_order_type"> Order </label>
                                             </div>
+                                            <div class="custom-control custom-radio custom-control-inline" v-if="fields.report_type === 'order_consumption_monitoring'">
+                                                <input type="radio" id="range_issue_type" class=" custom-control-input" v-model="fields.range_type" value="issue" />
+                                                <label class="custom-control-label cursor-pointer" for="range_issue_type"> Issue </label>
+                                            </div>
                                         </div>
                                     </div>
                                     <div class="row" id="range-form">
@@ -730,7 +734,7 @@
                                 </div>
 
                             </div>
-                            
+
                             <!-- Start :: Year Input Box -->
                             <div
                                 class="form-group has-float-label select-search-group"
@@ -878,8 +882,8 @@
                                 v-if="
                                     columnSection &&
                                     fields.report_type !== 'po_cutting_sheet' &&
-                                    fields.report_type !== 'capacity_utilization' && 
-                                    fields.report_type !== 'capacity_utilization_prod_unit_base' && 
+                                    fields.report_type !== 'capacity_utilization' &&
+                                    fields.report_type !== 'capacity_utilization_prod_unit_base' &&
                                     fields.report_type !== 'shipment_plan' &&
                                     fields.report_type !== 'load_vs_capacity' &&
                                     fields.report_type !== 'tna' &&
@@ -1693,12 +1697,15 @@ export default {
                     // { sl: 19, name: "wash_type" },
                     { sl: 20, name: "total_fob" },
                     { sl: 21, name: "sah" },
-                    { sl: 22, name: "costing_consumption" },
-                    { sl: 23, name: "booking_consumption" },
-                    { sl: 24, name: "pi_consumption" },
-                    { sl: 25, name: "issue_consumption" },
-                    // { sl: 26, name: "style_description" },
-                    // { sl: 27, name: "lsa_status" },
+                    { sl: 22, name: "costing_cons" },
+                    { sl: 23, name: "booking_cons" },
+                    { sl: 24, name: "pi_cons" },
+                    { sl: 25, name: "total_receive" },
+                    { sl: 26, name: "bulk_cons" },
+                    { sl: 27, name: "required_qty" },
+                    { sl: 28, name: "total_issue" },
+                    { sl: 29, name: "total_return" },
+                    { sl: 30, name: "balance" },
                 ];
             } else if (this.fields.report_type === "order_reconciliation") {
                 this.brandSection = true;
@@ -1979,7 +1986,7 @@ export default {
                 this.styleSection = true;
                 this.orderSection = true;
                 this.styles = styles;
-                this.orders = orders;    
+                this.orders = orders;
             } else if (this.fields.report_type === "cutting_to_ship") {
                 this.styleSection = true;
                 this.orderSection = true;
@@ -2106,7 +2113,13 @@ export default {
         ) {
             this.fields.report_type = this.attributes.input.report_type;
             this.reportChange();
-            if(this.fields.report_type === 'capacity_utilization' || this.fields.report_type === 'capacity_utilization_prod_unit_base'){
+            if(this.fields.report_type === 'capacity_utilization' || this.fields.report_type === 'capacity_utilization_prod_unit_base' ||  this.fields.report_type === 'order_consumption_monitoring'){
+                if(this.fields.report_type === 'order_consumption_monitoring')
+            {
+                this.fields.from_date = this.attributes.input.from_date;
+                this.fields.to_date = this.attributes.input.to_date;
+                this.fields.range_type = this.attributes.input.range_type;
+            }
                 this.filter();
             }
             // console.log(this.fields);

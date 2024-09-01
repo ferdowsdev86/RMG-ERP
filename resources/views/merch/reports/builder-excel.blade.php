@@ -39,7 +39,7 @@
                         @if($input['report_type'] == 'shipment_schedule' || $input['report_type'] == 'order_consumption_monitoring' || $input['report_type'] == 'order_details' || $input['report_type'] == 'pcd_incorrect' || $input['report_type'] == 'style_details')
                             <tr>
                                 @if($input['report_type'] == 'order_details' || $input['report_type'] == 'pcd_incorrect' || $input['report_type'] == 'order_consumption_monitoring')
-                                <td class="text-left" colspan="2"><b>Total Order: {{ $total_order }}</b></td>
+                                <td class="text-left" colspan="3"><b>Total Order: {{ $total_order }}</b></td>
                                 <td></td>
                                 @endif
                                 @if($input['report_type'] == 'shipment_schedule')
@@ -49,7 +49,7 @@
 
                                 <td class="text-left" colspan="2"><b>Total CM: {{ $total_cm > 0 ? number_format($total_cm,2,'.','') : '0' }}</b></td>
                                 <td></td>
-                                <td class="text-left" colspan="2"><b>Total Wash: {{ $total_wash > 0 ? number_format($total_wash,2,'.','') : '0' }}</b></td>
+                                <td class="text-left" colspan="3"><b>Total Wash: {{ $total_wash > 0 ? number_format($total_wash,2,'.','') : '0' }}</b></td>
                                 <td></td>
                                 <td class="text-left" colspan="2"><b>Total Fob: {{ $total_fob > 0 ? number_format($total_fob,2,'.','') : '0' }}</b></td>
                             </tr>
@@ -239,6 +239,26 @@
                                     @elseif ($col['name'] == 'total_fob')
                                     <td><b>{{collect($buyer)->reduce(function($total,$order){
                                         return $total + ($order->total_fob ?? 0);
+                                    },0)}}</b></td>
+                                    @elseif ($col['name'] == 'total_receive')
+                                    <td><b>{{collect($buyer)->reduce(function($total,$order){
+                                        return $total + ($order->total_receive ?? 0);
+                                    },0)}}</b></td>
+                                    @elseif ($col['name'] == 'total_issue')
+                                    <td><b>{{collect($buyer)->reduce(function($total,$order){
+                                        return $total + ($order->total_issue ?? 0);
+                                    },0)}}</b></td>
+                                    @elseif ($col['name'] == 'required_qty')
+                                    <td><b>{{collect($buyer)->reduce(function($total,$order){
+                                        return $total + ($order->required_qty ?? 0);
+                                    },0)}}</b></td>
+                                    @elseif ($col['name'] == 'total_return')
+                                    <td><b>{{collect($buyer)->reduce(function($total,$order){
+                                        return $total + ($order->total_return ?? 0);
+                                    },0)}}</b></td>
+                                    @elseif ($col['name'] == 'balance')
+                                    <td><b>{{collect($buyer)->reduce(function($total,$order){
+                                        return $total + ($order->balance ?? 0);
                                     },0)}}</b></td>
                                     @else
                                     <td></td>

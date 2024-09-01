@@ -1511,6 +1511,7 @@ $category_wise_items = collect($ord_bom_cost_bk)->groupBy('main_item')->map(func
 
     protected function orderConsumptionMonitoringReportData($input)
     {
+
         $units = unit_by_id();
         $brands = brand_by_id();
         $buyers = buyer_by_id();
@@ -1552,6 +1553,7 @@ $category_wise_items = collect($ord_bom_cost_bk)->groupBy('main_item')->map(func
             }
         }
         $erppoOrderList = [];
+        // DB::enableQueryLog();
         if(isset($input['range_type']) && $input['range_type'] == 'po' && isset($input['from_date']) && $input['from_date'] != '' && isset($input['to_date']) && $input['to_date'] != '')
         {
             $erppoOrderList = DB::table('mr_purchase_order as a')
@@ -1559,6 +1561,12 @@ $category_wise_items = collect($ord_bom_cost_bk)->groupBy('main_item')->map(func
             ->whereBetween('po_ex_fty', [$input['from_date'], $input['to_date']])
             ->distinct()
             ->pluck('order_id')->toArray();
+        }elseif (isset($input['range_type']) && $input['range_type'] == 'issue' && isset($input['from_date']) && $input['from_date'] != '' && isset($input['to_date']) && $input['to_date'] != '') {
+            $erppoOrderList = DB::table('mbm_store_inventory.st_issue')
+            ->select('ref_order_id')
+            ->whereBetween('issue_date', [$input['from_date'], $input['to_date']])
+            ->distinct()
+            ->pluck('ref_order_id')->toArray();
         }
 
 
@@ -1613,7 +1621,7 @@ $category_wise_items = collect($ord_bom_cost_bk)->groupBy('main_item')->map(func
                 ->when(isset($input['order']) && $input['order'] != '', function ($q) use ($input) {
                     $q->where('a.order_code', $input['order']);
                 })
-                ->when(isset($input['from_date']) && $input['from_date'] != '', function ($q) use ($input) {
+                ->when(isset($input['range_type']) && $input['range_type'] == 'order' && isset($input['from_date']) && $input['from_date'] != '', function ($q) use ($input) {
                     // $q->where('a.order_delivery_date', $input['ex_factory_date']);
                     $q->whereBetween('a.order_delivery_date', [$input['from_date'], $input['to_date']]);
                 })
@@ -1673,13 +1681,28 @@ $category_wise_items = collect($ord_bom_cost_bk)->groupBy('main_item')->map(func
             });
 
         $issue_details = collect(DB::table('mbm_store_inventory.st_stocks')
-        ->select(DB::raw("COALESCE(approved_consumption,pi_consumption) as issue_consumption"),'order_id','item_id','receive_qty','issued_qty','issued_stock')
+        ->select(DB::raw("COALESCE(approved_consumption,pi_consumption) as issue_consumption"),'order_id','item_id','receive_qty','receive_stock','issued_qty','issued_stock','qty','stock')
         ->whereIn('order_id', $order_ids)
         ->whereIn('item_id', collect($ord_bom_cost_bk)->pluck('mr_cat_item_id')->unique()->all())
         ->get()
         ->groupBy('order_id'))->map(function($q){
-            return (Object)['issue_consumption' => number_format($q->avg('issue_consumption'),4,'.',''),'total_receive' => $q->sum('receive_qty'),'total_issue' => $q->sum('issued_qty') + $q->sum('issued_stock')];
+            return (Object)[
+                'issue_consumption' => number_format($q->avg('issue_consumption'),4,'.',''),
+                'total_receive' => $q->sum('receive_qty') + $q->sum('receive_stock'),
+                'total_issue' => $q->sum('issued_qty') + $q->sum('issued_stock'),
+                'balance' => $q->sum('qty') + $q->sum('stock')
+            ];
         });
+
+        $stock_return = DB::table('mbm_store_inventory.st_return_details')
+        ->select(
+            'order_id',
+            DB::raw('SUM(stock_qty + inventory_qty) as total_return_qty')
+        )
+        ->whereIn('order_id', $order_ids)
+        ->groupBy('order_id')
+        ->get()->keyBy('order_id');
+
 
         $uniqueLineTargets = DB::table('daily_productions')
         ->select('order_id', 'pt_daily_line_target_id')
@@ -1756,9 +1779,11 @@ $category_wise_items = collect($ord_bom_cost_bk)->groupBy('main_item')->map(func
         //     ->get()->keyBy('mr_order_entry_order_id');
 
         $orderPoQty = PurchaseOrder::orderWisePoQty();
+        // $queries = DB::getQueryLog();
+        // dd($queries);
         $unitsSortingOrder = ['MBM' => 1,'CEIL'=>2,'AQL'=>3,'GSL'=>4];
         $report_data = collect($erpOrders)->map(function ($q) use ( $orderFob, $wash_types, $input,$orderPoQty,$oracleOrdersFile,
-            $sales_contact_info,$units,$brands,$buyers,$seasons, $productType, $gmtType,$order_productions,$unitsSortingOrder,$ord_bom_cost_bk,$booking_details,$pi_details,$issue_details) {
+            $sales_contact_info,$units,$brands,$buyers,$seasons, $productType, $gmtType,$order_productions,$unitsSortingOrder,$ord_bom_cost_bk,$booking_details,$pi_details,$issue_details,$stock_return) {
             // $q->cm =  $q->cm != null ? $q->cm : $styleFob[$q->stl_id]->styleCM ?? 0;
             // $q->total_fob = $styleFob[$q->stl_id]->styleFob ?? 0;
             $q->unit = isset($units[$q->unit]) ? $units[$q->unit]['hr_unit_short_name'] : $q->unit;
@@ -1798,8 +1823,17 @@ $category_wise_items = collect($ord_bom_cost_bk)->groupBy('main_item')->map(func
             $q->booking_cons = number_format($booking_details[$q->order_id]->booking_consumption ?? 0,4,'.','') ?? 0;
             $q->pi_cons = number_format($pi_details[$q->order_id]->pi_consumption ?? 0,4,'.','') ?? 0;
             $q->bulk_cons = number_format($issue_details[$q->order_id]->issue_consumption ?? 0,4,'.','') ?? 0;
-            $q->total_receive = isset($issue_details[$q->order_id]->total_receive) ? round($issue_details[$q->order_id]->total_receive) : 0;
-            $q->total_issue = isset($issue_details[$q->order_id]->total_issue) ? round($issue_details[$q->order_id]->total_issue) : 0;
+            if($q->bulk_cons <= 0)
+            {
+                $q->bulk_cons = $q->pi_cons;
+            }
+            $q->total_receive = isset($issue_details[$q->order_id]) ? round($issue_details[$q->order_id]->total_receive) : 0;
+            $q->required_qty = round($q->bulk_cons * $q->order_qty);
+            $q->total_issue = isset($issue_details[$q->order_id]) ? round($issue_details[$q->order_id]->total_issue) : 0;
+
+            $q->total_return = isset($$stock_return[$q->order_id]->total_return_qty) ? round($$stock_return[$q->order_id]->total_return_qty) : 0;
+            $q->balance = isset($issue_details[$q->order_id]) ? round($issue_details[$q->order_id]->balance) : 0;
+
 
             // dd(($order_productions[$q->order_id]->manpower ?? 0),($order_productions[$q->order_id]->working_hour ?? 0), $q->total_order_cm,$available_minute);
             // if(isset($q->stl_id))

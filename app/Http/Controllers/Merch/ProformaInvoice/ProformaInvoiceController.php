@@ -3068,6 +3068,7 @@ class ProformaInvoiceController extends Controller
             // ->leftJoin("cm_sales_contract as csc", "a.contract_id", "csc.id")
             ->orderBy("a.id", "DESC")
             ->where('pd.mr_cat_item_mcat_id', 1)
+            ->where('a.tt_foc_type', 0)
             ->whereIn('a.status', [1,3])
             ->when($request->filled('search'), function ($q) use ($request, $users) {
                 $value = $request->search;

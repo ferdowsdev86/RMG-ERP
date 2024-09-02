@@ -478,8 +478,8 @@ class ReportBuilderController extends Controller
                             ->orderBy('mobcb.mr_material_category_mcat_id', 'asc')
                             ->groupBy('mobcb.id')
                             ->get();
-        
-        // return $ord_bom_cost_bk;                    
+
+        // return $ord_bom_cost_bk;
 
         $category_wise_items = collect($ord_bom_cost_bk)->groupBy('main_item')->map(function ($q) use ($item) {
             return $q->groupBy('mr_cat_item_id')->map(function ($i, $item_id) use ($item) {
@@ -696,7 +696,7 @@ class ReportBuilderController extends Controller
 
                     // Adding item name to the BOM cost breakdown item
 
-                    // 
+                    //
                     // $p->item = $item[$p->mr_cat_item_id] ?? null;
                     $p->booking_items_length = $booking_items_length ?? 0;
                     $p->booking_items = $booking_items ?? [];
@@ -1755,7 +1755,8 @@ class ReportBuilderController extends Controller
         ->keyBy('order_id');
 
         $issue_details = collect(DB::table('mbm_store_inventory.st_stocks')
-        ->select(DB::raw("COALESCE(approved_consumption,pi_consumption) as issue_consumption"),'order_id','item_id','receive_qty','receive_stock','issued_qty','issued_stock','qty','stock')
+        ->select(DB::raw("COALESCE(approved_consumption,pi_consumption) as issue_consumption"),'order_id','item_id','receive_qty',
+        'receive_stock','issued_qty','issued_stock','qty','stock')
         ->whereIn('order_id', $order_ids)
         ->whereIn('item_id', collect($ord_bom_cost_bk)->pluck('mr_cat_item_id')->unique()->all())
         ->get()

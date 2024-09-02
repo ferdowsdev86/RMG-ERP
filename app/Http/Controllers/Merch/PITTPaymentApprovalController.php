@@ -167,7 +167,7 @@ class PITTPaymentApprovalController extends Controller
                             $finalFlag = 1;
                         }
                     }
-                     
+
                     if($finalFlag == 1){
                         CmPiMaster::findOrFail($getProcess->subject_id)->update(['tt_approval_status' => 1]);
                     }
@@ -251,7 +251,7 @@ class PITTPaymentApprovalController extends Controller
                                             'created_by' => auth()->user()->id,
                                             'created_at' => date('Y-m-d H:i:s')
                                         );
-                                        
+
                                         $mail_notification_data = $approval;
                                         $mail_notification_data['notifiable_type'] = $getProcess->approval_name;
                                         $mail_notification_data['mail_subject'] = $getPi->pi_no.' TT Payment Approval Notification';;
@@ -271,7 +271,7 @@ class PITTPaymentApprovalController extends Controller
                                         $approval['notified_id'] = implode(",",$notified_users);
                                         MrCommonApproval::insertOrIgnore($approval);
                                     }else{
-                                       $finalFlag = 1; 
+                                       $finalFlag = 1;
                                     }
                                 }else{
                                     $finalFlag = 1;
@@ -920,7 +920,7 @@ class PITTPaymentApprovalController extends Controller
                 //zipper
                 $reportType = "Zipper";
                 break;
-            case $pi_cat_id == 2 && $pi_item_id == 167:
+            case $pi_cat_id == 2 && ($pi_item_id == 167 || $pi_item_id == 632):
                 //Thread
                 $reportType = "Thread";
                 break;

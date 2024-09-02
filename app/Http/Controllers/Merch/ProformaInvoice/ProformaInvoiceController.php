@@ -8,10 +8,10 @@ use App\Models\Commercial\CmPiBom;
 use App\Models\Commercial\CmPiMaster;
 use App\Models\Commercial\PiForwardDetails;
 use App\Models\Hr\Unit;
-use App\Models\Merch\MrFile; 
-use App\Models\Merch\OrderBomCostingBooking; 
+use App\Models\Merch\MrFile;
+use App\Models\Merch\OrderBomCostingBooking;
 use App\Models\Merch\PoBooking;
-use App\Models\Merch\PoBookingPi; 
+use App\Models\Merch\PoBookingPi;
 use App\Models\Merch\Supplier;
 use App\Notifications\Commercial\PiReturn;
 use App\Notifications\Merch\NotifyWithEmail;
@@ -41,9 +41,9 @@ class ProformaInvoiceController extends Controller
             return $e->getMessage();
         }
     }
-    
+
     public function showListNew()
-    {   
+    {
         $new_pi = auth()->user()->can("New PI");
         $edit_pi = auth()->user()->can("Edit PI");
         $view_sales_contract = auth()->user()->can("View Sales Contract");
@@ -63,7 +63,7 @@ class ProformaInvoiceController extends Controller
     }
 
     public function getPIListDataNew(Request $request)
-    {   
+    {
         $users = DB::table('users')->pluck('name','id');
         $query = DB::table("cm_pi_master as a")
             ->select(
@@ -115,7 +115,7 @@ class ProformaInvoiceController extends Controller
                 ->orWhereIn('a.created_by', $filteredUserIds);
             })
             ->when($request->filled('filter'), function ($q) use ($request,$users) {
-                $filter = json_decode($request->filter, true);                
+                $filter = json_decode($request->filter, true);
                 if ($filter) {
                     foreach ($filter as $name => $value) {
                         $value = trim($value);
@@ -215,7 +215,7 @@ class ProformaInvoiceController extends Controller
                                         $q->where('a.status', "6")->whereIn('a.tt_foc_type', [1,3])->where('tt_approval_status', '2');
                                     }else if($value == 'Back Commercial'){
                                         $q->where('a.status', "7");
-                                    }                                   
+                                    }
                                     break;
                                 default:
                                     $q->where($name, 'like', "%{$value}%");
@@ -223,7 +223,7 @@ class ProformaInvoiceController extends Controller
                             }
                         }
                     }
-                }                
+                }
             });
 
             $shipmode = collect(ship_mode_by_id())->pluck('shipping_mode_name', 'id');
@@ -332,20 +332,20 @@ class ProformaInvoiceController extends Controller
                         'Status' => $status,
                         'PI Type' => $pi_type,
                         'Creator' => $users[$row->created_by] ?? ""
-                    ];                
+                    ];
                 });
                 // return response()->json(['download' => $filename]);
                 $explodedPath = explode('/', $exportedFilePath);
                 $fileName = $explodedPath[count($explodedPath) - 1];
                 return response()->json(['download' => config('app.url').'/'.$fileName]);
-            }  
+            }
         $perPage = $request->input('per_page', 20);
         $results = $perPage === 'All' ? $query->get() : $query->paginate($perPage);
         return new QueryBuilderBaseDataTableCollection($results);
     }
 
     public function getPIListData()
-    {   
+    {
         try {
             $edit_pi = auth()->user()->can("Edit PI");
         $edit_block_pi = auth()->user()->can("Edit Block PI");
@@ -2748,7 +2748,7 @@ class ProformaInvoiceController extends Controller
                 //zipper
                 $reportType = "Zipper";
                 break;
-            case $pi_cat_id == 2 && $pi_item_id == 167:
+            case $pi_cat_id == 2 && ($pi_item_id == 167 || $pi_item_id == 632):
                 //Thread
                 $reportType = "Thread";
                 break;
@@ -3027,7 +3027,7 @@ class ProformaInvoiceController extends Controller
     }
 
     public function getPIListReveiwData(Request $request)
-    {   
+    {
         $users = DB::table('users')->pluck('name','id');
         $query = DB::table("cm_pi_master as a")
             ->select(
@@ -3091,7 +3091,7 @@ class ProformaInvoiceController extends Controller
                 ->orWhereIn('a.created_by', $filteredUserIds);
             })
             ->when($request->filled('filter'), function ($q) use ($request,$users) {
-                $filter = json_decode($request->filter, true);                
+                $filter = json_decode($request->filter, true);
                 if ($filter) {
                     foreach ($filter as $name => $value) {
                         $value = trim($value);
@@ -3198,7 +3198,7 @@ class ProformaInvoiceController extends Controller
                                         $q->where('a.status', "6")->whereIn('a.tt_foc_type', [1,3])->where('tt_approval_status', '2');
                                     }else if($value == 'Back Commercial'){
                                         $q->where('a.status', "7");
-                                    }                                   
+                                    }
                                     break;
                                 default:
                                     $q->where($name, 'like', "%{$value}%");
@@ -3206,7 +3206,7 @@ class ProformaInvoiceController extends Controller
                             }
                         }
                     }
-                }                
+                }
             })
             ->groupBy('a.id');
 
@@ -3316,13 +3316,13 @@ class ProformaInvoiceController extends Controller
                         'Status' => $status,
                         'PI Type' => $pi_type,
                         'Creator' => $users[$row->created_by] ?? ""
-                    ];                
+                    ];
                 });
                 // return response()->json(['download' => $filename]);
                 $explodedPath = explode('/', $exportedFilePath);
                 $fileName = $explodedPath[count($explodedPath) - 1];
                 return response()->json(['download' => config('app.url').'/'.$fileName]);
-            }  
+            }
         $perPage = $request->input('per_page', 20);
         $results = $perPage === 'All' ? $query->get() : $query->paginate($perPage);
         return new QueryBuilderBaseDataTableCollection($results);

@@ -2597,7 +2597,12 @@ __webpack_require__.r(__webpack_exports__);
 __webpack_require__.r(__webpack_exports__);
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "loader",
-  props: ['columns']
+  props: ['columns', 'height'],
+  computed: {
+    boxHeight: function boxHeight() {
+      return parseInt(this.height) > 0 ? parseInt(this.height) + 'px' : 60;
+    }
+  }
 });
 
 /***/ }),
@@ -4957,7 +4962,9 @@ __webpack_require__.r(__webpack_exports__);
 var render = function render() {
   var _vm = this,
     _c = _vm._self._c;
-  return _c("tr", [_c("td", {
+  return _c("tr", {
+    style: "height: ".concat(_vm.boxHeight)
+  }, [_c("td", {
     attrs: {
       colspan: _vm.columns.length
     }

@@ -3460,7 +3460,7 @@ export default {
                         this.dialog = false;
                         this.invoiceModal = true;
                         this.getListData();
-                        this.viewItem(res.data.invoice_id);
+                        //this.viewItem(res.data.invoice_id);
                     } else {
                         this.errors = res.data.errors;
                     }

@@ -2272,7 +2272,7 @@
 
                         <!-- Start :: Levis Apparel -->
                         <div style="width:100%;"  id="printArea" v-else-if="parseInt(item.mr_buyer_b_id) === 68 && parseInt(item.lsa_status) === 1">
-                            <table class="table table-bordered table-sm custom-table" width="100%">
+                            <table class="table table-bordered table-sm custom-table" width="100%" v-if="apparel_invoice">
                                 <tbody>
                                     <tr>
                                         <td colspan="11" style="text-transform:uppercase;text-align:center;position:relative;border-top:1px solid white;border-left:1px solid white;border-right:1px solid white;">
@@ -2339,6 +2339,16 @@
                                             <p style="margin:0;">
                                                 <b v-html="item.np_address"></b>
                                             </p>
+                                            <template v-if="item.delivery_address && item.notify_party_contacts.length === 0">
+                                                <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Ship To:</b></p>
+                                                <div style="margin:5px 0;font-weight: bold;" v-html="item.delivery_address" class="custom-address" ></div>
+                                            </template>
+                                            <template v-if="!item.delivery_address && item.notify_party_contacts.length > 0">
+                                                <template v-for="(party,i) in item.notify_party_contacts">
+                                                    <p :key="i+'1'" style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Also Notify Party {{ Object.values(item.notify_party_contacts).length > 1 ? i+1 : '' }}:</b></p>
+                                                    <div style="margin:0 0 5px 0;font-weight: bold;" v-html="party.address" class="custom-address"  :key="i+'2'"></div>
+                                                </template>
+                                            </template>
                                         </td>
                                     </tr>
                                     <tr>
@@ -2351,18 +2361,21 @@
                                             </p>
                                         </td>
                                     </tr>
-                                    <tr>
-                                        <td colspan="6" style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
-                                            <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Ship To:</b></p>
-                                            <div style="margin:5px 0;font-weight: bold;" v-html="item.delivery_address" class="custom-address" ></div>
-                                        </td>
-                                        <td colspan="5" style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
-                                            <template v-for="(party,i) in item.notify_party_contacts">
-                                                <p :key="i+'1'" style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Also Notify Party {{ Object.values(item.notify_party_contacts).length > 1 ? i+1 : '' }}:</b></p>
-                                                <div style="margin:0 0 5px 0;font-weight: bold;" v-html="party.address" class="custom-address"  :key="i+'2'"></div>
-                                            </template>
-                                        </td>
-                                    </tr>
+                                    <template v-if="item.delivery_address && item.notify_party_contacts.length > 0">
+                                        <tr>
+                                            <td colspan="6" style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
+                                                <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Ship To:</b></p>
+                                                <div style="margin:5px 0;font-weight: bold;" v-html="item.delivery_address" class="custom-address" ></div>
+                                            </td>
+                                            <td colspan="5" style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
+                                                <template v-for="(party,i) in item.notify_party_contacts">
+                                                    <p :key="i+'1'" style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Also Notify Party {{ Object.values(item.notify_party_contacts).length > 1 ? i+1 : '' }}:</b></p>
+                                                    <div style="margin:0 0 5px 0;font-weight: bold;" v-html="party.address" class="custom-address"  :key="i+'2'"></div>
+                                                </template>
+                                            </td>
+                                        </tr>
+                                    </template>
+
                                     <tr>
                                         <td width="25%" colspan="3" style="text-align:left;border-top:0px;border-right:0px;text-transform:uppercase;padding:5px;"><b>Country of Origin : Bangladesh</b></td>
                                         <td width="25%" colspan="3" style="text-align:left;border-top:0px;border-right:0px;text-transform:uppercase;padding:5px;"><b>Port of Loading : {{ item.port_of_loading }}</b></td>
@@ -2379,7 +2392,7 @@
                                         <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>PO No.</b></td>
                                         <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Material</b></td>
                                         <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Hanger</b></td>
-                                        <td style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Description Of Goods</b></td>
+                                        <td style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Description Of <br>Goods</b></td>
                                         <td width="15%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Fabric Composition</b></td>
                                         <td width="7%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>HS Code</b></td>
                                         <td width="8%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Carton Qty</b></td>
@@ -3629,7 +3642,7 @@ export default {
         return {
             alphabets:['A','B','C','D','E','F','G','H','I'],
             hide_section:true,
-            apparel_invoice:false,
+            apparel_invoice:true,
             view_type:1,
             viewWeightReportModal:false,
             weightReportData:{}

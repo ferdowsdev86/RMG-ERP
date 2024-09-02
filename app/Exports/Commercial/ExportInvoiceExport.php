@@ -151,7 +151,9 @@ class ExportInvoiceExport extends DefaultValueBinder implements FromView, WithHe
                         $event->sheet->getDelegate()->getRowDimension('7')->setRowHeight(90);
                         $event->sheet->getDelegate()->getRowDimension('8')->setRowHeight(90);
                         $event->sheet->getDelegate()->getRowDimension('9')->setRowHeight(90);
-                        $event->sheet->getDelegate()->getRowDimension('10')->setRowHeight(100);
+                        if($export->delivery_address && count($export->notify_party_contacts) > 0){
+                            $event->sheet->getDelegate()->getRowDimension('10')->setRowHeight(100);
+                        }
                         $event->sheet->getDelegate()->getColumnDimension('A')->setWidth(15);
                         $event->sheet->getDelegate()->getColumnDimension('D')->setWidth(25);
                     }

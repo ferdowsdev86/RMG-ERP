@@ -3067,6 +3067,7 @@ class ProformaInvoiceController extends Controller
             ->leftJoin("cm_pi_details as pd", "a.id", "pd.pi_id")
             // ->leftJoin("cm_sales_contract as csc", "a.contract_id", "csc.id")
             ->orderBy("a.id", "DESC")
+            ->whereIn('a.unit_id', auth()->user()->unit_permissions())
             ->where('pd.mr_cat_item_mcat_id', 1)
             ->where('a.tt_foc_type', 0)
             ->whereIn('a.status', [1,3])

@@ -175,7 +175,7 @@ class DashboardController extends Controller
             $p->sewing = collect($dailyProduction)->where('buyer_id',$p->b_id)->where('mr_operation_type_id', 2)->sum('prod_qty')??0;
             $p->finishing = collect($dailyProduction)->where('buyer_id',$p->b_id)->where('mr_operation_type_id', 3)->sum('prod_qty')??0;
             $p->shipped = $getPacking[$p->b_id]??0;
-            $p->wash =collect($dailyProduction)->where('buyer_id',$p->b_id)->where('mr_operation_type_id', 9)->sum('prod_qty')??0;
+            $p->wash = collect($dailyProduction)->where('buyer_id',$p->b_id)->where('mr_operation_type_id', 9)->count() > 0 ? collect($dailyProduction)->where('buyer_id',$p->b_id)->where('mr_operation_type_id', 9)->sum('prod_qty') - collect($dailyProduction)->where('buyer_id',$p->b_id)->where('mr_operation_type_id', 9)->sum('rewash_qty') : 0;
             $p->total = collect($dailyProduction)->sum('prod_qty')??0;
             return ($p->cutting+$p->sewing+$p->finishing+$p->wash+$p->shipped) > 0 ? $p : null;
         })->filter()->values()->sortByDesc('total');
@@ -220,7 +220,7 @@ class DashboardController extends Controller
     private function productionAchieved($units,$date)
     {
         return collect(DB::table('daily_productions as p')
-            ->select('p.prod_unit_id', 'p.prod_qty', 'p.mr_operation_type_id', 'p.prod_date', 'o.mr_buyer_b_id as buyer_id')
+            ->select('p.prod_unit_id', 'p.prod_qty','p.rewash_qty', 'p.mr_operation_type_id', 'p.prod_date', 'o.mr_buyer_b_id as buyer_id')
             ->leftJoin('mr_order_entry as o', 'p.order_id', 'o.order_id')
             ->where('p.status', 'Out')
             ->whereIn('p.prod_unit_id', $units)

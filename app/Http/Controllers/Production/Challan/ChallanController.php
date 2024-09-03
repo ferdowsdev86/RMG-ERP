@@ -21,7 +21,10 @@ class ChallanController extends Controller
     protected $financeService;
     public function __construct(FinanceService $financeService)
     {
+        ini_set('zlib.output_compression', 1);
+        ini_set('max_execution_time', 1500);
         $this->financeService = $financeService;
+
     }
     /**
      * Display a listing of the resource.
@@ -30,7 +33,6 @@ class ChallanController extends Controller
      */
     public function index()
     {
-
         $data['unit'] = Unit::where('hr_unit_id','<>',5)->get();
         $data['buyer'] = buyer_4_select();
         $data['country'] = country_4_select();
@@ -1449,7 +1451,7 @@ class ChallanController extends Controller
                             ->where([['dp.prod_unit_id',$unit_id],['dp.mr_operation_type_id', 9],['dp.status', 'In'],['dp.prod_qty','>',0]])
                             // ->where([['dp.mr_operation_type_id', 2],['dp.status', 'Out'],['dp.prod_qty','>',0]])
                             ->whereIn('dp.po_id',collect($purchase_orders)->pluck('po_id')->unique()->all())
-                            ->selectRaw("dp.po_id,dp.pt_daily_line_target_id,dp.hr_unit_id,dp.prod_unit_id,SUM(dp.prod_qty) as prod_qty,SUM(dp.rewash_qty) as rewash_qty,
+                            ->selectRaw("dp.po_id,dp.pt_daily_line_target_id,dp.hr_unit_id,dp.prod_unit_id,(SUM(prod_qty) - IFNULL(SUM(rewash_qty),0)) as prod_qty,
                             dp.order_id,dp.stl_id,dp.clr_id")
                             ->groupBy('dp.po_id');
                 $po_data = $query->get();
@@ -1459,18 +1461,18 @@ class ChallanController extends Controller
                     $po_wash = DB::table('daily_productions')
                                     ->where([['prod_unit_id',$unit_id],['mr_operation_type_id', 9],['status', 'Out'],['prod_qty','>',0]])
                                     ->whereIn('po_id',collect($po_data)->pluck('po_id')->unique()->all())
-                                    ->selectRaw("po_id,SUM(prod_qty) as prod_qty")
+                                    ->selectRaw("po_id,(SUM(prod_qty) - IFNULL(SUM(rewash_qty),0)) as prod_qty")
                                     ->groupBy('po_id')
                                     ->get()
                                     ->keyBy('po_id');
 
-                    $po_rewash = DB::table('daily_productions')
-                                    ->where([['prod_unit_id',$unit_id],['mr_operation_type_id', 9],['status', 'Out'],['rewash_qty','>',0]])
-                                    ->whereIn('po_id',collect($po_data)->pluck('po_id')->unique()->all())
-                                    ->selectRaw("po_id,SUM(rewash_qty) as rewash_qty")
-                                    ->groupBy('po_id')
-                                    ->get()
-                                    ->keyBy('po_id');
+                    // $po_rewash = DB::table('daily_productions')
+                    //                 ->where([['prod_unit_id',$unit_id],['mr_operation_type_id', 9],['status', 'Out'],['rewash_qty','>',0]])
+                    //                 ->whereIn('po_id',collect($po_data)->pluck('po_id')->unique()->all())
+                    //                 ->selectRaw("po_id,SUM(rewash_qty) as rewash_qty")
+                    //                 ->groupBy('po_id')
+                    //                 ->get()
+                    //                 ->keyBy('po_id');
 
                 }
             } else {
@@ -1480,8 +1482,9 @@ class ChallanController extends Controller
                             // ->where([['dp.prod_unit_id',$unit_id],['dp.mr_operation_type_id', 1],['dp.status', 'Out'],['dp.prod_qty','>',0]])
                             ->whereIn('dp.po_id',collect($purchase_orders)->pluck('po_id')->unique()->all())
                             ->selectRaw("dp.po_id,dp.pt_daily_line_target_id,dp.hr_unit_id,dp.prod_unit_id,SUM(dp.prod_qty) as prod_qty,
-                            dp.order_id,dp.stl_id,dp.clr_id")
+                            dp.order_id,dp.stl_id,dp.clr_id,dp.mr_operation_type_id")
                             ->groupBy('dp.po_id');
+
                 $po_data = $query->get();
 
                 if(!$po_data->isEmpty())
@@ -1489,16 +1492,16 @@ class ChallanController extends Controller
                     $po_wash = DB::table('daily_productions')
                                     ->where([['prod_unit_id',$unit_id],['mr_operation_type_id', 9],['status', 'In'],['prod_qty','>',0]])
                                     ->whereIn('po_id',collect($po_data)->pluck('po_id')->unique()->all())
-                                    ->selectRaw("po_id,SUM(prod_qty) as prod_qty")
+                                    ->selectRaw("po_id,(SUM(prod_qty) - IFNULL(SUM(rewash_qty),0)) as prod_qty")
                                     ->groupBy('po_id')
                                     ->get()->keyBy('po_id');
 
-                    $po_rewash = DB::table('daily_productions')
-                                    ->where([['prod_unit_id',$unit_id],['mr_operation_type_id', 9],['status', 'In'],['rewash_qty','>',0]])
-                                    ->whereIn('po_id',collect($po_data)->pluck('po_id')->unique()->all())
-                                    ->selectRaw("po_id,SUM(rewash_qty) as rewash_qty")
-                                    ->groupBy('po_id')
-                                    ->get()->keyBy('po_id');
+                    // $po_rewash = DB::table('daily_productions')
+                    //                 ->where([['prod_unit_id',$unit_id],['mr_operation_type_id', 9],['status', 'In'],['rewash_qty','>',0]])
+                    //                 ->whereIn('po_id',collect($po_data)->pluck('po_id')->unique()->all())
+                    //                 ->selectRaw("po_id,SUM(rewash_qty) as rewash_qty")
+                    //                 ->groupBy('po_id')
+                    //                 ->get()->keyBy('po_id');
                 }
             }
             $countries = DB::table('mr_country')->whereIn('cnt_id',collect($purchase_orders)->pluck('country_id')->unique()->all())->pluck('cnt_name','cnt_id');
@@ -1509,8 +1512,8 @@ class ChallanController extends Controller
             $data = collect($po_data)->map(function($q) use ($po_wash,$countries,$colors,$purchase_orders,$units,$po_rewash){
                 $cnt_id = isset($purchase_orders[$q->po_id]) ? $purchase_orders[$q->po_id]->country_id : '';
                 $clr = isset($colors[$q->clr_id]) ? $colors[$q->clr_id]->clr_name.($colors[$q->clr_id]->clr_code ? ' | '.$colors[$q->clr_id]->clr_code : '').($colors[$q->clr_id]->clr_addt_name ? ' | '.$colors[$q->clr_id]->clr_addt_name : '') : '';
-                $washQty = (isset($po_wash[$q->po_id]) ? $po_wash[$q->po_id]->prod_qty : 0) - (isset($po_rewash[$q->po_id]) ? $po_rewash[$q->po_id]->rewash_qty : 0);
-
+                $washQty = isset($po_wash[$q->po_id]) ? $po_wash[$q->po_id]->prod_qty : 0;
+// dd($q->prod_qty - $washQty);
                 return [
                     'po_id' => $q->po_id,
                     'order_id' => $q->order_id,
@@ -1530,8 +1533,8 @@ class ChallanController extends Controller
                     'clr_name' => $clr,
                     'color' => isset($colors[$q->clr_id]) ? $colors[$q->clr_id]->clr_name : '',
                     'po_qty' => isset($purchase_orders[$q->po_id]) ? $purchase_orders[$q->po_id]->po_qty : 0,
-                    'wash_qty' => ($q->prod_qty - (isset($q->rewash_qty) ? $q->rewash_qty : 0)) - $washQty,
-                    'transfer_qty' => ($q->prod_qty - (isset($q->rewash_qty) ? $q->rewash_qty : 0)) - $washQty,
+                    'wash_qty' => $q->prod_qty - $washQty,
+                    'transfer_qty' => $q->prod_qty - $washQty,
                     'sewing_out_qty' => $q->prod_qty,
                     // 'wash_in_qty' => isset($po_wash_in[$q->po_id]) ? $po_wash_in[$q->po_id]->prod_qty : 0,
                     'reject_qty' => '',
@@ -1547,9 +1550,8 @@ class ChallanController extends Controller
             {
                 $query = DB::table('daily_productions as dp')
                 ->where([['dp.prod_unit_id',$unit_id],['dp.mr_operation_type_id', 9],['dp.status', 'In'],['dp.rewash_qty','>',0]])
-                // ->where([['dp.mr_operation_type_id', 9],['dp.status', 'In'],['dp.prod_qty','>',0]])
                 ->whereIn('dp.po_id',collect($purchase_orders)->pluck('po_id')->unique()->all())
-                ->selectRaw("dp.po_id,dp.pt_daily_line_target_id,dp.hr_unit_id,dp.prod_unit_id,SUM(dp.prod_qty) as prod_qty,
+                ->selectRaw("dp.po_id,dp.pt_daily_line_target_id,dp.hr_unit_id,dp.prod_unit_id,SUM(dp.rewash_qty) as prod_qty,
                 dp.order_id,dp.stl_id,dp.clr_id")
                 ->groupBy('dp.po_id');
                 $po_data = $query->get();
@@ -1558,7 +1560,7 @@ class ChallanController extends Controller
                     $po_wash = DB::table('daily_productions')
                         ->where([['prod_unit_id',$unit_id],['mr_operation_type_id', 9],['status', 'Out'],['rewash_qty','>',0]])
                         ->whereIn('po_id',collect($po_data)->pluck('po_id')->unique()->all())
-                        ->selectRaw("po_id,SUM(prod_qty) as prod_qty")
+                        ->selectRaw("po_id,SUM(rewash_qty) as prod_qty")
                         ->groupBy('po_id')
                         ->get()
                         ->keyBy('po_id');
@@ -1569,20 +1571,20 @@ class ChallanController extends Controller
                 // ->where([['dp.prod_unit_id',$unit_id],['dp.mr_operation_type_id', 2],['dp.status', 'Out'],['dp.prod_qty','>',0]])
                 ->where([['dp.prod_unit_id',$unit_id],['dp.mr_operation_type_id', 9],['dp.status', 'Out'],['dp.prod_qty','>',0]])
                 ->whereIn('dp.po_id',collect($purchase_orders)->pluck('po_id')->unique()->all())
-                ->selectRaw("dp.po_id,dp.pt_daily_line_target_id,dp.hr_unit_id,dp.prod_unit_id,SUM(dp.prod_qty) as prod_qty,
+                ->selectRaw("dp.po_id,dp.pt_daily_line_target_id,dp.hr_unit_id,dp.prod_unit_id,(SUM(prod_qty) - IFNULL(SUM(rewash_qty),0)) as prod_qty,
                 dp.order_id,dp.stl_id,dp.clr_id")
                 ->groupBy('dp.po_id');
                 $po_data = $query->get();
                 if(!$po_data->isEmpty())
                 {
-                    // $po_wash = DB::table('daily_productions')
-                    //     ->where([['prod_unit_id',$unit_id],['mr_operation_type_id', 9],['status', 'In'],['prod_qty','>',0]])
-                    //     ->whereIn('po_id',collect($po_data)->pluck('po_id')->unique()->all())
-                    //     ->selectRaw("po_id,SUM(prod_qty) as prod_qty")
-                    //     ->groupBy('po_id')
-                    //     ->get()->keyBy('po_id');`
+                    $po_wash = DB::table('daily_productions')
+                        ->where([['prod_unit_id',$unit_id],['mr_operation_type_id', 9],['status', 'In'],['prod_qty','>',0]])
+                        ->whereIn('po_id',collect($po_data)->pluck('po_id')->unique()->all())
+                        ->selectRaw("po_id,IFNULL(SUM(rewash_qty),0) as prod_qty")
+                        ->groupBy('po_id')
+                        ->get()->keyBy('po_id');
 
-                    $po_wash = [];
+                    // $po_wash = [];
 
                 }
 

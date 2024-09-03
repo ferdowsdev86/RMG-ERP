@@ -112,6 +112,7 @@
                     :edit_block_pi="{{ json_encode($edit_block_pi) }}"
                     :users="{{ json_encode($users) }}"
                     :user_id="{{ json_encode($user_id) }}"
+                    :tt_approval="{{ json_encode($tt_approval) }}"
                 />
             </div><!-- /.Widget Body -->
         </div><!-- /.row -->

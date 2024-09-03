@@ -516,119 +516,30 @@ class ReportBuilderController extends Controller
         $fromDate = isset($input['from_date']) ? Carbon::createFromFormat('Y-m-d', $input['from_date'])->format('Y-m-d') : null;
         $toDate = isset($input['to_date']) ? Carbon::createFromFormat('Y-m-d', $input['to_date'])->format('Y-m-d') : null;
 
-        $stock_issue_query = DB::table('mbm_store_inventory.st_issue as si')
-        ->leftJoin('mbm_store_inventory.st_issue_details as sid', 'sid.issue_id', '=', 'si.id')
+        $stock_issue_query = DB::table('mbm_store_inventory.st_stocks as ss')
             ->select(
-                'sid.order_id',
-                'sid.item_id',
-                'si.issue_date',
-                DB::raw('SUM(sid.qty) as issue_qty'),
-                DB::raw('CONCAT(sid.order_id, "-", sid.item_id) as obcb_id')
+                'ss.order_id',
+                'ss.item_id',
+                'ss.receive_qty',
+                'ss.receive_stock',
+                'ss.qty',
+                'ss.stock',
+                'ss.issued_qty',
+                'ss.issued_stock',
+                DB::raw('CONCAT(ss.order_id, "-", ss.item_id) as obcb_id')
             )
-            ->whereIn('sid.order_id', $ordIds)
-            ->groupBy('sid.order_id', 'sid.item_id', 'si.issue_date')
-            ->get();
-        // ->keyBy('obcb_id');
+            ->whereIn('ss.order_id', $ordIds)
+            ->get()
+            ->groupBy('obcb_id')->map(function($q){
+                return (Object)[
+                    'total_receive' => $q->sum('receive_qty') + $q->sum('receive_stock'),
+                    'total_issue' => $q->sum('issued_qty') + $q->sum('issued_stock'),
+                    'balance' => $q->sum('qty') + $q->sum('stock')
+                ];
+            });
 
         // return $stock_issue_query;
 
-        $stock_issue_before_range = $stock_issue_query->filter(function ($item) use ($fromDate) {
-            if ($fromDate != null) {
-                return $item->issue_date < $fromDate;
-            } else {
-                return $item;
-            }
-        })->keyBy(function ($item) {
-            return $item->order_id . '-' . $item->item_id;
-        });
-
-        $stock_issue_inside_range = $stock_issue_query->filter(function ($item) use ($fromDate, $toDate) {
-            if ($fromDate != null && $toDate != null) {
-                return $item->issue_date >= $fromDate && $item->issue_date <= $toDate;
-            } else {
-                return $item;
-            }
-        })->groupBy('obcb_id', true)->map(function($q){
-            $p = $q->first();
-            $p->issue_qty = $q->sum('issue_qty')??0;
-            return $p;
-        });
-
-        // return $stock_issue_inside_range;
-
-        $stock_receive_query = DB::table('mbm_store_inventory.st_inventory as si')
-        ->select(
-            'si.order_id',
-            'si.item_id',
-            DB::raw('DATE_FORMAT(si.created_at, "%Y-%m-%d") as receive_date'),
-            // 'si.qty as receive_qty',
-            DB::raw('SUM(si.qty) as receive_qty'),
-            DB::raw('CONCAT(si.order_id, "-", si.item_id) as obcb_id')
-        )
-            ->whereIn('si.order_id', $ordIds)
-            // ->groupBy('si.order_id')
-            ->get();
-        // ->keyBy('obcb_id');
-
-        // return $stock_receive_query;
-
-        // $trimsDetails = DB::table('mbm_store_inventory.st_accessories_details as f')
-        //     ->select('f.order_id', 'gid.mr_cat_item_id as item_id', 'gid.created_at', DB::raw('CONCAT(f.order_id, "-", f.mr_cat_item_id) as obcb_id'), DB::raw('SUM(CASE WHEN f.qty > 0 THEN f.qty ELSE f.receive_qty END) as act_yds'))
-        //     ->leftJoin('mbm_store_inventory.gate_in_details as gid', 'f.gate_in_details_id', 'gid.id')
-        //     ->whereIn('f.order_id', $ordIds)
-        //     // ->groupBy('gid.mr_order_bom_costing_booking_id')
-        //     ->get()
-        //     ->keyBy('obcb_id');
-
-        $trimsDetails = DB::table('mbm_store_inventory.st_accessories_details as f')
-        ->select('f.order_id', 'gid.mr_cat_item_id as item_id', 'gid.created_at', 'gid.mr_order_bom_costing_booking_id as obcb_id', DB::raw('SUM(CASE WHEN f.qty > 0 THEN f.qty ELSE f.receive_qty END) as act_yds'))
-        ->leftJoin('mbm_store_inventory.gate_in_details as gid', 'f.gate_in_details_id', 'gid.id')
-        ->whereIn('f.order_id', $ordIds)
-            ->groupBy('gid.mr_order_bom_costing_booking_id')
-            ->get()
-            ->keyBy('obcb_id');
-
-        // return $trimsDetails;
-
-        $trimsInv = DB::table('mbm_store_inventory.st_inventory as f')
-        ->select('f.order_id', 'f.item_id', DB::raw('SUM(f.qty) as bin_qty'))
-        ->leftJoin('mbm_store_inventory.gate_in_details as gid', 'f.gate_in_details_id', 'gid.id')
-        ->whereIn('f.order_id', $ordIds)
-            // ->groupBy('gid.mr_order_bom_costing_booking_id')
-            ->get();
-        // ->keyBy('obcb_id');
-
-        $fabInv = DB::table('mbm_store_inventory.st_inspection_fabric as f')
-        ->select('f.order_id', 'gid.mr_cat_item_id as item_id', 'gid.created_at', DB::raw('CONCAT(f.order_id, "-", gid.mr_cat_item_id) as obcb_id'), DB::raw('SUM(CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END) as act_yds'), DB::raw('SUM(inv.qty) as bin_qty'))
-        ->leftJoin('mbm_store_inventory.gate_in_details as gid', 'f.gi_child_id', 'gid.id')
-        ->leftJoin('mbm_store_inventory.st_inventory as inv', 'inv.roll', '=', 'f.roll_no')
-        // ->whereNull('inv.qty')
-        ->whereIn('f.order_id', $ordIds)
-            // ->groupBy('gid.mr_order_bom_costing_booking_id')
-            ->get()
-            ->keyBy('obcb_id');
-
-        // return $trimsInv;
-
-        $stock_receive_before_range = $stock_receive_query->filter(function ($item) use ($fromDate) {
-            if ($fromDate != null) {
-                return $item->receive_date < $fromDate;
-            } else {
-                return $item;
-            }
-        })->keyBy(function ($item) {
-            return $item->order_id . '-' . $item->item_id;
-        });
-
-        $stock_receive_inside_range = $stock_receive_query->filter(function ($item) use ($fromDate, $toDate) {
-            if ($fromDate != null && $toDate != null) {
-                return $item->receive_date >= $fromDate && $item->receive_date <= $toDate;
-            } else {
-                return $item;
-            }
-        })->keyBy(function ($item) {
-            return $item->order_id . '-' . $item->item_id;
-        });
         // return $stock_receive_inside_range;
         $fabInv = DB::table('mbm_store_inventory.st_inspection_fabric as f')
         ->select('f.order_id', 'gid.mr_cat_item_id as item_id', 'gid.created_at', 'gid.mr_order_bom_costing_booking_id as obcb_id', DB::raw('SUM(CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END) as act_yds'), DB::raw('SUM(inv.qty) as bin_qty'))
@@ -644,7 +555,7 @@ class ReportBuilderController extends Controller
         $item = item_by_id();
         // dd($pi_details);
         // Processing each order
-        $order = collect($order)->map(function ($q) use ($trimsDetails, $buyer, $item, $ord_bom_cost_bk, $fabInv, $stock_issue_inside_range, $stock_receive_inside_range, $stock_issue_before_range, $stock_receive_before_range, $stock_issue_query, $stock_receive_query, $fromDate, $toDate) {
+        $order = collect($order)->map(function ($q) use ($buyer, $item, $ord_bom_cost_bk, $fabInv, $stock_issue_query, $fromDate, $toDate) {
             // Adding buyer information to the order
             $q->buyer = $buyer[$q->mr_buyer_b_id]->b_shortname ?? '';
 
@@ -655,11 +566,11 @@ class ReportBuilderController extends Controller
             $q->ord_bom_cost_bk = isset($ord_bom_cost_bk[$q->order_id]) ? $ord_bom_cost_bk[$q->order_id]->groupBy('main_item') : null;
 
             // Processing each BOM cost breakdown item
-            collect($q->ord_bom_cost_bk)->map(function ($z, $key) use ($trimsDetails, $item, $buyer, $q, $fabInv, $stock_issue_inside_range, $stock_receive_inside_range, $stock_issue_before_range, $stock_receive_before_range, $stock_issue_query, $stock_receive_query, $fromDate, $toDate) {
+            collect($q->ord_bom_cost_bk)->map(function ($z, $key) use ($item, $buyer, $q, $fabInv, $stock_issue_query, $fromDate, $toDate) {
                 $booking_items_length = collect($z)->count();
                 $totalActYds = 0;
                 // Calculate totalActYds
-                $z->each(function ($item) use (&$totalActYds, $fabInv, $trimsDetails) {
+                $z->each(function ($item) use (&$totalActYds, $fabInv) {
                     $actYds = ($item->cat_id != 1 || $item->mr_cat_item_id != 23 || $item->mr_cat_item_id != 24 || $item->mr_cat_item_id != 175)
                         ? ($fabInv[$item->bom_cost_bk_id]->act_yds ?? 0)
                         : ($trimsDetails[$item->bom_cost_bk_id]->act_yds ?? 0);
@@ -667,78 +578,28 @@ class ReportBuilderController extends Controller
                 });
                 $totalActYds1 = 0;
                 // Calculate totalActYds
-                $z->each(function ($item) use (&$totalActYds1, $fabInv, $trimsDetails) {
+                $z->each(function ($item) use (&$totalActYds1, $fabInv) {
                     $actYds = ($item->cat_id == 1 || $item->mr_cat_item_id != 23 || $item->mr_cat_item_id != 24 || $item->mr_cat_item_id != 175)
                         ? ($fabInv[$item->bom_cost_bk_id]->act_yds ?? 0)
                         : ($trimsDetails[$item->bom_cost_bk_id]->act_yds ?? 0);
                     $totalActYds1 += $actYds;
                 });
-                return collect($z)->map(function ($p) use ($totalActYds, $totalActYds1, $trimsDetails, $booking_items_length, $item, $buyer, $q, $fabInv, $stock_issue_inside_range, $stock_receive_inside_range, $stock_issue_before_range, $stock_receive_before_range, $stock_issue_query, $stock_receive_query, $fromDate, $toDate) {
+                return collect($z)->map(function ($p) use ($totalActYds, $totalActYds1, $booking_items_length, $item, $buyer, $q, $fabInv, $stock_issue_query, $fromDate, $toDate) {
 
-                    if ($p->cat_id == 1) {
-                        $actYds = $fabInv[$p->bom_cost_bk_id]->act_yds ?? 0;
-                        $binYds = $fabInv[$p->bom_cost_bk_id]->bin_qty ?? 0;
-                        $gateInDate = $fabInv[$p->bom_cost_bk_id]->created_at ?? null;
-                        $p->totalActYds = round($totalActYds);
-                    } else {
-                        $actYds = $trimsDetails[$p->bom_cost_bk_id]->act_yds ?? 0;
-                        $binYds = $trimsInv[$p->bom_cost_bk_id]->bin_qty ?? 0;
-                        $gateInDate = $trimsInv[$p->bom_cost_bk_id]->created_at ?? null;
-                        $p->totalActYds = round($totalActYds1);
-                    }
-                    $p->incomplete_qty = $actYds - $binYds;
-                    $receiveQty = isset($st_inventory[$q->order_id . '-' . $p->mr_cat_item_id]) && isset($st_inventory[$q->order_id . '-' . $p->mr_cat_item_id]['receive_qty']) ? $st_inventory[$q->order_id . '-' . $p->mr_cat_item_id]['receive_qty'] : 0;
-                    $p->received_qty = $receiveQty + $p->incomplete_qty;
-                    $p->gate_in_qty = round($actYds);
-                    // $p->totalActYds = round($totalActYds);
-                    // $p->totalActYds1 = round($totalActYds1);
-                    $p->bom_cost_bk = $fabInv[$p->bom_cost_bk_id] ?? [];
-
-                    // Adding item name to the BOM cost breakdown item
-
-                    //
-                    // $p->item = $item[$p->mr_cat_item_id] ?? null;
-                    $p->booking_items_length = $booking_items_length ?? 0;
-                    $p->booking_items = $booking_items ?? [];
-                    if ($booking_items_length > 1) {
-                        $p->item_name = ($item[$p->mr_cat_item_id]->mcat_id == 1 || $p->mr_cat_item_id != 23 || $p->mr_cat_item_id != 24 || $p->mr_cat_item_id != 175) ? 'Shell' : $item[$p->mr_cat_item_id]->item_name;
-                    } else {
-                        $p->item_name = $item[$p->mr_cat_item_id]->item_name ?? null;
-                    }
-
-                    $p->buyer = $buyer[$q->mr_buyer_b_id]->b_shortname ?? null;
-                    //calculate stock
-                    $total_received = isset($stock_receive_query[$q->order_id . '-' . $p->mr_cat_item_id])
-                        ? (float) $stock_receive_query[$q->order_id . '-' . $p->mr_cat_item_id]->receive_qty
+                    $total_received = isset($stock_issue_query[$q->order_id . '-' . $p->mr_cat_item_id])
+                        ? $stock_issue_query[$q->order_id . '-' . $p->mr_cat_item_id]->total_receive
                         : 0;
-                    $p->total_received = number_format($totalActYds, 2);
+                    $p->total_received = number_format($total_received, 2);
 
-                    $total_issue = isset($stock_issue_inside_range[$q->order_id . '-' . $p->mr_cat_item_id])
-                        ? (float) $stock_issue_inside_range[$q->order_id . '-' . $p->mr_cat_item_id]->issue_qty
+                    $total_issue = isset($stock_issue_query[$q->order_id . '-' . $p->mr_cat_item_id])
+                        ? $stock_issue_query[$q->order_id . '-' . $p->mr_cat_item_id]->total_issue
                         : 0;
                     $p->total_issue = number_format($total_issue, 2);
-
-
-
-                    //calculate opening
-                    $opening_received = (isset($stock_receive_before_range[$q->order_id . '-' . $p->mr_cat_item_id]) && $fromDate != null && $toDate != null)
-                        ? (float) $stock_receive_before_range[$q->order_id . '-' . $p->mr_cat_item_id]->receive_qty
+                    
+                    $total_balance = isset($stock_issue_query[$q->order_id . '-' . $p->mr_cat_item_id])
+                        ? $stock_issue_query[$q->order_id . '-' . $p->mr_cat_item_id]->balance
                         : 0;
-
-                    $opening_issue = (isset($stock_issue_before_range[$q->order_id . '-' . $p->mr_cat_item_id]) && $fromDate != null && $toDate != null)
-                        ? (float) $stock_issue_before_range[$q->order_id . '-' . $p->mr_cat_item_id]->issue_qty
-                        : 0;
-
-                    $opening_balance = $opening_received - $opening_issue;
-                    if ($fromDate != null && $toDate != null) {
-                        $p->opening_balance = number_format($opening_balance, 2);
-                    } else {
-                        $p->opening_balance = 0;
-                    }
-                    $total_balance = ($opening_balance + $totalActYds) - $total_issue;
                     $p->total_balance = number_format($total_balance, 2);
-                    $p->opening_received = $opening_received;
-                    $p->opening_issue = $opening_issue;
                     return $p;
                 });
             });

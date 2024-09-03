@@ -186,7 +186,7 @@ class ChallanReceiveController extends Controller
                 if($dproduction)
                 {
                     $newProdQty = $dproduction->prod_qty + ($item['received_qty'] ?? 0);
-                    $newRewashQty = ($dproduction->rewash_qty ?? 0) + ($item['received_qty'] ?? 0);
+                    $newRewashQty = $challanMaster->challan_type == 4 ? (($dproduction->rewash_qty ?? 0) + ($item['received_qty'] ?? 0)) : ($dproduction->rewash_qty ?? 0);
                     $result = $dproduction->update(['prod_qty' => $newProdQty,'rewash_qty' => $newRewashQty]);
                     if($result)
                     {

@@ -146,7 +146,6 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch', 'middleware' => ['per
     Route::get('quick-costing-list', 'QuickCostingController@list');
 });
 
-
 /*
 *--------------------------------------------------------------
 * Order
@@ -1211,6 +1210,18 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::resource('/reconciliation', 'ReconciliationController');
     Route::post('/reconciliation-report', 'ReconciliationController@report');
 });
+
+//courier document module start
+Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
+    Route::resource('sample-courier', 'SampleCourierController');
+    Route::post('sample-courier/store', 'SampleCourierController@store');
+    Route::post('sample-courier-approval', 'SampleCourierController@sacr_approval');
+    Route::post('courier-document-to-hod', 'SampleCourierController@courier_document_to_hod');
+    Route::get('get-buyer-orders/{id}', 'SampleCourierController@get_buyer_orders');
+    Route::get('courier-document-view/{id}', 'SampleCourierController@courier_document_view');
+    Route::post('courier-document-bill-submit', 'SampleCourierController@courier_document_bill_submit');
+});
+//courier document module end
 
 /*Start :: Sample Shipment Note*/
 Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {

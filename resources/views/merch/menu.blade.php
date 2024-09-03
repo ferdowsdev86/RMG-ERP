@@ -308,7 +308,6 @@
         </li>
         @endif
         @if(auth()->user()->canany(['Manage Sales Contract', 'Create Sales Contract', 'Edit Sales Contract', 'View Sales Contract', 'Sales Contract List']) || $user->hasRole('Super Admin'))
-
             <li class="@if($segment2 == 'sales_contract') active @endif">
                 <a href="#sales_contract" class="iq-waves-effect collapsed" data-toggle="collapse"
                    aria-expanded="false"><i class="las la-address-book"></i><span>Sales Contract</span><i
@@ -329,7 +328,30 @@
                     @endif
                 </ul>
             </li>
+        @endif
 
+        @if(auth()->user()->canany(['Manage Courier Document', 'Create Courier Document', 'Edit Courier Document', 'View Courier Document', 'Courier Document List']) || $user->hasRole('Super Admin'))
+            <li class="@if($segment2 == 'sample-courier') active @endif">
+                <a href="#sample-courier" class="iq-waves-effect collapsed" data-toggle="collapse"
+                   aria-expanded="false"><i class="las la-address-book"></i><span>Courier Document</span><i
+                        class="las la-angle-right iq-arrow-right"></i></a>
+                <ul id="sample-courier" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                    @if($user->can('Create Courier Document') || $user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'sample-courier' && $segment3=='create') active @endif">
+                            <a href="{{url('merch/sample-courier/create')}}">
+                                <i class="las la-folder-plus"></i> Add Courier Document
+                            </a>
+                        </li>
+                    @endif
+                    @if($user->can('Courier Document List') || $user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'sample-courier' && $segment3 == '') active @endif">
+                            <a href="{{url('merch/sample-courier')}}">
+                                <i class="las la-list-ol"></i> Courier Document List
+                            </a>
+                        </li>
+                    @endif
+                </ul>
+            </li>
         @endif
 
         @if(auth()->user()->canany(['Sub Contract']) || $user->hasRole('Super Admin'))

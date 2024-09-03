@@ -1599,6 +1599,7 @@ class ReportBuilderController extends Controller
             }
         }
 
+
         $year = '';
         $month = '';
         $order_year = '';
@@ -1678,11 +1679,15 @@ class ReportBuilderController extends Controller
                     DB::raw('round((a.order_qty*c.stl_smv)/60) as sah'),'c.gender', 'c.stl_description as style_description'
                 )
                 ->leftJoin('mr_style as c', 'a.mr_style_stl_id', '=', 'c.stl_id')
+                ->leftJoin('hr_unit as u', 'a.unit_id', '=', 'u.hr_unit_id')
                 ->leftJoin('mr_order_bom_other_costing as bc', 'a.order_id', '=', 'bc.mr_order_entry_order_id')
                 ->where('a.unit_id', '<>', 8)
                 ->where('a.order_qty', '>', 0)
                 ->when(isset($input['style']) && count($input['style']) > 0, function ($q) use ($input) {
                     $q->whereIn('c.stl_no', $input['style']);
+                })
+                ->when(count($unit) > 0, function ($q) use ($unit) {
+                    $q->whereIn('u.hr_unit_short_name', $unit);
                 })
                 ->when(isset($input['order']) && $input['order'] != '', function ($q) use ($input) {
                     $q->where('a.order_code', $input['order']);

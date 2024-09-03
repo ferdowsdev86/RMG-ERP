@@ -29,18 +29,18 @@
                                     <input type="radio" id="view_type_1" :checked="parseInt(view_type) === 1 ? true : false" v-model="view_type" value="1"> CM
                                     <input type="radio" id="view_type_2" :checked="parseInt(view_type) === 2 ? true : false" v-model="view_type" value="2"> FOB
                                 </div>
-                                <!-- <button v-if="parseInt(item.lsa_status) === 1"
+                                <button v-if="[1,2].includes(parseInt(item.lsa_status))"
                                     type="button"
                                     class="btn btn-sm btn-info hidden-print"
-                                    @click="apparel_invoice = !apparel_invoice"
+                                    @click="apparelStatus()"
                                     data-toggle="tooltip"
                                     data-placement="top"
                                     title=""
                                     data-original-title="Print Report"
                                     style="font-size: 14px"
                                 >
-                                    {{apparel_invoice === true ? 'Show Apparel Invoice' : 'Show Non Apparel Invoice'}}
-                                </button> -->
+                                    {{apparel_invoice === false ? 'Show Apparel Invoice' : 'Show Non Apparel Invoice'}}
+                                </button>
                                 <button v-if="parseInt(item.mr_buyer_b_id) === 51"
                                     type="button"
                                     class="btn btn-sm btn-info hidden-print"
@@ -3030,10 +3030,10 @@
                                 </tbody>
                             </table>
                             <table class="table table-bordered custom-table" width="100%">
-                                <template v-if="apparel_invoice === true && parseInt(item.mr_buyer_b_id) === 68">
+                                <template v-if="apparel_invoice === false && parseInt(item.mr_buyer_b_id) === 68 && parseInt(item.lsa_status) === 2">
                                     <tbody>
                                         <tr>
-                                            <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>PO No.</b></td>
+                                            <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>PO No. 7</b></td>
                                             <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Material</b></td>
                                             <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;width:80px !important;"><b>Hanger</b></td>
                                             <td style="text-align:center;border-top:0px;text-transform:uppercase;width:200px;"><b>Description Of Goods</b></td>
@@ -3055,19 +3055,19 @@
                                             <td style="text-align:center;" class="pt-6">{{ po.carton_qty ? parseInt(po.carton_qty) : 0 }}</td>
                                             <td style="text-align:center;" class="pt-6">{{ parseInt(po.inv_qty) }}</td>
 
-                                            <td style="text-align:right;padding-right:3px;" class="pt-6">{{ item.currency_symbol }} {{ parseFloat(po.unit_price - (po.unit_price * 0.03)).toFixed(2) }}</td>
-                                            <td style="text-align:right;padding-right:3px;" class="pt-6">{{ item.currency_symbol }} {{ (parseFloat(po.unit_price - (po.unit_price * 0.03)).toFixed(2) * parseInt(po.inv_qty)).toFixed(2) }}</td>
+                                            <td style="text-align:right;padding-right:3px;" class="pt-6">{{ item.currency_symbol }} {{ parseFloat(po.actual_unit_price).toFixed(2) }}</td>
+                                            <td style="text-align:right;padding-right:3px;" class="pt-6">{{ item.currency_symbol }} {{ (parseFloat(po.actual_unit_price).toFixed(2) * parseInt(po.inv_qty)).toFixed(2) }}</td>
                                         </tr>
                                         <tr>
                                             <td style="text-align:right;" colspan="6"><b>TOTAL</b></td>
                                             <td style="text-align:center;"><b>{{ parseInt(item.total_ctn_qty) }}</b></td>
                                             <td style="text-align:center;"><b>{{ parseInt(item.total_invoice_qty) }}</b></td>
                                             <td></td>
-                                            <td style="text-align:right;padding-right:3px;"><b>{{ item.currency_symbol }} {{ parseFloat(item.po_info.reduce((total,po) => parseFloat(total) + parseFloat((parseFloat(po.unit_price - (po.unit_price * 0.03)).toFixed(2) * parseInt(po.inv_qty)).toFixed(2)),0)).toFixed(2) }}</b></td>
+                                            <td style="text-align:right;padding-right:3px;"><b>{{ item.currency_symbol }} {{ parseFloat(item.po_info.reduce((total,po) => parseFloat(total) + parseFloat((parseFloat(po.actual_unit_price).toFixed(2) * parseInt(po.inv_qty)).toFixed(2)),0)).toFixed(2) }}</b></td>
                                         </tr>
                                         <tr>
                                             <td colspan="10" style="text-transform:uppercase;text-align:center;">
-                                                <b>INVOICE VALUE IN WORDS: U.S. DOLLARS {{ convertNumberToWords(item.po_info.reduce((total,po) => parseFloat(total) + ((parseFloat(po.unit_price - (po.unit_price * 0.03)).toFixed(2) * parseInt(po.inv_qty)).toFixed(2)),0),'USD') }}</b>
+                                                <b>INVOICE VALUE IN WORDS: U.S. DOLLARS {{ convertNumberToWords(item.po_info.reduce((total,po) => parseFloat(total) + ((parseFloat(po.actual_unit_price).toFixed(2) * parseInt(po.inv_qty)).toFixed(2)),0),'USD') }}</b>
                                             </td>
                                         </tr>
                                     </tbody>
@@ -3656,6 +3656,11 @@ export default {
         this.view_type=1;
     },
     methods: {
+        apparelStatus()
+        {
+            this.apparel_invoice = !this.apparel_invoice;
+            this.item.lsa_status = this.apparel_invoice === true ? 1 : 2;
+        },
         printReport(){
              var base_url = window.location.origin;
             var print = new SimplePrint({

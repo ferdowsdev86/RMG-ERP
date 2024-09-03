@@ -1,19 +1,21 @@
 <?php
 
 namespace App\Http\Controllers\Commercial\Setup;
+use DB, Auth;
 
 use App\Models\Commercial\Setup\CourierServiceName;
+use App\Models\Commercial\Setup\CourierCharge;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Validator;
 use App\Services\Common\CommonService;
+use App\Models\Commercial\Setup\ShippingCompany;
 
 class CourierServiceNameController extends Controller
 {
     protected $commService;
 
-    public function __construct(CommonService $commService)
-    {
+    public function __construct(CommonService $commService){
         $this->commService = $commService;
     }
     /**
@@ -21,28 +23,141 @@ class CourierServiceNameController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
-    {
+    public function index(){
         //$courier_service_name = CourierServiceName::orderBy('id', 'desc')->get();
         // dd($courier_service_name);
         $courier_service_name =[];
         return view('commercial.setup.courier_service_name',compact('courier_service_name'));
     }
 
-    public function list(Request $request)
-    {
+    public function list(Request $request){
         $query = CourierServiceName::select('id','courier_service_name','short_name','created_at','created_by','updated_at','status');
         return $this->commService->sortPaginate($query, $request);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //
+    public function courier_charge_store(Request $e){
+        $cc = new CourierCharge();
+        $cc->courier_id = $e->courier_id;
+        $cc->country_id = $e->country_id;
+        $cc->city_id = $e->city_id;
+        $cc->weight = $e->weight;
+        $cc->charges = $e->charges;
+        $cc->currency_id = $e->currency_id;
+        $cc->created_by = auth()->user()->id;
+        if($cc->save()){ 
+
+            if($e->city_name){
+                $qry = DB::table('mbmcomm.mr_city')->where('city_name', $e->city_name)->where('country_id', $e->country_id);
+                if($qry->exists()){
+                    $city_id = $qry->first()->id;
+                } else {
+                    $city_id = DB::table('mbmcomm.mr_city')->insertGetId([
+                        'city_name' => $e->city_name,
+                        'country_id' => $e->country_id
+                    ]);
+                }
+
+                $ccu = CourierCharge::find($cc->id);
+                $ccu->city_id = $city_id;
+                $ccu->save();
+            }
+            return response()->json([
+                'error' => false,
+                'msg' => 'Courier Charge successfully added',
+                'back' => url('commercial/setup/courier_charges')
+            ]); 
+        }
+
+        return response()->json([
+            'error' => true,
+            'msg' => 'Error: '. dd($cc)
+        ]);
+    }
+
+    public function get_cities($id){
+        return response()->json(DB::table('mbmcomm.mr_city')->where('country_id', $id)->get());
+    }
+    
+    public function courier_charge_create($id = null){
+        $data['couriers'] = ShippingCompany::select('id', 'short_name as courier_service_name')->get();
+        //$data['couriers'] = DB::table('mbmcomm.setup_courier_service_name')->get();
+        $data['countries'] = DB::table('mr_country')->get();
+        $data['currencies'] = DB::table('currencies')->get();
+        $data['info'] = $id ? CourierCharge::find($id) : '';
+        if($id){
+            $data['cities'] = DB::table('mbmcomm.mr_city')->where('country_id', $data['info']->country_id)->get();
+            $data['inner_title'] = 'Modify Shipping Charge';
+        } else {
+            $data['cities'] = [];
+            $data['inner_title'] = 'Add Shipping Charge';
+        }
+        return view('commercial.setup.courier_charge_create', $data); 
+    }
+
+    public function get_courier_rate(Request $e){
+        $from = $e->weight > 0.49 ? $e->weight - 0.49 : $e->weight;
+        $qry = DB::table('mbmcomm.courier_charges')
+            ->where('courier_id', $e->courier_id)
+            ->where('country_id', $e->country_id)
+            ->whereBetween('weight', [$from, $e->weight]);
+        return $qry->exists() ? $qry->first()->charges : 0;
+    }
+
+    public function get_courier_countries($id){
+        $qry = DB::table('mbmcomm.courier_charges as cc')
+            ->leftJoin('mr_country as mc', 'mc.cnt_id', 'cc.country_id')
+            ->select(
+                'mc.cnt_id', 
+                'mc.cnt_name'
+            )
+            ->groupBy('cc.country_id')
+            ->get();
+        return response()->json($qry);
+    }
+
+    public function courier_charge_list(){
+        $crr = $data['crr'] = isset($_GET['crr']) ? $_GET['crr'] : '';
+        $cnt = $data['cnt'] = isset($_GET['cnt']) ? $_GET['cnt'] : '';
+        $ct = $data['ct'] = isset($_GET['ct']) ? $_GET['ct'] : '';
+        $data['couriers'] = ShippingCompany::select('id', 'short_name as courier_service_name')->get();
+        //$data['couriers'] = DB::table('mbmcomm.setup_courier_service_name')->get();
+        $data['countries'] = DB::table('mr_country')->get();
+        if($cnt){
+            $data['cities'] = DB::table('mbmcomm.mr_city')->where('country_id', $cnt)->get();
+        } else {
+            $data['cities'] = [];
+        }
+
+        $qry = DB::table('mbmcomm.courier_charges as cc')
+        ->leftJoin('mbmcomm.setup_shipping_company_name as scsn', 'scsn.id', 'cc.courier_id')
+        //->leftJoin('mbmcomm.setup_courier_service_name as scsn', 'scsn.id', 'cc.courier_id')
+        ->leftJoin('mr_country as mc', 'mc.cnt_id', 'cc.country_id')
+        ->leftJoin('mbmcomm.mr_city as mct', 'mct.id', 'cc.city_id')
+        ->leftJoin('currencies as crnc', 'crnc.id', 'cc.currency_id')
+        ->select(
+            'cc.*',
+            'scsn.short_name as courier',
+            'mc.cnt_name as country',
+            'mct.city_name as city',
+            'crnc.currency_name as currency'
+        );
+
+        if($crr){
+            $qry = $qry->where('cc.courier_id', $crr);
+        }
+
+        if($cnt){
+            $qry = $qry->where('cc.country_id', $cnt);
+        }
+
+        if($ct){
+            $qry = $qry->where('cc.city_id', $ct);
+        }
+
+        $qry = $qry->paginate(100);
+
+        $data['qry'] = $qry;
+        return view('commercial.setup.courier_charges', $data); 
     }
 
     /**

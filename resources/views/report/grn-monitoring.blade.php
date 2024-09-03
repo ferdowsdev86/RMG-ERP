@@ -23,42 +23,8 @@
             </ul>
         </div>
 
-        <grn-monitoring>
-            
-        <div class="row">
-            <div class="col-lg-12">
-                <div class="panel">
-                    <div class="card-header mb-2">
-                        <h3 class="card-title mb-0">Journal Monitoring Report</h3>
-                    </div>
-                    <div class="panel-body py-1">
-                        <ul class="nav nav-pills mb-2 mt-2" id="pills-tab" role="tablist">
-                            <li class="nav-item mr-2">
-                                <a class="active nav-link" href="/amendment-monitoring">Amendment Monitoring</a>
-                            </li>
-                            <li class="nav-item mr-2">
-                                <a class="active nav-link" href="/consignment-monitoring">Consignment Monitoring</a>
-                            </li>
-                            <li class="nav-item mr-2">
-                                <a class="active nav-link" href="/import-payment-monitoring">Import Payment Monitoring</a>
-                            </li>
-                            <li class="nav-item mr-2">
-                                <a class="active nav-link" href="/export-receivable">Export Receivable Monitoring</a>
-                            </li>
-                            <li class="nav-item mr-2">
-                                <a class="active nav-link" href="/export-payment-receive">Export Payment Receive Monitoring</a>
-                            </li>
-                            <li class="nav-item mr-2">
-                                <a class="active nav-link" href="/export-discount-monitoring">Export Discount Monitoring</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="active nav-link" href="/local-purchase-monitoring">Local Purchase Monitoring</a>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <grn-monitoring :links="{{ json_encode($links) }}">
+
     </div>
 </div>
 @endsection

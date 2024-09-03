@@ -27,7 +27,9 @@ class ChartOfAccount extends Model
         'is_approved',
         'created_by',
         'updated_by',
-        'unit_id'
+        'unit_id',
+        'opening_balance_time',
+        'opening_balance_date'
     ];
 
     protected $dates = [

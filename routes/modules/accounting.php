@@ -3,6 +3,12 @@
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('/accounting')->as('accounting.')->group(function (){
+    Route::get('courier-bill', 'Merch\SampleCourierController@sacr_approval_list');
+    Route::get('courier-bill-payment', 'Merch\SampleCourierController@courier_payments');
+    Route::get('courier-bill-payment/{courier_id}', 'Merch\SampleCourierController@courier_payments');
+    Route::post('courier-bill-payment', 'Merch\SampleCourierController@courier_bill_settlement');
+    
+
     Route::get('supplier-grn-ledger','Myaccounting\GrnController@unbilled');
 
     Route::resource('/','Myaccounting\DashboardController');

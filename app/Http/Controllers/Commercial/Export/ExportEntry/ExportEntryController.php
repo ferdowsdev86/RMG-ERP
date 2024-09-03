@@ -1042,7 +1042,7 @@ class ExportEntryController extends Controller
                 'c.stl_description',
                 'a.cat_no',
                 'a.inv_qty',
-                'a.unit_price',
+                'a.unit_price','a.actual_unit_price',
                 'a.cbm',
                 'a.gross_weight',
                 'a.net_weight',

@@ -173,7 +173,8 @@ class AttendanceRepository
 				}
 				
 			}
-
+			$att = collect($att)->sortBy('as_floor_id');
+			
 			if(isset($request['export'])){
 				$data['att'] = $att;
 				$data['request'] = $request;

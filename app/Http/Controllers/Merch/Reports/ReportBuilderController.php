@@ -2797,7 +2797,7 @@ class ReportBuilderController extends Controller
             ->where('d.pi_qty', '>', 0)
             ->whereNotNull('d.mr_cat_item_id')
             ->orderBy('m.pi_no', 'asc')
-            ->groupBy('d.pi_id')
+            // ->groupBy('d.pi_id')
             ->get();
 
         $sales_contact_amend = DB::table('cm_sales_contract_amend as a')

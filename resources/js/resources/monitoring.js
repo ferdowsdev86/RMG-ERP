@@ -8,3 +8,4 @@ Vue.component('grn-monitoring', require('../components/Monitoring/GrnMonitoring.
 Vue.component('po-payment-monitoring', require('../components/Monitoring/PoPaymentMonitoring.vue').default);
 Vue.component('ait-monitoring', require('../components/Monitoring/AitMonitoring.vue').default);
 Vue.component('journal-monitoring', require('../components/Monitoring/JournalMonitoring.vue').default);
+Vue.component('unbilled-grn', require('./../components/Monitoring/UnbilledGrn.vue').default);

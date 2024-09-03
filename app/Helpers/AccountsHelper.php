@@ -698,8 +698,10 @@ function unit_opening_balance($unit_id, $cost_center = null, $date_up_to, $chart
     //     ->whereDate('date', '<=', $date_up_to)
     //     ->get();
 
+    $ob = DB::table('pms.chart_of_accounts')->find($chart_of_account_id);
+
     return [
-        'opening_balance' => $qry->op_balance
+        'opening_balance' => $ob->opening_balance + $qry->op_balance
     ];
 
     // $opening_balance = 0;

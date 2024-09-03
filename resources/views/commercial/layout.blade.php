@@ -38,8 +38,23 @@
 
       }
       #po_no .vs__selected{
-    font-size: 10px !important;
-}
+         font-size: 10px !important;
+      }
+
+      label.custom-input-label{
+         position: absolute;
+         top: 0;
+         left: 25px;
+         background: #FFF;
+         padding: 0 5px;
+         color: #004a97;
+         font-size: 12px;
+         font-family: verdana;
+         z-index: 9;
+      }
+      input::placeholder {
+         -size: 13px;
+      }
    </style>
 </head>
 

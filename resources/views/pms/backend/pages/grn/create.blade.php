@@ -77,6 +77,7 @@
                                 </div>
                             </div> --}}
                             <input type="hidden" name="purchase_order_id" value="{{$purchaseOrder->id}}">
+                            <input type="hidden" name="po_amend_id" class="form-control" value="{{isset($last_amend['id']) ? $last_amend['id'] : null}}">
                         </div>
 
                         <div class="table-responsive mt-10">
@@ -102,9 +103,10 @@
                                     $total_discount_amount=0;
                                     $vat_amount=0;
                                     $total_vat_amount=0;
+                                    $purchaseOrderItems = isset($last_amend['id']) ? collect($purchaseOrder->relPurchaseOrderItems)->where('send_to_gate_in',1)->where('po_amend_id',$last_amend['id']) : collect($purchaseOrder->relPurchaseOrderItems)->where('send_to_gate_in',1);
                                     @endphp
-                                    @if(collect($purchaseOrder->relPurchaseOrderItems)->where('send_to_gate_in',1)->count() > 0)
-                                    @foreach(collect($purchaseOrder->relPurchaseOrderItems)->where('send_to_gate_in',1) as $key=>$item)
+                                    @if($purchaseOrderItems->count() > 0)
+                                    @foreach($purchaseOrderItems as $key => $item)
                                     @php
 
                                     $leftQty=isset($item->grn_qty)?$item->grn_qty:$item->qty;
@@ -134,6 +136,7 @@
                                         <td>
                                             {{isset($item->relMaterial->item_name)?$item->relMaterial->item_name:''}}
                                             <input type="hidden" name="product_id[]" class="form-control" value="{{$product_id}}">
+
                                         </td>
 
                                         <td>
@@ -150,6 +153,7 @@
                                         <td>
                                             {{isset($item->relProduct->name)?$item->relProduct->name:''}} {{ getProductAttributesFaster($item->relProduct) }}
                                             <input type="hidden" name="product_id[]" class="form-control" value="{{$product_id}}">
+
                                         </td>
 
                                         <td>
@@ -174,17 +178,17 @@
                                             {{$receiveQty}} {{-- Prv.Rcv Qty --}}
                                         </td>
                                         <td class="text-center">
-                                            <input 
-                                                type="text" 
-                                                name="qty[{{$product_id}}]" 
-                                                onchange="this.value = this.value === '' ? '0' : this.value; validateMax(this);" 
-                                                onkeyup="leftQty({{$product_id}}); validateMax(this);"  
-                                                class="form-control bg-white rcvQty text-center" 
-                                                min="0" 
-                                                max="{{$leftQty}}" 
-                                                id="receive_qty_{{$product_id}}" 
-                                                data-id="{{$product_id}}" 
-                                                value="{{$leftQty}}" 
+                                            <input
+                                                type="text"
+                                                name="qty[{{$product_id}}]"
+                                                onchange="this.value = this.value === '' ? '0' : this.value; validateMax(this);"
+                                                onkeyup="leftQty({{$product_id}}); validateMax(this);"
+                                                class="form-control bg-white rcvQty text-center"
+                                                min="0"
+                                                max="{{$leftQty}}"
+                                                id="receive_qty_{{$product_id}}"
+                                                data-id="{{$product_id}}"
+                                                value="{{$leftQty}}"
                                                 placeholder="0"
                                             >
                                         </td>
@@ -379,7 +383,7 @@
     function validateMax(input) {
         let max = parseFloat(input.max);
         let value = parseFloat(input.value);
-        
+
         if (value > max) {
             input.value = max;
         }

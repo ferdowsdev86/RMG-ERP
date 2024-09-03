@@ -121,7 +121,7 @@ class InitialInventoryController extends Controller
                                             $q->where('gi.package', '=', $value);
                                             break;
                                         case 'inv_no':
-                                            $q->where('gi.inv_no', '=', $value);
+                                            $q->where('gi.inv_no', 'like', "%$value%");
                                             break;
                                         default:
                                             $q->where($name, 'like', "%{$value}%");
@@ -134,7 +134,7 @@ class InitialInventoryController extends Controller
                     ->orderBy('gi.id', 'DESC');
             
         $gateInIds = $query->pluck('gate_in_id');
-        // DB::enableQueryLog();
+        
         $rollCounts = DB::table('mbm_store_inventory.st_inspection_fabric as f')
                             ->select('g.id', DB::raw('COUNT(f.id) as roll_count'))
                             ->leftJoin('mbm_store_inventory.st_inspection_master as m', 'm.id', 'f.inspection_id')
@@ -1314,26 +1314,21 @@ class InitialInventoryController extends Controller
 
                 $pi_data = collect($pi_data);
             }
-
+            
             $gate_in_data->pi_data = $pi_data;
-            // $art_segregate_pi_data = [];
-            // $article_by_id = article_by_id();
-            // foreach ($pi_data as $dt) {
-            //     // foreach (explode(',', $dt->article_id) as $art) {
-            //         $clone = (object) [];
-            //         $clone = clone $dt;
-            //         $clone->article_id = (int)$art;
-            //         $clone->article_name = $article_by_id[(int)$art]->art_name ?? null;
-            //         $art_segregate_pi_data[] = $clone;
-            //     // }
-            // }
-// dd($pi_data);
+            $existing_rolls = null;
+            $piDetailsId = array_unique($pi_data->pluck('cm_pi_details_id')->toArray());
+            if (count($piDetailsId)) { // Get gate in details id by cm_pi_details_id
+                $gateInDetails = DB::table('mbm_store_inventory.gate_in_details')->select('id')->whereIn('cm_pi_details_id', $piDetailsId)->get()->pluck('id')->toArray();
+
+                $existing_rolls = DB::table('mbm_store_inventory.st_inspection_fabric as f')->select(DB::raw("SUM(f.inv_yds) as total_yds"), DB::raw("COUNT(f.id) as roll_count"), DB::raw("CONCAT_WS('-', order_id, clr_id, art_id) as grp_key"))->whereIn('gi_child_id', array_unique($gateInDetails))->groupBy('grp_key')->get()->keyBy('grp_key');
+            }
 
             $units = unit_by_id()->toArray();
 
             $counter = 0;
             $pattern = '/[,\';"_\-.]/';
-            $item_color_article_data = collect($pi_data)->groupBy('group_key')->map(function($q,$key) use (&$counter,$pattern, $units){
+            $item_color_article_data = collect($pi_data)->groupBy('group_key')->map(function($q,$key) use (&$counter,$pattern, $units, $existing_rolls) {
                 $counter++;
                 $piData = collect($q)->first();
                 $unit = '-';
@@ -1342,6 +1337,7 @@ class InitialInventoryController extends Controller
                 } else if (isset($piData->order_unit) && !is_null($piData->order_unit) && isset($units[$piData->order_unit])) {
                     $unit = $units[$piData->order_unit]['hr_unit_short_name'];
                 }
+                
                 return (object)[
                     'mr_cat_item_id' => $piData->mr_cat_item_id,
                     'item_name' => $piData->item_name,
@@ -1364,53 +1360,13 @@ class InitialInventoryController extends Controller
                     'qty' => collect($q)->sum('qty'),
                     'act_qty' => collect($q)->sum('act_qty'),
                     'receive_qty' => $piData->receive_qty,
-                    'counter' => $counter
+                    'counter' => $counter,
+                    'grp_key' => $piData->order_id . '-' . $piData->clr_id . '-' . $piData->article_id,
+                    'existing_roll_count' => !is_null($existing_rolls) && isset($existing_rolls[$piData->order_id . '-' . $piData->clr_id . '-' . $piData->article_id]) ? $existing_rolls[$piData->order_id . '-' . $piData->clr_id . '-' . $piData->article_id]->roll_count : 0,
+                    'existing_roll_yds' => !is_null($existing_rolls) && isset($existing_rolls[$piData->order_id . '-' . $piData->clr_id . '-' . $piData->article_id]) ?$existing_rolls[$piData->order_id . '-' . $piData->clr_id . '-' . $piData->article_id]->total_yds : 0,
                 ];
             })->values();
 
-            // dd($item_color_article_data);
-
-            // $item_color_article = collect($art_segregate_pi_data)->sortBy('reference_clr_name')->groupBy(['mr_cat_item_id', 'clr_id', 'article_id', 'unit_price']);
-            // $item_color_article_data = [];
-
-            // foreach ($item_color_article as $item_id => $item) {
-            //     foreach ($item as $clr_id => $color) {
-            //         foreach ($color as $art_id => $article) {
-            //             foreach ($article as $price_id => $price) {
-            //                 $qty = 0;
-            //                 $act_qty = 0;
-            //                 $receive_qty = 0;
-            //                 foreach ($price as $art) {
-            //                     $qty += $art->qty ? $art->qty : 0;
-            //                     $act_qty += $art->act_qty ? $art->act_qty : 0;
-            //                     $receive_qty = $art->receive_qty ? $art->receive_qty : 0;
-            //                 }
-            //                 $item_color_article_info = (object)[
-            //                     'mr_cat_item_id' => $price->pluck('mr_cat_item_id')->unique()->first() ?? null,
-            //                     'item_name' => $price->pluck('item_name')->unique()->first() ?? null,
-            //                     'mr_cat_item_mcat_id' => $gate_in_data->mr_cat_id ?? null,
-            //                     'clr_id' => $price->pluck('clr_id')->unique()->first() ?? null,
-            //                     'clr_name' => trim($price->pluck('clr_name')->unique()->first()) ?? null,
-            //                     'reference_clr_name' => trim($price->pluck('reference_clr_name')->unique()->first()) ?? null,
-            //                     'article_id' => $price->pluck('article_id')->unique()->first() ?? null,
-            //                     'article_name' => $price->pluck('article_name')->unique()->first() ?? null,
-            //                     'cutable_witdh' => $price->pluck('cutable_witdh')->unique()->first() ?? null,
-            //                     'pi_uom_id' => $price->pluck('pi_uom_id')->unique()->first() ?? null,
-            //                     'pi_uom' => $price->pluck('pi_uom')->unique()->first() ?? null,
-            //                     'pi_price' => $price->pluck('unit_price')->unique()->first() ?? null,
-            //                     'item_color_price' => $price->pluck('item_name')->unique()->first() . ' | ' . $price->pluck('clr_name')->unique()->first() . ' | ' . $price->pluck('unit_price')->unique()->first(),
-            //                     'itcp' => $price->pluck('item_name')->unique()->first() . '_' . str_replace(' ', '_', trim($price->pluck('clr_name')->unique()->first())) . '_' . $price->pluck('unit_price')->unique()->first(),
-            //                     'qty' => $qty ?? null,
-            //                     'act_qty' => $act_qty ?? null,
-            //                     'receive_qty' => $receive_qty ?? null,
-            //                 ];
-
-            //                 $item_color_article_data[] = $item_color_article_info;
-            //             }
-            //         }
-            //     }
-            // }
-            // $item_color_article_data = collect($item_color_article_data);
             $gate_in_data->item_color_article_data = $item_color_article_data;
 
             $gate_in_data->files = DB::table('mbm_store_inventory.st_file')->where(['subject_id' => $gate_id, 'subject_type' => 'gate_in'])->get();
@@ -1418,6 +1374,16 @@ class InitialInventoryController extends Controller
             $gate_in_data->pi_or_color_wise = null;
             $gate_in_data->package_type = $gate_in_data->package_status ? ($gate_in_data->package_status == 1 ? 'auto' : 'manual' ) : 'auto';
             $gate_in_data->send_status = $gate_in_data->send_status ? ($gate_in_data->send_status == 1 ? 'inspection' : 'inventory') : 'inspection';
+            
+            foreach ($order_list as $key => $order) {
+                $item_color_article_data->map(function ($x) use ($order, $key, &$order_list) {
+                    if ($x->order_id == $order['order_id']) {
+                        $order_list[$key]['existing_roll_count'] = $x->existing_roll_count;
+                        $order_list[$key]['existing_roll_yds'] = $x->existing_roll_yds;
+                    }
+                });
+            }
+            
             $gate_in_data->order_list = $order_list;
 
             $data['uoms'] = uom_by_id();
@@ -3447,7 +3413,7 @@ class InitialInventoryController extends Controller
                     $color->total_roll = collect($q)->count();
                     $color->total_roll_qty = number_format(collect($q)->sum('inv_yds'), 2, '.', '');
                     $color->total_roll_qty_mtr = number_format(collect($q)->sum('inv_mtr'), 2, '.', '');
-                    $color->rolls = collect($q)->map(function ($r) {
+                    $color->rolls = collect($q)->map(function ($r) use ($color) {
                         $roll = (object)[];
                         $roll->id = $r->id;
                         $roll->roll_no = $r->roll_no;
@@ -3548,7 +3514,7 @@ class InitialInventoryController extends Controller
                     $color->width = collect($q)->first()->cutable_witdh;
                     $color->total_roll = collect($q)->count();
                     $color->total_roll_qty = number_format(collect($q)->sum('inv_yds'), 2, '.', '');
-                    $color->rolls = collect($q)->map(function ($r) use ($orders, $pos, $articles) {
+                    $color->rolls = collect($q)->map(function ($r) use ($orders, $pos, $articles, $color) {
                         $roll                   = (object)[];
                         $roll->id               = $r->id;
                         $roll->roll_no          = $r->roll_no;
@@ -3567,6 +3533,7 @@ class InitialInventoryController extends Controller
                         $roll->order = isset($orders[$r->order_id]) ? $orders[$r->order_id]->order_code : '-';
                         $roll->po = isset($pos[$r->po_id]) ? $pos[$r->po_id]['po_no'] : '-';
                         $roll->article = isset($articles[$r->art_id]) ? $articles[$r->art_id]->art_name : '-';
+                        $roll->grp_key = $r->order_id . '-' . $color->clr_id . '-' . $r->art_id;
                         
                         return $roll;
                     })->values();
@@ -3609,7 +3576,7 @@ class InitialInventoryController extends Controller
                 foreach ($rolls as $roll) {
                     foreach (collect($roll)->toArray() as $rollInfo) {
                         $result = InspectionFabric::findOrFail($rollInfo['id'])
-                        ->update(collect($rollInfo)->except(['id','roll_no','barcode_status','cutable_width','result','shrinkage_group','shade','stl_no'])->merge(['cutable_witdh'=>$rollInfo['cutable_width']])->all());
+                        ->update(collect($rollInfo)->except(['id','roll_no','barcode_status','cutable_width','result','shrinkage_group','shade','stl_no', 'order', 'po', 'article', 'grp_key'])->merge(['cutable_witdh'=>$rollInfo['cutable_width']])->all());
                         if($result)
                         {
                             $counter++;

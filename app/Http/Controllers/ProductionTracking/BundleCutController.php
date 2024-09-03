@@ -439,6 +439,7 @@ class BundleCutController extends Controller
             if(!isset($match[0]) || $match[0] == ''){
                 $match[0] = $q->body;
             }
+            $q->group_key = $q->size.'-'.$q->size_group;
             $q->shrinkage = $match[0]??'';
             return $q;
         });
@@ -462,14 +463,26 @@ class BundleCutController extends Controller
         {
             $bundle->update(['num_of_item'=>$data['total_qty']]);
         }
-
+        $totalRecode = $records->groupby('group_key')->count();
+        $divGroup = [null];
+        if($totalRecode > 26){
+            $tdivGroup = (int)ceil($totalRecode/26);
+            for ($i=1; $i < $tdivGroup; $i++) { 
+                $divGroup[] = str_repeat('A', $i);
+            }
+        }
+        $groupList = [];
+        foreach ($divGroup as $key => $value) {
+            for( $x = 65; $x <= 90; $x++) { 
+                $groupList[] = $value.chr($x); 
+            }
+        }
+        
+        $data['group_list'] = $groupList;
+        
         $data['total_layers'] = $bundle->num_of_item;
         $data['records'] = $records->groupby(['size', 'size_group']);
-        $groupList = [];
-        for( $x = 65; $x <= 90; $x++) { 
-            $groupList[] = chr($x); 
-        }
-        $data['group_list'] = $groupList;
+
         if (request()->has('action') && request()->action == 'print') {
             return view('production.bundle-cut.print', compact('data'));
         }

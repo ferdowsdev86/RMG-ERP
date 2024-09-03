@@ -544,7 +544,7 @@ export default {
                     .then(response => {
                         // if (response.data.type === 'success') {
                             
-                            this.result_data = Object.values(response.data).reverse();
+                            this.result_data = Object.values(response.data);
                             
                             // console.log(response.data.value);
                             this.loading = false;

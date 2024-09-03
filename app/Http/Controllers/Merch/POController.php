@@ -1333,9 +1333,11 @@ class POController extends Controller
                     $buyer[$orderData->mr_buyer_b_id] ?? "";
             }
 
-            $styleImages = DB::table("mr_style_image")
-                ->where("mr_stl_id", $orderData->mr_style_stl_id)
-                ->get();
+            $style = DB::table("mr_style as ms")
+                ->select('ms.prd_type_id','mpt.prd_type_name', 'ms.gender')
+                ->leftJoin('mr_product_type as mpt', 'mpt.prd_type_id', '=', 'ms.prd_type_id')
+                ->where("ms.stl_id", $orderData->mr_style_stl_id)
+                ->first();
 
             //Size Breakdown
             $poSizeQty = collect(
@@ -1459,35 +1461,42 @@ class POController extends Controller
 
             $other_cost = MrPoBomOtherCosting::getOpIdWisePoOtherCosting($id);
 
+            $bom = DB::table('mr_order_bom_costing_booking as mobcb')
+                                  ->select(DB::raw('MAX(mobcb.consumption) as max_consumption'), 'mobcb.mr_article_id', 'ma.composition')
+                                  ->leftJoin('mr_article as ma', 'ma.id', '=', 'mobcb.mr_article_id')
+                                  ->where('mobcb.order_id', $po->mr_order_entry_order_id)
+                                  ->first();
+
             $pdf = PDF::loadView("merch.po.lsa_sheet",compact(
                 "po",
                 "country",
                 "color",
                 "orderData",
-                "port",
+                "bom",
                 "sizeQty",
                 "poCatMcatFabs",
                 "poCatMcatSwings",
                 "poCatMcatFinishing",
                 "special_operations",
                 "other_cost",
-                "styleImages",
+                "style",
                 "poBomCost"
             ));
-            // return response()->json($orderData);
+            
+            // return response()->json($bom);
             // return view("merch.po.lsa_sheet",compact(
             //     "po",
             //     "country",
             //     "color",
             //     "orderData",
-            //     "port",
+            //     "bom",
             //     "sizeQty",
             //     "poCatMcatFabs",
             //     "poCatMcatSwings",
             //     "poCatMcatFinishing",
             //     "special_operations",
             //     "other_cost",
-            //     "styleImages",
+            //     "style",
             //     "poBomCost"
             // ));
             return $pdf->stream( "lsa-sheet-" . $id . ".pdf" );

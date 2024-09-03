@@ -201,8 +201,8 @@ class ManagementReportBuilderController extends Controller
                 DB::raw("SUM(CASE WHEN dp.status = 'Out' AND dp.mr_operation_type_id = '2' THEN dp.prod_qty ELSE 0 END) as po_sewing"),
                 DB::raw("SUM(CASE WHEN dp.status = 'In' AND dp.mr_operation_type_id = '3' THEN dp.prod_qty ELSE 0 END) as finishing_in"),
                 DB::raw("SUM(CASE WHEN dp.status = 'Out' AND dp.mr_operation_type_id = '3' THEN dp.prod_qty ELSE 0 END) as po_finishing"),
-                DB::raw("SUM(CASE WHEN dp.status = 'In' AND dp.mr_operation_type_id = '9' THEN dp.prod_qty ELSE 0 END) as wash_in"),
-                DB::raw("SUM(CASE WHEN dp.status = 'Out' AND dp.mr_operation_type_id = '9' THEN dp.prod_qty ELSE 0 END) as po_wash"),
+                DB::raw("SUM(CASE WHEN dp.status = 'In' AND dp.mr_operation_type_id = '9' THEN (dp.prod_qty - dp.rewash_qty) ELSE 0 END) as wash_in"),
+                DB::raw("SUM(CASE WHEN dp.status = 'Out' AND dp.mr_operation_type_id = '9' THEN (dp.prod_qty - dp.rewash_qty) ELSE 0 END) as po_wash"),
                 DB::raw("(SELECT SUM(packing_qty) FROM mbm_production.pr_po_packing WHERE po_id = a.po_id AND lock_status = '1') as po_packing"),
                 DB::raw("(SELECT SUM(shift_qty) FROM mbm_production.pr_challan_child WHERE po_id = a.po_id) as po_ship_qty"),
                 'a.po_delivery_country'
@@ -630,7 +630,7 @@ class ManagementReportBuilderController extends Controller
         // dd($request->all());
         try {
             $getData = DB::table('daily_productions as dp')
-                ->select('pt.hr_floor_id', 'pt.hr_line_id', 'dp.e_clr_name', 'dp.status', 'dp.prod_qty', 'dp.created_by', 'dp.updated_by', 'dp.created_at', 'dp.updated_at', 'dp.prod_date', 'dp.pt_daily_line_target_id', 'dp.id', 'dp.prod_qty as existing_qty')
+                ->select('pt.hr_floor_id', 'pt.hr_line_id', 'dp.e_clr_name', 'dp.status', DB::raw("(dp.prod_qty - dp.rewash_qty) as prod_qty"), 'dp.created_by', 'dp.updated_by', 'dp.created_at', 'dp.updated_at', 'dp.prod_date', 'dp.pt_daily_line_target_id', 'dp.id', DB::raw("(dp.prod_qty - dp.rewash_qty) as existing_qty"))
                 ->leftJoin('pt_sewing_daily_line_targets as pt', 'dp.pt_daily_line_target_id', 'pt.id')
                 ->where('dp.po_id', $request->po_id)
                 ->where('dp.mr_operation_type_id', $request->opr_id)

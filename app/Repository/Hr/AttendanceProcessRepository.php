@@ -472,7 +472,6 @@ class AttendanceProcessRepository implements AttendanceProcessInterface
             $totalDay = 0;
         }
         
-        
         list($year,$month) = explode('-', $value['yearMonth']);
 
         if($value['as_status_date'] != null){
@@ -484,7 +483,10 @@ class AttendanceProcessRepository implements AttendanceProcessInterface
 
                 if($value['as_status'] == 1){
                     $firstDateMonth = $value['as_status_date'];
-                    $totalDay = $totalDay - ((int) $sDay-1);
+                    $calculateDay = $totalDay - ((int) $sDay-1);
+                    if($calculateDay > 0){
+                        $totalDay = $calculateDay;
+                    }
                     
                     if(date('Y-m', strtotime($value['yearMonth'].'-01')) == date('Y-m') && date('t', strtotime($value['yearMonth'].'-01')) > date('d')){
                         $lastDateMonth = date('Y-m-d');
@@ -725,7 +727,7 @@ class AttendanceProcessRepository implements AttendanceProcessInterface
                                     $cShifStartTime = strtotime(date("H:i", strtotime($getEmployee->shift['hr_shift_start_time'])));
                                     $shiftDateTime = date("Y-m-d H:i", strtotime($date.' '.$getEmployee->shift['hr_shift_start_time']));
                                 }
-                                if($shiftDateTime > date('Y-m-d 16:00') && date('Y-m-d H:i') < date('Y-m-d 16:00')){
+                                if($shiftDateTime > date('Y-m-d 11:00') && date('Y-m-d H:i') < date('Y-m-d 11:00')){
                                     $shiftFlag = 1;
                                 }
                             }

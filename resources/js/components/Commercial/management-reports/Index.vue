@@ -165,6 +165,7 @@
                                 />
                                 <label for="from_date" v-if="fields.report_type === 'receivable_vs_shipped'">From Expected Date</label>
                                 <label for="from_date" v-if="fields.report_type === 'import_payment_history'">From Payment Date</label>
+                                <label for="from_date" v-if="fields.report_type === 'monthly_receivable_as_per_plan'">From Expected Date</label>
                                 <label for="from_date" v-else>From Ex-Fty</label>
                             </div>
                         </div>
@@ -181,6 +182,7 @@
                                 />
                                 <label for="from_date" v-if="fields.report_type === 'receivable_vs_shipped'">To Expected Date</label>
                                 <label for="from_date" v-if="fields.report_type === 'import_payment_history'">To Payment Date</label>
+                                <label for="from_date" v-if="fields.report_type === 'monthly_receivable_as_per_plan'">To Expected Date</label>
                                 <label for="from_date" v-else>To Ex-Fty</label>
                             </div>
                         </div>

@@ -537,65 +537,6 @@ class SalesContractController extends Controller
         $data['currency_mode'] = Currency::get();
 
         return view('commercial.export.salescontract.salescontract_edit', compact('data'));
-
-        // $buyer=Buyer::pluck('b_name','b_id');
-        // $bank=Bank::pluck('bank_name','id');
-        // $country=Country::pluck('cnt_name','cnt_id');
-        // $unit=Unit::pluck('hr_unit_name','hr_unit_id');
-        // $sales=SalesContract::where('id',$id)->first();
-        // // dd($sales);
-
-        // $amend= SalesContractAmend::where('cm_sales_contract_id', $id)
-        //                                         ->where('amend_no', 0)
-        //                                         ->first();
-        // // dd($amend);
-        // $sales_order = DB::table('cm_sales_contract_order AS co')
-        //                 ->select([
-        //                     "co.*",
-        //                     "m.order_code",
-        //                     "m.order_id",
-        //                     "m.order_qty",
-        //                     "m.order_delivery_date",
-        //                     "b.agent_fob"
-        //                 ])
-        //                 ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
-        //                 ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
-        //                 ->where('co.cm_sales_contract_amend_id', $amend->id)
-        //                 ->get();
-        //     foreach ($sales_order as $sales_con) {
-        //         $sales_con->po_delivery_date= DB::table("mr_purchase_order")
-        //                                         ->where('mr_order_entry_order_id', $sales_con->mr_order_entry_order_id)
-        //                                         ->orderBy('po_ex_fty', "DESC")
-        //                                         ->pluck('po_ex_fty')
-        //                                         ->first();
-
-        //     }
-
-        // $orderLists = DB::table('cm_sales_contract_order AS sco')
-        //                 ->select(
-        //                     "sco.*",
-        //                     "o.order_code",
-        //                     "o.order_id",
-        //                     "o.order_qty",
-        //                     "b.agent_fob",
-        //               "st.stl_no as style_no",
-        //                     "o.order_delivery_date"
-        //                 )
-        //                 ->leftJoin('mr_order_entry AS o', 'o.order_id', 'sco.mr_order_entry_order_id')
-        //                 ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'sco.mr_order_entry_order_id')
-        //           ->leftJoin('mr_style AS st', 'st.stl_id', '=', 'o.mr_style_stl_id')
-        //                 ->where('sco.cm_sales_contract_amend_id', $amend->id)
-        //                 ->get();
-        // foreach ($orderLists as $eachOrder) {
-        //         $eachOrder->po_delivery_date= DB::table("mr_purchase_order")
-        //                                         ->where('mr_order_entry_order_id', $eachOrder->order_id)
-        //                                         ->orderBy('po_ex_fty', "DESC")
-        //                                         ->pluck('po_ex_fty')
-        //                                         ->first();
-
-        //     }
-
-        // return view('commercial/export/salescontract/salescontract_edit_copy', compact('buyer','bank','unit','sales', 'amend', 'sales_order','orderLists'));
     }
 
     # Sales Update action
@@ -914,6 +855,8 @@ class SalesContractController extends Controller
                    'currency_id' => $request->currency,
                    'ud_no' => $request->ud_no,
                    'ud_date' => $request->ud_date,
+                   'buyer_apparel_bank_id' => $request->buyer_apparel_bank_id,
+                   'buyer_apparel_bank_branch_id' => $request->buyer_apparel_bank_branch_id,
                 ]);
 
             $this->logFileWrite("Data has been updated successfully", $request->id);
@@ -1099,11 +1042,11 @@ class SalesContractController extends Controller
                 $contract_prev_value    = $sales_contract_prev_amend->contract_value - ($sales_contract_prev_amend->contract_value * 0.06);
                 $sales_contract->amend_value = number_format(abs($contract_current_value - $contract_prev_value),2,'.',',');
                 $diff_value = ($contract_current_value - $contract_prev_value);
-                $sales_contract->inc_dec =  $diff_value == 0 ? 'Description' : ($diff_value > 0 ? 'Increase Value' : 'Descrease Value');
+                $sales_contract->inc_dec =  $diff_value == 0 ? 'Description' : ($diff_value > 0 ? 'Increase Value' : 'Decrease Value');
             }else{
                 $sales_contract->amend_value = number_format(abs($sales_contract_amend->contract_value - $sales_contract_prev_amend->contract_value),2,'.',',');
                 $diff_value = ($sales_contract_amend->contract_value - $sales_contract_prev_amend->contract_value);
-                $sales_contract->inc_dec =  $diff_value == 0 ? 'Description' : ($diff_value > 0 ? 'Increase Value' : 'Descrease Value');
+                $sales_contract->inc_dec =  $diff_value == 0 ? 'Description' : ($diff_value > 0 ? 'Increase Value' : 'Decrease Value');
             }
 
         }else

@@ -477,6 +477,8 @@ class ReportBuilderController extends Controller
                             <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>INCENTIVE (%)</b></td>
                             <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>PO NO</b></td>
                             <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>PO SHIPPED QTY</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>EX-FTY DATE</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>EXPECTED DATE</b></td>
                         </tr>';
                     foreach ($result['data']['master'] as $chunk_invoice){
                         foreach ($chunk_invoice as $invoice){
@@ -503,6 +505,8 @@ class ReportBuilderController extends Controller
                                 <td style='text-align:right;white-space: nowrap;border:1px solid black;'>". ($invoice['pct'] == 4 ? 4 : 1) ."</td>
                                 <td style='text-align:center;white-space: nowrap;border:1px solid black;'>".$invoice['po_list'][0]['po_no'] ."</td>
                                 <td style='text-align:center;white-space: nowrap;border:1px solid black;'>".$invoice['po_list'][0]['inv_qty'] ."</td>
+                                <td style='text-align:center;white-space: nowrap;border:1px solid black;'>".$invoice['po_list'][0]['po_ex_fty'] ."</td>
+                                <td style='text-align:center;white-space: nowrap;border:1px solid black;'>".$invoice['po_list'][0]['expected_dt'] ."</td>
                             </tr>";
                             }else if($invoice['rowspan'] > 1)
                             {
@@ -511,7 +515,7 @@ class ReportBuilderController extends Controller
                                     if ($key == 0)
                                     {
                                         $output .= "<tr>
-                                        <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;text-align:center;white-space: nowrap;border:1px solid black;'>". ($i++)."--".$invoice['rowspan']."</td>
+                                        <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;text-align:center;white-space: nowrap;border:1px solid black;'>". ($i++)."</td>
                                         <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['buyer'] ."</td>
                                         <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['bank'] ."</td>
                                         <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['file_no'] ."</td>
@@ -531,11 +535,15 @@ class ReportBuilderController extends Controller
                                         <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:right;border:1px solid black;'>". ($invoice['pct'] == 4 ? 4 : 1) ."</td>
                                         <td style='text-align:center;white-space: nowrap;text-align:center;border:1px solid black;'>".$po['po_no'] ."</td>
                                         <td style='text-align:center;white-space: nowrap;text-align:center;border:1px solid black;'>".$po['inv_qty'] ."</td>
+                                        <td style='text-align:center;white-space: nowrap;text-align:center;border:1px solid black;'>".$po['po_ex_fty'] ."</td>
+                                        <td style='text-align:center;white-space: nowrap;text-align:center;border:1px solid black;'>".$po['expected_dt'] ."</td>
                                         </tr>";
                                     }else{
                                         $output .= "<tr>
                                         <td style='text-align:center;white-space: nowrap;text-align:center;border:1px solid black;'>".$po['po_no']."</td>
                                         <td style='text-align:center;white-space: nowrap;text-align:center;border:1px solid black;'>".$po['inv_qty']."</td>
+                                        <td style='text-align:center;white-space: nowrap;text-align:center;border:1px solid black;'>".$po['po_ex_fty']."</td>
+                                        <td style='text-align:center;white-space: nowrap;text-align:center;border:1px solid black;'>".$po['expected_dt']."</td>
                                         </tr>";
                                     }
 
@@ -560,6 +568,8 @@ class ReportBuilderController extends Controller
                                     <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". Str::upper($invoice['rdt']) ."</td>
                                     <td style='text-align:right;white-space: nowrap;border:1px solid black;'>". ($invoice['ram'] ?? 0) ."</td>
                                     <td style='text-align:right;white-space: nowrap;border:1px solid black;'>". ($invoice['pct'] == 4 ? 4 : 1) ."</td>
+                                    <td style='text-align:center;white-space: nowrap;border:1px solid black;'></td>
+                                    <td style='text-align:center;white-space: nowrap;border:1px solid black;'></td>
                                     <td style='text-align:center;white-space: nowrap;border:1px solid black;'></td>
                                     <td style='text-align:center;white-space: nowrap;border:1px solid black;'></td>
                                 </tr>";
@@ -2910,7 +2920,36 @@ class ReportBuilderController extends Controller
         ->join('mr_purchase_order as po','epo.mr_purchase_order_id','po.po_id')
         ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
         ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
-        ->select('po.po_no','po.po_qty','s.stl_no','epo.inv_qty', 'epo.value','epo.export_master_id')
+        ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id','mb.b_id')
+        ->leftJoin('mr_country as des', 'po.po_delivery_country','des.cnt_id')
+        ->select('po.po_no','po.po_qty','s.stl_no','epo.inv_qty', 'epo.value','epo.export_master_id',DB::raw("(CASE WHEN mb.b_shortname = 'LEVIS' AND (
+            des.cnt_name = 'Turkey'
+            OR des.cnt_name = 'India'
+            OR des.cnt_name = 'Pakistan'
+            OR des.cnt_name = 'Brazil'
+            OR des.cnt_name = 'Egypt'
+            OR des.cnt_name = 'Lebanon'
+            OR des.cnt_name = 'Monaco'
+            OR des.cnt_name = 'China'
+            OR des.cnt_name = 'Algeria'
+            OR des.cnt_name = 'United Arab Emirates'
+            OR des.cnt_name = 'Saudi Arabia'
+            OR des.cnt_name = 'Guam'
+            OR des.cnt_name = 'Libya'
+            OR des.cnt_name = 'Singapore'
+            OR des.cnt_name = 'Vietnam'
+            OR des.cnt_name = 'Qatar'
+            OR des.cnt_name = 'Iraq') THEN DATE_ADD(po.po_ex_fty,INTERVAL 90 DAY)
+            WHEN mb.b_shortname = 'H&M' AND (des.cnt_name = 'Chile'
+            OR des.cnt_name = 'Taiwan'
+            OR des.cnt_name = 'India'
+            OR des.cnt_name = 'Philippines'
+            OR des.cnt_name = 'Serbia'
+            OR des.cnt_name = 'Peru'
+            OR des.cnt_name = 'Korea'
+            OR des.cnt_name = 'Canada'
+            ) THEN LAST_DAY(DATE_ADD(po.po_ex_fty,INTERVAL 63 DAY))
+            ELSE DATE_ADD(po.po_ex_fty, INTERVAL (10 + mb.ageing) DAY) END) as expected_dt"),'po.po_ex_fty')
         ->whereIn('epo.export_master_id',collect($exports)->pluck('id')->all())
         ->get()->groupBy('export_master_id');
 
@@ -2990,7 +3029,35 @@ class ReportBuilderController extends Controller
                 ->on('EXPORT01B.invno','inv.invno' )
                 ->on('EXPORT01B.invdt', 'inv.invdt');
             })
-            ->select('inv.invno','EXPORT01B.exqty AS inv_qty','EXPORT01B.upx',DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS po_value"),DB::raw("COALESCE(EXPORT01B.br4,EXPORT01B.febric_code) as po_no")
+            ->select('inv.invno','EXPORT01B.exqty AS inv_qty','EXPORT01B.upx',DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS po_value"),
+            DB::raw("COALESCE(EXPORT01B.br4,EXPORT01B.febric_code) as po_no"),DB::raw("(CASE WHEN inv.byr = 'LVI' AND (inv.dest = 'TURKEY'
+            OR inv.dest = 'INDIA'
+            OR inv.dest = 'PAKISTAN'
+            OR inv.dest = 'BRAZIL'
+            OR inv.dest = 'EGYPT'
+            OR inv.dest = 'LEBANON'
+            OR inv.dest = 'MONACO'
+            OR inv.dest = 'CHINA'
+            OR inv.dest = 'ALGERIA'
+            OR inv.dest = 'UAE'
+            OR inv.dest = 'SAUDI ARABIA'
+            OR inv.dest = 'GUAM'
+            OR inv.dest = 'LYBIA'
+            OR inv.dest = 'SINGAPORE'
+            OR inv.dest = 'VIETNAM'
+            OR inv.dest = 'QATAR'
+            OR inv.dest = 'IRAQ'
+            ) THEN to_char(inv.ex_fty + 90,'yyyy-mm-dd')
+            WHEN inv.byr = 'HNM' AND (inv.dest = 'CHILE'
+            OR inv.dest = 'TAIWAN'
+            OR inv.dest = 'INDIA'
+            OR inv.dest = 'PHILIPPINE'
+            OR inv.dest = 'SERBIA'
+            OR inv.dest = 'PERU'
+            OR inv.dest = 'KOREA'
+            OR inv.dest = 'CANADA'
+            ) THEN to_char(LAST_DAY(inv.ex_fty + 63),'yyyy-mm-dd')
+            ELSE to_char(inv.ex_fty + 10 + NUMTODSINTERVAL((select ageing from BYER_PAYMENT_PLAN where buyer_name = inv.byr),'DAY'),'yyyy-mm-dd') END) as expected_dt"),'inv.ex_fty as po_ex_fty'
             )
             ->whereIn("EXPORT01B.invno",collect($oracle_invoices)->pluck('invoice_no')->all())
             ->get())->groupBy('invno');
@@ -8464,9 +8531,15 @@ class ReportBuilderController extends Controller
 
     public function import_export_performance_report($input)
     {
-        // dd($input);
+        $file_id = $input['file_no'];
 
-        $file_id = $input['file_id'];
+        $files = DB::table('cm_file as f')
+        ->join('hr_unit as u','f.hr_unit','u.hr_unit_id')
+        ->select('f.id','f.file_no','u.hr_unit_name','u.hr_unit_address')
+        ->whereIn('f.id',$file_id)
+        ->orderBy('f.file_no','asc')
+        ->get()
+        ->keyBy('id');
 
         //File Sales Contract List
         $sales_contracts = collect(DB::table('cm_sales_contract as s')
@@ -8477,73 +8550,72 @@ class ReportBuilderController extends Controller
             END FROM cm_sales_contract_amend as sa WHERE
          sa.cm_sales_contract_id = s.id AND sa.lock_status = 1 ORDER BY sa.id DESC LIMIT 1) as sc_value"),
 
-         DB::raw("DATE_FORMAT(s.contract_issue_date,'%d-%b-%Y') as elc_dt"),
+         DB::raw("DATE_FORMAT(s.contract_issue_date,'%d-%b-%y') as elc_dt"),'s.file_no_id'
          )
-        ->where('s.file_no_id',$file_id)
+        ->whereIn('s.file_no_id',$file_id)
+        ->orderBy('s.id','asc')
         ->get())->map(function($q){
             $q->sc_value = $q->buyer_id == 44 ? number_format(($q->sc_value - ($q->sc_value * 0.06)),2,'.',',') : $q->sc_value;
             return $q;
-        })->where('sc_value','>',0)->values();
+        })->where('sc_value','>',0)->values()->groupBy('file_no_id');
 
         //Start :: BTB Part
-        $btb = DB::table('mbmcomm.btb_master as b')
-        ->selectRaw("id,lc_number as btb_no,DATE_FORMAT(lc_date,'%d-%b-%Y') as btb_date,total_amend_amount as btb_value,lc_currency")
-        ->where('file_id',$file_id)
+        $btb = DB::table('mbmcomm.btb_master')
+        ->selectRaw("id,file_id,lc_number as btb_no,DATE_FORMAT(lc_date,'%d-%b-%y') as btb_date,total_amend_amount as btb_value,lc_currency")
+        ->whereIn('file_id',$file_id)
+        ->orderBy('id','asc')
         ->get();
 
-        $consignments = DB::table('mbmcomm.import_master as im')
+        $consignments = collect(DB::table('mbmcomm.import_master as im')
         ->leftJoin('mbmcomm.bill_of_entries as be','im.id','be.import_master_id')
         ->leftJoin('uom as u','im.fab_uom_id','u.id')
         ->leftJoin('mbmcomm.btb_master as btb','im.btb_master_id','btb.id')
         ->leftJoin('cm_file as f','btb.file_id','f.id')
-        ->selectRaw("f.file_no as fno,im.btb_master_id,im.id,im.transp_doc_no1 as imp_no,DATE_FORMAT(im.transp_doc_date,'%d-%b-%Y') as imp_date,im.pkg_value as imp_value,
+        ->selectRaw("btb.file_id,f.file_no as fno,im.btb_master_id,im.id,im.transp_doc_no1 as imp_no,DATE_FORMAT(im.transp_doc_date,'%d-%b-%y') as imp_date,im.pkg_value as imp_value,
         im.fab_qty as imp_qty,
-        CASE WHEN u.measurement_name = 'Yard' THEN 'YDS' WHEN u.measurement_name = 'Meter' THEN 'MTR' WHEN u.measurement_name ='Piece' THEN 'YDS' ELSE u.measurement_name END as imp_unit,
-        im.passbook_page_no,im.passbook_volume_no,be.entry_no,DATE_FORMAT(be.entry_date,'%d-%b-%Y') as entry_date
+        CASE WHEN u.measurement_name = 'Yard' THEN 'YDS' WHEN u.measurement_name = 'Meter' THEN 'MTR' WHEN u.measurement_name ='Piece' THEN 'YDS' ELSE 'YDS' END as imp_unit,
+        im.passbook_page_no,im.passbook_volume_no as passbook_vol_no,be.entry_no,DATE_FORMAT(be.entry_date,'%d-%b-%y') as entry_date
         ")
         ->whereIn('im.btb_master_id',collect($btb)->pluck('id')->all())
         ->where('im.fab_qty','>',0)
-        ->get();
+        ->orderBy('im.id')
+        ->get())->map(function($q){
+            $q->imp_qty = $q->imp_unit == 'MTR' ? number_format($q->imp_qty * 1.093613,2,'.','') : $q->imp_qty;
+            $q->imp_unit = $q->imp_unit == 'MTR' ? 'YDS' : $q->imp_unit;
+            return $q;
+        })->groupBy('file_id');
 
-        $consignment_items = DB::table('mbmcomm.import_child_pi as icp')
-        ->join('mbmcomm.import_child as ic','icp.import_child_id','ic.id')
-        ->join('mbmcomm.import_master as im','ic.import_id','im.id')
-        ->join('mbmcomm.btb_master as btb','im.btb_master_id','btb.id')
-        ->join('cm_file as f','btb.file_id','f.id')
-        ->join('mr_cat_item as mci','icp.mr_cat_item_id','mci.id')
-        ->whereIn('ic.import_id',collect($consignments)->pluck('id')->all())
-        ->whereIn('icp.mr_cat_item_id',[167,237,55,305])
-        ->selectRaw("f.file_no as fno,icp.qty as imp_qty,mci.item_name as item")
-        ->get();
-        //End :: BTB Part
+        $btb_data = collect($btb)->groupBy('file_id');
+
 
         //Start :: UD Part
-        $ud = DB::table('mbmcomm.ud_amend_pi as uap')
+        $ud = DB::table('mbmcomm.ud_amend as ua')
+        ->join('mbmcomm.ud_master as um','ua.ud_master_id','um.id')
+        ->whereIn('um.file_id',$file_id)
+        ->selectRaw("um.id,REPLACE(um.ud_no,'BGMEA/DHK/UD/', '') as ud_no,DATE_FORMAT(um.ud_date,'%d-%b-%y') as ud_date,ua.amend_no,
+        DATE_FORMAT(ua.amend_date,'%d/%m/%y') as amend_date,um.file_id")
+        ->orderBy('ua.id','asc')
+        ->get()->groupBy('id')->map(function($q){
+            $ud = (Object)[];
+            $ud_data = $q->first();
+            $ud->file_id = $ud_data->file_id;
+            $ud->ud_no = $ud_data->ud_no;
+            $ud->ud_date = $ud_data->ud_date;
+            $ud->amends = $q;
+            return $ud;
+        })->groupBy('file_id');
+
+        $file_import_garments_qty = DB::table('mbmcomm.ud_amend_pi as uap')
         ->join('mbmcomm.ud_master as um','uap.ud_master_id','um.id')
-        ->join('cm_sales_contract as s','uap.sales_contract_id','s.id')
-        ->leftJoin('uom as u','uap.imp_uom_id','u.id')
-        ->leftJoin('mr_cat_item as mc','uap.mr_cat_item_id','mc.id')
-        ->where('um.file_id',$file_id)
-        // ->where('uap.mr_cat_item_mcat_id',1)
-        ->selectRaw("s.lc_contract_no as elc_no,s.contract_issue_date as elc_dt,um.ud_no,DATE_FORMAT(um.ud_date,'%d-%b-%Y') as ud_date,
-        uap.btb_master_id,uap.garments_qty as gmt_qty,
-        uap.imp_value,
-        CASE WHEN u.measurement_name = 'Yard' THEN 'YDS' WHEN u.measurement_name = 'Meter' THEN 'MTR' WHEN u.measurement_name ='Piece' THEN 'YDS' ELSE u.measurement_name END as imp_unit,
-        CASE WHEN uap.mr_cat_item_mcat_id = '1' THEN 'FABRICS' ELSE mc.item_name END as item,
-        uap.imp_qty as imp_qty")
-        ->get();
-
-
-        $poly_bag = ['Poly Bag','POLYBAG','POLY BAG'];
-        $carton = ['Carton','CARTON'];
-        $hanger = ['Hanger','HANGER'];
-        $thread = ['Thread','THREAD'];
-        //End :: UD Part
-
+        ->whereIn('um.file_id',$file_id)
+        ->where('uap.mr_cat_item_mcat_id',1)
+        ->selectRaw("um.file_id,SUM(uap.garments_qty) as garments_qty")
+        ->groupBy('um.file_id')
+        ->get()->keyBy('file_id');
         //Start :: Export Part
         $invoices = DB::table('mbmcomm.export_master as e')
             ->join('mbmcomm.cm_bank_advice_child as ba', 'e.id', '=', 'ba.export_master_id')
-            ->select('e.id','e.exp_no',
+            ->select('e.id','e.exp_no','e.file_id',
            'e.total_invoice_qty as qty',DB::raw("(REPLACE(FORMAT(e.total_invoice_value,2),',','')) as value"),
             DB::raw("DATE_FORMAT(e.exp_date,'%d-%b-%y') as exp_date"),'e.bl_no',
             DB::raw("DATE_FORMAT(e.bl_date,'%d-%b-%y') as bl_date"),
@@ -8554,46 +8626,74 @@ class ReportBuilderController extends Controller
             DB::raw("DATE_FORMAT(ba.rdt,'%d-%b-%y') as rdt"),'e.passbook_vol_no','e.passbook_page_no'
             )
             ->whereIn('e.lc_type',[1,2])
-            ->where('e.file_id',$file_id)
+            ->whereIn('e.file_id',$file_id)
             ->whereNotNull('ba.rdt')
+            ->orderBy('e.id','asc')
             ->get();
-        $file = DB::table('cm_file as f')->join('hr_unit as u','f.hr_unit','u.hr_unit_id')->where('f.id',$file_id)->selectRaw("f.file_no,u.hr_unit_name,u.hr_unit_address")->first();
-        $file_data['fno'] = $file->file_no;
-        $file_data['unit'] =  $file->hr_unit_name;
-        $file_data['unit_address'] =  $file->hr_unit_address;
-        $file_data['currencies'] =  DB::table('currencies')->select('id','currency_name','currency_symbol')->get()->keyBy('id');
 
-        $file_data['sc'] = $sales_contracts;
-        $file_data['btb'] = $btb;
-        $file_data['consignments'] = $consignments;
-        $file_data['consignment_items'] = $consignment_items;
-        $file_data['ud'] = $ud;
-        $file_data['invoices'] = $invoices;
-        $file_data['ud_list'] = collect($file_data['ud'])->pluck('ud_date','ud_no')->unique()->map(function($ud_date,$ud_no){
-            return (Object)[
-                'ud_no' => $ud_no,
-                'ud_date' => $ud_date,
-            ];
-        })->values();
+        $order_consumptoin = DB::table('mbmcomm.export_child_po_info as ep')
+        ->join('mbmcomm.export_master as e','ep.export_master_id','e.id')
+        ->join('mr_purchase_order as p','ep.mr_purchase_order_id','p.po_id')
+        ->join('mr_order_entry as o','p.mr_order_entry_order_id','o.order_id')
+        ->whereIn('e.lc_type',[1,2])
+        ->whereIn('e.file_id',$file_id)
+        ->selectRaw("e.file_id,ep.inv_qty,o.order_id")
+        ->get();
+        $orderIds = collect($order_consumptoin)->pluck('order_id')->unique()->all();
 
-        $file_data['total_gmt_qty'] = count($file_data['ud']) > 0 ? collect($file_data['ud'])->where('item','FABRICS')->sum('gmt_qty') : 0;
-        $file_data['total_fab_qty'] = count($file_data['ud']) > 0 ? collect($file_data['ud'])->where('item','FABRICS')->groupBy('imp_unit')->map(function($q,$unit){
-            return collect($q)->sum('imp_qty').' '.$unit;
-        })->values() : [];
-        $file_data['total_imp_qty'] = count($file_data['consignments']) > 0 ? collect($file_data['consignments'])->where('imp_qty','>',0)->groupBy('imp_unit')->map(function($q,$unit){
-            return collect($q)->sum('imp_qty').' '.$unit;
-        })->values() : 0;
-        $file_data['total_exp_qty'] = count($file_data['invoices']) > 0 ? collect($file_data['invoices'])->sum('qty') : 0;
-        $file_data['rows'] = MAX(count($file_data['sc']),count($file_data['btb']),count($file_data['consignments']),count($file_data['ud']),count($file_data['invoices']));
-        $file_data['total_ud_polybag'] = count($file_data['ud']) > 0 ? collect($file_data['ud'])->whereIn('item',$poly_bag)->sum('imp_qty') : 0;
-        $file_data['total_ud_ctn'] = count($file_data['ud']) > 0 ? collect($file_data['ud'])->whereIn('item',$carton)->sum('imp_qty') : 0;
-        $file_data['total_ud_hanger'] = count($file_data['ud']) > 0 ? collect($file_data['ud'])->whereIn('item',$hanger)->sum('imp_qty') : 0;
-        $file_data['total_ud_thread'] = count($file_data['ud']) > 0 ? collect($file_data['ud'])->whereIn('item',$thread)->sum('imp_qty') : 0;
-        $file_data['total_import_polybag'] = count($file_data['consignment_items']) > 0 ? collect($file_data['consignment_items'])->whereIn('item',$poly_bag)->sum('imp_qty') : 0;
-        $file_data['total_import_ctn'] = count($file_data['consignment_items']) > 0 ? collect($file_data['consignment_items'])->whereIn('item',$carton)->sum('imp_qty') : 0;
-        $file_data['total_import_hanger'] = count($file_data['consignment_items']) > 0 ? collect($file_data['consignment_items'])->whereIn('item',$hanger)->sum('imp_qty') : 0;
-        $file_data['total_import_thread'] = count($file_data['consignment_items']) > 0 ? collect($file_data['consignment_items'])->whereIn('item',$thread)->sum('imp_qty') : 0;
+        $invoices = $invoices->groupBy('file_id');
 
+        $order_fabric_consumption = DB::table('mr_order_entry as o')
+            ->join('mr_order_bom_costing_booking as bom', function($join) {
+                $join->on('o.order_id', '=', 'bom.order_id')
+                    ->on('bom.consumption', '=', DB::raw('(
+                        SELECT MAX(bom_inner.consumption)
+                        FROM mr_order_bom_costing_booking as bom_inner
+                        WHERE bom_inner.order_id = o.order_id
+                    )'));
+            })
+            ->leftJoin('mr_article as a', 'bom.mr_article_id', '=', 'a.id')
+            ->where('bom.mr_material_category_mcat_id', 1)
+            ->whereIn('o.order_id',$orderIds)
+            ->select('o.order_id','bom.consumption','a.construction','bom.mr_article_id')
+            ->get()->keyBy('order_id');
+
+        $file_export_garments_qty = $order_consumptoin->map(function($q) use ($order_fabric_consumption){
+            $q->gmt_qty = $q->inv_qty * ($order_fabric_consumption[$q->order_id]->consumption??0);
+            $q->construction = $order_fabric_consumption[$q->order_id]->construction ?? null;
+            return $q;
+        })->groupBy('file_id')->map(function($f){
+            return (Object)['gmt_qty'=>number_format($f->sum('gmt_qty'),2,'.',''),'construction' => collect($f)->whereNotNull('construction')->sortByDesc(function ($item) {
+                return strlen($item->construction);
+            })->first()->construction ?? null];
+        });
+
+        $currencies =  DB::table('currencies')->select('id','currency_name','currency_symbol')->get()->keyBy('id');
+        $file_data = [];
+        $key = 0;
+        foreach ($files as $file) {
+            $file_data[$key]['fno'] = $file->file_no;
+            $file_data[$key]['unit'] =  $file->hr_unit_name;
+            $file_data[$key]['unit_address'] =  $file->hr_unit_address;
+            $file_data[$key]['currencies'] = $currencies;
+
+            $file_data[$key]['sc'] = $sales_contracts[$file->id] ?? [];
+            $file_data[$key]['btb'] = $btb_data[$file->id] ?? [];
+            $file_data[$key]['consignments'] = $consignments[$file->id] ?? [];
+            $file_data[$key]['ud_list'] = $ud[$file->id] ?? [];
+            $file_data[$key]['invoices'] = $invoices[$file->id] ?? [];
+            $file_data[$key]['construction'] = $file_export_garments_qty[$file->id]->construction ?? null;
+
+
+            $file_data[$key]['total_imp_gmt_qty'] = $file_import_garments_qty[$file->id]->garments_qty ?? 0;
+            $file_data[$key]['total_imp_fab_qty'] = collect($file_data[$key]['consignments'])->sum('imp_qty') ?? 0;
+            $file_data[$key]['total_exp_fab_qty'] = $file_export_garments_qty[$file->id]->gmt_qty ?? 0;
+            $file_data[$key]['total_exp_qty'] = isset($invoices[$file->id]) ? collect($invoices[$file->id])->sum('qty') : 0;
+            $file_data[$key]['total_remaining_fab_qty'] = $file_data[$key]['total_imp_fab_qty'] - $file_data[$key]['total_exp_fab_qty'];
+            $file_data[$key]['rows'] = count($file_data[$key]['invoices']);
+            $key++;
+        }
+        // dd($file_data[0]['ud_list']);
         return $file_data;
     }
 }

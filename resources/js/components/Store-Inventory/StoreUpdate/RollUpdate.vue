@@ -1,230 +1,268 @@
 <template>
-    <div class="panel panel-info">
-        <div class="row">
-            <div class="col-md-12">
-                <!-- <div class="panel panel-info"> -->
-                <div class="panel panel-info">
-                    <div class="panel-body">
-                        <div class="row">
-                            <div class="col-2 pb-0">
-                                <div class="form-group has-float-label has-required select-search-group">
-                                    <input type="text" class="form-control border-primary" id="challan_no" v-model="fields.challan_no" @keyup.enter="getAllRolls" autofocus placeholder="Search Challan" />
-                                    <label for="challan_no">Challan No.</label>
-                                </div>
-                            </div>
-                            <div class="col-2 pb-0 pr-0">
-                                <div class="form-group has-float-label has-required select-search-group">
-                                    <button class="btn btn-sm btn-primary" @click="getAllRolls" :disabled="disableGetRollBtn"><i v-if="disableGetRollBtn" class="las la-spinner"></i> Get All Rolls</button>
-                                </div>
-                            </div>
+    <div>
+        <div class="panel panel-info border-panel">
+            <div class="panel-body">
+                <div class="row">
+                    <div class="col-sm-2 pr-0 pb-0">
+                        <div class="form-group has-float-label has-required">
+                            <v-select v-model="fields.unit_id" :options="unitList" label="hr_unit_short_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose unit..." id="unit"></v-select>
+                            <label for="unit">Unit</label>
                         </div>
+                    </div>
+                    <div class="col-sm-5 pr-0 pb-0">
                         
-                        <br />
-                        
-                        <template>
-                            <div class="row">
-                                <div class="col-sm-12 col-md-12">
-                                    <div class="table-container" style="position: relative;">
-                                        <table class="table table-bordered table-sm" id="app-table" v-if="rolls.length > 0">
-                                            <thead>
-                                                <tr>
-                                                    <th colspan="6" class="text-center">Summery</th>
-                                                </tr>
-                                                <tr>
-                                                    <th>Challan No</th>
-                                                    <td>: {{ rolls[0].challan_no }}</td>
-                                                    <th>Invoice No</th>
-                                                    <td>: {{ rolls[0].inv_no }}</td>
-                                                    <th>Inspection Date</th>
-                                                    <td>: {{ rolls[0].package }}</td>
-                                                </tr>
-                                                <!-- <tr>
-                                                    <th>Gate IN</th>
-                                                    <td>: {{ rolls[0].gate_in_code }}</td>
-                                                    <th>&nbsp;</th>
-                                                    <td>&nbsp;</td>
-                                                    <th>&nbsp;</th>
-                                                    <td>&nbsp;</td>
-                                                </tr> -->
-                                                <tr>
-                                                    <th>Buyer</th>
-                                                    <td>: {{ rolls[0].buyer }}</td>
-                                                    <th>Supplier</th>
-                                                    <td>: {{ rolls[0].supplier }}</td>
-                                                    <th>UOM</th>
-                                                    <td>: {{ rolls[0].uom }}</td>
-                                                </tr>
-                                                <!-- <tr>
-                                                    <th>Shade</th>
-                                                    <td>: {{ rolls[0].shade }}</td>
-                                                    <th>Shrinkage</th>
-                                                    <td>: {{ rolls[0].shrinkage }}</td>
-                                                    <th>Package</th>
-                                                    <td>: {{ rolls[0].package }}</td>
-                                                </tr> -->
-                                            </thead>
-                                        </table>
-                                        <template v-if="isChecked">
-                                            <div id="form_area" style="background-color: white; width: 100%; padding-left: 115px; padding-top: 15px; padding-bottom: 15px; border: 1px solid #ddd; border-radius: 4px;">
-                                                <div class="row">
-                                                    <div class="col-2 pb-0 pr-0">
-                                                        <div class="form-group has-float-label has-required select-search-group">
-                                                            <v-select v-model="fields.stl_id"
-                                                                    :options="styleFromPi"
-                                                                    label="stl_no"
-                                                                    :reduce="item => item.stl_id"
-                                                                    id="stl"
-                                                                    placeholder="Type to search type ..."
-                                                            >
-                                                                <template slot="no-options">
-                                                                    Type to search type ...
-                                                                </template>
-                                                            </v-select>
-                                                            <label for="stl"> Style</label>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-1 pb-0 pr-0">
-                                                        <div class="form-group has-float-label has-required select-search-group">
-                                                            <v-select v-model="fields.order_id"
-                                                                    :options="order"
-                                                                    label="order_code"
-                                                                    :reduce="item => item.order_id"
-                                                                    id="order"
-                                                                    placeholder="Type to search type ..."
-                                                            >
-                                                                <template slot="no-options">
-                                                                    Type to search type ...
-                                                                </template>
-                                                            </v-select>
-                                                            <label for="order_code"> Order</label>
-                                                        </div>
-                                                    </div>
-
-                                                    <div class="col-1 pb-0 pr-0">
-                                                        <div class="form-group has-float-label has-required select-search-group">
-                                                            <v-select v-model="fields.po_id"
-                                                                    :options="po"
-                                                                    label="po_no"
-                                                                    :reduce="item => item.po_id"
-                                                                    id="po_no"
-                                                                    placeholder="Type to search type ..."
-                                                            >
-                                                                <template slot="no-options">
-                                                                    Type to search type ...
-                                                                </template>
-                                                            </v-select>
-                                                            <label for="po_no"> PO</label>
-                                                        </div>
-                                                    </div>
-
-                                                    <div class="col-2 pb-0 pr-0">
-                                                        <div class="form-group has-float-label has-required select-search-group">
-                                                            <v-select v-model="fields.art_id"
-                                                                    :options="articles"
-                                                                    label="label"
-                                                                    :reduce="item => item.value"
-                                                                    id="article"
-                                                                    placeholder="Type to search type ..."
-                                                            >
-                                                                <template slot="no-options">
-                                                                    Type to search type ...
-                                                                </template>
-                                                            </v-select>
-                                                            <label for="article"> Article</label>
-                                                        </div>
-                                                    </div>
-
-                                                    <div class="col-2 pb-0 pr-0">
-                                                        <div class="form-group has-float-label has-required select-search-group">
-                                                            <v-select v-model="fields.clr_id"
-                                                                    :options="colors"
-                                                                    label="label"
-                                                                    :reduce="item => item.value"
-                                                                    id="color"
-                                                                    placeholder="Type to search type ..."
-                                                            >
-                                                                <template slot="no-options">
-                                                                    Type to search type ...
-                                                                </template>
-                                                            </v-select>
-                                                            <label for="color"> Color</label>
-                                                        </div>
-                                                    </div>
-                                                    
-                                                    <div class="col-1 pb-0 pl-0">
-                                                        <div class="form-group text-center pull-right">
-                                                            <button type="button" class="btn btn-success" @click="save()" :disabled="disableSaveBtn"><i v-if="disableSaveBtn" class="las la-spinner"></i> Save </button>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            
-                                        </template>
-                                        <table class="table table-bordered table-sm" id="app-table" v-if="rolls.length > 0">
-                                            <tbody>
-                                                <tr>
-                                                    <th colspan="19" class="text-center">Details</th>
-                                                </tr>
-                                                <tr>
-                                                    <th>&nbsp;</th>
-                                                    <th>Serial</th>
-                                                    <th>Unit</th>
-                                                    <th>Supplier Roll</th>
-                                                    <th>ERP Roll</th>
-                                                    <th>Width</th>
-                                                    <th>Inv Yd.</th>
-                                                    <th>Inv Mtr.</th>
-                                                    <th>Buyer</th>
-                                                    <th>Supplier</th>
-                                                    <th>Style</th>
-                                                    <th>Order</th>
-                                                    <th>PO</th>
-                                                    <th>Article</th>
-                                                    <th>Color</th>
-                                                    <th>Shade</th>
-                                                    <th>Shrinkage Group</th>
-                                                    <th>Shrinkage Length</th>
-                                                    <th>Shrinkage Width</th>
-                                                </tr>
-                                                <tr v-for="(roll, r) in rolls" :key="r">
-                                                    <td>
-                                                        <!-- <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline"> -->
-                                                            <input type="checkbox" :id="`checked-${r}`" v-model="roll.checked" :checked="roll.checked" :disabled="roll.disabled">
-                                                        <!-- </div> -->
-                                                    </td>
-                                                    <td>{{ r + 1 }}</td>
-                                                    <td>{{ roll.unit }}</td>
-                                                    <td>{{ roll.sup_roll_no }}</td>
-                                                    <td>{{ roll.roll_no }}</td>
-                                                    <td>{{ roll.act_witdh ?? roll.inv_width }}</td>
-                                                    <td>{{ roll.inv_yds }}</td>
-                                                    <td>{{ roll.inv_mtr }}</td>
-                                                    <td>{{ roll.buyer }}</td>
-                                                    <td>{{ roll.supplier }}</td>
-                                                    <td>{{ roll.style }}</td>
-                                                    <td>{{ roll.order }}</td>
-                                                    <td>{{ roll.po }}</td>
-                                                    <td>{{ roll.article }}</td>
-                                                    <td>{{ roll.after_clr_group_name }}</td>
-                                                    <td>{{ roll.shade ?? '-' }}</td>
-                                                    <td>{{ roll.shrinkage_group ?? '-' }}</td>
-                                                    <td>{{ roll.shrinkage_length ?? '-' }}</td>
-                                                    <td>{{ roll.shrinkage_width ?? '-' }}</td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-
-                                        
-                                    </div>
-                                </div>
-                            </div>
-                        </template>
+                        <div class="form-group has-float-label has-required">
+                            <v-select v-model="challans" :filterable="false" :options="challan_list" label="challan_key"
+                                :reduce="(challan) =>challan" id="challan_id" @search="onChallanSearch" @input="setData()" placeholder="Search challan/invoice No. ..." multiple>
+                                <template slot="no-options">
+                                    Type to search Challan/Invoice No. ...
+                                </template>
+                            </v-select>
+                            <label for="challan_id">Challan/Invoice No.</label>
+                        </div>
+                    </div>
+                    
+                    <div class="col-sm-1 pb-0">
+                        <button type="button" class="btn btn-outline-success btn-sm" @click="getAllRolls" :disabled="disableGetRollBtn"><i class="fa fa-search"></i></button>
+                    </div>
+                    <div class="col-sm-4 pl-0 pb-0" v-if="base_result.colorList && base_result.colorList.length > 0">
+                        <div class="form-group has-float-label has-required">
+                            <v-select v-model="search.colors" multiple @input="onChangeSearch()" :options="base_result.colorList" id="clr_id" placeholder="Search Color ...">
+                                <template slot="no-options">
+                                    Type to search color ...
+                                </template>
+                            </v-select>
+                            <label for="clr_id">Color</label>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-        <!-- /.page-content -->
+        <div v-if="resultFlag">
+            <div class="panel panel-info border-panel">
+                <div class="panel-heading">
+                    <div class="row">
+                        <div class="col">
+                            <b><i style="font-size: 18px;margin-right: 5px;background:#ececec;" class="fa" @click="summary_expand = !summary_expand" :class="summary_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i> Summary</b>
+                        </div>
+                        <div class="col text-right pa-7">
+                            <a target="_blank" :href="excelDownloadUrl" v-if="result.rolls.length > 0" type="button" class="btn btn-sm btn-outline-primary"> <i class="fa fa-file-excel-o"></i> Excel</a>
+                        </div>
+                    </div>
+                </div>
+                <div v-if="summary_expand" class="panel-body">
+                    <div class="row">
+                        <div class="col-7">
+                            <table class="table table-bordered table-sm" id="app-table" >
+                                <tr>
+                                    <th>Challan No</th>
+                                    <td>: 
+                                        <span v-for="challan in challans">{{ challan.challan_no }},</span>
+                                    </td>
+                                    <th>Invoice No</th>
+                                    <td>: 
+                                        <span v-for="challan in challans">{{ challan.inv_no }},</span>
+                                    </td>
+                                    <th>Package</th>
+                                    <td>: 
+                                        <span v-for="challan in challans">{{ challan.package }},</span>
+                                    </td>
+                                </tr>
+                                
+                            </table>
+
+                            <table class="table table-bordered table-sm" id="app-table" >
+                                <thead>
+                                    <tr>
+                                        <th>Order</th>
+                                        <th>Code</th>
+                                        <th>Garment Qty</th>
+                                        <th>Rolls</th>
+                                        <th>Yds</th>
+                                        <th>Shrinkage</th>
+                                        <th>Shade</th>
+                                        <th>
+
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="sum in result.roll_summary">
+                                        <td>{{ sum.order_no }}</td>
+                                        <td>{{ sum.clr_code }}</td>
+                                        <td>{{ sum.clr_qty }}</td>
+                                        <td>{{ sum.total_roll }}</td>
+                                        <td>{{ sum.total_yds }}</td>
+                                        <td>{{ sum.shrinkages }}</td>
+                                        <td>{{ sum.shades }}</td>
+                                        <td></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="col-5">
+                            <table class="table table-bordered table-sm" id="app-table" >
+                                <tr>
+                                    <th>SG#</th>
+                                    <th>Length</th>
+                                    <th>Width</th>
+                                    <th>Total Roll</th>
+                                </tr>
+                                <tr v-for="(sg_roll, k) in result.shrinkageWiseRoll">
+                                    <td>{{ k }}</td>
+                                    <td>
+                                        <span v-if="k == '(Blank)'"> - </span>
+                                        <span v-else> 
+                                        {{ shrinkage_sheet[k]?shrinkage_sheet[k].min_length_percentage:'-' }}
+                                         to 
+                                        {{ shrinkage_sheet[k]?shrinkage_sheet[k].max_length_percentage:'-' }}</span>
+                                    </td>
+                                    <td>
+                                        <span v-if="k == '(Blank)'"> - </span>
+                                        <span v-else> 
+                                        {{ shrinkage_sheet[k]?shrinkage_sheet[k].min_width_percentage:'' }} 
+                                        to 
+                                        {{ shrinkage_sheet[k]?shrinkage_sheet[k].max_width_percentage:'' }}
+                                        </span>
+                                    </td>
+                                    <td>{{ sg_roll }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                       
+                </div>
+            </div>
+            <div class="panel panel-info border-panel">
+                <div class="panel-heading">
+                    <div class="row">
+                        <div class="col">
+                            Details
+                        </div>
+                        <div class="col text-center" v-if="roll_ids.length > 0">
+                            <b>Selected Rolls: {{ roll_ids.length }}, Total selected yds: {{ total_selected_yds }}</b>
+                        </div>
+                        <div class="col text-right pa-7">
+                            <button v-if="roll_ids.length > 0" type="button" class="btn btn-sm btn-outline-success" @click="approvedUpdate"> <i class="fa fa-check"></i> Approved</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel-body pa-5"> 
+                    <div class="table-container" style="position: relative;">
+                        <div class="fixed_making">
+                            <table class="table table-bordered table-hover table-fixed table-head table-fiexed-section " id="itemList">
+                                <thead class="top_fixed_area">
+                                    <tr class="text-center active">
+                                        <th class="capitalize cursor-pointer text-center" width="50">
+                                            <input type="checkbox" id="check_all" v-model="isCheckAll" style="width:20px; height: 20px;" @click="checkAll($event)">
+                                        </th>
+                                        <th class="vertical-align" width="80">Sup Roll</th>
+                                        <th class="vertical-align" width="120">
+                                            <v-select v-model="search.rolls" @input="onChangeSearch()" multiple :options="result.rollList" :reduce="item=>item" id="factory_rolls" placeholder="Roll"></v-select>
+                                        </th>
+                                        <th class="vertical-align" width="120">
+                                            <v-select v-model="search.orders" @input="onChangeSearch()" multiple :options="result.orderList" :reduce="item=>item" id="orders" placeholder="Order"></v-select>
+                                        </th>
+                                        <th class="vertical-align" width="100">
+                                            <v-select v-model="search.shrinkages" @input="onChangeSearch()" multiple :options="result.shrinkageList" :reduce="item=>item" id="shrinkages" placeholder="Shrinkage"></v-select>
+                                        </th>
+                                        <th class="vertical-align" width="100">
+                                            <v-select v-model="search.shades" @input="onChangeSearch()" multiple :options="result.shadeList" :reduce="item=>item" id="shades" placeholder="Shade"></v-select>
+                                        </th>
+                                        <th class="vertical-align" width="50">Yds</th>
+                                        <th class="vertical-align" width="80">C/Width</th>
+                                        <th class="vertical-align" width="80">B/Width</th>
+                                        <th class="vertical-align" width="80">Color</th>
+                                        <th class="vertical-align" width="80">Article</th>
+                                        <th class="vertical-align" width="100">
+                                            <v-select v-model="search.approved" @input="onChangeSearch()" multiple :options="result.approvalList" :reduce="item=>item" id="approved" placeholder="Approved"></v-select>
+                                        </th>
+                                        <th class="vertical-align" width="150">
+                                            <v-select v-model="search.remarks" @input="onChangeSearch()" multiple :options="result.remarksList" :reduce="item=>item" id="remarks" placeholder="Remarks"></v-select>
+                                        </th>
+                                    </tr>
+                                    
+                                </thead>
+                                <tbody class="xyz-body">
+                                    <template v-if="result.rolls && result.rolls.length > 0" v-for="(roll, r) in result.rolls">
+                                        <tr :class="roll.is_bin == 'Yes'?'table-success':''">
+                                            <td class="text-center">
+                                                <input v-if="roll.is_bin === 'No'" type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.roll_no" @change="onChangeRoll($event, roll)" style="width:20px; height: 20px;">
+                                            </td>
+                                            <td>{{ roll.sup_roll_no }}</td>
+                                            <td>{{ roll.roll_no }}</td>
+                                            <td>{{ roll.order_no }}</td>
+                                            <td>{{ roll.shrinkage_group }}</td>
+                                            <td>{{ roll.shade }}</td>
+                                            <td>{{ roll.act_yds }}</td>
+                                            <td>{{ roll.act_width }}</td>
+                                            <td>{{ roll.inv_width }}</td>
+                                            <td>{{ roll.after_clr_group_name }}</td>
+                                            <td>{{ roll.art_name }}</td>
+                                            <td>{{ roll.is_bin }}</td>
+                                            <td>{{ roll.remarks }}</td>
+                                            
+                                        </tr>
+                                    </template>
+                                    <template v-else>
+                                        <tr>
+                                            <td colspan="13" class="text-center">No data found!</td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                    </div>
+                    <div class="panel panel-info border-panel">
+                        <div class="panel-body">
+                            <div class='row'>
+                                <div class="col-md-3 pr-0">
+                                    <div class="form-group has-float-label">
+                                        <v-select v-model="fields.order_id" :options="base_result.orderData" label="order_code" :reduce="order=>order.order_id" placeholder="Select Order" id="order_name"> </v-select>
+                                        <label for="order_name">Order </label>
+                                    </div>
+                                </div>
+                                <div class="col-sm-2 pr-0">
+                                    <div class="form-group has-float-label mb-0">
+                                        <input type="text" class="form-control" id="shrinkage_name" placeholder="Shrinkage" v-model="fields.shrinkage_group">
+                                        <label for="shrinkage_name"> Shrinkage</label>
+                                    </div>
+                                </div>
+                                <div class="col-sm-1 pr-0">
+                                    <div class="form-group has-float-label mb-0">
+                                        <input type="text" class="form-control" id="shade_name" placeholder="Shade" v-model="fields.shade">
+                                        <label for="shade_name"> Shade</label>
+                                    </div>
+                                </div>
+                                <div class="col-sm-4 pr-0">
+                                    <div class="form-group has-float-label mb-0">
+                                        <input type="text" class="form-control" id="remarks_name" placeholder="Remarks" v-model="fields.remarks">
+                                        <label for="remarks_name"> Remarks</label>
+                                    </div>
+                                </div>
+                                <div class='col-sm-2 pr0'>
+                                    <div class="submit-invoice invoice-save-btn pull-right">
+                                        <button type="button" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Update</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+        <div v-else class="panel panel-info border-panel">
+            <div class="panel-body">
+                <div v-if="itemLoading" class="animationLoading">
+                    <div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div>
+                </div>
+                <h4 v-else class="text-center text-red">Please Type Challan/Invoice No </h4>
+            </div>
+        </div>
     </div>
+    
 </template>
 
 <script>
@@ -237,117 +275,388 @@
         data() {
             return {
                 showPerPage: [10, 20, 30, 50, 100, "All"],
+                url: window.location.origin,
                 dataUrl: window.location.origin + "/store_inventory/transfer-inventory-data",
+                itemLoading: false,
+                summary_expand: false,
+                filter_expand: false,
+                isCheckAll: false,
+                resultFlag: false,
+                challans:[],
                 fields: {
-                    challan_no: null,
-                    stl_id: null,
+                    unit_id:null,
                     order_id: null,
-                    po_id: null,
-                    art_id: null,
-                    clr_id: null,
+                    shrinkage_group: null,
+                    shade: null,
+                    remarks: null,
+                },
+                search: {
+                    colors: null,
+                    orders: null,
+                    rolls: null,
+                    approved: null,
+                    shades: null,
+                    shrinkages: null,
+                    remarks: null,
                 },
                 rolls: [],
+                roll_ids: [],
                 styleFromPi: [],
                 orderFromPi: [],
                 poFromPi: [],
+                shrinkage_sheet: [],
                 order: [],
                 colors: [],
                 colorFromPi: [],
                 articles: [],
                 articleFromPi: [],
                 po: [],
+                unitList: [],
+                challan_list: [],
                 disableGetRollBtn: false,
                 disableSaveBtn: false,
+                base_result:[],
+                result:[],
+                checked_qty: 0
             };
         },
-
+        props:['attributes'],
         mounted() {
             //
         },
 
-        watch: {
-            'fields.stl_id': function () {
-                let odr = this.orderFromPi.filter(o => o.stl_id == this.fields.stl_id)
-
-                this.order = odr;
-            },
-            'fields.order_id': function () {
-                let po = this.poFromPi.filter(p => p.order_id == this.fields.order_id)
-                
-                this.po = po;
-            }
+        created() {
+            this.unitList = this.attributes.unitList;
+            this.fields.unit_id = this.attributes.unit_id;
         },
-
-        created() {},
         computed: {
-            isChecked() {
-                let checkedRolls = this.rolls.filter(roll => roll.checked)
-                if (checkedRolls.length > 0) {
-                    return true;
+            total_selected_yds() {
+                return this.base_result.rolls.reduce((yds, val) => {
+                    if (this.roll_ids.includes(val.roll_no)) {
+                        yds += parseFloat(val.act_yds);
+                    }
+                    return yds;
+                }, 0);
+            },
+            excelDownloadUrl() {
+                let rolls = [];
+                $.each(this.result.rolls, function(index, val){
+                    rolls.push(val.roll_no);
+                });
+                if(rolls.length > 0){
+                    let param = $.param({
+                            fields: this.fields,
+                            rolls: rolls,
+                            order_data: JSON.stringify(this.result.orderData)
+                        });
+
+                    return `challan-roll-excel?${param}`;
                 }
 
                 return false
-            },
-            // po() {
-            //     return this.poFromPi;
-            // }
+            }
         },
         methods: {
+            onChallanSearch(search, loading) {
+                if(this.fields.unit_id == null){
+                    $.notify('Unit can not be null', 'error');
+                    return ;
+                }
+                if (search.length && search.length > 3) {
+                    clearTimeout(this.delayTimeout);
+                    this.delayTimeout = setTimeout(() => {
+                        loading(true);
+                        this.challan_list = [];
+                        axios.get(`/store_inventory/challan-invoice-seach?search_text=${search}&unit_id=${this.fields.unit_id}`)
+                            .then((response) => {
+                                this.challan_list = response.data;
+                            })
+                            .catch((error) => {
+                                console.log(error);
+                                this.errors = true;
+                            })
+                            .finally(() => {
+                                loading(false);
+                            });
+                    }, 1000);
+                }
+            },
+            setData()
+            {
+                // this.fields.gate_in_ids = this.challan.gi_id;
+                // this.fields.challan_no = this.challan.challan_no;
+            },
             async getAllRolls() {
+                this.itemLoading = true;
                 this.disableGetRollBtn = true;
-                this.fields = {
-                    challan_no: this.fields.challan_no,
-                    stl_id: null,
-                    order_id: null,
-                    po_id: null,
-                    art_id: null,
-                    clr_id: null,
-                };
-                await http.get(`store_inventory/roll-update?challan=${this.fields.challan_no}`)
-                            .then(response => {
-                                this.disableGetRollBtn = false;
-                                this.rolls = response.data.rolls;
-                                this.styleFromPi = response.data.style_from_pi;
-                                this.orderFromPi = response.data.order_from_pi;
-                                this.order = response.data.order_from_pi;
-                                this.poFromPi = response.data.po_from_pi;
-                                this.colors = response.data.colors;
-                                this.colorFromPi = response.data.color_from_pi;
-                                this.articles = response.data.articles;
-                                this.articleFromPi = response.data.article_from_pi;
-                                this.po = response.data.po_from_pi;
-                            })
-                            .finally(error => {
-                                this.disableGetRollBtn = false;
-                            })
+                // this.base_result = [];
+                // this.result = [];
+                await axios.get(this.url+'/store_inventory/challan-roll-info', {
+                        params: this.challans
+                    })
+                    .then(response => {
+                        // console.log(response.data)
+                        this.resultFlag = true;
+                        if(response.data.type === 'success'){
+                            this.disableGetRollBtn = false;
+                            this.base_result = response.data.values;
+                            this.shrinkage_sheet = response.data.shrinkage_sheet;
+                            this.result = JSON.parse(JSON.stringify(this.base_result));
+                            this.onChangeSearch();
+                            this.itemLoading = false;
+                        }else{
+                            $.notify(response.data.message, response.data.type);
+                        }
+                    })
+                    .finally(error => {
+                        this.disableGetRollBtn = false;
+                    })
+            },
+            async onChangeSearch(){
+                let flag = 0;
+                if(this.search.colors != null){
+                    flag = 1;
+                }else if(this.search.approved != null){
+                    flag = 1;
+                }else if(this.search.orders != null){
+                    flag = 1;
+                }else if(this.search.shrinkages != null){
+                    flag = 1;
+                }else if(this.search.shades != null){
+                    flag = 1;
+                }else if(this.search.remarks != null){
+                    flag = 1;
+                }else if(this.search.rolls != null){
+                    flag = 1;
+                }
+                if (flag === 1) {
+                    $('.app-loader').show();
+                    // let selectedRoll = [];
+                    // $.each(this.rolls, function(index, val){
+                    //     selectedRoll.push(val.roll_no);
+                    // });
+                    let data = {
+                        search: this.search,
+                        rolls: this.base_result.rolls,
+                        order_list: this.base_result.orderData,
+                        selected_rolls: this.roll_ids,
+                    };
+                    await axios.post(this.url+'/store_inventory/challan-filter-roll-info', data)
+                    .then(response => {
+                        $('.app-loader').hide();
+                        // console.log(this.search)
+                        if(response.data.type === 'success'){
+                            this.result.rolls = response.data.values.rolls;
+                            this.checkStatus();
+                            this.result.shrinkageWiseRoll = response.data.values.shrinkageWiseRoll;
+                            this.result.roll_summary = response.data.values.roll_summary;
+                            if(this.search.colors == null || this.search.colors.length == 0){
+                                this.result.colorList = response.data.values.colorList
+                            }
+                            if(this.search.orders == null || this.search.orders.length == 0){
+                                this.result.orderList = response.data.values.orderList
+                            }
+                            if(this.search.approved == null || this.search.approved.length == 0){
+                                this.result.approvalList = response.data.values.approvalList
+                            }
+                            if(this.search.rolls == null || this.search.rolls.length == 0){
+                                this.result.rollList = response.data.values.rollList
+                            }
+                            if(this.search.shrinkages == null || this.search.shrinkages.length == 0){
+                                this.result.shrinkageList = response.data.values.shrinkageList
+                            }
+                            if(this.search.shades == null || this.search.shades.length == 0){
+                                this.result.shadeList = response.data.values.shadeList
+                            }
+                            if(this.search.remarks == null || this.search.remarks.length == 0){
+                                this.result.remarksList = response.data.values.remarksList
+                            }
+                        }else{
+                            $.notify(response.data.message, response.data.type);
+                        }
+                    })
+                    .finally(error => {
+                        $('.app-loader').hide();
+                        // this.disableGetRollBtn = false;
+                    })
+                }
+                
             },
             async save() {
                 this.disableSaveBtn = true;
                 let checkedRoll = this.rolls.filter(r => r.checked)
                 let data = Object.assign({}, { rolls: checkedRoll }, this.fields);
                 await http.post('store_inventory/roll-update', data)
-                            .then(response => {
-                                this.disableSaveBtn = false;
-                                if (response.data.message) {
-                                    $.notify(response.data.message, 'success');
-                                }
-                                if (response.data.rolls.length == 0) {
-                                    this.getAllRolls();
-                                } else {
-                                    let rolls = response.data.rolls;
+                .then(response => {
+                    this.disableSaveBtn = false;
+                    if (response.data.message) {
+                        $.notify(response.data.message, 'success');
+                    }
+                    if (response.data.rolls.length == 0) {
+                        this.getAllRolls();
+                    } else {
+                        let rolls = response.data.rolls;
 
-                                    rolls.map(roll => {
-                                        let index = this.rolls.findIndex(r => r.roll_no == roll.roll_no)
-                                        if (index != -1) {
-                                            this.rolls[index] = roll;
-                                        }
-                                    })
-                                }
-                            })
-                            .finally(error => {
-                                this.disableSaveBtn = false;
-                            })
+                        rolls.map(roll => {
+                            let index = this.rolls.findIndex(r => r.roll_no == roll.roll_no)
+                            if (index != -1) {
+                                this.rolls[index] = roll;
+                            }
+                        })
+                    }
+                })
+                .finally(error => {
+                    this.disableSaveBtn = false;
+                })
+            },
+            async approvedUpdate(){
+                $('.app-loader').show();
+                let data = {
+                    selected_roll_ids: this.roll_ids,
+                    rolls: this.base_result.rolls,
+                    fields: this.fields,
+                };
+                await http.post('store_inventory/challan-roll-approved', data)
+                    .then(response => {
+                        $('.app-loader').hide();
+                        $.notify(response.data.message, response.data.type);
+                        if(response.data.type == 'success'){
+                            this.rolls = [];
+                            this.getAllRolls();
+                        }
+                    })
+                    .finally(error => {
+                        $('.app-loader').hide(); 
+                    })
+            },
+            async formSubmit(){
+                $('.app-loader').show();
+                let data = {
+                    selected_roll_ids: this.roll_ids,
+                    rolls: this.base_result.rolls,
+                    fields: this.fields,
+                };
+                await http.post('store_inventory/challan-roll-update', data)
+                    .then(response => {
+                        $('.app-loader').hide();
+                        $.notify(response.data.message, response.data.type);
+                        if(response.data.type == 'success'){
+                            this.rolls = [];
+                            this.getAllRolls();
+                        }
+                    })
+                    .finally(error => {
+                        $('.app-loader').hide(); 
+                    })
+            },
+            async excelDownload(){
+                $('.app-loader').show();
+                let rolls = [];
+                $.each(this.result.rolls, function(index, val){
+                    rolls.push(val.roll_no);
+                });
+                if(rolls.length > 0){
+                    await http.get('store_inventory/challan-roll-excel', {
+                        params: {
+                            fields: this.fields,
+                            rolls: rolls,
+                            order_data: JSON.stringify(this.result.orderData)
+                        }
+                    })
+                    .then(response => {
+                        $('.app-loader').hide(); 
+                        console.log(response.data)
+                    })
+                    .finally(error => {
+                        $('.app-loader').hide(); 
+                    })
+                }
+            },
+            onChangeRoll(event, roll){
+                if (event.target.checked) {
+                    this.roll_ids.push(roll.roll_no);
+                }else{
+                    const index = this.roll_ids.indexOf(roll.roll_no);
+                    if (index !== -1) {
+                        this.roll_ids.splice(index, 1); // Remove unchecked item from this.rolls
+                    }
+                }
+                this.checkStatus()
+            },
+            checkAll(event) {
+                if (event.target.checked) {
+                    // User is checking all items
+                    this.isCheckAll = true;
+                    this.result.rolls.forEach((item) => {
+                        if (item.is_bin === 'No' && !item.checked) {
+                            item.checked = true;
+                            if (!this.roll_ids.includes(item.roll_no)) {
+                                this.roll_ids.push(item.roll_no);
+                            }
+                        }
+                    });
+                } else {
+                    // User is unchecking all items
+                    this.isCheckAll = false;
+                    this.result.rolls.forEach((item) => {
+                        if (item.checked) {
+                            item.checked = false;
+                            const index = this.roll_ids.indexOf(item.roll_no);
+                            if (index !== -1) {
+                                this.roll_ids.splice(index, 1); // Remove unchecked item from this.rolls
+                            }
+                        }
+                    });
+                }
+            },
+            checkStatus(){
+                this.isCheckAll = this.result.rolls.every(item => item.checked);
             }
+
         },
     };
 </script>
+<style scoped>
+    .panel{
+        margin-bottom: 5px;
+        margin-top: 5px;
+    }
+    .fixed_making{
+        height: calc(48vh);
+        overflow: auto;
+    }
+    .form-group {
+        margin-bottom: 5px;
+    }
+    .type-active {
+        box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);
+        color: #000;
+    }
+    .top_fixed_area td{
+        background: #e5e5e5;
+        position: sticky;
+        top: 28px;
+        box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);
+        color: #000;
+        z-index: 1;
+    }
+    .table-fiexed-section thead tr th{
+        background: #ceebee;
+        position: -webkit-sticky;
+        position: sticky;
+        top: -2px;
+        box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);
+        color: #000;
+        z-index: 5;
+    }
+    .table-fiexed-section.table th {
+        padding: 7px 5px;
+        padding-bottom: 2px;
+    }
+    .pa-5{
+        padding: 5px !important;
+    }
+    .pa-7{
+        padding: 7px !important;
+    }
+</style>

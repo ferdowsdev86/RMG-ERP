@@ -3513,7 +3513,7 @@ class ManagementReportBuilderController extends Controller
         // ->leftJoin('hr_unit as hu','o.unit_id','hu.hr_unit_id')
         ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id','mb.b_id')
         ->leftJoin('mr_country as des', 'x.po_delivery_country','des.cnt_id')
-        ->selectRaw("o.unit_id,(CASE WHEN mb.b_shortname = 'LEVIS' THEN 'LVI'
+        ->selectRaw("x.po_id,o.unit_id,mb.b_id,x.po_delivery_country as cnt_id,(CASE WHEN mb.b_shortname = 'LEVIS' THEN 'LVI'
             WHEN mb.b_shortname = 'H&M' THEN 'HNM'
             WHEN mb.b_shortname = 'G-STAR' THEN 'GST'
             WHEN mb.b_shortname = 'TOPTEN' THEN 'TEN'
@@ -3526,7 +3526,6 @@ class ManagementReportBuilderController extends Controller
             REPLACE(FORMAT(x.po_qty * x.selling_fob,2),',','') as value,des.cnt_name,x.po_ex_fty,
             mb.ageing as buyer_ageing,(CASE WHEN mb.b_shortname = 'LEVIS' AND (
             des.cnt_name = 'Turkey'
-            OR des.cnt_name = 'India'
             OR des.cnt_name = 'Pakistan'
             OR des.cnt_name = 'Brazil'
             OR des.cnt_name = 'Egypt'
@@ -3551,10 +3550,10 @@ class ManagementReportBuilderController extends Controller
             OR des.cnt_name = 'Korea'
             OR des.cnt_name = 'Canada'
             ) THEN LAST_DAY(DATE_ADD(x.po_ex_fty,INTERVAL 63 DAY))
+             WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN x.po_ex_fty
             ELSE DATE_ADD(x.po_ex_fty, INTERVAL (10 + mb.ageing) DAY) END) as expected_dt")
         ->whereRaw("(CASE WHEN mb.b_shortname = 'LEVIS' AND (
         des.cnt_name = 'Turkey'
-        OR des.cnt_name = 'India'
         OR des.cnt_name = 'Pakistan'
         OR des.cnt_name = 'Brazil'
         OR des.cnt_name = 'Egypt'
@@ -3579,6 +3578,7 @@ class ManagementReportBuilderController extends Controller
         OR des.cnt_name = 'Korea'
         OR des.cnt_name = 'Canada'
         ) THEN LAST_DAY(DATE_ADD(x.po_ex_fty,INTERVAL 63 DAY))
+         WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN x.po_ex_fty
         ELSE DATE_ADD(x.po_ex_fty, INTERVAL (10 + mb.ageing) DAY) END) BETWEEN ? AND ?",[$from_date,$to_date])
         ->when($unit_id != '',function($q) use ($unit_id){
             $q->where('o.unit_id',$unit_id);
@@ -3589,6 +3589,7 @@ class ManagementReportBuilderController extends Controller
         ->orderBy('x.po_ex_fty','asc')
         ->get();
 
+        $poIds = collect($master_data)->pluck('po_id')->unique()->all();
         $orderIds = collect($master_data)->pluck('order_id')->unique()->all();
 
         $order_sales_contracts = DB::table('cm_sales_contract_order as o')
@@ -3598,9 +3599,20 @@ class ManagementReportBuilderController extends Controller
         ->whereIn('o.mr_order_entry_order_id',$orderIds)
         ->orderByDesc('o.id')
         ->get()->groupBy('order_id')->toArray();
+
+        $exportInvoices = DB::table('mbmcomm.export_child_po_info as epo')
+        ->join('mbmcomm.export_master as e','epo.export_master_id','e.id')
+        ->leftJoin('mbmcomm.cm_bank_advice_child as a','e.id','a.export_master_id')
+        ->where('epo.export_master_id','>',0)
+        ->whereIn('epo.mr_purchase_order_id',$poIds)
+        ->selectRaw("epo.mr_purchase_order_id as po_id,e.dad_status,e.invoice_no,epo.value,e.bl_date,a.rdt")
+        ->get()
+        ->groupBy('po_id');
+
         $data['total_qty']   = collect($master_data)->sum('po_qty');
         $data['total_value'] = number_format(collect($master_data)->sum('value'),2,'.','');
-        $data['master_data'] = collect($master_data)->map(function($q) use ($banks,$files,$order_sales_contracts,$units){
+        $data['master_data'] = collect($master_data)->map(function($q) use ($banks,$files,$order_sales_contracts,$units,$exportInvoices){
+
             $contract_no = isset($order_sales_contracts[$q->order_id]) ? $order_sales_contracts[$q->order_id][0]->lc_contract_no : null;
             $file_id = isset($order_sales_contracts[$q->order_id]) ? $order_sales_contracts[$q->order_id][0]->file_id : null;
             $file_unit_id = $file_id && isset($files[$file_id]) ? $files[$file_id]->hr_unit : null;
@@ -3610,6 +3622,23 @@ class ManagementReportBuilderController extends Controller
             $q->unit = $units[$q->unit_id] ?? null;
             $q->contract_no = $contract_no;
             $q->file_unit = $file_unit_id ?  ($units[$file_unit_id] ?? null) : null;
+            if(isset($exportInvoices[$q->po_id]) && count($exportInvoices[$q->po_id]) > 0)
+            {
+                $dad_invoice = collect($exportInvoices[$q->po_id])->where('dad_status',1)->count();
+                if($dad_invoice > 0)
+                {
+                    $q->status = $dad_invoice == count($exportInvoices[$q->po_id]) ? 'Received' : 'Partial Received';
+                }else{
+                    $q->status = 'Receivable';
+                }
+                $q->expected_dt = $q->b_id == 68 && $q->cnt_id == 99 ? (collect($exportInvoices[$q->po_id])->sortBy('bl_date')->first()->bl_date ?? $q->expected_dt) : $q->expected_dt;
+                $q->bl_date = collect($exportInvoices[$q->po_id])->sortBy('bl_date')->first()->bl_date ?? null;
+                $q->rdt = collect($exportInvoices[$q->po_id])->sortBy('rdt')->first()->rdt ?? null;
+            }else{
+                $q->status = 'Receivable';
+                $q->bl_date = '';
+                $q->rdt = '';
+            }
             // $q->invoices = isset($exportInvoices[$q->po_id]) ? $exportInvoices[$q->po_id] : [];
             return $q;
         });

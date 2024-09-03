@@ -52,6 +52,7 @@
                                             || fields.report_type === 'consignment_import_monitoring'
                                             || fields.report_type === 'export_elc_monitoring'
                                             || fields.report_type === 'import_payment_monitoring'
+                                            || fields.report_type === 'import_export_performance'
 
                                         "
                                         v-model="fields.file_no"
@@ -83,7 +84,7 @@
                                         >
                                     </v-select>
                                     <v-select
-                                        v-else-if="fields.report_type === 'proceeds_realization_certificate' || fields.report_type === 'file_wise_export_monitoring' || fields.report_type === 'file_wise_import_monitoring' || fields.report_type === 'file_wise_sales_contract_monitoring' || fields.report_type === 'cash_incentive_monitoring' || fields.report_type === 'import_export_performance'"
+                                        v-else-if="fields.report_type === 'proceeds_realization_certificate' || fields.report_type === 'file_wise_export_monitoring' || fields.report_type === 'file_wise_import_monitoring' || fields.report_type === 'file_wise_sales_contract_monitoring' || fields.report_type === 'cash_incentive_monitoring'"
                                         v-model="fields.file_id"
                                         :options="attributes.erp_files"
                                         label="file_no"
@@ -635,6 +636,26 @@
                                 <div class="custom-control custom-radio custom-control-inline">
                                     <input type="radio" id="rdt_type" class=" custom-control-input" v-model="fields.prc_date_type" value="3" />
                                     <label class="custom-control-label cursor-pointer" for="rdt_type"> RDT </label>
+                                </div>
+                            </div>
+                            <div class="row" v-if="fields.report_type === 'import_export_performance'">
+                                <div class="col-md-6" >
+                                    <div class="form-group has-float-label" >
+                                        <input type="date" class="form-control" v-model="fields.ie_from_date"/>
+                                        <label for="ie_from_date"> From Date </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group has-float-label">
+                                        <input type="date" class="form-control" v-model="fields.ie_to_date" />
+                                        <label for="ie_to_date">To Date </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group has-float-label">
+                                        <input type="text" class="form-control" v-model="fields.licence_no" />
+                                        <label for="licence_no">Licence No </label>
+                                    </div>
                                 </div>
                             </div>
                             <div
@@ -1214,6 +1235,9 @@ export default {
                 lc_app_bank: 0,
                 consignment_type:1,
                 export_invoices:"",
+                ie_from_date:"",
+                ie_to_date:"",
+                licence_no:"",
                 columns: [
                     { sl: 1, name: "file_no" },
                     { sl: 2, name: "import_l_c_number" },

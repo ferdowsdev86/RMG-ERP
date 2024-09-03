@@ -2367,7 +2367,7 @@ if(!function_exists('order_by_id')){
     {
         $unit_permissions = auth()->user()->unit_permissions();
         $data = Cache::remember('orders', config('cache.ttl.day'), function () {
-            return DB::table('mr_order_entry as o')->select('o.order_id', 'o.order_code', 'o.prod_unit', 'o.mr_buyer_b_id', 'o.pcd', 'o.order_qty', DB::raw("DATE_FORMAT(o.order_delivery_date, '%d-%m-%y') as ex_factory_date"))->get()->keyBy('order_id')->map(function($a) {
+            return DB::table('mr_order_entry as o')->select('o.order_id', 'o.order_code', 'o.prod_unit', 'o.mr_buyer_b_id', 'o.pcd', 'o.order_qty', DB::raw("DATE_FORMAT(o.order_delivery_date, '%d-%m-%y') as ex_factory_date"), "mr_style_stl_id as stl_id")->get()->keyBy('order_id')->map(function($a) {
                 return collect($a)->toArray();
             })->toArray();
         });

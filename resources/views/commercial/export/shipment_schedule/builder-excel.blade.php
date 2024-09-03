@@ -38,7 +38,7 @@
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Invoice No</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">File&nbsp;Number</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Order NO.</th>
-                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Production Unit</th>
+                            <!-- <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Production Unit</th> -->
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">PO&nbsp;Vendor&nbsp;Code</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">PO Ex Fty</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Actual Ex Fty</th>
@@ -91,7 +91,7 @@
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->invoice_no }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->file_no }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->order_no }}</td>
-                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->unit }}</td>
+                            <!-- <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->unit }}</td> -->
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->vendor_code }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->po_ex_fty }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->ex_factory_date }}</td>

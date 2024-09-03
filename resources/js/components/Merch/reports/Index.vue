@@ -489,9 +489,9 @@
 
                             <!-- Start :: Order Delivery Date -->
                             <div
-                                v-if="fields.report_type === 'po_cutting_sheet' || fields.report_type === 'bom_monitoring_detail_report' || fields.report_type === 'material_transaction'"
+                                v-if="fields.report_type === 'po_cutting_sheet' || fields.report_type === 'bom_monitoring_detail_report' || fields.report_type === 'raw_material_monitoring'"
                             >
-                                <label for="delivery_date" v-if="fields.report_type === 'bom_monitoring_detail_report' || fields.report_type === 'material_transaction'">PCD Date <span style="font-weight: bold; color: red;">*</span>:</label>
+                                <label for="delivery_date" v-if="fields.report_type === 'bom_monitoring_detail_report' || fields.report_type === 'raw_material_monitoring'">PCD Date <span style="font-weight: bold; color: red;">*</span>:</label>
                                 <label for="delivery_date" v-else>Delivery Date:</label>
                                 <div class="row" id="range-form">
                                     <div class="col">
@@ -505,7 +505,7 @@
                                                 placeholder="Y-m-d"
                                                 autocomplete="off"
                                             />
-                                            <label for="from_date" v-if="fields.report_type === 'bom_monitoring_detail_report' || fields.report_type === 'material_transaction'">From PCD Date</label>
+                                            <label for="from_date" v-if="fields.report_type === 'bom_monitoring_detail_report' || fields.report_type === 'raw_material_monitoring'">From PCD Date</label>
                                             <label for="from_date" v-else>From Date</label
                                             >
                                         </div>
@@ -521,7 +521,7 @@
                                                 placeholder="Y-m-d"
                                                 autocomplete="off"
                                             />
-                                            <label for="to_date" v-if="fields.report_type === 'bom_monitoring_detail_report' || fields.report_type === 'material_transaction'">To PCD Date</label>
+                                            <label for="to_date" v-if="fields.report_type === 'bom_monitoring_detail_report' || fields.report_type === 'raw_material_monitoring'">To PCD Date</label>
                                             <label for="to_date" v-else>To Date</label>
                                         </div>
                                     </div>
@@ -566,14 +566,11 @@
 
                             <div class="month_section" v-if="monthSection">
                                 <div class="form-inline mb-3 mt-10">
-                                    <div
-                                        class="custom-control custom-radio custom-control-inline"
-                                        v-if="
+                                    <div class="custom-control custom-radio custom-control-inline" v-if="
                                             fields.report_type !=
                                             'shipment_schedule' && fields.report_type !=
                                             'shipment_plan' &&  fields.report_type !== 'cutting_to_ship' && fields.report_type !== 'order_consumption_monitoring'
-                                        "
-                                    >
+                                        ">
                                         <input
                                             type="radio"
                                             id="form-year"
@@ -589,13 +586,10 @@
                                             Year
                                         </label>
                                     </div>
-                                    <div
-                                        class="custom-control custom-radio custom-control-inline"
-                                        v-if="
-                                            fields.report_type !=
+                                    <div class="custom-control custom-radio custom-control-inline"
+                                        v-if="fields.report_type !=
                                             'shipment_schedule' &&  fields.report_type != 'cutting_to_ship' && fields.report_type !== 'order_consumption_monitoring'
-                                        "
-                                    >
+                                        ">
                                         <input
                                             type="radio"
                                             id="form-month"
@@ -693,6 +687,10 @@
                                                 <input type="radio" id="range_order_type" class=" custom-control-input" v-model="fields.range_type" value="order" />
                                                 <label class="custom-control-label cursor-pointer" for="range_order_type"> Order </label>
                                             </div>
+                                            <div class="custom-control custom-radio custom-control-inline" v-if="fields.report_type === 'order_consumption_monitoring'">
+                                                <input type="radio" id="range_issue_type" class=" custom-control-input" v-model="fields.range_type" value="issue" />
+                                                <label class="custom-control-label cursor-pointer" for="range_issue_type"> Issue </label>
+                                            </div>
                                         </div>
                                     </div>
                                     <div class="row" id="range-form">
@@ -736,7 +734,7 @@
                                 </div>
 
                             </div>
-                            
+
                             <!-- Start :: Year Input Box -->
                             <div
                                 class="form-group has-float-label select-search-group"
@@ -884,8 +882,8 @@
                                 v-if="
                                     columnSection &&
                                     fields.report_type !== 'po_cutting_sheet' &&
-                                    fields.report_type !== 'capacity_utilization' && 
-                                    fields.report_type !== 'capacity_utilization_prod_unit_base' && 
+                                    fields.report_type !== 'capacity_utilization' &&
+                                    fields.report_type !== 'capacity_utilization_prod_unit_base' &&
                                     fields.report_type !== 'shipment_plan' &&
                                     fields.report_type !== 'load_vs_capacity' &&
                                     fields.report_type !== 'tna' &&
@@ -895,7 +893,7 @@
                                     fields.report_type !== 'sample' &&
                                     fields.report_type !== 'bom_monitoring' &&
                                     fields.report_type !== 'bom_monitoring_detail_report' &&
-                                    fields.report_type !== 'material_transaction' &&
+                                    fields.report_type !== 'raw_material_monitoring' &&
                                     fields.report_type !== 'cutting_to_ship' &&
                                     fields.report_type !== 'sales_turnover'
                                 "
@@ -1110,7 +1108,7 @@ export default {
                 { key: "Cutting To Ship", value: "cutting_to_ship" },
                 { key: "Order To Ship Monitoring", value: "order_to_ship" },
                 { key: "Sales Turnover", value: "sales_turnover" },
-                { key: "Material Transaction", value: "material_transaction" },
+                { key: "Raw Material Monitoring", value: "raw_material_monitoring" },
             ],
         };
     },
@@ -1491,26 +1489,26 @@ export default {
                     $.notify(msg, "error");
                 }
 
-            } else if (this.fields.report_type === "material_transaction") {
-                let material_transaction = true;
+            } else if (this.fields.report_type === "raw_material_monitoring") {
+                let raw_material_monitoring = true;
                 let msg = '';
                 if (this.fields.from_date == '') {
-                    material_transaction = false;
+                    raw_material_monitoring = false;
                     msg = 'from Date is required!';
                 } else if (this.fields.to_date == '') {
-                    material_transaction = false;
+                    raw_material_monitoring = false;
                     msg = 'To Date is required!';
                 } else if (
                     Date.parse(this.fields.to_date) <
                     Date.parse(this.fields.from_date)
                 ) {
-                    material_transaction = false;
+                    raw_material_monitoring = false;
                     msg = 'To date must be greater than or equal from date';
                 }
                 if(this.fields.order !== '' && this.fields.order !== null){
-                    material_transaction = true;
+                    raw_material_monitoring = true;
                 }
-                if (material_transaction == true) {
+                if (raw_material_monitoring == true) {
                     this.reportShow = true;
                     this.$router.push({
                         name: "filterReport",
@@ -1699,12 +1697,19 @@ export default {
                     // { sl: 19, name: "wash_type" },
                     { sl: 20, name: "total_fob" },
                     { sl: 21, name: "sah" },
-                    { sl: 22, name: "costing_consumption" },
-                    { sl: 23, name: "booking_consumption" },
-                    { sl: 24, name: "pi_consumption" },
-                    { sl: 25, name: "issue_consumption" },
-                    // { sl: 26, name: "style_description" },
-                    // { sl: 27, name: "lsa_status" },
+                    { sl: 22, name: "costing_cons" },
+                    { sl: 23, name: "booking_cons" },
+                    { sl: 24, name: "booking_width" },
+                    { sl: 25, name: "booking_required_qty" },
+                    { sl: 26, name: "pi_cons" },
+                    { sl: 27, name: "received_width" },
+                    { sl: 28, name: "total_receive" },
+                    { sl: 29, name: "bulk_cons" },
+                    { sl: 30, name: "required_qty" },
+                    { sl: 31, name: "total_issue" },
+                    { sl: 32, name: "total_return" },
+                    { sl: 33, name: "balance" },
+                    { sl: 34, name: "saved_access" },
                 ];
             } else if (this.fields.report_type === "order_reconciliation") {
                 this.brandSection = true;
@@ -1866,6 +1871,7 @@ export default {
                 ];
             } else if (this.fields.report_type === "shipment_schedule") {
                 this.brandSection = true;
+                this.unitCatFlag = true;
                 this.styleSection = true;
                 this.orderSection = true;
                 this.poSection = true;
@@ -1874,7 +1880,8 @@ export default {
                 this.styles = styles;
                 this.orders = orders;
                 this.fields.columns = [
-                    { sl: 1, name: "unit" },
+                    { sl: 1, name: "contract_unit" },
+                    { sl: 1, name: "production_unit" },
                     { sl: 2, name: "order_no" },
                     { sl: 3, name: "buyer" },
                     { sl: 4, name: "brand" },
@@ -1979,11 +1986,11 @@ export default {
                 this.orderSection = true;
                 this.styles = styles;
                 this.orders = orders;
-            } else if (this.fields.report_type === "material_transaction") {
+            } else if (this.fields.report_type === "raw_material_monitoring") {
                 this.styleSection = true;
                 this.orderSection = true;
                 this.styles = styles;
-                this.orders = orders;    
+                this.orders = orders;
             } else if (this.fields.report_type === "cutting_to_ship") {
                 this.styleSection = true;
                 this.orderSection = true;
@@ -2110,7 +2117,14 @@ export default {
         ) {
             this.fields.report_type = this.attributes.input.report_type;
             this.reportChange();
-            if(this.fields.report_type === 'capacity_utilization' || this.fields.report_type === 'capacity_utilization_prod_unit_base'){
+            if(this.fields.report_type === 'capacity_utilization' || this.fields.report_type === 'capacity_utilization_prod_unit_base' ||  this.fields.report_type === 'order_consumption_monitoring'){
+                if(this.fields.report_type === 'order_consumption_monitoring')
+                {
+                    this.fields.from_date = this.attributes.input.from_date;
+                    this.fields.to_date = this.attributes.input.to_date;
+                    this.fields.range_type = this.attributes.input.range_type;
+                    this.fields.order_id = this.attributes.input.order_id;
+                }
                 this.filter();
             }
             // console.log(this.fields);

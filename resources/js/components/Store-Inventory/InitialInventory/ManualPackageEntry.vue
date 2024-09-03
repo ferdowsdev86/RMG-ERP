@@ -41,6 +41,8 @@
                                                 <th scope="col" class="text-center bg-primary vam" rowspan="2" style="width:180px;">Color <i class="fa fa-refresh refresh-btn" @click="refresh_color_list" title="Refresh Color List" style="cursor: pointer;"></i></th>
                                                 <th scope="col" class="text-center bg-primary vam" rowspan="2" style="width:180px;">Color Roll</th>
                                                 <th scope="col" class="text-center bg-primary vam" colspan="2" style="width:180px;">Color Qty</th>
+                                                <th scope="col" class="text-center bg-primary vam" rowspan="2" style="width:180px;">Already Rcv. Roll Qty.</th>
+                                                <th scope="col" class="text-center bg-primary vam" rowspan="2" style="width:180px;">Already Rcv. Roll Yds.</th>
                                                 <th scope="col" class="text-center bg-primary vam" rowspan="2" style="width:200px;">Order</th>
                                                 <th scope="col" class="text-center bg-primary vam" rowspan="2" style="white-space:nowrap;">Order Roll</th>
                                                 <th scope="col" class="text-center bg-primary vam" colspan="2" style="white-space:nowrap;">Order Qty</th>
@@ -75,7 +77,9 @@
                                                             <i class="fa fa-minus-circle text-danger add-more-icon"></i>
                                                         </a>
 
-                                                        <v-select v-model="roll_color.clr_id" style="width:200px;background:white;" :id="`item-color-${i}-${j}`" :options="color_list" label="clr_name" :reduce="color=>color.clr_id" placeholder="Select Color">
+                                                        <v-select v-model="roll_color.clr_id" 
+                                                            style="width:200px;background:white;" :id="`item-color-${i}-${j}`" 
+                                                            :options="color_list" label="clr_name" :reduce="color=>color.clr_id" placeholder="Select Color">
 
                                                         </v-select>
 
@@ -89,6 +93,8 @@
                                                     <td v-if="k===0" style="text-align:center;" :rowspan="roll_color.orders.length">
                                                         {{ roll_color.receive_qty > 0 ? parseFloat(roll_color.receive_qty * 0.9144).toFixed(2) : '' }}
                                                     </td>
+                                                        <td class="text-center">{{ roll_color.existing_roll_count }}</td>
+                                                        <td class="text-center">{{ roll_color.existing_roll_yds }}</td>
                                                     <td style="position:relative;padding-left:25px;">
                                                         <a v-if="k === 0" data-toggle="tooltip" data-placement="top"
                                                         title="" data-original-title="Add More Color"
@@ -100,7 +106,14 @@
                                                             <i class="fa fa-minus-circle text-danger add-more-icon"></i>
                                                         </a>
 
-                                                        <v-select v-model="order.order_id" style="width:300px;background:white;" :id="`item-style-${i}-${j}-${k}`" :options="Object.values(fields.order_list)" label="order_style" :reduce="order=>order.order_id" placeholder="Select Order">
+                                                        <v-select 
+                                                            v-model="order.order_id" 
+                                                            style="width:300px;background:white;" 
+                                                            :id="`item-style-${i}-${j}-${k}`" 
+                                                            :options="Object.values(fields.order_list)" label="order_style" 
+                                                            :reduce="order=>order.order_id" 
+                                                            placeholder="Select Order"
+                                                            @input="setExistingRollCountAndYds(order.order_id, fields.order_list, [i,j])">
 
                                                         </v-select>
 
@@ -412,6 +425,9 @@ export default {
         },
     },
     methods: {
+        setExistingRollCountAndYds(orderId, allOrder, [a, b]) {
+            this.$emit('setExistingRollCountAndYds', orderId, allOrder, [a, b])
+        },
         savePkgBtn(){
             this.btnLoader = true;
             axios

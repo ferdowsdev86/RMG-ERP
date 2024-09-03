@@ -1713,26 +1713,32 @@
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Value</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Ex-Fty Date</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Expected Date</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">BL Date</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">RDT</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Status</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             <tr v-for="(po,i) in Object.values(resultData.master_data)" :key="i">
-                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ i+1 }}</td>
-                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.unit }}</td>
-                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.buyer }}</td>
-                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.bank }}</td>
-                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.file_no }}</td>
-                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.file_unit }}</td>
-                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.contract_no }}</td>
+                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ i+1 }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.unit }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.buyer }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.bank }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.file_no }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.file_unit }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.contract_no }}</td>
 
-                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.order_code }}</td>
-                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.po_no }}</td>
-                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.cnt_name }}</td>
-                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.po_qty }}</td>
-                                                <td style="border: 1px solid #dee2e6;text-align:right;">${{ po.selling_fob }}</td>
-                                                <td style="border: 1px solid #dee2e6;text-align:right;">${{ parseFloat(po.value).toLocaleString('en-US') }}</td>
-                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.po_ex_fty }}</td>
-                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.expected_dt }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.order_code }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.po_no }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.cnt_name }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.po_qty }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align:right;font-size:11px;">${{ po.selling_fob }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align:right;font-size:11px;">${{ parseFloat(po.value).toLocaleString('en-US') }}</td>
+                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;font-size:11px;white-space:nowrap;">{{ po.po_ex_fty }}</td>
+                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;font-size:11px;white-space:nowrap;">{{ po.expected_dt }}</td>
+                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;font-size:11px;white-space:nowrap;">{{ po.bl_date }}</td>
+                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;font-size:11px;white-space:nowrap;">{{ po.rdt }}</td>
+                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.status }}</td>
                                             </tr>
 
                                             <tr class="bg-primary text-white table-footer">
@@ -1740,7 +1746,7 @@
                                                 <th style="text-align:center;">{{parseFloat(resultData.total_qty).toLocaleString('en-US')}}</th>
                                                 <th></th>
                                                 <th style="text-align:right;">${{parseFloat(resultData.total_value).toLocaleString('en-US')}}</th>
-                                                <th colspan="2"></th>
+                                                <th colspan="5"></th>
                                             </tr>
                                         </tbody>
                                     </table>

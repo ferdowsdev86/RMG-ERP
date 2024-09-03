@@ -149,13 +149,13 @@
                                                                         class="las la-cog icon-action action-icon-group"></i>
                                                                 </a>
                                                                 <div class="dropdown-menu dropdown-button-menu">
-                                                                    <a v-if="!([1,2]).includes(parseInt(row.status))"
+                                                                    <!-- <a v-if="!([1,2]).includes(parseInt(row.status)) || parseInt(row.lock_status) !== 1"
                                                                         type="button"
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="editItem(row,options.responseData.indexOf(row))"><i
                                                                             class="ace-icon fa fa-pencil bigger-120 text-primary"></i>
                                                                         <span class="text-black">Edit</span>
-                                                                    </a>
+                                                                    </a> -->
                                                                     <a type="button"
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="viewItem(row)"><i
@@ -432,13 +432,24 @@
                                                     class="text-danger">{{ errors.sg_group[0] }}</small>
                                             </div>
                                         </div>
-                                        <div class="col-md-2 col-lg-2 pr-0 pt-0">
+                                        <div class="col-md-2 col-lg-1 pr-0 pt-0">
                                             <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                                 <input type="text" class="form-control" id="parimeter"
                                                     v-model="fields.parimeter" autocomplete="off" />
                                                 <label for="parimeter">Parimeter</label>
                                                 <small v-if="errors.parimeter"
                                                     class="text-danger">{{ errors.parimeter[0] }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2 col-lg-1 pr-0 pt-0">
+                                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                                <div class="custom-input-div">
+                                                    <input type="radio" id="shade_type_1"
+                                                    v-model="fields.shade_type" autocomplete="off" value="1" /> Twill
+                                                    <input type="radio" id="shade_type_2" class="ml-3"
+                                                    v-model="fields.shade_type" autocomplete="off" value="2" /> Cot
+                                                </div>
+                                                <label for="parimeter">Type</label>
                                             </div>
                                         </div>
 
@@ -471,14 +482,17 @@
                                                         <th></th>
                                                     </tr>
                                                     <tr>
-                                                        <th colspan="2" class="text-right sticky-head1"><b>Size</b></th>
+                                                        <th colspan="2" class="text-right sticky-head1"><b><i
+                                                            style="font-size: 18px;margin-right: 32px;" class="fa"
+                                                            @click="po_show = !po_show"
+                                                            :class="po_show ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i> Size</b></th>
                                                         <th v-for="(size,i) in markerData.sizes" :key="i"
                                                             class="text-center sticky-head1">{{ size.size_no }}</th>
                                                         <th class="text-center"><b>Total</b></th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    <template v-if="Object.values(markerData.po_sizes).length > 0">
+                                                    <template v-if="Object.values(markerData.po_sizes).length > 0 && po_show">
                                                         <tr v-for="(item,i) in Object.values(markerData.po_sizes)"
                                                             :key="i" class="drag-handle" style="cursor:grabbing;">
                                                             <td class="text-center">{{ i+1 }}</td>
@@ -538,7 +552,7 @@
                                             <table class="table table-bordered table-sm roll-table" style="width:100%;">
                                                 <thead>
                                                     <tr class="sticky-1">
-                                                        <td class="text-center"><i class="fa"
+                                                        <td class="text-center"><i class="search-icon fa"
                                                                 :class="roll_loader ? 'fa-spin fa-spinner' : 'fa-search'"></i>
                                                         </td>
                                                         <td colspan="10">
@@ -571,7 +585,7 @@
                                                         <th style="width: 175px;">No. Of Lay</th>
                                                         <th>Total Lay</th>
                                                         <th>Fabric Use In Lay (Yds)</th>
-                                                        <th>Balance End Bit (Yds)</th>
+                                                        <th style="width:150px;">Balance End Bit (Yds)</th>
                                                         <th style="width: 110px;">Roll Short (Yds)</th>
                                                         <th>Remarks</th>
                                                     </tr>
@@ -607,7 +621,14 @@
                                                             </td>
                                                             <td class="text-center">{{ roll.total_lay }}</td>
                                                             <td class="text-center">{{ roll.used_qty }}</td>
-                                                            <td class="text-center">{{ roll.remaining_qty }}</td>
+                                                            <td class="text-center">
+                                                                <input type="text" v-model="roll.remaining_qty"
+                                                                        class="form-control text-center"
+                                                                        @input="calculateRollUsedData(roll)"
+                                                                        :id="`remaining_qty_${i}`"
+                                                                        style="width: 150px;margin:0 3px;">
+
+                                                            </td>
                                                             <td class="text-center">
                                                                 <input type="text" v-model="roll.short_qty"
                                                                     class="form-control text-center w-100"
@@ -628,6 +649,14 @@
                                                     </template>
                                                 </tbody>
                                             </table>
+                                        </div>
+
+                                        <div class="col-md-12 col-lg-12 pr-0 pt-4">
+                                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                                <textarea class="form-control" id="remarks"
+                                                    v-model="fields.remarks" autocomplete="off"></textarea>
+                                                <label for="remarks">Remarks</label>
+                                            </div>
                                         </div>
                                     </div>
 
@@ -666,7 +695,7 @@
                             <div class="modal-body" style="padding: 10px 0 0 0;">
                                 <div class="container-fluid pt-3">
                                     <div class="row">
-                                        <div class="col-md-12  col-lg-12 table-responsive pt-0" style="height: calc(100vh-50px);">
+                                        <div class="col-md-12  col-lg-12 table-responsive pt-0" style="height: 650px;">
                                             <table class="table table-bordered table-sm roll-table" style="width:100%;">
                                                 <thead>
                                                     <tr class="text-center sticky-1">
@@ -685,8 +714,7 @@
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    <template v-if="orderColorRollList.length > 0">
-                                                        <tr>
+                                                    <tr class="sticky-4">
                                                             <td></td>
                                                             <td></td>
                                                             <td><input type="text" v-model="rollSearch.roll_no" class="form-control" placeholder="Search Roll No"/></td>
@@ -694,6 +722,8 @@
                                                             <td><input type="text" v-model="rollSearch.shrinkage_group" class="form-control" placeholder="Search Shrinkage Group"/></td>
                                                             <td colspan="2" class="text-right"><button type="button" class="btn btn-sm btn-outline-danger" @click="resetRollSearch"><i class="fa fa-undo" aria-hidden="true"></i> Reset</button></td>
                                                         </tr>
+                                                    <template v-if="orderColorRollList.length > 0">
+
                                                         <tr v-for="(roll,i) in orderColorRollList" :key="i">
                                                             <td class="text-center">
                                                                 <div class="custom-control custom-checkbox">
@@ -916,7 +946,9 @@ export default {
             rolls:"",
             roll_loader:false,
             po_expand:false,
+            po_show:false,
             intervalId: null,
+            keepAliveInterval:null,
             orderRolls:[],
             selectedOrderRolls:[],
             checkAll:false,
@@ -956,7 +988,9 @@ export default {
         }
     },
     mounted() {
+
         this.getListData();
+
     },
 
     watch: {
@@ -1091,12 +1125,37 @@ export default {
         },
         confirmRolls()
         {
-            const roll_data = this.orderRolls.filter(item => this.selectedOrderRolls.includes(item.roll_no));
-            this.fields.rolls.push(...roll_data.filter(item => !this.fields.rolls.some(roll => roll.roll_no === item.roll_no)));
-            this.rollListModal = false;
+            if(this.selectedOrderRolls.length > 0)
+            {
+
+                const roll_data = this.orderRolls.filter(item => this.selectedOrderRolls.includes(item.roll_no));
+                this.fields.rolls.push(...roll_data.filter(item => !this.fields.rolls.some(roll => roll.roll_no === item.roll_no)));
+                this.calculateLay();
+                this.rollListModal = false;
+            }
+        },
+        calculateLay()
+        {
+            if(parseFloat(this.fields.lay_length) > 0)
+            {
+                let ttl_lay = 0;
+                this.fields.rolls.forEach(roll => {
+                    if(parseInt(roll.lay) === 0 || roll.lay === null)
+                    {
+                            roll.lay = parseFloat(this.fields.lay_length) > 0 ? Math.floor(parseFloat(roll.qty)/parseFloat(this.fields.lay_length)) : null;
+                            roll.used_qty = Math.ceil(parseFloat(this.fields.lay_length||0) * parseFloat(roll.lay||0));
+                            roll.remaining_qty = (parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0)) - parseFloat(roll.short_qty||0);
+                            ttl_lay += parseInt(roll.lay||0);
+                            roll.total_lay = ttl_lay;
+                    }
+                });
+                this.calculateTotal();
+            }
+
         },
         resetForm()
         {
+            this.po_show= false;
             this.fields = {
                 id:"",
                 laysheet_date:this.attributes.current_date,
@@ -1128,6 +1187,8 @@ export default {
                 total_cut_qty:'',
                 total_fabric_cutting_qty:'',
                 marker_total_plies:'',
+                shade_type:1,
+                remarks:null,
                 rolls:[]
             };
             this.fields.start_time = moment().tz("Asia/Dhaka").format("hh:mm:ss A");
@@ -1143,6 +1204,7 @@ export default {
             this.btnLoader = this.btnDisable = false;
             this.resetForm();
             this.startClock();
+            this.startKeepAlive();
             this.modalType = 'Add';
             this.modalTitle = `Laysheet`;
             this.editIndex = '';
@@ -1161,13 +1223,21 @@ export default {
             const minutes = String(now.getMinutes()).padStart(2, '0');
             const seconds = String(now.getSeconds()).padStart(2, '0');
             const timeString = `${hours}:${minutes}:${seconds}`;
+
+            // Get the current date in 'YYYY-MM-DD' format
             const currentDate = moment().format('YYYY-MM-DD');
+
+            // Create the full datetime string in 'YYYY-MM-DDTHH:mm:ss' format
             const dateTimeString = `${currentDate}T${timeString}`;
-            this.fields.end_time = moment().tz(dateTimeString ,"Asia/Dhaka").format("hh:mm:ss A");
+
+            // Parse the datetime string with the correct timezone
+            this.fields.end_time = moment.tz(dateTimeString, "YYYY-MM-DDTHH:mm:ss", "Asia/Dhaka").format("hh:mm:ss A");
+
         },
         hideEntryModal() {
             this.dialog = false;
             this.stopClock();
+            clearInterval(this.keepAliveInterval);
         },
         onOrderSearch(search, loading)
         {
@@ -1276,6 +1346,7 @@ export default {
             this.fields.lay_length_yds = parseFloat(this.fields.marker_length_yds||0);
             this.fields.lay_length_inch = parseFloat(this.fields.marker_length_inch) > 0 ? (parseFloat(this.fields.marker_length_inch) + 1) : 0;
             this.fields.lay_length = parseFloat(this.fields.lay_length_yds||0) + parseFloat(parseFloat(this.fields.lay_length_inch||0) * 0.02777778);
+            // this.calculateLay();
         },
         rollRemainingQty(roll)
         {
@@ -1320,16 +1391,32 @@ export default {
             if(confirm("Are you sure to remove all rolls?"))
             {
                 this.fields.rolls = [];
+                this.orderRolls.forEach(roll => {
+                    roll.lay = null;
+                    roll.used_qty = null;
+                    roll.remaining_qty = null;
+                    roll.short_qty = null;
+                    roll.remarks = null;
+                });
             }
         },
         removeRoll(roll,index)
         {
-            if(confirm(`Are you sure to remove all roll ${roll.roll_no}?`))
+            if(confirm(`Are you sure to remove roll ${roll.roll_no}?`))
             {
-                console.log(index);
-
                 this.fields.rolls.splice(index,1);
+                let rollIndex = this.orderRolls.findIndex(item => item.roll_no === roll.roll_no);
+                this.orderRolls[rollIndex].lay = null;
+                this.orderRolls[rollIndex].used_qty = null;
+                this.orderRolls[rollIndex].remaining_qty = null;
+                this.orderRolls[rollIndex].short_qty = null;
+                this.orderRolls[rollIndex].remarks = null;
             }
+        },
+
+        calculateRollUsedData(roll)
+        {
+            roll.used_qty = parseFloat(roll.qty) - (parseFloat(roll.remaining_qty||0)+parseFloat(roll.short_qty||0));
         },
 
         calculateRollData(roll)
@@ -1523,6 +1610,7 @@ export default {
                 total_cut_qty:row.total_cut_qty,
                 total_fabric_cutting_qty:row.total_fabric_cutting_qty,
                 st_total_plies:row.st_total_plies,
+                shade_type:row.shade_type,
                 rolls:[]
             };
 
@@ -1684,6 +1772,23 @@ export default {
             }
 
         },
+
+        startKeepAlive() {
+            // Send a request every 5 minutes (300000 ms) to keep the session alive
+            this.keepAliveInterval = setInterval(() => {
+                axios.post('/production/keep-alive')
+                .then(response => {
+                    console.log('Session kept alive:', response.data);
+                })
+                .catch(error => {
+                    console.error('Error keeping session alive:', error);
+                });
+            }, 300000); // 5 minutes
+        },
+
+    },
+    beforeDestroy() {
+        // Clear the interval when the component is destroyed to avoid memory leaks
 
     }
 }
@@ -2154,7 +2259,19 @@ table.c-table thead th span{
     background: #fff;
     border: 1px solid #dee2e6;
 }
-tr.sticky-1 td,tr.sticky-2 td,tr.sticky-3 td {
-    border: 1px solid #dee2e6; /* Match Bootstrap's table border color */
+.sticky-4{
+    position: sticky;
+    top: 33px;
+    z-index: 999;
+    background: #fff;
+    border: 1px solid #dee2e6;
+}
+tr.sticky-1 td,tr.sticky-2 td,tr.sticky-3 td,tr.sticky-4 td,tr.sticky-1 th,tr.sticky-2 th,tr.sticky-3 th,tr.sticky-4 th {
+    border: 1px solid #dee2e6 !important; /* Match Bootstrap's table border color */
+}
+.search-icon{
+    padding: 10px;
+    background: #dee2e6;
+    border-radius: 50%;
 }
 </style>

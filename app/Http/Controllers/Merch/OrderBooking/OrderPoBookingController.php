@@ -65,9 +65,9 @@ class OrderPoBookingController extends Controller
             return $e->getMessage();
         }
     }
-    
+
     public function showListNew()
-    {   
+    {
         $data['edit_booking'] = auth()->user()->can("Edit Booking");
         $data['create_assort_booking'] = auth()->user()->can("Create Assort Booking");
         $data['view_booking'] = auth()->user()->can("View Booking");
@@ -77,6 +77,7 @@ class OrderPoBookingController extends Controller
         $data['create_pi'] = auth()->user()->can("Create PI Booking");
         $data['userId'] = auth()->user()->id;
         $data['superAdmin'] = auth()->user()->hasRole("Super Admin");
+        $data['user_id'] = auth()->user()->id;
         return view("merch.order_booking.order_po_booking.order_po_booking_list_new", compact('data'));
     }
 
@@ -430,6 +431,7 @@ class OrderPoBookingController extends Controller
                 'mbm.total_booking_qty',
                 'mbm.ref_date',
                 'mbm.delivery_date',
+                'mbm.created_by',
                 'mbm.created_at',
                 'mbm.status',
             )
@@ -459,7 +461,7 @@ class OrderPoBookingController extends Controller
                   ->orWhere('mbm.mr_booking_id', 'like', "%{$search}%");
             })
             ->when($request->filled('filter'), function ($q) use ($request, $bookingDetails, $item) {
-                $filter = json_decode($request->filter, true);                
+                $filter = json_decode($request->filter, true);
                 if ($filter) {
                     foreach ($filter as $name => $value) {
                         $value = trim($value);
@@ -525,18 +527,18 @@ class OrderPoBookingController extends Controller
                             }
                         }
                     }
-                }                
+                }
             });
 
         if ($request->export == 'excel') {
             return $this->exportToExcel($query, $bookingDetails, $item);
-        }    
+        }
 
         // Paginate results based on request input
         $perPage = $request->input('per_page', 20);
         $results = $perPage === 'All' ? $query->get() : $query->paginate($perPage);
         // return $results['data'];
-        
+
         // Process the booking masters data
         $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
         $suppliers = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
@@ -550,7 +552,7 @@ class OrderPoBookingController extends Controller
                 $refDate = ($q->category == "Greige" && (!property_exists($q, 'booking_ref_id') || $q->booking_ref_id == null))
                 ? $q->ref_date
                 : $q->created_at;
-                
+
                 $q->refDate = $refDate;
                 $q->garment_qty = $garment_qty;
                 $q->style_no = $stl_no;
@@ -579,7 +581,7 @@ class OrderPoBookingController extends Controller
     }
 
     private function exportToExcel($query, $bookingDetails, $item)
-    {        
+    {
         $filename = 'Booking-List.xlsx';
         $exportedFilePath = (new FastExcel($query->get()))->export($filename, function($row) use ($bookingDetails,$item) {
             $stl_no = '';
@@ -635,7 +637,7 @@ class OrderPoBookingController extends Controller
                 'Delivery Date' => $row->delivery_date,
             ];
         });
-        
+
         $explodedPath = explode('/', $exportedFilePath);
         $fileName = end($explodedPath);
         return response()->json(['download' => config('app.url') . '/' . $fileName]);
@@ -1318,7 +1320,7 @@ class OrderPoBookingController extends Controller
             $excel_data["article"] = $article;
             $excel_data["reportType"] = $reportType;
             $excel_data["greige_order_qty"] = $greige_order_qty;
-            
+
             $filename = $itemName." booking_".$garment_exfactory_date.'_' . $order_ref_no . "_" . $garmentQty . ".xlsx";
             // $filename = "order-po-booking-Report.xlsx";
             return Excel::download(
@@ -1328,7 +1330,7 @@ class OrderPoBookingController extends Controller
         }
 
         if ($request->export == "thread") {
-            
+
             $excel_data["bookingMaster"] = $bookingMaster;
             $excel_data["bookingMasterInformation"] = $bookingMasterInformation;
             $excel_data["styleWash"] = $styleWash;
@@ -1475,7 +1477,7 @@ class OrderPoBookingController extends Controller
                 //zipper
                 $reportType = "Zipper";
                 break;
-            case $booking_cat_id == 2 && $booking_item_id == 167:
+            case $booking_cat_id == 2 && ($booking_item_id == 167 || $booking_item_id == 632):
                 //Thread
                 $reportType = "Thread";
                 break;

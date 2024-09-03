@@ -21,6 +21,10 @@ class BillIOUAdjustment extends BaseModel
     {
         return $this->belongsTo(PurchaseOrder::class,'po_id','id')->where('is_service','<>',1);
     }
+    public function po_amend()
+    {
+        return $this->belongsTo(PurchaseOrderAmend::class,'po_amend_id','id');
+    }
     public function creator()
     {
         return $this->belongsTo(User::class,'created_by','id');
@@ -144,7 +148,7 @@ class BillIOUAdjustment extends BaseModel
     {
         $this->column_order = ['id',null,null, null];
 
-        $query = self::with(['ijo.Unit','ijo.iou','creator','auditor','auditor_head'])->where('status','2');
+        $query = self::with(['ijo.Unit','ijo.iou','creator','auditor','auditor_head','po_amend'])->where('status','2');
         if(!auth()->user()->hasRole('Super Admin') && !auth()->user()->canany(['Bill Approval Finance']))
         {
             $query->whereHas('ijo',function($q){

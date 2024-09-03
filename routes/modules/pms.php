@@ -645,6 +645,12 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
         Route::put('order-list/revise/{id}/po/update', 'Purchase\PurchaseController@revisePoUpdate')
             ->name('revise.po.update');
 
+        Route::get('po-amend-list', 'Purchase\PurchaseController@amend_list');
+        Route::post('po-amend-list-data', 'Purchase\PurchaseController@amend_list_data');
+        Route::get('amend/{id}', 'Purchase\PurchaseController@amend');
+        Route::post('amend/update', 'Purchase\PurchaseController@amendUpdate');
+        Route::post('po-amend-status-change', 'Purchase\PurchaseController@updateStatus');
+
     });
 
     //GRN Route
@@ -915,4 +921,6 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
     Route::match(['get', 'post'], '/stock-update', 'StockUpdateController@index');
     Route::post('product-stock-list','StockUpdateController@productStockList');
     Route::post('stock-update-data','StockUpdateController@update');
+
+
 });

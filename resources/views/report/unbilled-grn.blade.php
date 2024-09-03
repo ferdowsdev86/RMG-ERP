@@ -143,7 +143,7 @@
                                     @foreach($data as $k => $ftc)
                                     <tr>
                                         <td class="text-center">{{ $k + 1 }}</td>                                        
-                                        <td>{{ $ftc->supplier.' ('.$ftc->sup_id.')' }}</td>
+                                        <td>{{ $ftc->supplier }}</td>
                                         <td>{{ $ftc->po_no }}</td>
                                         <td class="text-center">{{ $ftc->bill_no }}</td>
                                         <td class="text-center">{{ $ftc->bill_date }}</td>
@@ -171,7 +171,7 @@
                                     </tr>
                                     @endforeach
                                 </tbody>
-                                <thead>
+                                <tfoot>
                                     <tr class="text-center">
                                         <th></th>
                                         <th></th>
@@ -184,7 +184,7 @@
                                         <th class="text-right">Total</th>
                                         <th class="text-right">{{ number_format($data->sum('grn_value'), 2) }}</th>
                                     </tr>
-                                </thead>
+                                </tfoot>
                             </table>
                         </div>
                     </div>

@@ -18,6 +18,8 @@ use App\Models\Inventory\MrOrderEntry;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\Merch\MrPurchaseOrder;
 use App\Models\Merch\SampleShipment;
+use App\Models\PmsModels\Accounts\Entry;
+use App\Models\PmsModels\Accounts\EntryItem;
 
 class SampleCourierController extends Controller{
 
@@ -184,7 +186,13 @@ class SampleCourierController extends Controller{
                             ]);
 
                             if($cheque_register){
-                                ChequeBookPage::find($cheque_book_page->id)->update(['entry_id'=>$journal['entry']->id]);
+                                $cbp = ChequeBookPage::find($cheque_book_page->id);
+                                $cbp->entry_id = $journal['entry']->id;
+                                $cbp->save();
+
+                                @EntryItem::where('chart_of_account_id', $bankAccount->chart_of_account_id)->whereEntryId($journal['entry']->id)->update([
+                                    'narration' => 'Courier Bill Payment :: Bank Credit - Cheque Number: '.$cbp->page_number
+                                ]);
                             } else {
                                 DB::rollBack();
                                 $error = true;
@@ -237,13 +245,13 @@ class SampleCourierController extends Controller{
             })->values();
 
             $qry = DB::table('mr_sample_courier as msc')
-            ->join('hr_unit as unit', 'unit.hr_unit_id', 'msc.shipper_id')
-            ->join('mr_buyer as buyer', 'buyer.b_id', 'msc.receiver_id')
-            ->join('mr_order_entry as moe', 'moe.order_id', 'msc.order_details')
-            ->join('mr_style as mst', 'mst.stl_id', 'moe.mr_style_stl_id')
-            ->join('buyer_addresses as ba', 'ba.id', 'msc.destination_id')
-            ->join('mr_country as mc', 'mc.cnt_id', 'ba.country_id')
-            ->join('mbmcomm.setup_shipping_company_name as scsn', 'scsn.id', 'msc.courier_company_id')
+            ->leftJoin('hr_unit as unit', 'unit.hr_unit_id', 'msc.shipper_id')
+            ->leftJoin('mr_buyer as buyer', 'buyer.b_id', 'msc.receiver_id')
+            ->leftJoin('mr_order_entry as moe', 'moe.order_id', 'msc.order_details')
+            ->leftJoin('mr_style as mst', 'mst.stl_id', 'moe.mr_style_stl_id')
+            ->leftJoin('buyer_addresses as ba', 'ba.id', 'msc.destination_id')
+            ->leftJoin('mr_country as mc', 'mc.cnt_id', 'ba.country_id')
+            ->leftJoin('mbmcomm.setup_shipping_company_name as scsn', 'scsn.id', 'msc.courier_company_id')
             ->select(
                 'msc.*',
                 'unit.hr_unit_short_name as unit',
@@ -261,34 +269,6 @@ class SampleCourierController extends Controller{
                 $q->whereIn('msc.shipper_id',auth()->user()->unit_permissions());
             })
             ->where('msc.courier_company_id', $id);
-
-            // $qry = DB::table('mr_common_approval as mca')
-            // ->join('mr_sample_courier as msc', 'msc.id', 'mca.subject_id')
-            // ->join('hr_unit as unit', 'unit.hr_unit_id', 'msc.shipper_id')
-            // ->join('mr_buyer as buyer', 'buyer.b_id', 'msc.receiver_id')
-            // ->join('mr_order_entry as moe', 'moe.order_id', 'msc.order_details')
-            // ->join('mr_style as mst', 'mst.stl_id', 'moe.mr_style_stl_id')
-            // ->join('buyer_addresses as ba', 'ba.id', 'msc.destination_id')
-            // ->join('mr_country as mc', 'mc.cnt_id', 'ba.country_id')
-            // ->select(
-            //     'msc.*',
-            //     'mca.id as mca_id',
-            //     'unit.hr_unit_short_name as shipper',
-            //     'buyer.b_shortname as buyer',
-            //     'moe.order_code',
-            //     'mst.stl_no',
-            //     'ba.address',
-            //     'mc.cnt_name as country',
-            //     'mca.comment',
-            //     'mca.status as mca_status',
-            // )
-            // //->where('mca.status', 0)
-            // ->whereIn('mca.notified_id', [Auth::id()])
-            // // ->when(auth()->user()->canany(['Courier Document Finance Settlement']),function($q){
-            // //     $q->whereIn('msc.shipper_id',auth()->user()->unit_permissions());
-            // // })
-            // ->where('msc.courier_company_id', $id);
-            // //return $qry->get();
             $data['qry'] = $qry->get();
         }
         return view('merch.sample-courier.payment-list', $data);
@@ -296,16 +276,17 @@ class SampleCourierController extends Controller{
 
     //sample courier approval list
     public function sacr_approval_list(){
+        $user = auth()->user();
         $data['title'] = 'Courier Document Approval List';
         $qry = DB::table('mr_common_approval as mca')
-        ->join('mr_sample_courier as msc', 'msc.id', 'mca.subject_id')
-        ->join('hr_unit as unit', 'unit.hr_unit_id', 'msc.shipper_id')
-        ->join('mr_buyer as buyer', 'buyer.b_id', 'msc.receiver_id')
-        ->join('mr_order_entry as moe', 'moe.order_id', 'msc.order_details')
-        ->join('mr_style as mst', 'mst.stl_id', 'moe.mr_style_stl_id')
-        ->join('buyer_addresses as ba', 'ba.id', 'msc.destination_id')
-        ->join('mr_country as mc', 'mc.cnt_id', 'msc.destination_id')
-        ->join('mbmcomm.setup_shipping_company_name as scsn', 'scsn.id', 'msc.courier_company_id')
+        ->leftJoin('mr_sample_courier as msc', 'msc.id', 'mca.subject_id')
+        ->leftJoin('hr_unit as unit', 'unit.hr_unit_id', 'msc.shipper_id')
+        ->leftJoin('mr_buyer as buyer', 'buyer.b_id', 'msc.receiver_id')
+        ->leftJoin('mr_order_entry as moe', 'moe.order_id', 'msc.order_details')
+        ->leftJoin('mr_style as mst', 'mst.stl_id', 'moe.mr_style_stl_id')
+        ->leftJoin('buyer_addresses as ba', 'ba.id', 'msc.destination_id')
+        ->leftJoin('mr_country as mc', 'mc.cnt_id', 'msc.destination_id')
+        ->leftJoin('mbmcomm.setup_shipping_company_name as scsn', 'scsn.id', 'msc.courier_company_id')
         ->select(
             'msc.*',
             'mca.id as mca_id',
@@ -317,14 +298,15 @@ class SampleCourierController extends Controller{
             'mc.cnt_name as country',
             'mca.comment',
             'mca.status as mca_status',
+            'mca.notified_id',
             'scsn.short_name as courier'
-        )
-        //->whereIn('mca.status', [0, 1])
-        ->whereIn('mca.notified_id', [Auth::id()])
-        ->when(auth()->user()->canany(['Courier Document Finance Bill Submission']),function($q){
+        );
+        
+        $qry = $qry->when(auth()->user()->canany(['Courier Document Finance Bill Submission']),function($q){
             $q->whereIn('msc.shipper_id',auth()->user()->unit_permissions());
         });
         $data['qry'] = $qry->get();
+        // dd($data['qry']);
         //return $data['qry'];
         return view('merch.sample-courier.approval-list', $data);
     }
@@ -335,6 +317,16 @@ class SampleCourierController extends Controller{
         try{
             //starting operation of document bill
             $approval = MrCommonApproval::with('process_details')->findOrFail($e->id);
+            // $x = 1;
+            // if(auth()->user()->canany(['Courier Document Finance Bill Submission']) || $approval->permission == 'Courier Document Finance Bill Submission'){
+            //     $x = 0;
+            // }
+
+            // return response()->json([
+            //     'error' => true,
+            //     'msg' => 'Error: '. $x.' > '.$approval->subject_id.' > '.$approval->permission
+            // ]);
+
             if($approval->status == 0){
                 $qry = MrSampleCourier::find($approval->subject_id);
                 $approval->update([
@@ -358,28 +350,39 @@ class SampleCourierController extends Controller{
                         $approve_data_exist = false;
                         $notification_data = [];
                         $comment = "";
-                        if(auth()->user()->canany(['Courier Document HOD'])){
+                        if(auth()->user()->canany(['Courier Document HOD']) && $approval->permission == 'Courier Document HOD'){
                             $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1];
                             $nextProcess = $approvalProcess[$nextPermission];
                             $qry->status = 3;
                             $notification_data['url'] = url('accounting/courier-bill');
                             $notification_data['title'] = "Courier Document Bill Sent For Audit. Invoice No: ".$qry->invoice_no;
                             $comment = 'Bill Submitted and Sent For Audit';
-                        } else if(auth()->user()->canany(['Courier Document Finance Bill Submission'])){
+
+                            // return response()->json([
+                            //     'error' => true,
+                            //     'msg' => '3. '. $qry->status.' '.$approval->permission
+                            // ]);
+
+                        } else if(auth()->user()->canany(['Courier Document Finance Bill Submission']) && $approval->permission == 'Courier Document Finance Bill Submission'){
                             $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1];
                             $nextProcess = $approvalProcess[$nextPermission];
                             $qry->status = 4;
                             $notification_data['url'] = url('accounting/courier-bill');
                             $notification_data['title'] = "Courier Document Bill Sent For Audit. Invoice No: ".$qry->invoice_no;
                             $comment = 'Bill Submitted and Sent For Audit';
-                        } else if(auth()->user()->canany(['Courier Document Audit'])){
+
+                            // return response()->json([
+                            //     'error' => true,
+                            //     'msg' => '4. '. $qry->status.' '.$approval->permission
+                            // ]);
+                        } else if(auth()->user()->canany(['Courier Document Audit']) && $approval->permission == 'Courier Document Audit'){
                             $nextPermission = end($approvalProcessKeys);
                             $nextProcess = $approvalProcess[$nextPermission];
                             $qry->status = 6;
                             $notification_data['url'] = url('accounting/courier-bill');
                             $notification_data['title'] = "New Courier Document Bill Sent For Settlement. Invoice No: ".$qry->invoice_no;
                             $comment = 'Audit Approved And Sent For Settlement';
-                        } else if (auth()->user()->canany(['Courier Document Finance Settlement'])){
+                        } else if (auth()->user()->canany(['Courier Document Finance Settlement']) && $approval->permission == 'Courier Document Finance Settlement'){
                             $qry->status = 7;
                             $qry->remarks = 'Fiance Settlement Done';
                             $nextProcess = null;
@@ -388,7 +391,7 @@ class SampleCourierController extends Controller{
                         $qry->invoice_number = $e->invoice_number;
                         $qry->invoice_date = $e->invoice_date;
                         $qry->invoice_value = $e->invoice_value;
-                        $path = "public/uploads";
+                        $path = "uploads";
                         if($e->file('invoice_file')){
                             $ext = $e->invoice_file->getClientOriginalExtension();
                             $invoice_file = uniqid() .'.'. $ext;
@@ -403,7 +406,7 @@ class SampleCourierController extends Controller{
                             $qry->invoice_file = $path.'/'.$invoice_file;
                             $e->invoice_file->move($path, $invoice_file);
                         }
-                        
+
                         $qry->save();
 
                         if($nextProcess != null){
@@ -481,13 +484,13 @@ class SampleCourierController extends Controller{
         $data['buyers'] = buyer_by_id();
         $data['title'] = 'Courier Document List';
         $qry = DB::table('mr_sample_courier as msc')
-        ->join('hr_unit as unit', 'unit.hr_unit_id', 'msc.shipper_id')
-        ->join('mr_buyer as buyer', 'buyer.b_id', 'msc.receiver_id')
-        ->join('mr_order_entry as moe', 'moe.order_id', 'msc.order_details')
-        ->join('mr_style as mst', 'mst.stl_id', 'moe.mr_style_stl_id')
-        ->join('buyer_addresses as ba', 'ba.id', 'msc.destination_id')
-        ->join('mr_country as mc', 'mc.cnt_id', 'msc.destination_id')
-        ->join('mbmcomm.setup_shipping_company_name as scsn', 'scsn.id', 'msc.courier_company_id')
+        ->leftJoin('hr_unit as unit', 'unit.hr_unit_id', 'msc.shipper_id')
+        ->leftJoin('mr_buyer as buyer', 'buyer.b_id', 'msc.receiver_id')
+        ->leftJoin('mr_order_entry as moe', 'moe.order_id', 'msc.order_details')
+        ->leftJoin('mr_style as mst', 'mst.stl_id', 'moe.mr_style_stl_id')
+        ->leftJoin('buyer_addresses as ba', 'ba.id', 'msc.destination_id')
+        ->leftJoin('mr_country as mc', 'mc.cnt_id', 'msc.destination_id')
+        ->leftJoin('mbmcomm.setup_shipping_company_name as scsn', 'scsn.id', 'msc.courier_company_id')
         ->select(
             'msc.*',
             'unit.hr_unit_short_name as shipper',
@@ -617,7 +620,7 @@ class SampleCourierController extends Controller{
                         $approve_data_exist = false;
                         $notification_data = [];
                         $comment = $notification_url = $notification_title = "";
-                        if(auth()->user()->canany(['Courier Document HOD'])){
+                        if(auth()->user()->canany(['Courier Document HOD']) && $approval->permission == 'Courier Document HOD'){
                             $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1];
                             $nextProcess = $approvalProcess[$nextPermission];
                             $qry->status = 3;
@@ -625,7 +628,7 @@ class SampleCourierController extends Controller{
                             $notification_title = "Courier Document Bill Submission";
                             $comment = '';
                             $users =  User::permission($nextProcess['permission'])->get();
-                        } else if(auth()->user()->canany(['Courier Document Finance Bill Submission'])){
+                        } else if(auth()->user()->canany(['Courier Document Finance Bill Submission']) && $approval->permission == 'Courier Document Finance Bill Submission'){
                             $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1];
                             $nextProcess = $approvalProcess[$nextPermission];
                             $qry->status = 4;
@@ -633,7 +636,7 @@ class SampleCourierController extends Controller{
                             $notification_title = "Courier Document Bill Audit";
                             $comment = 'Bill Submitted and Sent For Audit';
                             $users =  User::permission($nextProcess['permission'])->get();
-                        } else if(auth()->user()->canany(['Courier Document Audit'])){
+                        } else if(auth()->user()->canany(['Courier Document Audit']) && $approval->permission == 'Courier Document Audit'){
                             $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1];
                             $nextProcess = $approvalProcess[$nextPermission];
                             $qry->status = 6;
@@ -675,21 +678,21 @@ class SampleCourierController extends Controller{
                                 'chart_of_account_id' => $coa_id->payable_account_id,
                                 'debit' => 0,
                                 'credit' => $qry->total_price,
-                                'narration' => "Courier Bill :: $coa_id->payable_account_id",
+                                'narration' => "Courier Bill :: Courier - ". $coa_id->short_name,
                                 'type' => 'courier-bill-payable',
                                 'source' => $coa_id->payable_account_id,
                             ]);
             
                             $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'COURIER BILL', $item_data, 135, 0, 0, 0, '', $json_data);
             
-                        } else if(auth()->user()->canany(['Courier Document Finance Approve'])){
+                        } else if(auth()->user()->canany(['Courier Document Finance Approve']) && $approval->permission == 'Courier Document Finance Approve'){
                             $nextPermission = end($approvalProcessKeys);
                             $nextProcess = $approvalProcess[$nextPermission];
                             $qry->status = 8;
                             $notification_url = url('accounting/courier-bill');
                             $notification_title = "Courier Document Bill Settlement";
                             $users =  User::permission($nextProcess['permission'])->get();
-                         } else if (auth()->user()->canany(['Courier Document Finance Settlement'])){
+                         } else if (auth()->user()->canany(['Courier Document Finance Settlement']) && $approval->permission == 'Courier Document Finance Settlement'){
                             $qry->status = 9;
                             $qry->remarks = 'Fiance Settlement Done';
                             $nextProcess = null;
@@ -761,12 +764,11 @@ class SampleCourierController extends Controller{
 
     public function courier_document_view($id){
         $info = DB::table('mr_sample_courier as msc')
-        ->join('hr_unit as unit', 'unit.hr_unit_id', 'msc.shipper_id')
-        ->join('mr_buyer as buyer', 'buyer.b_id', 'msc.receiver_id')
-        ->join('mr_order_entry as moe', 'moe.order_id', 'msc.order_details')
-        ->join('mr_style as mst', 'mst.stl_id', 'moe.mr_style_stl_id')
-        //->join('buyer_addresses as ba', 'ba.id', 'msc.destination_id')
-        ->join('mr_country as mc', 'mc.cnt_id', 'msc.destination_id')
+        ->leftJoin('hr_unit as unit', 'unit.hr_unit_id', 'msc.shipper_id')
+        ->leftJoin('mr_buyer as buyer', 'buyer.b_id', 'msc.receiver_id')
+        ->leftJoin('mr_order_entry as moe', 'moe.order_id', 'msc.order_details')
+        ->leftJoin('mr_style as mst', 'mst.stl_id', 'moe.mr_style_stl_id')
+        ->leftJoin('mr_country as mc', 'mc.cnt_id', 'msc.destination_id')
         ->select(
             'msc.*',
             'unit.hr_unit_short_name as shipper',

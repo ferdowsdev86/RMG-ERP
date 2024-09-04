@@ -74,7 +74,7 @@ input::placeholder {
                                     @php    
                                         $notifiEx = explode(',', $ftc->notified_id);                                        
                                     @endphp
-                                    @if(in_array($userId, $notifiEx) || auth()->user()->hasRole('Super Admin'))
+                                    @if(in_array($userId, $notifiEx) || auth()->user()->hasRole('Super Admin')  || auth()->user()->hasRole('Developer'))
                                     <tr>
                                         <td>{{ $sl++ }}</td>
                                         <td>{{ $ftc->shipper }}</td>

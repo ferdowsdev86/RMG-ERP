@@ -97,7 +97,7 @@ export default {
     components: {
         DataTable
     },
-    props: ['shipmode', 'suppliers', 'buyer_list', 'suppliers', 'import_child_info','send_to_commercial_or_store', 'new_pi', 'edit_pi', 'view_sales_contract','view_booking', 'order_list','delete_pi','super_admin','edit_block_pi','users', 'user_id'],
+    props: ['shipmode', 'suppliers', 'buyer_list', 'suppliers', 'import_child_info','send_to_commercial_or_store', 'new_pi', 'edit_pi', 'view_sales_contract','view_booking', 'order_list','delete_pi','super_admin','edit_block_pi','users', 'user_id', 'tt_approval'],
     data() {
         return {
             dialogDelete: false,
@@ -380,7 +380,15 @@ export default {
                             label: "Send to Commercial or Store",
                             icon: "fa-share-square-o",
                             action: this.sendToCommercialOrStore,
-                            disabled: row => this.send_to_commercial_or_store == true ? false : true
+                            disabled: row => {
+                                if (row.status == '1' || row.status == '6'){
+                                    return true;
+                                }
+                                if (this.send_to_commercial_or_store == true){
+                                    return false;
+                                }
+                                return true;
+                            }
                         },
                         {
                             label: "PI Delete",
@@ -410,6 +418,7 @@ export default {
         };
     },
     created() { 
+        console.log("this.tt_approval", this.tt_approval);
         const piTypeColumn = this.columns.find(column => column.key === 'block_status');
         if (piTypeColumn) {
             piTypeColumn.options = [
@@ -695,6 +704,14 @@ export default {
             } else if (row.status == '3') {
                 msg = 'Sent Store';
                 icon = 'la-truck text-blue';
+                if (row.tt_approval_status == '0') {
+                    msg = 'Approval Pending';
+                    icon = 'la-hourglass-half text-yellow';
+                }
+                if (row.tt_approval_status == '1') {
+                    msg = 'Already Approved';
+                    icon = 'la-check-circle text-green';
+                }
                 if (row.c_n_b_approval == '0') {
                     msg = 'C&B Pending';
                     icon = 'la-hourglass-half text-yellow';
@@ -721,10 +738,26 @@ export default {
                 msg = 'Back Commercial';
                 icon = 'la-arrow-circle-left text-red';
             }
-
+            let ttApprovalData = this.tt_approval[Number(row.id)] || '';
+            let ttSendStatus = '';
+            if(row.status == '0'){
+                ttSendStatus = 'Not Send';
+            }else if(row.status == '1' || row.status == '6'){
+                ttSendStatus = 'Merch Sent to commercial';
+            }else if(row.status == '2'){
+                ttSendStatus = 'Commercial return to merch';
+            }else if(row.status == '3'){
+                ttSendStatus = 'Merch sent to store';
+            }else if(row.status == '4'){
+                ttSendStatus = 'Store return to merch';
+            }else if(row.status == '5'){
+                ttSendStatus = 'Store Received Goods';
+            }else if(row.status == '7'){
+                ttSendStatus = 'Commercial Return to Merch';
+            }
             return `<a class="tooltip-container">
                         <i class="las ${icon} f-25"></i>
-                        <span class="tooltip-text">${msg}</span>
+                        <span class="tooltip-text">${ttSendStatus} - ${msg} - ${msg != 'Already Approved' ? ttApprovalData : ''}</span>
                     </a>`;
         },
         renderPIType(row) {

@@ -2301,7 +2301,7 @@ class ProformaInvoiceController extends Controller
             $season = array_unique($season_info);
             $season = implode(",", $season);
         } else {
-            $season = isset($style_info->first()->mr_season_se_id) && $style_info->first()->mr_season_se_id != '0' ?
+            $season = isset($getSeason[$style_info->first()->mr_season_se_id]) && isset($style_info->first()->mr_season_se_id) && $style_info->first()->mr_season_se_id != '0' ?
                 $getSeason[$style_info->first()->mr_season_se_id]->se_name .
                 "-" .
                 $style_info->first()->stl_year : null;

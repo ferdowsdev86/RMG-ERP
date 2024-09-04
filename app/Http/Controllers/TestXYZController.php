@@ -66,7 +66,7 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        return $this->bonusArea();
+        return $this->outTimeSecUpdate();
 
         // return $this->_convertPlanSMV2NewStyle2();
         // $d = $this->attSyn->mbmLineDeviceSyn();
@@ -4047,11 +4047,10 @@ class TestXYZController extends Controller
         $buyerId = 3; //3 = ceil2, 4 = ceil4, 8 =ceil, 9=mbm, 7=aql
         
         $insert = [
-            10152,
-            4541
+            30762
         ];
         
-        $date = '2024-02-01';
+        $date = '2024-03-01';
 
         $buyer = DB::table('hr_buyer_template')->where('id', $buyerId)->first();
         // dd($buyer);
@@ -7672,23 +7671,48 @@ class TestXYZController extends Controller
 
     public function outTimeSecUpdate($value='')
     {
-        $data = [2767,
+        $data = [3750,
+            2767,
+            1731,
             3743,
             2756,
+            2987,
+            1741,
+            3753,
+            1727,
+            2853,
+            2859,
             1837,
+            2854,
             38,
-            2768,
+            3742,
             2761,
             2774,
+            1728,
+            3744,
+            2883,
             3745,
             1838,
             8137,
+            22671,
             23839,
+            23854,
+            24889,
+            28352,
             28502,
-            33131,2771];
+            28503,
+            30317,
+            32369,
+            32971,
+            33131,
+            3737,
+            2771,
+            2941,
+            2948,
+            2842,3739];
         $unit = 1;
         $tableName = get_att_table($unit);
-        $monthYear = '2024-05';
+        $monthYear = '2024-08';
         $getData = DB::table($tableName)
             ->where('in_date', 'like', $monthYear.'%')
             ->whereIn('as_id', $data)

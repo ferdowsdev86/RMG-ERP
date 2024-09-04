@@ -609,8 +609,17 @@ class DailyActivityReportController extends Controller
                 if ($format != null && count($getEmployee) > 0) {
                     $uniqueGroupEmp = collect($getEmployee)->groupBy($request['report_group'], true);
                 }
+                $getAbsentIds = collect($getEmployee)->pluck('associate_id')->unique();
+                $lastSixMonth = date('Y-m-d', strtotime('-6 months', strtotime($request['date'])));
+                $getAbsentList = DB::table('hr_absent')
+                    ->select('associate_id', 'date')
+                    ->whereIn('associate_id', $getAbsentIds)
+                    ->whereBetween('date', [$lastSixMonth, $request['date']])
+                    ->get()
+                    ->groupBy('associate_id', true);
 
-                return view('hr.reports.daily_activity.attendance.absent_report', compact('format', 'getEmployee', 'input', 'totalEmployees', 'unit', 'location', 'line', 'floor', 'department', 'designation', 'section', 'subSection', 'area', 'absentShift', 'uniqueGroupEmp', 'selshift'));
+                $totalDays = ((strtotime($request['date']) - strtotime($lastSixMonth)) / (60 * 60 * 24))+1;
+                return view('hr.reports.daily_activity.attendance.absent_report', compact('format', 'getEmployee', 'input', 'totalEmployees', 'unit', 'location', 'line', 'floor', 'department', 'designation', 'section', 'subSection', 'area', 'absentShift', 'uniqueGroupEmp', 'selshift', 'totalDays', 'getAbsentList'));
 
             // return absent data
             } elseif ($input['report_type'] == 'leave') {

@@ -3979,6 +3979,9 @@
                                                                 <p v-else-if="col.name === 'saved_access'" :class="parseFloat(d[col.name]||0) >= 0 ? 'text-success' : 'text-danger'">
                                                                     {{ d[col.name] }}
                                                                 </p>
+                                                                <p v-else-if="col.name === 'bulk_cons'" :class="parseFloat(d[col.name]||0) > parseFloat(d['pi_cons']||0) ? 'text-danger' : ''">
+                                                                    {{ d[col.name] }}
+                                                                </p>
                                                                 <p style="font-size:11px;" v-else>{{ d[col.name] }}</p>
                                                             </td>
                                                             <td class="d-none hidden_button"  v-html="d['button']"></td>

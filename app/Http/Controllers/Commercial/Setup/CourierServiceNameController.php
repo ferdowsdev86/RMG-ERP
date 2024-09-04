@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Validator;
 use App\Services\Common\CommonService;
 use App\Models\Commercial\Setup\ShippingCompany;
+use App\Models\Commercial\Country;
 
 class CourierServiceNameController extends Controller
 {
@@ -100,7 +101,70 @@ class CourierServiceNameController extends Controller
             ->where('courier_id', $e->courier_id)
             ->where('country_id', $e->country_id)
             ->whereBetween('weight', [$from, $e->weight]);
-        return $qry->exists() ? $qry->first()->charges : 0;
+        $charges = $qry->exists() ? $qry->first()->charges : DB::table('mbmcomm.courier_charges')->where('courier_id', $e->courier_id)->where('country_id', $e->country_id)->max('charges');
+        //calculate additional charges
+        $country = DB::table('mr_country')->where('cnt_id', $e->country_id);
+        $courier = ShippingCompany::find($e->courier_id);
+        $weight = $e->weight;
+        if($courier->short_name == 'DHL'){
+            if($country->first()->cnt_name == 'China' || $country->first()->cnt_name == 'Pakistan'){            
+                if($weight > 70){
+                    $charges += ($weight - 70) * 7.25 + 40 * 4.38;
+                } else if($weight > 30 && $weight < 71){
+                    $charges += ($weight - 30) * 4.38;
+                }
+            }
+
+            if($country->first()->cnt_name == 'Hong Kong'){
+                if($weight > 300){
+                    $charges += ($weight - 300) * 4.59 + 230 * 4.03 + 40 * 3.59;
+                } else if($weight > 70 && $weight < 301){
+                    $charges += ($weight - 70) * 4.03 + 40 * 3.59;
+                } else if($weight > 30 && $weight < 71){
+                    $charges += ($weight - 30) * 3.59;
+                }
+            }
+        }
+
+        if($courier->short_name == 'FEDEX'){
+            if($country->first()->cnt_name == 'Hong Kong'){
+                if($weight > 499 && $weight < 1000){
+                    $charges += ($weight - 499) * 2.92 + 199 * 2.99 + 199 * 2.93 + 70 * 3.07;
+                } else if($weight > 299 && $weight < 500){
+                    $charges += ($weight - 299) * 2.93 + 199 * 2.99 + 70 * 3.07;
+                } else if($weight > 99 && $weight < 300){
+                    $charges += ($weight - 99) * 2.99 + 70 * 3.07;
+                } else if($weight > 70 && $weight < 100){
+                    $charges += ($weight - 70) * 3.07;
+                }
+            }
+
+            if($country->first()->cnt_name == 'China'){
+                if($weight > 499 && $weight < 1000){
+                    $charges += ($weight - 499) * 5.61 + 199 * 5.61 + 199 * 5.56 + 70 * 5.69;
+                } else if($weight > 299 && $weight < 500){
+                    $charges += ($weight - 299) * 5.56 + 199 * 5.61 + 70 * 5.69;
+                } else if($weight > 99 && $weight < 300){
+                    $charges += ($weight - 99) * 5.61 + 70 * 5.69;
+                } else if($weight > 70 && $weight < 100){
+                    $charges += ($weight - 70) * 5.69;
+                }
+            }
+
+            if($country->first()->cnt_name == 'Pakistan'){
+                if($weight > 499 && $weight < 1000){
+                    $charges += ($weight - 499) * 2.82 + 199 * 2.89 + 199 * 2.83 + 70 * 3.04;
+                } else if($weight > 299 && $weight < 500){
+                    $charges += ($weight - 299) * 2.83 + 199 * 2.89 + 70 * 3.04;
+                } else if($weight > 99 && $weight < 300){
+                    $charges += ($weight - 99) * 2.89 + 70 * 3.04;
+                } else if($weight > 70 && $weight < 100){
+                    $charges += ($weight - 70) * 3.04;
+                }
+            }
+        }
+        
+        return $charges;
     }
 
     public function get_courier_countries($id){

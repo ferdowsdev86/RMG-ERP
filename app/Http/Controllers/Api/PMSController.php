@@ -10,35 +10,55 @@ use DB;
 
 class PMSController extends Controller
 {
-    public function internalJobOrder(){
+    public function internalJobOrder(Request $request) {
         $includeUsers = includeUsers();
-        $data = DB::table('pms.purchase_orders as po')
-            ->select(
-                'po.id',
-                'po.po_date',
-                'po.reference_no',
-                'po.total_price',
-                'po.vat',
-                'po.gross_price',
-                'po.is_service',
-            )
-            ->leftJoin('pms.quotations as q','po.quotation_id','q.id')
-            ->where('q.type','direct-purchase')
-            ->where(function($q)  use ($includeUsers){
-                if(!auth()->user()->hasRole('Super Admin'))
-                {
-                    if(auth()->user()->hasRole('Department-Head') || auth()->user()->hasRole('Purchase-Department'))
-                    {
-                        $q->where('po.created_by',auth()->user()->id)->orWhereIn('po.created_by',$includeUsers);
-                    }elseif (auth()->user()->hasRole('Employee')) {
-                        $q->where('po.created_by',auth()->user()->id);
-                    }
-                }
     
-            })
-            ->get();
+        // Build the query
+        $query = DB::table('pms.purchase_orders as po')
+            ->select(
+                DB::raw('CAST(po.id AS CHAR) as id'),
+                'po.po_date',
+                DB::raw('TRIM(BOTH \'\' FROM po.reference_no) as reference_no'),
+                DB::raw('CAST(po.total_price AS CHAR) as total_price'),
+                DB::raw('CAST(po.vat AS CHAR) as vat'),
+                DB::raw('CAST(po.gross_price AS CHAR) as gross_price'),
+                DB::raw('CAST(po.is_service AS CHAR) as is_service')
+            )
+            ->leftJoin('pms.quotations as q', 'po.quotation_id', 'q.id')
+            ->where('q.type', 'direct-purchase');
+    
+        // Apply authorization filters based on user roles
+        if (!auth()->user()->hasRole('Super Admin')) {
+            if (auth()->user()->hasRole('Department-Head') || auth()->user()->hasRole('Purchase-Department')) {
+                $query->where(function($q) use ($includeUsers) {
+                    $q->where('po.created_by', auth()->user()->id)
+                      ->orWhereIn('po.created_by', $includeUsers);
+                });
+            } elseif (auth()->user()->hasRole('Employee')) {
+                $query->where('po.created_by', auth()->user()->id);
+            }
+        }
+    
+        // Paginate the results
+        $perPage = $request->input('per_page', 20);
+        $data = $query->paginate($perPage);
+    
+        // Map the data to the desired format
+        $data->getCollection()->transform(function ($item) {
+            return [
+                'id' => (string) $item->id,
+                'po_date' => (string) $item->po_date,
+                'reference_no' => (string) $item->reference_no,
+                'total_price' => (string) $item->total_price,
+                'vat' => (string) $item->vat,
+                'gross_price' => (string) $item->gross_price,
+                'is_service' => (string) $item->is_service,
+            ];
+        });
+    
+        // Return the paginated data as a JSON response
         return response()->json($data);
-    }
+    }            
 
     public function IJOEdit($id){
         $data = PurchaseOrder::with([

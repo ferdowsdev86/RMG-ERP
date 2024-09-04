@@ -122,7 +122,7 @@ input::placeholder {
                                         <th></th>
                                         <th class="text-right">Cash Amount</th>
                                         <td class="text-right">
-                                            <input type="text" name="cash_amount" class="form-control text-right" />
+                                            <input type="text" name="cash_amount" onchange="amount_dist('cheque')" onkeyup="amount_dist('cheque')" class="form-control text-right cash-amount" />
                                             <input type="hidden" name="total_amount" class="total-payment-amount" />
                                         </td>
                                     </tr>
@@ -136,7 +136,7 @@ input::placeholder {
                                         <th></th>
                                         <th class="text-right">Cheque Amount</th>
                                         <td class="text-right">
-                                            <input type="text" name="cheque_amount" class="form-control text-right" />
+                                            <input type="text" name="cheque_amount" onchange="amount_dist('cash')" onkeyup="amount_dist('cash')" class="form-control text-right cheque-amount" />
                                         </td>
                                     </tr>
                                 </tfoot>
@@ -194,6 +194,17 @@ $.ajaxSetup({
         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
     }
 });
+
+function amount_dist(type){
+    var total = parseFloat($('input.total-payment-amount').val());
+    var cash_amount = $('.cash-amount').val() ? parseFloat($('.cash-amount').val()) : 0;
+    var cheque_amount = $('.cheque-amount').val() ? parseFloat($('.cheque-amount').val()) : 0;
+    if(type == 'cash'){
+        $('.cash-amount').val(total - cheque_amount);
+    } else if(type == 'cheque'){
+        $('.cheque-amount').val(total - cash_amount);
+    }
+}
 
 $(document).on("change", "#courier_id", function(){
     var val = $("option:selected", this).val();

@@ -66,9 +66,17 @@ input::placeholder {
                                     </tr>
                                 </thead>
                                 <tbody>
+                                @php
+                                $userId = auth()->user()->id;
+                                $sl = 1; 
+                                @endphp
                                 @foreach($qry as $k => $ftc)
+                                    @php    
+                                        $notifiEx = explode(',', $ftc->notified_id);                                        
+                                    @endphp
+                                    @if(in_array($userId, $notifiEx) || auth()->user()->hasRole('Super Admin'))
                                     <tr>
-                                        <td>{{ $k+1 }}</td>
+                                        <td>{{ $sl++ }}</td>
                                         <td>{{ $ftc->shipper }}</td>
                                         <td>{{ $ftc->buyer }}</td>
                                         <td>{{ $ftc->country }}</td>
@@ -228,6 +236,7 @@ input::placeholder {
                                             @endif
                                         </td>
                                     </tr>
+                                    @endif
                                 @endforeach
                                 </tbody>
                             </table>

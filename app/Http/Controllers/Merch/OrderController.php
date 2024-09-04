@@ -70,11 +70,14 @@ class OrderController extends Controller
     
     public function index()
     {
-        $unitList = DB::table('hr_unit')->pluck('hr_unit_short_name', 'hr_unit_id');
+        $unitSelectList = DB::table('hr_unit')->select('hr_unit_name', 'hr_unit_short_name', 'hr_unit_id')->get();
+        $unitList = collect($unitSelectList)->pluck('hr_unit_short_name', 'hr_unit_id');
         $prodUnitList = DB::table('hr_unit')
+            ->select("hr_unit_name", "hr_unit_id")
             ->whereIn('hr_unit_id', [1,2,3,8,17])
-            ->pluck("hr_unit_name", "hr_unit_id")
+            ->get()
             ->toArray();
+        
         $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
         $brandList = collect(brand_by_id())->pluck('br_name', 'br_id');
         $seasonList = collect(season_by_id())->pluck('se_name', 'se_id');
@@ -103,6 +106,7 @@ class OrderController extends Controller
         $lc_contract_no = DB::table('cm_sales_contract')->pluck('lc_contract_no','id');
 
         return view("merch.order.list_new", compact(
+            "unitSelectList",
             "unitList",
             "prodUnitList",
             "buyerList",
@@ -1001,6 +1005,7 @@ class OrderController extends Controller
                         'moe.unit_id',
                         'moe.prod_unit',
                         'moe.mr_buyer_b_id',
+                        'moe.mr_style_stl_id',
                         'moe.mr_brand_br_id',
                         'moe.mr_season_se_id',
                         'ms.prd_type_id',
@@ -1015,7 +1020,8 @@ class OrderController extends Controller
                         'moe.bom_status',
                         'moe.costing_status',
                         'moe.lsa_status',
-                        'moe.sales_contract_id'
+                        'moe.sales_contract_id',
+                        DB::raw("CONCAT(moe.order_year, '-', LPAD(moe.order_month, 2, '0')) as yr_mon")
                     )
                     ->whereNoTNull('moe.order_delivery_date')
                     ->whereNoTNull('ms.stl_no')
@@ -1116,7 +1122,7 @@ class OrderController extends Controller
         $seasonList = collect(season_by_id())->pluck('se_name', 'se_id');
         $productList = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
         $orderFob = DB::table("mr_order_bom_other_costing")->pluck("agent_fob", "mr_order_entry_order_id");
-
+        $lc_contract_no = DB::table('cm_sales_contract')->pluck('lc_contract_no','id');
         $filename = 'Order-List.xlsx';
 
         $orderTypeMap = [
@@ -1134,7 +1140,7 @@ class OrderController extends Controller
 
         $orderPoQty = PurchaseOrder::orderWisePoQty();
         
-        $exportedFilePath = (new FastExcel($query->get()))->export($filename, function($row) use ($buyerList, $unitList, $brandList, $seasonList, $productList, $orderFob, $orderTypeMap, $costingStatusMap, $orderPoQty) {
+        $exportedFilePath = (new FastExcel($query->get()))->export($filename, function($row) use ($buyerList, $unitList, $brandList, $seasonList, $productList, $orderFob, $orderTypeMap, $costingStatusMap, $orderPoQty, $lc_contract_no) {
             $monthName = date('M', mktime(0, 0, 0, $row->order_month, 10));
             $monthYear = $monthName . ' ' . substr($row->order_year, -2);
 
@@ -1150,15 +1156,18 @@ class OrderController extends Controller
             } else {
                 $poStatus = 'PO Completed';
             }
-
+            
             return [
                 'Order No' => $row->order_code,
-                'Unit' => $unitList[$row->unit_id] ?? "",
+                'Order Unit' => $unitList[$row->unit_id] ?? "",
+                'Production Unit' => $unitList[$row->prod_unit] ?? "",
                 'Buyer' => $buyerList[$row->mr_buyer_b_id] ?? "",
                 'Brand' => $brandList[$row->mr_brand_br_id] ?? "",
                 'Season' => $seasonList[$row->mr_season_se_id] ?? "",
                 'Product' => $productList[$row->prd_type_id] ?? "",
+                'Sales Contract' => $lc_contract_no[$row->sales_contract_id] ?? "",
                 'Style No' => $row->stl_no,
+                'Affiliate' => $row->lsa_status,
                 'Qty' => $row->order_qty,
                 'Month Year' => $monthYear,
                 'ODD' => $row->order_delivery_date,
@@ -2797,7 +2806,7 @@ class OrderController extends Controller
         $data['type'] = 'error';
         try {
             // Check if a purchase order with a sent commercial exists for the given order ID
-            $data['po_status'] = DB::table('mr_purchase_order')
+            $result['po_status'] = DB::table('mr_purchase_order')
                 ->where('mr_order_entry_order_id', $request->order_id)
                 ->where('sent_commercial', 1)
                 ->exists();
@@ -2810,11 +2819,18 @@ class OrderController extends Controller
                 ->value('id');
 
             // Calculate the garment quantity based on the BOM ID if it exists
-            $data['garmentQty'] = $bomId
+            $result['garmentQty'] = $bomId
                 ? DB::table('mr_booking')
                     ->where('mr_order_bom_costing_booking_id', $bomId)
                     ->sum('gmt_qty') ?? 0
                 : 0;
+            $getRes = Reservation::getReservationIdWiseReservation(
+                $request->res_id
+            );
+            $getOrd = OrderEntry::getResIdWiseOrder($request->res_id);
+            $result['res_qty'] = ($getRes->res_quantity ?? 0) - $getOrd->sum + $request->order_qty;
+            $result['po_qty'] = PurchaseOrder::getPoOrderSumQtyOrderIdWise($request->order_id);
+            $data['values'] = $result;
             $data['type'] = 'success';
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();

@@ -85,6 +85,7 @@
                 <div class="panel panel-info">
                     <div class="panel-body">
                       <order-list
+                        :unit_select_list="{{ json_encode($unitSelectList) }}"
                         :unit_list="{{ json_encode($unitList) }}"
                         :prod_unit_list="{{ json_encode($prodUnitList) }}"
                         :buyer_list="{{ json_encode($buyerList) }}"
@@ -322,54 +323,56 @@ function setPCDDate() {
 $(document).on('change','#unit-name, #year-month, #reference-no,#order_qty, #delivery-date,#pcd,#ord-type,#product-no', function(){
   let currentUnit = $('#current-unit').val();
   let changedUnit = $('#unit-name').val();
-  let buyer = $('#buyer-id').val();
-  let styleId = $('#style-id').val();
-  let yearMonth = $('#year-month').val();
-  let oQty = $('#order_qty').val();
-  let result = yearMonth.split('-');
-  let orderYear = result[0];
-  let orderMonth = result[1];
-  let resQty = 0;
-  if( currentUnit !== changedUnit){
-    $('#unit-change-status').val(1);
-  }else{
-    $('#unit-change-status').val(0);
+  if(changedUnit !== ''){
+    let buyer = $('#buyer-id').val();
+    let styleId = $('#style-id').val();
+    let yearMonth = $('#year-month').val();
+    let oQty = $('#order_qty').val();
+    let result = yearMonth.split('-');
+    let orderYear = result[0];
+    let orderMonth = result[1];
+    let resQty = 0;
+    if( currentUnit !== changedUnit){
+      $('#unit-change-status').val(1);
+    }else{
+      $('#unit-change-status').val(0);
+    }
+    $.ajax({
+       url: "{{url('merch/check-reservation-for-unit-change')}}",
+        type: "POST",
+        data:{
+          buyer_id:buyer,
+          unit_id:changedUnit,
+          style_id: styleId,
+          year:orderYear,
+          month:orderMonth,
+          _token:"{{ csrf_token() }}"
+        },
+        dataType: 'json',
+        success: function(data){
+          console.log(data,yearMonth)
+          if(yearMonth === data.resYarMonth){
+            resQty = data.resQty + oQty;
+          }else{
+            resQty = data.resQty;
+          }
+          if(resQty != 0){
+            let changedUnitResQty = parseFloat(resQty);
+            $("#res-quantity").val(changedUnitResQty);
+            $("#res-id").val(data.res_id);
+          }else{
+            $("#res-quantity").val(0);
+            $("#res-id").val(0);
+            $.notify("No Reservation. Please Create Reservation first!!", 'error');
+          }
+            
+        },
+        error: function(error)
+        {
+          console.log(error)
+        }
+    });
   }
-  $.ajax({
-     url: "{{url('merch/check-reservation-for-unit-change')}}",
-      type: "POST",
-      data:{
-        buyer_id:buyer,
-        unit_id:changedUnit,
-        style_id: styleId,
-        year:orderYear,
-        month:orderMonth,
-        _token:"{{ csrf_token() }}"
-      },
-      dataType: 'json',
-      success: function(data){
-        console.log(data,yearMonth)
-        if(yearMonth === data.resYarMonth){
-          resQty = data.resQty + oQty;
-        }else{
-          resQty = data.resQty;
-        }
-        if(resQty != 0){
-          let changedUnitResQty = parseFloat(resQty);
-          $("#res-quantity").val(changedUnitResQty);
-          $("#res-id").val(data.res_id);
-        }else{
-          $("#res-quantity").val(0);
-          $("#res-id").val(0);
-          $.notify("No Reservation. Please Create Reservation first!!", 'error');
-        }
-          
-      },
-      error: function(error)
-      {
-        console.log(error)
-      }
-  });
 });
 // data table
 var dt;

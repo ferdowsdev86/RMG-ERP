@@ -72,7 +72,7 @@
                             <label class="custom-input-label">Style</label>
                         </div>
                         <div class="col-lg-3">
-                            <select class="form-control" name="courier_company_id" id="courier_id" required>
+                            <select class="form-control" name="courier_company_id" id="courier_id" onchange="get_rate();" required>
                                 <option value="">Select</option>
                                 @foreach($couriers as $courier)
                                 <option value="{{ $courier->id }}" @if($info && $info->courier_company_id == $courier->id) selected @endif>{{ $courier->courier_service_name }}</option>
@@ -81,7 +81,7 @@
                             <label class="custom-input-label">Courier Company <span class="text-danger">*</span></label>
                         </div>
                         <div class="col-lg-3">
-                            <select class="form-control" name="destination_id" id="destination_id" required>
+                            <select class="form-control" name="destination_id" onchange="get_rate();" id="destination_id" required>
                                 <option value="">Select</option>
                                 {{-- @foreach($countries as $country)
                                 <option value="{{ $country->cnt_id }}">{{ $country->cnt_name }}</option>

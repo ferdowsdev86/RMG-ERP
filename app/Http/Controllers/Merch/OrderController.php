@@ -71,6 +71,10 @@ class OrderController extends Controller
     public function index()
     {
         $unitList = DB::table('hr_unit')->pluck('hr_unit_short_name', 'hr_unit_id');
+        $prodUnitList = DB::table('hr_unit')
+            ->whereIn('hr_unit_id', [1,2,3,8,17])
+            ->pluck("hr_unit_name", "hr_unit_id")
+            ->toArray();
         $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
         $brandList = collect(brand_by_id())->pluck('br_name', 'br_id');
         $seasonList = collect(season_by_id())->pluck('se_name', 'se_id');
@@ -100,6 +104,7 @@ class OrderController extends Controller
 
         return view("merch.order.list_new", compact(
             "unitList",
+            "prodUnitList",
             "buyerList",
             "brandList",
             "seasonList",
@@ -2785,5 +2790,35 @@ class OrderController extends Controller
             $data["message"] = $e->getMessage();
             return "error";
         }
+    }
+
+    public function modify(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            // Check if a purchase order with a sent commercial exists for the given order ID
+            $data['po_status'] = DB::table('mr_purchase_order')
+                ->where('mr_order_entry_order_id', $request->order_id)
+                ->where('sent_commercial', 1)
+                ->exists();
+
+            // Fetch the ID of the BOM with the highest consumption for the given order ID and material category
+            $bomId = DB::table('mr_order_bom_costing_booking')
+                ->where('order_id', $request->order_id)
+                ->where('mr_material_category_mcat_id', 1)
+                ->orderByDesc('consumption')
+                ->value('id');
+
+            // Calculate the garment quantity based on the BOM ID if it exists
+            $data['garmentQty'] = $bomId
+                ? DB::table('mr_booking')
+                    ->where('mr_order_bom_costing_booking_id', $bomId)
+                    ->sum('gmt_qty') ?? 0
+                : 0;
+            $data['type'] = 'success';
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
     }
 }

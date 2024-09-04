@@ -316,12 +316,26 @@ class BundleCutController extends Controller
         $slip_data = collect($slip_records)->groupBy('group_code')->map(function($q){
             return collect($q)->groupBy('bcss_id')->values()->chunk(4);
         })->values();
+        $totalRecode = $slip_records->groupby('group_code')->count();
+        $divGroup = [null];
+        if($totalRecode > 26){
+            $tdivGroup = (int)ceil($totalRecode/26);
+            for ($i=1; $i < $tdivGroup; $i++) { 
+                $divGroup[] = str_repeat('A', $i);
+            }
+        }
+        $groupList = [];
+        foreach ($divGroup as $key => $value) {
+            for( $x = 65; $x <= 90; $x++) { 
+                $groupList[] = $value.chr($x); 
+            }
+        }
         $secondArray = [];
         $g = 0;
-        $groupList = [];
+        /*$groupList = [];
         for( $x = 65; $x <= 90; $x++) { 
             $groupList[] = chr($x); 
-        }
+        }*/
         foreach ($slip_data as $i => $group) {
             foreach ($group as $j => $size) {
                 $mergedArray = array_merge(...$size->toArray());

@@ -86,6 +86,7 @@
                     <div class="panel-body">
                       <order-list
                         :unit_list="{{ json_encode($unitList) }}"
+                        :prod_unit_list="{{ json_encode($prodUnitList) }}"
                         :buyer_list="{{ json_encode($buyerList) }}"
                         :brand_list="{{ json_encode($brandList) }}"
                         :season_list="{{ json_encode($seasonList) }}"

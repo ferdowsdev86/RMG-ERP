@@ -30,6 +30,27 @@
                 </div>
             </div>
         </div>
+        <!-- order edit modal -->
+        <div class="modal right fade" id="order-edit-modal" tabindex="-1" role="dialog"
+            aria-labelledby="order-edit-modal" aria-hidden="true" data-backdrop="false">
+            <div class="modal-dialog modal-lg right-modal-width" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top"
+                            title="" data-original-title="Back to Report">
+                            <i class="las la-chevron-left"></i>
+                        </a>
+                        <h5 class="modal-title right-modal-title text-center" id="modal-title-right"></h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="modal-content-result" id="content-result"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 <script>
@@ -41,6 +62,7 @@ export default {
     },
     props: {
         unit_list: Object,
+        prod_unit_list: Object,
         buyer_list: Object,
         brand_list: Object,
         season_list: Object,
@@ -66,6 +88,7 @@ export default {
     },
     data() {
         return {
+            base_url: window.location.origin,
             dialogDelete: false,
             dialog: false,
             modalType:'Add',
@@ -73,6 +96,11 @@ export default {
             selectedOrderID:'',
             fields: {
                 name:""
+            },
+            order_edit:{
+                loader: false,
+                order_info: {},
+                other_info:{}
             },
             dataUrl: "/merch/orders-list-data-new",
             columns: [

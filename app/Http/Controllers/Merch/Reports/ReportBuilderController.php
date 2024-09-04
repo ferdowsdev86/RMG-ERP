@@ -469,7 +469,8 @@ class ReportBuilderController extends Controller
                                 DB::raw('CASE WHEN mobcb.mr_material_category_mcat_id = "1" THEN "Fab" ELSE "Trims" END as main_item'),
                                 DB::raw('CASE WHEN mobcb.mr_material_category_mcat_id = "1" THEN "Fab" ELSE "Trims" END as main_item'),
                                 DB::raw('FORMAT((mobcb.consumption * (1 + (mobcb.extra_percent / 100))), 4) as unit_consumption'),
-                                'mobcb.mr_material_category_mcat_id as cat_id'
+                                'mobcb.mr_material_category_mcat_id as cat_id',
+                                DB::raw('CONCAT(mobcb.order_id, "-", mobcb.mr_cat_item_id) as obcb_id')
                             )
                             ->leftJoin('cm_pi_details as cpd', 'cpd.mr_order_bom_costing_booking_id', '=', 'mobcb.id')
                             ->where('cpd.pi_qty', '>', 0)
@@ -481,53 +482,34 @@ class ReportBuilderController extends Controller
 
         // return $ord_bom_cost_bk;
 
-        $category_wise_items = collect($ord_bom_cost_bk)->groupBy('main_item')->map(function ($q) use ($item) {
-            return $q->groupBy('mr_cat_item_id')->map(function ($i, $item_id) use ($item) {
-                // Get the item with max consumption
-                $max_consumption_item = $i->where('cat_id', '1')->sortByDesc('consumption')->first();
-
-                return $i->map(function ($sub_item) use ($item, $max_consumption_item, $item_id) {
-                    $item_name = ($sub_item->cat_id == 1 && ($sub_item->mr_cat_item_id != 23 || $sub_item->mr_cat_item_id != 24 || $sub_item->mr_cat_item_id != 175))
-                        ? 'Shell'
-                        : $item[$item_id]->item_name;
-
-                    return (object)[
-                        'mr_cat_item_id' => $sub_item->mr_cat_item_id,
-                        'item_name' => $item_name,
-                        'consumption' => $sub_item->consumption,
-                        'total' => 1, // Since this is now mapped per item, count is 1
-                    ];
-                });
-            })->flatten(1)->groupBy('item_name')->map(function ($grouped_items, $item_name) {
-                // Summarize the total counts for each item_name
-                return (object)[
-                    'item_name' => $item_name,
-                    'mr_cat_item_id' => $grouped_items->first()->mr_cat_item_id,
-                    'total' => $grouped_items->count()
-                ];
-            })->sortByDesc('total')->values();
-        });
-
-        // return $category_wise_items;
-
-        $ord_bom_cost_bk = collect($ord_bom_cost_bk)->groupBy('order_id');
-
-        // Fetching stock data
-        $fromDate = isset($input['from_date']) ? Carbon::createFromFormat('Y-m-d', $input['from_date'])->format('Y-m-d') : null;
-        $toDate = isset($input['to_date']) ? Carbon::createFromFormat('Y-m-d', $input['to_date'])->format('Y-m-d') : null;
-
         $stock_issue_query = DB::table('mbm_store_inventory.st_stocks as ss')
             ->select(
                 'ss.order_id',
                 'ss.item_id',
+                'mci.mcat_id',
+                'mci.id',
+                DB::raw("
+                    CASE
+                        WHEN mci.mcat_id = 1 
+                            AND (mci.id != 23 AND mci.id != 24 AND mci.id != 175) 
+                        THEN 'Shell'
+                        ELSE mci.item_name
+                    END as item_name
+                "),
                 'ss.receive_qty',
                 'ss.receive_stock',
                 'ss.qty',
                 'ss.stock',
                 'ss.issued_qty',
                 'ss.issued_stock',
-                DB::raw('CONCAT(ss.order_id, "-", ss.item_id) as obcb_id')
+                DB::raw('CONCAT(ss.order_id, "-", (CASE
+                        WHEN mci.mcat_id = 1 
+                            AND (mci.id != 23 AND mci.id != 24 AND mci.id != 175) 
+                        THEN "Shell"
+                        ELSE mci.item_name
+                    END)) as obcb_id')
             )
+            ->leftJoin('mr_cat_item as mci', 'ss.item_id','mci.id')
             ->whereIn('ss.order_id', $ordIds)
             ->get()
             ->groupBy('obcb_id')->map(function($q){
@@ -540,22 +522,44 @@ class ReportBuilderController extends Controller
 
         // return $stock_issue_query;
 
-        // return $stock_receive_inside_range;
-        $fabInv = DB::table('mbm_store_inventory.st_inspection_fabric as f')
-        ->select('f.order_id', 'gid.mr_cat_item_id as item_id', 'gid.created_at', 'gid.mr_order_bom_costing_booking_id as obcb_id', DB::raw('SUM(CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END) as act_yds'), DB::raw('SUM(inv.qty) as bin_qty'))
-        ->leftJoin('mbm_store_inventory.gate_in_details as gid', 'f.gi_child_id', 'gid.id')
-        ->leftJoin('mbm_store_inventory.st_inventory as inv', 'inv.roll', '=', 'f.roll_no')
-        // ->whereNull('inv.qty')
-        ->whereIn('f.order_id', $ordIds)
-            ->groupBy('gid.mr_order_bom_costing_booking_id')
-            ->get()
-            ->keyBy('obcb_id');
-        // Fetching buyer, supplier and item data
-        $buyer = buyer_by_id();
-        $item = item_by_id();
-        // dd($pi_details);
-        // Processing each order
-        $order = collect($order)->map(function ($q) use ($buyer, $item, $ord_bom_cost_bk, $fabInv, $stock_issue_query, $fromDate, $toDate) {
+        $category_wise_items = collect($ord_bom_cost_bk)->groupBy('main_item')->map(function ($q) use ($item, $stock_issue_query) {
+            return $q->groupBy('mr_cat_item_id')->map(function ($i, $item_id) use ($item,$stock_issue_query) {
+
+                return $i->map(function ($sub_item) use ($item, $item_id, $stock_issue_query) {
+                    $item_name = ($sub_item->cat_id == 1 && ($sub_item->mr_cat_item_id != 23 || $sub_item->mr_cat_item_id != 24 || $sub_item->mr_cat_item_id != 175))
+                        ? 'Shell'
+                        : $item[$item_id]->item_name;
+
+                    return (object)[
+                        'mr_cat_item_id' => $sub_item->mr_cat_item_id,
+                        'item_name' => $item_name,
+                        'order_id' => $sub_item->order_id,
+                        'consumption' => $sub_item->consumption,
+                        'total' => 1, // Since this is now mapped per item, count is 1
+                    ];
+                });
+            })->flatten(1)->groupBy('item_name')->map(function ($grouped_items, $item_name) use($stock_issue_query) {
+                $order_item = $stock_issue_query[$grouped_items[0]->order_id .'-'.$item_name] ?? [];
+                return (object)[
+                    'item_name' => $item_name,
+                    'mr_cat_item_id' => $grouped_items->first()->mr_cat_item_id,
+                    'order_id' => $grouped_items[0]->order_id,
+                    'total_received' => isset($order_item->total_receive) ? $order_item->total_receive : 0,
+                    'total_issue' => isset($order_item->total_issue) ? $order_item->total_issue : 0,
+                    'total_balance' => isset($order_item->balance) ? $order_item->balance : 0,
+                    'total' => $grouped_items->count(),
+                ];
+            })->sortByDesc('total')->values();
+        });
+
+        // return $category_wise_items;
+
+        $ord_bom_cost_bk = collect($ord_bom_cost_bk)->groupBy('order_id');
+
+        
+
+        // return $stock_issue_query;
+        $order = collect($order)->map(function ($q) use ($buyer, $ord_bom_cost_bk, $stock_issue_query, $item) {
             // Adding buyer information to the order
             $q->buyer = $buyer[$q->mr_buyer_b_id]->b_shortname ?? '';
 
@@ -566,38 +570,32 @@ class ReportBuilderController extends Controller
             $q->ord_bom_cost_bk = isset($ord_bom_cost_bk[$q->order_id]) ? $ord_bom_cost_bk[$q->order_id]->groupBy('main_item') : null;
 
             // Processing each BOM cost breakdown item
-            collect($q->ord_bom_cost_bk)->map(function ($z, $key) use ($item, $buyer, $q, $fabInv, $stock_issue_query, $fromDate, $toDate) {
-                $booking_items_length = collect($z)->count();
-                $totalActYds = 0;
-                // Calculate totalActYds
-                $z->each(function ($item) use (&$totalActYds, $fabInv) {
-                    $actYds = ($item->cat_id != 1 || $item->mr_cat_item_id != 23 || $item->mr_cat_item_id != 24 || $item->mr_cat_item_id != 175)
-                        ? ($fabInv[$item->bom_cost_bk_id]->act_yds ?? 0)
-                        : ($trimsDetails[$item->bom_cost_bk_id]->act_yds ?? 0);
-                    $totalActYds += $actYds;
-                });
-                $totalActYds1 = 0;
-                // Calculate totalActYds
-                $z->each(function ($item) use (&$totalActYds1, $fabInv) {
-                    $actYds = ($item->cat_id == 1 || $item->mr_cat_item_id != 23 || $item->mr_cat_item_id != 24 || $item->mr_cat_item_id != 175)
-                        ? ($fabInv[$item->bom_cost_bk_id]->act_yds ?? 0)
-                        : ($trimsDetails[$item->bom_cost_bk_id]->act_yds ?? 0);
-                    $totalActYds1 += $actYds;
-                });
-                return collect($z)->map(function ($p) use ($totalActYds, $totalActYds1, $booking_items_length, $item, $buyer, $q, $fabInv, $stock_issue_query, $fromDate, $toDate) {
+            collect($q->ord_bom_cost_bk)->map(function ($z, $key) use ($q, $stock_issue_query, $item) {
+                return collect($z)->map(function ($p) use ($q, $stock_issue_query, $item) {
+                    $p->item_name = ($p->cat_id == 1 && ($p->mr_cat_item_id != 23 || $p->mr_cat_item_id != 24 || $p->mr_cat_item_id != 175))
+                        ? 'Shell'
+                        : $item[$p->mr_cat_item_id]->item_name;
+                    // $total_received = ($p->cat_id == 1 && ($p->mr_cat_item_id != 23 || $p->mr_cat_item_id != 24 || $p->mr_cat_item_id != 175))
+                    //     ? (isset($stock_issue_query[$q->order_id . '-' . $p->mr_cat_item_id])
+                    //          ? $stock_issue_query[$q->order_id . '-' . $p->mr_cat_item_id]->total_receive
+                    //          : 0)
+                    //     : (isset($stock_issue_query[$q->order_id . '-' . $p->mr_cat_item_id])
+                    //     ? $stock_issue_query[$q->order_id . '-' . $p->mr_cat_item_id]->total_receive
+                    //     : 0);
 
-                    $total_received = isset($stock_issue_query[$q->order_id . '-' . $p->mr_cat_item_id])
-                        ? $stock_issue_query[$q->order_id . '-' . $p->mr_cat_item_id]->total_receive
+                    $total_received = isset($stock_issue_query[$q->order_id . '-' . $p->item_name])
+                        ? $stock_issue_query[$q->order_id . '-' . $p->item_name]->total_receive
                         : 0;
+
                     $p->total_received = number_format($total_received, 2);
 
-                    $total_issue = isset($stock_issue_query[$q->order_id . '-' . $p->mr_cat_item_id])
-                        ? $stock_issue_query[$q->order_id . '-' . $p->mr_cat_item_id]->total_issue
+                    $total_issue = isset($stock_issue_query[$q->order_id . '-' . $p->item_name])
+                        ? $stock_issue_query[$q->order_id . '-' . $p->item_name]->total_issue
                         : 0;
                     $p->total_issue = number_format($total_issue, 2);
                     
-                    $total_balance = isset($stock_issue_query[$q->order_id . '-' . $p->mr_cat_item_id])
-                        ? $stock_issue_query[$q->order_id . '-' . $p->mr_cat_item_id]->balance
+                    $total_balance = isset($stock_issue_query[$q->order_id . '-' . $p->item_name])
+                        ? $stock_issue_query[$q->order_id . '-' . $p->item_name]->balance
                         : 0;
                     $p->total_balance = number_format($total_balance, 2);
                     return $p;

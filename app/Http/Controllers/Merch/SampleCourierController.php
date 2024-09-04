@@ -125,7 +125,7 @@ class SampleCourierController extends Controller{
             }else{
                 $items[] = [
                     'cost_centre_id' => $cost_center,
-                    'chart_of_account_id' => 482, //5020214 - Courier Charge (Export),
+                    'chart_of_account_id' => $courier->payable_account_id, //5020214 - Courier Charge (Export),
                     'debit' => $e->total_amount,
                     'credit' => 0,
                     'narration' => 'Courier Bill Payment :: Courier - '. $courier->short_name,

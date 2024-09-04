@@ -391,7 +391,7 @@ class SampleCourierController extends Controller{
                         $qry->invoice_number = $e->invoice_number;
                         $qry->invoice_date = $e->invoice_date;
                         $qry->invoice_value = $e->invoice_value;
-                        $path = "public/uploads";
+                        $path = "uploads";
                         if($e->file('invoice_file')){
                             $ext = $e->invoice_file->getClientOriginalExtension();
                             $invoice_file = uniqid() .'.'. $ext;

@@ -91,7 +91,7 @@ input::placeholder {
                                         <td class="text-center">{{ $ftc->invoice_date }}</td>
                                         <td class="text-center">
                                             @if($ftc->invoice_file)
-                                            <a href="{{ url($ftc->invoice_file) }}" target="_blank">View</a>
+                                            <a href="{{ url($ftc->invoice_file) }}" target="_blank" class="btn btn-success btn-sm"><i class="las la-file-invoice"></i></a>
                                             @endif
                                         </td>
                                         <td>{{ $ftc->courier }}</td>

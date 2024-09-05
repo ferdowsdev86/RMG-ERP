@@ -164,7 +164,7 @@ class CourierServiceNameController extends Controller
             }
         }
         
-        return $charges;
+        return $e->weight > 0 ? $charges : 0;
     }
 
     public function get_courier_countries($id){

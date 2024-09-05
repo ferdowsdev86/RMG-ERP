@@ -153,6 +153,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch', 'middleware' => ['per
 */
 Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::resource('orders', 'OrderController');
+    Route::get('orders-modify-info', 'OrderController@modify');
     Route::get('orders/unlock-order/{order_id}', 'OrderController@unlockOrder');
     Route::get('orders_new', 'OrderController@indexNew');
     Route::get('orders/costingView/{id}/{view_type}', 'OrderController@costingView');

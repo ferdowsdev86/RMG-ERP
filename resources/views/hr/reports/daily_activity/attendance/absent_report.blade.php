@@ -177,6 +177,8 @@
 			                    <th width="9%">Sub Section</th>
 			                    <th width="5%">Floor</th>
 			                    <th width="5%">Line</th>
+			                    <th width="5%">Last 6 Month</th>
+			                    <th width="5%">Absent %</th>
 			                    <th width="5%">Action</th>
 			                </tr>
 			            </thead>
@@ -214,7 +216,32 @@
 					            	<td>{{ $subSection[$employee->as_subsection_id]['hr_subsec_name']??'' }}</td>
 					            	<td>{{ $floor[$employee->as_floor_id]['hr_floor_name']??'' }}</td>
 					            	<td>{{ $line[$employee->as_line_id]['hr_line_name']??'' }}</td>
-					            		
+					            	<td >
+				                    	@if(isset($getAbsentList[$employee->associate_id]))
+				                    	@php
+				                    		$asId = $employee->associate_id;
+				                    		
+				                    	@endphp
+				                    	{{ isset($getAbsentList[$employee->associate_id])?count($getAbsentList[$employee->associate_id]):0 }}
+				                    	@else
+				                    	0
+				                    	@endif
+				                    </td>
+				                    <td>
+				                    	@if(isset($getAbsentList[$employee->associate_id]))
+				                    	@php
+				                    		$totalAbsent = count($getAbsentList[$employee->associate_id])??0;
+				                    		if($totalAbsent > 0){
+				                    			$absentPercent = round(($totalAbsent/$totalDays)*100, 2);
+				                    		}else{
+				                    			$absentPercent = 0;
+				                    		}
+				                    		echo $absentPercent;
+				                    	@endphp
+				                    	@else
+				                    	0
+				                    	@endif
+				                    </td>
 					            	<td>
 					            		<button type="button" class="btn btn-primary btn-sm yearly-activity" data-id="{{ $employee->as_id}}" data-eaid="{{ $employee->associate_id }}" data-ename="{{ $employee->as_name }}" data-edesign="{{ $designationName }}" data-toggle="tooltip" data-placement="top" title="" data-original-title='Yearly Activity Report' ><i class="fa fa-eye"></i></button>
 					            	</td>
@@ -245,7 +272,32 @@
 					            	<td>{{ $subSection[$employee->as_subsection_id]['hr_subsec_name']??'' }}</td>
 					            	<td>{{ $floor[$employee->as_floor_id]['hr_floor_name']??'' }}</td>
 					            	<td>{{ $line[$employee->as_line_id]['hr_line_name']??'' }}</td>
-					            	
+					            	<td >
+				                    	@if(isset($getAbsentList[$employee->associate_id]))
+				                    	@php
+				                    		$asId = $employee->associate_id;
+				                    		
+				                    	@endphp
+				                    	{{ isset($getAbsentList[$employee->associate_id])?count($getAbsentList[$employee->associate_id]):0 }}
+				                    	@else
+				                    	0
+				                    	@endif
+				                    </td>
+				                    <td>
+				                    	@if(isset($getAbsentList[$employee->associate_id]))
+				                    	@php
+				                    		$totalAbsent = count($getAbsentList[$employee->associate_id])??0;
+				                    		if($totalAbsent > 0){
+				                    			$absentPercent = round(($totalAbsent/$totalDays)*100, 2);
+				                    		}else{
+				                    			$absentPercent = 0;
+				                    		}
+				                    		echo $absentPercent;
+				                    	@endphp
+				                    	@else
+				                    	0
+				                    	@endif
+				                    </td>
 					            	<td>
 					            		<button type="button" class="btn btn-primary btn-sm yearly-activity" data-id="{{ $employee->as_id}}" data-eaid="{{ $employee->associate_id }}" data-ename="{{ $employee->as_name }}" data-edesign="{{ $designationName }}" data-toggle="tooltip" data-placement="top" title="" data-original-title='Yearly Activity Report' ><i class="fa fa-eye"></i></button>
 					            	</td>

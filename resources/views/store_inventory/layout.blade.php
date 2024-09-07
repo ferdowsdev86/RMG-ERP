@@ -42,7 +42,7 @@
             <input type="hidden" value="{{ url('/') }}" id="base_url">
             <div class="iq-sidebar-logo d-flex justify-content-between">
                <a href="{{ url('/') }}">
-                  <img src="{{ asset('images/mbm-logo-w.png') }}" class="img-fluid" alt="MBM">
+                  <img src="{{ asset('images/MBM Group.png') }}" class="img-fluid" alt="MBM" style="width: 120px; height: auto;">
                </a>
                <div class="iq-menu-bt-sidebar">
                   <div class="iq-menu-bt align-self-center">

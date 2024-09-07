@@ -418,7 +418,7 @@ export default {
         };
     },
     created() { 
-        console.log("this.tt_approval", this.tt_approval);
+        // console.log("this.tt_approval", this.tt_approval);
         const piTypeColumn = this.columns.find(column => column.key === 'block_status');
         if (piTypeColumn) {
             piTypeColumn.options = [
@@ -683,6 +683,9 @@ export default {
                     if (row.tt_approval_status == '0') {
                         msg = 'Approval Pending';
                         icon = 'la-hourglass-half text-yellow';
+                    } else if (row.tt_approval_status == '1') {
+                        msg = 'Already Approved';
+                        icon = 'la-check-circle text-green';
                     } else if (row.tt_approval_status == '2') {
                         msg = 'Approval Rejected';
                         icon = 'la-times-circle text-red';

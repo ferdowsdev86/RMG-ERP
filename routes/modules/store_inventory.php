@@ -288,6 +288,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('order-wise-roll-info', 'GateIn2InventoryController@ordRoll');
     Route::post('order-wise-roll-update', 'GateIn2InventoryController@ordRollUpdate');
 
+    Route::post('move-to-inprocess', 'GateIn2InventoryController@moveToInprocess');
+
     //setup
     Route::group(['prefix' => 'setup'], function () {
         Route::resource('/defect_point', 'Setup\DefectPointController');

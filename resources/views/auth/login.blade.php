@@ -29,7 +29,10 @@
             max-width: 100%;
             height: 100%;
           }
-         
+          .sign-in-logo img {
+                width: 200px;
+                height: auto;
+            }
       </style>
       <!-- @if(date('Y-m-d') >= '2024-06-15' && date('Y-m-d') <= '2024-06-24')
       <style>
@@ -76,7 +79,8 @@
                             <form method="POST" action="{{ route('login') }}" class="mt-4">
                               @csrf
                                 <a class="sign-in-logo text-center mb-3 " href="#">
-                                    <img src="{{ asset('images/login/logo.png') }}" class="img-fluid" alt="MBM">
+                                    {{-- <img src="{{ asset('images/login/logo.png') }}" class="img-fluid" alt="MBM"> --}}
+                                    <img src="{{ asset('images/MBM Group.png') }}" class="img-fluid" alt="MBM">
                                 </a>
                                 <div class="form-group">
                                     <label for="email">Email address</label>

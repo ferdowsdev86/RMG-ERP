@@ -41,7 +41,10 @@ class ExportPaymentDataOracleTransfer extends Command
             ->leftJoin('mbmcomm.cm_bank_advice_child as ba', 'e.id', '=', 'ba.export_master_id')
             ->select('e.id',
             'f.file_no as fno','e.invoice_no as invno','e.invoice_date as invdt','e.exp_no as expno','e.exp_date as expdt',
-            DB::raw("(CASE WHEN COALESCE(b.short_code,leanb.short_code)='DBL' THEN 'DBM' WHEN COALESCE(b.short_code,leanb.short_code)='HSBC' THEN 'HBC' ELSE COALESCE(b.short_code,leanb.short_code) END) as bnk"),
+            DB::raw("(CASE WHEN COALESCE(b.short_code,leanb.short_code)='DBL' THEN 'DBM'
+            WHEN COALESCE(b.short_code,leanb.short_code)='HSBC' THEN 'HBC'
+            WHEN COALESCE(b.short_code,leanb.short_code)='CTA' THEN 'CTB'
+             ELSE COALESCE(b.short_code,leanb.short_code) END) as bnk"),
             DB::raw("(CASE WHEN COALESCE(byr.b_shortname,buyer.b_shortname) = 'LEVIS' THEN 'LVI'
             WHEN COALESCE(byr.b_shortname,buyer.b_shortname) = 'H&M' THEN 'HNM'
             WHEN COALESCE(byr.b_shortname,buyer.b_shortname) = 'G-STAR' THEN 'GST'

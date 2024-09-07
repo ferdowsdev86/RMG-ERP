@@ -1294,7 +1294,7 @@ export default {
                         b_id: b_id,
                         month: this.monthlyDate,
                         unit: this.selectedUnit,
-                        dailyDate: this.dailyDate,
+                        dailyDate: this.previous_date,
                     }
                 })
                 .then(response => {

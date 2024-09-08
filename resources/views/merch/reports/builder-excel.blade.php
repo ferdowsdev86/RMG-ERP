@@ -39,7 +39,7 @@
                         @if($input['report_type'] == 'shipment_schedule' || $input['report_type'] == 'order_consumption_monitoring' || $input['report_type'] == 'order_details' || $input['report_type'] == 'pcd_incorrect' || $input['report_type'] == 'style_details')
                             <tr>
                                 @if($input['report_type'] == 'order_details' || $input['report_type'] == 'pcd_incorrect' || $input['report_type'] == 'order_consumption_monitoring')
-                                <td class="text-left" colspan="2"><b>Total Order: {{ $total_order }}</b></td>
+                                <td class="text-left" colspan="3"><b>Total Order: {{ $total_order }}</b></td>
                                 <td></td>
                                 @endif
                                 @if($input['report_type'] == 'shipment_schedule')
@@ -49,7 +49,7 @@
 
                                 <td class="text-left" colspan="2"><b>Total CM: {{ $total_cm > 0 ? number_format($total_cm,2,'.','') : '0' }}</b></td>
                                 <td></td>
-                                <td class="text-left" colspan="2"><b>Total Wash: {{ $total_wash > 0 ? number_format($total_wash,2,'.','') : '0' }}</b></td>
+                                <td class="text-left" colspan="3"><b>Total Wash: {{ $total_wash > 0 ? number_format($total_wash,2,'.','') : '0' }}</b></td>
                                 <td></td>
                                 <td class="text-left" colspan="2"><b>Total Fob: {{ $total_fob > 0 ? number_format($total_fob,2,'.','') : '0' }}</b></td>
                             </tr>
@@ -83,7 +83,7 @@
                             @foreach($input['columns'] as $col)
                                 @if($input['report_type'] == 'shipment_schedule' || $input['report_type'] == 'order_details' ||  $input['report_type'] == 'order_consumption_monitoring' || $input['report_type'] == 'pcd_incorrect' || $input['report_type'] == 'style_details' || $input['report_type'] == 'pi_details')
                                 @if($col['name'] != 'wash_type')
-                                <th style="border:1px solid #ccc !important;font-weight:bold;">{{ ucwords(str_replace('_',' ',$col['name'])) }}</th>
+                                <th style="border:1px solid #ccc !important;font-weight:bold;">{{ ucwords(str_replace('_',' ',($col['name'] == 'saved_access'? 'Saved/Access' : $col['name']))) }}</th>
                                 @endif
                                 @endif
                             @endforeach
@@ -195,17 +195,22 @@
                             @endif
                         @elseif ($input['report_type'] == 'order_consumption_monitoring')
                             @foreach($data as $buyer)
-                                <tr><td colspan="{{count($input['columns'])}}"><b>{{$buyer[0]->buyer}}</b></td></tr>
+                                <tr><td colspan="{{count($input['columns'])+1}}"  style="border:1px solid #ccc !important;"><b>{{$buyer[0]->buyer}}</b></td></tr>
                                 @foreach ($buyer as $d)
                                 <tr>
                                     <td style="border:1px solid #ccc !important;"> {{ ++$i }} </td>
                                     @foreach($input['columns'] as $col)
                                         @if($col['name'] != 'wash_type')
-                                        <td style="border:1px solid #ccc !important;">
-                                            @php
-                                                $cols = $col['name'];
-                                            @endphp
+                                        @php
+                                            $cols = $col['name'];
+                                            $color = 'black';
+                                        @endphp
+                                        @if($col['name'] == 'saved_access')
+                                        @php $color = $d->$cols >= 0 ? '#27b345' : 'red'; @endphp
+                                        @endif
+                                        <td style="border:1px solid #ccc !important;color:{{$color}};">
                                             {{ $d->$cols }}
+
                                         </td>
                                         @endif
                                     @endforeach
@@ -220,28 +225,48 @@
                                 </tr>
                                 @endforeach
                                 <tr>
-                                    <td></td>
+                                    <td style="border:1px solid #ccc !important;"></td>
                                     @foreach($input['columns'] as $col)
                                     @if($col['name'] == 'order_no')
-                                    <td><b>{{$buyer[0]->buyer}} TOTAL</b></td>
+                                    <td style="border:1px solid #ccc !important;"><b>{{$buyer[0]->buyer}} TOTAL</b></td>
                                     @elseif ($col['name'] == 'order_qty')
-                                    <td><b>{{collect($buyer)->reduce(function($total,$order){
+                                    <td style="border:1px solid #ccc !important;"><b>{{collect($buyer)->reduce(function($total,$order){
                                         return $total + ($order->order_qty ?? 0);
                                     },0)}}</b></td>
                                     @elseif ($col['name'] == 'cm')
-                                    <td><b>{{collect($buyer)->reduce(function($total,$order){
+                                    <td style="border:1px solid #ccc !important;"><b>{{collect($buyer)->reduce(function($total,$order){
                                         return $total + ($order->cm ?? 0);
                                     },0)}}</b></td>
                                     @elseif ($col['name'] == 'wash_cm')
-                                    <td><b>{{collect($buyer)->reduce(function($total,$order){
+                                    <td style="border:1px solid #ccc !important;"><b>{{collect($buyer)->reduce(function($total,$order){
                                         return $total + ($order->wash_cm == 'N/A' ? 0 : $order->wash_cm);
                                     },0)}}</b></td>
                                     @elseif ($col['name'] == 'total_fob')
-                                    <td><b>{{collect($buyer)->reduce(function($total,$order){
+                                    <td style="border:1px solid #ccc !important;"><b>{{collect($buyer)->reduce(function($total,$order){
                                         return $total + ($order->total_fob ?? 0);
                                     },0)}}</b></td>
+                                    @elseif ($col['name'] == 'total_receive')
+                                    <td style="border:1px solid #ccc !important;"><b>{{collect($buyer)->reduce(function($total,$order){
+                                        return $total + ($order->total_receive ?? 0);
+                                    },0)}}</b></td>
+                                    @elseif ($col['name'] == 'total_issue')
+                                    <td style="border:1px solid #ccc !important;"><b>{{collect($buyer)->reduce(function($total,$order){
+                                        return $total + ($order->total_issue ?? 0);
+                                    },0)}}</b></td>
+                                    @elseif ($col['name'] == 'required_qty')
+                                    <td style="border:1px solid #ccc !important;"><b>{{collect($buyer)->reduce(function($total,$order){
+                                        return $total + ($order->required_qty ?? 0);
+                                    },0)}}</b></td>
+                                    @elseif ($col['name'] == 'total_return')
+                                    <td style="border:1px solid #ccc !important;"><b>{{collect($buyer)->reduce(function($total,$order){
+                                        return $total + ($order->total_return ?? 0);
+                                    },0)}}</b></td>
+                                    @elseif ($col['name'] == 'balance')
+                                    <td style="border:1px solid #ccc !important;"><b>{{collect($buyer)->reduce(function($total,$order){
+                                        return $total + ($order->balance ?? 0);
+                                    },0)}}</b></td>
                                     @else
-                                    <td></td>
+                                    <td style="border:1px solid #ccc !important;"></td>
                                     @endif
 
                                     @endforeach

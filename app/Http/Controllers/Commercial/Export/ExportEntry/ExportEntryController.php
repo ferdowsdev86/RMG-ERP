@@ -162,7 +162,6 @@ class ExportEntryController extends Controller
         return response()->json($data);
     }
 
-
     public function dataTable(Request $request)
     {
         $query = DB::table('mbmcomm.export_master as e')
@@ -284,6 +283,7 @@ class ExportEntryController extends Controller
             }
         }
     }
+
     public function store(ExportEntryRequest $request)
     {
         $data['type'] = 'error';
@@ -297,7 +297,7 @@ class ExportEntryController extends Controller
                 "total_export_qty", "total_invoice_qty", "total_invoice_value", "item", "notify_party_id", "delivery_address_id", "country_dccode_id",
                 "warehouse_address_id","size_group_status","cm_shipping_documents_id","invoice_value","inspection_charge","elc_no","elc_date",
                 "pli_discount_amount","spl_discount_amount","io_no","file_id","lc_type","buyer_id","buyer_address_id","master_lc","master_lc_dt","transport_charge","transport_value",
-                "total_prc_amount","prc_remarks"
+                "total_prc_amount","prc_remarks","buyer_apparel_address_id"
             ])->merge([
                 'invoice_no' => $invoice_no,
                 'cm_sales_contract_id' => $request->lc_type != 2 ? $request->elc_id : '',
@@ -316,13 +316,14 @@ class ExportEntryController extends Controller
                             "po_id", "po_no", "order_id", "order_no", "n_n_weight", "upx", "upx_uom", "order_uom",
                             "invoice_qty", "gs_upx", "unit_id", "index", "clr_id", "id", "fob_date", "isd", "item","hs_code_id", "cnt_name",
                             "size_list","size_group","stl_no","clr_name","packing_data","packing_size","packing_length","lock_status","index",
-                            "price_status","qty_changed","old_price","rand_code","actual_qty","packing_data","lsa_status"
+                            "price_status","qty_changed","old_price","rand_code","actual_qty","packing_data","actual_upx"
                         ])->merge([
                             "export_master_id" => $export->id,
                             'mr_purchase_order_id' => $po['po_id'],
                             'mr_order_entry_order_id' => $po['order_id'],
                             'net_net_weight' => $po['n_n_weight'],
                             'unit_price' => $po['upx'],
+                            'actual_unit_price' => $po['actual_upx'],
                             'inv_qty' => $po['invoice_qty'],
                             'gs_unit_price' => $po['gs_upx'],
                             'production_unit_id' => $po['unit_id'],
@@ -425,6 +426,7 @@ class ExportEntryController extends Controller
                 }
 
                 $data['invoice_no'] = $invoice_no;
+                $data['invoice_id'] = $export->id;
                 $export_child = ExportChildPOInfo::where('export_master_id',$export->id)->get();
                 $po_log_activity = [];
                 $po_log_activity[]['create'] = [
@@ -496,7 +498,7 @@ class ExportEntryController extends Controller
             epo.carton_qty, epo.value, epo.gs_unit_price as gs_upx, epo.gs_value, epo.type, epo.clr_code, epo.size, epo.hs_code_id, epo.fabric_code,epo.lot_no,
             epo.mon, epo.cat_no, epo.ware_id, epo.production_unit_id as unit_id,epo.old_inv_qty,epo.lock_status,
             epo.discount_amount,c.cnt_name,st.stl_no,m.clr_name,po.selling_fob,epo.fabric_description,epo.garment_description,epo.delivery_id,
-            epo.material_group,epo.inr,epo.sl_no,epo.tc_status,epo.custom_price,epo.pk_status,o.lsa_status")
+            epo.material_group,epo.inr,epo.sl_no,epo.tc_status,epo.custom_price,epo.pk_status,o.lsa_status,epo.actual_unit_price as actual_upx")
             ->join('mr_purchase_order as po', 'epo.mr_purchase_order_id', '=', 'po.po_id')
             ->join('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
             ->join('mr_style as st', 'o.mr_style_stl_id', '=', 'st.stl_id')
@@ -634,7 +636,7 @@ class ExportEntryController extends Controller
                     "total_export_qty", "total_invoice_qty", "total_invoice_value", "item", "notify_party_id", "delivery_address_id",
                     "country_dccode_id","warehouse_address_id","size_group_status","cm_shipping_documents_id","invoice_value","inspection_charge",
                     "pli_discount_amount","spl_discount_amount","io_no","buyer_address_id","master_lc","master_lc_dt","transport_charge","transport_value",
-                    "total_prc_amount","prc_remarks"
+                    "total_prc_amount","prc_remarks","buyer_apparel_address_id"
                 ])->merge([
                     'notify_party_contact_id' => rtrim(implode(',', $request->notify_party_contact_id), ','),
                     'updated_by' => auth()->user()->id,
@@ -660,11 +662,12 @@ class ExportEntryController extends Controller
                                         "invoice_qty", "gs_upx", "unit_id", "index", "clr_id", "id", "fob_date", "isd", "item",
                                          "hs_code_id", "qty_changed", "cnt_name","size_list","size_group","stl_no","clr_name",
                                          "packing_data","packing_size","packing_length","lock_status","index","price_status","qty_changed","selling_fob","old_price",
-                                         "rand_code","actual_qty","lsa_status"
+                                         "rand_code","actual_qty","actual_upx"
                                     ])->merge([
                                         // 'dept_no_isd' => $po['isd'],
                                         'net_net_weight' => $po['n_n_weight'],
                                         'unit_price' => $po['upx'],
+                                        'actual_unit_price' => $po['actual_upx'],
                                         'inv_qty' => $po['invoice_qty'],
                                         'gs_unit_price' => $po['gs_upx'],
                                         'production_unit_id' => $po['unit_id'],
@@ -679,13 +682,14 @@ class ExportEntryController extends Controller
                                         "invoice_qty", "gs_upx", "unit_id", "index", "clr_id", "id", "fob_date", "isd", "item",
                                         "hs_code_id", "qty_changed", "cnt_name",
                                         "size_list","size_group","stl_no","clr_name","packing_data","packing_size","packing_length","lock_status",
-                                        "index","price_status","qty_changed","selling_fob","old_price","rand_code","actual_qty"
+                                        "index","price_status","qty_changed","selling_fob","old_price","rand_code","actual_qty","actual_upx"
                                     ])->merge([
                                         "export_master_id" => $export->id,
                                         'mr_purchase_order_id' => $po['po_id'],
                                         'mr_order_entry_order_id' => $po['order_id'],
                                         'net_net_weight' => $po['n_n_weight'],
                                         'unit_price' => $po['upx'],
+                                        'actual_unit_price' => $po['actual_upx'],
                                         'inv_qty' => $po['invoice_qty'],
                                         'gs_unit_price' => $po['gs_upx'],
                                         'production_unit_id' => $po['unit_id'],
@@ -723,13 +727,14 @@ class ExportEntryController extends Controller
                                     "invoice_qty", "gs_upx", "unit_id", "index", "clr_id", "id", "fob_date", "isd", "item",
                                     "hs_code_id", "qty_changed", "cnt_name",
                                     "size_list","size_group","stl_no","clr_name","packing_data","packing_size","packing_length","lock_status",
-                                    "index","price_status","qty_changed","selling_fob","old_price","rand_code","actual_qty"
+                                    "index","price_status","qty_changed","selling_fob","old_price","rand_code","actual_qty","actual_upx"
                                 ])->merge([
                                     "export_master_id" => $export->id,
                                     'mr_purchase_order_id' => $po['po_id'],
                                     'mr_order_entry_order_id' => $po['order_id'],
                                     'net_net_weight' => $po['n_n_weight'],
                                     'unit_price' => $po['upx'],
+                                    'actual_unit_price' => $po['actual_upx'],
                                     'inv_qty' => $po['invoice_qty'],
                                     'gs_unit_price' => $po['gs_upx'],
                                     'production_unit_id' => $po['unit_id'],
@@ -1037,7 +1042,7 @@ class ExportEntryController extends Controller
                 'c.stl_description',
                 'a.cat_no',
                 'a.inv_qty',
-                'a.unit_price',
+                'a.unit_price','a.actual_unit_price',
                 'a.cbm',
                 'a.gross_weight',
                 'a.net_weight',
@@ -2795,7 +2800,8 @@ class ExportEntryController extends Controller
                 $po->ffc_code = '';
                 $po->fob_date = $p->fob_date;
                 $po->custom_price = $p->upx;
-                $po->upx = $p->upx;
+                $po->upx = $po->lsa_status == 'LSA' ? number_format($p->upx - ($p->upx * 0.03),2,'.','') : $p->upx;
+                $po->actual_upx =  $p->upx;
                 $po->upx_uom = 'Pcs';
                 $po->actual_qty = $p->actual_qty;
                 $po->po_qty = $p->po_qty;
@@ -2902,11 +2908,17 @@ class ExportEntryController extends Controller
 
     public function buyer_address(int $buyer_id,int $country_id)
     {
-        $address = DB::table('buyer_addresses')->select('id',DB::raw("STRIP_TAGS(address) as address"))->where([['mr_buyer_id', $buyer_id],['country_id',$country_id]])->get();
-        if($address->isEmpty())
+        $buyer_address = DB::table('buyer_addresses')->where('type','NOT LIKE','%Apparel%')->select('id','type',DB::raw("STRIP_TAGS(address) as address"))->where([['mr_buyer_id', $buyer_id],['country_id',$country_id]])->get();
+        if($buyer_address->isEmpty())
         {
-            $address = DB::table('buyer_addresses')->select('id',DB::raw("STRIP_TAGS(address) as address"))->where('mr_buyer_id', $buyer_id)->get();
+            $buyer_address = DB::table('buyer_addresses')->where('type','NOT LIKE','%Apparel%')->select('id','type',DB::raw("STRIP_TAGS(address) as address"))->where('mr_buyer_id', $buyer_id)->get();
         }
+        $apparel_addresses = DB::table('buyer_addresses')->where('type','LIKE','%Apparel%')->select('id','type',DB::raw("STRIP_TAGS(address) as address"))->where([['mr_buyer_id', $buyer_id],['country_id',$country_id]])->get();
+        if($apparel_addresses->isEmpty())
+        {
+            $apparel_addresses = DB::table('buyer_addresses')->where('type','LIKE','%Apparel%')->select('id','type',DB::raw("STRIP_TAGS(address) as address"))->where('mr_buyer_id', $buyer_id)->get();
+        }
+       $address = collect($buyer_address)->merge($apparel_addresses);
         return response()->json($address);
 
     }

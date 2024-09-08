@@ -33,7 +33,7 @@ class ImportPaymentDataOracleTransfer extends Command
             ->leftJoin('mbmcomm.setup_lc_type as l','btb.lc_type_id','=','l.id')
             ->leftJoin('currencies as c','ba.currency_id','=','c.id')
             ->select('im.id','f.file_no as fno','btb.lc_number as ilc_nbr',
-            DB::raw("(CASE WHEN b.short_code='DBL' THEN 'DBM' WHEN b.short_code='HSBC' THEN 'HBC' ELSE b.short_code END) as bnk"),
+            DB::raw("(CASE WHEN b.short_code='DBL' THEN 'DBM' WHEN b.short_code='HSBC' THEN 'HBC' WHEN b.short_code='CTA' THEN 'CTB' ELSE b.short_code END) as bnk"),
             'btb.mr_cat_id',
             DB::raw('null as cod'),'s.sup_name as supp_name','s.sup_code as supplier',
             DB::raw("(CASE WHEN btb.lc_status = 'Local' THEN 'L' ELSE 'F' END) as fol"),

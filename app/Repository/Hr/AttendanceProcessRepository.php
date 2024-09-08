@@ -472,7 +472,6 @@ class AttendanceProcessRepository implements AttendanceProcessInterface
             $totalDay = 0;
         }
         
-        
         list($year,$month) = explode('-', $value['yearMonth']);
 
         if($value['as_status_date'] != null){
@@ -484,7 +483,10 @@ class AttendanceProcessRepository implements AttendanceProcessInterface
 
                 if($value['as_status'] == 1){
                     $firstDateMonth = $value['as_status_date'];
-                    $totalDay = $totalDay - ((int) $sDay-1);
+                    $calculateDay = $totalDay - ((int) $sDay-1);
+                    if($calculateDay > 0){
+                        $totalDay = $calculateDay;
+                    }
                     
                     if(date('Y-m', strtotime($value['yearMonth'].'-01')) == date('Y-m') && date('t', strtotime($value['yearMonth'].'-01')) > date('d')){
                         $lastDateMonth = date('Y-m-d');

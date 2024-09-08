@@ -477,12 +477,12 @@ class RollUpdateController extends Controller
             $rolls = DB::table('mbm_store_inventory.gate_in_details as gid')
                 ->select(
                     'gid.id as gi_child_id', 'gid.gate_in_id', 'gid.cm_pi_details_id', 'f.inspection_id', 'f.sup_roll_no', 
-                    'f.shrinkage_group', 'f.shade', 'f.before_wash_width', 'f.cutable_witdh', 'f.before_wash_length', 
+                    'f.shrinkage_group', 'f.shade', 'f.before_wash_width', 'f.before_wash_length', 
                     'f.avg_width', 'f.avg_length', 'f.avg_shrinkage_length', 'f.avg_shrinkage_width', 'f.remarks', 
                     'f.roll_no', 'f.lot_no', 'f.inv_yds', 'f.shrinkage_length', 'f.shrinkage_width', 
                     'f.after_clr_group_id as clr_id', 'f.total_point', 'f.avg_point', 'f.fabric_length', 
                     'gid.mr_cat_item_id as item_id', 'f.id as fab_id', 'f.stl_id', 'f.order_id', 'f.after_clr_group_id', 
-                    'f.after_clr_group_name', 'f.after_clr_group_code', 'f.art_id', 'f.order_id',
+                    'f.after_clr_group_name', 'f.after_clr_group_code', 'f.art_id', 'f.order_id', 'f.inv_width',
                     DB::raw('CASE WHEN f.act_width != null THEN f.act_width ELSE f.inv_width END as act_width'),
                     DB::raw('CASE WHEN f.act_yds != null THEN f.act_yds ELSE f.inv_yds END as act_yds')
                 )
@@ -550,7 +550,7 @@ class RollUpdateController extends Controller
                     $roll->clr_qty = $po->clr_qty ?? $roll->garment_qty;
                     $roll->clr_code = $po->clr_name ?? $roll->after_clr_group_name;
                 }
-
+                $roll->checked = false;
                 return $roll;
             });
 
@@ -610,6 +610,8 @@ class RollUpdateController extends Controller
         try {
             // dd($request->all());
             $filter = $request->search;
+            $selectedRolls = $request->selected_rolls;
+
             $flag = 0;
             $rolls = collect($request->rolls);
 
@@ -658,6 +660,14 @@ class RollUpdateController extends Controller
                 $rolls = collect($rolls)->whereIn('remarks_filter', $filter['remarks']);
                 $flag = 1;
             }
+            $rolls = collect($rolls)->map(function($q)use($selectedRolls){
+                if(in_array($q['roll_no'], $selectedRolls)){
+                    $q['checked'] = true;
+                }else{
+                    $q['checked'] = false;
+                }
+                return $q;
+            });
             $result['rolls'] = $rolls->values()->all();
             $result['shadeList'] = collect($result['rolls'])->pluck('shade_filter')->unique()->values()->toArray()??[];
             $result['shrinkageList'] = collect($result['rolls'])->pluck('shrinkage_filter')->unique()->values()->toArray()??[];
@@ -687,7 +697,9 @@ class RollUpdateController extends Controller
         $input = $request->fields;
         DB::beginTransaction();
         try {
-            $getRolls = collect($request->rolls)->pluck('roll_no')->unique()->values();
+            $requestRolls = collect($request->rolls)->whereIn('roll_no', $request->selected_roll_ids);
+
+            $getRolls = collect($requestRolls)->pluck('roll_no')->unique()->values();
             if(count($getRolls) == 0){
                 $data['message'] = 'No roll select!';
                 return response()->json($data);
@@ -701,13 +713,13 @@ class RollUpdateController extends Controller
             // dd($getInv, $getFab);
             $updateFab = [];
             $updateInv = [];
-            foreach ($request->rolls as $key => $roll) {
+            foreach ($requestRolls as $key => $roll) {
                 $p = [];
                 if($input['remarks'] != null && $input['remarks'] != ''){
                     $p['remarks'] = $input['remarks'];
                 }
-                if($input['shades'] != null && $input['shades'] != ''){
-                    $p['shades'] = $input['shades'];
+                if($input['shade'] != null && $input['shade'] != ''){
+                    $p['shade'] = $input['shade'];
                 }
                 if($input['shrinkage_group'] != null && $input['shrinkage_group'] != ''){
                     $p['shrinkage_group'] = $input['shrinkage_group'];
@@ -726,7 +738,7 @@ class RollUpdateController extends Controller
                         'keyval' => $invId,
                     ];
                 }
-                $p['cutable_witdh'] = $roll['cutable_witdh'];
+                $p['act_width'] = $roll['act_width'];
                 $p['before_wash_width'] = $roll['before_wash_width'];
                 // update/create fabric
                 if($fabId != ''){
@@ -737,6 +749,7 @@ class RollUpdateController extends Controller
                 }
                 
             }
+            // dd($updateFab, $updateInv);
             // update inspection fabric
             $chunkedFab = array_chunk($updateFab, 50);
             foreach ($chunkedFab as $key => $update) {
@@ -780,6 +793,12 @@ class RollUpdateController extends Controller
             $stockInsert = [];
             $stockUpdate = [];
             $rolls = $request->rolls;
+            $rolls = collect($rolls)->whereIn('roll_no', $request->selected_roll_ids);
+            
+            if(count($rolls) == 0){
+                $data['message'] = 'No roll select!';
+                return response()->json($data);
+            }
             $input = $request->fields;
             $ordIds = collect($rolls)->pluck('order_id')->unique();
             

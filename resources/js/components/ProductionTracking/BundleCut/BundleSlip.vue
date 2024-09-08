@@ -63,20 +63,21 @@
                                                                 <td colspan="2" class="td7" style="text-align: center;padding-right: 3px;"><b style="font-size: 6pt;">{{ part.delivery_dt }}</b></td>
                                                             </tr>
                                                             <tr>
-                                                                <td class="td5" style="font-size: 6pt;padding-left: 1px;padding-top:1px;padding-bottom:1px;">Pcs</td>
-                                                                <td class="td5" style="text-align: center;padding-right: 2px;padding-top:1px;padding-bottom:1px;"><b style="font-size: 6pt;"> {{ part.qty }}</b></td>
-                                                            </tr>
-                                                            <tr>
-                                                                <td class="td5 col1" style="font-size: 6pt;padding-left: 2px;vertical-align: top;" rowspan="2">Style</td>
-                                                                <td class="col2" rowspan="2" style="font-size: 6pt;vertical-align: top;word-wrap: break-word;white-space: normal;">{{ part.stl_remarks.substr(0,32) }}</td>
-                                                                <td class="td5 col3" style="font-size: 6pt;padding-left:1px;">Size:</td>
-                                                                <td class="td5 col4" style="text-align: center;white-space: nowrap;padding-right: 2px;">
+                                                                <td class="td5" style="font-size: 6pt;padding-left: 1px;padding-top:1px;padding-bottom:1px;">Size:</td>
+                                                                <td class="td5" style="text-align: center;padding-right: 2px;padding-top:1px;padding-bottom:1px;">
                                                                     <b style="font-size: 6pt;white-space: nowrap;">{{ part.size }} ({{ part.size_group }})</b>
                                                                 </td>
                                                             </tr>
                                                             <tr>
+                                                                <td class="td5 col1" style="font-size: 6pt;padding-left: 2px;vertical-align: top;" rowspan="2">Style</td>
+                                                                <td class="col2" rowspan="2" style="font-size: 6pt;vertical-align: top;word-wrap: break-word;white-space: normal;">{{ part.stl_remarks.substr(0,32) }}</td>
+
                                                                 <td class="td5 col3" style="padding-left:1px;"><b style="font-size: 6pt;">Bdl No</b></td>
                                                                 <td class="td5 col4" style="text-align: center;padding-right: 2px;"><b style="font-size: 6pt;">{{ part.bundle_no }}</b></td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="td5 col3" style="font-size: 6pt;padding-left:1px;">Pcs</td>
+                                                                <td class="td5 col4" style="text-align: center;white-space: nowrap;padding-right: 2px;"><b style="font-size: 6pt;"> {{ part.qty }}</b></td>
                                                             </tr>
                                                             <tr>
                                                                 <td class="td5 col1" style="font-size: 6pt;padding-left: 2px;">Color</td>

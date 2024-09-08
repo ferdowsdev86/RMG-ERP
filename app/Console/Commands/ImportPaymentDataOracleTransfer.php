@@ -39,7 +39,7 @@ class ImportPaymentDataOracleTransfer extends Command
             DB::raw("(CASE WHEN btb.lc_status = 'Local' THEN 'L' ELSE 'F' END) as fol"),
             'l.lc_type_name as lc_type',DB::raw("'U' as pay_trm"),DB::raw("CASE WHEN btb.interest_type = '1' THEN 'Y' ELSE 'N' END AS interest"),
             'im.transp_doc_no1 as tdno1','im.transp_doc_date as tdd',DB::raw("REPLACE(FORMAT(im.pkg_value,2),',','') as value"),
-            'ba.acceptance_date as acpdt',DB::raw("REPLACE(FORMAT(IFNULL(ba.dad_amount,0),2),',','') as amt_pd"),
+            'ba.acceptance_date as acpdt',DB::raw("ba.dad_amount as amt_pd"),
             'ba.dad_date as pmtdt',
             'ba.supplier_due_date as duedt',DB::raw("'MCN' as xx"),
             // DB::raw("(CASE WHEN btb.mr_cat_id = '1' THEN 'FAB' WHEN btb.mr_cat_id = '2' THEN 'ACC' btb.mr_cat_id = '1,2' THEN 'FAB_ACC' ELSE 'ACC' END) as xx1"),

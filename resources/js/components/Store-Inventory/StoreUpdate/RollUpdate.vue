@@ -53,6 +53,29 @@
                 <div v-if="summary_expand" class="panel-body">
                     <div class="row">
                         <div class="col-7">
+                            <h6>Order Allocation</h6>
+                            <table class="table table-bordered table-sm" id="app-table" >
+                                <thead>
+                                    <tr>
+                                        <th>Style</th>
+                                        <th>Order</th>
+                                        <th>Garment Qty</th>
+                                        <th>Consumption</th>
+                                        <th>Total Yds</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="sum in base_result.orderData">
+                                        <td>{{ sum.stl_no }}</td>
+                                        <td>{{ sum.order_code }}</td>
+                                        <td>{{ sum.qty }}</td>
+                                        <td>{{ sum.consumption }}</td>
+                                        <td>{{ Math.round(sum.qty*sum.consumption) }}</td>
+                                        
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <hr>
                             <table class="table table-bordered table-sm" id="app-table" >
                                 <tr>
                                     <th>Challan No</th>

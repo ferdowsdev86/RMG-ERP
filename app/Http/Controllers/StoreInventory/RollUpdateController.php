@@ -482,6 +482,7 @@ class RollUpdateController extends Controller
             $dirGateIn = collect($challanList)->where('direct_status', 1)->pluck('gi_id')->flatten()->unique()->all();
             $consignmentGateIn = collect($challanList)->where('direct_status', 0)->pluck('gi_id')->flatten()->unique()->all();
             $importMasterIds = collect($challanList)->where('direct_status', 0)->pluck('import_master_id')->unique()->all();
+            
             $orderInfo = [];
             if (!empty($dirGateIn)) {
                 $dirGateInOrderInfo = DB::table('mbm_store_inventory.direct_gate_in_child as dgic')
@@ -493,13 +494,14 @@ class RollUpdateController extends Controller
                     ->toArray();
                 $orderInfo = array_merge($orderInfo, $dirGateInOrderInfo);
             }
-
+            
             // Fetch order information for consignment gate-ins
             if (!empty($importMasterIds)) {
-                $consignmentOrderInfo = DB::table('mbmcomm.import_child_pi as pi')
-                    ->whereIn('import_master_id', $importMasterIds)
-                    ->select('cm_pi_details_id', 'order_id', 'garment_qty as qty', 'clr_id', 'consumption', 'mr_cat_item_id as item_id')
-                    ->groupBy('cm_pi_details_id')
+                $consignmentOrderInfo = DB::table('mbmcomm.import_child as ic')
+                    ->leftJoin('mbmcomm.import_child_pi as pi', 'ic.id', 'pi.import_child_id')
+                    ->whereIn('ic.import_id', $importMasterIds)
+                    ->select('pi.cm_pi_details_id', 'pi.order_id', 'pi.garment_qty as qty', 'pi.clr_id', 'pi.consumption', 'pi.mr_cat_item_id as item_id')
+                    ->groupBy('pi.cm_pi_details_id')
                     ->get()
                     ->toArray();
                 $orderInfo = array_merge($orderInfo, $consignmentOrderInfo);
@@ -522,10 +524,11 @@ class RollUpdateController extends Controller
             foreach ($orderRef as $key => $refOrder) {
                 $metaData = (array)json_decode($refOrder->meta_data);
                 $getOrd = $orderKeyList[$refOrder->order_id]??'';
+
                 foreach ($metaData as &$item) {
-                    $item['cm_pi_details_id'] = $getOrd->cm_pi_details??'';
-                    $item['consumption'] = $getOrd->consumption??0;
-                    $item['item_id'] = $getOrd->item_id??0;
+                    $item->cm_pi_details_id = $getOrd->cm_pi_details_id??'';
+                    $item->consumption = $getOrd->consumption??0;
+                    $item->item_id = $getOrd->item_id??0;
                 }
                 $refOrd = array_merge($refOrd, $metaData);
             }
@@ -534,7 +537,6 @@ class RollUpdateController extends Controller
                 $ordIds = collect($orderInfo)->pluck('order_id')->values();
             }
 
-            // dd($orderInfo, $orderRefWiseQty);
             // Retrieve purchase orders
             $getPO = DB::table('mr_purchase_order as p')
                 ->select('p.mr_order_entry_order_id', 'p.clr_id', 'c.clr_name', 'c.clr_addt_name', DB::raw('SUM(p.po_qty) as clr_qty'))
@@ -589,7 +591,12 @@ class RollUpdateController extends Controller
             // Retrieve order IDs and related data
             $getOrdIds = $rolls->pluck('order_id')->unique();
             $getArticle = article_by_id();
-            $getOrder = DB::table('mr_order_entry')->whereIn('order_id', $ordIds)->pluck('order_code', 'order_id');
+            $getOrder = DB::table('mr_order_entry as o')
+                ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+                ->whereIn('o.order_id', $ordIds)
+                ->select('o.order_code', 'o.order_id', 'o.mr_style_stl_id as stl_id', 's.stl_no')
+                ->get()
+                ->keyBy('order_id');
             $stInventory = [];
             if(count($getOrdIds) > 0){
                 $stInventory = DB::table('mbm_store_inventory.st_inventory as si')
@@ -602,10 +609,13 @@ class RollUpdateController extends Controller
             
             $orderInfo = collect($orderInfo)->map(function($q)use($getOrder){
                 if(!isset($q->order_code)){
-                    $q->order_code = $getOrder[$q->order_id]??'';
+                    $q->order_code = $getOrder[$q->order_id]->order_code??'';
+                    $q->stl_no = $getOrder[$q->order_id]->stl_no??'';
+                    $q->stl_id = $getOrder[$q->order_id]->stl_id??'';
                 }
                 return $q;
             });
+            
             // Map rolls with additional data
             
             $rolls = $rolls->map(function ($roll) use ($stInventory, $getOrder, $getArticle, $b_id, $orderPoData, $getGiChildPi, $gate_info) {
@@ -615,8 +625,18 @@ class RollUpdateController extends Controller
                 $roll->b_id = $b_id;
                 $roll->challan_no = $gate_info[$roll->gate_in_id]?$gate_info[$roll->gate_in_id]['challan_no']:null;;
                 $roll->art_name = $getArticle[$roll->art_id]->art_name ?? '(Blank)';
-                $roll->order_no = $getOrder[$roll->order_id] ?? '';
-                $roll->order_filter = $getOrder[$roll->order_id] ?? '(Blank)';
+                if(isset($getOrder[$roll->order_id])){
+                    $roll->stl_id = $getOrder[$roll->order_id]->stl_id??null;
+                    $roll->stl_no = $getOrder[$roll->order_id]->stl_no??null;
+                    $roll->order_no = $getOrder[$roll->order_id]->order_code??null;
+                    $roll->order_filter = $getOrder[$roll->order_id]->order_code??'(Blank)';
+                }else{
+                    $roll->stl_id = '';
+                    $roll->stl_no = '';
+                    $roll->order_no = '';
+                    $roll->order_filter = '(Blank)';
+                }
+                
                 $roll->shade_filter = $roll->shade ?? '(Blank)';
                 $roll->shrinkage_filter = $roll->shrinkage_group ?? '(Blank)';
                 $roll->cutable_witdh_filter = $roll->cutable_witdh ?? '(Blank)';

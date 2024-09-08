@@ -195,13 +195,12 @@ class ShadeShrinkageController extends Controller
         if ($request->has('action') && $request->action == 'download') {
             // return download response;
         }
-        
+
         // gather the rolls accordint to parameter for shade shrinkage
         $gateIns = collect($request->challan_id)->pluck('gi_id')->unique()->toArray();
         $unitId = $request->unit_id;
         $arts = $request->article_id;
         $clrs = $request->color_id;
-        
         
         $rows = collect($request->rows)->map(function ($row) {
             return collect(json_decode($row));
@@ -210,7 +209,7 @@ class ShadeShrinkageController extends Controller
         $gateInIds = $gateIns;
         $referenceClrIds = $clrs;
 
-        $data['inspection_data'] = DB::table('mbm_store_inventory.fabric_color_rolls AS fcr')
+        $query = DB::table('mbm_store_inventory.fabric_color_rolls AS fcr')
                                         ->select(
                                             "fcr.id",
                                             "fcr.fc_id",
@@ -252,9 +251,17 @@ class ShadeShrinkageController extends Controller
                                         )
                                         ->leftJoin('mbm_store_inventory.fabric_colors AS fc', 'fcr.fc_id', 'fc.id')
                                         ->leftJoin('mbm_store_inventory.gate_in AS g', 'fc.gi_id', 'g.id')
-                                        ->whereIn('fc.gi_id', $gateInIds)
-                                        ->whereIn('fc.pm_clr_id', $referenceClrIds)
-                                        ->orderBy('g.challan_no')
+                                        ->whereIn('fc.gi_id', $gateInIds);
+
+        if (!is_null($referenceClrIds)) {
+            $query = $query->whereIn('fc.pm_clr_id', $referenceClrIds);
+        }
+
+        if (!is_null($arts)) {
+            $query = $query->whereIn('fcr.art_id', $arts);
+        }
+                                        
+        $data['inspection_data'] = $query->orderBy('g.challan_no')
                                         ->orderBy('fcr.roll_no')
                                         ->get();
 

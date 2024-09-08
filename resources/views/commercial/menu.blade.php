@@ -300,7 +300,7 @@ $segment5 = request()->segment(5);
         </li>
         @endif
         @if (auth()->user()->canany(['Commercial Setup', 'Bank Account Type', 'BTB From Date', 'Buyer Address', 'Cash Incentive Country',
-         'CNF Agent', 'CNF Agent Contact', 'Courier Service Name', 'Currency', 'Export Hub Name', 'Inco Term', 'Insurance Company Name',
+         'CNF Agent', 'CNF Agent Contact', 'Courier Service Name', 'Courier Charges', 'Currency', 'Export Hub Name', 'Inco Term', 'Insurance Company Name',
           'LC Payment Type', 'LC Type', 'Passbook Volume', 'File List', 'Garment HS Code', 'Vessel', 'Shipping Company','Stuffing Location']))
         <li class="menu-level @if ($segment2 == 'setup' || $segment1 == 'country_dc_code'|| $segment1 == 'port') active @endif">
             <a href="#setup" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-tools"></i><span>Setup</span><i class="las la-angle-right iq-arrow-right"></i></a>
@@ -409,6 +409,9 @@ $segment5 = request()->segment(5);
 				@if (auth()->user()->canany(['Shipping Company']))
                 <li class="@if ($segment2 == 'setup' && $segment3 == 'shipping_company') active @endif">
                     <a href="{{ url('commercial/setup/shipping_company') }}"><i class="las la-folder-plus"></i>Shipping Company</a>
+                </li>
+                <li class="@if ($segment2 == 'setup' && $segment3 == 'courier_charges') active @endif">
+                    <a href="{{ url('commercial/setup/courier_charges') }}"><i class="las la-folder-plus"></i>Shipping Charges</a>
                 </li>
 				@endif
 

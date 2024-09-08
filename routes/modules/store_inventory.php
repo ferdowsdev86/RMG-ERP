@@ -80,6 +80,14 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/export-PDF', 'ChallanReceivedController@exportPDF');
         Route::get('/export-Print', 'ChallanReceivedController@exportPrint');
     });
+    //Initial Inventory Fabric
+    Route::get('initial-inventory-fabric','FabricInitialInventoryController@index');
+    Route::get('initial-inventory-fabric-list','FabricInitialInventoryController@list');
+    Route::get('initial-inventory-fabric-gate-in-data/{id}','FabricInitialInventoryController@gate_in_data');
+    Route::post('initial-inventory-fabric-packing-data-store','FabricInitialInventoryController@packingDataStore');
+    Route::post('initial-inventory-fabric-head-cut-update','FabricInitialInventoryController@head_cut_roll_data_update');
+    Route::get('initial-inventory-fabric-package-roll-list/{id}','FabricInitialInventoryController@package_roll_list');
+    Route::get('initial-inventory-fabric-head-cut-excel/{gi_id}/{clr_id}', 'FabricInitialInventoryController@export_head_cut');
 
     Route::group(['prefix' => 'initial_inventory'], function () {
         Route::resource('/', InitialInventoryController::class);

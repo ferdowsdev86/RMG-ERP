@@ -3,6 +3,7 @@ namespace App\Http\Controllers;
 
 use DB;
 use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
 
 class ReportController extends Controller{
 
@@ -214,45 +215,50 @@ class ReportController extends Controller{
     }
 
     //GRN Monitoring
-    public function grn_monitoring($from = null, $to = null){
+    public function grn_monitoring(Request $e){
         $data['data'] = [];
-        if($from & $to){
-            $from = $from.' 00:00:01';
-            $to = $to.' 23:59:59';
-            $qry = DB::table('pms.goods_received_notes as grn')
-            ->join('pms.purchase_orders as po', 'grn.purchase_order_id', 'po.id')
-            ->select(
-                'po.reference_no',
-                'grn.id',
-                'grn.grn_reference_no',
-                'grn.grn_date'
-            )
-            ->whereBetween('grn.grn_date', [$from, $to])
-            ->paginate(50);
+        $qry = DB::table('pms.goods_received_notes as grn')
+        ->join('pms.purchase_orders as po', 'grn.purchase_order_id', 'po.id')
+        ->select(
+            'po.reference_no as po_no',
+            'grn.id',
+            'grn.grn_reference_no as grn_no',
+            'grn.grn_date'
+        );
 
-            foreach($qry as $ftc){
-                $j_check = DB::table('pms.entries as e')
-                    ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
-                    ->join('pms.entry_types as et', 'et.id', 'e.entry_type_id')
-                    ->select(
-                        'e.code',
-                        'e.id',
-                        'et.name'
-                    )
-                    ->where('e.subject_id', $ftc->id)
-                    ->where('e.subject_type', 'pms_grn');
-
-                $data['data'][] = [
-                    "grn_date" => $ftc->grn_date,
-                    "po_reference_no" => $ftc->reference_no,
-                    "grn_reference_no" => $ftc->grn_reference_no,
-                    "journal_code" => $j_check->exists() ? $j_check->first()->code : '',
-                    "entry_id" => $j_check->exists() ? $j_check->first()->id : '',
-                    "entry_type" => $j_check->exists() ? $j_check->first()->name : ''
-                ];
-            }
-            return $data;
+        if($e->po_no){
+            $qry = $qry->where('po.reference_no', 'like', '%'. $e->po_no .'%');
         }
+
+        if($e->grn_no){
+            $qry = $qry->where('grn.grn_reference_no', 'like', '%'. $e->grn_no .'%');
+        }
+
+        if($e->from & $e->to){
+            $qry = $qry->whereBetween('grn.grn_date', [$e->from.' 00:00:01', $e->to.' 23:59:59']);
+        }
+        
+        $qry = $qry->orderBy('grn.grn_date', 'desc')->paginate(10);
+
+        foreach($qry as $ftc){
+            $jcheck = DB::table('pms.entries as e')
+                ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
+                ->join('pms.entry_types as et', 'et.id', 'e.entry_type_id')
+                ->select('e.code', 'e.id', 'et.name')
+                ->where('e.subject_id', $ftc->id)
+                ->where('e.subject_type', 'pms_grn');
+
+            $data['data'][] = [
+                "grn_date" => $ftc->grn_date,
+                "po_no" => $ftc->po_no,
+                "grn_no" => $ftc->grn_no,
+                "jr_id" => $jcheck->exists() ? $jcheck->first()->id : '',
+                "j_code" => $jcheck->exists() ? $jcheck->first()->code : '',                
+                "j_type" => $jcheck->exists() ? $jcheck->first()->name : ''
+            ];
+        }
+
+        $data['links'] = $qry->links();
         return view('report.grn-monitoring', $data);
     }
 
@@ -679,9 +685,11 @@ class ReportController extends Controller{
                 'currencies.currency_name as currency',
                 'currencies.currency_symbol as symbol'
             )
-            ->whereBetween('transp_doc_date', [$from, $to])
-            ->orderBy("transp_doc_date", "asc")
-            ->paginate(50);
+            ->whereBetween('im.transp_doc_date', [$from, $to])
+            //->whereNotNull('im.delivery')
+            //->whereNotNull('im.container_unstaff_date')
+            ->orderBy("im.transp_doc_date", "asc")
+            ->paginate(150);
             
             $data['data'] = [];
             foreach($qry as $ftc){                

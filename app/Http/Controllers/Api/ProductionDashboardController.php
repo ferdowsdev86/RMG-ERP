@@ -68,12 +68,12 @@ class ProductionDashboardController extends Controller
     public function lineByUnit(Request $request){
         // return $request->all();
         $query = DB::table('cuttingedgedb.hr_att_line_device as m')
-        ->select('b.as_line_id', 'l.hr_line_name')
+        ->select('m.line_id', 'l.hr_line_name')
         ->leftJoin('hr_as_basic_info AS b', 'b.as_id', 'm.as_id')
-        ->leftJoin('hr_line AS l', 'l.hr_line_id', '=', 'b.as_line_id')
-        ->where('m.in_date', $request->date)
-        ->where('b.as_unit_id', $request->unit)
-        ->whereNull('m.out_time')
+        ->leftJoin('hr_line AS l', 'l.hr_line_id', '=', 'm.line_id')
+        // ->where('m.in_date', $request->date)
+        // ->where('b.as_unit_id', $request->unit)
+        // ->whereNull('m.out_time')
         ->distinct()
         ->get();
 

@@ -542,7 +542,7 @@ class ShippingController extends Controller
         if($accountInfo['des'] == 'TRE to RE'){
             $buyer_ledger = (object)[
                 'supplier_id' => $data->buyer_id,
-                'date' => date('Y-m-d'),
+                'date' => $data->bl_date,
                 'debit' => $total_amount,
                 'credit' => 0,
                 'payment_type' => 'bank-transfer',

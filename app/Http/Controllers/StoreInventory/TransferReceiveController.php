@@ -49,6 +49,7 @@ class TransferReceiveController extends Controller
     public function listData(Request $request)
     {
         // Start implementing manual pagination
+        $myUnitPermissions = auth()->user()->unit_permissions();
         $page = 1;
         if ($request->has('page')) {
             $page = (int)$request->page;
@@ -63,45 +64,37 @@ class TransferReceiveController extends Controller
 
         $limit = $page * $perPage;
 
-        $data = DB::table('mbm_production.pr_challan_master as m')
-                    ->select(DB::raw("CASE WHEN m.unit_id = 1 THEN 'MBM' WHEN m.unit_id = 2 THEN 'CEIL' WHEN m.unit_id = 3 THEN 'AQL' END as source_unit"), 
-                            "m.challan_no as transfer_challan_no", "m.challan_date", "m.destination", "m.total_rolls", "m.total_roll_qty", "m.gi_id", 
-                            "m.new_gi_id", "gi.gate_in_code as new_gate_in_code", "gi.challan_no as gate_in_challan_no", "gi.status",
+        $data = DB::table('mbm_store_inventory.transfer_challans as m')
+                    ->select(DB::raw("CASE WHEN m.from_unit_id = 1 THEN 'MBM' WHEN m.from_unit_id = 2 THEN 'CEIL' WHEN m.from_unit_id = 3 THEN 'AQL' END as source"),
+                    DB::raw("CASE WHEN m.to_unit_id = 1 THEN 'MBM' WHEN m.to_unit_id = 2 THEN 'CEIL' WHEN m.to_unit_id = 3 THEN 'AQL' END as destination"),
+                            "m.challan_no as transfer_challan_no", DB::raw("DATE_FORMAT(m.challan_date,'%d-%b-%y %h:%i%p') AS challan_date"),
+                            "m.total_rolls", "m.total_roll_qty", "m.gi_id",
+                           "gi.gate_in_code", "gi.challan_no as gate_in_challan_no", "gi.status",
                             DB::raw("CASE WHEN gi.status = 0 THEN false ELSE true END as is_received"))
-                    ->leftJoin("mbm_store_inventory.gate_in as gi", "m.new_gi_id", "gi.id")
-                    ->where('challan_type', 3) // transfered
+                    ->leftJoin("mbm_store_inventory.gate_in as gi", "m.gi_id", "gi.id")
+                    // ->where('challan_type', 3) // transfered
                     ->where('gi.status', '<>', NULL)
-                    ->orderBy('gi.status', 'ASC')
-                    ->orderBy('m.created_at', 'DESC')
-                    ->orderBy('m.challan_date', 'ASC');
+                    ->where(function ($q) use ($myUnitPermissions) {
+                        return $q->whereIn('m.to_unit_id', $myUnitPermissions);
+                    })
+                    ->orderByDesc('m.id', 'DESC');
 
         $totalRecords = $data->count();
-        
+
         $data = $data->offset($offset)
                     ->limit($limit)
                     ->get();
 
-        $sourceGateIn = $data->pluck('gi_id')->toArray();
+        // $sourceGateIn = $data->pluck('gi_id')->toArray();
 
-        $sourceGateInCodes = DB::table("mbm_store_inventory.gate_in as gi")
-                                ->select("id", "gate_in_code")->whereIn("gi.id", $sourceGateIn)
-                                ->get()->keyBy('id')->toArray();
-        
+        // $sourceGateInCodes = DB::table("mbm_store_inventory.gate_in as gi")
+        //                         ->select("id", "gate_in_code")->whereIn("gi.id", $sourceGateIn)
+        //                         ->get()->keyBy('id')->toArray();
+
         $serial = $offset + 1;
-        $data = $data->map(function ($_data) use ($sourceGateInCodes, &$serial) {
+        $data = $data->map(function ($_data) use (&$serial) {
             $_data->serial = $serial;
-            $_data->source_gate_in_code = $sourceGateInCodes[$_data->gi_id]->gate_in_code;
-            $_data->source = (object)[
-                'unit' => $_data->source_unit,
-                'gate_in' => $_data->source_gate_in_code,
-            ];
-            $_data->destination = (object)[
-                'unit' => $_data->destination,
-                'gate_in' => $_data->new_gate_in_code,
-            ];
-
             $serial++;
-
             return $_data;
         });
 

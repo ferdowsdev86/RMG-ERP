@@ -25,17 +25,32 @@
     <link rel="stylesheet" href="{{asset('assets/css/bootstrap-datepicker-1-9-0.min.css')}}" media="screen, print">
 
     <style>
-        .notifyjs-cornerm, #toast-container, .notifyjs-corner {
+         .notifyjs-cornerm, #toast-container, .notifyjs-corner {
             z-index: 999999999999 !important;
          }
          .select2-dropdown {
             z-index: 999999999999999 !important;
          }
-        @media only screen and (max-width: 990px) {
+         @media only screen and (max-width: 990px) {
             div#breadcrumbs {
                 margin-top: -102px;
             }
-        }
+         }
+
+         label.custom-input-label{
+            position: absolute;
+            top: -10px;
+            left: 25px;
+            background: #FFF;
+            padding: 0 5px;
+            color: #004a97;
+            font-size: 12px;
+            font-family: verdana;
+            z-index: 9;
+         }
+         input::placeholder {
+            -size: 13px;
+         }
 
     </style>
 </head>
@@ -278,7 +293,7 @@
             ){
                 value.focus();
             })
-        })
+        });
     </script>
 
 </body>

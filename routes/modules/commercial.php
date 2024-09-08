@@ -142,8 +142,8 @@ Route::group(['prefix' => 'commercial/import/local_chalan', 'namespace' => 'Comm
 Route::group(['prefix' => 'commercial/import/local_chalan', 'namespace' => 'Commercial\Import\ChalanData'], function () {
     Route::resource('packing', 'PackingController');
     Route::get('package_roll_list', 'PackingController@package_roll_list');
-    Route::post('package_roll_draft', 'PackingController@package_roll_draft');
     Route::post('package_roll_store', 'PackingController@package_roll_store');
+    Route::get('supplier-articles/{supplier_id}', 'PackingController@supplierArticles');
 });
 Route::group(['prefix' => 'commercial/import/local_chalan', 'namespace' => 'Commercial\Import\ChalanData'], function () {
     Route::resource('carton', 'CartonController');
@@ -610,6 +610,17 @@ Route::resource('commercial/setup/cnf_agent_contact', 'Commercial\Setup\CnfAgent
 Route::get('commercial/setup/cnf_agent_contact_list', 'Commercial\Setup\CnfAgentContactController@list');
 Route::resource('commercial/setup/courier_service_name', 'Commercial\Setup\CourierServiceNameController');
 Route::get('commercial/setup/courier_service_name_list', 'Commercial\Setup\CourierServiceNameController@list');
+
+//shipping charges start
+Route::get('commercial/setup/courier_charges', 'Commercial\Setup\CourierServiceNameController@courier_charge_list');
+Route::get('commercial/setup/courier_charges/create', 'Commercial\Setup\CourierServiceNameController@courier_charge_create');
+Route::get('commercial/setup/courier_charges/edit/{id}', 'Commercial\Setup\CourierServiceNameController@courier_charge_create');
+Route::get('get-country-wise-cities/{id}', 'Commercial\Setup\CourierServiceNameController@get_cities');
+Route::post('commercial/setup/courier_charges/store', 'Commercial\Setup\CourierServiceNameController@courier_charge_store');
+Route::get('get-courier-countries/{id}', 'Commercial\Setup\CourierServiceNameController@get_courier_countries');
+Route::get('get-courier-rate', 'Commercial\Setup\CourierServiceNameController@get_courier_rate');
+//shipping charges end
+
 Route::resource('commercial/setup/currency', 'Commercial\Setup\CurrencyController');
 Route::get('commercial/setup/currency_list', 'Commercial\Setup\CurrencyController@list');
 Route::resource('commercial/setup/export_hub_name', 'Commercial\Setup\ExportHubNameController');

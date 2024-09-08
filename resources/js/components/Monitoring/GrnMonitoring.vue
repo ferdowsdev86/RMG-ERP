@@ -3,7 +3,7 @@
         <div class="col-sm-12">
             <div class="panel panel-info">
                 <div class="card-header mb-2">
-                    <h3 class="card-title mb-0">Local Purchase Monitoring</h3>
+                    <h3 class="card-title mb-0">GRN Monitoring</h3>
                 </div>
                 <div class="panel">
                     <div class="panel-body py-1">
@@ -76,8 +76,8 @@
                                     <tr class="text-center">
                                         <th rowspan="2">Sl</th>
                                         <th rowspan="2">GRN Date</th>
-                                        <th rowspan="2">PO Reference No</th>
-                                        <th rowspan="2">GRN Rerefence No</th>
+                                        <th rowspan="2">PO No</th>
+                                        <th rowspan="2">GRN No</th>
                                         <th colspan="3">Journal Code</th>
                                     </tr>
                                 </thead>
@@ -88,10 +88,10 @@
                                     <tr v-else v-for="(ftc, i) in rsp_data" :key="i">
                                         <td class="text-center">{{ ++i }}</td>
                                         <td class="text-center">{{ ftc.grn_date }}</td>
-                                        <td>{{ ftc.po_reference_no }}</td>
-                                        <td>{{ ftc.grn_reference_no }}</td>
+                                        <td>{{ ftc.po_no }}</td>
+                                        <td>{{ ftc.grn_no }}</td>
                                         <td class="text-center">
-                                            <a @click="getShortDetails(ftc.entry_type, ftc.journal_code, ftc.entry_id)" v-if="ftc.journal_code" class="text-primary">{{ ftc.journal_code }}</a>
+                                            <a @click="getShortDetails(ftc.jtype, ftc.jcode, ftc.jid)" v-if="ftc.jcode" class="text-primary">{{ ftc.jcode }}</a>
                                             <span v-else class="fa fa-times-circle fa-2x text-danger"></span>
                                         </td>
                                     </tr>
@@ -99,6 +99,9 @@
                             </table>
                         </div>
                     </div>
+                </div>
+                <div class="row mt-2 mx-2">
+                    <div class="col-md-12 pb-0" v-html="links"></div>
                 </div>
                 <div class="row">
                     <div class="col-lg-12">
@@ -271,7 +274,7 @@ export default {
             },
         };
     },
-    props: [],
+    props: ['links'],
     mounted() {
         this.loading = false;
     },

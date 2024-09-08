@@ -65,7 +65,6 @@
                             <label>Audit Status</label>
                             <select class="form-control" name="bsts">
                                 <option value="">Select</option>
-                                <option value="0" @if($bsts == '0') selected @endif>Pending</option>
                                 <option value="1" @if($bsts == 1) selected @endif>Send to Audit</option>
                                 <option value="2" @if($bsts == 2) selected @endif>Audited</option>
                                 <option value="3" @if($bsts == 3) selected @endif>Rejected by Audit</option>
@@ -144,7 +143,7 @@
                                     @foreach($data as $k => $ftc)
                                     <tr>
                                         <td class="text-center">{{ $k + 1 }}</td>                                        
-                                        <td>{{ $ftc->supplier.' ('.$ftc->sup_id.')' }}</td>
+                                        <td>{{ $ftc->supplier }}</td>
                                         <td>{{ $ftc->po_no }}</td>
                                         <td class="text-center">{{ $ftc->bill_no }}</td>
                                         <td class="text-center">{{ $ftc->bill_date }}</td>
@@ -152,7 +151,7 @@
                                         @if($ftc->bill_status == 1)
                                             <label class="badge badge-success">Submitted</label>
                                         @else 
-                                        <label class="badge badge-danger">Not Submitted</label>
+                                            <label class="badge badge-danger">Not Submitted</label>
                                         @endif
                                         </td>
                                         <td class="text-center">
@@ -172,7 +171,7 @@
                                     </tr>
                                     @endforeach
                                 </tbody>
-                                <thead>
+                                <tfoot>
                                     <tr class="text-center">
                                         <th></th>
                                         <th></th>
@@ -185,7 +184,7 @@
                                         <th class="text-right">Total</th>
                                         <th class="text-right">{{ number_format($data->sum('grn_value'), 2) }}</th>
                                     </tr>
-                                </thead>
+                                </tfoot>
                             </table>
                         </div>
                     </div>

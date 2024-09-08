@@ -85,7 +85,16 @@ class ChartOfAccountsController extends Controller
         DB::beginTransaction();
         try{
             $account = new ChartOfAccount();
-            $account->fill($request->all());
+            $account->account_group_id = $request->account_group_id;
+            $account->code = $request->code;
+            $account->name = $request->name;
+            $account->opening_balance_date = $request->date;
+            $account->opening_balance_time = $request->time;
+            $account->type = $request->type;
+            $account->opening_balance = $request->opening_balance;
+            $account->unit_id = $request->unit_id;
+            $account->notes = $request->notes;
+            //$account->fill($request->all());
             $account->bank_or_cash = isset($request->bank_or_cash) ? 1 : 0;
             $account->reconciliation = isset($request->reconciliation) ? 1 : 0;
             $account->exchange_rate_id = getExchangeRates($request->currency_id, $request->date, $request->time)['rate']->id;

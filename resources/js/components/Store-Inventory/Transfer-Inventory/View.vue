@@ -51,9 +51,9 @@
                     <div class="px-4" v-else id="printArea">
                         <div class="d-flex flex-row-reverse">
                             <div>
-                                <img class="unit-logo" style="height: 80px"
-                                    :src="'../../..' + item.hr_unit_logo"
-                                    :alt="item.hr_unit_short_name" />
+                                <img class="unit-logo" style="height: 60px"
+                                    :src="'../../..' + unit.from_unit_logo"
+                                    :alt="unit.from_unit_name" />
                             </div>
                         </div>
 
@@ -63,15 +63,11 @@
                                 <td style="width: 50%">
                                     Factory Address :<br />
                                     {{
-                                            item.hr_unit_name
+                                            unit.from_unit_name
                                     }}
                                     <br />
                                     {{
-                                            item.hr_unit_address
-                                    }}
-                                    <br />
-                                    {{
-                                            item.hr_unit_telephone
+                                            unit.from_unit_address
                                     }}
                                 </td>
                                 <td style="
@@ -80,8 +76,8 @@
                                         padding-left: 35px;
                                     ">
                                     To Address : <br />
-                                    {{ item.to_hr_unit_name }} <br />
-                                    {{ item.to_hr_unit_address }}
+                                    {{ unit.to_unit_name }} <br />
+                                    {{ unit.to_unit_address }}
                                 </td>
                             </tr>
                         </table>
@@ -135,19 +131,6 @@
                                     {{ item.vehicle_no }}
                                 </td>
                             </tr>
-                            <tr>
-                                <td>
-                                    Total Roll:
-                                    {{ item.total_rolls }}
-                                </td>
-                                <td>
-                                    Total Qty:
-                                    {{ item.total_roll_qty }} Yds.
-                                </td>
-                                <td>
-
-                                </td>
-                            </tr>
                         </table>
                         <table class="table table-sm table-bordered mt-2" style="width:100%;" :border="view_type === 'excel' ? 1 : 0">
                             <thead>
@@ -176,6 +159,10 @@
                                             <td class="text-center">{{roll.inv_yds}}</td>
                                         </tr>
                                     </template>
+                                    <tr>
+                                        <td colspan="7" style="text-align: right;"><b>Total</b></td>
+                                        <td style="text-align: center;"><b>{{ item.total_roll_qty }}</b></td>
+                                    </tr>
                                 </template>
                                 <template v-else><tr><td colspan="8" class="text-center text-danger font-weight-bold">No Data Available</td></tr></template>
 
@@ -222,6 +209,7 @@ export default {
         return {
             loader: true,
             item: {},
+            unit:{},
             view_type:'print'
         };
     },
@@ -231,6 +219,15 @@ export default {
             .then((response) => {
                 this.loader = false;
                 this.item = response.data;
+                const from_unit = this.$parent.attributes.units.find(u => parseInt(u.hr_unit_id) === parseInt(this.item.from_unit_id));
+                const to_unit = this.$parent.attributes.units.find(u => parseInt(u.hr_unit_id) === parseInt(this.item.to_unit_id));
+                this.unit = {
+                    from_unit_name: from_unit.hr_unit_name,
+                    from_unit_address: from_unit.hr_unit_address,
+                    from_unit_logo: from_unit.hr_unit_logo,
+                    to_unit_name: from_unit.hr_unit_name,
+                    to_unit_address: from_unit.hr_unit_address
+                }
             });
     },
     computed: {},

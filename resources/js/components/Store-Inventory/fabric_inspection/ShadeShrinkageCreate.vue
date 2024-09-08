@@ -14,7 +14,7 @@
                                         <div class="col-5">
                                             <div class="row">
                                                 <div class="col-4" style="position: relative; padding-bottom: 0;">
-                                                    <button type="button" class="btn btn-info"><i class="las la-save"></i> Save as File</button>
+                                                    <button type="button" class="btn btn-info" disabled><i class="las la-save"></i> Save as File</button>
                                                 </div>
                                                 <div class="col-5" style="padding-bottom: 0;">
                                                     <div class="form-group has-float-label select-search-group" style="background:red">
@@ -34,10 +34,14 @@
                                                             class="fa fa-arrow-down" aria-hidden="true"></i></button>
                                                 </div>
                                                 <div class="col-8" style="padding-top: 0px;">
-                                                    <a target="_blank" type="button" class="btn btn-sm btn-danger text-white" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="MBM Shrinkage Report"> <i class="las la-file-excel"></i></a>
-                                                    <a target="_blank" type="button" class="btn btn-sm btn-info text-white" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="MBM Shrinkage Report"> <i class="las la-file-excel"></i></a>
-                                                    <a target="_blank" type="button" class="btn btn-sm btn-success text-white" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="Shrinkage Report"> <i class="las la-file-excel"></i></a>
-                                                    <a target="_blank" type="button" class="btn btn-sm btn-warning text-white" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="CEIL Shrinkage Report"> <i class="las la-file-excel"></i></a>
+                                                    <a target="_blank" type="button" class="btn btn-sm btn-danger text-white" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="MBM Shrinkage Report" :href="`${currentUrl}&acrion=download&type=3`"> <i class="las la-file-excel"></i></a>
+
+                                                    <a target="_blank" type="button" class="btn btn-sm btn-info text-white" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="MBM Shrinkage Report" :href="`${currentUrl}&acrion=download&type=2`"> <i class="las la-file-excel"></i></a>
+                                                    
+                                                    <a target="_blank" type="button" class="btn btn-sm btn-success text-white" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="Shrinkage Report" :href="`${currentUrl}&acrion=download&type=1`"> <i class="las la-file-excel"></i></a>
+                                                    
+                                                    <a target="_blank" type="button" class="btn btn-sm btn-warning text-white" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="CEIL Shrinkage Report" :href="`${currentUrl}&acrion=download&type=4`"> <i class="las la-file-excel"></i></a>
+                                                    
                                                     <a class="btn btn-sm btn-secondary hidden-print text-white" id="slip" data-toggle="tooltip" data-placement="bottom" title="Slip Print" data-original-title="Slip Print">
                                                         <i class="fa fa-barcode" aria-hidden="true"></i>
                                                     </a>
@@ -656,6 +660,7 @@
                 blukColor: null,
                 blukArticle: null,
                 currentArticleName: null,
+                currentUrl: null,
             };
         },
         mounted(){
@@ -667,14 +672,26 @@
             let paramGrp = window.location.search.replace('?','').split('&');
 
             this.inspection_data = this.attributes.inspection_data;
+            this.loader = false;
 
             this.shrinkage_sheet = this.inspection_data[0].shrinkage_sheet;
+
+            let number_of_wash = 1
+
+            this.attributes.inspection_data.map(d => {
+                if (d.wash_data.length > number_of_wash) {
+                    this.number_of_wash = d.wash_data.length
+                }
+            })
+            this.currentUrl = window.location.href;
+            // this.number_of_wash = number_of_wash;
+
         },
         created() {
             // this.invoice_no = this.item.inv_no;
             // this.clr_name = this.item.ref_clr_name;
             // this.item.shrinkage_sheet = this.item.shrinkage_sheet == ''?'0':this.item.shrinkage_sheet;
-            this.getFabricRollData();
+            // this.getFabricRollData();
         },
         computed: {
             roll_list() {
@@ -686,7 +703,7 @@
             },
 
             filteredInspectionData: function () {
-                let filteredInspection = this.attributes.inspection_data;
+                let filteredInspection = this.inspection_data;
 
                 if (this.filter_roll_no && this.filter_roll_no.trim().lenght != 0) {
                     filteredInspection = filteredInspection.filter((value) => {
@@ -844,8 +861,9 @@
                         return data.id == rollId
                     })
 
+
                     if (index != -1) {
-                        inspectionData[index].after_clr_id = this.blukColor
+                        inspectionData[index].aw_clr_id = this.blukColor
                     }
                 })
                 this.inspection_data = inspectionData;
@@ -1238,7 +1256,7 @@
                 if (counter === 0) {
                     
                     self.btnLoader = true;
-                    axios.post("/store_inventory/inspection/shade-shrinkages/save-shade-shrinkage", { inspection_data: this.filteredInspectionData, shrinkage_sheet: this.shrinkage_sheet })
+                    axios.post("/store_inventory/inspection/shade-shrinkages/save-shade-shrinkage", { inspection_data: this.inspection_data, shrinkage_sheet: this.shrinkage_sheet })
                         .then(function (response) {
                             $(".app-loader").hide();
                             $.notify(response.data.message, response.data.type);

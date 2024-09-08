@@ -163,6 +163,11 @@
         <li class="@if($segment2 == 'inspection') active @endif">
             <a href="#inspection" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="lab la-readme"></i><span>Inspection</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="inspection" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                @if($user->can('Shade Shrinkage'))
+                <li class="@if($segment3 == 'shade-shrinkages') active @endif">
+                    <a href="{{ url('store_inventory/inspection/shade-shrinkages') }}"><i class="lab la-leanpub"></i>Shade Shrinkage List</a>
+                </li>
+                @endif
                 @if($user->can('Store Inventory Fabric Inspection'))
                 <li class="@if($segment3 == 'fabric-inspection') active @endif">
                     <a href="{{ url('store_inventory/inspection/fabric-inspection') }}"><i class="lab la-leanpub"></i>Shade Shrinkage</a>

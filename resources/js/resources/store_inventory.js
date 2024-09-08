@@ -18,6 +18,10 @@ Vue.component("fabric-inspection",require("../components/Store-Inventory/fabric_
 Vue.component("fabric-inspection-new",require("../components/Store-Inventory/fabric_inspection/IndexNew.vue").default);
 Vue.component("store-inventory-warehouse-inventory",require("../components/Store-Inventory/WarehouseInventory/Index.vue").default);
 
+// Shade Shrinkage
+Vue.component("shade-shrinkage",require("../components/Store-Inventory/fabric_inspection/ShadeShrinkage.vue").default);
+Vue.component("shade-shrinkage-create",require("../components/Store-Inventory/fabric_inspection/ShadeShrinkageCreate.vue").default);
+
 //setup
 Vue.component('store-inventory-defect-point', require('./../components/Store-Inventory/Setup/DefectPoint.vue').default);
 Vue.component('store-inventory-bin-setup', require('./../components/Store-Inventory/Setup/Bin.vue').default);
@@ -104,3 +108,4 @@ Vue.component("store-dashboard",require("../components/Store-Inventory/Dashboard
 Vue.component("transfer-inventory",require("../components/Store-Inventory/Transfer-Inventory/Index.vue").default);
 
 Vue.component("roll-update",require("../components/Store-Inventory/StoreUpdate/RollUpdate.vue").default);
+Vue.component("fabric-initial-inventory",require("../components/Store-Inventory/InitialInventory/Fabric/Index.vue").default);

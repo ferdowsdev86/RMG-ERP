@@ -104,9 +104,9 @@
                            </a> -->
                             <!-- <a href="/store_inventory/gate_in/download-details"
                                 target="_blank"
-                                class="btn btn-outline-dark btn-sm rounded-pill" 
+                                class="btn btn-outline-dark btn-sm rounded-pill"
                                 @click="downloanDetails">
-                                <i class="las la-cloud-download-alt"></i> 
+                                <i class="las la-cloud-download-alt"></i>
                                 EXCEL DETAILS
                             </a> -->
                        </div>
@@ -465,19 +465,20 @@ export default {
                         orderable:false
                     },
                     {
-                        title: 'Date',
-                        type: 'text',
-                        key: 'challan_date',
-                        isVisible: true,
-                        orderable:true
-                    },
-                    {
                         title: 'Transfer Challan No',
                         type: 'text',
                         key: 'transfer_challan_no',
                         isVisible: true,
                         orderable:true
                     },
+                    {
+                        title: 'Date & Time',
+                        type: 'text',
+                        key: 'challan_date',
+                        isVisible: true,
+                        orderable:true
+                    },
+
                     {
                         title: 'Supplier Challan',
                         type: 'text',
@@ -487,14 +488,14 @@ export default {
                     },
                     {
                         title: 'Soruce',
-                        type: 'object',
+                        type: 'text',
                         key: 'source',
                         isVisible: true,
                         orderable:true
                     },
                     {
                         title: 'Destination',
-                        type: 'object',
+                        type: 'text',
                         key: 'destination',
                         isVisible: true,
                         orderable:true
@@ -513,14 +514,14 @@ export default {
                         isVisible: true,
                         orderable:true
                     },
-                    {
-                        title: 'Receipt',
-                        type: 'component',
-                        key: 'receipt',
-                        isVisible: true,
-                        orderable:true,
-                        componentName:'transfer-receives-print-slip'
-                    },
+                    // {
+                    //     title: 'Receipt',
+                    //     type: 'component',
+                    //     key: 'receipt',
+                    //     isVisible: true,
+                    //     orderable:true,
+                    //     componentName:'transfer-receives-print-slip'
+                    // },
                 ],
                 meta: {},
                 links: {},
@@ -665,7 +666,7 @@ export default {
                     this.inputField.images = this.imageData;
                     axios.put(this.url+"/store_inventory/gate_in/" + this.selectedItem.id, this.inputField)
                         .then(function (response) {
-                            
+
                             // console.log(response.data);
                             $.notify(response.data.message, response.data.type);
                             if (response.data.type === "success") {
@@ -689,7 +690,7 @@ export default {
             }
         },
         receive(item){
-            
+
             this.printDialog=false;
             axios
                 .put(`${this.url}/store_inventory/transfer-receives/${item.new_gi_id}/receive`)
@@ -697,7 +698,7 @@ export default {
                     if (response.status == 200) {
                         $.notify("This challan has been received successfully!", "success");
                     }
-                    
+
                     // console.log(this.options.responseData[index]);
                     this.$nextTick(() => {
                         let data = response.data.data;

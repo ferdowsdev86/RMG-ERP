@@ -80,6 +80,14 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/export-PDF', 'ChallanReceivedController@exportPDF');
         Route::get('/export-Print', 'ChallanReceivedController@exportPrint');
     });
+    //Initial Inventory Fabric
+    Route::get('initial-inventory-fabric','FabricInitialInventoryController@index');
+    Route::get('initial-inventory-fabric-list','FabricInitialInventoryController@list');
+    Route::get('initial-inventory-fabric-gate-in-data/{id}','FabricInitialInventoryController@gate_in_data');
+    Route::post('initial-inventory-fabric-packing-data-store','FabricInitialInventoryController@packingDataStore');
+    Route::post('initial-inventory-fabric-head-cut-update','FabricInitialInventoryController@head_cut_roll_data_update');
+    Route::get('initial-inventory-fabric-package-roll-list/{id}','FabricInitialInventoryController@package_roll_list');
+    Route::get('initial-inventory-fabric-head-cut-excel/{gi_id}/{clr_id}', 'FabricInitialInventoryController@export_head_cut');
 
     Route::group(['prefix' => 'initial_inventory'], function () {
         Route::resource('/', InitialInventoryController::class);
@@ -111,7 +119,16 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     });
 
     /* inspection */
-    Route::group(['prefix' => 'inspection','namespace' => 'Inspection'], function(){
+    Route::group(['prefix' => 'inspection','namespace' => 'Inspection'], function() {
+        Route::group(['middleware' => ['can:Shade Shrinkage']], function () {
+            /** Shade Shrinkage */
+            Route::post('/shade-shrinkages/save-as-file', 'ShadeShrinkageController@saveAsFile');
+            Route::get('/shade-shrinkages/list', 'ShadeShrinkageController@list');
+            Route::post('/shade-shrinkages/save-shade-shrinkage', 'ShadeShrinkageController@saveShadeShrinkage');
+            Route::get('/shade-shrinkages/get-colors-by-challans', 'ShadeShrinkageController@getColorsByChallans');
+            Route::resource('/shade-shrinkages', 'ShadeShrinkageController', ['except' => ['show']]);
+        });
+        
         /* fabric inspection */
         Route::resource('/fabric-inspection', 'FabricInspectionController');
         Route::get('/fabric-inspection-data', 'FabricInspectionController@dataTable');
@@ -287,6 +304,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     // roll wise
     Route::get('order-wise-roll-info', 'GateIn2InventoryController@ordRoll');
     Route::post('order-wise-roll-update', 'GateIn2InventoryController@ordRollUpdate');
+
+    Route::post('move-to-inprocess', 'GateIn2InventoryController@moveToInprocess');
 
     //setup
     Route::group(['prefix' => 'setup'], function () {

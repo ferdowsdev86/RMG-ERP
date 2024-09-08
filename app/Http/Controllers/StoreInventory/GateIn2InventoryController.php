@@ -137,7 +137,7 @@ class GateIn2InventoryController extends Controller
                 });
 
                 $s = DB::table("mbm_store_inventory.st_stocks as s")
-                        ->select("s.id", "stl.stl_no", "o.mr_style_stl_id as style_id", "s.order_id", 'a.mr_supplier_sup_id as sup_id', "s.clr_id", "s.qty", 's.stock', "s.leftover_qty as leftover", "s.uom_id", 
+                        ->select("s.id", "s.id as stock_id", "stl.stl_no", "o.mr_style_stl_id as style_id", "s.order_id", 'a.mr_supplier_sup_id as sup_id', "s.clr_id", "s.qty", 's.stock', "s.leftover_qty as leftover", "s.uom_id", 
                                 "o.unit_id", "o.mr_buyer_b_id", "o.order_code", "o.order_month", "o.order_year", "o.order_delivery_date as ex_factory_date", 
                                 "o.order_qty", "o.pcd", "a.art_name", 's.art_id', "a.composition", "a.construction", "i.item_name", "i.id as item_id", 
                                 DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, a.id, i.id) as grp_key"),
@@ -207,6 +207,8 @@ class GateIn2InventoryController extends Controller
                         }
                     }
 
+                    $item->stock_id = isset($s[$item->grp_key]) ? $s[$item->grp_key]->stock_id : -1;
+
                     $item->sup_name = isset($supplier[$item->sup_id]) ? $supplier[$item->sup_id]->sup_name : '';
 
                     $item->serial = $serial;
@@ -241,6 +243,7 @@ class GateIn2InventoryController extends Controller
                     if ($a->used == false) {
                         $data[] = (object)[
                             'serial' => $serial,
+                            'stock_id' => $a->id,
                             'buyer' => isset($buyers[$a->mr_buyer_b_id]) && isset($buyers[$a->mr_buyer_b_id]->b_shortname) ? $buyers[$a->mr_buyer_b_id]->b_shortname : '',
                             'unit' => isset($units[$a->unit_id]) && isset($units[$a->unit_id]['hr_unit_short_name']) ? $units[$a->unit_id]['hr_unit_short_name'] : '',
                             'sup_id' => $a->sup_id??null,
@@ -415,6 +418,7 @@ class GateIn2InventoryController extends Controller
                             ->select(
                                 DB::raw("CONCAT_WS('-', 'i:', st.item_id, 'o:', st.order_id, 'a:', st.art_id, 'sz:', st.size_id, 'szl:', st.size_length, 'tp:', st.tape_id, 'st:', st.shade_id, 'tx:', st.tex_id) as grp_key"), 
                                 // DB::raw("CONCAT_WS('-', 'i:', st.item_id, 'o:', st.order_id) as grp_key"),
+                                'st.id as stock_id',
                                 'st.order_id', 'st.item_id', 'st.clr_id', 'st.uom_id', 'st.size_length', 'st.art_id', 'st.shade_id', 'st.tex_id', 'st.tape_id', 'st.size_id', "st.qty", 'st.stock', "st.leftover_qty as leftover")
                             ->where('st.unit_id', $request->unit)
                             ->get()->keyBy('grp_key');
@@ -430,6 +434,7 @@ class GateIn2InventoryController extends Controller
                     
                     $data[$key]['serial'] = $serial;
                     if (isset($insps[$key])) {
+                        $data[$key]['stock_id'] = isset($stks[$key]) ? $stks[$key]->stock_id : -1;
                         $data[$key] = array_merge($data[$key], collect($insps[$key])->toArray());
                         $data[$key]['inv_qty'] = 0;
                         $data[$key]['buyer'] = isset($buyers[$insps[$key]->buyer_id]) ? $buyers[$insps[$key]->buyer_id]->b_name : 'n/a';
@@ -1348,5 +1353,45 @@ class GateIn2InventoryController extends Controller
             $data['message'] = $e->getMessage();
         }
         return response()->json($data);
+    }
+
+    public function moveToInprocess(Request $request)
+    {
+        DB::beginTransaction();
+        try {
+            if (!$request->has('rolls')) {
+                throw new UserDisplayableException('Roll required!');
+            }
+
+            if (!$request->has('stock_id')) {
+                throw new UserDisplayableException('There is no stock');
+            }
+
+            $rolls = $request->rolls;
+
+            $rolls = collect($rolls)->pluck('roll')->unique()->toArray();
+
+            $inventory = DB::table('mbm_store_inventory.st_inventory')->whereIn('roll', $rolls)->get();
+
+            $redusableStock = $inventory->sum('qty');
+
+            $stock = DB::table('mbm_store_inventory.st_stocks')->select('qty', 'receive_qty', 'stock')->where('id', $request->stock_id)->first();
+            DB::table('mbm_store_inventory.st_stocks')->where('id', $request->stock_id)->update([
+                'qty' => (float)$stock->qty - (float)$redusableStock,
+                'receive_qty' => (float)$stock->qty - (float)$redusableStock,
+            ]);
+
+            DB::table('mbm_store_inventory.st_inventory')->whereIn('roll', $rolls)->delete();
+
+            DB::commit();
+
+            return response()->json(['message' => 'Roll moved to inprocess', 'data' => [
+                'redusable_stock' => $redusableStock
+            ]], 200);
+        } catch (Exception $exception) {
+            DB::rollback();
+
+            return response()->json(['message' => $exception->getMessage()], 400);
+        }
     }
 }

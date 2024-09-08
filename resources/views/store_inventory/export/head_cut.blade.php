@@ -38,11 +38,12 @@
                 <b>Color</b>
             </th>
             <th style="border:solid;background: #92CFFF;">
-                <b>Invoice Mtrs</b>
-            </th>
-            <th style="border:solid;background: #92CFFF;">
                 <b>Invoice yds</b>
             </th>
+            <th style="border:solid;background: #92CFFF;">
+                <b>Invoice Mtrs</b>
+            </th>
+
             <th style="border:solid;background: #92CFFF;">
                 <b>F-Roll</b>
             </th>
@@ -89,11 +90,12 @@
                 <b>{{ $item->clr_group_name }}</b>
             </td>
             <td style="border:solid;">
-                <b>{{ $item->inv_mtr }}</b>
-            </td>
-            <td style="border:solid;">
                 <b>{{ $item->inv_yds }}</b>
             </td>
+            <td style="border:solid;">
+                <b>{{ $item->inv_mtr }}</b>
+            </td>
+
             <td style="border:solid;">
                 <b>{{ $item->roll_no }}</b>
             </td>

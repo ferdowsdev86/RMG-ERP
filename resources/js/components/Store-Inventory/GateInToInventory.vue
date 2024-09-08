@@ -524,6 +524,7 @@
                                                                     </div>
 
                                                                     <div  class="check_section_item" v-if="typeof area_check[tab_active] != 'undefined' && area_check[tab_active].data.length > 0">
+                                                                        <button class="btn btn-xs btn-info" @click="(async ()=>{ await moveToInProcess() })"><i class="las la-arrows-alt f-16"></i> Move to In Process</button>
                                                                         <button v-if="tab_active !== 'inventory'" class="btn btn-xs btn-outline-success" @click="(async ()=>{ await onClickMoveRoll('inventory', '1') })"><i class="las la-arrows-alt f-16"></i> Move to Inventory</button>
                                                                         <button v-if="tab_active !== 'stock'" class="btn btn-xs btn-outline-primary" @click="(async ()=>{ await onClickMoveRoll('stock', '2') })"><i class="las la-arrows-alt f-16"></i> Move to Stock</button>
                                                                         <button v-if="tab_active !== 'leftover'" class="btn btn-xs btn-outline-danger" @click="(async ()=>{ await onClickMoveRoll('leftover', '3') })"><i class="las la-arrows-alt f-16"></i> Move to LeftOver</button>
@@ -737,6 +738,7 @@
                     { sl: 20, name: "Stock", isVisible: true, isDisabled: false },
                     { sl: 21, name: "Leftover", isVisible: true, isDisabled: false },
                 ],
+                inprocessingRolls: {},
             };
         },
         props: ["attributes"],
@@ -891,6 +893,7 @@
                 
             },
             async getRollInfo(data, type, category){
+                // console.log(data)
                 this.resetRoll();
                 $("#right_modal_common").modal('show');
                 this.roll_info.loading = true;
@@ -949,7 +952,67 @@
                     this.area_check[this.tab_active].check = false;
                 }
             },
+            moveToInProcess() {
+                let position = 0,
+                    stage = 'inprocess'
+                
+                $('.app-loader').show();
+                
+                let self = this;
+                self.area_check[self.tab_active].data
+                this.inprocessingRolls = self.area_check[self.tab_active].data.map(function(value) {
+                    value.roll_stage = position;
+                    value.stage_name = stage;
+
+                    return value;
+                });
+                if (this.inprocessingRolls.length > 0) {
+                    let concent = confirm("Are you sure you want to move this rolls to in process?");
+
+                    if (concent) {
+                        http.post(`${this.url}/store_inventory/move-to-inprocess`, {rolls: this.inprocessingRolls, stock_id: this.roll_info.fields.stock_id})
+                            .then(res => {
+                                console.log(res.data)
+
+                                let index = this.tableData.findIndex(x => x.stock_id == this.roll_info.fields.stock_id);
+                                if (index > -1) {
+                                    this.tableData[index]['incomplete_stock_qty'] = String(parseFloat(this.tableData[index]['incomplete_stock_qty']) + parseFloat(res.data.data.redusable_stock));
+                                    this.summary['incomplete_stock_qty'] = parseFloat(this.summary['incomplete_stock_qty']) + parseFloat(res.data.data.redusable_stock);
+
+                                    this.tableData[index]['inventory_qty'] = String(parseFloat(this.tableData[index]['inventory_qty']) - parseFloat(res.data.data.redusable_stock));
+                                    this.summary['inventory_qty'] = parseFloat(this.summary['inventory_qty']) - parseFloat(res.data.data.redusable_stock);
+                                }
+
+                                $.notify(res.data.message, 'success');
+                            })
+                            .then(err => {
+                                console.log(err)
+                                if (err && err.response && err.response.data && err.response.data.message) {
+                                    $.notify(err.response.data.message, 'danger');
+                                }
+                            })
+
+                        self.area_check[self.tab_active].data.map(function(value) {
+                            value.roll_stage = position;
+                            value.stage_name = stage;
+
+                            // remove
+                            let idx = self.roll_info.data[self.tab_active].indexOf(value);
+                            if (idx > -1) {
+                                self.roll_info.data[self.tab_active].splice(idx, 1);
+                            }
+                        });
+
+                        this.calculateRollTotal(self.tab_active);
+                        // this.calculateRollTotal(stage);
+                    }
+                }
+                self.area_check[self.tab_active].data = [];
+                // console.log(rolls);
+                $('.app-loader').hide();
+            },
             onClickMoveRoll(stage, position){
+                
                 $('.app-loader').show();
                 let self = this;
                 self.area_check[self.tab_active].data.map(function(value) {
@@ -966,6 +1029,8 @@
                 self.area_check[self.tab_active].data = [];
                 this.calculateRollTotal(self.tab_active);
                 this.calculateRollTotal(stage);
+
+                console.log(self.roll_info.data[stage])
                 $('.app-loader').hide();
             },
             calculateRollTotal(stage){

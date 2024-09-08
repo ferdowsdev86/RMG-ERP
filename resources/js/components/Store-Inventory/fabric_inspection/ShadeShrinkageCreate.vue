@@ -1,0 +1,1351 @@
+<template>
+    <div>
+        <div class="panel panel-info">
+            <div class="panel-body">
+                <v-app>
+                    <v-main>
+                        <v-row>
+                            <v-col>
+                                <div class="panel-heading">
+                                    <v-card-title class="custom-header">
+                                        <div class="col-7">
+                                            <h6>{{ attributes.title }}</h6>
+                                        </div>
+                                        <div class="col-5">
+                                            <div class="row">
+                                                <div class="col-4" style="position: relative; padding-bottom: 0;">
+                                                    <button type="button" class="btn btn-info" disabled><i class="las la-save"></i> Save as File</button>
+                                                </div>
+                                                <div class="col-5" style="padding-bottom: 0;">
+                                                    <div class="form-group has-float-label select-search-group" style="background:red">
+                                                        <v-select @input="shrinkageGroupOnChange" v-model="shrinkage_sheet" :options="shrinkage_sheets" label="name" :reduce="(sheet) => sheet.id" id="shrinkage_sheet" placeholder=""> </v-select>
+                                                        <label for="shrinkage_sheet">Sheet </label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-3" style="position: relative; padding-bottom: 0;">
+                                                    <div class="form-group has-float-label ">
+                                                        <input style="height: 40px;" type="number" v-model="number_of_wash" class="form-control text-center" id="number_of_wash"
+                                                            autocomplete="off" placeholder="Number OF Wash" readonly />
+                                                        <label for="number_of_wash">No OF Wash</label>
+                                                    </div>
+                                                    <button style="position: absolute; right: 0; top: 12px; padding: 8px; border-top-left-radius: 0; border-bottom-left-radius: 0;" type="button" class="btn btn-primary mx-1" @click="no_of_wash_generate(1)"><i
+                                                            class="fa fa-arrow-up" aria-hidden="true"></i></button>
+                                                    <button style="position: absolute; left: 0; top: 12px; padding: 8px; border-top-right-radius: 0; border-bottom-right-radius: 0;" type="button" class="btn btn-primary" @click="no_of_wash_generate(-1)"><i
+                                                            class="fa fa-arrow-down" aria-hidden="true"></i></button>
+                                                </div>
+                                                <div class="col-8" style="padding-top: 0px;">
+                                                    <a target="_blank" type="button" class="btn btn-sm btn-danger text-white" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="MBM Shrinkage Report" :href="`${currentUrl}&acrion=download&type=3`"> <i class="las la-file-excel"></i></a>
+
+                                                    <a target="_blank" type="button" class="btn btn-sm btn-info text-white" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="MBM Shrinkage Report" :href="`${currentUrl}&acrion=download&type=2`"> <i class="las la-file-excel"></i></a>
+                                                    
+                                                    <a target="_blank" type="button" class="btn btn-sm btn-success text-white" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="Shrinkage Report" :href="`${currentUrl}&acrion=download&type=1`"> <i class="las la-file-excel"></i></a>
+                                                    
+                                                    <a target="_blank" type="button" class="btn btn-sm btn-warning text-white" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="CEIL Shrinkage Report" :href="`${currentUrl}&acrion=download&type=4`"> <i class="las la-file-excel"></i></a>
+                                                    
+                                                    <a class="btn btn-sm btn-secondary hidden-print text-white" id="slip" data-toggle="tooltip" data-placement="bottom" title="Slip Print" data-original-title="Slip Print">
+                                                        <i class="fa fa-barcode" aria-hidden="true"></i>
+                                                    </a>
+                                                </div>
+                                                <div class="col-4" style="padding-top: 0px;">
+                                                    <button type="button" class="btn btn-primary btn-sm" :disabled="loader" @click="save" tabindex="0">
+                                                        <i v-if="btnLoader === true" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-save"></i>
+                                                        Save
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </v-card-title>
+                                </div>
+                                <div class="panel-body">
+                                    <table class="table table-sm table-bordered table-hover roll_table" style="display: grid; overflow: auto;">
+                                        <thead class="sticky-top">
+                                            <tr>
+                                                <th scope="col" rowspan="2" class="text-center bg-primary first_column"  style="min-width: 60px; max-width: 60px;">
+                                                    Sl&nbsp;NO
+                                                </th>
+                                                
+                                                <th scope="col" rowspan="2" class="text-center bg-primary second_column"  style="min-width: 90px; max-width: 90px;">
+                                                    <input v-model="filter_roll_no" type="text" name="filter" id="filter_roll_no" class="form-control" autocomplete="off" placeholder="Roll No." :readonly="Object.keys(inspection_data).length == 0"
+                                                        style="background: aliceblue; " />
+                                                </th>
+                                                <th scope="col" colspan="3" class="text-center bg-primary third_column" style="min-width: 240px; max-width: 240px;">
+                                                    Supplier
+                                                </th>
+                                                <th scope="col" rowspan="2" class="text-center" style="min-width: 200px;max-width: 200px; position: relative; background-color: #0cb1c4;">
+                                                    <!-- <div class="custom-control custom-checkbox">
+                                                        <input type="checkbox" class="custom-control-input bg-success" id="checkall" v-model="checkAll" @click="checkAllForBulkColorAssign">
+                                                        <label class="custom-control-label" for="checkall">Check all</label>
+                                                    </div> -->
+                                                    <div>
+                                                        <v-select id="after-clr-id_bulk" name="after-clr-id_bulk"  v-model="blukColor"
+                                                        :options="Object.values(attributes.color)" label="label"
+                                                        :reduce="(clr) => clr.value" placeholder="After Color" @input="changeBulkColor"></v-select>
+                                                    </div>
+                                                    <div class="custom-control custom-checkbox d-inline">
+                                                        <input type="checkbox" class="custom-control-input bg-success" id="checkall" v-model="checkAll" @click="checkAllForBulkColorAssign">
+                                                        <label class="custom-control-label" for="checkall">&nbsp;</label>
+                                                    </div>| &nbsp; After Color | <a @click="unSetCheck('color')" class="text-red">UNSET</a>
+                                                </th>
+                                                <th scope="col" rowspan="2" class="text-center" style="min-width: 200px;max-width: 200px; position: relative; background-color: #0cb1c4;">
+                                                    <div>
+                                                        <v-select id="article-id_bulk" name="article-id_bulk" v-model="blukArticle" :options="Object.values(attributes.articles)" label="label" :style="{ width: '100%' }" 
+                                                        :reduce="(art) => art.value" placeholder="Article" @input="changeBulkArticle"></v-select>
+                                                    </div>
+                                                    <div class="custom-control custom-checkbox d-inline">
+                                                        <input type="checkbox" class="custom-control-input bg-success" id="checkall-article" v-model="checkAllArticle" @click="checkAllForBulkArticleAssign">
+                                                        <label class="custom-control-label" for="checkall-article">&nbsp;</label>
+                                                    </div>| &nbsp; Article | <a @click="unSetCheck('article')" class="text-red">UNSET</a>
+                                                </th>
+                                              
+                                                <th scope="col" rowspan="2" class="text-center bg-primary" style="min-width: 150px;max-width: 150px;">
+                                                    Actual Width
+                                                </th>
+                                                <th scope="col" rowspan="2" class="text-center bg-primary" style="min-width: 150px;max-width: 150px;">
+                                                    <input v-model="filter_shrinkage_group" type="text" name="filter"
+                                                        id="filter_shrinkage_group" class="form-control" autocomplete="off"
+                                                        placeholder="Shrinkage" :readonly="Object.keys(inspection_data).length == 0"
+                                                        style="background: aliceblue;width: 100px; margin-left: auto; margin-right: auto;" />
+                                                </th>
+                                                <th scope="col" rowspan="2" class="text-center bg-primary" style="min-width: 150px;max-width: 150px;">
+                                                    <input v-model="filter_shade" type="text" name="filter" id="filter_shade" class="form-control" autocomplete="off" placeholder="Shade"
+                                                        :readonly="Object.keys(inspection_data).length == 0"
+                                                        style="background: aliceblue;margin-left: auto; margin-right: auto; " />
+                                                </th>
+                                                <th v-for="wash_index in number_of_wash" :key="wash_index" scope="col" colspan="12"
+                                                    class="text-center " style="min-width: 150px;max-width: 150px;"
+                                                    :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'">
+                                                    Wash {{ wash_index }}
+                                                </th>
+                                                
+                                                <th scope="col" rowspan="2" class="text-center bg-primary" style="min-width: 150px;max-width: 150px;">
+                                                    Shrinkage Avg.&nbsp;Len
+                                                </th>
+                                                <th scope="col" rowspan="2" class="text-center bg-primary" style="min-width: 150px;max-width: 150px;">
+                                                    Shrinkage Avg.&nbsp;Width
+                                                </th>
+
+                                                <th scope="col" rowspan="2" class="text-center bg-primary" style="min-width: 150px;max-width: 150px;">
+                                                    Remarks
+                                                </th>
+                                                <th scope="col" rowspan="2" class="text-center bg-primary" style="min-width: 150px;max-width: 150px;">Barcode</th>
+
+                                            </tr>
+                                            <tr>
+                                                <th scope="col" class="text-center bg-primary sup_roll_column" style=" min-width: 80px; max-width: 80px;">
+                                                    <input v-model="filter_sup_roll_no" type="text" name="filter"
+                                                        id="filter_sup_roll_no" class="form-control" autocomplete="off"
+                                                        placeholder="Sup Roll" :readonly="Object.keys(inspection_data).length == 0" style="background: aliceblue;" />
+                                                </th>
+                                                <th scope="col" class="text-center bg-primary sup_len" style=" min-width: 80px; max-width: 80px;">
+                                                    <input v-model="filter_inv_yds" type="text" name="filter" id="filter_inv_yds" class="form-control" autocomplete="off" placeholder="Len (Yds.)" :readonly="Object.keys(inspection_data).length == 0" style="background: aliceblue;" />
+                                                </th>
+
+                                                <th scope="col" rowspan="2" class="text-center bg-primary" style=" min-width: 80px; max-width: 80px;">
+                                                    Supplier Len&nbsp;(Mtr.)
+                                                </th>
+
+                                                
+                                                <template v-for="(wash_index,m) in number_of_wash">
+                                                    <th scope="col" class="text-center" :key="m+'_1'"
+                                                        :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
+                                                        style="position: static; min-width: 120px;max-width: 120px;">
+                                                        <input type="number" :id="'common-before-wash-length'"
+                                                            @input="common_before_wash_length_calc(wash_index - 1)"
+                                                            :name="'common-before-wash-length'"
+                                                            class="form-control text-center bg-white"
+                                                            placeholder="Before Wash Length"
+                                                            v-model="common_before_wash_length[wash_index - 1]"
+                                                            >
+                                                    </th>
+                                                    <th scope="col" class="text-center" :key="m+'_2'"
+                                                        :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
+                                                        style="min-width: 120px;max-width: 120px;position: static;">
+                                                        Length 1
+                                                    </th>
+                                                    <th scope="col" class="text-center" :key="m+'_3'"
+                                                        :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
+                                                        style="min-width: 120px;max-width: 120px;position: static;">
+                                                        Length 2
+                                                    </th>
+                                                    <th scope="col" class="text-center" :key="m+'_4'"
+                                                        :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
+                                                        style="min-width: 120px;max-width: 120px;position: static;">
+                                                        Length 3
+                                                    </th>
+                                                    <th scope="col" class="text-center" :key="m+'_5'"
+                                                        :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'" style="min-width: 120px;max-width: 120px;">
+                                                        <input type="number" :id="'common-before-wash-width'"
+                                                            @input="common_before_wash_width_calc(wash_index - 1)"
+                                                            :name="'common-before-wash-width'"
+                                                            class="form-control text-center bg-white"
+                                                            placeholder="Before Wash Width"
+                                                            v-model="common_before_wash_width[wash_index - 1]">
+                                                    </th>
+                                                    <th scope="col" class="text-center" :key="m+'_6'"
+                                                        :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
+                                                        style="min-width: 120px;max-width: 120px;">
+                                                        Width 1
+                                                    </th>
+                                                    <th scope="col" class="text-center" :key="m+'_7'"
+                                                        :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
+                                                        style="min-width: 120px;max-width: 120px;">
+                                                        Width 2
+                                                    </th>
+                                                    <th scope="col" class="text-center" :key="m+'_8'"
+                                                        :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
+                                                        style="min-width: 120px;max-width: 120px;">
+                                                        Width 3
+                                                    </th>
+                                                    <th scope="col" class="text-center" :key="m+'_9'"
+                                                        :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
+                                                        style="min-width: 120px;max-width: 120px;">
+                                                        Avg&nbsp;Len
+                                                    </th>
+                                                    <th scope="col" class="text-center" :key="m+'_10'"
+                                                        :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
+                                                        style="min-width: 120px;max-width: 120px;">
+                                                        Avg&nbsp;Width
+                                                    </th>
+                                                    <th scope="col" class="text-center" :key="m+'_11'"
+                                                        :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
+                                                        style="min-width: 120px;max-width: 120px;">
+                                                        Shrinkage&nbsp;Len
+                                                    </th>
+                                                    <th scope="col" class="text-center" :key="m+'_12'"
+                                                        :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
+                                                        style="min-width: 120px;max-width: 120px;">
+                                                        Shrinkage&nbsp;Width
+                                                    </th>
+                                                </template>
+                                            </tr>
+
+                                        </thead>
+                                        <tbody>
+
+                                            <tr v-for="(row, index) in filteredInspectionData" :key="index">
+                                                <td class="text-center" style="min-width: 60px; max-width: 60px;">
+                                                    {{ index + 1 }}
+                                                </td>
+                                                <td class="text-center" style="min-width: 90px; max-width: 90px;">
+                                                    {{ row.roll_no ?? '' }}
+                                                </td>
+                                                <td class="text-center" style="min-width: 80px; max-width: 80px;">
+                                                    {{ row.sup_roll_no ?? '' }}
+                                                </td>
+                                                <td class="text-center" style="min-width: 80px; max-width: 80px;">
+                                                    {{ row.inv_yds }}
+                                                </td>
+                                                <td class="text-center" style="min-width: 80px; max-width: 80px;">
+                                                    {{ row.inv_mtr }}
+                                                </td>
+                                                <td class="text-center" :class="row.after_clr_id ? '' : 'table-danger'" style="min-width: 200px;max-width: 200px;">
+                                                    <div class="" style="display: inline-flex; justify-content: space-between;">
+                                                        <input type="checkbox" :id="`check_${index}`" :name="`check_${index}`" style="margin-right: 12px; width: 20px;" v-model="checkedRolesForBulkAssignColor" :value="row.id" />
+                                                        <v-select :id="`after-clr-id_${index}`" :name="`after-clr-id_${index}`"
+                                                            :style="{ width: '150px' }" v-model="row.aw_clr_id"
+                                                            :options="Object.values(attributes.color)" label="label"
+                                                            :reduce="(clr) => clr.value" placeholder="After Color"></v-select>
+                                                    </div>
+                                                </td>
+                                                <td class="text-center" :class="row.art_id ? '' : 'table-danger'" style="min-width: 200px;max-width: 200px;">
+                                                    <div style="display: inline-flex; justify-content: space-between;">
+                                                        <input type="checkbox" :id="`check1_${index}`" :name="`check1_${index}`" style="margin-right: 12px; width: 20px;" v-model="checkedRolesForBulkAssignArticle" :value="row.id" />
+                                                    <v-select :id="`art-id_${index}`" :name="`art-id_${index}`"
+                                                        :style="{ width: '150px' }" v-model="row.art_id"
+                                                        :options="Object.values(attributes.articles)" label="label"
+                                                        :reduce="(art) => art.value" placeholder="Article"></v-select>
+                                                    </div>
+                                                    
+                                                </td>
+
+                                                <td :class="row.act_width ? '' : 'table-danger'" style="min-width: 150px;max-width: 150px;">
+                                                    <input type="text" :id="`actual-width_${index}`" :name="`actual-width_${index}`"
+                                                        @keydown.up="focusPrevious($event, row, 1)"
+                                                        @keydown.enter="focusNext($event, row, 1)"
+                                                        @keydown.down="focusNext($event, row, 1)"
+                                                        @keydown.right="focusRight($event, row, 1)"
+                                                        @keydown.left="focusLeft($event, row, 1)"
+                                                        class="form-control text-center bg-white" v-model="row.act_width"
+                                                        @input="row.act_width = $event.target.value"
+                                                        >
+                                                </td>
+                                                <td :class="row.shrinkage_group ? '' : 'table-danger'" style="min-width: 150px;max-width: 150px;">
+                                                    <input type="text" :id="`shrinkage-group_${index}`"
+                                                        :name="`shrinkage-group_${index}`"
+                                                        @keydown.up="focusPrevious($event, row, 2)"
+                                                        @keydown.enter="focusNext($event, row, 2)"
+                                                        @keydown.down="focusNext($event, row, 2)"
+                                                        @keydown.right="focusRight($event, row, 2)"
+                                                        @keydown.left="focusLeft($event, row, 2)"
+                                                        class="form-control text-center bg-white"
+
+                                                        v-model="row.shrinkage_group">
+                                                </td>
+                                                <td :class="row.shade ? '' : 'table-danger'" style="min-width: 150px;max-width: 150px;">
+                                                    <input type="text" :id="`shade_${index}`" :name="`shade_${index}`"
+                                                        @keydown.up="focusPrevious($event, row, 3)"
+                                                        @keydown.enter="focusNext($event, row, 3)"
+                                                        @keydown.down="focusNext($event, row, 3)"
+                                                        @keydown.right="focusRight($event, row, 3, '-0')"
+                                                        @keydown.left="focusLeft($event, row, 3)"
+                                                        class="form-control text-center bg-white"
+                                                        @input="row.shade = $event.target.value"
+                                                        v-model="row.shade">
+                                                </td>
+                                                <template v-for="(wash, w_i) in row.wash_data">
+
+                                                    <td :class="wash.before_wash_length ? '' : 'table-danger'" :key="index+'_'+w_i+'_1'" style="min-width: 120px;max-width: 120px;">
+                                                        <input type="text" :id="`before-wash-length-${w_i}_${index}`"
+                                                            @input="wash.before_wash_length = $event.target.value;calculate_avg_length(row, w_i);"
+                                                            :name="`before-wash-length-${w_i}_${index}`"
+                                                            @keydown.up="focusPrevious($event, row, 4)"
+                                                            @keydown.enter="focusNext($event, row, 4)"
+                                                            @keydown.down="focusNext($event, row, 4)"
+                                                            @keydown.right="focusRight($event, row, 4, '-' + w_i)"
+                                                            @keydown.left="focusLeft($event, row, 4)"
+                                                            class="form-control text-center bg-white"
+
+                                                            v-model="wash.before_wash_length">
+
+                                                    </td>
+                                                    <td :class="wash.length_1 ? '' : 'table-danger'" :key="index+'_'+w_i+'_2'" style="min-width: 120px;max-width: 120px;">
+                                                        <input type="text" :id="`length-1-${w_i}_${index}`"
+                                                            :name="`length-1-${w_i}_${index}`" @input="wash.length_1 = $event.target.value;length_1_input(row, w_i);"
+                                                            @keydown.up="focusPrevious($event, row, 5)"
+                                                            @keydown.enter="focusNext($event, row, 5)"
+                                                            @keydown.down="focusNext($event, row, 5)"
+                                                            @keydown.right="focusRight($event, row, 5, '-' + w_i)"
+                                                            @keydown.left="focusLeft($event, row, 5, '-' + w_i)"
+                                                            class="form-control text-center bg-white" v-model="wash.length_1">
+                                                    </td>
+                                                    <td :class="wash.length_2 ? '' : 'table-danger'" :key="index+'_'+w_i+'_3'" style="min-width: 120px;max-width: 120px;">
+                                                        <input type="text" :id="`length-2-${w_i}_${index}`"
+                                                            :name="`length-2-${w_i}_${index}`"
+                                                            @input="wash.length_2 = $event.target.value;calculate_avg_length(row, w_i);"
+                                                            @keydown.up="focusPrevious($event, row, 6)"
+                                                            @keydown.enter="focusNext($event, row, 6)"
+                                                            @keydown.down="focusNext($event, row, 6)"
+                                                            @keydown.right="focusRight($event, row, 6, '-' + w_i)"
+                                                            @keydown.left="focusLeft($event, row, 6, '-' + w_i)"
+                                                            class="form-control text-center bg-white" v-model="wash.length_2">
+                                                    </td>
+                                                    <td :class="wash.length_3 ? '' : 'table-danger'" :key="index+'_'+w_i+'_4'" style="min-width: 120px;max-width: 120px;">
+                                                        <input type="text" :id="`length-3-${w_i}_${index}`"
+                                                            :name="`length-3-${w_i}_${index}`"
+                                                            @keydown.up="focusPrevious($event, row, 7)"
+                                                            @keydown.enter="focusNext($event, row, 7)"
+                                                            @keydown.down="focusNext($event, row, 7)"
+                                                            @keydown.right="focusRight($event, row, 7, '-' + w_i)"
+                                                            @keydown.left="focusLeft($event, row, 7, '-' + w_i)"
+                                                            @input="wash.length_3 = $event.target.value;calculate_avg_length(row, w_i);"
+                                                            class="form-control text-center bg-white" v-model="wash.length_3">
+                                                    </td>
+                                                    <td :class="wash.before_wash_width ? '' : 'table-danger'" :key="index+'_'+w_i+'_5'" style="min-width: 120px;max-width: 120px;">
+                                                        <input type="text" :id="`before-wash-width-${w_i}_${index}`"
+                                                            @input="wash.before_wash_width = $event.target.value;calculate_avg_width(row, w_i);"
+                                                            :name="`before-wash-width-${w_i}_${index}`"
+                                                            @keydown.up="focusPrevious($event, row, 8)"
+                                                            @keydown.enter="focusNext($event, row, 8)"
+                                                            @keydown.down="focusNext($event, row, 8)"
+                                                            @keydown.right="focusRight($event, row, 8, '-' + w_i)"
+                                                            @keydown.left="focusLeft($event, row, 8, '-' + w_i)"
+                                                            class="form-control text-center bg-white"
+                                                            v-model="wash.before_wash_width">
+                                                    </td>
+                                                    <td :class="wash.width_1 ? '' : 'table-danger'" :key="index+'_'+w_i+'_6'" style="min-width: 120px;max-width: 120px;">
+                                                        <input type="text" :id="`width-1-${w_i}_${index}`"
+                                                            :name="`width-1-${w_i}_${index}`" @input="wash.width_1 = $event.target.value;width_1_input(row, w_i);"
+                                                            @keydown.up="focusPrevious($event, row, 9)"
+                                                            @keydown.enter="focusNext($event, row, 9)"
+                                                            @keydown.down="focusNext($event, row, 9)"
+                                                            @keydown.right="focusRight($event, row, 9, '-' + w_i)"
+                                                            @keydown.left="focusLeft($event, row, 9, '-' + w_i)"
+                                                            class="form-control text-center bg-white" v-model="wash.width_1">
+                                                    </td>
+                                                    <td :class="wash.width_2 ? '' : 'table-danger'" :key="index+'_'+w_i+'_7'" style="min-width: 120px;max-width: 120px;">
+                                                        <input type="text" :id="`width-2-${w_i}_${index}`"
+                                                            :name="`width-2-${w_i}_${index}`"
+                                                            @keydown.up="focusPrevious($event, row, 10)"
+                                                            @keydown.enter="focusNext($event, row, 10)"
+                                                            @keydown.down="focusNext($event, row, 10)"
+                                                            @keydown.right="focusRight($event, row, 10, '-' + w_i)"
+                                                            @keydown.left="focusLeft($event, row, 10, '-' + w_i)"
+                                                            @input="wash.width_2 = $event.target.value;calculate_avg_width(row, w_i);"
+                                                            class="form-control text-center bg-white"
+                                                            v-model="wash.width_2">
+                                                    </td>
+                                                    <td :class="wash.width_3 ? '' : 'table-danger'" :key="index+'_'+w_i+'_8'" style="min-width: 120px;max-width: 120px;">
+                                                        <input type="text" :id="`width-3-${w_i}_${index}`"
+                                                            :name="`width-3-${w_i}_${index}`"
+                                                            @keydown.up="focusPrevious($event, row, 11)"
+                                                            @keydown.enter="focusNext($event, row, 11)"
+                                                            @keydown.down="focusNext($event, row, 11)"
+                                                            @keydown.right="focusRight($event, row, 11, '-' + w_i)"
+                                                            @keydown.left="focusLeft($event, row, 11, '-' + w_i)"
+                                                            @input="wash.width_3 = $event.target.value;calculate_avg_width(row, w_i);"
+                                                            class="form-control text-center bg-white"
+                                                            v-model="wash.width_3">
+                                                    </td>
+                                                    <td class="text-center" :class="wash.avg_length ? '' : 'table-danger'" :key="index+'_'+w_i+'_9'" style="min-width: 120px;max-width: 120px;">
+                                                        {{ wash.avg_length }}
+                                                    </td>
+                                                    <td class="text-center" :class="wash.avg_width ? '' : 'table-danger'" :key="index+'_'+w_i+'_10'" style="min-width: 120px;max-width: 120px;">
+                                                        {{ wash.avg_width }}
+                                                    </td>
+                                                    <td class="text-center" :class="wash.shrinkage_length ? '' : 'table-danger'" :key="index+'_'+w_i+'_11'" style="min-width: 120px;max-width: 120px;">
+                                                        {{ wash.shrinkage_length }}
+                                                    </td>
+                                                    <td class="text-center" :class="wash.shrinkage_width ? '' : 'table-danger'" :key="index+'_'+w_i+'_12'" style="min-width: 120px;max-width: 120px;">
+                                                        {{ wash.shrinkage_width }}
+                                                    </td>
+                                                </template>
+                                                
+                                                <td class="text-center" :class="row.avg_shrinkage_length ? '' : 'table-danger'" style="min-width: 150px;max-width: 150px;">
+                                                    {{ row.avg_shrinkage_length }}
+                                                </td>
+                                                <td class="text-center" :class="row.avg_shrinkage_width ? '' : 'table-danger'" style="min-width: 150px;max-width: 150px;">
+                                                    {{ row.avg_shrinkage_width }}
+                                                </td>
+
+                                                <td :class="row.remarks ? '' : 'table-danger'" style="min-width: 150px;max-width: 150px;">
+                                                    <input type="text" :id="`remarks_${index}`" :name="`remarks_${index}`"
+                                                        @keydown.up="focusPrevious($event, row, 12)"
+                                                        @keydown.enter="focusNext($event, row, 12)"
+                                                        @keydown.down="focusNext($event, row, 12)"
+                                                        @keydown.right="focusRight($event, row, 12)"
+                                                        @keydown.left="focusLeft($event, row, 12)"
+                                                        class="form-control text-center bg-white"
+                                                        @input="row.remarks = $event.target.value;"
+                                                        v-model="row.remarks">
+                                                </td>
+                                                <td @click="printSlip(row.roll_no, row, row.ref_clr_name ? row.ref_clr_name : '' + row.clr_name ? row.clr_name : '');" class="text-center" style="min-width: 150px;max-width: 150px;">
+                                                    <barcode :value="row.roll_no" tag="svg"
+                                                        :options="{ height: 15, width: 0.8, displayValue: false, }">
+                                                    </barcode>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+
+
+                                    <!-- <table class="table table-bordered table-striped text-center" style="display: grid; overflow: auto;">
+                                        <thead>
+                                            <tr>
+                                                <th scope="col" rowspan="2" style="background-color: #089bab; vertical-align: middle; color: white; min-width: 60px;">Serial</th>
+                                                <th scope="col" rowspan="2" style="background-color: #089bab; vertical-align: middle; color: white; min-width: 90px;">Roll No</th>
+                                                <th scope="col" colspan="3" style="background-color: rgb(108, 178, 235);  color: white; min-width: 240px;">Supplier</th>
+                                                <th scope="col" rowspan="2" style="background-color: #089bab; vertical-align: middle; color: white; min-width: 95px;">After Color</th>
+                                                <th scope="col" rowspan="2" style="background-color: #089bab; vertical-align: middle; color: white; min-width: 95px;">Article</th>
+                                                <th scope="col" rowspan="2" style="background-color: #089bab; vertical-align: middle; color: white; min-width: 150px;">
+                                                    <input type="text" class="form-control text-center bg-white" v-model="header.act_width" placeholder="Actual Width">
+                                                </th>
+                                                <th scope="col" rowspan="2" style="background-color: #089bab; vertical-align: middle; color: white; min-width: 150px;">Shrinkage</th>
+                                                <th scope="col" rowspan="2" style="background-color: #089bab; vertical-align: middle; color: white; min-width: 150px;">Shade</th>
+                                                <th scope="col" colspan="12" style="background-color: rgb(108, 178, 235); color: white; min-width: 1800px;">Wash</th>
+                                                <th scope="col" rowspan="2" style="background-color: #089bab; vertical-align: middle; color: white; min-width: 150px; max-width: 150px;">Shrinkage Avg. Len</th>
+                                                <th scope="col" rowspan="2" style="background-color: #089bab; vertical-align: middle; color: white; min-width: 150px; max-width: 150px;">Shrinkage Avg. Width</th>
+                                                <th scope="col" rowspan="2" style="background-color: #089bab; vertical-align: middle; color: white; min-width: 150px; max-width: 150px;">Remarks</th>
+                                                <th scope="col" rowspan="2" style="background-color: #089bab; vertical-align: middle; color: white; min-width: 150px; max-width: 150px;">Barcode</th>
+                                            </tr>
+                                            <tr>
+                                                <th scope="col" style="background-color: rgb(108, 178, 235); color: white; min-width: 80px;">Sup Roll</th>
+                                                <th scope="col" style="background-color: rgb(108, 178, 235); color: white; min-width: 80px;">Len (Yds.)</th>
+                                                <th scope="col" style="background-color: rgb(108, 178, 235); color: white; min-width: 80px;">Len (Mtr)</th>
+
+                                                <th scope="col" style="background-color: rgb(108, 178, 235); color: white; min-width: 150px; max-width: 150px;">B. Ws Len</th>
+                                                <th scope="col" style="background-color: rgb(108, 178, 235); color: white; min-width: 150px; max-width: 150px;">Len 1</th>
+                                                <th scope="col" style="background-color: rgb(108, 178, 235); color: white; min-width: 150px; max-width: 150px;">Len 2</th>
+                                                <th scope="col" style="background-color: rgb(108, 178, 235); color: white; min-width: 150px; max-width: 150px;">Len 3</th>
+                                                <th scope="col" style="background-color: rgb(108, 178, 235); color: white; min-width: 150px; max-width: 150px;">B Ws Wdt</th>
+                                                <th scope="col" style="background-color: rgb(108, 178, 235); color: white; min-width: 150px; max-width: 150px;">Wdt 1</th>
+                                                <th scope="col" style="background-color: rgb(108, 178, 235); color: white; min-width: 150px; max-width: 150px;">Wdt 2</th>
+                                                <th scope="col" style="background-color: rgb(108, 178, 235); color: white; min-width: 150px; max-width: 150px;">Wdt 3</th>
+                                                <th scope="col" style="background-color: rgb(108, 178, 235); color: white; min-width: 150px; max-width: 150px;">Avg. Len</th>
+                                                <th scope="col" style="background-color: rgb(108, 178, 235); color: white; min-width: 150px; max-width: 150px;">Avg. Wdt</th>
+                                                <th scope="col" style="background-color: rgb(108, 178, 235); color: white; min-width: 150px; max-width: 150px;">Shrinkage Len</th>
+                                                <th scope="col" style="background-color: rgb(108, 178, 235); color: white; min-width: 150px; max-width: 150px;">Shrinkage Wdt</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-if="tableData.length == 0">
+                                                <td colspan="8" rowspan="2" class="text-center" style="height: 60px;">No Record Found</td>
+                                            </tr>
+                                            <template v-else>
+                                                <tr v-for="(data, key) in tableData" :key="key">
+                                                    <td style="min-width: 60px;">{{ data.serial }}</td>
+                                                    <td style="min-width: 90px;">{{ data.roll_no }}</td>
+                                                    <td style="min-width: 80px;">{{ data.sup_roll_no }}</td>
+                                                    <td style="min-width: 80px;">{{ data.inv_yds }}</td>
+                                                    <td style="min-width: 80px;">{{ data.inv_mtr }}</td>
+                                                    <td style="min-width: 95px;">{{ data.ref_clr_name }}</td>
+                                                    <td style="min-width: 95px;">{{ data.art_name }}</td>
+                                                    <td style="min-width: 150px; background-color: #20a8b766;">
+                                                        <input type="text" class="form-control text-center bg-white" v-model="data.act_width">
+                                                    </td>
+                                                    <td style="min-width: 150px; background-color: #20a8b766;">
+                                                        <input type="text" class="form-control text-center bg-white" v-model="data.shrinkage_group">
+                                                    </td>
+                                                    <td style="min-width: 150px; background-color: #20a8b766;">
+                                                        <input type="text" class="form-control text-center bg-white" v-model="data.shade">
+                                                    </td>
+                                                    <td style="min-width: 150px; max-width: 150px; background-color: #6cb2eb63;">
+                                                        <input type="text" class="form-control text-center bg-white" v-model="data.wash_data[0].before_wash_length">
+                                                    </td>
+                                                    <td style="min-width: 150px; max-width: 150px; background-color: #6cb2eb63;">
+                                                        <input type="text" class="form-control text-center bg-white" v-model="data.wash_data[0].length_1">
+                                                    </td>
+                                                    <td style="min-width: 150px; max-width: 150px; background-color: #6cb2eb63;">
+                                                        <input type="text" class="form-control text-center bg-white" v-model="data.wash_data[0].length_2">
+                                                    </td>
+                                                    <td style="min-width: 150px; max-width: 150px; background-color: #6cb2eb63;">
+                                                        <input type="text" class="form-control text-center bg-white" v-model="data.wash_data[0].length_3">
+                                                    </td>
+                                                    <td style="min-width: 150px; max-width: 150px; background-color: #6cb2eb63;">
+                                                        <input type="text" class="form-control text-center bg-white" v-model="data.wash_data[0].before_wash_width">
+                                                    </td>
+                                                    <td style="min-width: 150px; max-width: 150px; background-color: #6cb2eb63;">
+                                                        <input type="text" class="form-control text-center bg-white" v-model="data.wash_data[0].width_1">
+                                                    </td>
+                                                    <td style="min-width: 150px; max-width: 150px;background-color: #6cb2eb63;">
+                                                        <input type="text" class="form-control text-center bg-white" v-model="data.wash_data[0].width_2">
+                                                    </td>
+                                                    <td style="min-width: 150px; max-width: 150px; background-color: #6cb2eb63;">
+                                                        <input type="text" class="form-control text-center bg-white" v-model="data.wash_data[0].width_3">
+                                                    </td>
+                                                    <td style="min-width: 150px; max-width: 150px; background-color: #6cb2eb63;">
+                                                        <input type="text" class="form-control text-center bg-white" v-model="data.wash_data[0].avg_length">
+                                                    </td>
+                                                    <td style="min-width: 150px; max-width: 150px; background-color: #6cb2eb63;">
+                                                        <input type="text" class="form-control text-center bg-white" v-model="data.wash_data[0].avg_width">
+                                                    </td>
+                                                    <td style="min-width: 150px; max-width: 150px; background-color: #6cb2eb63;">
+                                                        <input type="text" class="form-control text-center bg-white" v-model="data.wash_data[0].shrinkage_length">
+                                                    </td>
+                                                    <td style="min-width: 150px; max-width: 150px; background-color: #6cb2eb63;">
+                                                        <input type="text" class="form-control text-center bg-white" v-model="data.wash_data[0].shrinkage_width">
+                                                    </td>
+                                                    <td style="min-width: 150px; max-width: 150px;">{{ data.avg_shrinkage_length }}</td>
+                                                    <td style="min-width: 150px; max-width: 150px;">{{ data.avg_shrinkage_width }}</td>
+                                                    <td style="min-width: 150px; max-width: 150px;">
+                                                        <input type="text" class="form-control text-center bg-white" v-model="data.remarks">
+                                                    </td>
+                                                    <td style="min-width: 150px; max-width: 150px;"></td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table> -->
+                                </div>
+                            </v-col>
+                        </v-row>
+                    </v-main>
+                </v-app>
+            </div>
+        </div>
+    </div>
+    
+</template>
+
+<script>
+    import { http } from '@/http';
+
+    export default {
+        name: "ShadeShrinkageCreate",
+        props: ['attributes'],
+        data() {
+            return {
+                printDialog: false,
+                allPrint: false,
+                additionalInfoBtnLoader: false,
+                additional_info_dialog: false,
+                additional_info_input: {
+                    garments_qty: null,
+                    group_qty: null,
+                    ex_factory_dt: null,
+                    season: null,
+                    pc9_or_style: null,
+                    wash_detail: null,
+                    fabric_content: null,
+                    fabric_stretchability: null,
+                    fabric_weight: null,
+                    measurement_complete_dt: null,
+                },
+                number_of_wash: 1,
+                shrinkage_sheet: 0,
+                shrinkage_sheets:[
+                    {'id':'0','name':'All Cotton & Spandex'},
+                    {'id':'1','name':'Bi-stretch'},
+                ],
+                loader: true,
+                btnLoader: false,
+                inspection_data: [],
+                invoice_no: null,
+                clr_name: null,
+                color: [],
+                articles: [],
+                order_list: [],
+                po_list: [],
+                pi_list: [],
+                tableData: [
+                    {
+                        column: 0,
+                        input_name_prefix: null,
+                    },
+                    {
+                        column: 1,
+                        input_name_prefix: 'actual-width',
+                    },
+                    {
+                        column: 2,
+                        input_name_prefix: 'shrinkage-group',
+                    },
+                    {
+                        column: 3,
+                        input_name_prefix: 'shade',
+                    },
+                    {
+                        column: 4,
+                        input_name_prefix: 'before-wash-length',
+                    },
+                    {
+                        column: 5,
+                        input_name_prefix: 'length-1',
+                    },
+                    {
+                        column: 6,
+                        input_name_prefix: 'length-2',
+                    },
+                    {
+                        column: 7,
+                        input_name_prefix: 'length-3',
+                    },
+                    {
+                        column: 8,
+                        input_name_prefix: 'before-wash-width',
+                    },
+                    {
+                        column: 9,
+                        input_name_prefix: 'width-1',
+                    },
+                    {
+                        column: 10,
+                        input_name_prefix: 'width-2',
+                    },
+                    {
+                        column: 11,
+                        input_name_prefix: 'width-3',
+                    },
+
+                    {
+                        column: 12,
+                        input_name_prefix: 'remarks',
+                    },
+                ],
+                common_before_wash_length: [],
+                common_before_wash_width: [],
+                shrinkage_group: [],
+                shrinkage_group_data: [],
+                filter_roll_no: null,
+                filter_sup_roll_no: null,
+                filter_inv_yds: null,
+                filter_shrinkage_group: null,
+                filter_shade: null,
+                total_page:0,
+                current_page:0,
+                slip_data: {},
+                gate_in_data: {},
+                checkAll: false,
+                checkAllArticle: false,
+                checkedRolesForBulkAssignColor: [],
+                checkedRolesForBulkAssignArticle: [],
+                blukColor: null,
+                blukArticle: null,
+                currentArticleName: null,
+                currentUrl: null,
+            };
+        },
+        mounted(){
+            let rolls = this.tableData.map(data => {
+                return data.roll_no;
+            })
+            
+            // get params from url
+            let paramGrp = window.location.search.replace('?','').split('&');
+
+            this.inspection_data = this.attributes.inspection_data;
+            this.loader = false;
+
+            this.shrinkage_sheet = this.inspection_data[0].shrinkage_sheet;
+
+            let number_of_wash = 1
+
+            this.attributes.inspection_data.map(d => {
+                if (d.wash_data.length > number_of_wash) {
+                    this.number_of_wash = d.wash_data.length
+                }
+            })
+            this.currentUrl = window.location.href;
+            // this.number_of_wash = number_of_wash;
+
+        },
+        created() {
+            // this.invoice_no = this.item.inv_no;
+            // this.clr_name = this.item.ref_clr_name;
+            // this.item.shrinkage_sheet = this.item.shrinkage_sheet == ''?'0':this.item.shrinkage_sheet;
+            // this.getFabricRollData();
+        },
+        computed: {
+            roll_list() {
+                let rolls = this.inspection_data.map(data => {
+                    return data.roll_no;
+                })
+                
+                return rolls;
+            },
+
+            filteredInspectionData: function () {
+                let filteredInspection = this.inspection_data;
+
+                if (this.filter_roll_no && this.filter_roll_no.trim().lenght != 0) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        return value.roll_no
+                            ?.toLowerCase()
+                            .includes(
+                                this.filter_roll_no.trim().toLowerCase().trim()
+                            );
+                    });
+                }
+                if (this.filter_sup_roll_no && this.filter_sup_roll_no.trim().lenght != 0) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        return value.sup_roll_no
+                            ?.toLowerCase()
+                            .includes(
+                                this.filter_sup_roll_no.trim().toLowerCase().trim()
+                            );
+                    });
+                }
+                if (this.filter_inv_yds && this.filter_inv_yds.trim().lenght != 0) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        return value.inv_yds
+                            ?.toLowerCase()
+                            .includes(
+                                this.filter_inv_yds.trim().toLowerCase().trim()
+                            );
+                    });
+                }
+                if (this.filter_shrinkage_group && this.filter_shrinkage_group.trim().lenght != 0) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        return value.shrinkage_group
+                            ?.toLowerCase()
+                            .includes(
+                                this.filter_shrinkage_group.trim().toLowerCase().trim()
+                            );
+                    });
+                }
+                if (this.filter_shade && this.filter_shade.trim().lenght != 0) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        return value.shade
+                            ?.toLowerCase()
+                            .includes(
+                                this.filter_shade.trim().toLowerCase().trim()
+                            );
+                    });
+                }
+                const inspection_data = _.chunk(filteredInspection,30);
+                this.total_page = inspection_data.length;
+                this.current_page = this.total_page === 1 ? 0 : ((this.total_page - 1) < this.current_page ? 0 : this.current_page);
+                return inspection_data[this.current_page];
+            },
+        },
+        methods: {
+            async saveShadeShrinkageFile() {
+                await http.post(`store_inventory/inspection/shade-shrinkages/save-as-file${window.location.search}&filename=${this.fields.filename}`)
+                        .then(res => { console.log(res) })
+                        .catch(err => { console.log(err) })
+            },
+
+            // filterShrinkageGroup(type){
+            //     if(this.tableData[0].b_id == '68' && this.tableData[0].shrinkage_sheet == '1'){
+            //         this.shrinkage_group = Object.values(this.attributes.shrinkage_group).filter(stage => stage.buyer_id == "68");
+            //     } else {
+            //         this.shrinkage_group = Object.values(this.attributes.shrinkage_group).filter(stage => stage.buyer_id == "0");
+            //     }
+
+            //     if(type == 'change'){
+            //         $('.app-loader').show();
+            //         Object.values(this.tableData).forEach(row => {
+            //             if (row.avg_shrinkage_length != null && row.avg_shrinkage_width != null) {
+            //                 this.calculate_shrinkage_group(row);
+            //             }
+            //         });
+            //         $('.app-loader').hide();
+            //     }
+            // },
+            // shrinkageGroupOnChange(){
+            //     // $('.app-loader').show();
+            //     this.filterShrinkageGroup('change');
+            //     // $('.app-loader').hide();
+            // },
+            // no_of_wash_generate(number) {
+            //     this.number_of_wash = this.number_of_wash + number;
+            //     if (this.number_of_wash == '0') {
+            //         this.number_of_wash = 1;
+            //     }
+            //     let pre_wash_count = Object.values(this.inspection_data[0].wash_data).length;
+
+            //     if (this.number_of_wash < pre_wash_count) {
+            //         let def_bet_pre_to_new = pre_wash_count - this.number_of_wash;
+            //         Object.values(this.inspection_data).forEach(ins_data => {
+            //             // Object.values(ins_data).forEach(ins => {
+            //                 for (let i = 0; i < def_bet_pre_to_new; i++) {
+            //                     ins_data.wash_data.pop()
+            //                 }
+            //             // });
+            //         });
+            //     }
+
+            //     if (this.number_of_wash > pre_wash_count) {
+            //         let def_bet_pre_to_new = this.number_of_wash - pre_wash_count;
+            //         Object.values(this.inspection_data).forEach(ins_data => {
+            //             // Object.values(ins_data).forEach(ins => {
+            //                 for (let i = 0; i < def_bet_pre_to_new; i++) {
+            //                     ins_data.wash_data.push({
+            //                         id: null,
+            //                         before_wash_length: '50',
+            //                         length_1: null,
+            //                         length_2: null,
+            //                         length_3: null,
+            //                         before_wash_width: '50',
+            //                         width_1: null,
+            //                         width_2: null,
+            //                         width_3: null,
+            //                         avg_length: null,
+            //                         avg_width: null,
+            //                         shrinkage_length: null,
+            //                         shrinkage_width: null,
+            //                     });
+            //                 }
+            //             // });
+            //         });
+            //     }
+            // },
+            // calculate_shrinkage_group(row) {
+
+            //     if (row.avg_shrinkage_length != null && row.avg_shrinkage_width != null) {
+            //         let avg_shrinkage_length = parseFloat(row.avg_shrinkage_length);
+            //         let avg_shrinkage_width = parseFloat(row.avg_shrinkage_width);
+
+            //         let shrinkage_group;
+            //         if (this.number_of_wash == 1) {
+            //             shrinkage_group = Object.values(this.shrinkage_group).filter(stage => stage.stage == "one");
+            //         } else {
+            //             shrinkage_group = Object.values(this.shrinkage_group).filter(stage => stage.stage == "many");
+            //         }
+                    
+            //         Object.values(shrinkage_group).forEach(val => {
+            //             console.log(((val.min_length_percentage <= avg_shrinkage_length && val.max_length_percentage >= avg_shrinkage_length) || (val.max_length_percentage <= avg_shrinkage_length && val.min_length_percentage >= avg_shrinkage_length)) && ((val.min_width_percentage <= avg_shrinkage_width && val.max_width_percentage >= avg_shrinkage_width) || (val.max_width_percentage <= avg_shrinkage_width && val.min_width_percentage >= avg_shrinkage_width)))
+            //             if (((val.min_length_percentage <= avg_shrinkage_length && val.max_length_percentage >= avg_shrinkage_length) || (val.max_length_percentage <= avg_shrinkage_length && val.min_length_percentage >= avg_shrinkage_length)) && ((val.min_width_percentage <= avg_shrinkage_width && val.max_width_percentage >= avg_shrinkage_width) || (val.max_width_percentage <= avg_shrinkage_width && val.min_width_percentage >= avg_shrinkage_width))) {
+            //                 row.shrinkage_group = val.group;
+            //                 console.log("val: "+ val.group);
+            //             }
+            //         });
+            //     }
+            // },
+            // save() {
+
+            // }
+
+            changeBulkColor() {
+                let inspectionData = Object.values(this.inspection_data);
+                this.checkedRolesForBulkAssignColor.forEach(rollId => {
+                    let index = inspectionData.findIndex(data => {
+                        return data.id == rollId
+                    })
+
+
+                    if (index != -1) {
+                        inspectionData[index].aw_clr_id = this.blukColor
+                    }
+                })
+                this.inspection_data = inspectionData;
+            },
+            checkAllForBulkColorAssign() {
+                this.isCheckAll = !this.isCheckAll;
+                this.checkedRolesForBulkAssignColor = [];
+                if(this.isCheckAll)
+                {
+                    Object.values(this.inspection_data).forEach((roll) => {
+                        if(!(this.checkedRolesForBulkAssignColor).includes(roll.id)) {
+                            this.checkedRolesForBulkAssignColor.push(roll.id);
+                        }
+                    });
+                }
+            },
+            changeBulkArticle() {
+                let inspectionData = Object.values(this.inspection_data);
+                this.checkedRolesForBulkAssignArticle.forEach(rollId => {
+                    let index = inspectionData.findIndex(data => {
+                        return data.id == rollId
+                    })
+
+                    if (index != -1) {
+                        inspectionData[index].art_id = this.blukArticle
+                    }
+                })
+                this.inspection_data = inspectionData;
+            },
+            checkAllForBulkArticleAssign() {
+                this.isCheckAllArticle = !this.isCheckAllArticle;
+                this.checkedRolesForBulkAssignArticle = [];
+                if(this.isCheckAllArticle)
+                {
+                    Object.values(this.inspection_data).forEach((roll) => {
+                        if(!(this.checkedRolesForBulkAssignArticle).includes(roll.id)) {
+                            this.checkedRolesForBulkAssignArticle.push(roll.id);
+                        }
+                    });
+                }
+            },
+            additional_info_modal() {
+                this.additionalInfoBtnLoader = false;
+
+                this.additional_info_input.garments_qty = null;
+                this.additional_info_input.group_qty = null;
+                this.additional_info_input.ex_factory_dt = null;
+                this.additional_info_input.season = null;
+                this.additional_info_input.pc9_or_style = null;
+                this.additional_info_input.wash_detail = null;
+                this.additional_info_input.fabric_content = null;
+                this.additional_info_input.fabric_stretchability = null;
+                this.additional_info_input.fabric_weight = null;
+                this.additional_info_input.measurement_complete_dt = null;
+                axios
+                    .get(
+                        "/store_inventory/inspection/fabric-inspection-additional-info-get",
+                        {
+                            params: {
+                                // gate_in_id: this.inspection_data[0].gate_in_id,
+                                ref_clr_name: this.inspection_data[0].ref_clr_name,
+                                reference_clr_id: this.inspection_data[0].pm_clr_id,
+                                // reference_clr_code: this.item.reference_clr_code,
+                                stl_id: this.inspection_data[0].stl_id,
+                            },
+                        }
+                    )
+                    .then((response) => {
+                        if (response.data.type === "success" && response.data.value) {
+                            this.additional_info_input.garments_qty = response.data.value.garments_qty;
+                            this.additional_info_input.group_qty = response.data.value.group_qty;
+                            this.additional_info_input.ex_factory_dt = response.data.value.ex_factory_dt;
+                            this.additional_info_input.season = response.data.value.season;
+                            this.additional_info_input.pc9_or_style = response.data.value.pc9_or_style;
+                            this.additional_info_input.wash_detail = response.data.value.wash_detail;
+                            this.additional_info_input.fabric_content = response.data.value.fabric_content;
+                            this.additional_info_input.fabric_stretchability = response.data.value.fabric_stretchability;
+                            this.additional_info_input.fabric_weight = response.data.value.fabric_weight;
+                            this.additional_info_input.measurement_complete_dt = response.data.value.measurement_complete_dt;
+                        }
+                        this.additional_info_dialog = true;
+                    });
+            },
+            additional_info_update_or_create() {
+                this.additionalInfoBtnLoader = true;
+                axios
+                    .post(
+                        "/store_inventory/inspection/fabric-inspection-additional-info-update",
+                        {
+                            // gate_in_id: this.inspection_data[0].gate_in_id,
+                            // ref_clr_name: this.item.after_clr_group_name,
+                            // reference_clr_id: this.inspection_data[0].aw_clr_id,
+                            // reference_clr_code: this.item.after_clr_group_code,
+                                // stl_id: this.inspection_data[0].stl_id,
+                                // additional_info_input: this.additional_info_input,
+                        },
+                    )
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            $.notify(response.data.message, response.data.type);
+                            this.additionalInfoBtnLoader = false;
+                            this.additional_info_dialog = false;
+                        }
+                    });
+            },
+            no_of_wash_generate(number) {
+                this.number_of_wash = this.number_of_wash + number;
+                if (this.number_of_wash == '0') {
+                    this.number_of_wash = 1;
+                }
+                let pre_wash_count = Object.values(this.inspection_data[0].wash_data).length;
+
+                if (this.number_of_wash < pre_wash_count) {
+                    let def_bet_pre_to_new = pre_wash_count - this.number_of_wash;
+                    Object.values(this.inspection_data).forEach(ins_data => {
+                        // Object.values(ins_data).forEach(ins => {
+                            for (let i = 0; i < def_bet_pre_to_new; i++) {
+                                ins_data.wash_data.pop()
+                            }
+                        // });
+                    });
+                }
+
+                if (this.number_of_wash > pre_wash_count) {
+                    let def_bet_pre_to_new = this.number_of_wash - pre_wash_count;
+                    Object.values(this.inspection_data).forEach(ins_data => {
+                        // Object.values(ins_data).forEach(ins => {
+                            for (let i = 0; i < def_bet_pre_to_new; i++) {
+                                ins_data.wash_data.push({
+                                    id: null,
+                                    before_wash_length: '50',
+                                    length_1: null,
+                                    length_2: null,
+                                    length_3: null,
+                                    before_wash_width: '50',
+                                    width_1: null,
+                                    width_2: null,
+                                    width_3: null,
+                                    avg_length: null,
+                                    avg_width: null,
+                                    shrinkage_length: null,
+                                    shrinkage_width: null,
+                                });
+                            }
+                        // });
+                    });
+                }
+            },
+            common_before_wash_length_calc(index) {
+                Object.values(this.inspection_data).forEach(item => {
+                    item.wash_data[index].before_wash_length = this.common_before_wash_length[index];
+                    this.calculate_avg_length(item, index);
+                });
+            },
+            common_before_wash_width_calc(index) {
+                Object.values(this.inspection_data).forEach(item => {
+                    item.wash_data[index].before_wash_width = this.common_before_wash_width[index];
+                    this.calculate_avg_width(item, index);
+                });
+            },
+            setStyle(row) {
+                let order_data = this.order_list.filter(order => parseInt(order.order_id) === parseInt(row.order_id))[0];
+                row.stl_id = order_data.stl_id;
+            },
+            getFabricRollData() {
+                this.color = [],
+                this.articles = [],
+                this.order_list = [],
+                this.po_list = [],
+                this.pi_list = [],
+                axios
+                    .get(
+                        "/store_inventory/inspection/fabric-inspection-entry",
+                        {
+                            params: {
+                                // challan_no: this.inspection_data[0].challan_no,
+                                // gate_in_id: this.inspection_data[0].gate_in_id,
+                                // ref_clr_name: this.item.after_clr_group_name,
+                                // reference_clr_id: this.inspection_data[0].aw_clr_id,
+                                // reference_clr_code: this.item.after_clr_group_code,
+                                // stl_id: this.inspection_data[0].stl_id,
+                                // art_id: this.inspection_data[0].art_id
+                            },
+                        }
+                    )
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.total_page = _.chunk(response.data.inspection_data,30).length;
+                            this.current_page = 0;
+                            this.inspection_data = response.data.inspection_data;
+                            this.color = response.data.color;
+                            this.articles = response.data.articles;
+                            this.order_list = response.data.order_list;
+                            this.po_list = response.data.po_list;
+                            this.pi_list = response.data.gate_id_details;
+                            this.gate_in_data = response.data.gate_in_data;
+                            this.shrinkage_group_data = response.data.shrinkage_group;
+                            this.filterShrinkageGroup('load');
+                            this.loader = false;
+
+                            let gateIdDetails = response.data.gate_id_details;
+                            let index = gateIdDetails.findIndex(x => x.art_id == this.inspection_data[0].art_id)
+                            if (index != -1) {
+                                this.currentArticleName = gateIdDetails[index].art_name;
+                            }
+                            if (Object.values(this.inspection_data).length > 0) {
+                                this.number_of_wash = Object.values(this.inspection_data[0].wash_data).length;
+                            }
+                        }
+                    });
+            },
+            focusPrevious(event, roll, column) {
+                const inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
+                const index = inputs.indexOf(event.target);
+
+                if (index < inputs.length) {
+
+                    const current_input = event.target.name
+                    const current_input_prefix = current_input.split('_')[0]
+                    const current_input_sl = current_input.split('_')[1]
+                    const new_input_sl = (parseInt(current_input_sl) - 1)
+                    const new_input = current_input_prefix + '_' + new_input_sl
+                    let focusInput = document.getElementsByName(new_input)[0];
+                    if (focusInput) {
+                        focusInput.focus()
+                    } else {
+                        $.notify('No more row are exist !', 'error');
+                    }
+                }
+            },
+            focusNext(event, roll, column) {
+                const inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
+                const index = inputs.indexOf(event.target);
+
+
+
+                if (index < inputs.length) {
+
+                    const current_input = event.target.name
+                    const current_input_prefix = current_input.split('_')[0]
+                    const current_input_sl = current_input.split('_')[1]
+                    const new_input_sl = (parseInt(current_input_sl) + 1)
+                    const new_input = current_input_prefix + '_' + new_input_sl
+                    let focusInput = document.getElementsByName(new_input)[0];
+
+                    if (focusInput) {
+                        focusInput.focus()
+                    } else {
+                        $.notify('No more row are exist !', 'error');
+                    }
+                }
+            },
+            focusRight(event, roll, column, dynamic_column = '') {
+                const inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
+                const index = inputs.indexOf(event.target);
+
+
+                if (index < inputs.length) {
+
+                    const current_input = event.target.name
+
+                    const current_input_prefix = current_input.split('_')[0];
+
+                    let new_input = ''
+                    this.tableData.forEach((val) => {
+                        if (val.column == column + 1) {
+                            new_input = val.input_name_prefix + dynamic_column;
+                        }
+                    });
+                    const current_input_sl = current_input.split('_')[1]
+                    new_input += '_' + current_input_sl;
+                    let focusInput = document.getElementsByName(new_input)[0];
+                    if (focusInput) {
+                        focusInput.focus()
+                    } else {
+                        $.notify('No more column are exist !', 'error');
+                    }
+                }
+            },
+            focusLeft(event, roll, column, dynamic_column = '') {
+                const inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
+                const index = inputs.indexOf(event.target);
+
+
+                if (index < inputs.length) {
+
+                    const current_input = event.target.name
+
+                    const current_input_prefix = current_input.split('_')[0];
+
+                    let new_input = ''
+                    this.tableData.forEach((val) => {
+                        if (val.column == column - 1) {
+                            new_input = val.input_name_prefix + dynamic_column;
+                        }
+                    });
+
+                    const current_input_sl = current_input.split('_')[1]
+                    new_input += '_' + current_input_sl;
+
+                    let focusInput = document.getElementsByName(new_input)[0];
+                    if (focusInput) {
+                        focusInput.focus()
+                    } else {
+                        $.notify('No more column are exist !', 'error');
+                    }
+                }
+            },
+            length_1_input(row, index) {
+                row.wash_data[index].length_2 = row.wash_data[index].length_3 = row.wash_data[index].length_1;
+                this.calculate_avg_length(row, index);
+            },
+            calculate_avg_length(row, index) {
+                let avg = 0;
+                avg = parseFloat(row.wash_data[index].length_1 ? row.wash_data[index].length_1 : 0) + parseFloat(row.wash_data[index].length_2 ? row.wash_data[index].length_2 : 0) + parseFloat(row.wash_data[index].length_3 ? row.wash_data[index].length_3 : 0);
+                avg = parseFloat(avg / 3).toFixed(2);
+                row.wash_data[index].avg_length = avg;
+
+                let shrinkageGroup = 0;
+                shrinkageGroup = (((parseFloat(avg) - parseFloat(row.wash_data[index].before_wash_length ? row.wash_data[index].before_wash_length : 0)) / parseFloat(row.wash_data[index].before_wash_length ? row.wash_data[index].before_wash_length : 0)) * 100);
+                row.wash_data[index].shrinkage_length = parseFloat(shrinkageGroup).toFixed(2) + ' %';
+
+                let avg_shrinkage_length = 0;
+                Object.values(row.wash_data).forEach(val => {
+                    avg_shrinkage_length += parseFloat(val.shrinkage_length || 0);
+                });
+                row.avg_shrinkage_length = parseFloat(avg_shrinkage_length / this.number_of_wash).toFixed(2) + ' %';
+                this.calculate_shrinkage_group(row);
+            },
+            width_1_input(row, index) {
+                row.wash_data[index].width_2 = row.wash_data[index].width_3 = row.wash_data[index].width_1;
+                this.calculate_avg_width(row, index);
+            },
+            calculate_avg_width(row, index) {
+                let avg = 0;
+                avg = parseFloat(row.wash_data[index].width_1 ? row.wash_data[index].width_1 : 0) + parseFloat(row.wash_data[index].width_2 ? row.wash_data[index].width_2 : 0) + parseFloat(row.wash_data[index].width_3 ? row.wash_data[index].width_3 : 0);
+                avg = parseFloat(avg / 3).toFixed(2);
+                row.wash_data[index].avg_width = avg;
+
+                let shrinkageGroup = 0;
+                shrinkageGroup = (((parseFloat(avg) - parseFloat(row.wash_data[index].before_wash_width ? row.wash_data[index].before_wash_width : 0)) / parseFloat(row.wash_data[index].before_wash_width ? row.wash_data[index].before_wash_width : 0)) * 100);
+                row.wash_data[index].shrinkage_width = parseFloat(shrinkageGroup).toFixed(2) + ' %';
+
+                let avg_shrinkage_width = 0;
+                Object.values(row.wash_data).forEach(val => {
+                    avg_shrinkage_width += parseFloat(val.shrinkage_width || 0);
+                });
+                row.avg_shrinkage_width = parseFloat(avg_shrinkage_width / this.number_of_wash).toFixed(2) + ' %';
+                this.calculate_shrinkage_group(row);
+            },
+            calculate_shrinkage_group(row) {
+
+                if (row.avg_shrinkage_length != null && row.avg_shrinkage_width != null) {
+                    let avg_shrinkage_length = parseFloat(row.avg_shrinkage_length);
+                    let avg_shrinkage_width = parseFloat(row.avg_shrinkage_width);
+
+                    let shrinkage_group;
+                    if (this.number_of_wash == 1) {
+                        shrinkage_group = Object.values(this.shrinkage_group).filter(stage => stage.stage == "one");
+                    } else {
+                        shrinkage_group = Object.values(this.shrinkage_group).filter(stage => stage.stage == "many");
+                    }
+                    // console.log(shrinkage_group);
+                    /*if(this.item.b_id == '68' && this.item.shrinkage_sheet == '1'){
+                        shrinkage_group = Object.values(shrinkage_group).filter(stage => stage.buyer_id == "68");
+                    }else{
+                        shrinkage_group = Object.values(shrinkage_group).filter(stage => stage.buyer_id == "0");
+                    }*/
+                    // console.log(shrinkage_group);
+                    // console.log(avg_shrinkage_length,avg_shrinkage_width,shrinkage_group);
+                    Object.values(shrinkage_group).forEach(val => {
+                        if (((val.min_length_percentage <= avg_shrinkage_length && val.max_length_percentage >= avg_shrinkage_length) || (val.max_length_percentage <= avg_shrinkage_length && val.min_length_percentage >= avg_shrinkage_length)) && ((val.min_width_percentage <= avg_shrinkage_width && val.max_width_percentage >= avg_shrinkage_width) || (val.max_width_percentage <= avg_shrinkage_width && val.min_width_percentage >= avg_shrinkage_width))) {
+                            row.shrinkage_group = val.group;
+                            // console.log(val.group);
+                        }
+                    });
+                }
+            },
+            save(event) {
+                console.log('saving');
+                // $(".app-loader").show();
+                event.preventDefault();
+                let self = this;
+                let counter = 0;
+                // Object.values(self.inspection_data).forEach((item) => {
+                //     if (!item.order_id) {
+                //         counter++;
+                //     }
+                // });
+                if (counter === 0) {
+                    
+                    self.btnLoader = true;
+                    axios.post("/store_inventory/inspection/shade-shrinkages/save-shade-shrinkage", { inspection_data: this.inspection_data, shrinkage_sheet: this.shrinkage_sheet })
+                        .then(function (response) {
+                            $(".app-loader").hide();
+                            $.notify(response.data.message, response.data.type);
+                            self.btnLoader = false;
+                            // self.$emit('hideModal');
+                            if (response.data.type === "success") {
+                                setTimeout(function () {
+                                    window.location.reload();
+                                }, 700);
+                            }
+                            
+                        });
+                } else {
+                    $(".app-loader").hide();
+                    $.notify('Please select order', 'error');
+                }
+
+            },
+            filterShrinkageGroup(type){
+                if(this.inspection_data.length > 0 && this.inspection_data[0].b_id == '68' && this.inspection_data[0].shrinkage_sheet == '1'){
+                    this.shrinkage_group = Object.values(this.shrinkage_group_data).filter(stage => stage.buyer_id == "68");
+                }else{
+                    this.shrinkage_group = Object.values(this.shrinkage_group_data).filter(stage => stage.buyer_id == "0");
+                }
+                if(type == 'change'){
+                    $('.app-loader').show();
+                    Object.values(this.inspection_data).forEach(row => {
+                        if (row.avg_shrinkage_length != null && row.avg_shrinkage_width != null) {
+                            this.calculate_shrinkage_group(row);
+                        }
+                    });
+                    $('.app-loader').hide();
+                }
+            },
+            shrinkageGroupOnChange(){
+                // $('.app-loader').show();
+                this.filterShrinkageGroup('change');
+                // $('.app-loader').hide();
+            },
+            printSlip(roll_no, roll, color) {
+                this.printDialog = false;
+                roll.barcode_status = '1';
+                // roll.article = article;
+                // roll.composition = this.pi_list[0].composition;
+                // this.updateBarcodeStatus(roll);
+                setTimeout(() => {
+                    this.slip_data.roll = roll;
+                    this.slip_data.roll_no = roll_no;
+                    this.slip_data.inv_yds = roll.inv_yds;
+                    this.slip_data.inv_mtr = roll.inv_mtr;
+                    this.slip_data.sup_roll_no = roll.sup_roll_no;
+                    this.slip_data.article = roll.article;
+                    this.slip_data.color = color;
+                    this.slip_data.gate_in_data = this.gate_in_data;
+                    // console.log(this.slip_data, roll);
+                    this.printDialog = true;
+                }, 10);
+            },
+            unSetCheck(type){
+                if(type == 'color'){
+                    // this.checkAll = false;
+                    this.blukColor = null;
+                    this.checkedRolesForBulkAssignColor = [];
+                }else{
+                    // this.checkAllArticle = false;
+                    this.blukArticle = null;
+                    this.checkedRolesForBulkAssignArticle = [];
+                }
+            },
+            printAllSlip() {
+                this.allPrint = true;
+                setTimeout(() => {
+                    this.allPrint = false;
+                }, 10);
+            }
+        }
+    }
+</script>
+
+<style scoped>
+    .table th {
+        padding: 10px;
+    }
+
+    .table th, .table td {
+        padding: 2px;
+    }
+
+    .table td input[type="text"] {
+        border-radius: 4px;
+    }
+</style>

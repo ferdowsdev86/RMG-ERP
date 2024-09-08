@@ -150,7 +150,8 @@
                 </span>
             </a>
         </li>
-        @endif @if ($user->can(['Store Inventory Initial Inventory']))
+        @endif
+        {{-- @if ($user->can(['Store Inventory Initial Inventory']))
         <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'initial_inventory' ? 'active' : '' }}">
             <a href="{{ url('/store_inventory/initial_inventory') }}" class="iq-waves-effect">
                 <i class="las la-th"></i>
@@ -159,10 +160,31 @@
                 </span>
             </a>
         </li>
-        @endif @if (auth()->user()->canany(['Store Inspection']))
+        @endif --}}
+        @if (auth()->user()->canany(['Store Inventory Initial Inventory']))
+        <li class="@if($segment3 == 'initial-inventory-fabric' || $segment3 == 'initial_inventory') active @endif">
+            <a href="#initial_inventory" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="lab la-readme"></i><span>Initial Inventory</span><i class="las la-angle-right iq-arrow-right"></i></a>
+            <ul id="initial_inventory" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+
+                <li class="@if($segment3 == 'initial-inventory-fabric') active @endif">
+                    <a href="{{ url('store_inventory/initial-inventory-fabric') }}"><i class="lab la-leanpub"></i>Fabric</a>
+                </li>
+                <li class="@if($segment3 == 'initial_inventory') active @endif">
+                    <a href="{{ url('store_inventory/initial_inventory') }}"><i class="lab la-leanpub"></i>Accessories</a>
+                </li>
+
+            </ul>
+        </li>
+        @endif
+        @if (auth()->user()->canany(['Store Inspection']))
         <li class="@if($segment2 == 'inspection') active @endif">
             <a href="#inspection" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="lab la-readme"></i><span>Inspection</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="inspection" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                @if($user->can('Shade Shrinkage'))
+                <li class="@if($segment3 == 'shade-shrinkages') active @endif">
+                    <a href="{{ url('store_inventory/inspection/shade-shrinkages') }}"><i class="lab la-leanpub"></i>Shade Shrinkage List</a>
+                </li>
+                @endif
                 @if($user->can('Store Inventory Fabric Inspection'))
                 <li class="@if($segment3 == 'fabric-inspection') active @endif">
                     <a href="{{ url('store_inventory/inspection/fabric-inspection') }}"><i class="lab la-leanpub"></i>Shade Shrinkage</a>
@@ -282,14 +304,14 @@
         @endif
 
         @if (auth()->user()->canany(['Roll Update']))
-        
+
         <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'roll-update' ? 'active' : '' }}">
             <a href="{{ url('/store_inventory/roll-update') }}" class="iq-waves-effect">
                 <i class="las la-list-ol"></i>
                 <span>Roll Distribution</span>
             </a>
         </li>
-        
+
         @endif
 
         @if (auth()->user()->canany(['Store Final Inventory']))

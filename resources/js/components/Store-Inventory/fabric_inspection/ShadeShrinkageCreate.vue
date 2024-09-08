@@ -1230,7 +1230,7 @@
                     } else {
                         shrinkage_group = Object.values(this.shrinkage_group).filter(stage => stage.stage == "many");
                     }
-                    console.log(shrinkage_group)
+                    // console.log(shrinkage_group)
                     // console.log(shrinkage_group);
                     /*if(this.item.b_id == '68' && this.item.shrinkage_sheet == '1'){
                         shrinkage_group = Object.values(shrinkage_group).filter(stage => stage.buyer_id == "68");

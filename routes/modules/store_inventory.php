@@ -111,7 +111,16 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     });
 
     /* inspection */
-    Route::group(['prefix' => 'inspection','namespace' => 'Inspection'], function(){
+    Route::group(['prefix' => 'inspection','namespace' => 'Inspection'], function() {
+        Route::group(['middleware' => ['can:Shade Shrinkage']], function () {
+            /** Shade Shrinkage */
+            Route::post('/shade-shrinkages/save-as-file', 'ShadeShrinkageController@saveAsFile');
+            Route::get('/shade-shrinkages/list', 'ShadeShrinkageController@list');
+            Route::post('/shade-shrinkages/save-shade-shrinkage', 'ShadeShrinkageController@saveShadeShrinkage');
+            Route::get('/shade-shrinkages/get-colors-by-challans', 'ShadeShrinkageController@getColorsByChallans');
+            Route::resource('/shade-shrinkages', 'ShadeShrinkageController', ['except' => ['show']]);
+        });
+        
         /* fabric inspection */
         Route::resource('/fabric-inspection', 'FabricInspectionController');
         Route::get('/fabric-inspection-data', 'FabricInspectionController@dataTable');

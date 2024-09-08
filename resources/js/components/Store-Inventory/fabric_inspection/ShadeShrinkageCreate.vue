@@ -661,6 +661,8 @@
                 blukArticle: null,
                 currentArticleName: null,
                 currentUrl: null,
+                shrinkage_group: null,
+                shrinkage_group_data: null,
             };
         },
         mounted(){
@@ -675,6 +677,8 @@
             this.loader = false;
 
             this.shrinkage_sheet = this.inspection_data[0].shrinkage_sheet;
+            this.shrinkage_group = this.attributes.shrinkage_group;
+            this.shrinkage_group_data = this.attributes.shrinkage_group;
 
             let number_of_wash = 1
 
@@ -1215,7 +1219,7 @@
                 this.calculate_shrinkage_group(row);
             },
             calculate_shrinkage_group(row) {
-
+                // console.log('shrinkage', row)
                 if (row.avg_shrinkage_length != null && row.avg_shrinkage_width != null) {
                     let avg_shrinkage_length = parseFloat(row.avg_shrinkage_length);
                     let avg_shrinkage_width = parseFloat(row.avg_shrinkage_width);
@@ -1226,6 +1230,7 @@
                     } else {
                         shrinkage_group = Object.values(this.shrinkage_group).filter(stage => stage.stage == "many");
                     }
+                    console.log(shrinkage_group)
                     // console.log(shrinkage_group);
                     /*if(this.item.b_id == '68' && this.item.shrinkage_sheet == '1'){
                         shrinkage_group = Object.values(shrinkage_group).filter(stage => stage.buyer_id == "68");

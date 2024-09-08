@@ -32,12 +32,15 @@
             <div class="card-header radius-top-5 d-flex align-items-center justify-content-between">
                 <h3 class="card-title mb-0"><i class="fa fa-edit"></i> {{ $title }}</h3>
                 <div class="card-tools">
+                    <a href="{{ url('merch/sample-courier/new-order') }}" class="btn btn-success border-0">
+                        <i class="fa fa-plus-circle"></i> Create New Order
+                    </a>
                     <a href="{{ url('merch/sample-courier') }}" class="btn btn-primary border-0">
-                        <i class="fa fa-list"></i> View List
+                        <i class="fa fa-list"></i> View Document List
                     </a>
                     @if($info)
                     <a href="{{ url('merch/sample-courier/create') }}" class="btn btn-success border-0">
-                        <i class="fa fa-plus-circle"></i> Add New
+                        <i class="fa fa-plus-circle"></i> Create New Document
                     </a>
                     @endif
                 </div>
@@ -87,11 +90,11 @@
                             <label class="custom-input-label">Order Qty <span class="text-danger">*</span></label>
                         </div> -->
                         <div class="col-lg-4">
-                            <input type="text" class="form-control" placeholder="Way Bill Number" name="way_bill_number" value="{{ $info->way_bill_number ?? '' }}">
-                            <label class="custom-input-label">Way Bill Number</label>
+                            <input type="text" class="form-control" placeholder="Way Bill Number" name="way_bill_number" value="{{ $info->way_bill_number ?? '' }}" required>
+                            <label class="custom-input-label">Way Bill Number <span class="text-danger">*</span></label>
                         </div>
                         <div class="col-lg-4">
-                            <select class="form-control" name="courier_company_id" id="courier_id" onchange="get_rate();" required>
+                            <select class="form-control" name="courier_company_id" id="courier_id" required>
                                 <option value="">Select</option>
                                 @foreach($couriers as $courier)
                                 <option value="{{ $courier->id }}" @if($info && $info->courier_company_id == $courier->id) selected @endif>{{ $courier->courier_service_name }}</option>
@@ -100,7 +103,7 @@
                             <label class="custom-input-label">Courier Company <span class="text-danger">*</span></label>
                         </div>
                         <div class="col-lg-4">
-                            <select class="form-control" name="destination_id" onchange="get_rate();" id="destination_id" required>
+                            <select class="form-control" name="destination_id" id="destination_id" required>
                                 <option value="">Select</option>
                             </select>
                             <label class="custom-input-label">Destination <span class="text-danger">*</span></label>
@@ -126,23 +129,31 @@
 
                     <div class="form-group row">
                         <div class="col-lg-12 pre-loader"></div>
-                        <div class="col-lg-12 order-data d-none">
+                        <div class="col-lg-12 order-data" id="main-order-data">
                             <table class="table table-bordered">
                                 <thead>
                                     <tr class="text-center bg-secondary">
-                                        <td><input type="checkbox" class="check-all"></td>
                                         <td>Order Code</td>
                                         <td>Style</td>
                                         <td>Order Qty</td>
                                     </tr>
                                 </thead>
-                                <tbody></tbody>
+                                <tbody>
+                                @if($info && $info->order_json_data)
+                                    @foreach(json_decode($info->order_json_data) as $ojd)
+                                    <tr>
+                                        <td>{{ $ojd->order_code }}</td>
+                                        <td>{{ $ojd->stl_no }}</td>
+                                        <td>{{ $ojd->order_qty }}</td>
+                                    </tr>
+                                    @endforeach
+                                @endif
+                                </tbody>
                                 <tfoot>
                                     <tr>
                                         <td></td>
-                                        <td></td>
                                         <td class="text-right">Total</td>
-                                        <td class="total-qty text-center">0</td>
+                                        <td class="main-total-qty text-center">0</td>
                                     </tr>
                                 </tfoot>
                             </table>
@@ -150,11 +161,16 @@
                     </div>
 
                     <div class="form-group row">
-                        <div class="col-lg-4">
-                            <div class="form-error"></div>
-                            <button class="btn btn-primary submit-btn">Save</button>
-                            <button type="button" class="btn btn-primary preview float-right d-none">Preview</button>
-                            <a href="{{ url('merch/sample-courier') }}" class="btn btn-danger float-right mr-2">Cancel</a>
+                        <div class="col-lg-12">
+                            <div class="form-error"></div>                            
+                            <a href="javascript:" class="btn btn-success btn-sm add-order py-0">
+                                <i class="fa fa-plus-circle"></i> Add Order
+                            </a>
+                            <button class="btn btn-primary submit-btn float-right d-none">Save</button>
+                            <!-- <button type="button" class="btn btn-primary preview float-right d-none">Preview</button> -->
+                            
+                            
+                            <!-- <a href="{{ url('merch/sample-courier') }}" class="btn btn-danger float-right mr-2">Cancel</a> -->
                             <!-- <button type="reset" class="btn btn-danger float-right mr-2">Reset</button> -->
                         </div>
                     </div>
@@ -179,6 +195,44 @@
         <div class="modal-footer no-print">
             <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
             <button type="button" onclick="print();" class="btn btn-primary">Print</button>
+        </div>
+      </div>
+  </div>
+</div>
+
+<div class="modal right fade" id="order-code-preview" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="right_modal_navbar">
+  <div class="modal-dialog modal-lg right-modal-width" role="document">
+      <div class="modal-content">
+        <div class="modal-header fixed-head no-print">
+            <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
+                <i class="las la-chevron-left"></i>
+            </a>
+            <h5 class="modal-title right-modal-title text-center"> Order Numbers</h5>
+        </div>
+        <div class="modal-body p-4">
+            <table class="table table-bordered">
+                <thead>
+                    <tr class="text-center bg-secondary">
+                        <td><input type="checkbox" class="check-all"></td>
+                        <td>Order Code</td>
+                        <td>Style</td>
+                        <td>Order Qty</td>
+                    </tr>
+                </thead>
+                <tbody id="order-data"></tbody>
+                <tfoot>
+                    <tr>
+                        <td></td>
+                        <td></td>
+                        <td class="text-right">Total</td>
+                        <td class="total-qty text-center">0</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        <div class="modal-footer no-print">
+            <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-primary order-code-selection">Select</button>
         </div>
       </div>
   </div>
@@ -338,7 +392,7 @@ $(document).on("change", "#courier_id", function(){
         url: "{{ url('get-courier-countries') }}/"+id,
         method: "get",
         beforeSend: function(){
-
+            $("#destination_id").html('<option value="">Select</option>');
         },
         success: function(rsp){
             console.log(rsp);
@@ -359,14 +413,52 @@ $(document).on("change", "#courier_id", function(){
     });
 });
 
+$(document).on("click", ".add-order", function(){
+    var buyer_id = $("#receiver_id option:selected").val();
+    if(buyer_id == ''){
+        return alert('Please select Buyer');
+    }
+    
+    $("#order-code-preview").modal("show");
+});
+
+$(document).on("click", ".order-code-selection", function(){
+    var cont = '';
+    var total_qty = 0;
+    $('.single-order-code:checked').each(function(){
+        var idn = $(this).parents('tr');
+        cont += 
+            '<tr>\
+                <td>'+ idn.find('.order_code').text() +'<input type="hidden" name="order_id[]" value="'+ $(this).val() +'"><input type="hidden" name="order_code[]" value="'+ idn.find('.order_code').text() +'"></td>\
+                <td>'+ idn.find('.stl_no').text() +'<input type="hidden" name="stl_no[]" value="'+ idn.find('.stl_no').text() +'">\</td>\
+                <td class="text-center">'+ idn.find('.order_qty').text() +'<input type="hidden" value="'+ parseFloat(idn.find('.order_qty').text()) +'" name="order_qty[]">\</td>\
+            </tr>';
+
+        total_qty += parseFloat(idn.find('.order_qty').text());
+    });
+
+    if(cont){
+        $(".order-data").removeClass('d-none').find('tbody').html(cont);
+        $("button.submit-btn").removeClass("d-none");
+    } else {
+        $("button.submit-btn").addClass("d-none");
+    }
+    
+    $("#order-code-preview").modal("hide");
+    $(".main-total-qty").html(total_qty);
+    $(".check-all, .single-order-code").prop("checked", false);
+});
+
 $(document).on("change", "#receiver_id", function(){
     var id = $("option:selected", this).val();
     $.ajax({
         url: "{{ url('merch/get-buyer-orders') }}/"+id,
         method: "get",
         beforeSend: function(){
-            $(".pre-loader").html(loaderContent);
-            $(".order-data, .preview").addClass("d-none");
+            //$(".pre-loader").html(loaderContent);
+            //$(".order-data, .preview").addClass("d-none");
+            $("#order-data").html("");
+            $("#main-order-data").addClass("d-none").find("tbody").html("");            
         },
         success: function(rsp){
             console.log(rsp);
@@ -376,8 +468,8 @@ $(document).on("change", "#receiver_id", function(){
                 cont += 
                 '<tr>\
                     <td class="single-qty text-center">\
-                        <input type="checkbox" class="check-single" value="'+this.order_id+'">\
-                        <input type="hidden" name="order_id[]">\
+                        <input type="checkbox" class="check-single single-order-code" value="'+this.order_id+'">\
+                        <input type="hidden" class="order_id" name="order_id[]">\
                         <input type="hidden" name="order_code[]" value="'+ this.order_code +'">\
                         <input type="hidden" name="stl_no[]" value="'+ this.stl_no +'">\
                     </td>\
@@ -387,29 +479,14 @@ $(document).on("change", "#receiver_id", function(){
                         <input type="hidden" value="'+ this.order_qty +'" class="single-qty" name="order_qty[]">\
                     </td>\
                 </tr>';
-                // var selected = '';
-                // if(order_id == this.order_id){
-                //     selected = 'selected';
-                // }
-                // cont += "<option value='"+ this.order_id +"' code='"+this.order_code+"' order_qty='"+ this.order_qty +"' stl_no='"+this.stl_no+"' "+selected+">"+ this.order_code +"</option>";
             });
 
-            $(".data-loader").remove();
-            $(".order-data").removeClass("d-none").find("tbody").html(cont);
-            $(".pre-loader").html("");
-            if(rsp.orders.length > 0){
-                $(".preview").removeClass("d-none");
-            }
-            
+            $("#order-data").html(cont);            
             total_qty_calc();
-            //$("#order_code").html(cont);
 
             var cont = "<option value=''>Select</option>";
             $(rsp.address).each(function(){
                 var selected = '';
-                // if(designation_id == this.id){
-                //     selected = 'selected';
-                // }
                 cont += "<option value='"+ this.id +"' "+selected+">"+ this.address + " ["+ this.country +"]</option>";
             });
 
@@ -420,34 +497,6 @@ $(document).on("change", "#receiver_id", function(){
         }
     });
 });
-
-function get_rate(){
-    var crr = $("#courier_id option:selected").val();
-    var cnt = $("#destination_id option:selected").val();
-    var wt = $(".sc-weight").val();
-    $.ajax({
-        url: "{{ url('get-courier-rate') }}",
-        method: "get",
-        data: {
-            courier_id: crr, 
-            country_id: cnt, 
-            weight: wt
-        },
-        beforeSend: function(){
-
-        },
-        success: function(rsp){
-            console.log(rsp);
-            console.log(crr);
-            console.log(cnt);
-            console.log(wt);
-            $(".sc-total").val(rsp);
-        },
-        error: function(err){
-            console.log(err);
-        }
-    });
-}
 
 $("form").on("submit", function(e){
     e.preventDefault();

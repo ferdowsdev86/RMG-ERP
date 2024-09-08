@@ -762,9 +762,10 @@ class DashboardController extends Controller
                 "get" => $query->get()
             ];
         } else {
-    
+
             $query = DB::table('daily_productions as dp')
-                ->select('po.po_no', 'po.po_qty', 'po.po_ex_fty', 'o.order_code',DB::raw("(dp.prod_qty - IFNULL(dp.rewash_qty,0)) as qty"), 'hl.hr_line_name', 'stl.stl_no', 'mmc.clr_name', 'byr.b_shortname')
+                ->select('po.po_no', 'po.po_qty', 'po.po_ex_fty', 'o.order_code',
+                DB::raw("(dp.prod_qty - IFNULL(dp.rewash_qty,0)) as qty"), 'hl.hr_line_name', 'stl.stl_no', 'mmc.clr_name', 'byr.b_shortname')
                 ->leftJoin('mr_order_entry as o', 'dp.order_id', 'o.order_id')
                 ->leftJoin('pt_sewing_daily_line_targets as pt', 'pt.id', '=', 'dp.pt_daily_line_target_id')
                 ->leftJoin('mr_purchase_order as po', 'dp.po_id', '=', 'po.po_id')
@@ -787,12 +788,11 @@ class DashboardController extends Controller
             if ($request->b_id != 0) {
                 $query = $query->where('o.mr_buyer_b_id', $request->b_id);
             }
-            // dd($query->sum('prod_qty'));
-            // $out = $query->sum('prod_qty');
-            // $out = $query->get();
+   
+            $query = $query->get();
             $out = [
-                "sum" => $query->sum('prod_qty'),
-                "get" => $query->get()
+                "sum" => collect($query)->sum('qty'),
+                "get" => $query
             ];
         }
         return response()->json($out);

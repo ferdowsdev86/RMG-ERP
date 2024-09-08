@@ -13,10 +13,10 @@ use Illuminate\Http\Request;
 class ApprovalSectionController extends Controller
 {
     public function index($user_agent = null, $approval_name = null)
-    {  
+    {
         $getData = MrCommonApproval::select('id', 'notified_id', 'approval_name', 'description', 'permission')
             // ->whereNotIn('approval_name', ['cf_bill', 'tt_rtgs_bill', 'sales_contract_amend'])
-            ->whereIn('approval_name', ['pi_tt_payment', 'bill_approval', 'order_costing', 'courier_document_approval'])
+            ->whereIn('approval_name', ['pi_tt_payment', 'bill_approval', 'order_costing', 'sample_courier'])
             ->where('status', 0)
             ->get();
         if(!auth()->user()->hasRole('Super Admin')){
@@ -27,7 +27,6 @@ class ApprovalSectionController extends Controller
                 }
             })->filter();
         }
-        
 
         $getData = collect($getData)->groupBy('approval_name', true)
             ->map(function($q, $k){
@@ -36,13 +35,13 @@ class ApprovalSectionController extends Controller
                     $url = url('merch/style/style-approval-list');
                 }elseif($k == 'order_costing'){
                     $url = url('merch/order/costing-approval-list');
-                }elseif($k == 'courier_document_approval'){
-                    $url = url('accounting/courier-document-approval');
+                }elseif($k == 'sample_courier'){
+                    $url = url('accounting/courier-bill');
                 }elseif($k == 'sales_contract_amend'){
                     $url = url('merch/sales_contract/sales_contract_list');
                 }elseif($k == 'pi_tt_payment'){
                     $url = url('merch/proforma-invoice/tt-payment-approval-list');
-                }elseif($k == 'bill_approval'){
+                }elseif($k == 'bill_approval' || $k == 'tt_rtgs_bill'){
                     $url = url('/bill-tracking-approval');
                 }
                 $p = (object)[];
@@ -52,8 +51,8 @@ class ApprovalSectionController extends Controller
                     $name = "Row Materials TT/RTGS";
                 }elseif($k == 'sales_contract_amend'){
                     $name = 'Sales Contract';
-                }elseif($k == 'courier_document_approval'){
-                    $name = 'Courier Document';
+                }elseif($k == 'sample_courier'){
+                    $name = 'Sample Courier';
                 }elseif($k == 'bill_approval'){
                     $name = 'Bill Tracking';
                 }else{
@@ -77,8 +76,8 @@ class ApprovalSectionController extends Controller
                     'count' => $queryData->count(),
                 ];
             }
-            
-            return response()->json($getData);      
+
+            return response()->json($getData);
 
         } else if($user_agent == 'app' && $approval_name != null){
             if($approval_name == 'order_costing'){
@@ -145,7 +144,7 @@ class ApprovalSectionController extends Controller
             }else{
                 return response()->json('Not Found');
             }
-            
+
             $getDataApi = collect($queryApi)->map(function($q){
                 $notiEx = explode(',', $q->notified_id);
                 if((auth()->user()->canany([$q->permission]) && in_array(auth()->user()->id, $notiEx)) || auth()->user()->hasRole('Super Admin')){
@@ -153,15 +152,15 @@ class ApprovalSectionController extends Controller
                 }
             })->filter();
             $d = collect($getDataApi)->groupBy('approval_name', true);
-            
+
             if (isset($d[$approval_name])) {
                 return response()->json($d[$approval_name]);
             } else {
                 return response()->json(['msg' => 'Not Found!']);
             }
-            
+
         }
-        // dd($getData);
+
         return view('merch/approval_section.index', compact('getData'));
     }
 

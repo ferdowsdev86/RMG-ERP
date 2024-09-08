@@ -63,9 +63,9 @@ class ShadeShrinkageController extends Controller
             ];
         });
 
-        $data['arts'] = $arts;
+        $data['arts'] = collect($arts)->values()->toArray();
         unset($arts);
-        $data['clrs'] = $clrs;
+        $data['clrs'] = collect($clrs)->values()->toArray();
         unset($clrs);
 
         return response()->json($data, 200);

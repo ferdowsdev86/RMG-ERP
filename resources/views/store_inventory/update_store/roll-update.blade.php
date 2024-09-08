@@ -1,5 +1,5 @@
 @extends('store_inventory.layout')
-@section('title', 'Roll Update')
+@section('title', 'Roll Distribution')
 @section('main-content')
     <div class="main-content">
         <div class="main-content-inner">
@@ -9,7 +9,7 @@
                         <i class="ace-icon fa fa-home home-icon"></i>
                         <a href="#">Store Inventory</a>
                     </li>
-                    <li class="active">Roll Update</li>
+                    <li class="active">Roll Distribution</li>
                 </ul><!-- /.breadcrumb -->
             </div>
             @include('inc/message')

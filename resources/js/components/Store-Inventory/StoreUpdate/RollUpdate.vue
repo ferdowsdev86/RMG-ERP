@@ -197,7 +197,7 @@
                                             <td>{{ roll.act_yds }}</td>
                                             <td>{{ roll.act_width }}</td>
                                             <td>{{ roll.inv_width }}</td>
-                                            <td>{{ roll.after_clr_group_name }}</td>
+                                            <td>{{ roll.clr_code }}</td>
                                             <td>{{ roll.art_name }}</td>
                                             <td>{{ roll.is_bin }}</td>
                                             <td>{{ roll.remarks }}</td>
@@ -392,7 +392,7 @@
                 // this.base_result = [];
                 // this.result = [];
                 await axios.get(this.url+'/store_inventory/challan-roll-info', {
-                        params: this.challans
+                        params: {'challans':this.challans, 'unit_id': this.fields.unit_id}
                     })
                     .then(response => {
                         // console.log(response.data)
@@ -515,6 +515,7 @@
                     selected_roll_ids: this.roll_ids,
                     rolls: this.base_result.rolls,
                     fields: this.fields,
+                    order_data: this.base_result.orderData
                 };
                 await http.post('store_inventory/challan-roll-approved', data)
                     .then(response => {
@@ -535,6 +536,7 @@
                     selected_roll_ids: this.roll_ids,
                     rolls: this.base_result.rolls,
                     fields: this.fields,
+                    order_data: this.base_result.orderData
                 };
                 await http.post('store_inventory/challan-roll-update', data)
                     .then(response => {

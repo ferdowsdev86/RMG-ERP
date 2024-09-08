@@ -263,6 +263,44 @@ class AjaxSearchController extends Controller
         return response()->json($data);
     }
 
+    public function orderByrSearch(Request $request)
+    {
+        $query = DB::table('mr_order_entry as o')
+            ->join('mr_style as s','o.mr_style_stl_id','s.stl_id');
+        if(isset($request->b_id)){
+            $query->where('o.mr_buyer_b_id',$request->b_id);
+        }
+        if(isset($request->not_in_orders) && $request->not_in_orders != null){
+            $ordEx = array_filter(explode(',', $request->not_in_orders));
+            if(count($ordEx) > 0){
+                $query->whereNotIn('o.order_id', $ordEx);
+            }
+        }
+        $query->where('o.order_code','LIKE',"%{$request->search_text}%")
+            ->select('o.order_id', 'o.order_code', 'order_qty','o.mr_style_stl_id','o.unit_id', 's.stl_no', 'o.prod_unit as previous_prod_unit', 'o.prod_unit', 'o.mr_season_se_id', 'o.order_month', 'o.order_year', DB::raw("CONCAT(o.order_year, '-', LPAD(o.order_month, 2, '0')) as yr_mon"), 's.prd_type_id', DB::raw("'0' as qty"), 'o.mr_buyer_b_id', 'o.order_ref_no', 'o.order_delivery_date', 'o.pcd', 'o.res_id', 'o.lsa_status', 'o.order_type', 'o.product_no')
+            ->orderBy('o.order_id', 'desc');
+        $orders = $query->take(30)->get();
+        return response()->json($orders);
+    }
+
+    public function styleByrSearch(Request $request)
+    {
+        $query = DB::table('mr_style as s')
+            ->join('mr_season as ms','s.mr_season_se_id','ms.se_id');
+        if(isset($request->b_id)){
+            $query->where('s.mr_buyer_b_id',$request->b_id);
+        }
+        if(isset($request->prd_status)){
+            $query->join('mr_product_type as p','s.prd_type_id','p.prd_type_id')
+            ->where('p.status', $request->prd_status);
+        }
+        $query->where('s.stl_no','LIKE',"%{$request->search_text}%")
+            ->select(DB::raw("CONCAT_WS('-', s.stl_no, ms.se_name) as stl_no"), 's.stl_id as mr_style_stl_id', 's.mr_season_se_id', 's.stl_year', 's.prd_type_id', DB::raw("'0' as qty"), DB::raw("null as lsa_status"), 's.stl_product_name', DB::raw('date(now()) as order_delivery_date'), 's.mr_buyer_b_id')
+            ->orderBy('s.stl_id', 'desc');
+        $orders = $query->take(30)->get();
+        return response()->json($orders);
+    }
+
     public function poNo(Request $request)
     {
         $data = [];

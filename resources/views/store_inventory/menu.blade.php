@@ -286,7 +286,7 @@
         <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'roll-update' ? 'active' : '' }}">
             <a href="{{ url('/store_inventory/roll-update') }}" class="iq-waves-effect">
                 <i class="las la-list-ol"></i>
-                <span>Roll Update</span>
+                <span>Roll Distribution</span>
             </a>
         </li>
         

@@ -66,7 +66,7 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        return $this->outTimeSecUpdate();
+        // return $this->aqlBillCheck();
 
         // return $this->_convertPlanSMV2NewStyle2();
         // $d = $this->attSyn->mbmLineDeviceSyn();
@@ -1430,12 +1430,12 @@ class TestXYZController extends Controller
     }
     public function aqlBillCheck()
     {
-        $date = '2024-07-';
+        $date = '2024-08-';
         $data = [];
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2024-07-01', '2024-07-31'])
+            ->whereBetween('bill_date', ['2024-08-01', '2024-08-31'])
             ->where('bill_type', 1)
             ->get()
             ->keyBy('asdate')
@@ -1453,10 +1453,10 @@ class TestXYZController extends Controller
             //     $q->on('s.hr_shift_code', 'm.hr_shift_code');
             // })
             ->where('m.in_date', $day)
-            // ->where('m.out_time', '<=', $addEndDate.' 01:00:00')
-            ->where('m.out_time', '>', $day.' 22:59:59')
-            ->where('m.out_time', '<=', $day.' 23:59:59')
-            ->where('m.shift_start', '=', $day.' 08:00:00')
+            ->where('m.out_time', '<=', $addEndDate.' 01:00:00')
+            ->where('m.out_time', '>', $day.' 23:59:59')
+            // ->where('m.out_time', '<=', $day.' 23:59:59')
+            ->where('m.shift_start', '=', $day.' 09:00:00')
             // ->where('s.hr_shift_night_flag', 0)
             ->whereIn('b.as_location', [9])
             //->whereNotIn('b.as_location', [12,13])
@@ -4046,10 +4046,7 @@ class TestXYZController extends Controller
 
         $buyerId = 3; //3 = ceil2, 4 = ceil4, 8 =ceil, 9=mbm, 7=aql
         
-        $insert = [
-            30762
-        ];
-        
+        $insert = [];
         $date = '2024-03-01';
 
         $buyer = DB::table('hr_buyer_template')->where('id', $buyerId)->first();
@@ -8583,6 +8580,31 @@ class TestXYZController extends Controller
         }
 
         dd($insert);
+    }
+
+    public function styleSMVReport($value='')
+    {
+        $getStyle = DB::table('mr_style as s')
+            ->select('o.order_code', 's.stl_no', 's.unit_wise_production_smv', 's.unit_wise_stl_smv')
+            ->leftJoin('mr_order_entry as o', 'o.mr_style_stl_id', 's.stl_id')
+            ->get();
+        foreach ($getStyle as $stl) {
+            $stlSMV = json_decode($stl->unit_wise_stl_smv);
+            $prodSMV = json_decode($stl->unit_wise_production_smv);
+            $d[] = array(
+                'Style No' => $stl->stl_no,
+                'Order No' => $stl->order_code,
+                'Style MBM SMV' => $stlSMV->mbm??0,
+                'Style CEIL SMV' => $stlSMV->ceil??0,
+                'Style AQL SMV' => $stlSMV->aql??0,
+                'Production MBM SMV' => $prodSMV->mbm??0,
+                'Production CEIL SMV' => $prodSMV->ceil??0,
+                'Production AQL SMV' => $prodSMV->aql??0,
+            );
+        }
+        
+        return (new FastExcel(collect($d)))->download('Style-smv.xlsx');
+        dd($getStyle[0]);
     }
 } 
 

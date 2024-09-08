@@ -1061,7 +1061,7 @@ class GateIn2InventoryController extends Controller
             // dd($request->all());
             $inventoryQuery = DB::table('mbm_store_inventory.st_inventory as inv')
                 ->select('inv.id', 'fab.id as fab_id', 'inv.roll', 'inv.order_id', 'inv.art_id', 'inv.item_id', 'inv.clr_id', 'inv.qty', 'inv.remaining_qty', 'fab.sup_roll_no', 'fab.lot_no', 'fab.shrinkage_group', 'inv.roll_stage', 'fab.shade', DB::raw('CASE WHEN fab.act_width > 0 THEN fab.act_width ELSE fab.inv_width END as width'))
-                ->leftJoin('mbm_store_inventory.st_inspection_fabric as fab', 'inv.roll', 'fab.roll_no')
+                ->leftJoin('mbm_store_inventory.fabric_color_rolls as fab', 'inv.roll', 'fab.roll_no')
                 // ->where('inv.roll_stage', $request->roll_stage)
                 ->where('inv.order_id', $request->order_id)
                 ->where('inv.item_id', $request->item_id);

@@ -205,7 +205,7 @@
 												<div class="form-group has-required has-float-label select-search-group">
 													{{ Form::select('prod_unit', $prodUnitList,'prod_unit', ['id'=> 'prod_unit',
 													'placeholder' => 'Select unit', 'required' => 'required']) }}
-													<label for="unit"> Prod Unit </label>
+													<label for="prod_unit"> Prod Unit </label>
 												</div>
 		                                        <div class="form-group  has-float-label select-search-group">
 													<input type="text" name="order_ref_no" class="form-control"
@@ -581,14 +581,16 @@
 		let unit = $("#unit").val();
 		if(unit !== ''){
 			$(".loader-fields").attr('readonly',false);
-			$('#delivery-date').change();
+			// 
 			$('#prod_unit').val(unit).change();
 		}
 		/**/
 		// checkResearvation();
 	});
+	$(document).on('change', '#prod_unit', function(){
+		$('#delivery-date').change();
+	});
 	$(document).on('change', '#month', function(){
-		// console.log('hi');
 		checkResearvation();
 	});
 	$(document).on('change', '#delivery-date', function(){
@@ -656,7 +658,7 @@
 		// var mnthyr = $("#res_month").val();
 		var mnthyr = $("#month").val();
 		var stl_id = $("#res_month").data('style-id');
-		var unit = $("#unit").val();
+		var unit = $("#prod_unit").val();
 		var prdType = $("#prd_type_id").val();
 		$("#res-quantity").attr('readonly',true);
 	    $("#order-qty").attr('readonly',true);

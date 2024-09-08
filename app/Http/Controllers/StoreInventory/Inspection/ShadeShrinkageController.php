@@ -52,12 +52,12 @@ class ShadeShrinkageController extends Controller
         $arts = [];
         $clrs = [];
         DB::table('mbm_store_inventory.fabric_colors as fc')->select('art_id', 'pm_clr_id', 'pm_clr_name', 'pm_clr_addt_name')->get()->map(function ($clrRow) use ($articles, &$arts, &$clrs) {
-            $arts[] = [
+            $arts[$clrRow->art_id] = [
                 'value' => $clrRow->art_id,
                 'label' => isset($articles[$clrRow->art_id]) ? $articles[$clrRow->art_id]->art_name : '',
             ];
 
-            $clrs[] = [
+            $clrs[$clrRow->pm_clr_id] = [
                 'value' => $clrRow->pm_clr_id,
                 'label' => $clrRow->pm_clr_name . (!is_null($clrRow->pm_clr_addt_name) && strlen($clrRow->pm_clr_addt_name) > 0 ? ' ('.$clrRow->pm_clr_addt_name.')' : '')
             ];

@@ -1626,7 +1626,7 @@ class ReportBuilderController extends Controller
         ->get()
         ->groupBy('order_id'))->map(function($q){
             return (Object)[
-                'issue_consumption' => number_format($q->where('issue_consumption', '>', 0)->avg('issue_consumption'),4,'.',''),
+                'issue_consumption' => number_format($q->where('issue_consumption', '>', 0)->max('issue_consumption'),4,'.',''),
                 'total_receive' => $q->sum('receive_qty') + $q->sum('receive_stock'),
                 'total_issue' => $q->sum('issued_qty') + $q->sum('issued_stock'),
                 'balance' => $q->sum('qty') + $q->sum('stock')

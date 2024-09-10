@@ -307,12 +307,25 @@
                           <td colspan="1" rowspan="1"
                             style=" font-size:11px; border-right:1px solid black; background:#fff; text-align:center;">
                             {{ item.total_carton ?? '' }} CTNS</td>
-                          <td colspan="5" rowspan="1"
-                            style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:left;">
-                            <span v-for="(gd, gd_key) in item.garment_description" :key="gd_key">
-                              <p>{{ gd }}</p>
-                            </span>
-                          </td>
+                            
+                            <td colspan="5" rowspan="1"
+                                style="font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:left;">
+                                <span v-if="item.buyer_id == '49'" v-for="(fd, fd_key) in item.fabric_description" :key="fd_key">
+                                    <p>
+                                        <span v-if="item.garment_description[fd_key]">
+                                            {{ item.garment_description[fd_key] }} - {{ fd }}
+                                        </span>
+                                        <span v-else>
+                                            {{ 'Fabric Only: ' + fd }}
+                                        </span>
+                                    </p>
+                                </span>
+                                <span v-else>
+                                  <span v-for="(gd, gd_key) in item.garment_description" :key="gd_key">
+                                    <p>{{ gd }}</p>
+                                  </span>
+                                </span>
+                            </td>
                           <td colspan="1" rowspan="1"
                             style=" font-size:11px; border-right:1px solid black; background:#fff; text-align:center;">
                             {{ item.total_weight ? item.total_weight.toFixed(2) : null }}
@@ -366,7 +379,7 @@
                           </td>
                           <td colspan="2" rowspan="1"
                             style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">
-                            {{ po.remarks }}
+                            {{ po.material }}
                           </td>
                           <td colspan="1" rowspan="1"
                             style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">
@@ -426,6 +439,10 @@
                             <p v-else>HS CODE:{{ item.hs_code ?? '' }}</p>
                             <p></p>
                             <p>CUSTOM CODE: {{ item.custom_code ?? '' }}</p>
+                            <p v-if="item.buyer_id == 49" style="display: flex;">BOOKING NO:
+                              <input v-if="isEdit" class="form-control" type="text" id="booking_no" v-model="item.booking_no" style="width: 150px;margin-left: 5px; width: 150px; height: 20px;" />
+                              <span style="margin-left: 5px;" v-else>{{ item.booking_no }}</span>
+                            </p>
                             <p></p>
                           </td>
                           <td colspan="1" rowspan="1"
@@ -524,6 +541,12 @@
             <a class="prev_btn btn btn-danger btn-sm" data-toggle="tooltip" data-dismiss="modal"
               @click="$emit('hideModal')"><i class="las la-times"></i> Cancel
             </a>
+            <button v-if="item.buyer_id == 49" type="button" class="btn btn-primary btn-sm" @click="isEdit = !isEdit" tabindex="0">
+              <i class="fa fa-edit"></i> {{ isEdit ? 'Cancel Edit' : 'Edit' }}
+            </button>
+            <button v-if="isEdit" type="button" @click="updateBookingNo()" class="btn btn-primary btn-sm" tabindex="0">
+              <i class="fa fa-save"></i> Save
+            </button>
             <button type="button" class="btn btn-primary btn-sm" @click="printFunction()" tabindex="0">
               <i class="fa fa-print"></i> Print
             </button>
@@ -556,6 +579,7 @@ export default {
       cbm: "",
       total_qty: "",
       search: "",
+      isEdit: false
     };
   },
 
@@ -573,6 +597,26 @@ export default {
   created() { },
   computed: {},
   methods: {
+    updateBookingNo(id) {
+      console.log('this.item.booking_no', this.item.booking_no);
+      try {
+          axios
+              .post("/commercial/export/export-document/update-booking-no", {
+                  id: this.item.id,
+                  booking_no: this.item.booking_no,
+              })
+              .then((response) => {
+                if(response.data.type == 'success'){
+                  $.notify("Booking Successfully Updated!", "success");
+                }else{
+                  $.notify("Something Wrong !", "error");
+                }
+                console.log('response.type', response.data.type);
+              });
+      } catch (e) {
+          console.log(e);
+      }
+  },
     printFunction() {
       var base_url = window.location.origin;
       var print = new SimplePrint({

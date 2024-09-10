@@ -1603,7 +1603,7 @@ class DashboardController extends Controller
                         ->map(function($rl, $k) use (&$arr, $unitKey) {
                             $rl = $rl->map(function ($r) use ($unitKey){
                                 $prodSMV = json_decode($r->unit_wise_production_smv, true);
-                                $smv = ($prodSMV[$unitKey]);
+                                $smv = ($prodSMV[$unitKey]) ?? 0;
                                 $r->actual_sah = ((float)$smv * (float)$r->prod_qty) / 60;
                                 $r->actural_eff = $r->actual_sah > 0 && $r->total_man_hrs > 0 ? ($r->actual_sah / $r->total_man_hrs) * 100 : 0;
 

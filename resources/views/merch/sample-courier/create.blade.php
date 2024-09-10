@@ -129,7 +129,7 @@
 
                     <div class="form-group row">
                         <div class="col-lg-12 pre-loader"></div>
-                        <div class="col-lg-12 order-data" id="main-order-data">
+                        <div class="col-lg-12 order-data d-none" id="main-order-data">
                             <table class="table table-bordered">
                                 <thead>
                                     <tr class="text-center bg-secondary">

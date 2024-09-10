@@ -1626,7 +1626,7 @@ class ReportBuilderController extends Controller
         ->get()
         ->groupBy('order_id'))->map(function($q){
             return (Object)[
-                'issue_consumption' => number_format($q->avg('issue_consumption'),4,'.',''),
+                'issue_consumption' => number_format($q->where('issue_consumption', '>', 0)->avg('issue_consumption'),4,'.',''),
                 'total_receive' => $q->sum('receive_qty') + $q->sum('receive_stock'),
                 'total_issue' => $q->sum('issued_qty') + $q->sum('issued_stock'),
                 'balance' => $q->sum('qty') + $q->sum('stock')
@@ -1693,13 +1693,15 @@ class ReportBuilderController extends Controller
 
         // dd($salesContract);
         // dd($order_ids,$erpOrders);
-        if (empty($brand) && count($brand) == 0) {
-            $MonthlyOracleOrders = $this->getForOrderOraOrders($unit, $input, $year, $month);
-        } else {
-            $MonthlyOracleOrders = collect([]);
-        }
+        // 
+        // if (empty($brand) && count($brand) == 0) {
+        //     $MonthlyOracleOrders = $this->getForOrderOraOrders($unit, $input, $year, $month);
+        // } else {
+        //     $MonthlyOracleOrders = collect([]);
+        // }
 
-        $oracleOrdersFile = collect($MonthlyOracleOrders)->whereNotNull('erp_id')->pluck('file_no', 'erp_id')->all();
+        //$oracleOrdersFile = collect($MonthlyOracleOrders)->whereNotNull('erp_id')->pluck('file_no', 'erp_id')->all();
+        $oracleOrdersFile = collect([]);
 
         $orderStlId = collect($erpOrders)->pluck('stl_id', 'order_id')->filter()->toArray();
 

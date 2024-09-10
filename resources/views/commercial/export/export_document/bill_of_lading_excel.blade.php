@@ -271,9 +271,21 @@
                 {{$export['export']->total_carton??''}} CTNS</td>
             <td colspan="5" rowspan="1"
                 style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:left;">
-                @foreach ($export['export']->garment_description as $gd)
-                <p>{{$gd}}</p>
-                @endforeach
+                @if ($export['export']->buyer_id == '49')
+                    @foreach ($export['export']->fabric_description as $fd_key => $fd)
+                        <p>
+                            @if(isset($export['export']->garment_description[$fd_key]))
+                                {{ $export['export']->garment_description[$fd_key] }} - {{ $fd }}
+                            @else
+                                {{ 'Fabric Only: '.$fd }}
+                            @endif
+                        </p>
+                    @endforeach
+                @else
+                    @foreach ($export['export']->garment_description as $gd)
+                        <p>{{$gd}}</p>
+                    @endforeach
+                @endif    
             </td>
             <td colspan="1" rowspan="1"
                 style=" font-size:11px; border-right:1px solid black; background:#fff; text-align:center;">
@@ -325,7 +337,7 @@
                 style=" font-size:11px; border-right:1px solid black; background:#fff; text-align:center;"></td>
             <td colspan="2" rowspan="1"
                 style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">
-                {{$po->remarks}}
+                {{$po->material}}
             </td>
             <td colspan="1" rowspan="1"
                 style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">
@@ -384,7 +396,11 @@
                 @endif
                 <p></p>
                 <p>CUSTOM CODE: {{$export['export']->custom_code??''}}</p>
-                <p></p>
+                <p> 
+                    @if($export['export']->buyer_id == '49' && !empty($export['export']->booking_no))
+                        BOOKING NO: {{$export['export']->booking_no??''}}
+                    @endif
+                </p>
             </td>
             <td colspan="1" rowspan="1"
                 style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">

@@ -298,6 +298,18 @@ class ExportDocumentController extends Controller
 
     }
 
+    public function updateBookingNo(Request $request)
+    {
+        $data['type'] = 'error';
+        $updated = DB::table('mbmcomm.export_master')
+                    ->where('id', $request->id)
+                    ->update(['booking_no' => $request->booking_no]);
+        if ($updated) {
+            $data['type'] = 'success';
+        }
+        return response()->json($data);
+    }
+    
     public function billOfLading(Request $request, $id)
     {
         $data['type'] = 'error';
@@ -360,6 +372,7 @@ class ExportDocumentController extends Controller
                     'c.hr_unit_name',
                     'c.hr_unit_address',
                     'e.ship_company_name',
+                    'a.booking_no',
                     // 'g.b_name',
                     // 'g.b_id',
                     'h.cnt_name',
@@ -381,6 +394,7 @@ class ExportDocumentController extends Controller
                 )
                 ->where('a.id', $id)
                 ->first();
+            
             $data['export']->custom_code = DB::table('mr_port')->where('port_name', $data['export']->port_of_loading)->first()->custom_code ?? null;
             $notify_party = DB::table('mr_buyer_notify_parties as a')
                 ->leftJoin('mr_buyer as b', 'a.mr_buyer_id', '=', 'b.b_id')
@@ -417,11 +431,13 @@ class ExportDocumentController extends Controller
                 ->leftJoin('mbmcomm.garment_hs_code as e', 'a.hs_code_id', '=', 'e.id')
                 ->leftJoin('mr_material_color as f', 'd.clr_id', '=', 'f.clr_id')
                 ->select(
+                    'a.id',
                     'a.carton_qty',
                     'a.po_qty',
                     'a.inv_qty',
                     'a.gross_weight',
                     'a.cbm',
+                    'a.fabric_description',
                     'a.garment_description',
                     'c.stl_no as material',
                     'd.po_no',
@@ -429,7 +445,7 @@ class ExportDocumentController extends Controller
                     'd.po_type',
                     'e.hs_code',
                     'd.clr_id',
-                    'f.clr_name','a.sl_no'
+                    'f.clr_name','a.sl_no',
                 )
                 ->where('a.export_master_id', $id)
                 ->get();
@@ -472,6 +488,9 @@ class ExportDocumentController extends Controller
             $garment_description = collect($export_po)->pluck('garment_description')->unique();
             $data['export']->garment_description = $garment_description;
 
+            $fabric_description = collect($export_po)->pluck('fabric_description')->unique();
+            $data['export']->fabric_description = $fabric_description;
+
             $total_carton = 0;
             $total_po_qty = 0;
             $total_weight = 0;
@@ -501,7 +520,7 @@ class ExportDocumentController extends Controller
             return response()->json($data);
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
-            return response($data);
+            return response($e);
         }
     }
     public function billOfLadingDsv(Request $request, $id)

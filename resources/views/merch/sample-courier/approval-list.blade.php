@@ -34,12 +34,55 @@ input::placeholder {
 
         <div class="card">
             <div class="card-header radius-top-5 d-flex align-items-center justify-content-between">
-                <h3 class="card-title mb-0"><i class="fa fa-list"></i> Courier Bill List</h3>
+                <h3 class="card-title mb-0"><i class="fa fa-list"></i> Courier Document Approval List</h3>
                 <div class="card-tools">
                     
                 </div>
             </div>
             <div class="card-body py-4">
+                
+                <div class="form-group row mb-4">
+                    <div class="col-lg-2">
+                        <select class="form-control" name="spid" id="spid">
+                            <option value="">Select</option>
+                            @foreach($units as $unit)
+                            <option value="{{ $unit['hr_unit_id'] }}" @if($spid == $unit['hr_unit_id']) selected @endif>{{ $unit['hr_unit_short_name'] }}</option>
+                            @endforeach
+                        </select>
+                        <label class="custom-input-label">Shipper</label>
+                    </div>
+                    <div class="col-lg-2">
+                        <select class="form-control" name="rcid" id="rcid">
+                            <option value="">Select</option>
+                            @foreach($buyers as $buyer)
+                            <option value="{{ $buyer->b_id }}" @if($rcid == $buyer->b_id) selected @endif>{{ $buyer->b_name }}</option>
+                            @endforeach
+                        </select>
+                        <label class="custom-input-label">Buyer</label>
+                    </div>
+                    <div class="col-lg-2">
+                        <select class="form-control" name="ccid" id="ccid">
+                            <option value="">Select</option>
+                            @foreach($couriers as $courier)
+                            <option value="{{ $courier->id }}" @if($ccid == $courier->id) selected @endif)>{{ $courier->courier_service_name }}</option>
+                            @endforeach
+                        </select>
+                        <label class="custom-input-label">Courier Company</label>
+                    </div>
+                    <div class="col-lg-2">
+                        <input type="text" class="form-control" placeholder="Way Bill Number" name="wbno" value="{{ $wbno }}" id="wbno">
+                        <label class="custom-input-label">Way Bill Number</label>
+                    </div>
+                    <div class="col-lg-2">
+                        <button class="btn btn-primary border-0 search-terms"><i class="fa fa-search"></i></button>
+                        @if($reset)
+                        <a href="{{ url('accounting/courier-document-approval') }}" class="btn btn-danger border-0">
+                            <i class="fa fa-times"></i>
+                        </a>
+                        @endif
+                    </div>
+                </div>
+                
                 <div class="row">
                     <div class="col-lg-12">
                         <div class="table-responsive">
@@ -51,78 +94,39 @@ input::placeholder {
                                         <th>Buyer</th>
                                         <th>Destination</th>
                                         <th>Order Code</th>
-                                        <th>Style</th>
                                         <th>Way Bill Number</th>
-                                        <th>Order Qty</th>
-                                        <th>Weight</th>
-                                        <th>Total</th>
-                                        <th>Inv. Number</th>
-                                        <th>Inv. Value</th>
-                                        <th>Inv. Date</th>
-                                        <th>File</th>
                                         <th>Courier</th>
-                                        <th>Status</th>
+                                        <th>Created At</th>
                                         <th></th>
                                     </tr>
                                 </thead>
                                 <tbody>
+                                @if(count($qry) > 0)
                                 @php
                                 $userId = auth()->user()->id;
                                 $sl = 1; 
                                 @endphp
                                 @foreach($qry as $k => $ftc)
                                     @php    
-                                        $notifiEx = explode(',', $ftc->notified_id);                                        
+                                        $notifiEx = explode(',', $ftc->notified_id);
                                     @endphp
-                                    @if(in_array($userId, $notifiEx) || auth()->user()->hasRole('Super Admin')  || auth()->user()->hasRole('Developer'))
+                                    @if(in_array($userId, $notifiEx))
                                     <tr>
-                                        <td>{{ $sl++ }}</td>
+                                        <td class="text-center">{{ $sl++ }}</td>
                                         <td>{{ $ftc->shipper }}</td>
                                         <td>{{ $ftc->buyer }}</td>
                                         <td>{{ $ftc->country }}</td>
-                                        <td>{{ $ftc->order_code }}</td>
-                                        <td>{{ $ftc->stl_no }}</td>
+                                        <td>{{ $ftc->order_details }}</td>
                                         <td>{{ $ftc->way_bill_number }}</td>
-                                        <td class="text-center">{{ $ftc->order_qty }}</td>
-                                        <td class="text-center">{{ $ftc->weight }}</td>
-                                        <td class="text-right">{{ $ftc->total_price }}</td>
-                                        <td class="text-center">{{ $ftc->invoice_number }}</td>
-                                        <td class="text-right">{{ $ftc->invoice_value }}</td>
-                                        <td class="text-center">{{ $ftc->invoice_date }}</td>
-                                        <td class="text-center">
-                                            @if($ftc->invoice_file)
-                                            <a href="{{ url($ftc->invoice_file) }}" target="_blank">View</a>
-                                            @endif
-                                        </td>
                                         <td>{{ $ftc->courier }}</td>
-                                        <td class="text-center">
-                                        @if($ftc->status == 1)
-                                            <label class="badge badge-warning">Sent to HOD</label>
-                                        @elseif($ftc->status == 2)
-                                            <label class="badge badge-danger">HOD Rejected</label>
-                                        @elseif($ftc->status == 3)
-                                            <label class="badge badge-success">HOD Approved</label>
-                                        @elseif($ftc->status == 4)
-                                            <label class="badge badge-warning">Sent to Audit</label>
-                                        @elseif($ftc->status == 5)
-                                            <label class="badge badge-danger">Audit Rejected</label>
-                                        @elseif($ftc->status == 6)
-                                            <label class="badge badge-success">Audit Approved</label>
-                                        @elseif($ftc->status == 7)
-                                            <label class="badge badge-danger">Finance Rejected</label>
-                                        @elseif($ftc->status == 8)
-                                            <label class="badge badge-success">Finance Approved</label>
-                                        @elseif($ftc->status == 9)
-                                            <label class="badge badge-success">Bill Settled</label>
-                                        @endif
-                                        </td>
+                                        <td class="text-center">{{ date('d-m-Y h:i A', strtotime($ftc->created_at)) }}</td>
                                         <td class="text-center">
                                             @if($ftc->status == 1 && $ftc->mca_status == 0)
-                                            <a href="javascript:" class="btn btn-info btn-sm sacr-modal-view" rid="{{ $ftc->mca_id }}">
+                                            <a href="javascript:" class="btn btn-info btn-sm sacr-modal-view border-0" rid="{{ $ftc->mca_id }}">
                                                 <i class="fa fa-send"></i>
                                             </a>
                                             @elseif($ftc->status == 3 && $ftc->mca_status == 0)
-                                            <a href="javascript:" class="btn btn-info btn-sm clone_item_clone">
+                                            <a href="javascript:" class="btn btn-info btn-sm clone_item_clone border-0">
                                                 <i class="fa fa-send"></i>
                                             </a>
                                             <div class="d-none">
@@ -182,7 +186,7 @@ input::placeholder {
                                                 </div>
                                             </div>
                                             @elseif(($ftc->status == 4 || $ftc->status == 6) && $ftc->mca_status == 0)
-                                            <a href="javascript:" class="btn btn-info btn-sm sacr-modal-view" rid="{{ $ftc->mca_id }}">
+                                            <a href="javascript:" class="btn btn-info btn-sm sacr-modal-view border-0" rid="{{ $ftc->mca_id }}">
                                                 <i class="fa fa-send"></i>
                                             </a>
                                             <div class="d-none">
@@ -234,15 +238,40 @@ input::placeholder {
                                                 </div>
                                             </div>
                                             @endif
+
+                                            <a href="javascript:" rid="{{ $ftc->id }}" class="btn btn-success btn-sm border-0 courier-document-view">
+                                                <i class="fa fa-eye"></i>
+                                            </a>
                                         </td>
                                     </tr>
                                     @endif
                                 @endforeach
+                                @else 
+                                    <tr class="text-center text-danger">
+                                        <th colspan="9">No data found</th>
+                                    </tr>
+                                @endif
                                 </tbody>
                             </table>
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal right fade" id="courier_document_details_view" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="right_modal_navbar">
+    <div class="modal-dialog modal-lg right-modal-width" role="document">
+        <div class="modal-content">
+            <div class="modal-header fixed-head align-items-center justify-content-start">
+                <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
+                    <i class="las la-chevron-left"></i>
+                </a>
+                <h5 class="modal-title ml-2"> Courier Document View </h5>
+            </div>
+            <div class="modal-body p-4">
+                
             </div>
         </div>
     </div>
@@ -299,7 +328,7 @@ input::placeholder {
                             </div>
                         </div>
                     </div>
-                    <div class="form-group row">                        
+                    <div class="form-group row">
                         <div class="col-lg-12">
                             <textarea class="form-control" placeholder="Comment" name="comment"></textarea>
                             <label class="custom-input-label">Comment</label>
@@ -410,6 +439,85 @@ $("form").on("submit", function(e){
             ts.find(".submit-btn").prop("disabled", false).html(btn_txt);
         }
     });
+});
+
+
+$(document).on("click", ".courier-document-view", function(){
+    var id = $(this).attr('rid');
+    $.ajax({
+        url: "{{ url('merch/courier-document-view') }}/"+id,
+        method: "GET",
+        beforeSend: function(){
+            $("#courier_document_details_view").modal('show');
+            $("#courier_document_details_view .modal-body").html(loaderContent);
+        },
+        success: function(rsp){
+            console.log(rsp);
+            var order_details = $.parseJSON(rsp.order_json_data);
+            var total_qty = 0;
+            var order_codes = 
+                "<tr class='text-center bg-secondary'>\
+                    <td>Order Code</td>\
+                    <td>Style</td>\
+                    <td>Order Qty</td>\
+                </tr>";
+            $(order_details).each(function(){
+                //"[{"order_id":"11722","order_code":"24WISAN071","stl_no":"CSJ50 (WSCE-2358)","order_qty":"20"}]"
+                order_codes += 
+                '<tr>\
+                    <td class="text-center">'+ this.order_code +'</td>\
+                    <td>'+ this.stl_no +'</td>\
+                    <td class="text-center">'+ this.order_qty +'</td>\
+                </tr>';
+
+                total_qty += parseFloat(this.order_qty);
+            });
+
+            order_codes += 
+            '<tr>\
+                <td></td>\
+                <td class="text-right font-weight-bold">Total</td>\
+                <td class="text-center font-weight-bold">'+ total_qty +'</td>\
+            </tr>';
+
+            var cont = 
+            '<div class="form-group row mb-0">\
+                <label class="col-lg-2 col-2 font-weight-bold">Unit</label>\
+                <div class="col-lg-4 col-4">'+ rsp.shipper +'</div>\
+                <label class="col-lg-2 col-2 font-weight-bold">Buyer</label>\
+                <div class="col-lg-4 col-4">'+ rsp.buyer +'</div>\
+            </div>\
+            <div class="form-group row mb-0">\
+                <label class="col-lg-2 col-2 font-weight-bold">Courier</label>\
+                <div class="col-lg-4 col-4">'+ rsp.courier +'</div>\
+                <label class="col-lg-2 col-2 font-weight-bold">Destination</label>\
+                <div class="col-lg-4 col-4">'+ rsp.country +'</div>\
+            </div>\
+            <div class="form-group row mb-0">\
+                <label class="col-lg-2 col-2 font-weight-bold">Way Bill Number</label>\
+                <div class="col-lg-4 col-4">'+ (rsp.way_bill_number ?? '-') +'</div>\
+                <label class="col-lg-2 col-2 font-weight-bold">Buyer Address</label>\
+                <div class="col-lg-4 col-4">'+ rsp.address +'</div>\
+            </div>\
+            <div class="form-group row mb-0">\
+                <div class="col-lg-12"><table class="table table-bordered">'+order_codes+'</table></div>\
+            </div>';
+
+            $("#courier_document_details_view").modal('show');
+            $("#courier_document_details_view .modal-body").html(cont).addClass('text-left').removeClass('text-center');
+        },
+        error: function(err){
+            console.log(err);
+        }
+    });
+});
+
+$(document).on("click", ".search-terms", function(){
+    var spid = $("#spid").val();
+    var rcid = $("#rcid").val();
+    var ccid = $("#ccid").val();
+    var wbno = $("#wbno").val();
+    window.location = "{{ url('accounting/courier-document-approval') }}?spid="+spid+"&rcid="+rcid+"&ccid="+ccid+"&wbno="+wbno;
 });
 </script>
 @endpush

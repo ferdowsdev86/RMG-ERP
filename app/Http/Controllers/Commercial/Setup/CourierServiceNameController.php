@@ -96,6 +96,7 @@ class CourierServiceNameController extends Controller
     }
 
     public function get_courier_rate(Request $e){
+        //return 'Courier ID: '. $e->courier_id .', Country ID: '. $e->courier_id .', Weight: '. $e->weight;
         $from = $e->weight > 0.49 ? $e->weight - 0.49 : $e->weight;
         $qry = DB::table('mbmcomm.courier_charges')
             ->where('courier_id', $e->courier_id)
@@ -163,8 +164,30 @@ class CourierServiceNameController extends Controller
                 }
             }
         }
-        
-        return $charges;
+        $currency_id = DB::table('mbmcomm.courier_charges as cc')->join('currencies as c', 'c.id', 'cc.currency_id')->where('cc.courier_id', $e->courier_id)->where('cc.country_id', $e->country_id)->select('c.currency_name as currency', 'c.currency_symbol as symbol', 'cc.currency_id as currency_id')->first();
+        $data['charges'] = $e->weight > 0 ? $charges : 0;
+        $data['currency'] = $currency_id;
+        return $data;
+    }
+
+    public function get_way_bills(Request $e){
+        //$qry = DB::table('mr_sample_courier')->where('shipper_id', $e->unit_id)->where('receiver_id', $e->buyer_id)->where('destination_id', $e->country_id)->where('courier_company_id', $e->courier_id)->get(['id', 'way_bill_number as wbn', 'order_details as oc']);
+        $qry = DB::table('mr_sample_courier as msc')
+        ->join('mr_buyer as buyer', 'buyer.b_id', 'msc.receiver_id')
+        ->join('mr_country as cnt', 'cnt.cnt_id', 'msc.destination_id')
+        ->select(
+            'msc.id',
+            'msc.way_bill_number as wbn', 
+            'msc.order_details as oc',
+            'buyer.b_shortname as buyer',
+            'cnt.cnt_name as country',
+            'cnt.cnt_id',
+        )
+        ->where('msc.shipper_id', $e->unit_id)
+        ->where('msc.courier_company_id', $e->courier_id)
+        ->whereNull('msc.invoice_number')
+        ->get();
+        return $qry;
     }
 
     public function get_courier_countries($id){
@@ -174,9 +197,10 @@ class CourierServiceNameController extends Controller
                 'mc.cnt_id', 
                 'mc.cnt_name'
             )
+            ->where('cc.courier_id', $id)
             ->groupBy('cc.country_id')
             ->get();
-        return response()->json($qry);
+        return $qry;
     }
 
     public function courier_charge_list(){

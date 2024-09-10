@@ -117,6 +117,7 @@ class TopSheetController extends Controller
                     ->where('d.prod_qty', '>', '0')
                     ->where('a.hr_unit_id', $fields->unit_id)
                     ->where('a.production_date', $fields->production_date)
+                    ->whereNotIn('a.hr_line_id', [406, 644, 645, 646])
                     // ->orderByRaw('CAST(c.hr_line_name AS UNSIGNED) ASC')
                     ->orderBy('c.serial', 'ASC')
                     ->get();

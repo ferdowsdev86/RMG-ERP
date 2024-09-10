@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use App\Models\PmsModels\IOU;
 use App\Http\Controllers\Controller;
 use App\Models\Merch\MrCommonApproval;
+use App\Models\Merch\MrSampleCourier;
 use App\Models\BillTracking\AccountHead;
 use App\Models\BillTracking\BillReceive;
 use App\Models\BillTracking\accountJournal;
@@ -53,7 +54,7 @@ class ServiceBillingAdjustmentController extends BaseController{
         $data['users'] = User::selectRaw("id,CONCAT(name,' | ',associate_id) as name")->get();
         $data['finance_reviewer'] = auth()->user()->canany(['Cost and Freight Bill Finance Reviewer','Bill Approval Finance Reviewer']) ?? false;
         $data['finance_admin'] = auth()->user()->canany(['Cost and Freight Bill Finance','Bill Approval Finance']) ?? false;
-        $data['finance_user'] = auth()->user()->canany(['Cost and Freight Bill Settlement','Bill Approval Settlement']) ?? false;
+        $data['finance_user'] = auth()->user()->canany(['Cost and Freight Bill Settlement','Bill Approval Settlement','Courier Document Finance Settlement']) ?? false;
         $data['banks'] = DB::table('pms.bank_accounts as b')
                 ->leftJoin('hr_unit as u','b.unit_id','u.hr_unit_id')
                 ->selectRaw("b.*,CONCAT(CONCAT(CONCAT(b.bank_name,' (',b.number),') [', u.hr_unit_short_name),']') as bank")
@@ -65,7 +66,7 @@ class ServiceBillingAdjustmentController extends BaseController{
     {
         $query = MrCommonApproval::with(['subject','approver','creator'])
         ->whereIn('approval_name',['cf_bill','bill_approval'])
-        ->whereIn('permission',['Cost and Freight Bill Finance Reviewer','Bill Approval Finance Reviewer','Cost and Freight Bill Finance','Bill Approval Finance','Cost and Freight Bill Settlement','Bill Approval Settlement'])
+        ->whereIn('permission',['Cost and Freight Bill Finance Reviewer','Bill Approval Finance Reviewer','Cost and Freight Bill Finance','Bill Approval Finance','Cost and Freight Bill Settlement','Bill Approval Settlement','Courier Document Finance Settlement'])
         ->whereHasMorph('subject', '*')
         ->when(!auth()->user()->hasRole('Super Admin'),function($q){
             $q->where('status',0)->where('notified_id','LIKE',"%".auth()->user()->id."%");
@@ -262,12 +263,15 @@ class ServiceBillingAdjustmentController extends BaseController{
                 $billReceive = BillReceive::with(['truck_no','invoice','tr_bill_type','bill','subject','submitted_by'])->findOrFail($approval->subject_id);
                 $approval->update([
                     'comment' => $request->comment ?? '',
-                    'status' => in_array($request->status,[9,14]) || auth()->user()->canany(['Cost and Freight Bill Settlement','Bill Approval Settlement','TT RTGS Settlement']) ? 1 : 2,
+                    'status' => in_array($request->status,[9,14]) || auth()->user()->canany(['Cost and Freight Bill Settlement','Bill Approval Settlement','TT RTGS Settlement','Courier Document Finance Settlement']) ? 1 : 2,
                     'causer_id' =>  auth()->user()->id,
                     'updated_by' => auth()->user()->id
                 ]);
                 if($billReceive->bill->approval_process_id == 11){
                     $getProcess = BillReceive::getCFBillProcess();
+                    $approvalProcess = collect($getProcess->active_process)->keyBy('permission');
+                }elseif($billReceive->bill->approval_process_id == 20){                    
+                    $getProcess = MrSampleCourier::getCourierDocumentProcess();
                     $approvalProcess = collect($getProcess->active_process)->keyBy('permission');
                 }else{
                     $getProcess = BillReceive::getBillProcess();
@@ -277,7 +281,7 @@ class ServiceBillingAdjustmentController extends BaseController{
 
                 if($approval->status == 1){
                     $finalFlag = 0;
-                    if(!auth()->user()->canany(['Cost and Freight Bill Settlement','Bill Approval Settlement','TT RTGS Settlement']))
+                    if(!auth()->user()->canany(['Cost and Freight Bill Settlement','Bill Approval Settlement','TT RTGS Settlement','Courier Document Finance Settlement']))
                     {
                         if(!isset($approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1])){
                             $finalFlag = 1;
@@ -314,7 +318,7 @@ class ServiceBillingAdjustmentController extends BaseController{
                             $notification_data['url'] = url('/accounting/service-bill-adjustment');
                             $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for settlement. Bill Invoice No. $billReceive->invoice_no";
                             $comment = 'Fiance Approved And Sent For Settlement';
-                        }elseif (auth()->user()->canany(['Cost and Freight Bill Settlement','Bill Approval Settlement','TT RTGS Settlement'])){
+                        }elseif (auth()->user()->canany(['Cost and Freight Bill Settlement','Bill Approval Settlement','TT RTGS Settlement','Courier Document Finance Settlement'])){
                             $billReceive->status = 16;
                             $billReceive->bank_id = $request->bank_id;
                             $billReceive->payment_method = $request->payment_method;
@@ -427,6 +431,13 @@ class ServiceBillingAdjustmentController extends BaseController{
                                 }
                             }
                         }
+
+                        //Update Courier Sample Document Payment Information
+                        MrSampleCourier::where('invoice_number', $billReceive->invoice_no)->update([
+                            'status' => 9,
+                            'payment_status' => 1
+                        ]);
+
                         $journal = $this->billTrackingService->journal($billReceive,$approval);
 
                         if($journal['status'] == false)

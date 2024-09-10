@@ -425,10 +425,29 @@
                                             <td>{{ viewData.submitted_by.name }}</td>
                                             <td><b>Submission Date</b></td>
                                             <td>{{ dateFormat(viewData.created_at) }}</td>
-                                            <td colspan="2"></td>
+                                            <td></td>
+                                            <td></td>
                                         </tr>
                                     </tbody>
                                 </table>
+
+                                <template v-if="parseInt(viewData.bill_receive_type) === 96">
+                                    <table class="table table-bordered table-sm">
+                                        <tbody>
+                                            <tr class="text-center">
+                                                <th v-for="(jdtdt, jdt) in JSON.parse(viewData.json_data)" :key="jdt">
+                                                    {{ jdtdt.key }}
+                                                </th>
+                                            </tr>
+                                            <tr>
+                                                <td v-for="(jdtdt2, jdt2) in JSON.parse(viewData.json_data)" :key="jdt2">
+                                                    {{ jdtdt2.value }}
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </template>
+
                                 <template v-if="parseInt(viewData.bill_receive_type) === 94">
                                     <table class="table table-bordered table-sm" style="width: 100%;">
                                         <tbody>

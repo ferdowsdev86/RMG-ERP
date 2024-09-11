@@ -86,6 +86,16 @@
             </ul>
         </li>
         @endif
+        @if ($user->can(['CAD Bulk Consumption Assign']))
+        <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'cad-bulk-consumption' ? 'active' : '' }}">
+            <a href="{{ url('/store_inventory/cad-bulk-consumption') }}" class="iq-waves-effect">
+                <i class="las la-th"></i>
+                <span>
+                    CAD Bulk Consumption Assign
+                </span>
+            </a>
+        </li>
+        @endif
         @if(auth()->user()->canany(['Manage Store Issue','Create Store Issue','Store Issue List','Store Pending Issue']))
         <li class="menu-level @if($segment2 == 'store_inventory') active @endif">
             <a href="#store_inventory_return" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i

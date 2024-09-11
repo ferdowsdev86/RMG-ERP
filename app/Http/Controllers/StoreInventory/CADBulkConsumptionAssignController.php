@@ -117,6 +117,7 @@ class CADBulkConsumptionAssignController extends Controller
                 'Buyer' => $buyerList[$row->mr_buyer_b_id] ?? "",
                 'Brand' => $brandList[$row->mr_brand_br_id] ?? "",
                 'Season' => $seasonList[$row->mr_season_se_id] ?? "",
+                'Style' => $row->stl_no,
                 'Qty' => $row->order_qty,
                 'ODD' => $row->order_delivery_date,
                 'PCD' => $row->pcd,

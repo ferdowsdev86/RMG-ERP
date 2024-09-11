@@ -9,11 +9,20 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
     Route::post('article-list', 'Reports\ReportBuilderController@articleList');
     Route::post('color-list', 'Reports\ReportBuilderController@colorList');
-
+    //Transfer Inventory
     Route::resource('transfer-inventory', 'TransferInventoryController');
     Route::get('transfer-inventory-data', 'TransferInventoryController@dataTable');
     Route::post('challan-list', 'TransferInventoryController@challan_list');
     Route::get('roll-list/{gi_id}', 'TransferInventoryController@roll_list');
+    //Store Wash Challan
+    Route::resource('wash-challan', 'StoreWashChallanController');
+    Route::get('wash-challan-data', 'StoreWashChallanController@dataTable');
+    Route::get('wash-challan-roll-list/{gi_id}', 'StoreWashChallanController@roll_list');
+
+    Route::get('cad-bulk-consumption', 'CADBulkConsumptionAssignController@index');
+    Route::get('cad-bulk-consumption-data', 'CADBulkConsumptionAssignController@dataTable');
+    Route::post('cad-bulk-consumption-update', 'CADBulkConsumptionAssignController@update');
+    Route::get('cad-bulk-consumption-order-data/{order_id}', 'CADBulkConsumptionAssignController@orderData');
     //Reports
     Route::group(['prefix' => 'reports', 'namespace' => 'Reports'], function () {
         Route::get('builder', 'ReportBuilderController@index');

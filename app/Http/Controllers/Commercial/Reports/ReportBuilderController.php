@@ -2664,7 +2664,7 @@ class ReportBuilderController extends Controller
         ->leftJoin('mr_order_entry as o', 'a.mr_order_entry_order_id', '=', 'o.order_id')
         ->leftJoin('mr_style as st', 'o.mr_style_stl_id', '=', 'st.stl_id')
         ->leftJoin('mr_brand as br', 'st.mr_brand_br_id', '=', 'br.br_id')
-        ->leftJoin('mr_purchase_order as d', 'a.mr_purchase_order_id', '=', 'd.po_id')
+        ->join('mr_purchase_order as d', 'a.mr_purchase_order_id', '=', 'd.po_id')
 
         ->leftJoin('hr_unit as unit','a.production_unit_id','=','unit.hr_unit_id')
         // ->leftJoin('mr_material_color as m','d.clr_id','=','m.clr_id')

@@ -1,0 +1,386 @@
+<template>
+    <div>
+        <div class="row">
+            <div class="col-sm-12 pi-list">
+                <DataTable
+                    :dataUrl="dataUrl"
+                    :columns="columns"
+                    ref="inside"
+                    :exports="exports"
+                />
+            </div>
+        </div>
+        <div id="right_modal_item" v-if="dialog" role="dialog" aria-labelledby="right_modal_item"
+            class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5);">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 100% !important;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="col-md-5 d-flex p-0">
+                            <a class="view prev_btn-job" @click="dialog = false" data-toggle="tooltip"
+                                data-dismiss="modal" data-placement="top" title=""
+                                data-original-title="Freight Certificate">
+                                <i class="las la-chevron-left"></i>
+                            </a>
+                            <h5 class="modal-title right-modal-title capitalize" id="modal-title-right">Order Bulk Consumption
+                            </h5>
+                        </div>
+                        <div class="col-md-7 d-flex p-0" style="justify-content: end;">
+                            <button type="button" class="btb btn-sm btn-primary" :disabled="btnDisable" @click="updateBulkConsumption">
+                                <i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-floppy-o" aria-hidden="true"></i>
+                                Save
+                            </button>
+                        </div>
+                    </div>
+                    <form style="position: relative;">
+                        <div class="modal-body">
+                            <div class="modal-content-result content-result" id="body_result_section">
+                                <div class="panel">
+                                    <div class="row" v-if="loader">
+                                        <div class="col">
+                                            <div class="panel">
+                                                <div class="panel-body pt-5">
+                                                    <div class="pageload report-section-fixed">
+                                                        <div class="animationLoading">
+                                                            <div id="container-loader">
+                                                                <div id="one"></div>
+                                                                <div id="two"></div>
+                                                                <div id="three"></div>
+                                                            </div>
+                                                            <div id="four"></div>
+                                                            <div id="five"></div>
+                                                            <div id="six"></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="panel-body p-0" v-else>
+                                        <div class="row">
+                                            <div class="col-md-12 table-responsive">
+                                                <table class="table table-bordered table-sm" id="cut-table" style="width:100%;">
+                                                   <tbody>
+                                                        <tr>
+                                                            <td><b>Order No.</b></td>
+                                                            <td><b>: </b>{{fields.order_code}}</td>
+                                                            <td><b>Order Unit.</b></td>
+                                                            <td><b>: </b>{{unit_list[fields.unit_id].hr_unit_short_name}}</td>
+                                                            <td><b>Production Unit</b></td>
+                                                            <td><b>: </b>{{unit_list[fields.prod_unit].hr_unit_short_name}}</td>
+                                                            <td><b>Buyer</b></td>
+                                                            <td><b>: </b>{{buyer_list[fields.mr_buyer_b_id]?.b_name}}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><b>Brand</b></td>
+                                                            <td><b>: </b>{{brand_list[fields.mr_brand_br_id]?.br_name}}</td>
+                                                            <td><b>Style</b></td>
+                                                            <td><b>: </b>{{fields.style?.stl_no}}</td>
+                                                            <td><b>Season</b></td>
+                                                            <td><b>: </b>{{season_list[fields.mr_season_se_id]?.se_name}}</td>
+                                                            <td><b>Order Qty</b></td>
+                                                            <td><b>: </b>{{fields.order_qty}}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><b>Order Delivery Date</b></td>
+                                                            <td><b>: </b>{{fields.order_delivery_date}}</td>
+                                                            <td><b>PCD</b></td>
+                                                            <td><b>: </b>{{fields.pcd}}</td>
+                                                            <td><b>Bulk Consumption</b></td>
+                                                            <td><input type="text" class="form-control text-right" v-model="fields.bulk_consumption"></td>
+                                                            <td colspan="2"></td>
+                                                        </tr>
+                                                   </tbody>
+                                                </table>
+                                                <table class="table table-bordered table-sm" id="cut-table" style="width:auto;margin: 0 auto;">
+                                                    <thead>
+                                                        <tr v-if="typeof fields.size_category !== 'undefined' && Object.values(fields.size_category).length > 1">
+                                                            <th colspan="3" class="text-right sticky-head">&nbsp;</th>
+                                                            <th class="text-center sticky-head" :colspan="cols" v-for="(cols,k) in fields.size_colspan"
+                                                             :style="k=== 'REG'?'background:#fffbe6; border:1px solid #d7cc88':'background:#e6e8ff; border: 1px solid #a8ade3'" :key="k">{{ k }}</th>
+                                                            <th class="text-right sticky-head">Total</th>
+                                                        </tr>
+                                                        <tr v-if="Object.values(fields.inseams).length > 0">
+                                                            <th colspan="3" class="text-right sticky-head"><b>Inseam</b></th>
+                                                            <th v-for="(inseam,i) in fields.inseams" :key="i" :colspan="inseam.colspan" class="text-center sticky-head">{{ inseam.group_no }}</th>
+                                                            <th class="text-right sticky-head">Total</th>
+                                                        </tr>
+                                                        <tr>
+                                                            <th colspan="3" class="text-right sticky-head1"><b>Size</b></th>
+                                                            <th v-for="(size,i) in fields.sizes" :key="i" class="text-center sticky-head1">{{ size.size_no }}</th>
+                                                            <th class="text-right sticky-head">{{Object.values(fields.inseams).length > 0 ? '' : 'Total'}}</th>
+                                                        </tr>
+                                                        <tr>
+                                                            <th colspan="3" class="text-right sticky-head1"><b>Quantity</b></th>
+                                                            <td v-for="(size,i) in fields.sizes" :key="i" class="text-center sticky-head1">{{ size.size_order_qty }}</td>
+                                                            <th class="text-right sticky-head">{{fields.sizes.reduce((total,{size_order_qty}) => parseInt(total) + parseInt(size_order_qty||0),0)}}</th>
+                                                        </tr>
+                                                    </thead>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+<script>
+import DataTable from '../../DataTable.vue';
+export default {
+    name: "CadBulkConsumption",
+    components: {
+        DataTable
+    },
+    props: [
+        'unit_list',
+        'buyer_list',
+        'brand_list',
+        'season_list'
+    ],
+    data() {
+        return {
+            base_url: window.location.origin,
+            loader: false,
+            dialog: false,
+            btnDisable: false,
+            btnLoader: false,
+            modalType:'Add',
+            modalTitle:'',
+            selectedOrderID:'',
+            fields: {sizes:[]},
+            dataUrl: "/store_inventory/cad-bulk-consumption-data",
+            columns: [
+                {
+                    title: "SL",
+                    type: "sl",
+                    key: "sl",
+                    isVisible: true,
+                    orderable: true,
+                    textAlign: 'center'
+                },
+                {
+                    title: "Order No",
+                    type: "text",
+                    key: "order_consumption_code",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                },
+                {
+                    title: "Unit",
+                    type: "select",
+                    options: [],
+                    key: "unit_id",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    width: '100px',
+                    render: row => this.unit_list[row.unit_id].hr_unit_short_name
+                },
+                {
+                    title: "Prod Unit",
+                    type: "select",
+                    options: [],
+                    key: "prod_unit",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    width: '100px',
+                    render: row => this.unit_list[row.prod_unit].hr_unit_short_name
+                },
+                {
+                    title: "Buyer",
+                    type: "select",
+                    options: [],
+                    key: "mr_buyer_b_id",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    width: '100px',
+                    render: row => this.buyer_list[row.mr_buyer_b_id]?.b_name
+                },
+                {
+                    title: "Brand",
+                    type: "select",
+                    options: [],
+                    key: "mr_brand_br_id",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    width: '100px',
+                    render: row => this.brand_list[row.mr_brand_br_id]?.br_name
+                },
+                {
+                    title: "Season",
+                    type: "select",
+                    options: [],
+                    key: "mr_season_se_id",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    width: '100px',
+                    render: row => this.season_list[row.mr_season_se_id]?.se_name
+                },
+
+                {
+                    title: "Style",
+                    type: "text",
+                    key: "stl_no",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    render: row => row.style?.stl_no
+                },
+                {
+                    title: "Qty",
+                    type: "text",
+                    key: "order_qty",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    width: '50px',
+                },
+                {
+                    title: "ODD",
+                    type: "daterange",
+                    key: "order_delivery_date",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    width: '90px',
+                },
+                // {
+                //     title: "PCD",
+                //     type: "daterange",
+                //     key: "pcd",
+                //     isVisible: true,
+                //     isFilter: true,
+                //     orderable: true,
+                //     textAlign: 'center',
+                //     width: '90px',
+                // },
+                {
+                    title: "Bulk Consumption",
+                    type: "text",
+                    key: "bulk_consumption",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    width: '90px',
+                },
+            ],
+            exports: {
+                csv: "",
+                excel: true,
+                pdf: "",
+                print: true,
+            },
+            viewMenu: false,
+            top: '0px',
+            left: '0px',
+            index:''
+
+        };
+    },
+    created() {
+        const unitOptions = Object.values(this.unit_list).map((item) => ({ value: item.hr_unit_id, label: item.hr_unit_short_name }));
+        const buyerOptions = Object.values(this.buyer_list).map((item) => ({ value: item.b_id, label: item.b_name }));
+        const brandOptions = Object.values(this.brand_list).map((item) => ({ value: item.br_id, label: item.br_name }));
+        const seasonOptions = Object.values(this.season_list).map((item) => ({ value: item.se_id, label: item.se_name }));
+        const unitColumn = this.columns.find(column => column.key === 'unit_id');
+        const prodUnitColumn = this.columns.find(column => column.key === 'prod_unit');
+        const buyerUnitColumn = this.columns.find(column => column.key === 'mr_buyer_b_id');
+        const brandUnitColumn = this.columns.find(column => column.key === 'mr_brand_br_id');
+        const seasonUnitColumn = this.columns.find(column => column.key === 'mr_season_se_id');
+        if (unitColumn) {
+            unitColumn.options = unitOptions;
+        }
+        if (prodUnitColumn) {
+            prodUnitColumn.options = unitOptions;
+        }
+        if (buyerUnitColumn) {
+            buyerUnitColumn.options = buyerOptions;
+        }
+        if (brandUnitColumn) {
+            brandUnitColumn.options = brandOptions;
+        }
+        if (seasonUnitColumn) {
+            seasonUnitColumn.options = seasonOptions;
+        }
+    },
+    computed: { },
+    methods: {
+
+        async showOrderPOSize(order,index)
+        {
+            this.loader = true;
+            await axios
+                .get(`/store_inventory/cad-bulk-consumption-order-data/${order.order_id}`)
+                .then((response) => {
+                    this.index = index;
+                    this.fields = {...order,...response.data};
+                    delete this.fields.actions;
+                    this.dialog = true;
+                    this.loader = false;
+                });
+        },
+        async updateBulkConsumption()
+        {
+            if(this.btnDisable)
+            {
+                return;
+            }
+            this.btnDisable = this.btnLoader =true;
+            await axios
+                .post(`/store_inventory/cad-bulk-consumption-update`,{order_id:this.fields.order_id,bulk_consumption:this.fields.bulk_consumption})
+                .then((response) => {
+                    $.notify(response.data.message,response.data.status);
+                    if(response.data.status === 'success')
+                    {
+                        this.btnDisable = this.btnLoader = false;
+                        this.$refs.inside.options.responseData[this.index].bulk_consumption = this.fields.bulk_consumption;
+                        this.dialog  = false;
+                    }
+                });
+        }
+    }
+};
+</script>
+<style scoped>
+    #operationModal .modal-content {
+        box-shadow: none !important;
+    }
+    a.tooltip-container {
+        position: relative;
+    }
+    .tooltip-text {
+        display: none;
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 99999999999999999999;
+        font-family: sans-serif;
+        padding: 5px 8px;
+        background-color: black;
+        color: #fff;
+        border-radius: 6px;
+        text-wrap: nowrap;
+    }
+    .tooltip-container:hover .tooltip-text {
+        display: block;
+    }
+</style>

@@ -474,6 +474,7 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::get('/mena-coc/{id}', 'ExportDocumentController@menaCoc');
         Route::get('/invoice-list', 'ExportDocumentController@dataTable');
         Route::get('/bill-of-lading/{id}', 'ExportDocumentController@billOfLading');
+        Route::post('/update-booking-no', 'ExportDocumentController@updateBookingNo');
         Route::get('/bill-of-lading-dsv/{id}', 'ExportDocumentController@billOfLadingDsv');
         Route::get('/vgm-download/{id}', 'ExportDocumentController@verifiedGrossMassDownload');
         Route::post('/forwarding-data-store', 'ExportDocumentController@forwarding_data_store');

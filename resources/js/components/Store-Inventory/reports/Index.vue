@@ -107,7 +107,7 @@
                                 <label for="category">Category</label>
                             </div>
                             <!-- <template v-if="fields.searchBy == 'challan'"> -->
-                                <div  v-if="!['erp_issue','erp_received','order_status','direct_issue','direct_received','updated_roll_details'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize " :class="(fields.report_type != 'initial_inventory' && fields.report_type != 'challan_received')?'has-required':''">
+                                <div  v-if="!['erp_issue','erp_received','order_status','direct_issue','direct_received','updated_roll_details','erp_stock'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize " :class="(fields.report_type != 'initial_inventory' && fields.report_type != 'challan_received')?'has-required':''">
                                     <v-select v-model="fields.challans"
                                         :options="challans"
                                         :filterable="false"
@@ -177,7 +177,7 @@
                             <!-- Start :: Multiple Order Select Box -->
                             <div
                                 class="form-group has-float-label select-search-group"
-                                v-if="['erp_issue','erp_received','direct_issue','direct_received','updated_roll_details'].includes(fields.report_type)"
+                                v-if="['erp_issue','erp_received','direct_issue','direct_received','updated_roll_details','erp_stock'].includes(fields.report_type)"
                             >
                                 <v-select
                                     v-model="fields.orders"
@@ -187,6 +187,23 @@
                                     placeholder="Choose Order..."
                                 ></v-select>
                                 <label for="order">Order</label>
+                            </div>
+                            <div
+                                class="form-group has-float-label select-search-group"
+                                v-if="this.fields.report_type == 'erp_stock'"
+                            >
+                                <v-select
+                                    v-model="fields.category"
+                                    :options="stock_categories"
+                                    label="category_name"
+                                    :reduce="(category) => category.category_id"
+                                    placeholder="Choose category..."
+                                >
+                                    <template slot="no-options">
+                                        Type to search category No. ...
+                                    </template>
+                                </v-select>
+                                <label for="order">Category</label>
                             </div>
                             <div v-if="['four_point_inspection'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize">
                                 <v-select v-model="fields.clr_id"
@@ -277,7 +294,7 @@
                                 <label for="challan_no">PO No.</label>
                             </div> -->
 
-                            <div class="row mt-2" id="range-form" v-if="!['order_status','accessories_status'].includes(fields.report_type)">
+                            <div class="row mt-2" id="range-form" v-if="!['order_status','accessories_status','erp_stock'].includes(fields.report_type)">
                                 <div class="col">
                                     <div class="form-group has-float-label" :class="fields.report_type == 'initial_inventory'?'has-required':''">
                                         <input
@@ -419,6 +436,10 @@ export default {
             articles: [],
             po_list: [],
             dialog:false,
+            stock_categories: [
+                { category_id: 1, category_name: "Fabric" },
+                { category_id: 2, category_name: "Accessories" }
+            ],
             fields: {
                 report_type: null,
                 searchBy: 'challan',
@@ -465,7 +486,7 @@ export default {
                 { key: "Initial Inventory", value: "initial_inventory" },
                 { key: "Challan Received", value: "challan_received" },
                 { key: "Updated Roll Details", value: "updated_roll_details" },
-
+                { key: "ERP Stock", value: "erp_stock" },
             ],
             items:[],
             category:[
@@ -601,7 +622,7 @@ export default {
             let flag = true;
             let message = '';
 
-            if(!['erp_issue','erp_received','order_status','direct_issue','direct_received','challan_received', 'initial_inventory','updated_roll_details'].includes(this.fields.report_type) && !this.fields.challans){
+            if(!['erp_issue','erp_received','order_status','direct_issue','direct_received','challan_received', 'initial_inventory','updated_roll_details','erp_stock'].includes(this.fields.report_type) && !this.fields.challans){
                 flag = false;
                 message = "Challan No required!";
             }

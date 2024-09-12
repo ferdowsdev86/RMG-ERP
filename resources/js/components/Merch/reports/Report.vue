@@ -3813,7 +3813,7 @@
                                                 'style_details'
                                         "
                                     >
-                                        <table class="table table-borderless">
+                                        <table class="table table-borderless" v-if="fields.report_type !== 'order_consumption_monitoring'"
                                             <tr>
                                                 <td style="text-align: left" v-if="
                                                         fields.report_type ===
@@ -3833,13 +3833,14 @@
                                                             ? 'text-align: left;'
                                                             : 'text-align: center;'
                                                     ">
+                                                     <template v-if="fields.report_type  !== 'order_consumption_monitoring'">
                                                     <b>Total CM: </b> {{
                                                         getData.total_cm > 0
                                                             ? numberFormat(
                                                                   getData.total_cm
                                                               )
                                                             : "0"
-                                                    }}
+                                                    }}</template>
                                                 </td>
                                                 <td style="text-align: center">
                                                     <template v-if="fields.report_type  !== 'order_consumption_monitoring'">
@@ -3854,8 +3855,10 @@
 
                                                 </td>
                                                 <td style="text-align: right">
+                                                    <template v-if="fields.report_type  !== 'order_consumption_monitoring'">
                                                     <b>Total Fob: </b>{{getData.total_fob > 0 ? numberFormat(getData.total_fob): "0"
                                                     }}
+                                                    </template>
                                                 </td>
                                             </tr>
                                         </table>
@@ -3940,6 +3943,14 @@
                                             text-align: left;
                                         " border="1" id="example">
                                         <thead>
+                                            <tr v-if="fields.report_type === 'order_consumption_monitoring'" class="capitalize cursor-pointer text-center bg-primary text-white"> 
+                                                <th class="bg-primary text-white" colspan="6" style="text-align: center;">Order Details</th>
+                                                <th class="bg-primary text-white" colspan="3" style="text-align: center;">Booking</th>
+                                                <th class="bg-primary text-white" colspan="2" style="text-align: center;">CAD</th>
+                                                <th class="bg-primary text-white" colspan="5" style="text-align: center;">Store</th>
+                                                <th class="bg-primary text-white" colspan="2" style="text-align: center;"></th>
+                                            </tr>
+                                            
                                             <tr class="">
                                                 <th
                                                     v-for="(
@@ -3979,8 +3990,23 @@
                                                                 <p v-else-if="col.name === 'saved_access'" :class="parseFloat(d[col.name]||0) >= 0 ? 'text-success' : 'text-danger'">
                                                                     {{ d[col.name] }}
                                                                 </p>
+                                                                <p v-else-if="col.name === 'return'" :class="parseFloat(d[col.name]||0) >= 0 ? 'text-dark' : 'text-danger'">
+                                                                    <template v-if="parseFloat(d.return_diff) > 0">
+                                                                        <span style="float: left;margin-right:20px;" class="text-danger">{{ d.return_diff }}</span>
+                                                                        <span style="float:right;">{{ d.return }}</span>
+                                                                    </template>
+                                                                    <template v-else>
+                                                                        {{ d.return || d.act_return_qty }}
+                                                                    </template>
+                                                                </p>
                                                                 <p v-else-if="col.name === 'bulk_cons'" :class="parseFloat(d[col.name]||0) > parseFloat(d['pi_cons']||0) ? 'text-danger' : ''">
                                                                     {{ d[col.name] }}
+                                                                </p>
+                                                                <p v-else-if="col.name === 'iss_qty'">
+                                                                    <a v-if="d.iss_qty > 0" @click="onClickIssueHistory(d)" class="text-success" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Issue History">
+                                                                        {{ d.iss_qty }}
+                                                                    </a>
+                                                                    <a v-else> 0 </a>
                                                                 </p>
                                                                 <p style="font-size:11px;" v-else>{{ d[col.name] }}</p>
                                                             </td>
@@ -3995,11 +4021,11 @@
                                                             <p style="font-size:11px;" v-else-if="col.name === 'cm'"><b>{{numberFormat(buyer.reduce((total,{cm}) => parseFloat(total) + parseFloat(cm||0),0),2)}}</b></p>
                                                             <p style="font-size:11px;" v-else-if="col.name === 'wash_cm'"><b>{{numberFormat(buyer.reduce((total,{wash_cm}) => parseFloat(total) + parseFloat((wash_cm === 'N/A' ? 0 : wash_cm)||0),0),2)}}</b></p>
                                                             <p style="font-size:11px;" v-else-if="col.name === 'total_fob'"><b>{{numberFormat(buyer.reduce((total,{total_fob}) => parseFloat(total) + parseFloat(total_fob||0),0),2)}}</b></p>
-                                                            <p style="font-size:11px;" v-else-if="col.name === 'total_receive'"><b>{{numberFormat(buyer.reduce((total,{total_receive}) => parseFloat(total) + parseFloat(total_receive||0),0),0)}}</b></p>
-                                                            <p style="font-size:11px;" v-else-if="col.name === 'booking_required_qty'"><b>{{numberFormat(buyer.reduce((total,{booking_required_qty}) => parseFloat(total) + parseFloat(booking_required_qty||0),0),0)}}</b></p>
-                                                            <p style="font-size:11px;" v-else-if="col.name === 'total_issue'"><b>{{numberFormat(buyer.reduce((total,{total_issue}) => parseFloat(total) + parseFloat(total_issue||0),0),0)}}</b></p>
-                                                            <p style="font-size:11px;" v-else-if="col.name === 'required_qty'"><b>{{numberFormat(buyer.reduce((total,{required_qty}) => parseFloat(total) + parseFloat(required_qty||0),0),0)}}</b></p>
-                                                            <p style="font-size:11px;" v-else-if="col.name === 'total_return'"><b>{{numberFormat(buyer.reduce((total,{total_return}) => parseFloat(total) + parseFloat(total_return||0),0),0)}}</b></p>
+                                                            <p style="font-size:11px;" v-else-if="col.name === 'recv_qty'"><b>{{numberFormat(buyer.reduce((total,{recv_qty}) => parseFloat(total) + parseFloat(recv_qty||0),0),0)}}</b></p>
+                                                            <p style="font-size:11px;" v-else-if="col.name === 'f_qty'"><b>{{numberFormat(buyer.reduce((total,{f_qty}) => parseFloat(total) + parseFloat(f_qty||0),0),0)}}</b></p>
+                                                            <p style="font-size:11px;" v-else-if="col.name === 'iss_qty'"><b>{{numberFormat(buyer.reduce((total,{iss_qty}) => parseFloat(total) + parseFloat(iss_qty||0),0),0)}}</b></p>
+                                                            <p style="font-size:11px;" v-else-if="col.name === 'req_qty'"><b>{{numberFormat(buyer.reduce((total,{req_qty}) => parseFloat(total) + parseFloat(req_qty||0),0),0)}}</b></p>
+                                                            <p style="font-size:11px;" v-else-if="col.name === 'return'"><b>{{numberFormat(buyer.reduce((total,item) => parseFloat(total) + parseFloat(item.return||item.act_return_qty),0),0)}}</b></p>
                                                             <p style="font-size:11px;" v-else-if="col.name === 'balance'"><b>{{numberFormat(buyer.reduce((total,{balance}) => parseFloat(total) + parseFloat(balance||0),0),0)}}</b></p>
                                                             <p style="font-size:11px;" v-else></p>
                                                         </td>
@@ -4212,7 +4238,74 @@
                 </div>
             </div>
         </div>
+        <!-- issue details modal -->
+        <div class="modal fade apps-modal" id="issueModal" tabindex="-1" role="dialog" aria-labelledby="appsbomModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content"
+                    style="height:auto; width: 70%; left: 10%; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px; border-radius: 10px; min-height: 100px;">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                    <div class="content-area pt-4 pl-4 pb-0">
+                        <h4 class="font-weight-bold text-left">
+                            Issue History
+                        </h4>
+                    </div>
+                    <div class="modal-body-content" id="printId">
+                        <div class="row1">
+                            <div class="col">
+                                <div v-if="issue_modal.loader">
+                                    <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
+                                </div>
+                                <div v-else class="panel panel-info">
+                                    <div class="panel-body p-0">
+                                        <table class="table table-striped table-bordered">
+                                          <thead class="table-dark">
+                                             <tr>
+                                                <th scope="col">#</th>
+                                                <th scope="col">Order&nbsp;No</th>
+                                                <th scope="col">Item</th>
+                                                <th scope="col">Description</th>
+                                                <th scope="col">Actual&nbsp;Cons.</th>
+                                                <th scope="col">Req.&nbsp;Qty</th>
+                                                <th scope="col">Issue Inventory</th>
+                                                <th scope="col">Issue Stock</th>
+                                                <th scope="col">&nbsp;&nbsp;Issue&nbsp;Date&nbsp;&nbsp;</th>
+                                             </tr>
+                                          </thead>
+                                          <tbody>
+                                            <template v-for="(lists,key) in issue_modal.info">
+                                                <tr class="sticky-top" style="top:50px;height: 35px; z-index: 0;">
+                                                    <th scope="col" colspan="9" style="background-color: #c6e0f5;">
+                                                        {{ key }}
+                                                    </th>
+                                                </tr>
+                                                <tr v-for="(d,j) in lists">
+                                                    <td>{{ ++j }}</td>
+                                                    <td>{{ d.order_no }}</td>
+                                                    <td>{{ d.item_name }}</td>
+                                                    <td>{{ d.description }}</td>
+                                                    <td>{{ d.approved_consumption }}</td>
+                                                    <td>{{ d.req_qty }}</td>
+                                                    <td>{{ d.qty }}</td>
+                                                    <td>{{ d.stock }}</td>
+                                                    <td>{{ d.issue_date }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td colspan="6"><h4 class="text-center">Total</h4></td>
+                                                    <td colspan="2"><h4 class="text-center">{{ issue_modal.qty }}</h4></td>
+                                                    <td></td>
+                                                </tr>
+                                            </template>
+                                          </tbody>
+                                       </table>
+                                    </div>  
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
+            </div>
+        </div>
         <TrafficLightModal
             v-if="trafficLightModal"
             :tnaData="tnaData"
@@ -4455,12 +4548,18 @@ export default {
             washType: [],
             orderSummaryFlag:false,
             center_columns:['unit','order_no','file_no','sales_contract_no','month','year','buyer','brand','product_type','season','pcd_date','ex_factory_date',
-            'wash_type','lsa_status','total_receive','total_issue','booking_required_qty','booking_width','received_width','saved_access','balance','total_return','required_qty'],
-            numeric_columns:['order_qty','cm','wash_cm','total_fob','smv','sah','costing_cons','booking_cons','pi_cons','bulk_cons'],
+            'wash_type','lsa_status','total_receive','iss_qty','b_qty','gmt_qty','b_cons','f_qty','bulk_cons','recv_qty','booking_width',
+            'received_width','saved_access','balance','return','req_qty','order_req_qty'],
+            numeric_columns:['order_qty','cm','wash_cm','total_fob','smv','sah','costing_cons','booking_cons','pi_cons','bulk_cons','iss_cons','c_cons'],
             showDetails:false,
             showOrderPODetails:false,
             orderDetailsSummary:{},
             orderPODetailsSummary:{},
+            issue_modal:{
+                loader:true,
+                info:[],
+                qty:0,
+            }
         };
     },
     props: ["attributes", "fields", "availcolumn"],
@@ -5151,6 +5250,26 @@ export default {
                 return 'Style Number';
             }else if(text.name === 'saved_access'){
                 return 'Saved/Access';
+            }else if(text.name === 'gmt_qty'){
+                return 'Gmt. Qty';
+            }else if(text.name === 'c_cons'){
+                return 'C. Cons.';
+            }else if(text.name === 'order_req_qty' || text.name === 'req_qty'){
+                return 'Req. Qty';
+            }else if(text.name === 'b_qty'){
+                return 'B. Qty';
+            }else if(text.name === 'b_cons'){
+                return 'B. Cons.';
+            }else if(text.name === 'f_qty'){
+                return 'F. Qty';
+            }else if(text.name === 'f_qty'){
+                return 'F. Qty';
+            }else if(text.name === 'recv_qty'){
+                return 'Rcv. Qty';
+            }else if(text.name === 'iss_cons'){
+                return 'Iss. Cons.';
+            }else if(text.name === 'iss_qty'){
+                return 'Iss. Qty';
             }else{
                 return text.name.replace(/(?:_)/g, " ");
             }
@@ -5936,8 +6055,33 @@ export default {
             }
         },
         orderHistory(data){
+            data.activeTab = 'production_count';
             this.invoice_data = data;
             this.orderSummaryFlag = true;
+        },
+        onClickIssueHistory(value){
+            this.issue_modal.loader = true;
+            $("#issueModal").modal('show');
+            let self = this;
+            axios.get("/merch/reports/item-wise-issue", {
+                params: {
+                    order_id: value.order_id,
+                    item_id: value.item_id
+                },
+            })
+            .then((response) => {
+                // console.log(response.data)
+                if (response.data.type === "success") {
+                    self.issue_modal.info = response.data.values;
+                    self.issue_modal.qty = value.iss_qty;
+                    self.issue_modal.loader = false;
+                } else {
+                    $.notify(response.data.message, response.data.type);
+                }
+            })
+            .catch((error) => {
+                console.log(error);
+            });
         },
         numberFormat(value,decimal)
         {

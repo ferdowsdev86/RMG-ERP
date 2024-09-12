@@ -697,6 +697,34 @@
             </div>
             <!-- End :: Updated Roll Details -->
 
+            <div v-else-if="fields.report_type === 'erp_stock'">
+                <div class="row" v-if="loader">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="row">
+                    <div class="col-sm-12">
+                        <ERPStock :resultData="resultData"/>
+                    </div>
+                </div>
+            </div>
+
             <!-- Start :: Dynamic Report Builder (Arman)-->
             <div v-else>
                 <div class="row" v-if="loader">
@@ -948,7 +976,7 @@ import DirectReceiveReport from "./DirectReceiveReport";
 import InitialInventoryReport from "./InitialInventoryReport";
 import ChallanReceivedReport from "./ChallanReceivedReport";
 import UpdatedRollDetailsReport from "./UpdatedRollDetailsReport";
-
+import ERPStock from "./ERPStock";
 
 export default {
     name: "filterReport",
@@ -962,7 +990,8 @@ export default {
         DirectReceiveReport,
         InitialInventoryReport,
         ChallanReceivedReport,
-        UpdatedRollDetailsReport
+        UpdatedRollDetailsReport,
+        ERPStock,
     },
     data() {
         return {
@@ -1152,7 +1181,7 @@ export default {
                     // console.log("response.data.data", response.data.data);
                     self.resultData = [];
                     if (response.data.type === "success") {
-
+                        $(".app-loader").hide();
                         setTimeout(function () {
                             self.availableColumnChagne();
                             self.getData = response.data;
@@ -1243,7 +1272,7 @@ export default {
                 });
         },
         availableColumnChagne() {
-            $(".app-loader").show();
+            // $(".app-loader").show();
             let self = this;
             var query = $.param(self.fields);
             self.urldata =

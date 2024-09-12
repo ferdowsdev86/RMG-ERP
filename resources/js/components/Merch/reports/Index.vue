@@ -1666,7 +1666,7 @@ export default {
                     { sl: 25, name: "lsa_status" },
                 ];
             } else if (this.fields.report_type === "order_consumption_monitoring") {
-                this.brandSection = true;
+                this.brandSection = false;
                 this.styleSection = true;
                 this.orderSection = true;
                 this.monthSection = true;
@@ -1676,63 +1676,53 @@ export default {
                 this.styles = styles;
                 this.orders = orders;
                 this.availableColumn = [
-                    { sl: 1, name: "unit" },
-                    { sl: 2, name: "order_no" },
-                    { sl: 3, name: "file_no" },
-                    { sl: 4, name: "sales_contract_no" },
-                    { sl: 5, name: "month" },
-                    { sl: 6, name: "year" },
-                    { sl: 7, name: "brand" },
-                    { sl: 8, name: "style" },
-                    { sl: 9, name: "product_type" },
-                    { sl: 10, name: "gender" },
-                    { sl: 11, name: "garment_type" },
-                    { sl: 12, name: "season" },
-                    { sl: 13, name: "order_qty" },
-                    { sl: 14, name: "pcd_date" },
-                    { sl: 15, name: "ex_factory_date" },
-                    { sl: 16, name: "smv" },
-                    { sl: 17, name: "cm" },
-                    // { sl: 18, name: "wash_cm" },
-                    // { sl: 19, name: "wash_type" },
-                    { sl: 20, name: "total_fob" },
-                    { sl: 21, name: "sah" },
-                    { sl: 22, name: "costing_cons" },
-                    { sl: 23, name: "booking_cons" },
-                    { sl: 24, name: "booking_width" },
-                    { sl: 25, name: "booking_required_qty" },
-                    { sl: 26, name: "pi_cons" },
-                    { sl: 27, name: "received_width" },
-                    { sl: 28, name: "total_receive" },
-                    { sl: 29, name: "bulk_cons" },
-                    { sl: 30, name: "required_qty" },
-                    { sl: 31, name: "total_issue" },
-                    { sl: 32, name: "total_return" },
-                    { sl: 33, name: "balance" },
-                    { sl: 34, name: "saved_access" },
+                { sl: 1, name: "order_no" },
+                    { sl: 2, name: "style" },
+                    { sl: 3, name: "gmt_qty" },
+                    { sl: 4, name: "c_cons" },
+                    { sl: 5, name: "order_req_qty" },
+                    { sl: 6, name: "ex_fty" },
+
+                    { sl: 7, name: "b_qty" },
+                    { sl: 8, name: "b_cons" },
+                    { sl: 9, name: "f_qty" },
+
+                    { sl: 10, name: "bulk_cons" },
+                    { sl: 11, name: "req_qty" },
+
+
+                    { sl: 12, name: "recv_qty" },
+                    { sl: 13, name: "iss_cons" },
+                    { sl: 14, name: "iss_qty" },
+                    { sl: 15, name: "return" },
+                    { sl: 16, name: "balance" },
+                    { sl: 17, name: "saved_access" },
+                    { sl: 18, name: "order_status" },
                 ];
 
                 this.fields.columns = [
-                    { sl: 2, name: "order_no" },
-                    { sl: 8, name: "style" },
-                    { sl: 9, name: "product_type" },
-                    { sl: 11, name: "garment_type" },
-                    { sl: 13, name: "order_qty" },
-                    { sl: 14, name: "pcd_date" },
-                    { sl: 15, name: "ex_factory_date" },
-                    { sl: 22, name: "costing_cons" },
-                    { sl: 23, name: "booking_cons" },
-                    { sl: 24, name: "booking_width" },
-                    { sl: 25, name: "booking_required_qty" },
-                    { sl: 26, name: "pi_cons" },
-                    { sl: 27, name: "received_width" },
-                    { sl: 28, name: "total_receive" },
-                    { sl: 29, name: "bulk_cons" },
-                    { sl: 30, name: "required_qty" },
-                    { sl: 31, name: "total_issue" },
-                    { sl: 32, name: "total_return" },
-                    { sl: 33, name: "balance" },
-                    { sl: 34, name: "saved_access" },
+                    { sl: 1, name: "order_no" },
+                    { sl: 2, name: "style" },
+                    { sl: 3, name: "gmt_qty" },
+                    { sl: 4, name: "c_cons" },
+                    { sl: 5, name: "order_req_qty" },
+                    { sl: 6, name: "ex_fty" },
+
+                    { sl: 7, name: "b_qty" },
+                    { sl: 8, name: "b_cons" },
+                    { sl: 9, name: "f_qty" },
+
+                    { sl: 10, name: "bulk_cons" },
+                    { sl: 11, name: "req_qty" },
+
+
+                    { sl: 12, name: "recv_qty" },
+                    { sl: 13, name: "iss_cons" },
+                    { sl: 14, name: "iss_qty" },
+                    { sl: 15, name: "return" },
+                    { sl: 16, name: "balance" },
+                    { sl: 17, name: "saved_access" },
+                    { sl: 18, name: "order_status" },
                 ];
 
             } else if (this.fields.report_type === "order_reconciliation") {

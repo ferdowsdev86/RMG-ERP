@@ -1676,28 +1676,32 @@ export default {
                 this.styles = styles;
                 this.orders = orders;
                 this.availableColumn = [
-                { sl: 1, name: "order_no" },
+                    { sl: 1, name: "order_no" },
                     { sl: 2, name: "style" },
                     { sl: 3, name: "gmt_qty" },
                     { sl: 4, name: "c_cons" },
                     { sl: 5, name: "order_req_qty" },
                     { sl: 6, name: "ex_fty" },
 
+                    
                     { sl: 7, name: "b_qty" },
                     { sl: 8, name: "b_cons" },
                     { sl: 9, name: "f_qty" },
+                    { sl: 10, name: "width" },
 
-                    { sl: 10, name: "bulk_cons" },
-                    { sl: 11, name: "req_qty" },
+                    { sl: 11, name: "bulk_cons" },
+                    { sl: 12, name: "req_qty" },
+                    { sl: 13, name: "act_width" },
+                    { sl: 14, name: "marker_type" },
 
 
-                    { sl: 12, name: "recv_qty" },
-                    { sl: 13, name: "iss_cons" },
-                    { sl: 14, name: "iss_qty" },
-                    { sl: 15, name: "return" },
-                    { sl: 16, name: "balance" },
-                    { sl: 17, name: "saved_access" },
-                    { sl: 18, name: "order_status" },
+                    { sl: 15, name: "recv_qty" },
+                    { sl: 16, name: "iss_cons" },
+                    { sl: 17, name: "iss_qty" },
+                    { sl: 18, name: "return" },
+                    { sl: 19, name: "balance" },
+                    { sl: 20, name: "saved_access" },
+                    { sl: 21, name: "order_status" },
                 ];
 
                 this.fields.columns = [
@@ -1708,21 +1712,25 @@ export default {
                     { sl: 5, name: "order_req_qty" },
                     { sl: 6, name: "ex_fty" },
 
+                    
                     { sl: 7, name: "b_qty" },
                     { sl: 8, name: "b_cons" },
                     { sl: 9, name: "f_qty" },
+                    { sl: 10, name: "width" },
 
-                    { sl: 10, name: "bulk_cons" },
-                    { sl: 11, name: "req_qty" },
+                    { sl: 11, name: "bulk_cons" },
+                    { sl: 12, name: "req_qty" },
+                    { sl: 13, name: "act_width" },
+                    { sl: 14, name: "marker_type" },
 
 
-                    { sl: 12, name: "recv_qty" },
-                    { sl: 13, name: "iss_cons" },
-                    { sl: 14, name: "iss_qty" },
-                    { sl: 15, name: "return" },
-                    { sl: 16, name: "balance" },
-                    { sl: 17, name: "saved_access" },
-                    { sl: 18, name: "order_status" },
+                    { sl: 15, name: "recv_qty" },
+                    { sl: 16, name: "iss_cons" },
+                    { sl: 17, name: "iss_qty" },
+                    { sl: 18, name: "return" },
+                    { sl: 19, name: "balance" },
+                    { sl: 20, name: "saved_access" },
+                    { sl: 21, name: "order_status" },
                 ];
 
             } else if (this.fields.report_type === "order_reconciliation") {

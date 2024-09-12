@@ -642,11 +642,21 @@
                             {
                                 msg = 'Issue stock can not be exists stock qty';
                                 count++;
-                            }else if(item.issue_qty > 0 && (typeof item.approved_consumption == 'undefined' || item.approved_consumption === '' || item.approved_consumption === null))
+                            }else if(parseFloat(item.issue_qty) > 0 || parseFloat(item.issue_stock) > 0)
                             {
-                                msg = 'Approve consumption can not be null!';
-                                count++;
-                            }
+                                if(typeof item.approved_consumption == 'undefined' || parseFloat(item.approved_consumption) == 0){
+                                    msg = 'Approve consumption can not be null!';
+                                    count++;
+                                } else if(parseFloat(item.bulk_consumption) == 0){
+                                    msg = 'Bulk consumption can not be null!, Please Contract the CAD Manager';
+                                    count++;
+                                }
+                                // else if(parseFloat(item.bulk_consumption) > 0 && parseFloat(item.approved_consumption) > parseFloat(item.bulk_consumption)){
+                                //     msg = 'Approve consumption can not be greater than bulk consumption!';
+                                //     count++;
+                                // }
+                                
+                            }
                             qty += parseFloat(item.issue_qty) + parseFloat(item.issue_stock)??0;
                         });
                     });

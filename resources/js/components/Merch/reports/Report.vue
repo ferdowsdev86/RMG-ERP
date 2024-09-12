@@ -3945,8 +3945,8 @@
                                         <thead>
                                             <tr v-if="fields.report_type === 'order_consumption_monitoring'" class="capitalize cursor-pointer text-center bg-primary text-white"> 
                                                 <th class="bg-primary text-white" colspan="6" style="text-align: center;">Order Details</th>
-                                                <th class="bg-primary text-white" colspan="3" style="text-align: center;">Booking</th>
-                                                <th class="bg-primary text-white" colspan="2" style="text-align: center;">CAD</th>
+                                                <th class="bg-primary text-white" colspan="4" style="text-align: center;">Booking</th>
+                                                <th class="bg-primary text-white" colspan="4" style="text-align: center;">CAD</th>
                                                 <th class="bg-primary text-white" colspan="5" style="text-align: center;">Store</th>
                                                 <th class="bg-primary text-white" colspan="2" style="text-align: center;"></th>
                                             </tr>
@@ -4014,7 +4014,7 @@
                                                         </tr>
                                                     </template>
                                                     <tr :key="bkey+'_buyer_total'">
-                                                        <td v-for="(col, key2) in columnSequence" :key="bkey+'_buyer_total_footer_'+key2" :style="numeric_columns.includes(col.name) ? 'text-align:right;' : (center_columns.includes(col.name) ? 'text-align:center;' : 'text-align:left;') ">
+                                                        <td v-for="(col, key2) in columnSequence" style="white-space:nowrap;" :key="bkey+'_buyer_total_footer_'+key2" :style="numeric_columns.includes(col.name) ? 'text-align:right;' : (center_columns.includes(col.name) ? 'text-align:center;' : 'text-align:left;') ">
 
                                                             <p style="font-size:11px;" v-if="col.name === 'order_no'"><b>{{buyer[0]?.buyer}} Total</b></p>
                                                             <p style="font-size:11px;" v-else-if="col.name === 'order_qty'"><b>{{numberFormat(buyer.reduce((total,{order_qty}) => parseFloat(total) + parseFloat(order_qty||0),0),0)}}</b></p>
@@ -4549,7 +4549,7 @@ export default {
             orderSummaryFlag:false,
             center_columns:['unit','order_no','file_no','sales_contract_no','month','year','buyer','brand','product_type','season','pcd_date','ex_factory_date',
             'wash_type','lsa_status','total_receive','iss_qty','b_qty','gmt_qty','b_cons','f_qty','bulk_cons','recv_qty','booking_width',
-            'received_width','saved_access','balance','return','req_qty','order_req_qty'],
+            'received_width','saved_access','balance','return','req_qty','order_req_qty','width','act_width','marker_type'],
             numeric_columns:['order_qty','cm','wash_cm','total_fob','smv','sah','costing_cons','booking_cons','pi_cons','bulk_cons','iss_cons','c_cons'],
             showDetails:false,
             showOrderPODetails:false,
@@ -5257,7 +5257,7 @@ export default {
             }else if(text.name === 'order_req_qty' || text.name === 'req_qty'){
                 return 'Req. Qty';
             }else if(text.name === 'b_qty'){
-                return 'B. Qty';
+                return 'B. Gmt Qty';
             }else if(text.name === 'b_cons'){
                 return 'B. Cons.';
             }else if(text.name === 'f_qty'){
@@ -5270,6 +5270,8 @@ export default {
                 return 'Iss. Cons.';
             }else if(text.name === 'iss_qty'){
                 return 'Iss. Qty';
+            }else if(text.name === 'act_width'){
+                return 'Width';
             }else{
                 return text.name.replace(/(?:_)/g, " ");
             }
@@ -6251,4 +6253,6 @@ export default {
     background:#e7ffdd;
     z-index:999;
 }
+#example td,#example td p,#example td b,#example th span,#example th div,
+#example th{font-size: 10px !important;}
 </style>

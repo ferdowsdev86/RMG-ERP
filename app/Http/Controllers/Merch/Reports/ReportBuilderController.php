@@ -1659,7 +1659,7 @@ class ReportBuilderController extends Controller
             });
 
         $pi_details = collect(DB::table('cm_pi_details')
-            ->select('pi_id', 'mr_order_bom_costing_booking_id as bom_cost_bk_id', 'consumption as pi_consumption','order_id', 'garments_qty','pi_qty')
+            ->select('pi_id', 'mr_order_bom_costing_booking_id as bom_cost_bk_id', 'consumption as pi_consumption','order_id', 'garments_qty','pi_qty','size')
             ->whereIn('order_id', $order_ids)
             ->whereIn('mr_order_bom_costing_booking_id',collect($ord_bom_cost_bk)->pluck('bom_cost_bk_id')->all())
             ->get()
@@ -1670,6 +1670,7 @@ class ReportBuilderController extends Controller
                     'bom_cost_bk_id' => $data->bom_cost_bk_id,
                     'pi_consumption' => $q->avg('pi_consumption'),
                     'garment_qty' => $data->garments_qty,
+                    'width' => $data->size,
                     'pi_qty' => $q->sum('pi_qty'),
                 ];
             });
@@ -1830,7 +1831,9 @@ class ReportBuilderController extends Controller
             $q->order_req_qty = round($q->order_qty * $q->c_cons);
             $q->b_cons = number_format($booking_details[$q->order_id]->booking_consumption ?? 0,4,'.','') ?? 0;
             
-            $q->booking_width =$ord_bom_cost_bk[$q->order_id]->size ?? null;
+            $q->width =$pi_details[$q->order_id]->width ?? null;
+            $q->act_width = null;
+            $q->marker_type = null;
             // $q->booking_required_qty = round($q->booking_cons*$q->order_qty);
             $q->pi_cons = number_format($pi_details[$q->order_id]->pi_consumption ?? 0,4,'.','') ?? 0;
             $q->b_qty = $pi_details[$q->order_id]->garment_qty??0;

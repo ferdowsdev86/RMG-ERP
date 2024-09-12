@@ -523,7 +523,7 @@ class PackingController extends Controller
                 $query->whereIn('packing_status', [0, 2]);
             }
 
-            $po = $query->where('b.unit_id', $request->unit)
+            $po = $query->where('b.prod_unit', $request->unit)
                 ->where('b.mr_buyer_b_id', $request->buyer)
                 ->whereBetween('a.po_ex_fty', [$from_date, $to_date])->get();
 

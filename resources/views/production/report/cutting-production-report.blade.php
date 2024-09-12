@@ -251,7 +251,11 @@
                                     @endif
 
                                     @if($loop->index == 0)
+                                        @if ($colorWiseData->first()->first()->ref_pos)
+                                        <td style="font-family: Poppins, sans-serif;white-space:nowrap;font-size:11px ;vertical-align: top; text-align: center; cursor: pointer" class="text-yellow" rowspan="{{  $colSpan[$buyerWiseKey][$styleWiseKey][$orderWiseDataKey][$poWiseKey]['poWiseColSpan'] }}" data-toggle="tooltip" data-placement="right" title="Ref Po: {{ $colorWiseData->first()->first()->ref_pos }}">{{ $poNo }}</td>
+                                        @else
                                         <td style="font-family: Poppins, sans-serif;white-space:nowrap;font-size:11px ;vertical-align: top; text-align: center;" rowspan="{{  $colSpan[$buyerWiseKey][$styleWiseKey][$orderWiseDataKey][$poWiseKey]['poWiseColSpan'] }}">{{ $poNo }}</td>
+                                        @endif
                                     @endif
                                     <td style="font-family: Poppins, sans-serif;white-space:nowrap;font-size:11px ;vertical-align: top; text-align: center;">{{ $colorWiseKey ?? '' }}</td>
                                      <td style="font-family: Poppins, sans-serif;font-size:11px ;vertical-align: top; text-align: center;white-space:nowrap;">{{$deliveryDate}}</td>

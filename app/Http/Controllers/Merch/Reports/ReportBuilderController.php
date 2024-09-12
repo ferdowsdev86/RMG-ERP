@@ -1850,7 +1850,7 @@ class ReportBuilderController extends Controller
             $q->act_return_qty = $q->iss_qty > $q->req_qty ? $q->iss_qty - $q->req_qty : 0;
             $q->return_diff = $q->return > 0 ? ($q->return != $q->act_return_qty ? ($q->act_return_qty - $q->return) : 0) : 0;
             $q->balance = isset($issue_details[$q->order_id]) ? round($issue_details[$q->order_id]->balance) : 0;
-            $q->saved_access = ($q->f_qty - $q->req_qty);
+            $q->saved_access = $q->req_qty > 0 ? ($q->f_qty - $q->req_qty) : 0;
             $q->order_status = $q->order_status == 'Closed' ? 'Closed' : 'Running';
 
 

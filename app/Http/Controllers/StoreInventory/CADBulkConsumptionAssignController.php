@@ -133,6 +133,21 @@ class CADBulkConsumptionAssignController extends Controller
     public function orderData($order_id)
     {
         try {
+            $ord_bom_cost_bk = collect(DB::table('mr_order_bom_costing_booking')
+            ->select('mr_cat_item_id', 'id as bom_cost_bk_id', 'consumption','order_id',
+            'extra_percent', DB::raw('FORMAT(((consumption * IFNULL(extra_percent,0))/100) + consumption, 4) as unit_consumption'),'size')
+            ->where('order_id', $order_id)
+            ->where('mr_material_category_mcat_id', 1)
+            ->get()
+            ->groupBy('order_id'))->map(function($q){
+                return $q->sortByDesc('unit_consumption')->first();
+            })->first();
+            $booking_width = DB::table('cm_pi_details')->where([
+                "mr_cat_item_id"=> $ord_bom_cost_bk->mr_cat_item_id,
+                "mr_order_bom_costing_booking_id" => $ord_bom_cost_bk->bom_cost_bk_id,
+                "order_id" => $order_id
+            ])->value('size');
+
             $order_color_consumption = DB::table('order_color_consumption')
             ->where('order_id',$order_id)
             ->selectRaw("order_id,clr_id,bulk_consumption,CONCAT_WS('_',order_id,clr_id) as order_color")
@@ -142,6 +157,10 @@ class CADBulkConsumptionAssignController extends Controller
             ->where('po.mr_order_entry_order_id',$order_id)
             ->select('c.clr_id','c.clr_name','c.clr_code','c.clr_addt_name')
             ->get();
+            $total_po = count($order_colors);
+            $order_colors=$order_colors->groupBy('clr_id')->map(function($q){
+                return $q->first();
+            })->values();
             $colors = [];
             foreach ($order_colors as $key => $clr) {
                 $size_sorting = ['XXXS' => '0','XXS' => '1','XS' => '2','S' => '3','M' => '4','L' => '5','XL' => '6',
@@ -341,6 +360,7 @@ class CADBulkConsumptionAssignController extends Controller
                     });
                 }
                 $colors[$key]['clr_id'] = $clr->clr_id;
+                // $colors[$key]['po_no'] = $clr->po_no;
                 $colors[$key]['name'] = $clr->clr_addt_name ? $clr->clr_name.' ('.$clr->clr_addt_name.')' : $clr->clr_name;
                 $colors[$key]['inseams'] = $inseam;
                 $colors[$key]['sizes'] = collect($allSizes)->values();
@@ -350,6 +370,9 @@ class CADBulkConsumptionAssignController extends Controller
                 $colors[$key]['bulk_consumption'] = $order_color_consumption[$order_id.'_'.$clr->clr_id]->bulk_consumption ?? null;
             }
             $data['colors'] = $colors;
+            $data['booking_width'] = $booking_width;
+            $data['total_po'] = $total_po;
+            $data['cost_cons'] = $ord_bom_cost_bk ? number_format($ord_bom_cost_bk->unit_consumption ?? 0,4,'.','') : 0;
             $data['message'] = count($colors) > 0 ? 'success' : 'error';
         } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();

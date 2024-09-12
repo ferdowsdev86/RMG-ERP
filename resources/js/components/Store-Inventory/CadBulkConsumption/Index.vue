@@ -56,7 +56,51 @@
                                         </div>
                                     </div>
                                     <div class="panel-body p-0" v-else>
-                                        <div class="row">
+                                        <div class="container-fluid">
+                                            <div class="d-flex flex-wrap justify-content-start">
+                                                <div class="card border flex-grow-1 m-2" v-for="(color,i) in fields.colors" :key="i" style="min-width: 300px;">
+
+                                                <div class="card-header" style="background: rgb(236 239 239);">
+                                                    <div class="d-flex justify-content-between">
+                                                        <div class="font-weight-bold">Color: {{ color.name }}</div>
+                                                        <div>
+                                                            <div class="form-group has-float-label mb-0">
+                                                                <label class="text-black" :for="`con_${i}`">Bulk Consumption</label>
+                                                                <input type="text" min="0" :id="`con_${i}`" class="form-control text-right bg-white" style="height: 25px !important;" v-model="color.bulk_consumption" />
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="card-body">
+                                                    <table class="table table-bordered table-sm" id="cut-table" style="width:100%;margin: 0 auto;">
+                                                        <thead>
+                                                            <tr v-if="typeof color.size_category !== 'undefined' && Object.values(color.size_category).length > 1">
+                                                                <th colspan="3" class="text-right sticky-head">&nbsp;</th>
+                                                                <th class="text-center sticky-head" :colspan="cols" v-for="(cols,k) in color.size_colspan"
+                                                                :style="k=== 'REG'?'background:#fffbe6; border:1px solid #d7cc88':'background:#e6e8ff; border: 1px solid #a8ade3'" :key="k">{{ k }}</th>
+                                                                <th class="text-right sticky-head">Total</th>
+                                                            </tr>
+                                                            <tr v-if="Object.values(color.inseams).length > 0">
+                                                                <th colspan="3" class="text-right sticky-head"><b>Inseam</b></th>
+                                                                <th v-for="(inseam,i) in color.inseams" :key="i" :colspan="inseam.colspan" class="text-center sticky-head">{{ inseam.group_no }}</th>
+                                                                <th class="text-right sticky-head">Total</th>
+                                                            </tr>
+                                                            <tr>
+                                                                <th colspan="3" class="text-right sticky-head1"><b>Size</b></th>
+                                                                <th v-for="(size,i) in color.sizes" :key="i" class="text-center sticky-head1">{{ size.size_no }}</th>
+                                                                <th class="text-right sticky-head">{{Object.values(color.inseams).length > 0 ? '' : 'Total'}}</th>
+                                                            </tr>
+                                                            <tr>
+                                                                <th colspan="3" class="text-right sticky-head1"><b>Quantity</b></th>
+                                                                <td v-for="(size,i) in color.sizes" :key="i" class="text-center sticky-head1">{{ size.size_order_qty }}</td>
+                                                                <th class="text-right sticky-head">{{color.sizes.reduce((total,{size_order_qty}) => parseInt(total) + parseInt(size_order_qty||0),0)}}</th>
+                                                            </tr>
+                                                        </thead>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                            </div>
+
                                             <div class="col-md-12 table-responsive">
                                                 <table class="table table-bordered table-sm" id="cut-table" style="width:100%;">
                                                    <tbody>
@@ -85,39 +129,13 @@
                                                             <td><b>: </b>{{fields.order_delivery_date}}</td>
                                                             <td><b>PCD</b></td>
                                                             <td><b>: </b>{{fields.pcd}}</td>
-                                                            <td><b>Bulk Consumption</b></td>
-                                                            <td><input type="text" class="form-control text-right" v-model="fields.bulk_consumption"></td>
-                                                            <td colspan="2"></td>
+                                                            <td colspan="4"></td>
                                                         </tr>
                                                    </tbody>
                                                 </table>
-                                                <table class="table table-bordered table-sm" id="cut-table" style="width:auto;margin: 0 auto;">
-                                                    <thead>
-                                                        <tr v-if="typeof fields.size_category !== 'undefined' && Object.values(fields.size_category).length > 1">
-                                                            <th colspan="3" class="text-right sticky-head">&nbsp;</th>
-                                                            <th class="text-center sticky-head" :colspan="cols" v-for="(cols,k) in fields.size_colspan"
-                                                             :style="k=== 'REG'?'background:#fffbe6; border:1px solid #d7cc88':'background:#e6e8ff; border: 1px solid #a8ade3'" :key="k">{{ k }}</th>
-                                                            <th class="text-right sticky-head">Total</th>
-                                                        </tr>
-                                                        <tr v-if="Object.values(fields.inseams).length > 0">
-                                                            <th colspan="3" class="text-right sticky-head"><b>Inseam</b></th>
-                                                            <th v-for="(inseam,i) in fields.inseams" :key="i" :colspan="inseam.colspan" class="text-center sticky-head">{{ inseam.group_no }}</th>
-                                                            <th class="text-right sticky-head">Total</th>
-                                                        </tr>
-                                                        <tr>
-                                                            <th colspan="3" class="text-right sticky-head1"><b>Size</b></th>
-                                                            <th v-for="(size,i) in fields.sizes" :key="i" class="text-center sticky-head1">{{ size.size_no }}</th>
-                                                            <th class="text-right sticky-head">{{Object.values(fields.inseams).length > 0 ? '' : 'Total'}}</th>
-                                                        </tr>
-                                                        <tr>
-                                                            <th colspan="3" class="text-right sticky-head1"><b>Quantity</b></th>
-                                                            <td v-for="(size,i) in fields.sizes" :key="i" class="text-center sticky-head1">{{ size.size_order_qty }}</td>
-                                                            <th class="text-right sticky-head">{{fields.sizes.reduce((total,{size_order_qty}) => parseInt(total) + parseInt(size_order_qty||0),0)}}</th>
-                                                        </tr>
-                                                    </thead>
-                                                </table>
                                             </div>
                                         </div>
+
                                     </div>
                                 </div>
                             </div>
@@ -274,13 +292,14 @@ export default {
                 // },
                 {
                     title: "Bulk Consumption",
-                    type: "text",
+                    type: "custom-html",
                     key: "bulk_consumption",
                     isVisible: true,
-                    isFilter: true,
+                    isFilter: false,
                     orderable: true,
                     textAlign: 'center',
                     width: '90px',
+                    render: row => row?.color_bulk_consumption.length > 0 ? '<span class="badge badge-success">Complete</span>' : '<span class="badge badge-warning">Pending</span>'
                 },
             ],
             exports: {
@@ -327,14 +346,15 @@ export default {
 
         async showOrderPOSize(order,index)
         {
+            this.dialog = true;
             this.loader = true;
             await axios
                 .get(`/store_inventory/cad-bulk-consumption-order-data/${order.order_id}`)
                 .then((response) => {
                     this.index = index;
-                    this.fields = {...order,...response.data};
+                    this.fields = {...order,colors:response.data.colors};
                     delete this.fields.actions;
-                    this.dialog = true;
+
                     this.loader = false;
                 });
         },
@@ -345,17 +365,24 @@ export default {
                 return;
             }
             this.btnDisable = this.btnLoader =true;
-            await axios
-                .post(`/store_inventory/cad-bulk-consumption-update`,{order_id:this.fields.order_id,bulk_consumption:this.fields.bulk_consumption})
+            const empty_consumption = this.fields.colors.filter(item => parseFloat(item.bulk_consumption) <= 0 || !item.bulk_consumption).length;
+            if(empty_consumption > 0)
+            {
+                $.notify('Please enter consumption','error');
+            }else{
+                await axios
+                .post(`/store_inventory/cad-bulk-consumption-update`,{order_id:this.fields.order_id,colors:this.fields.colors.map(item => ({clr_id:item.clr_id,bulk_consumption:item.bulk_consumption}))})
                 .then((response) => {
                     $.notify(response.data.message,response.data.status);
                     if(response.data.status === 'success')
                     {
                         this.btnDisable = this.btnLoader = false;
-                        this.$refs.inside.options.responseData[this.index].bulk_consumption = this.fields.bulk_consumption;
+                        this.$refs.inside.options.responseData[this.index].bulk_consumption = '<span class="badge badge-success">Complete</span>';
                         this.dialog  = false;
                     }
                 });
+            }
+
         }
     }
 };
@@ -383,4 +410,12 @@ export default {
     .tooltip-container:hover .tooltip-text {
         display: block;
     }
+    .card {
+            flex: 1 1 auto;
+            margin: 10px;
+        }
+        #cut-table th,
+        #cut-table td,
+        #cut-table th b,
+        #cut-table td b{font-size: 10px;}
 </style>

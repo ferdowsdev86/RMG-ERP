@@ -246,6 +246,23 @@ class ManagementReportBuilderController extends Controller
             $prodPo = $nonProdPO;
         }
 
+        // get and stuffing ref po
+        $poIds = collect($prodPo)->pluck('po_id')->unique()->toArray();
+
+        $tree = [];
+        if (count($poIds) > 0) {
+            $refPos = DB::table('mr_purchase_order as po')->select('po.po_id', 'po.po_no', 'po.ref_po_id', 'po.ref_po_no')->whereIn('po.ref_po_id', $poIds)->get()->groupBy('ref_po_id')->map(function ($v, $k) use (&$tree) {
+                $tree[$k] = implode(', ', $v->pluck('po_no')->unique()->toArray());
+            });
+        }
+
+        $prodPo = collect($prodPo)->map(function ($row) use ($tree) {
+            $row->ref_pos = isset($row->po_id) && isset($tree[$row->po_id]) ? $tree[$row->po_id] : null;
+
+            return $row;
+        })->toArray();
+        // end of get and stuffing ref po
+
         // $prodPo = collect($prodPo)->sortBy('po_ex_fty');
         $ordIds = collect($prodPo)->pluck('order_id')->unique()->values();
         // dd($ordIds);

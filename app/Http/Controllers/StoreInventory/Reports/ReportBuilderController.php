@@ -173,6 +173,12 @@ class ReportBuilderController extends Controller
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
                 return response()->json($result);
+            
+            } elseif ($input['report_type'] == 'erp_stock') {
+                $data = $this->erpStock($input);
+                $result['input'] = $input;
+                $result['data'] = $data;
+                return response()->json($result);    
 
             } elseif ($input['report_type'] == 'erp_received') {
                 $data = $this->erp_received_report($input);
@@ -275,6 +281,53 @@ class ReportBuilderController extends Controller
         }
 
         return response()->json($result);
+    }
+
+    public function erpStock($input)
+    {   
+        $styles = style_by_id();  
+        $query = DB::table("mbm_store_inventory.st_stocks as s")
+                        ->select(
+                            "hu.hr_unit_short_name as unit","o.mr_style_stl_id",
+                            "s.item_id", "i.item_name", "i.item_code", "i.mcat_id", "o.order_code as order", "c.clr_name as color", 
+                            "a.art_name as article", "by.b_shortname as buyer", "s.garment_qty", "s.thread_brand", 
+                            "u.measurement_short_name as uom", "s.item_type", "s.acc_type", "s.issued_stock",
+                            's.order_id', 's.item_id', DB::raw('SUM(receive_qty) as receive_qty'), DB::raw('SUM(receive_stock) as receive_stock'), 
+                            DB::raw('SUM(qty) as inventory_qty'), DB::raw('SUM(stock) as stock_qty'), 
+                            DB::raw('SUM(leftover_qty) as leftover_stock'),
+                            DB::raw('SUM(issued_qty) as issue_qty'),
+                            DB::raw('MAX(approved_consumption) as issue_consumption'),)
+                        ->leftJoin("mr_cat_item as i", "i.id", "s.item_id")
+                        ->leftJoin("mr_order_entry as o", "o.order_id", "s.order_id")
+                        ->leftJoin("mr_material_color as c", "c.clr_id", "s.clr_id")
+                        ->leftJoin("mr_article as a", "a.id", "s.art_id")
+                        ->leftJoin("mr_buyer as by", "by.b_id", "o.mr_buyer_b_id")
+                        ->leftJoin("uom as u", "u.id", "s.uom_id")
+                        ->join("hr_unit as hu", "hu.hr_unit_id", "s.unit_id")
+                        ->when(isset($input['unit']) && count($input['unit']) > 0, function ($q) use ($input) {
+                            $q->whereIn('hu.hr_unit_short_name', $input['unit']);
+                        })
+                        ->when(isset($input['buyer']) && count($input['buyer']) > 0, function ($q) use ($input) {
+                            $q->whereIn('o.mr_buyer_b_id', $input['buyer']);
+                        })
+                        ->when(isset($input['order']),function($q) use ($input){
+                            $q->where('s.order_id', "=", $input['order']);
+                        })
+                        ->when(isset($input['category']),function($q) use ($input){
+                            if($input['category'] == 1){
+                                $q->where('i.mcat_id', "=", 1);
+                            } elseif ($input['category'] == 2){
+                                $q->where('i.mcat_id', ">", 1);
+                            }
+                        })
+                        ->groupBy('s.order_id','s.item_id')
+                        ->get();
+        $query->transform(function ($item) use ($styles) {
+            $styleId = $item->mr_style_stl_id;
+            $item->style = isset($styles[$styleId]) ? $styles[$styleId]['stl_no'] : null;
+            return $item;
+        });                
+        return $query;
     }
 
     public function challan_received_report($input, $itemType)

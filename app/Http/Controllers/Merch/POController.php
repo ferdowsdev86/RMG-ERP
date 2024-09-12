@@ -254,6 +254,7 @@ class POController extends Controller
                 return [
                     'Order No' => $row->order_code,
                     'Unit' => $unitList[$row->unit_id] ?? "",
+                    'Prod Unit' => $unitList[$row->prod_unit] ?? "",
                     'Buyer' => $buyerList[$row->mr_buyer_b_id] ?? "",
                     'Style Season' => $row->stl_no,
                     'PO No' => $row->po_no,

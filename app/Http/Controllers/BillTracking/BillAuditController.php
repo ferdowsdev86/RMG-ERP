@@ -304,7 +304,7 @@ class BillAuditController extends Controller
                                         }
                                     }
                                 }else{
-                                    if($billReceive->bill_receive_type == 96){
+                                    if($billReceive->bill_receive_type == 115){
                                         $mbm_bt = DB::table('mbm_bt.bill_type')->find($billReceive->bill_receive_type);
                                         $courir = DB::table('mbmcomm.setup_shipping_company_name')->find($billReceive->supplier_id);
                                         //payable journal

@@ -56,22 +56,25 @@
                                 <div class="col-md-12 p-0">
                                     <div class="container-fluid">
                                         <div class="d-flex flex-wrap justify-content-start">
-                                            <div class="card border flex-grow-1 m-2" style="min-width: 300px;">
+                                            <div class="card border flex-grow-1 m-2" style="width: 70%;">
                                                 <div class="card-header" style="background: rgb(236 239 239);">
                                                     <b>Color Consumption Details</b>
                                                 </div>
                                                 <div class="card-body">
-                                                    <table class="table table-bordered table-sm" style="width:100%;">
+                                                    <table class="table table-bordered table-sm ctable" style="width:100%;">
                                                         <thead>
                                                             <tr class="bg-primary text-center">
                                                                 <th>SL</th>
                                                                 <th>Order</th>
                                                                 <th>Color</th>
                                                                 <th>Order Qty</th>
+                                                                <th>Width</th>
+                                                                <th>Bulk Cons.</th>
+                                                                <th>Fab. Rcv. Qty (Yds) </th>
                                                                 <th>Bulk Cons. (Net)</th>
                                                                 <th>Wastage Cons.</th>
                                                                 <th>Achieve Cons.</th>
-                                                                <th>Fabric Req. Qty (Yds)</th>
+                                                                <th>Fab. Req. Qty (Yds)</th>
                                                                 <th>Action</th>
                                                             </tr>
                                                         </thead>
@@ -82,6 +85,9 @@
                                                                     <td class="text-center">{{ color.order_code }}</td>
                                                                     <td class="text-center">{{ color.clr_name }}</td>
                                                                     <td class="text-center">{{ color.clr_qty }}</td>
+                                                                    <td class="text-center">{{ color.width }}</td>
+                                                                    <td class="text-center">{{ color.bulk_consumption }}</td>
+                                                                    <td class="text-center">{{ color.fabric_rcv_qty }}</td>
                                                                     <td class="text-center">
                                                                         <template v-if="wastage_breakdown && index===i">
                                                                             <input type="text" v-model="color.net_consumption" @input="calculateTotal(i)" :id="`net_consumption_${i}`" class="form-control bg-white">
@@ -106,12 +112,12 @@
                                                     </table>
                                                 </div>
                                             </div>
-                                            <div class="card border flex-grow-1 m-2" style="min-width: 300px;">
+                                            <div class="card border flex-grow-1 m-2" style="width: 25%;">
                                                 <div class="card-header" style="background: rgb(236 239 239);">
                                                     <b>Fabric Wastage Breakdown</b>
                                                 </div>
                                                 <div class="card-body">
-                                                    <table class="table table-bordered table-sm" style="width:100%;">
+                                                    <table class="table table-bordered table-sm ctable" style="width:100%;">
                                                         <tbody>
                                                             <tr>
                                                                 <th>Cutting Wastage (%)</th>
@@ -150,7 +156,7 @@
                                                 </div>
                                                 <div class="card-footer text-right">
                                                     <button type="button" class="btn btn-sm btn-outline-danger" :disabled="!wastage_breakdown" @click="wastage_breakdown=false;index=null;">Cancel</button>
-                                                    <button type="button" class="btn btn-sm btn-outline-primary" :disabled="!wastage_breakdown" @click="saveWastageData">Save</button>
+                                                    <button type="button" class="btn btn-sm btn-outline-primary" :disabled="!wastage_breakdown" @click="saveWastageData">Confirm</button>
                                                 </div>
                                             </div>
                                         </div>
@@ -308,5 +314,5 @@
     background-color: inherit;
     z-index: 1055;
     }
-
+    .ctable th, .ctable td{font-size: 10px !important;}
 </style>

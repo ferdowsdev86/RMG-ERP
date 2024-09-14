@@ -14,6 +14,7 @@ use App\Models\PmsModels\Accounts\ChequeRegister;
 use App\Models\Commercial\Setup\ShippingCompany;
 use App\Notifications\BillReceive\BillSubmissionNotification;
 
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\Merch\BomCosting;
 use App\Models\Merch\BomOtherCosting;
 use App\Models\Merch\MrTnaAction;
@@ -28,9 +29,10 @@ use App\Models\Merch\TnaLibrary;
 use App\Models\BillTracking\BillReceive;
 use App\Models\BillTracking\BillReceiveFile;
 use App\Models\BillTracking\BillReceiveHistory;
+use App\Services\Merch\OrderService;
+use App\Services\Merch\StyleService;
 
 use App\Models\Inventory\MrOrderEntry;
-use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\Merch\MrPurchaseOrder;
 use App\Models\Merch\SampleShipment;
 use App\Models\PmsModels\Accounts\Entry;
@@ -40,9 +42,13 @@ use App\Models\Merch\Style;
 class SampleCourierController extends Controller{
 
     public $financeService;
+    protected $orderService;
+    protected $styleService;
 
-    public function __construct(FinanceService $financeService){
+    public function __construct(FinanceService $financeService, OrderService $orderService, StyleService $styleService){
         $this->financeService = $financeService;
+        $this->orderService = $orderService;
+        $this->styleService = $styleService;
     }
 
     public function order_create(Request $request){
@@ -1127,6 +1133,67 @@ class SampleCourierController extends Controller{
         ]);
     }
 
+    public function get_courier_sample_document_list(Request $e){
+        $qry = DB::table('mr_sample_courier as msc')
+        ->leftJoin('hr_unit as unit', 'unit.hr_unit_id', 'msc.shipper_id')
+        ->leftJoin('mr_buyer as buyer', 'buyer.b_id', 'msc.receiver_id')
+        ->leftJoin('mr_order_entry as moe', 'moe.order_id', 'msc.order_details')
+        ->leftJoin('mr_style as mst', 'mst.stl_id', 'moe.mr_style_stl_id')
+        ->leftJoin('buyer_addresses as ba', 'ba.id', 'msc.destination_id')
+        ->leftJoin('mr_country as mc', 'mc.cnt_id', 'msc.destination_id')
+        ->leftJoin('mbmcomm.setup_shipping_company_name as scsn', 'scsn.id', 'msc.courier_company_id')
+        ->select(
+            'msc.*',
+            'unit.hr_unit_short_name as shipper',
+            'buyer.b_shortname as buyer',
+            'moe.order_code',
+            'mst.stl_no',
+            'ba.address',
+            'mc.cnt_name as country',
+            'scsn.short_name as courier'
+        );
+
+        if(isset($e->spid)){
+            $qry = $qry->where('msc.shipper_id', $e->spid);
+        }
+
+        if(isset($e->rcid)){
+            $qry = $qry->where('msc.receiver_id', $e->rcid);
+        }
+
+        if(isset($e->ccid)){
+            $qry = $qry->where('msc.courier_company_id', $e->ccid);
+        }
+
+        if(isset($e->wbno)){
+            $qry = $qry->where('msc.way_bill_number', $e->wbno);
+        }
+
+        if ($e->per_page == 'All' && $qry->count() > 0) {
+            $per_page = $qry->count();
+        } else if ($e->per_page == 'All' && $qry->count() == 0) {
+            $per_page = 1;
+        } else {
+            $per_page = $e->per_page;
+        }
+
+        $qry = $qry->paginate($per_page);
+        return new QueryBuilderBaseDataTableCollection($qry);
+    }
+
+    public function get_courier_countries($id){
+        $qry = DB::table('mbmcomm.courier_charges as cc')
+            ->leftJoin('mr_country as mc', 'mc.cnt_id', 'cc.country_id')
+            ->select(
+                'mc.cnt_id', 
+                'mc.cnt_name'
+            )
+            ->where('cc.courier_id', $id)
+            ->groupBy('cc.country_id')
+            ->get();
+        return $qry;
+    }
+
     public function index(){
         // if(!auth()->user()->canany(['Sample Shipment']))
         // {
@@ -1138,7 +1205,14 @@ class SampleCourierController extends Controller{
         $wbno = $data['wbno'] = isset($_GET['wbno']) ? $_GET['wbno'] : '';
         $data['reset'] = '';
 
-        $data['couriers'] = ShippingCompany::select('id', 'short_name as courier_service_name')->get(); //DB::table('mbmcomm.setup_courier_service_name')->get();
+        $data['couriers'] = DB::table('mbmcomm.setup_shipping_company_name as sscn')
+            ->join('mbmcomm.courier_charges as cc', 'cc.courier_id', 'sscn.id')
+            ->select(
+                'sscn.id',
+                'sscn.short_name as courier_service_name'
+            )
+            ->groupBy('cc.courier_id')
+            ->get();
         $data['units']  = unit_by_id()->values();
         $data['buyers'] = buyer_by_id();
         $data['title'] = 'Courier Document List';
@@ -1182,6 +1256,17 @@ class SampleCourierController extends Controller{
         }
 
         $data['qry'] = $qry->get();
+
+        $data['units']  = unit_by_id()->values();
+        $data['buyers'] = buyer_by_id()->values();
+        $data['couriers'] = DB::table('mbmcomm.setup_shipping_company_name as sscn')
+            ->join('mbmcomm.courier_charges as cc', 'cc.courier_id', 'sscn.id')
+            ->select(
+                'sscn.id',
+                'sscn.short_name as courier_code'
+            )
+            ->groupBy('cc.courier_id')
+            ->get();
         return view('merch.sample-courier.index', $data);
     }
 
@@ -1463,8 +1548,8 @@ class SampleCourierController extends Controller{
         return response()->json($info);
     }
 
-    public function courier_document_to_hod(Request $e){
-        $qry = MrSampleCourier::find($e->id);
+    public function courier_document_to_hod($id){
+        $qry = MrSampleCourier::find($id);
         $approval_name = 'courier_document_approval';
         $description = 'Courier Document Created';
         

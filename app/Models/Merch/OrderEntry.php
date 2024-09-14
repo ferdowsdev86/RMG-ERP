@@ -15,12 +15,15 @@ class OrderEntry extends Model
     use LogsActivity;
     protected $table= 'mr_order_entry';
     protected $primaryKey = 'order_id';
-    protected $fillable = ['order_code', 'res_id', 'unit_id', 'prod_unit', 'mr_buyer_b_id', 'mr_brand_br_id', 'order_month', 'order_year', 'mr_season_se_id', 'mr_style_stl_id', 'order_ref_no', 'order_qty', 'order_delivery_date', 'order_status', 'order_entry_source', 'pcd', 'bom_status', 'costing_status', 'created_by', 'updated_by','unit_change_status','changed_unit_id','tna_status','mr_team_id', 'order_type','product_no','lsa_status','prod_unit'];
+    protected $fillable = ['order_code', 'res_id', 'unit_id', 'prod_unit', 'mr_buyer_b_id', 'mr_brand_br_id', 'order_month', 'order_year', 'mr_season_se_id', 'mr_style_stl_id',
+    'order_ref_no', 'order_qty', 'order_delivery_date', 'order_status', 'order_entry_source', 'pcd', 'bom_status', 'costing_status', 'created_by', 'updated_by','unit_change_status',
+    'changed_unit_id','tna_status','mr_team_id', 'order_type','product_no','lsa_status','prod_unit'];
     public $timestamps= false;
     protected static $process = ['module'=>'Merchandising', 'name'=>'Order Unit Change Approval'];
     protected static $costing_process = ['module'=>'Merchandising', 'name'=>'Order Costing Approval'];
 
-    protected static $logAttributes = ['res_id', 'unit_id', 'prod_unit', 'order_month', 'order_year', 'order_qty','order_delivery_date','pcd', 'unit_change_status','changed_unit_id','costing_status','lsa_status'];
+    protected static $logAttributes = ['res_id', 'unit_id', 'prod_unit', 'order_month', 'order_year', 'order_qty','order_delivery_date','pcd', 'unit_change_status',
+    'changed_unit_id','costing_status','lsa_status'];
     protected static $logName = 'order';
     protected static $logOnlyDirty = true;
 
@@ -98,7 +101,7 @@ class OrderEntry extends Model
         ->where('order_delivery_date', $value['order_delivery_date'])
         ->exists();
     }
-    
+
     public static function getCheckOrderExistsLevis($value)
     {
         return OrderEntry::where('mr_style_stl_id', $value['mr_style_stl_id'])
@@ -229,6 +232,11 @@ class OrderEntry extends Model
     public function bom_costing_booking()
     {
         return $this->hasMany(OrderBomCostingBooking::class,'order_id','order_id');
+    }
+    public function color_bulk_consumption()
+    {
+        return $this->belongsToMany(MaterialColor::class,'order_color_consumption','order_id','clr_id','order_id','clr_id')
+        ->withPivot(['id','bulk_consumption','created_by','updated_by','created_at','updated_at'])->withTimestamps();
     }
 
 

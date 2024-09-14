@@ -71,66 +71,68 @@
                                         v-if="column.isVisible" :key="index" :style="{ width: column.width || 'unset' }">
 
                                         <template v-if="column.isFilter">
-                                            <input
-                                                v-if="column.type === 'text' || column.type === 'date'" 
-                                                :type="column.type"
-                                                :placeholder="column.title" 
-                                                :style="{ width: column.width || '100%' }"
-                                                class="bg-white filter-input" 
-                                                @input="filter(column.key, $event.target.value)"
-                                                ref="inputRef"
-                                            />
-                                            <input
-                                                v-else-if="column.type === 'custom-link' || column.type === 'custom-html'"
-                                                type="text"
-                                                :placeholder="column.title" 
-                                                :style="{ width: column.width || '100%' }"
-                                                class="bg-white filter-input" 
-                                                @input="filter(column.key, $event.target.value)"
-                                                ref="inputRef"
-                                            />
-                                            <v-select
-                                                v-else-if="column.type === 'select'"
-                                                :options="column.options"
-                                                label="label"
-                                                :placeholder=column.title
-                                                class="table-select text-custom"
-                                                @input="filter(column.key, $event ? $event.value : null)"
-                                                :style="{ width: column.width || '100%' }"
-                                                v-model="column.selectedValue"
-                                            ></v-select>
-                                            <div class="btn-group column-hide-show" role="group" v-else-if="column.type === 'daterange'">
-                                                <a id="per-page-dropdown" type="button" class="dropdown-toggle bg-white text-custom" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                                    {{ column.title }} <i class="fa fa-calendar"></i>
-                                                </a>
-                                                <div class="dropdown-menu hide-show-column" aria-labelledby="btnGroupDrop1" style="padding: 25px;">
-                                                    <div class="dropdown-item">
-                                                        <div class="row">
-                                                            <div class="col-md-3">
-                                                                <label for="from" class="text-dark" style="font-weight: bold;">From:</label>
+
+
+                                                <input
+                                                    v-if="column.type === 'text' || column.type === 'date'"
+                                                    :type="column.type"
+                                                    :placeholder="column.title"
+                                                    :style="{ width: column.width || '100%' }"
+                                                    class="bg-white filter-input"
+                                                    @input="filter(column.key, $event.target.value)"
+                                                    ref="inputRef"
+                                                />
+                                                <input
+                                                    v-else-if="column.type === 'custom-link' || column.type === 'custom-html'"
+                                                    type="text"
+                                                    :placeholder="column.title"
+                                                    :style="{ width: column.width || '100%' }"
+                                                    class="bg-white filter-input"
+                                                    @input="filter(column.key, $event.target.value)"
+                                                    ref="inputRef"
+                                                />
+                                                <v-select
+                                                    v-else-if="column.type === 'select'"
+                                                    :options="column.options"
+                                                    label="label"
+                                                    :placeholder=column.title
+                                                    class="table-select text-custom"
+                                                    @input="filter(column.key, $event ? $event.value : null)"
+                                                    :style="{ width: column.width || '100%' }"
+                                                    v-model="column.selectedValue"
+                                                ></v-select>
+                                                <div class="btn-group column-hide-show" role="group" v-else-if="column.type === 'daterange'">
+                                                    <a id="per-page-dropdown" type="button" class="dropdown-toggle bg-white text-custom" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                        {{ column.title }} <i class="fa fa-calendar"></i>
+                                                    </a>
+                                                    <div class="dropdown-menu hide-show-column" aria-labelledby="btnGroupDrop1" style="padding: 25px;">
+                                                        <div class="dropdown-item">
+                                                            <div class="row">
+                                                                <div class="col-md-3">
+                                                                    <label for="from" class="text-dark" style="font-weight: bold;">From:</label>
+                                                                </div>
+                                                                <div class="col-md-9 text-right">
+                                                                    <input type="date" id="from" name="from" v-model="daterange.from" @change="dateRangeFrom($event)">
+                                                                </div>
                                                             </div>
-                                                            <div class="col-md-9 text-right">
-                                                                <input type="date" id="from" name="from" v-model="daterange.from" @change="dateRangeFrom($event)">
+                                                            <div class="row my-2">
+                                                                <div class="col-md-3">
+                                                                    <label for="to" class="text-dark" style="font-weight: bold;">To:</label>
+                                                                </div>
+                                                                <div class="col-md-9 text-right">
+                                                                    <input type="date" id="to" name="to" v-model="daterange.to">
+                                                                </div>
                                                             </div>
+                                                            <button class="btn btn-sm btn-success float-left" type="button" @click="refreshTable()">Clear</button>
+                                                            <button class="btn btn-sm btn-primary float-right" type="button" @click="filterRange(column.title)">Submit</button>
                                                         </div>
-                                                        <div class="row my-2">
-                                                            <div class="col-md-3">
-                                                                <label for="to" class="text-dark" style="font-weight: bold;">To:</label>
-                                                            </div>
-                                                            <div class="col-md-9 text-right">
-                                                                <input type="date" id="to" name="to" v-model="daterange.to">
-                                                            </div>
-                                                        </div>
-                                                        <button class="btn btn-sm btn-success float-left" type="button" @click="refreshTable()">Clear</button>
-                                                        <button class="btn btn-sm btn-primary float-right" type="button" @click="filterRange(column.title)">Submit</button>
                                                     </div>
                                                 </div>
-                                            </div>
                                         </template>
                                         <template v-else>
                                             {{ column.title }}
                                         </template>
-                                        
+
                                         <template v-if="column.orderable">
                                             <span class="pull-right cursor-pointer position-absolute"
                                                 v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key"
@@ -170,13 +172,19 @@
                                                 }}</span>
                                         </template>
                                         <template v-else-if="column.type === 'text' || column.type === 'select' || column.type === 'daterange'|| column.type === 'date'">
-                                            <span :class="[column.className, column.key]" v-if="typeof column.render === 'function'" v-html="column.render(row)"
-                                            ></span>
-                                            <span :class="[column.className, column.key]" v-else-if="column.limit">
-                                                {{ row[column.key] ? (row[column.key].length > column.limit ? row[column.key].substring(0, column.limit) + '...' : row[column.key]) : '' }}
-                                            </span>
-                                            <span :class="[column.className, column.key]" v-else
-                                            >{{ row[column.key] }}</span>
+                                            <template v-if="column.key === 'order_consumption_code'">
+                                                <span class="text-success" style="cursor: pointer;" @click="$parent.showOrderPOSize(row,options.responseData.indexOf(row))">{{row.order_code}}</span>
+                                            </template>
+                                            <template v-else>
+                                                <span :class="[column.className, column.key]" v-if="typeof column.render === 'function'" v-html="column.render(row)"
+                                                ></span>
+                                                <span :class="[column.className, column.key]" v-else-if="column.limit">
+                                                    {{ row[column.key] ? (row[column.key].length > column.limit ? row[column.key].substring(0, column.limit) + '...' : row[column.key]) : '' }}
+                                                </span>
+                                                <span :class="[column.className, column.key]" v-else
+                                                >{{ row[column.key] }}</span>
+                                            </template>
+
                                         </template>
                                         <template v-else-if="column.type === 'link'">
                                             <a :href="column.url">{{ row[column.key] }}</a>
@@ -203,7 +211,7 @@
                                                 </a>
                                                 <div class="dropdown-menu dropdown-button-menu" :id="'open-dropdown-' + row_index">
                                                     <div class="text-black" v-for="(action, action_index) in column.actions" :key="action_index">
-                                                        <a  
+                                                        <a
                                                             v-if="(typeof action.visible === 'function' ? action.visible(row) : true) && action.url" :href="baseUrl + '/' + action.url(row)"
                                                             :target="action.target || '_self'"
                                                             class="dropdown-item btn btn-sm hidden-print"
@@ -241,6 +249,9 @@
                                                 </template>
                                             </span>
                                         </template>
+                                        <template v-else-if="column.type === 'custom-btn'">
+                                            <div v-html="column.render(row)"></div>
+                                        </template>
                                     </td>
                                 </tr>
                                 <tr v-if="!options.loader && options.responseData.length == 0">
@@ -258,11 +269,11 @@
             <div class="row row-pagination pt-3" v-if="options.loader === false">
                 <div class="col-sm-6 col-md-6">
                     <div class="dataTables_info" id="example_info" role="status" aria-live="polite">
-                        Showing 
+                        Showing
                         {{ (options.meta.current_page - 1) * options.meta.per_page + 1 }}
-                        to 
+                        to
                         {{ Math.min(options.meta.total, options.meta.current_page * options.meta.per_page) }}
-                        of 
+                        of
                         {{ options.meta.total }} entries
                     </div>
                 </div>
@@ -349,7 +360,7 @@ export default {
         exports: Object,
     },
     mounted() {
-        this.getListData(); 
+        this.getListData();
         document.addEventListener('click', this.onClickOutside);
     },
     beforeDestroy() {
@@ -388,7 +399,7 @@ export default {
                 var menus = document.querySelectorAll('.dropdown-menu');
                 menus.forEach((menu) => menu.classList.remove('show'));
                 var left = $(window).width() - (event.clientX + 90);
-                
+
                 if(this.dataUrl.includes('getPIListDataNew') || this.dataUrl.includes('getPoOrderListDataNew') || this.dataUrl.includes('getPoOrderListDataNew')){
                     const scrollableElement = this.$refs.scrollableElement;
                     if(scrollableElement.scrollLeft == 0){
@@ -464,7 +475,7 @@ export default {
             if (!this.options.request.filter) {
                 this.options.request.filter = {};
             }
-            this.options.request.filter[name] = value; 
+            this.options.request.filter[name] = value;
             clearTimeout(this.delayTimeout);
             this.delayTimeout = setTimeout(() => {
                 this.getListData();
@@ -501,7 +512,7 @@ export default {
             this.options.meta = {};
             this.options.links = {};
             await axios
-                .get(url ?? dataUrl, { params: Object.assign(this.options.request, this.options.filter, { export: '' }, { range: '' }) })
+                .get(url ?? dataUrl, { params: Object.assign(this.options.request, this.options.filter, { export: '' }, { range: this.daterange }) })
                 .then((res) => {
                     this.options.loader = false;
                     this.options.responseData = res.data.data;
@@ -568,7 +579,7 @@ export default {
             this.daterange_filtered.label = "";
             this.options.request.search = "";
             this.options.request.filter = {};
-            let elements = document.getElementsByClassName("filter-input"); 
+            let elements = document.getElementsByClassName("filter-input");
             for (let i = 0; i < elements.length; i++) {
                 elements[i].value = "";
             }

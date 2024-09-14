@@ -20,7 +20,7 @@
                                 </div>
                             </div>
                             <div class="col-md-4 text-right" style="display: flex;justify-content: end;align-items: center;">
-                                <label class="switch mr-2" v-if="parseInt(item.mr_buyer_b_id) === 49">
+                                <label class="switch mr-2" v-if="[171,49].includes(parseInt(item.mr_buyer_b_id))">
                                     <input type="checkbox" :checked="hide_section" @click="hide_section = !hide_section">
                                     <div class="slider round"></div>
                                 </label>
@@ -3567,6 +3567,35 @@
                                     </table>
                                 </div>
                             </div>
+
+                            <div style="width:100%;border:1px solid black; margin-top:15px;padding:15px 0;" v-if="parseInt(item.tc_po) > 0 && hide_section === true && parseInt(item.mr_buyer_b_id) === 171">
+                                    <table class="table table-borderless custom-table" width="100%">
+                                        <tbody>
+                                            <tr>
+                                                <td style="text-align:center;border-top:0px;text-transform:uppercase;"><b>PO/MATERIAL</b></td>
+                                                <td style="text-align:center;border-top:0px;text-transform:uppercase;"><b>TOTAL PIECES</b></td>
+                                                <td style="text-align:center;border-top:0px;text-transform:uppercase;" ><b>TOTAL CTNS</b></td>
+                                                <td style="text-align:center;border-top:0px;text-transform:uppercase;"><b>TOTAL NET WEIGHT</b></td>
+                                                <td style="text-align:center;border-top:0px;text-transform:uppercase;"><b>TOTAL GROSS WEIGHT</b></td>
+                                                <td style="text-align:center;border-top:0px;text-transform:uppercase;"><b>TOTAL CBM</b></td>
+                                                <td style="text-align:center;border-top:0px;text-transform:uppercase;"><b>H.S. CODE</b></td>
+                                                <td style="text-align:center;border-top:0px;text-transform:uppercase;" ><b>FABRIC COMPOSITION</b></td>
+                                            </tr>
+                                            <template v-for="(po,i) in item.po_info">
+                                                <tr  :key="i" v-if="parseInt(po.tc_status) === 1">
+                                                    <td style="text-align:center;white-space: nowrap;" class="pt-6">{{ po.po_no }}/{{ po.stl_no }}</td>
+                                                    <td style="text-align:center;" class="pt-6">{{ parseInt(po.inv_qty) }}</td>
+                                                    <td style="text-align:center;" class="pt-6">{{ po.carton_qty ? parseInt(po.carton_qty) : 0 }}</td>
+                                                    <td style="text-align:center;" class="pt-6">{{ parseFloat(po.net_weight).toFixed(2) }}</td>
+                                                    <td style="text-align:center;" class="pt-6">{{ parseFloat(po.gross_weight).toFixed(2) }}</td>
+                                                    <td style="text-align:center;" class="pt-6">{{ parseFloat(po.cbm).toFixed(4) }}</td>
+                                                    <td style="text-align:center;" class="pt-6">{{ po.hs_code }}</td>
+                                                    <td style="text-align:center;" class="pt-6">{{ po.fabric_description }}</td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
                         </div>
 
                         <!-- Invoice Files -->

@@ -14,6 +14,7 @@ use App\Models\ProductionTracking\CutPlanMarkerSize;
 use App\Models\ProductionTracking\CutPlanMarkerStatement;
 use App\Models\ProductionTracking\CutPlanMarkerStatementSize;
 use App\Models\ProductionTracking\CutPlanMaster;
+use App\Models\ProductionTracking\CutPlanOrderColorAchieveConumption;
 use App\Models\ProductionTracking\CutPlanPoSize;
 use App\Models\ProductionTracking\CutPlanSize;
 use App\Packages\QueryExtra\QueryExtra;

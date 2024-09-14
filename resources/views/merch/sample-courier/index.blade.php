@@ -1,8 +1,12 @@
 @extends('merch.layout')
-@section('title', 'Sample Courier')
+@section('title', 'Sample Courier Document')
 @section('main-content')
 @push('css')
-
+<style>
+.iq-top-navbar{
+    z-index: 0 !important;
+}
+</style>
 @endpush
 <div class="main-content">
     <div class="main-content-inner">
@@ -15,7 +19,7 @@
                 <li class="active">Courier Document</li>
             </ul><!-- /.breadcrumb -->
         </div>
-        {{-- <sample-courier :attributes="{{ json_encode($data) }}" />  --}}
+        {{-- <sample-courier-document :couriers="{{ json_encode($couriers) }}" :buyers="{{ json_encode($buyers) }}" :units="{{ json_encode($units) }}" :document_list="{{ json_encode($qry) }}"> --}}
 
         <div class="card">
             <div class="card-header radius-top-5 d-flex align-items-center justify-content-between">
@@ -48,12 +52,12 @@
                             @endforeach
                         </select>
                         <label class="custom-input-label">Buyer</label>
-                    </div>
+                    </div> 
                     <div class="col-lg-2">
                         <select class="form-control" name="ccid" id="ccid">
                             <option value="">Select</option>
                             @foreach($couriers as $courier)
-                            <option value="{{ $courier->id }}" @if($ccid == $courier->id) selected @endif)>{{ $courier->courier_service_name }}</option>
+                            <option value="{{ $courier->id }}" @if($ccid == $courier->id) selected @endif)>{{ $courier->courier_code }}</option>
                             @endforeach
                         </select>
                         <label class="custom-input-label">Courier Company</label>
@@ -198,16 +202,9 @@ $(document).on("click", ".search-terms", function(){
 });
 
 $(document).on("click", ".courier-document-to-hod", function(){
-    var id = $(this).attr('rid');    
-    // var cont = 
-    // '<h3 class="mb-4">Are you sure to send for approval?</h3>\
-    // <div class="form-group mb-0">\
-    //     <button type="button" class="btn btn-danger" data-dismiss="modal">No</button>\
-    //     <button class="btn btn-success submit-btn">Yes</button>\
-    // </div>';
+    var id = $(this).attr('rid');
     $("#modal-alert-view").modal('show');
     $("#modal-alert-view").find("#id").val(id);
-    //$("#sacr-modal-view .modal-body").html(cont).addClass('text-center').removeClass('text-left');
 });
 
 $(document).on("click", ".courier-document-view", function(){

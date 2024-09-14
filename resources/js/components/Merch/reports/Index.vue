@@ -1702,6 +1702,10 @@ export default {
                     { sl: 19, name: "balance" },
                     { sl: 20, name: "saved_access" },
                     { sl: 21, name: "order_status" },
+
+                    { sl: 22, name: "achieve_cons" },
+                    { sl: 23, name: "fab_req_qty" },
+                    { sl: 24, name: "achieve_saved_access" },
                 ];
 
                 this.fields.columns = [
@@ -1731,6 +1735,10 @@ export default {
                     { sl: 19, name: "balance" },
                     { sl: 20, name: "saved_access" },
                     { sl: 21, name: "order_status" },
+
+                    { sl: 22, name: "achieve_cons" },
+                    { sl: 23, name: "fab_req_qty" },
+                    { sl: 24, name: "achieve_saved_access" },
                 ];
 
             } else if (this.fields.report_type === "order_reconciliation") {

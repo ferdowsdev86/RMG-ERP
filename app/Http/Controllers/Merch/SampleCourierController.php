@@ -260,7 +260,7 @@ class SampleCourierController extends Controller{
                 $resUp->update(['prd_type_id'=>$request->new_prd_type_id]);
                 // update oracle style
                 if(config('app.env') != 'local'){
-                    $this->styleService->styleOrcStore($request->mr_style_stl_id);
+                    //$this->styleService->styleOrcStore($request->mr_style_stl_id);
                 }
             }else{
                 Style::where("stl_id", $request->mr_style_stl_id)->update([
@@ -270,7 +270,7 @@ class SampleCourierController extends Controller{
 
             // order oracle store
             if(config('app.env') != 'local' && (float)$request->stl_sewing_smv > 0){
-                $this->orderOrcStore($request->mr_style_stl_id, $orderId);
+                //$this->orderOrcStore($request->mr_style_stl_id, $orderId);
             }
             if (isset($input['order_type']) && $input['order_type'] == '2') {
                 $mr_order_size_qty =[];

@@ -388,7 +388,7 @@ class BillTrackingService
                         // ]);
                     }
                 }
-            }elseif($billReceive->bill_receive_type == 96){
+            }elseif($billReceive->bill_receive_type == 115){
                 $courier = ShippingCompany::find($billReceive->supplier_id);
                 $json_data = (object)[
                     'source_point' => 'COURIER ('.$courier->short_name.') BILL PAYMENT',

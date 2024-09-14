@@ -1623,7 +1623,7 @@ class ReportBuilderController extends Controller
 
 
         $order_ids = collect($erpOrders)->pluck('order_id');
-        // dd($order_ids);
+    
         $orderClrCon = DB::table('order_color_consumption')
                 ->whereIn('order_id', $order_ids)
                 ->where('bulk_consumption', '>', 0)
@@ -1636,8 +1636,12 @@ class ReportBuilderController extends Controller
         $order_achieve_cons = collect(DB::table('mbm_production.cut_plan_order_color_achieve_consumption as ac')
             ->join('mr_order_entry as o','ac.order_id','o.order_id')
             ->join('mr_material_color as c','ac.clr_id','c.clr_id')
-            ->selectRaw("o.order_id,o.order_code,ac.achieve_consumption,ac.fabric_req_qty,ac.net_consumption,ac.wastage_consumption,ac.clr_qty,
-            CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name,' (', c.clr_addt_name,')') ELSE c.clr_name END clr_name")
+            ->leftJoin('order_color_consumption as oc', function ($q) {
+                $q->on('oc.order_id', '=', 'ac.order_id')
+                  ->on('oc.clr_id', '=', 'ac.clr_id');
+            })
+            ->selectRaw("o.order_id,o.order_code,ac.achieve_consumption,ac.fabric_req_qty,ac.net_consumption,ac.wastage_consumption,ac.clr_qty,ac.width,ac.fabric_rcv_qty,
+            CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name,' (', c.clr_addt_name,')') ELSE c.clr_name END clr_name,oc.bulk_consumption")
             ->whereIn('ac.order_id', $order_ids)
             ->get())->groupBy('order_id')->map(function($q){
                 $order = $q->first();
@@ -1688,7 +1692,7 @@ class ReportBuilderController extends Controller
                     'order_id' => $data->order_id,
                     'bom_cost_bk_id' => $data->bom_cost_bk_id,
                     'pi_consumption' => $q->avg('pi_consumption'),
-                    'garment_qty' => $data->garments_qty,
+                    'garment_qty' => $q->sum('garments_qty'),
                     'width' => $data->size,
                     'pi_qty' => $q->sum('pi_qty'),
                 ];
@@ -1848,13 +1852,13 @@ class ReportBuilderController extends Controller
 
             $q->c_cons = number_format($ord_bom_cost_bk[$q->order_id]->unit_consumption ?? 0,4,'.','') ?? 0;
             $q->order_req_qty = round($q->order_qty * $q->c_cons);
-            $q->b_cons = number_format($booking_details[$q->order_id]->booking_consumption ?? 0,4,'.','') ?? 0;
+            // $q->b_cons = number_format($booking_details[$q->order_id]->booking_consumption ?? 0,4,'.','') ?? 0;
             
             $q->width =$pi_details[$q->order_id]->width ?? null;
             $q->act_width = null;
             $q->marker_type = null;
             // $q->booking_required_qty = round($q->booking_cons*$q->order_qty);
-            $q->pi_cons = number_format($pi_details[$q->order_id]->pi_consumption ?? 0,4,'.','') ?? 0;
+            $q->b_cons = number_format($pi_details[$q->order_id]->pi_consumption ?? 0,4,'.','') ?? 0;
             $q->b_qty = $pi_details[$q->order_id]->garment_qty??0;
             $q->f_qty = $pi_details[$q->order_id]->pi_qty??0;
             $q->iss_cons = number_format($issue_details[$q->order_id]->issue_consumption ?? 0,4,'.','') ?? 0;
@@ -1957,7 +1961,7 @@ class ReportBuilderController extends Controller
             return $q;
         });
 
-        $report_data = collect($report_data)->where('pi_cons', '>', 0);
+        $report_data = collect($report_data)->where('b_cons', '>', 0);
         
         if(count($unit) > 0 && count($report_data) > 0)
         {

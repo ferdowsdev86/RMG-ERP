@@ -4333,8 +4333,11 @@
                                              <tr>
                                                 <th scope=" bg-primary">SL</th>
                                                 <th scope=" bg-primary">Order No</th>
-                                                <th scope=" bg-primary"> bg-primaryor</th>
+                                                <th scope=" bg-primary">Color</th>
                                                 <th scope=" bg-primary">Order Qty</th>
+                                                <th scope=" bg-primary">Width</th>
+                                                <th scope=" bg-primary">Bulk Cons.</th>
+                                                <th scope=" bg-primary">Fabric Rcv. Qty (Yds)</th>
                                                 <th scope=" bg-primary">Bulk Cons. (Net)</th>
                                                 <th scope=" bg-primary">Wastage Cons.</th>
                                                 <th scope=" bg-primary">Achieve Cons.</th>
@@ -4347,6 +4350,9 @@
                                                     <td class="text-center">{{ d.order_code }}</td>
                                                     <td class="text-center">{{ d.clr_name }}</td>
                                                     <td class="text-center">{{ d.clr_qty }}</td>
+                                                    <td class="text-center">{{ d.width }}</td>
+                                                    <td class="text-center">{{ d.bulk_consumption }}</td>
+                                                    <td class="text-center">{{ d.fabric_rcv_qty }}</td>
                                                     <td class="text-center">{{ d.net_consumption }}</td>
                                                     <td class="text-center">{{ d.wastage_consumption }}</td>
                                                     <td class="text-center">{{ d.achieve_consumption}}</td>

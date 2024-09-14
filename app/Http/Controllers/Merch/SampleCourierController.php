@@ -812,7 +812,7 @@ class SampleCourierController extends Controller{
         $billReceive = [
             'code'              => 'BL'.date('ymdHis'),
             'invoice_no'        => $e->invoice_number,
-            'bill_receive_type' => 96,
+            'bill_receive_type' => 115,
             'department_id'     => auth()->user()->employee->as_department_id,
             'amount'            => $e->invoice_amount,
             'status'            => 5,
@@ -997,7 +997,7 @@ class SampleCourierController extends Controller{
                             $billReceive = [
                                 'code'              => 'BL'.date('ymdHis'),
                                 'invoice_no'        => $e->invoice_number,
-                                'bill_receive_type' => 96,
+                                'bill_receive_type' => 115,
                                 'department_id'     => auth()->user()->employee->as_department_id,
                                 'amount'            => $e->invoice_amount,
                                 'remarks'           => $e->comment,

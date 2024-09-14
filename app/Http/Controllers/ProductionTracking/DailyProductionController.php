@@ -608,7 +608,7 @@ class DailyProductionController extends Controller
                                 ->select('p.po_id', 'p.mr_order_entry_order_id as order_id',
                                 DB::raw('CASE WHEN p.ref_po_no IS NOT NULL THEN p.ref_po_no ELSE p.po_no END as po_no'),
                                 // 'p.po_no',
-                                'p.po_qty as clr_qty', 'p.po_delivery_country', 'p.clr_id', 'p.po_ex_fty', 'p.remarks', 'p.created_at');
+                                'p.po_qty as clr_qty', 'p.po_delivery_country', 'p.clr_id', 'p.po_ex_fty', 'p.remarks', 'p.created_at', 'p.ref_po_no');
                                 // ->leftJoin('mbmcomm.export_child_po_info as expo', 'expo.mr_purchase_order_id', 'p.po_id')
                                 // ->leftJoin('mbmcomm.export_master as em', 'em.id', 'expo.export_master_id')
                                 // ->leftJoin('mr_order_entry as o', 'o.order_id', 'p.mr_order_entry_order_id')
@@ -693,7 +693,7 @@ class DailyProductionController extends Controller
                                 ->select('p.po_id', 'p.mr_order_entry_order_id as order_id', 'o.order_code', 'stl.stl_no',
                                         DB::raw('CASE WHEN p.ref_po_no IS NOT NULL THEN p.ref_po_no ELSE p.po_no END as po_no'),
                                         // 'p.po_no',
-                                        'p.po_qty as clr_qty', 'p.po_delivery_country', 'p.clr_id', 'p.po_ex_fty', 'p.remarks', 'p.created_at');
+                                        'p.po_qty as clr_qty', 'p.po_delivery_country', 'p.clr_id', 'p.po_ex_fty', 'p.remarks', 'p.created_at', 'p.ref_po_no');
                                 // ->leftJoin('mbmcomm.export_child_po_info as expo', 'expo.mr_purchase_order_id', 'p.po_id')
                                 // ->leftJoin('mbmcomm.export_master as em', 'em.id', 'expo.export_master_id')
                                 // ->where('export_status', '!=', 1)
@@ -757,7 +757,7 @@ class DailyProductionController extends Controller
 
                 // get po that out_status is 1
                 $poHasOutStatus = DB::table('daily_productions as dp')
-                                    ->select('dp.id', 'o.order_code', 's.stl_no', 'dp.po_id', 'po.po_no', 'po.po_qty', 'clr.clr_name', 'dp.prod_date', 'pt.hr_line_id', DB::raw("CONCAT_WS('-',dp.po_id, pt.hr_line_id) as po_line_key"))
+                                    ->select('dp.id', 'o.order_code', 's.stl_no', 'dp.po_id', 'po.po_no', 'po.po_qty', 'clr.clr_name', 'dp.prod_date', 'pt.hr_line_id', DB::raw("CONCAT_WS('-',dp.po_id, pt.hr_line_id) as po_line_key"), 'po.ref_po_no')
                                     ->leftJoin('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
                                     ->leftJoin('mr_purchase_order as po', 'po.po_id', 'dp.po_id')
                                     ->leftJoin('mr_material_color as clr', 'clr.clr_id', 'dp.clr_id')
@@ -944,13 +944,35 @@ class DailyProductionController extends Controller
                 $getPo = $getPo->values()->all();
 
                 $_data = [];
-                $getPo = collect($getPo)->groupBy('po_no')->map(function($grp) use ($_data) {
-                    $x = $grp->first();
-                    $x->clr_qty = $grp->sum('clr_qty');
+                $withRefPo = collect($getPo)->where('ref_po_no', '!=', null);
+                if ($withRefPo->count() > 0) {
+                    $getPo = collect($getPo)->groupBy('po_no')->map(function($grp) use ($_data) {
+                        $x = $grp->first();
+                        $x->clr_qty = $grp->sum('clr_qty');
 
-                    // $_data[] = $x;
-                    return $x;
-                });
+                        // $_data[] = $x;
+                        return $x;
+                    });
+                    // $poGrp = collect($getPo)->groupBy('po_no');
+
+                    // $getPo = collect($getPo)->map(function ($po) use ($poGrp) {
+                    //     // dd($po);
+                    //     // if ($po->ref_po_no) {
+                    //         $po->clr_qty = $poGrp[$po->po_no]->sum('clr_qty');
+    
+                    //         return $po;
+                    //     // }
+                    // })->toArray();
+                }
+                
+                
+                // $getPo = collect($getPo)->groupBy('po_no')->map(function($grp) use ($_data) {
+                //     $x = $grp->first();
+                //     $x->clr_qty = $grp->sum('clr_qty');
+
+                //     // $_data[] = $x;
+                //     return $x;
+                // });
 
 
                 $data['value'] = $getPo;

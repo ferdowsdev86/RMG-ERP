@@ -106,7 +106,7 @@
                     this.delayTimeout = setTimeout(() => {
                         loading(true);
                         this.challan_list = [];
-                        axios.get(`/store_inventory/challan-invoice-seach?search_text=${search}&unit_id=${this.fields.unit_id}`)
+                        axios.get(`/store_inventory/inspection/shade-shrinkages/challan-invoice-seach?search_text=${search}&unit_id=${this.fields.unit_id}`)
                             .then((response) => {
                                 this.challan_list = response.data;
                             })

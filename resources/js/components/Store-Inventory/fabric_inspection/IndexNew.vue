@@ -475,7 +475,7 @@ export default {
                     orderable: false,
                     textAlign: 'center',
                     render: row => 'inspection_fabric',
-                    icon: row => row.inspection_entry_status == '1' ? 'las la-clipboard-list f-25 btn text-green':'las la-clipboard-list f-25 btn text-yellow',
+                    icon: row => row.wash_shrinkage_status == '1' ? 'las la-clipboard-list f-25 btn text-green':'las la-clipboard-list f-25 btn text-yellow',
                     action: row => this.inspectionAction(row),
                 },
             ],
@@ -774,8 +774,12 @@ export default {
             }, 1000);
         },
         inspectionAction(item) {
-            this.fabricInspectionModal = true;
-            this.fabricInspectionData = item;
+            // console.log(item);
+            let url = `${window.location.origin}/store_inventory/inspection/shade-shrinkages/create?unit_id=${item.receiver_unit_id}&challan_id[0][gi_id]=${item.gate_in_id}&article_id[0]=${item.art_id}&color_id[0]=${item.aw_clr_id}`;
+
+            window.open(url, '_blank');
+            // this.fabricInspectionModal = true;
+            // this.fabricInspectionData = item;
         },
         eableGrpShadeShrinkage() {
             this.groupShadeSirinkage = true;

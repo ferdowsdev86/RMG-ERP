@@ -170,6 +170,19 @@ class CourierServiceNameController extends Controller
         return $data;
     }
 
+    public function get_courier_countries($id){
+        $qry = DB::table('mbmcomm.courier_charges as cc')
+            ->leftJoin('mr_country as mc', 'mc.cnt_id', 'cc.country_id')
+            ->select(
+                'mc.cnt_id', 
+                'mc.cnt_name'
+            )
+            ->where('cc.courier_id', $id)
+            ->groupBy('cc.country_id')
+            ->get();
+        return $qry;
+    }
+
     public function get_way_bills(Request $e){
         //$qry = DB::table('mr_sample_courier')->where('shipper_id', $e->unit_id)->where('receiver_id', $e->buyer_id)->where('destination_id', $e->country_id)->where('courier_company_id', $e->courier_id)->get(['id', 'way_bill_number as wbn', 'order_details as oc']);
         $qry = DB::table('mr_sample_courier as msc')

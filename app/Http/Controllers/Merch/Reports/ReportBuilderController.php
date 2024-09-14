@@ -1688,13 +1688,15 @@ class ReportBuilderController extends Controller
             ->get()
             ->groupBy('order_id'))->map(function($q){
                 $data = $q->first();
+                $gmt_qty = $q->sum('garments_qty') ?? 0;
+                $pi_qty = $q->sum('pi_qty') ?? 0;
                 return (Object)[
                     'order_id' => $data->order_id,
                     'bom_cost_bk_id' => $data->bom_cost_bk_id,
-                    'pi_consumption' => $q->avg('pi_consumption'),
-                    'garment_qty' => $q->sum('garments_qty'),
+                    'pi_consumption' => $gmt_qty > 0 && $pi_qty > 0 ? ($pi_qty/$gmt_qty) : 0,
+                    'garment_qty' => $gmt_qty,
                     'width' => $data->size,
-                    'pi_qty' => $q->sum('pi_qty'),
+                    'pi_qty' => $pi_qty,
                 ];
             });
 

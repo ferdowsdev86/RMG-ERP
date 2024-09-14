@@ -3947,8 +3947,8 @@
                                                 <th class="bg-primary text-white" colspan="6" style="text-align: center;">Order Details</th>
                                                 <th class="bg-primary text-white" colspan="4" style="text-align: center;">Booking</th>
                                                 <th class="bg-primary text-white" colspan="4" style="text-align: center;">CAD</th>
-                                                <th class="bg-primary text-white" colspan="5" style="text-align: center;">Store</th>
-                                                <th class="bg-primary text-white" colspan="2" style="text-align: center;"></th>
+                                                <th class="bg-primary text-white" colspan="7" style="text-align: center;">Store</th>
+                                                <th class="bg-primary text-white" colspan="3" style="text-align: center;">Achieve</th>
                                             </tr>
                                             
                                             <tr class="">
@@ -4005,6 +4005,12 @@
                                                                 <p v-else-if="col.name === 'iss_qty'">
                                                                     <a v-if="d.iss_qty > 0" @click="onClickIssueHistory(d)" class="text-success" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Issue History">
                                                                         {{ d.iss_qty }}
+                                                                    </a>
+                                                                    <a v-else> 0 </a>
+                                                                </p>
+                                                                <p v-else-if="col.name === 'achieve_cons'">
+                                                                    <a v-if="parseFloat(d.achieve_cons) > 0" @click="onClickAchieveConsHistory(d)" class="text-success" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Achieve Consumption History">
+                                                                        {{ d.achieve_cons }}
                                                                     </a>
                                                                     <a v-else> 0 </a>
                                                                 </p>
@@ -4306,6 +4312,58 @@
 
             </div>
         </div>
+        <!-- Achieve Consumption details modal -->
+        <div class="modal fade apps-modal" id="achieveModal" tabindex="-1" role="dialog" aria-labelledby="appsbomModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content"
+                    style="height:auto; width: 70%; left: 10%; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px; border-radius: 10px; min-height: 100px;">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                    <div class="content-area pt-4 pl-4 pb-0">
+                        <h4 class="font-weight-bold text-left">
+                            Achieve Consumption History
+                        </h4>
+                    </div>
+                    <div class="modal-body-content" id="printId">
+                        <div class="row1">
+                            <div class="col">
+                                <div class="panel panel-info">
+                                    <div class="panel-body p-0">
+                                        <table class="table table-sm table-bordered">
+                                          <thead>
+                                             <tr>
+                                                <th scope=" bg-primary">SL</th>
+                                                <th scope=" bg-primary">Order No</th>
+                                                <th scope=" bg-primary"> bg-primaryor</th>
+                                                <th scope=" bg-primary">Order Qty</th>
+                                                <th scope=" bg-primary">Bulk Cons. (Net)</th>
+                                                <th scope=" bg-primary">Wastage Cons.</th>
+                                                <th scope=" bg-primary">Achieve Cons.</th>
+                                                <th scope=" bg-primary">Fabric Req. Qty (Yds)</th>
+                                             </tr>
+                                          </thead>
+                                          <tbody>
+                                            <tr v-for="(d,j) in Object.values(achieve_consumption_data)">
+                                                    <td class="text-center">{{ j+1 }}</td>
+                                                    <td class="text-center">{{ d.order_code }}</td>
+                                                    <td class="text-center">{{ d.clr_name }}</td>
+                                                    <td class="text-center">{{ d.clr_qty }}</td>
+                                                    <td class="text-center">{{ d.net_consumption }}</td>
+                                                    <td class="text-center">{{ d.wastage_consumption }}</td>
+                                                    <td class="text-center">{{ d.achieve_consumption}}</td>
+                                                    <td class="text-center">{{ d.fabric_req_qty }}</td>
+                                                </tr>
+                                                
+                                          </tbody>
+                                       </table>
+                                    </div>  
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
         <TrafficLightModal
             v-if="trafficLightModal"
             :tnaData="tnaData"
@@ -4512,6 +4570,8 @@ export default {
             washTypeModal: false,
             washTypeModalTitle: false,
             invoicePoModal: false,
+            achieveConsumptionModal:false,
+            achieve_consumption_data:[],
             invoice_data:{},
             tnaData: [],
             tnaActionData: [],
@@ -4549,8 +4609,8 @@ export default {
             orderSummaryFlag:false,
             center_columns:['unit','order_no','file_no','sales_contract_no','month','year','buyer','brand','product_type','season','pcd_date','ex_factory_date',
             'wash_type','lsa_status','total_receive','iss_qty','b_qty','gmt_qty','b_cons','f_qty','bulk_cons','recv_qty','booking_width',
-            'received_width','saved_access','balance','return','req_qty','order_req_qty','width','act_width','marker_type'],
-            numeric_columns:['order_qty','cm','wash_cm','total_fob','smv','sah','costing_cons','booking_cons','pi_cons','bulk_cons','iss_cons','c_cons'],
+            'received_width','saved_access','balance','return','req_qty','order_req_qty','width','act_width','marker_type','fab_req_qty','achieve_saved_access'],
+            numeric_columns:['order_qty','cm','wash_cm','total_fob','smv','sah','costing_cons','booking_cons','pi_cons','bulk_cons','iss_cons','c_cons','achieve_cons'],
             showDetails:false,
             showOrderPODetails:false,
             orderDetailsSummary:{},
@@ -5248,8 +5308,8 @@ export default {
                 return 'W_Type';
             }else if(text.name === 'style'){
                 return 'Style Number';
-            }else if(text.name === 'saved_access'){
-                return 'Saved/Access';
+            }else if(text.name === 'saved_access' || text.name === 'achieve_saved_access'){
+                return 'Sav./Acc.';
             }else if(text.name === 'gmt_qty'){
                 return 'Gmt. Qty';
             }else if(text.name === 'c_cons'){
@@ -5262,8 +5322,6 @@ export default {
                 return 'B. Cons.';
             }else if(text.name === 'f_qty'){
                 return 'F. Qty';
-            }else if(text.name === 'f_qty'){
-                return 'F. Qty';
             }else if(text.name === 'recv_qty'){
                 return 'Rcv. Qty';
             }else if(text.name === 'iss_cons'){
@@ -5272,6 +5330,10 @@ export default {
                 return 'Iss. Qty';
             }else if(text.name === 'act_width'){
                 return 'Width';
+            }else if(text.name === 'achieve_cons'){
+                return 'Ach. Cons.';
+            }else if(text.name === 'fab_req_qty'){
+                return 'Req. Qty';
             }else{
                 return text.name.replace(/(?:_)/g, " ");
             }
@@ -6088,6 +6150,11 @@ export default {
         numberFormat(value,decimal)
         {
             return new Intl.NumberFormat('en-IN',{ minimumFractionDigits: decimal }).format(value);
+        },
+        onClickAchieveConsHistory(order)
+        {
+            this.achieve_consumption_data = order.achieve_cons_data;
+             $("#achieveModal").modal('show');
         }
     },
     mounted() {

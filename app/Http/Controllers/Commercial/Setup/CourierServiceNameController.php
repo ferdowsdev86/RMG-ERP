@@ -183,23 +183,11 @@ class CourierServiceNameController extends Controller
             'cnt.cnt_name as country',
             'cnt.cnt_id',
         )
+        ->where('msc.status', 3)
         ->where('msc.shipper_id', $e->unit_id)
         ->where('msc.courier_company_id', $e->courier_id)
         ->whereNull('msc.invoice_number')
         ->get();
-        return $qry;
-    }
-
-    public function get_courier_countries($id){
-        $qry = DB::table('mbmcomm.courier_charges as cc')
-            ->leftJoin('mr_country as mc', 'mc.cnt_id', 'cc.country_id')
-            ->select(
-                'mc.cnt_id', 
-                'mc.cnt_name'
-            )
-            ->where('cc.courier_id', $id)
-            ->groupBy('cc.country_id')
-            ->get();
         return $qry;
     }
 

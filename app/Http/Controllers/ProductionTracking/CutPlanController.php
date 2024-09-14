@@ -30,6 +30,7 @@ class CutPlanController extends Controller
     }
 
     public function index(){
+        $data['achive_consumption'] = auth()->user()->canany(['Achieve Consumption']);
         $data['buyers'] = DB::table('mr_buyer')->select('b_id','b_name')->get();
         $data['tables'] = DB::table('mbm_production.cut_plan_tables')->select('id','type','width','unit_id')->get()->groupBy('unit_id');
         $data['percentages'] = collect(DB::table('mbm_production.cut_plan_percentage')->get())->groupBy('percentage')->all();
@@ -2561,6 +2562,91 @@ class CutPlanController extends Controller
             $data['message'] = 'Successfully remove plies';
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function orderColorAchieveConsumption($id)
+    {
+        $cutPlan = CutPlanMaster::findOrFail($id);
+        $order_ids = collect($cutPlan->order_data)->pluck('order_id')->all();
+        $clr_ids = collect($cutPlan->clr_data)->pluck('clr_id')->all();
+
+        $orderColorAchieveConsumption = CutPlanOrderColorAchieveConumption::whereIn('order_id',$order_ids)
+        ->whereIn('clr_id',$clr_ids)
+        ->where('cpm_id',$id)
+        ->selectRaw("order_id, clr_id, net_consumption, wastage_consumption, achieve_consumption, fabric_req_qty, cut_waste_pct, head_cut_pct, penal_defect, total_pct,CONCAT_WS('_',order_id,clr_id) as order_clr")
+        ->get()->keyBy('order_clr');
+
+        $order_colors = collect(DB::table('mr_purchase_order as po')
+        ->join('mr_material_color as c','po.clr_id','c.clr_id')
+        ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
+        ->whereIn('po.mr_order_entry_order_id',$order_ids)
+        ->whereIn('po.clr_id',$clr_ids)
+        ->select('o.order_id','o.order_code','c.clr_id',DB::raw("CONCAT_WS('_',o.order_id,c.clr_id) as order_clr"),
+        DB::raw("CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name, ' (', c.clr_addt_name, ')') ELSE c.clr_name END as clr_name"),'o.order_qty','po.po_qty as clr_qty')
+        ->orderBy('o.order_id','asc')
+        ->get())->groupBy('order_clr')->map(function($q) use ($orderColorAchieveConsumption,$id){
+            $clr_data = $q->first();
+            $order_clr = (Object)[];
+            $order_clr->cpm_id = $id;
+            $order_clr->order_id = $clr_data->order_id;
+            $order_clr->order_code = $clr_data->order_code;
+            $order_clr->clr_id = $clr_data->clr_id;
+            $order_clr->clr_name = $clr_data->clr_name;
+            $order_clr->order_qty = $clr_data->order_qty;
+            $order_clr->clr_qty = collect($q)->sum('clr_qty');
+            $order_clr->net_consumption = $orderColorAchieveConsumption[$clr_data->order_clr]->net_consumption ?? null;
+            $order_clr->wastage_consumption = $orderColorAchieveConsumption[$clr_data->order_clr]->wastage_consumption ?? null;
+            $order_clr->achieve_consumption = $orderColorAchieveConsumption[$clr_data->order_clr]->achieve_consumption ?? null;
+            $order_clr->fabric_req_qty = $orderColorAchieveConsumption[$clr_data->order_clr]->fabric_req_qty ?? null;
+            $order_clr->cut_waste_pct = $orderColorAchieveConsumption[$clr_data->order_clr]->cut_waste_pct ?? null;
+            $order_clr->head_cut_pct = $orderColorAchieveConsumption[$clr_data->order_clr]->head_cut_pct ?? null;
+            $order_clr->penal_defect = $orderColorAchieveConsumption[$clr_data->order_clr]->penal_defect ?? null;
+            $order_clr->total_wastage = $orderColorAchieveConsumption[$clr_data->order_clr]->total_wastage ?? (($order_clr->cut_waste_pct||0) + ($order_clr->head_cut_pct||0) + ($order_clr->penal_defect||0));
+            $order_clr->total_pct = $orderColorAchieveConsumption[$clr_data->order_clr]->total_pct ?? null;
+            return $order_clr;
+        })->values();
+        return response()->json($order_colors);
+    }
+
+    public function orderColorAchieveConsumptionStore(Request $request)
+    {
+        $data['status'] ='error';
+        DB::beginTransaction();
+        try {
+            if(count($request->colors) > 0)
+            {
+                $counter = 0;
+                $userId = auth()->user()->id;
+                foreach ($request->colors as $color) {
+                    $result = CutPlanOrderColorAchieveConumption::updateOrCreate([
+                        "cpm_id" => $color['cpm_id'],
+                        "order_id" => $color['order_id'],
+                        "clr_id" => $color['clr_id']
+                    ],collect($color)->except(['order_code','clr_name','order_qty'])->merge(['created_by' => $userId])->all());
+                    if($result)
+                    {
+                        $counter++;
+                    }
+                }
+                if(count($request->colors) == $counter)
+                {
+                    DB::commit();
+                    $data['status'] = 'success';
+                    $data['message'] = 'Data has been saved';
+                }else{
+                    DB::rollBack();
+                    $data['message'] = 'Failed to save data';
+                }
+            }else{
+                DB::rollBack();
+                $data['message'] = 'No colors data found';
+            }
+
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            $data['message'] = $th->getMessage();
         }
         return response()->json($data);
     }

@@ -270,7 +270,7 @@ class ServiceBillingAdjustmentController extends BaseController{
                 if($billReceive->bill->approval_process_id == 11){
                     $getProcess = BillReceive::getCFBillProcess();
                     $approvalProcess = collect($getProcess->active_process)->keyBy('permission');
-                }elseif($billReceive->bill->approval_process_id == 20){                    
+                }elseif($billReceive->bill->approval_process_id == 15){                    
                     $getProcess = MrSampleCourier::getCourierDocumentProcess();
                     $approvalProcess = collect($getProcess->active_process)->keyBy('permission');
                 }else{

@@ -1269,7 +1269,7 @@ class SampleCourierController extends Controller{
             ->join('mbmcomm.courier_charges as cc', 'cc.courier_id', 'sscn.id')
             ->select(
                 'sscn.id',
-                'sscn.short_name as courier_service_name'
+                'sscn.short_name as courier_code'
             )
             ->groupBy('cc.courier_id')
             ->get();
@@ -1336,6 +1336,7 @@ class SampleCourierController extends Controller{
             "status" => "required"
         ]);
 
+        $back_url = '';
         DB::beginTransaction();
         
         try{
@@ -1384,6 +1385,7 @@ class SampleCourierController extends Controller{
                             $comment = '';
                             $users =  User::permission($nextProcess['permission'])->get();
                             $approval_name = 'courier_document_bill';
+                            $back_url = 'accounting/courier-document-approval';
                         } else if(auth()->user()->canany(['Courier Document Finance Bill Submission']) && $approval->permission == 'Courier Document Finance Bill Submission'){
                             $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1];
                             $nextProcess = $approvalProcess[$nextPermission];
@@ -1392,6 +1394,7 @@ class SampleCourierController extends Controller{
                             $notification_title = "Courier Document Bill Audit";
                             $comment = 'Bill Submitted and Sent For Audit';
                             $users =  User::permission($nextProcess['permission'])->get();
+                            $back_url = 'accounting/courier-bill';
                         } else if(auth()->user()->canany(['Courier Document Audit']) && $approval->permission == 'Courier Document Audit'){
                             $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1];
                             $nextProcess = $approvalProcess[$nextPermission];
@@ -1509,7 +1512,7 @@ class SampleCourierController extends Controller{
         return response()->json([
             'error' => false,
             'msg' => 'Date successfully saved and sent to Finance',
-            'back' => url('accounting/courier-bill')
+            'back' => url($back_url)
         ]);
 
         // return response()->json([
@@ -1542,7 +1545,8 @@ class SampleCourierController extends Controller{
         return response()->json($info);
     }
 
-    public function courier_document_to_hod($id){
+    public function courier_document_to_hod(Request $e, $id = null){
+        $id = $id ? $id : $e->id;
         $qry = MrSampleCourier::find($id);
         $approval_name = 'courier_document_approval';
         $description = 'Courier Document Created';

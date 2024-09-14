@@ -59,7 +59,7 @@ class ApprovalSectionController extends Controller
                 }else{
                     $name = $k;
                 }
-                $p->name = $name;
+                $p->name = @$name;
                 return $p;
             });
 

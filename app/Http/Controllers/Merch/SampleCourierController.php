@@ -29,8 +29,6 @@ use App\Models\Merch\TnaLibrary;
 use App\Models\BillTracking\BillReceive;
 use App\Models\BillTracking\BillReceiveFile;
 use App\Models\BillTracking\BillReceiveHistory;
-use App\Services\Merch\OrderService;
-use App\Services\Merch\StyleService;
 
 use App\Models\Inventory\MrOrderEntry;
 use App\Models\Merch\MrPurchaseOrder;
@@ -42,13 +40,9 @@ use App\Models\Merch\Style;
 class SampleCourierController extends Controller{
 
     public $financeService;
-    protected $orderService;
-    protected $styleService;
 
-    public function __construct(FinanceService $financeService, OrderService $orderService, StyleService $styleService){
+    public function __construct(FinanceService $financeService){
         $this->financeService = $financeService;
-        $this->orderService = $orderService;
-        $this->styleService = $styleService;
     }
 
     public function order_create(Request $request){
@@ -259,9 +253,9 @@ class SampleCourierController extends Controller{
                 $resUp = Reservation::findOrFail($input["res_id"]);
                 $resUp->update(['prd_type_id'=>$request->new_prd_type_id]);
                 // update oracle style
-                if(config('app.env') != 'local'){
-                    //$this->styleService->styleOrcStore($request->mr_style_stl_id);
-                }
+                // if(config('app.env') != 'local'){
+                //     $this->styleService->styleOrcStore($request->mr_style_stl_id);
+                // }
             }else{
                 Style::where("stl_id", $request->mr_style_stl_id)->update([
                     "stl_type" => "Bulk",
@@ -269,9 +263,9 @@ class SampleCourierController extends Controller{
             }
 
             // order oracle store
-            if(config('app.env') != 'local' && (float)$request->stl_sewing_smv > 0){
-                //$this->orderOrcStore($request->mr_style_stl_id, $orderId);
-            }
+            // if(config('app.env') != 'local' && (float)$request->stl_sewing_smv > 0){
+            //     $this->orderOrcStore($request->mr_style_stl_id, $orderId);
+            // }
             if (isset($input['order_type']) && $input['order_type'] == '2') {
                 $mr_order_size_qty =[];
                 if(isset($input['size_qty'])){

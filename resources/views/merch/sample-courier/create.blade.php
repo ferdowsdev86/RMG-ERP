@@ -92,12 +92,12 @@
                         <div class="col-lg-4">
                             <input type="text" class="form-control" placeholder="Way Bill Number" name="way_bill_number" value="{{ $info->way_bill_number ?? '' }}" required>
                             <label class="custom-input-label">Way Bill Number <span class="text-danger">*</span></label>
-                        </div>
+                        </div> 
                         <div class="col-lg-4">
                             <select class="form-control" name="courier_company_id" id="courier_id" required>
                                 <option value="">Select</option>
                                 @foreach($couriers as $courier)
-                                <option value="{{ $courier->id }}" @if($info && $info->courier_company_id == $courier->id) selected @endif>{{ $courier->courier_service_name }}</option>
+                                <option value="{{ $courier->id }}" @if($info && $info->courier_company_id == $courier->id) selected @endif>{{ $courier->courier_code }}</option>
                                 @endforeach
                             </select>
                             <label class="custom-input-label">Courier Company <span class="text-danger">*</span></label>
@@ -167,11 +167,6 @@
                                 <i class="fa fa-plus-circle"></i> Add Order
                             </a>
                             <button class="btn btn-primary submit-btn float-right d-none">Save</button>
-                            <!-- <button type="button" class="btn btn-primary preview float-right d-none">Preview</button> -->
-                            
-                            
-                            <!-- <a href="{{ url('merch/sample-courier') }}" class="btn btn-danger float-right mr-2">Cancel</a> -->
-                            <!-- <button type="reset" class="btn btn-danger float-right mr-2">Reset</button> -->
                         </div>
                     </div>
                 </form>

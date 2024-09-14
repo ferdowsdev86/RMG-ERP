@@ -1318,7 +1318,7 @@ class SampleCourierController extends Controller{
             ->join('mbmcomm.courier_charges as cc', 'cc.courier_id', 'sscn.id')
             ->select(
                 'sscn.id',
-                'sscn.short_name as courier_service_name'
+                'sscn.short_name as courier_code'
             )
             ->groupBy('cc.courier_id')
             ->get();

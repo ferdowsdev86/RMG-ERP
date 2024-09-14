@@ -662,10 +662,10 @@ class SampleCourierController extends Controller{
             'mca.notified_id',
             'scsn.short_name as courier'
         )
-        ->where('mca.status', 0)
-        ->when(auth()->user()->canany(['Courier Document Finance Bill Submission']),function($q){
-            $q->whereIn('msc.shipper_id', auth()->user()->unit_permissions());
-        });
+        ->where('mca.status', 0);
+        // ->when(auth()->user()->canany(['Courier Document Finance Bill Submission']),function($q){
+        //     $q->whereIn('msc.shipper_id', auth()->user()->unit_permissions());
+        // });
 
         if($spid){
             $data['reset'] = 1;

@@ -141,7 +141,7 @@ class BillApprovalController extends Controller
                         $comment = $request->comment ? $request->comment : ($request->status == 5 ? 'Approved' : 'Rejected');
                     }
 
-                }elseif($billReceive->bill->approval_process_id == 20){                    
+                }elseif($billReceive->bill->approval_process_id == 15){                    
                     $getProcess = MrSampleCourier::getCourierDocumentProcess();
                     $approvalProcess = collect($getProcess->active_process)->keyBy('permission');
                     $approval_status = $request->status == 5 ? 1 : 2;

@@ -267,7 +267,7 @@ class AttendacneSynRepository
                 foreach ($chunk as $key => $n) { 
                     $data = $n;
                     // $d = $this->autoAttDataProcess($data, 'as_rfid_code', 12, 0, '');
-                    $queueAtt = (new ProcessAttendanceAutoSynData($data, 'as_rfid_code', 12, 0, ''))
+                    $queueAtt = (new ProcessAttendanceAutoSynData($data, 'associate_id', 12, 0, ''))
                         ->onQueue('attautosyn')
                         ->delay(Carbon::now()->addSeconds(2));
                         dispatch($queueAtt);

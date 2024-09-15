@@ -82,27 +82,31 @@ class Paginator
     }
 
     public function paginationOnArray($request, $array, $path, $callback = false) {
+        // dd($request->all());
+        // dd($request->has('page'));
         // Detecting Page
         $page = 1;
         if ($request->has('page')) {
             $page = intval($request->page);
         }
-        if ($page = 0) {
+        if ($page == 0) {
             $page = 1;
         }
+        // dd($page);
 
         // Detecting Per Page
         $perPage = 10;
         if ($request->has('per_page')) {
             $perPage = intval($request->per_page);
         }
-        if ($page = 0)
+        if ($perPage == 0)
         {
             $perPage = 10;
         }
         // $perPage = 2;
-
+        // dd($page, $perPage);
         $offset = ($page * $perPage) - $perPage;
+        // dd($offset);
         $count = count($array);
         $serial = $offset + 1;
 

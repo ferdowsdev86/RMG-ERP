@@ -444,13 +444,27 @@ class ShadeShrinkageController extends Controller
         $buyers = array_unique($data['inspection_data']->pluck('b_id')->toArray());
         
         $articls = article_by_id();
-        $d = $data['inspection_data']->map(function($data) use ($articls) {
+        $titleTable = [];
+        $titleTable['invoice'] = [];
+        $titleTable['color'] = [];
+        $titleTable['article'] = [];
+        $d = $data['inspection_data']->map(function($data) use ($articls, &$titleTable) {
             $data->art_name = $articls[$data->art_id]->art_name;
 
             $data->ica = $data->inv_no . ' | ' . $data->aw_clr_name . ' | ' . $data->art_name;
 
+            $titleTable['invoice'][$data->inv_no] = $data->inv_no;
+            $titleTable['color'][$data->aw_clr_name] = $data->aw_clr_name;
+            $titleTable['article'][$data->art_name] = $data->art_name;
+
             return $data;
         })->pluck('ica');
+
+
+        $titleTable['invoice'] = implode(', ', $titleTable['invoice']);
+        $titleTable['color'] = implode(', ', $titleTable['color']);
+        $titleTable['article'] = implode(',', $titleTable['article']);
+        $data['title_table'] = $titleTable;
 
         $data['title'] = implode(', ', array_unique($d->toArray()));
 
@@ -559,7 +573,7 @@ class ShadeShrinkageController extends Controller
         $data['inspection_data'] = $paginator->extract_paginated_response($results->toArray());
 
         if (request()->wantsJson()) { // in case of axios request
-            dd(request()->all());
+            // dd(request()->all());
             return response()->json($data['inspection_data'], 200);
         }
             

@@ -9,7 +9,23 @@
                                 <div class="panel-heading">
                                     <v-card-title class="custom-header">
                                         <div class="col-7">
-                                            <h6>{{ attributes.title }}</h6>
+                                            <!-- <h6>{{ attributes.title }}</h6> -->
+                                            <table class="table table-borderless">
+                                                <thead>
+                                                    <tr>
+                                                        <th style="color: #0baabc; font-size: 14px;">Challan</th>
+                                                        <th style="color: #0baabc; font-size: 14px;">Color</th>
+                                                        <th style="color: #0baabc; font-size: 14px;">Article</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td>{{ attributes.title_table.invoice }}</td>
+                                                        <td>{{ attributes.title_table.color }}</td>
+                                                        <td>{{ attributes.title_table.article }}</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
                                         </div>
                                         <div class="col-5">
                                             <div class="row">
@@ -428,7 +444,7 @@
                                                             @input="row.remarks = $event.target.value;"
                                                             v-model="row.remarks">
                                                     </td>
-                                                    <td @click="printSlip(row.roll_no, row, row.ref_clr_name ? row.ref_clr_name : '' + row.clr_name ? row.clr_name : '');" class="text-center" style="min-width: 150px;max-width: 150px;">
+                                                    <td @click="printSlipSingle(row.roll_no, row, row.ref_clr_name ? row.ref_clr_name : '' + row.clr_name ? row.clr_name : '');" class="text-center" style="min-width: 150px;max-width: 150px;">
                                                         <barcode :value="row.roll_no" tag="svg"
                                                             :options="{ height: 15, width: 0.8, displayValue: false, }">
                                                         </barcode>
@@ -553,6 +569,9 @@
             </div>
         </div>
         <ShrinkageFileSaveDialog v-if="openShadeShrinkageSaveAsFileModal" :attributes="shadeShrinkageSavingAttributes" />
+
+        <!-- <slip_print :data="slip_data" v-if="printDialogSingle" class="slippart" style="display: none;"></slip_print> -->
+        <!-- <all-roll-slip-print :item="{rolls:filteredInspectionData}" :gate_in_data="gate_in_data" :gi_type="''" v-if="allPrint" class="slippart" style="display: none;" /> -->
     </div>
     
 </template>
@@ -561,11 +580,16 @@
     import { http } from '@/http';
     import ShrinkageFileSaveDialog from './ShrinkageFileSaveDialog.vue';
     import Pagination from 'vue-pagination-2';
+    // import slip_print from "./../InitialInventory/SlipPrint.vue";
 
     export default {
         name: "ShadeShrinkageCreate",
         props: ['attributes'],
-        components: { ShrinkageFileSaveDialog, Pagination },
+        components: { 
+            ShrinkageFileSaveDialog, 
+            Pagination, 
+            // slip_print 
+        },
         data() {
             return {
                 openShadeShrinkageSaveAsFileModal: false,
@@ -575,6 +599,7 @@
                     disabledSaveBtn: false,
                 },
                 printDialog: false,
+                printDialogSingle: false,
                 allPrint: false,
                 additionalInfoBtnLoader: false,
                 additional_info_dialog: false,
@@ -688,7 +713,11 @@
                 links: {},
                 meta: {},
                 page: 1,
-                filters: {},
+                filters: {
+                   shade: null,
+                   rolls: null,
+                   shrinkage_group: null,
+                },
                 filter: {
                     roll: null,
                     shrinkage_group: null,
@@ -699,7 +728,6 @@
             };
         },
         mounted(){
-            this.filters = this.attributes.filters;
 
             let rolls = this.tableData.map(data => {
                 return data.roll_no;
@@ -726,11 +754,15 @@
                     this.number_of_wash = d.wash_data.length
                 }
             })
+
+            this.gate_in_data = this.attributes.gate_in_data;
             // this.currentUrl = window.location.href;
             // this.number_of_wash = number_of_wash;
 
         },
         created() {
+
+            this.filters = this.attributes.filters;
             // this.invoice_no = this.item.inv_no;
             // this.clr_name = this.item.ref_clr_name;
             // this.item.shrinkage_sheet = this.item.shrinkage_sheet == ''?'0':this.item.shrinkage_sheet;
@@ -1412,8 +1444,9 @@
                 this.filterShrinkageGroup('change');
                 // $('.app-loader').hide();
             },
-            printSlip(roll_no, roll, color) {
-                this.printDialog = false;
+            printSlipSingle(roll_no, roll, color) {
+                // console.log(roll_no, roll, color);
+                this.printDialogSingle = false;
                 roll.barcode_status = '1';
                 // roll.article = article;
                 // roll.composition = this.pi_list[0].composition;
@@ -1426,9 +1459,10 @@
                     this.slip_data.sup_roll_no = roll.sup_roll_no;
                     this.slip_data.article = roll.article;
                     this.slip_data.color = color;
-                    this.slip_data.gate_in_data = this.gate_in_data;
+                    this.slip_data.gate_in_data = Object.assign({}, this.gate_in_data);
+                    // console.log(this.slip_data);
                     // console.log(this.slip_data, roll);
-                    this.printDialog = true;
+                    this.printDialogSingle = true;
                 }, 10);
             },
             unSetCheck(type){

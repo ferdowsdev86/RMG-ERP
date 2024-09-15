@@ -1,5 +1,13 @@
 @extends('pms.backend.layouts.master-layout')
-@section('title', config('app.name', 'laravel'). ' | '.$title)
+@php 
+$linfo = $date1 = $date2 = "";
+if(isset($selected_supplier->name)){
+	$date1 = date('F jS Y', strtotime($from_date));
+	$date2 = date('F jS Y', strtotime($to_date));
+	$linfo = $selected_supplier->name;
+}
+@endphp
+@section('title', config('app.name', 'laravel'). ' | '.$title.' | '. $linfo.' | '. $date1 .' to '. $date2)
 @section('page-css')
 <style type="text/css">
 	.list-unstyled .ratings {
@@ -82,15 +90,21 @@
 											<p class="mb-1 font-weight-bold"><label for="searchRequisitonBtn"></label>
 											</p>
 											<div class="input-group input-group-md">
-												<button class="btn btn-success rounded mt-8"><i
-														class="las la-search"></i>Search</button>
+												<button class="btn btn-success rounded mt-8">
+													<i class="las la-search"></i>Search
+												</button>
+												
+												{{-- @if(count($ledgers) > 0)
+													<a href="javascript:" class="btn btn-primary ml-2" id="excel_export">Excel</a>
+													<a href="javascript:" class="btn btn-primary ml-2">PDF</a>
+												@endif --}}
 											</div>
 										</div>
 									</div>
 								</form>
 							</div>
 
-							@if(isset($selected_supplier->name))
+							{{-- @if(isset($selected_supplier->name))
 							<div class="col-md-12 mb-4">
 								<h4 class="text-center">
 									Ledger of <strong>{{ $selected_supplier->name }}</strong>
@@ -101,21 +115,35 @@
 								<hr>
 							</div>
 
-							{{-- <div class="col-md-12 mb-4">
+							<div class="col-md-12 mb-4">
 								@include('yajra.datatable', [
 								'title' => 'Ledger of '.$selected_supplier->name.' | '.date('F jS Y',
 								strtotime($from_date)).' to '.date('F jS Y', strtotime($to_date))
 								])
-							</div> --}}
-							@endif
+							</div>
+							@endif --}}
 
 						</div>
 						
 						@if(count($ledgers) > 0)
 						<div class="row">
 							<div class="col-md-12 mb-4">
-								<div class="table-responsive">
-									<table class="table table-bordered">
+								<div class="table-responsive" id="exportable_table">
+									@if(isset($selected_supplier->name))
+									<table class="w-100 mb-4 border-bottom">
+										<tr>
+											<td colspan="8">
+												<h4 class="text-center">
+													Ledger of&nbsp;<strong>{{ $selected_supplier->name }}</strong>
+													&nbsp;&nbsp;|&nbsp;&nbsp;
+													<strong>{{ date('F jS Y', strtotime($from_date)) }}</strong>&nbsp;to&nbsp;<strong>{{ date('F
+														jS Y', strtotime($to_date)) }}</strong>
+												</h4>
+											</td>
+										</tr>
+									</table>
+									@endif
+									<table class="table table-bordered" id="table_data" style="width: 100% !important;">
 										<thead>
 											<tr class="text-center">
 												<th>Sl</th>
@@ -200,7 +228,6 @@
 											</tr>
 											@endforeach
 										</tbody>
-
 										@php
 										$cl_balance = $supplier_ob + $ledgers->sum('credit') - $ledgers->sum('debit');
 										@endphp
@@ -238,35 +265,55 @@
 			</div>
 		</div>
 	</div>
-
 	@endsection
 
-
 	@section('page-script')
+	<script src="https://unpkg.com/xlsx/dist/xlsx.full.min.js"></script>
     <script type="text/javascript">
-     $(document).ready(function(){
+    $(document).ready(function(){
         $('body').addClass('sidebar-main');
-    });
-        function getShortDetails(element) {
-            $.dialog({
-                title: (element.attr('data-entry-type'))+" Voucher #"+(element.attr('data-code')),
-                content: "url:{{ url('accounting/entries') }}/"+(element.attr('data-id'))+"?short-details",
-                animation: 'scale',
-                columnClass: 'col-md-12',
-                closeAnimation: 'scale',
-                backgroundDismiss: true
-            });
-        }
-        function ShowTransactionSource(id) {
-            $.dialog({
-                title: 'Transaction Source',
-                content: 'url:{{ url('accounting/entries') }}/'+id+'?source',
-                animation: 'scale',
-                columnClass: 'medium',
-                closeAnimation: 'scale',
-                backgroundDismiss: true,
-            });
-        }
+		$('#table_data').DataTable( {
+			dom: 'Bfrtip',
+			buttons: [
+				'copyHtml5',
+				'excelHtml5',
+				'csvHtml5',
+				'pdfHtml5'
+			],
+			searching: false, 
+			paging: false, 
+			info: false
+		});
+    });	
+	
+	$("#excel_export").click(function(e){
+		var fileName = "Supplier Ledger";
+		var fileType = "xlsx";
+		var table_obj = document.getElementById("exportable_table");
+		var wb = XLSX.utils.table_to_book(table_obj, {sheet: "Sheet JS"});
+		return XLSX.writeFile(wb, null || fileName + "." + (fileType || "xlsx"));
+	});
+
+	function getShortDetails(element) {
+		$.dialog({
+			title: (element.attr('data-entry-type'))+" Voucher #"+(element.attr('data-code')),
+			content: "url:{{ url('accounting/entries') }}/"+(element.attr('data-id'))+"?short-details",
+			animation: 'scale',
+			columnClass: 'col-md-12',
+			closeAnimation: 'scale',
+			backgroundDismiss: true
+		});
+	}
+	function ShowTransactionSource(id) {
+		$.dialog({
+			title: 'Transaction Source',
+			content: 'url:{{ url('accounting/entries') }}/'+id+'?source',
+			animation: 'scale',
+			columnClass: 'medium',
+			closeAnimation: 'scale',
+			backgroundDismiss: true,
+		});
+	}
     </script>
 	@endsection
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\StoreInventory;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Packages\QueryExtra\QueryExtra;
 use DB;
 
 class WashColorAssignController extends Controller

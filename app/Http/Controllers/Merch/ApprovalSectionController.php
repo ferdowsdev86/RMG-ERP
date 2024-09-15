@@ -16,7 +16,7 @@ class ApprovalSectionController extends Controller
     {
         $getData = MrCommonApproval::select('id', 'notified_id', 'approval_name', 'description', 'permission')
             // ->whereNotIn('approval_name', ['cf_bill', 'tt_rtgs_bill', 'sales_contract_amend'])
-            ->whereIn('approval_name', ['pi_tt_payment', 'bill_approval', 'order_costing','tt_rtgs_bill'])
+            ->whereIn('approval_name', ['pi_tt_payment', 'bill_approval', 'order_costing', 'tt_rtgs_bill', 'courier_document_approval'])
             ->where('status', 0)
             ->get();
         if(!auth()->user()->hasRole('Super Admin')){
@@ -35,6 +35,8 @@ class ApprovalSectionController extends Controller
                     $url = url('merch/style/style-approval-list');
                 }elseif($k == 'order_costing'){
                     $url = url('merch/order/costing-approval-list');
+                }elseif($k == 'courier_document_approval'){
+                    $url = url('accounting/courier-document-approval');
                 }elseif($k == 'sales_contract_amend'){
                     $url = url('merch/sales_contract/sales_contract_list');
                 }elseif($k == 'pi_tt_payment'){
@@ -49,12 +51,14 @@ class ApprovalSectionController extends Controller
                     $name = "Row Materials TT/RTGS";
                 }elseif($k == 'sales_contract_amend'){
                     $name = 'Sales Contract';
+                }elseif($k == 'courier_document_approval'){
+                    $name = 'Courier Document';
                 }elseif($k == 'bill_approval' || $k == 'tt_rtgs_bill'){
                     $name = 'Bill Tracking';
                 }else{
                     $name = $k;
                 }
-                $p->name = $name;
+                $p->name = @$name;
                 return $p;
             });
 

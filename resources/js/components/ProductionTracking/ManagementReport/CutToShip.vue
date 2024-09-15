@@ -86,8 +86,9 @@
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.pi_qty }}</td>
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.receive_qty }}</td>
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.issue_consumption }}</td>
-                                                    <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.issue_qty }}</td>
-                                                    <td style="text-align:center;" :style="po.bg_color">{{ po.po_no }}</td>
+                                                    <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.issue_qty }}</td>                                                    
+                                                    <td v-if="po.ref_pos" data-toggle="tooltip" data-placement="right" :title="`Ref Po: ${po.ref_pos}`" style="text-align:center; cursor: pointer;" class="text-yellow" :style="po.bg_color">{{ po.po_no }}</td>
+                                                    <td v-else style="text-align:center;" :style="po.bg_color">{{ po.po_no }}</td>
                                                     <td style="text-align:center;" :style="po.bg_color">{{ po.clr_name }}</td>
                                                     <td style="text-align:center;" :style="po.bg_color">
                                                         {{ po.po_ex_fty }}

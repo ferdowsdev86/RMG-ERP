@@ -408,6 +408,23 @@
                                     </tbody>
                                 </table>
 
+                                <template v-if="parseInt(viewData.bill_receive_type) === 115">
+                                    <table class="table table-bordered table-sm">
+                                        <tbody>
+                                            <tr class="text-center">
+                                                <th v-for="(jdtdt, jdt) in JSON.parse(viewData.json_data)" :key="jdt">
+                                                    {{ jdtdt.key }}
+                                                </th>
+                                            </tr>
+                                            <tr>
+                                                <td v-for="(jdtdt2, jdt2) in JSON.parse(viewData.json_data)" :key="jdt2">
+                                                    {{ jdtdt2.value }}
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </template>
+
                                 <table class="table table-bordered table-sm ">
                                     <tbody>
                                         <template v-if="viewData.com_invoice.length > 0">

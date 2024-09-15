@@ -14,12 +14,28 @@ use App\Models\PmsModels\Accounts\ChequeRegister;
 use App\Models\Commercial\Setup\ShippingCompany;
 use App\Notifications\BillReceive\BillSubmissionNotification;
 
-use App\Models\Inventory\MrOrderEntry;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\Merch\BomCosting;
+use App\Models\Merch\BomOtherCosting;
+use App\Models\Merch\MrTnaAction;
+use App\Models\Merch\OperationCost;
+use App\Models\Merch\OrderBomCostingBooking;
+use App\Models\Merch\OrderBomOtherCosting;
+use App\Models\Merch\OrderEntry;
+use App\Models\Merch\OrderOperationNCost;
+use App\Models\Merch\Reservation;
+use App\Models\Merch\StyleSizeGroup;
+use App\Models\Merch\TnaLibrary;
+use App\Models\BillTracking\BillReceive;
+use App\Models\BillTracking\BillReceiveFile;
+use App\Models\BillTracking\BillReceiveHistory;
+
+use App\Models\Inventory\MrOrderEntry;
 use App\Models\Merch\MrPurchaseOrder;
 use App\Models\Merch\SampleShipment;
 use App\Models\PmsModels\Accounts\Entry;
 use App\Models\PmsModels\Accounts\EntryItem;
+use App\Models\Merch\Style;
 
 class SampleCourierController extends Controller{
 
@@ -27,6 +43,343 @@ class SampleCourierController extends Controller{
 
     public function __construct(FinanceService $financeService){
         $this->financeService = $financeService;
+    }
+
+    public function order_create(Request $request){
+        // return $request->all();
+        $input = $request->all();
+
+        $data["type"] = "error";
+        $data["stl_size_group"] = "";
+        $input["created_by"] = auth()->user()->id;
+        if (!isset($input["hr_unit_id"])) {
+            $input["hr_unit_id"] = $input["unit_id"];
+        } else {
+            $input["unit_id"] = $input["hr_unit_id"];
+        }
+        
+        if (!isset($input["b_id"])) {
+            $input["b_id"] = $input["mr_buyer_b_id"];
+        }
+        
+        // $input["mr_buyer_b_id"] = $input["b_id"];
+        // check order month to pcd 
+        $checkPcd = date('Y-m-25', strtotime('-1 month', strtotime($input['order_year_month'].'-01')));
+        /*if($checkPcd > $input['pcd']){
+            $data['error_type'] = 'pcd';
+            $data['message'] = 'Your PCD date must be at least or above '.$checkPcd.', based on the order month';
+            return response()->json($data);
+        }*/
+        // check season / gender
+        // if(!isset($request->mr_season_se_id) || (int)$request->mr_season_se_id  == 0){
+        //     $data['message'] = 'This style season not found';
+        //     return response()->json($data);
+        // }
+        DB::beginTransaction();
+        try {
+            $ordYearMonth = explode("-", $input["order_year_month"]);
+            $input["order_month"] = $ordYearMonth[1];
+            $input["order_year"] = $ordYearMonth[0];
+            if($input["res_year_month"] == null || $input["res_year_month"] == ''){
+                $input["res_year_month"] = $input['order_year_month'];
+            }
+            $resYearMonth = explode("-", $input["res_year_month"]);
+            $input["res_month"] = $resYearMonth[1];
+            $input["res_year"] = $resYearMonth[0];
+            if(!is_numeric((int)$input["res_month"])){
+                $input["res_month"] = $input["order_month"];
+                $input["res_year"] = $input["order_year"];
+            }
+
+            $order = OrderEntry::getResIdWiseOrder($input["res_id"]);
+            $orderQty = $order->sum ?? 0;
+            if ($input['order_type'] != '2') {
+                $input["res_quantity"] = $input["res_quantity"] + $orderQty;
+                // check reservation exists
+                if(isset($request->new_prd_type_id) && $request->new_prd_type_id != ''){
+                    $input['prd_type_id'] = $request->new_prd_type_id;
+                }
+                $getRes = Reservation::checkReservationIdWise($input);
+                // dd($getRes, $input);
+                if ($getRes != null) {
+                    $input["res_id"] = $getRes->id;
+                    $up = Reservation::findOrFail($input["res_id"]);
+                    $up->update($input);
+                } else {
+                    // create reservation
+                    $input["res_id"] = Reservation::create($input)->id;
+                }
+            }
+
+            // check & create order base on mr_style_stl_id
+            if (
+                $input["mr_style_stl_id"] == null ||
+                $input["mr_style_stl_id"] == ""
+            ) {
+                DB::rollback();
+                $data["message"] = "Style Not Found!";
+                return response()->json($data);
+            } else {
+                if ($input['order_type'] != '2') {
+                    $styleSizeGroup = StyleSizeGroup::getSizeGroupIdStyleWise(
+                        $input["mr_style_stl_id"]
+                    );
+                    if (!$styleSizeGroup) {
+                        DB::rollback();
+                        $data["stl_size_group"] = "not found";
+                        $data["message"] = "Size Group Not Found!";
+                        return response()->json($data);
+                    }
+                }
+            }
+
+            // check order qty > reservation qty
+            // if ($input['order_type'] != '2') {
+            //     if ($input["mr_buyer_b_id"] != '140' && $input["order_qty"] > $input["res_quantity"]) {
+            //         DB::rollback();
+            //         $data["message"] = "Order quantity can't be larger then Reservation Quantity!";
+            //         return response()->json($data);
+            //     }
+            // }
+
+            $input["bom_status"] = 0;
+            $input["costing_status"] = 0;
+            // order entry
+            $input["order_code"] = make_order_number($input, $input["order_year"]);
+            
+            // if($input["mr_buyer_b_id"] == '68'){
+            //     $checkOrder = OrderEntry::getCheckOrderExistsLevis($input);
+            // }else{
+            //     $checkOrder = OrderEntry::getCheckOrderExists($input);
+            // }
+
+            // dd($checkOrder);
+            // if ($checkOrder == true) {
+            //     DB::rollback();
+            //     $data["message"] = "Order Already Exists";
+            //     return response()->json($data);
+            // }
+
+            $style = Style::find($input["mr_style_stl_id"]);
+            $input["mr_team_id"] = $style->mr_team_id ?? null;
+            if ($input['order_type'] == '2') {
+                $input['costing_status'] = 1;
+                $input['bom_status'] = 1;
+            }
+
+            $order = OrderEntry::create($input);
+            $orderId = $order->order_id;
+
+            $tna_libraries = TnaLibrary::whereBetween("id", [2, 11])->get();
+            $order_tna_actions = [];
+            if (!$tna_libraries->isEmpty() && $orderId) {
+                foreach ($tna_libraries as $value) {
+                    $order_tna_actions[] = [
+                        "tna_action_id" => $orderId,
+                        "tna_action_type" => 2,
+                        "mr_tna_library_id" => $value->id,
+                        "created_by" => auth()->user()->id,
+                        "created_at" => date("Y-m-d H:i:s"),
+                    ];
+                }
+                if (count($order_tna_actions) > 0) {
+                    MrTnaAction::insert($order_tna_actions);
+                }
+            }
+            
+            // style BOM & Costing
+            $stlBomCosting = BomCosting::getStyleWiseItem(
+                $input["mr_style_stl_id"],
+                "all"
+            );
+            $order_qty = $input['order_qty'];
+            // Order BOM create
+            $orderBOMCosting = collect($stlBomCosting)->map(function ($q) use (
+                $orderId, $order_qty, $input
+            ) {
+                $bomNCosting = collect($q)->toArray();
+                $bomNCosting["stl_bom_id"] = $bomNCosting["id"];
+                $extraPer = ($q->consumption * $bomNCosting['extra_percent'])??0;
+                if($extraPer > 0){
+                    $extraQty = ($extraPer/100)??0;
+                    $extra_qty = number_format((float)$extraQty, 4, '.', '');
+                }else{
+                    $extra_qty = 0;
+                }
+                $unit_consumption = number_format((float)$extra_qty + $bomNCosting['consumption'], 4, '.', '');
+                $bomNCosting['precost_req_qty'] = number_format((float)$unit_consumption * $order_qty, 4, '.', '');
+                $bomNCosting['garments_qty'] = $order_qty;
+                $bomNCosting["order_id"] = $orderId;
+                $bomNCosting["created_by"] = auth()->user()->id;
+                unset($bomNCosting["id"]);
+                return $bomNCosting;
+            });
+            OrderBomCostingBooking::insert($orderBOMCosting->toArray());
+            // style Special operation
+            $getStlSP = OperationCost::getStyleIdWiseSpOperationInfo(
+                $input["mr_style_stl_id"],
+                2
+            )->toArray();
+
+            // order Special operation create
+            $orderSP = collect($getStlSP)->map(function ($q) use (
+                $input,
+                $orderId
+            ) {
+                $sp = collect($q)->toArray();
+                $sp["mr_order_entry_order_id"] = $orderId;
+                unset($sp["style_op_id"]);
+                return $sp;
+            });
+            OrderOperationNCost::insert($orderSP->toArray());
+            // style other costing
+            $styleOtherCosting = BomOtherCosting::getStyleIdWiseStyleOtherCosting(
+                $input["mr_style_stl_id"]
+            );
+            // order other costing create
+            $ordOtherCosting = collect($styleOtherCosting)->toArray();
+            $ordOtherCosting["mr_order_entry_order_id"] = $orderId;
+            unset($ordOtherCosting["id"]);
+            OrderBomOtherCosting::insert($ordOtherCosting);
+            // check/update/style product type
+            if(isset($request->new_prd_type_id) && isset($request->new_gmt_id)){
+                // update style
+                Style::where("stl_id", $request->mr_style_stl_id)->update([
+                    "stl_type" => "Bulk",
+                    "prd_type_id" => $request->new_prd_type_id,
+                    "gmt_id" => $request->new_gmt_id,
+                ]);
+                // update reservation
+                $resUp = Reservation::findOrFail($input["res_id"]);
+                $resUp->update(['prd_type_id'=>$request->new_prd_type_id]);
+                // update oracle style
+                // if(config('app.env') != 'local'){
+                //     $this->styleService->styleOrcStore($request->mr_style_stl_id);
+                // }
+            }else{
+                Style::where("stl_id", $request->mr_style_stl_id)->update([
+                    "stl_type" => "Bulk",
+                ]);
+            }
+
+            // order oracle store
+            // if(config('app.env') != 'local' && (float)$request->stl_sewing_smv > 0){
+            //     $this->orderOrcStore($request->mr_style_stl_id, $orderId);
+            // }
+            if (isset($input['order_type']) && $input['order_type'] == '2') {
+                $mr_order_size_qty =[];
+                if(isset($input['size_qty'])){
+                    foreach ($input['size_qty'] as $sKey => $sValue) {
+                        if (!isset($sValue) || $sValue == '0') {
+                            continue;
+                        }
+                        $mr_order_size_qty[]=[
+                            'order_id' => $orderId,
+                            'mr_product_size_id' => $sKey,
+                            'quantity' => $sValue,
+                        ];
+                    }
+                }
+                
+                if(!empty($mr_order_size_qty)){
+                    DB::table('mr_order_size_qty')->insert($mr_order_size_qty);
+                }
+                if(!empty($input['sales_contract'])){
+                    $sales_contact_amend = DB::table('cm_sales_contract_amend')->where('cm_sales_contract_id',$input['sales_contract'])->orderByDesc('amend_no')->first();
+
+                    if($sales_contact_amend)
+                    {
+                        // $contract_qty = $sales_contact_amend->contract_qty + $input['order_qty'];
+                        // DB::table('cm_sales_contract_amend')->where('id',$sales_contact_amend->id)->update(['contract_qty'=>$contract_qty]);
+                        DB::table('cm_sales_contract_order')->insert([
+                            'cm_sales_contract_id'=>$input['sales_contract'],
+                            'mr_order_entry_order_id' => $orderId,
+                            'order_qty' => $input['order_qty'],
+                            'stl_no' => $style->stl_no,
+                            'order_no' => $order->order_code,
+                            'order_fob' => 0,
+                            'additional_cost' =>0,
+                            'contract_fob' => 0,
+                            'contract_value' => 0,
+                            'cm_sales_contract_amend_id' => $sales_contact_amend->id,
+                            'destination' => '',
+                            'stl_id' => $input['mr_style_stl_id'],
+                            'fabric_article_id' => '',
+                            'fabric_art_name' => '',
+                            'fabric_supplier_id' => '',
+                            'fabric_supplier' => '',
+                            'order_exfactory_date' => '',
+                            'po_info' => '',
+                            'stl_garment_description' => '',
+                            'order_type'=> 2,
+                        ]);
+
+                        // dd($sales_contact_amend,DB::table('cm_sales_contract_amend')->where('id',$sales_contact_amend->id)->first());
+                    }
+
+                }
+            }
+            // $this->logFileWrite("Order Data Saved", $orderId);
+            
+            DB::commit();
+            $data['message'] = "Order Entry Successfully.";
+            $data['type'] = 'success';
+            if ($input['order_type'] == '2') {
+                $data['url'] = url("/merch/order-tracking/create?order_id=$orderId&type=sample");
+            }else{
+                // $data['url'] = url("/merch/orders?view=$orderId");
+                $data['url'] = url("merch/sample-courier/create");
+            }
+            return response()->json($data);
+        } catch (\Exception $e) {
+            DB::rollback();
+            $bug = $e->getMessage();
+            $data["type"] = "error";
+            $data["message"] = $bug;
+            return response()->json($data);
+        }
+    }
+
+    public function new_order(Request $request){
+        if (isset($request->stl_id) && $request->stl_id != "") {
+            $style = Style::getStyleIdWiseStyleInfo($request->stl_id, ["stl_id","stl_no","prd_type_id","mr_season_se_id","stl_year","mr_brand_br_id","mr_buyer_b_id","unit_id","stl_product_name","stl_smv", "gmt_id"]);
+
+            $season = season_by_id();
+            $productType = product_type_by_id();
+            $garmentsType = garment_type_by_id();
+            $brand = brand_by_id();
+            //$unitList = unit_by_id();
+            $unitList = collect(unit_by_id())
+                ->whereNotIn('hr_unit_id', [4,5,9])
+                ->pluck("hr_unit_name", "hr_unit_id")
+                ->toArray();
+            $prodUnitList = DB::table('hr_unit')
+                ->whereIn('hr_unit_id', [1,2,3,8,17,16,18,19])
+                ->pluck("hr_unit_name", "hr_unit_id")
+                ->toArray();
+            
+            $buyerList = buyer_by_id();
+
+            $sales_contracts = DB::table('cm_sales_contract')->select('id','lc_contract_no')->where('mr_buyer_b_id',$style->mr_buyer_b_id)->get();
+            $contractId = collect($sales_contracts)->last()->id??'';
+            
+
+            $styleSizeGroup = DB::table('mr_stl_size_group as a')
+                ->leftJoin('mr_product_size as b', 'a.mr_product_size_group_id', 'b.mr_product_size_group_id')
+                ->where('a.mr_style_stl_id', $request->stl_id)
+                ->select('b.*')->get();
+            $styleSizeGroupFound = 'found';
+            if($styleSizeGroup->count()==0){
+                $styleSizeGroupFound = 'not_found';
+            }
+            $upPrdType = collect($productType)->where('status', 1)->pluck('prd_type_name', 'prd_type_id');
+            // $upGmType = collect($garmentsType)->where('status', 1);
+            $input['b_id'] = $style->mr_buyer_b_id;
+            $input['mr_season_se_id'] = $style->mr_season_se_id;
+            $order_code = make_order_number($input, date('Y'));
+            return view("merch.sample-courier.order-create", compact("style","season","productType","brand","unitList","buyerList","styleSizeGroup","styleSizeGroupFound","sales_contracts",'contractId', "garmentsType", "upPrdType", "prodUnitList", "order_code"));
+        }
+        return view("merch.sample-courier.order-create");
     }
 
     public function courier_bill_settlement(Request $e){
@@ -275,9 +628,17 @@ class SampleCourierController extends Controller{
     }
 
     //sample courier approval list
-    public function sacr_approval_list(){
-        $user = auth()->user();
-        $data['title'] = 'Courier Document Approval List';
+    public function courier_document_approval_list(){
+        $spid = $data['spid'] = isset($_GET['spid']) ? $_GET['spid'] : '';
+        $rcid = $data['rcid'] = isset($_GET['rcid']) ? $_GET['rcid'] : '';
+        $ccid = $data['ccid'] = isset($_GET['ccid']) ? $_GET['ccid'] : '';
+        $wbno = $data['wbno'] = isset($_GET['wbno']) ? $_GET['wbno'] : '';
+
+        $data['couriers'] = ShippingCompany::select('id', 'short_name as courier_service_name')->get(); //DB::table('mbmcomm.setup_courier_service_name')->get();
+        $data['units']  = unit_by_id()->values();
+        $data['buyers'] = buyer_by_id();
+        $data['reset'] = '';
+
         $qry = DB::table('mr_common_approval as mca')
         ->leftJoin('mr_sample_courier as msc', 'msc.id', 'mca.subject_id')
         ->leftJoin('hr_unit as unit', 'unit.hr_unit_id', 'msc.shipper_id')
@@ -300,19 +661,257 @@ class SampleCourierController extends Controller{
             'mca.status as mca_status',
             'mca.notified_id',
             'scsn.short_name as courier'
-        );
-        
-        $qry = $qry->when(auth()->user()->canany(['Courier Document Finance Bill Submission']),function($q){
-            $q->whereIn('msc.shipper_id',auth()->user()->unit_permissions());
-        });
+        )
+        ->where('mca.status', 0);
+        // ->when(auth()->user()->canany(['Courier Document Finance Bill Submission']),function($q){
+        //     $q->whereIn('msc.shipper_id', auth()->user()->unit_permissions());
+        // });
+
+        if($spid){
+            $data['reset'] = 1;
+            $qry = $qry->where('msc.shipper_id', $spid);
+        }
+
+        if($rcid){
+            $data['reset'] = 1;
+            $qry = $qry->where('msc.receiver_id', $rcid);
+        }
+
+        if($ccid){
+            $data['reset'] = 1;
+            $qry = $qry->where('msc.courier_company_id', $ccid);
+        }
+
+        if($wbno){
+            $data['reset'] = 1;
+            $qry = $qry->where('msc.way_bill_number', $wbno);
+        }
+
         $data['qry'] = $qry->get();
-        // dd($data['qry']);
-        //return $data['qry'];
         return view('merch.sample-courier.approval-list', $data);
     }
 
+    public function courier_document_bill(){
+        $spid = $data['spid'] = isset($_GET['spid']) ? $_GET['spid'] : '';
+        $rcid = $data['rcid'] = isset($_GET['rcid']) ? $_GET['rcid'] : '';
+        $ccid = $data['ccid'] = isset($_GET['ccid']) ? $_GET['ccid'] : '';
+        $wbno = $data['wbno'] = isset($_GET['wbno']) ? $_GET['wbno'] : '';
+
+        $data['couriers'] = DB::table('mr_sample_courier as msc')
+        ->join('mbmcomm.setup_shipping_company_name as sscn', 'sscn.id', 'msc.courier_company_id')
+        ->select('sscn.id', 'sscn.short_name as courier_service_name')
+        ->groupBy('msc.courier_company_id')
+        ->get();
+        
+        //ShippingCompany::select('id', 'short_name as courier_service_name')->get(); //DB::table('mbmcomm.setup_courier_service_name')->get();
+        $data['units']  = unit_by_id()->values();
+        $data['buyers'] = buyer_by_id();
+        $data['reset'] = '';
+        
+        $data['title'] = 'Courier Document Bill List';
+        $qry = DB::table('mr_sample_courier as msc')
+        ->leftJoin('hr_unit as unit', 'unit.hr_unit_id', 'msc.shipper_id')
+        ->leftJoin('mr_buyer as buyer', 'buyer.b_id', 'msc.receiver_id')
+        ->leftJoin('mr_order_entry as moe', 'moe.order_id', 'msc.order_details')
+        ->leftJoin('mr_style as mst', 'mst.stl_id', 'moe.mr_style_stl_id')
+        ->leftJoin('buyer_addresses as ba', 'ba.id', 'msc.destination_id')
+        ->leftJoin('mr_country as mc', 'mc.cnt_id', 'msc.destination_id')
+        ->leftJoin('mbmcomm.setup_shipping_company_name as scsn', 'scsn.id', 'msc.courier_company_id')
+        ->select(
+            'msc.*',
+            'unit.hr_unit_short_name as shipper',
+            'buyer.b_shortname as buyer',
+            'moe.order_code',
+            'mst.stl_no',
+            'ba.address',
+            'mc.cnt_name as country',
+            'scsn.short_name as courier'
+        );
+
+        if($spid){
+            $data['reset'] = 1;
+            $qry = $qry->where('msc.shipper_id', $spid);
+        }
+
+        if($rcid){
+            $data['reset'] = 1;
+            $qry = $qry->where('msc.receiver_id', $rcid);
+        }
+
+        if($ccid){
+            $data['reset'] = 1;
+            $qry = $qry->where('msc.courier_company_id', $ccid);
+        }
+
+        if($wbno){
+            $data['reset'] = 1;
+            $qry = $qry->where('msc.way_bill_number', $wbno);
+        }
+        
+        $qry = $qry->when(auth()->user()->canany(['Courier Document Finance Bill Submission']),function($q){
+            $q->whereIn('msc.shipper_id', auth()->user()->unit_permissions());
+        });
+        $data['qry'] = $qry->get();
+        return view('merch.sample-courier.document-bill-list', $data);
+    }
+
     public function courier_document_bill_submit(Request $e){
-        DB::beginTransaction();
+        $error = true;
+        $msg = 'Error: ';
+        $back = url()->previous();
+
+        $wb_json_data = [];
+        $cost_center_id = $nextProcess = "";
+        $users = [];
+        for($pb = 0; $pb < count($e->way_bill_id); $pb++){
+            $approval = MrCommonApproval::with('process_details')->where('subject_id', $e->way_bill_id[$pb])->where('permission', 'Courier Document Finance Bill Submission')->where('status', 0)->where('stage_status', 2);
+
+            $approval = MrCommonApproval::with('process_details')->findOrFail($approval->first()->id);
+            $approval->update([
+                'status' => 1,
+                'causer_id' =>  auth()->user()->id,
+                'updated_by' => auth()->user()->id
+            ]);
+
+            $getProcess = MrSampleCourier::getCourierDocumentProcess();
+            $approvalProcess = collect($getProcess->active_process)->keyBy('permission');
+            $approvalProcessKeys = array_keys($approvalProcess->toArray());
+
+            if($approval->status == 1){
+                $notification_data = [];
+
+                $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1];
+                $nextProcess = $approvalProcess[$nextPermission];
+                //$qry->status = 4;
+                
+                $pbdt = MrSampleCourier::find($e->way_bill_id[$pb]);
+                $pbdt->status           = 4;
+                $pbdt->invoice_number   = $e->invoice_number;
+                $pbdt->invoice_date     = $e->invoice_date;
+                $pbdt->weight           = $e->weight[$pb];
+                $pbdt->rate             = $e->rate[$pb];
+                $pbdt->total_price      = $e->total_price[$pb];
+                $pbdt->currency_id      = $e->currency_id;
+                $pbdt->save();
+                $cost_center_id = $pbdt->cost_center_id;
+
+                $wb_json_data = [
+                    ['key' => 'Buyer', 'value' => $e->buyer[$pb]],
+                    ['key' => 'Destination', 'value' => $e->country[$pb]],
+                    ['key' => 'Way Bill Number', 'value' => $pbdt->way_bill_number],
+                    ['key' => 'Order Code', 'value' => $pbdt->order_details],
+                    ['key' => 'Weight', 'value' => $pbdt->weight],
+                    ['key' => 'Rate', 'value' => $pbdt->rate],
+                    ['key' => 'Total Price', 'value' => $pbdt->total_price]                    
+                ];
+            }
+        }
+
+        //process bill receive module        
+        $courier = ShippingCompany::find($e->doc_sub_courier_id);
+        $billReceive = [
+            'code'              => 'BL'.date('ymdHis'),
+            'invoice_no'        => $e->invoice_number,
+            'bill_receive_type' => 115,
+            'department_id'     => auth()->user()->employee->as_department_id,
+            'amount'            => $e->invoice_amount,
+            'status'            => 5,
+            'remarks'           => $e->comment,
+            'currency'          => $e->currency_id,
+            'cost_center'       => $cost_center_id,
+            'unit_id'           => $e->doc_sub_unit_id,
+            'supplier_id'       => $e->doc_sub_courier_id,
+            'supplier_name'     => $courier->short_name,
+            'supplier_type'     => 'App\Models\Merch\MrSampleCourier',
+            'bill_of_date'      => $e->doc_sub_invoice_date ? $e->doc_sub_invoice_date : date('Y-m-d'),
+            'created_by'        => auth()->user()->id,
+            'author_id'         => auth()->user()->id,
+            'subject_type'      => 'App\Models\Merch\MrSampleCourier',
+            'json_data'         => json_encode($wb_json_data)
+        ];
+        
+        $result = BillReceive::create($billReceive);
+        BillReceiveHistory::create([
+            'bill_recieve_id' => $result->id,
+            'status' => 0,
+            'receive_status' => 0,
+            'comment' => 'New Bill Created',
+            'date' => date('Y-m-d'),
+            'created_by' => auth()->user()->id
+        ]);
+
+        $path = 'assets/files/BillTracking/BillReceive/' . date('ymdHis') . '/';
+        if (!is_dir($path)) {
+            mkdir($path, 0755, true);
+        }
+        if($e->file('invoice_file')){
+            $ext = $e->invoice_file->getClientOriginalExtension();
+            $filename = uniqid() .'.'. $ext;
+
+            $e->invoice_file->move(public_path($path), $filename);
+            $dir = $path . $filename;
+            $bill_receive_file[] = [
+                'bill_receive_id' => $result->id,
+                'file_path' => $dir,
+                'file_name' => preg_replace('/[^a-zA-Z0-9.]/','-', $e->invoice_file->getClientOriginalName()),
+                'extension' => $ext
+            ];
+
+            DB::table('mbm_bt.bill_receive_file')->insert($bill_receive_file);
+            if(DB::table('mbm_bt.bill_receive_file')->where('bill_receive_id',$result->id)->count() > 0){
+                BillReceive::findOrFail($result->id)->update(['file_path' => 1]);
+            }
+        }
+        
+        $comment = 'Bill Submitted and Sent For Audit';
+        if($nextProcess != null){
+            $approve_data_exist = !MrCommonApproval::where('approval_name', 'bill_approval')
+            ->where('permission', $nextProcess['permission'])
+            ->where('status', 0)
+            ->where('subject_id', $result->id)
+            ->exists();
+            
+            if($approve_data_exist){
+                $users =  User::permission($nextProcess['permission'])->get();                
+                $approval = array(
+                    'process_id' => $nextProcess['id'],
+                    'approval_name' => 'bill_approval',
+                    'description' => $comment,
+                    'subject_type' => 'App\Models\BillTracking\BillReceive',
+                    'subject_id' => $result->id,
+                    'causer_type' => 'App\User',
+                    'status' => 0,
+                    'position' => 1, //$nextPermission,
+                    'stage_status' => $nextProcess['serial'],
+                    'permission' => $nextProcess['permission'],
+                    'created_by' => auth()->user()->id,
+                    'created_at' => date('Y-m-d H:i:s')
+                );
+
+                $notified_users = [];
+                foreach ($users as $user) {
+                    array_push($notified_users,$user->id);
+                }
+                $approval['notified_id'] = implode(",",$notified_users);        
+                MrCommonApproval::insertOrIgnore($approval);
+            }
+        }
+
+        $error = false;
+        $msg = 'Success';
+
+        return response()->json([
+            'error' => $error,
+            'msg' => $msg,
+            'back' => $back
+        ]);
+        
+        // return response()->json([
+        //     'error' => true,
+        //     'msg' => 'Error: '. json_encode($e->all())
+        // ]);
+
+        //DB::beginTransaction();
         
         try{
             //starting operation of document bill
@@ -328,13 +927,14 @@ class SampleCourierController extends Controller{
             // ]);
 
             if($approval->status == 0){
-                $qry = MrSampleCourier::find($approval->subject_id);
+                //$qry = MrSampleCourier::find($approval->subject_id);
                 $approval->update([
                     'status' => 1,
                     'causer_id' =>  auth()->user()->id,
                     'updated_by' => auth()->user()->id
                 ]);
 
+                $next_id = "";
                 $getProcess = MrSampleCourier::getCourierDocumentProcess();
                 $approvalProcess = collect($getProcess->active_process)->keyBy('permission');
                 $approvalProcessKeys = array_keys($approvalProcess->toArray());
@@ -353,119 +953,239 @@ class SampleCourierController extends Controller{
                         if(auth()->user()->canany(['Courier Document HOD']) && $approval->permission == 'Courier Document HOD'){
                             $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1];
                             $nextProcess = $approvalProcess[$nextPermission];
-                            $qry->status = 3;
+                            //$qry->status = 3;
                             $notification_data['url'] = url('accounting/courier-bill');
-                            $notification_data['title'] = "Courier Document Bill Sent For Audit. Invoice No: ".$qry->invoice_no;
+                            $notification_data['title'] = "Courier Document Bill Sent For Audit. Invoice No: ".$e->invoice_number;
                             $comment = 'Bill Submitted and Sent For Audit';
-
-                            // return response()->json([
-                            //     'error' => true,
-                            //     'msg' => '3. '. $qry->status.' '.$approval->permission
-                            // ]);
-
                         } else if(auth()->user()->canany(['Courier Document Finance Bill Submission']) && $approval->permission == 'Courier Document Finance Bill Submission'){
                             $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1];
                             $nextProcess = $approvalProcess[$nextPermission];
-                            $qry->status = 4;
+                            //$qry->status = 4;
                             $notification_data['url'] = url('accounting/courier-bill');
-                            $notification_data['title'] = "Courier Document Bill Sent For Audit. Invoice No: ".$qry->invoice_no;
+                            $notification_data['title'] = "Courier Document Bill Sent For Audit. Invoice No: ".$e->invoice_number;
                             $comment = 'Bill Submitted and Sent For Audit';
 
-                            // return response()->json([
-                            //     'error' => true,
-                            //     'msg' => '4. '. $qry->status.' '.$approval->permission
-                            // ]);
-                        } else if(auth()->user()->canany(['Courier Document Audit']) && $approval->permission == 'Courier Document Audit'){
-                            $nextPermission = end($approvalProcessKeys);
-                            $nextProcess = $approvalProcess[$nextPermission];
-                            $qry->status = 6;
-                            $notification_data['url'] = url('accounting/courier-bill');
-                            $notification_data['title'] = "New Courier Document Bill Sent For Settlement. Invoice No: ".$qry->invoice_no;
-                            $comment = 'Audit Approved And Sent For Settlement';
-                        } else if (auth()->user()->canany(['Courier Document Finance Settlement']) && $approval->permission == 'Courier Document Finance Settlement'){
-                            $qry->status = 7;
-                            $qry->remarks = 'Fiance Settlement Done';
-                            $nextProcess = null;
-                        }
+                            //process 
+                            $wb_json_data = [];
+                            $cost_center_id = "";
+                            for($pb = 0; $pb < count($e->way_bill_id); $pb++){
+                                $pbdt = MrSampleCourier::find($e->way_bill_id[$pb]);
+                                $pbdt->status           = 4;
+                                $pbdt->invoice_number   = $e->invoice_number;
+                                $pbdt->invoice_date     = $e->invoice_date;
+                                $pbdt->weight           = $e->weight[$pb];
+                                $pbdt->rate             = $e->rate[$pb];
+                                $pbdt->total_price      = $e->total_price[$pb];
+                                $pbdt->save();
+                                $cost_center_id = $pbdt->cost_center_id;
+                                $next_id = $pbdt->id;
 
-                        $qry->invoice_number = $e->invoice_number;
-                        $qry->invoice_date = $e->invoice_date;
-                        $qry->invoice_value = $e->invoice_value;
-                        $path = "uploads";
-                        if($e->file('invoice_file')){
-                            $ext = $e->invoice_file->getClientOriginalExtension();
-                            $invoice_file = uniqid() .'.'. $ext;
+                                $wb_json_data[] = [
+                                    'sample_courier_id'   => $pbdt->id,
+                                    'way_bill_no'   => $pbdt->way_bill_number,
+                                    'order_codes'   => $pbdt->order_details,
+                                    'weight'        => $pbdt->weight,
+                                    'rate'          => $pbdt->rate,
+                                    'total_price'   => $pbdt->total_price
+                                ];
+                            }
 
-                            if($qry->invoice_file){
-                                $exists = File::exists($qry->invoice_file);
-                                if($exists){
-                                    @unlink($qry->invoice_file);
+                            //process bill receive module
+                            
+                            $courier = ShippingCompany::find($e->doc_sub_courier_id);
+
+                            $billReceive = [
+                                'code'              => 'BL'.date('ymdHis'),
+                                'invoice_no'        => $e->invoice_number,
+                                'bill_receive_type' => 115,
+                                'department_id'     => auth()->user()->employee->as_department_id,
+                                'amount'            => $e->invoice_amount,
+                                'remarks'           => $e->comment,
+                                'cost_center'       => $cost_center_id,
+                                'unit_id'           => $e->doc_sub_unit_id,
+                                'supplier_id'       => $e->doc_sub_courier_id,
+                                'supplier_name'     => $courier->short_name,
+                                'supplier_type'     => 3,
+                                'bill_of_date'      => $e->doc_sub_invoice_date ? $e->doc_sub_invoice_date : date('Y-m-d'),
+                                'created_by'        => auth()->user()->id,
+                                'author_id'         => auth()->user()->id,
+                                'subject_type'      => 'App\Models\Merch\MrSampleCourier',
+                                'json_data'         => json_encode($wb_json_data)
+                            ];
+                            
+                            $result = BillReceive::create($billReceive);
+
+                            BillReceiveHistory::create([
+                                'bill_recieve_id' => $result->id,
+                                'status' => 0,
+                                'receive_status' => 0,
+                                'comment' => 'New Bill Created',
+                                'date' => date('Y-m-d'),
+                                'created_by' => auth()->user()->id
+                            ]);
+
+                            $path = 'assets/files/BillTracking/BillReceive/' . date('ymdHis') . '/';
+                            if (!is_dir($path)) {
+                                mkdir($path, 0755, true);
+                            }
+                            if($e->file('invoice_file')){
+                                $ext = $e->invoice_file->getClientOriginalExtension();
+                                $filename = uniqid() .'.'. $ext;
+
+                                $e->invoice_file->move(public_path($path), $filename);
+                                $dir = $path . $filename;
+                                $bill_receive_file[] = [
+                                    'bill_receive_id' => $result->id,
+                                    'file_path' => $dir,
+                                    'file_name' => preg_replace('/[^a-zA-Z0-9.]/','-', $e->invoice_file->getClientOriginalName()),
+                                    'extension' => $ext
+                                ];
+
+                                DB::table('mbm_bt.bill_receive_file')->insert($bill_receive_file);
+
+                                if(DB::table('mbm_bt.bill_receive_file')->where('bill_receive_id',$result->id)->count() > 0){
+                                    BillReceive::findOrFail($result->id)->update(['file_path' => 1]);
                                 }
                             }
 
-                            $qry->invoice_file = $path.'/'.$invoice_file;
-                            $e->invoice_file->move($path, $invoice_file);
+                            $error = false;
+                            $msg = 'Success';
+
+                        } else if(auth()->user()->canany(['Courier Document Audit']) && $approval->permission == 'Courier Document Audit'){
+                            $nextPermission = end($approvalProcessKeys);
+                            $nextProcess = $approvalProcess[$nextPermission];
+                            //$qry->status = 6;
+                            $notification_data['url'] = url('accounting/courier-bill');
+                            $notification_data['title'] = "New Courier Document Bill Sent For Settlement. Invoice No: ".$e->invoice_number;
+                            $comment = 'Audit Approved And Sent For Settlement';
+                        } else if (auth()->user()->canany(['Courier Document Finance Settlement']) && $approval->permission == 'Courier Document Finance Settlement'){
+                            //$qry->status = 7;
+                            //$qry->remarks = 'Fiance Settlement Done';
+                            $nextProcess = null;
                         }
 
-                        $qry->save();
+                        //$qry->save();
 
-                        if($nextProcess != null){
-                            $approve_data_exist = !MrCommonApproval::where('approval_name',$approval->approval_name)
-                            ->where('permission', $nextProcess['permission'])
-                            ->where('status', 0)
-                            ->where('subject_id', $qry->id)
-                            ->exists();
-                        }
+                        //process bill receive 
 
-                        if($nextProcess != null && $approve_data_exist){
-                            $users =  User::permission($nextProcess['permission'])->get();
+                        // if($nextProcess != null){
+                        //     $approve_data_exist = !MrCommonApproval::where('approval_name',$approval->approval_name)
+                        //     ->where('permission', $nextProcess['permission'])
+                        //     ->where('status', 0)
+                        //     ->where('subject_id', $next_id)
+                        //     ->exists();
+                        // }
+
+                        // if($nextProcess != null && $approve_data_exist){
+                        //     $users =  User::permission($nextProcess['permission'])->get();
                             
-                            $approval = array(
-                                'process_id' => $nextProcess['id'],
-                                'approval_name' => $approval->approval_name,
-                                'description' => $comment,
-                                'subject_type' => $approval->subject_type,
-                                'subject_id' => $approval->subject_id,
-                                'causer_type' => 'App\User',
-                                'status' => 0,
-                                'position' => 1, //$nextPermission,
-                                'stage_status' => $nextProcess['serial'],
-                                'permission' => $nextProcess['permission'],
-                                'created_by' => auth()->user()->id,
-                                'created_at' => date('Y-m-d H:i:s')
-                            );
-                            $notified_users = [];
-                            foreach ($users as $user) {
-                                array_push($notified_users,$user->id);
-                            }
-                            $approval['notified_id'] = implode(",",$notified_users);
+                        //     $approval = array(
+                        //         'process_id' => $nextProcess['id'],
+                        //         'approval_name' => $approval->approval_name,
+                        //         'description' => $comment,
+                        //         'subject_type' => $approval->subject_type,
+                        //         'subject_id' => $approval->subject_id,
+                        //         'causer_type' => 'App\User',
+                        //         'status' => 0,
+                        //         'position' => 1, //$nextPermission,
+                        //         'stage_status' => $nextProcess['serial'],
+                        //         'permission' => $nextProcess['permission'],
+                        //         'created_by' => auth()->user()->id,
+                        //         'created_at' => date('Y-m-d H:i:s')
+                        //     );
+                        //     $notified_users = [];
+                        //     foreach ($users as $user) {
+                        //         array_push($notified_users,$user->id);
+                        //     }
+                        //     $approval['notified_id'] = implode(",",$notified_users);
 
-                            // return response()->json([
-                            //     'error' => false,
-                            //     'msg' => $approval,
-                            // ]);
+                        //     // return response()->json([
+                        //     //     'error' => false,
+                        //     //     'msg' => $approval,
+                        //     // ]);
 
-                            MrCommonApproval::insertOrIgnore($approval);
-                        }
+                        //     MrCommonApproval::insertOrIgnore($approval);
+                        // }
                     }
                 }
             }
-            DB::commit();
+            //DB::commit();
         } catch (\Throwable $th) {
-            DB::rollback();
-            $data['msg'] = $th->getMessage();
+            //DB::rollback();
+            $msg = $th->getMessage();
         } 
         
         return response()->json([
-            'error' => false,
-            'msg' => 'Courier Document Bill successfully saved',
-            'back' => url()->previous()
+            'error' => $error,
+            'msg' => $msg,
+            'back' => $back
         ]);
 
         return response()->json([
             'error' => true,
             'msg' => 'Error: '. dd($qry)
         ]);
+    }
+
+    public function get_courier_sample_document_list(Request $e){
+        $qry = DB::table('mr_sample_courier as msc')
+        ->leftJoin('hr_unit as unit', 'unit.hr_unit_id', 'msc.shipper_id')
+        ->leftJoin('mr_buyer as buyer', 'buyer.b_id', 'msc.receiver_id')
+        ->leftJoin('mr_order_entry as moe', 'moe.order_id', 'msc.order_details')
+        ->leftJoin('mr_style as mst', 'mst.stl_id', 'moe.mr_style_stl_id')
+        ->leftJoin('buyer_addresses as ba', 'ba.id', 'msc.destination_id')
+        ->leftJoin('mr_country as mc', 'mc.cnt_id', 'msc.destination_id')
+        ->leftJoin('mbmcomm.setup_shipping_company_name as scsn', 'scsn.id', 'msc.courier_company_id')
+        ->select(
+            'msc.*',
+            'unit.hr_unit_short_name as shipper',
+            'buyer.b_shortname as buyer',
+            'moe.order_code',
+            'mst.stl_no',
+            'ba.address',
+            'mc.cnt_name as country',
+            'scsn.short_name as courier'
+        );
+
+        if(isset($e->spid)){
+            $qry = $qry->where('msc.shipper_id', $e->spid);
+        }
+
+        if(isset($e->rcid)){
+            $qry = $qry->where('msc.receiver_id', $e->rcid);
+        }
+
+        if(isset($e->ccid)){
+            $qry = $qry->where('msc.courier_company_id', $e->ccid);
+        }
+
+        if(isset($e->wbno)){
+            $qry = $qry->where('msc.way_bill_number', $e->wbno);
+        }
+
+        if ($e->per_page == 'All' && $qry->count() > 0) {
+            $per_page = $qry->count();
+        } else if ($e->per_page == 'All' && $qry->count() == 0) {
+            $per_page = 1;
+        } else {
+            $per_page = $e->per_page;
+        }
+
+        $qry = $qry->paginate($per_page);
+        return new QueryBuilderBaseDataTableCollection($qry);
+    }
+
+    public function get_courier_countries($id){
+        $qry = DB::table('mbmcomm.courier_charges as cc')
+            ->leftJoin('mr_country as mc', 'mc.cnt_id', 'cc.country_id')
+            ->select(
+                'mc.cnt_id', 
+                'mc.cnt_name'
+            )
+            ->where('cc.courier_id', $id)
+            ->groupBy('cc.country_id')
+            ->get();
+        return $qry;
     }
 
     public function index(){
@@ -479,7 +1199,14 @@ class SampleCourierController extends Controller{
         $wbno = $data['wbno'] = isset($_GET['wbno']) ? $_GET['wbno'] : '';
         $data['reset'] = '';
 
-        $data['couriers'] = ShippingCompany::select('id', 'short_name as courier_service_name')->get(); //DB::table('mbmcomm.setup_courier_service_name')->get();
+        $data['couriers'] = DB::table('mbmcomm.setup_shipping_company_name as sscn')
+            ->join('mbmcomm.courier_charges as cc', 'cc.courier_id', 'sscn.id')
+            ->select(
+                'sscn.id',
+                'sscn.short_name as courier_service_name'
+            )
+            ->groupBy('cc.courier_id')
+            ->get();
         $data['units']  = unit_by_id()->values();
         $data['buyers'] = buyer_by_id();
         $data['title'] = 'Courier Document List';
@@ -523,11 +1250,29 @@ class SampleCourierController extends Controller{
         }
 
         $data['qry'] = $qry->get();
+
+        $data['units']  = unit_by_id()->values();
+        $data['buyers'] = buyer_by_id()->values();
+        $data['couriers'] = DB::table('mbmcomm.setup_shipping_company_name as sscn')
+            ->join('mbmcomm.courier_charges as cc', 'cc.courier_id', 'sscn.id')
+            ->select(
+                'sscn.id',
+                'sscn.short_name as courier_code'
+            )
+            ->groupBy('cc.courier_id')
+            ->get();
         return view('merch.sample-courier.index', $data);
     }
 
     public function create(){
-        $data['couriers'] = ShippingCompany::select('id', 'short_name as courier_service_name')->get(); //DB::table('mbmcomm.setup_courier_service_name')->get();
+        $data['couriers'] = DB::table('mbmcomm.setup_shipping_company_name as sscn')
+            ->join('mbmcomm.courier_charges as cc', 'cc.courier_id', 'sscn.id')
+            ->select(
+                'sscn.id',
+                'sscn.short_name as courier_code'
+            )
+            ->groupBy('cc.courier_id')
+            ->get();
         $data['countries'] = DB::table('mr_country')->get();
         $data['units']  = unit_by_id()->values();
         $data['buyers'] = buyer_by_id();
@@ -547,7 +1292,8 @@ class SampleCourierController extends Controller{
         )
         ->where('moe.mr_buyer_b_id', $id)
         ->where('moe.order_status', 'Active')
-        ->where('moe.order_type', 2)
+        ->where('moe.order_type', 6)
+        ->where('moe.sample_courier_document', 0)
         ->get();
 
         $data['orders'] = $orders;
@@ -568,7 +1314,15 @@ class SampleCourierController extends Controller{
         $data['buyers'] = buyer_by_id();
         $data['info'] = MrSampleCourier::find($id);
         $data['title'] = 'Courier Document Modify';
-        $data['couriers'] = ShippingCompany::select('id', 'short_name as courier_service_name')->get();
+        $data['couriers'] = DB::table('mbmcomm.setup_shipping_company_name as sscn')
+            ->join('mbmcomm.courier_charges as cc', 'cc.courier_id', 'sscn.id')
+            ->select(
+                'sscn.id',
+                'sscn.short_name as courier_code'
+            )
+            ->groupBy('cc.courier_id')
+            ->get();
+
         return view('merch.sample-courier.create', $data);
     }
 
@@ -582,11 +1336,13 @@ class SampleCourierController extends Controller{
             "status" => "required"
         ]);
 
+        $back_url = '';
         DB::beginTransaction();
         
         try{
             //starting operation of document bill
             $approval = MrCommonApproval::with('process_details')->findOrFail($e->id);
+            $approval_name = $approval->approval_name;
             if($approval->status == 0){
                 $qry = MrSampleCourier::find($approval->subject_id);
                 $coa_id = ShippingCompany::find($qry->courier_company_id);
@@ -628,6 +1384,8 @@ class SampleCourierController extends Controller{
                             $notification_title = "Courier Document Bill Submission";
                             $comment = '';
                             $users =  User::permission($nextProcess['permission'])->get();
+                            $approval_name = 'courier_document_bill';
+                            $back_url = 'accounting/courier-document-approval';
                         } else if(auth()->user()->canany(['Courier Document Finance Bill Submission']) && $approval->permission == 'Courier Document Finance Bill Submission'){
                             $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1];
                             $nextProcess = $approvalProcess[$nextPermission];
@@ -636,6 +1394,7 @@ class SampleCourierController extends Controller{
                             $notification_title = "Courier Document Bill Audit";
                             $comment = 'Bill Submitted and Sent For Audit';
                             $users =  User::permission($nextProcess['permission'])->get();
+                            $back_url = 'accounting/courier-bill';
                         } else if(auth()->user()->canany(['Courier Document Audit']) && $approval->permission == 'Courier Document Audit'){
                             $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1];
                             $nextProcess = $approvalProcess[$nextPermission];
@@ -711,7 +1470,7 @@ class SampleCourierController extends Controller{
                         if($nextProcess != null && $approve_data_exist){                            
                             $approval = array(
                                 'process_id' => $nextProcess['id'],
-                                'approval_name' => $approval->approval_name,
+                                'approval_name' => $approval_name,
                                 'description' => $comment,
                                 'subject_type' => $approval->subject_type,
                                 'subject_id' => $approval->subject_id,
@@ -753,7 +1512,7 @@ class SampleCourierController extends Controller{
         return response()->json([
             'error' => false,
             'msg' => 'Date successfully saved and sent to Finance',
-            'back' => url('accounting/courier-bill')
+            'back' => url($back_url)
         ]);
 
         // return response()->json([
@@ -766,26 +1525,30 @@ class SampleCourierController extends Controller{
         $info = DB::table('mr_sample_courier as msc')
         ->leftJoin('hr_unit as unit', 'unit.hr_unit_id', 'msc.shipper_id')
         ->leftJoin('mr_buyer as buyer', 'buyer.b_id', 'msc.receiver_id')
-        ->leftJoin('mr_order_entry as moe', 'moe.order_id', 'msc.order_details')
-        ->leftJoin('mr_style as mst', 'mst.stl_id', 'moe.mr_style_stl_id')
+        ->leftJoin('buyer_addresses as ba', 'ba.mr_buyer_id', 'msc.receiver_id')
+        //->leftJoin('mr_order_entry as moe', 'moe.order_id', 'msc.order_details')
+        //->leftJoin('mr_style as mst', 'mst.stl_id', 'moe.mr_style_stl_id')
         ->leftJoin('mr_country as mc', 'mc.cnt_id', 'msc.destination_id')
+        ->leftJoin('mbmcomm.setup_shipping_company_name as scsn', 'scsn.id', 'msc.courier_company_id')
         ->select(
             'msc.*',
             'unit.hr_unit_short_name as shipper',
             'buyer.b_shortname as buyer',
-            'moe.order_code',
-            'mst.stl_no',
-            //'ba.address',
-            'mc.cnt_name as country'
+            //'moe.order_code',
+            //'mst.stl_no',
+            'ba.address',
+            'mc.cnt_name as country',
+            'scsn.short_name as courier'
         )
         ->where('msc.id', $id)
         ->first();
         return response()->json($info);
     }
 
-    public function courier_document_to_hod(Request $e){
-        $qry = MrSampleCourier::find($e->id);
-        $approval_name = 'sample_courier';
+    public function courier_document_to_hod(Request $e, $id = null){
+        $id = $id ? $id : $e->id;
+        $qry = MrSampleCourier::find($id);
+        $approval_name = 'courier_document_approval';
         $description = 'Courier Document Created';
         
         $getProcess = MrSampleCourier::getCourierDocumentProcess();
@@ -840,25 +1603,48 @@ class SampleCourierController extends Controller{
 
     public function store(Request $e){
         $e->validate([
-            "way_bill_number" => "unique:mr_sample_courier,way_bill_number". ($e->id ? ",$e->id" : '')
+            "way_bill_number" => "required|unique:mr_sample_courier,way_bill_number". ($e->id ? ",$e->id" : '')
         ]);
         $cost_center = @$this->financeService->cost_center_by_unit_dept($e->shipper_id, auth()->user()->employee['as_department_id'])->id;
         $qry = $e->id ? MrSampleCourier::find($e->id) : new MrSampleCourier;
         $qry->cost_center_id = $cost_center;
         $qry->shipper_id = $e->shipper_id;
         $qry->receiver_id = $e->receiver_id;
-        $qry->order_details = $e->order_details;
+        //$qry->order_details = $e->order_details;
         $qry->way_bill_number = $e->way_bill_number;
         $qry->destination_id = $e->destination_id;
         $qry->buyer_address_id = $e->buyer_address;
-        $qry->order_qty = $e->order_qty;
-        $qry->weight = $e->weight;
+        //$qry->order_qty = $e->order_qty;
+        //$qry->weight = $e->weight;
         $qry->status = $e->id ? $qry->status : 0;
-        $qry->rate = $e->rate;
-        $qry->total_price = $e->total_price; //$e->weight * $e->rate;
+        //$qry->rate = $e->rate;
+        //$qry->total_price = $e->total_price; //$e->weight * $e->rate;
         $qry->courier_company_id = $e->courier_company_id;
         $qry->created_by = Auth::id();
         $qry->currency_id = '';
+
+        $order_codes = []; 
+        $codes = "";       
+        if($e->order_id){
+            for($i = 0; $i < count($e->order_code); $i++){
+                if($e->order_id[$i]){
+                    $order_codes[] = [
+                        "order_id" => $e->order_id[$i],
+                        "order_code" => $e->order_code[$i],
+                        "stl_no" => $e->stl_no[$i],
+                        "order_qty" => $e->order_qty[$i],
+                    ];  
+                    
+                    $codes .= $e->order_code[$i].', ';
+
+                    DB::table('mr_order_entry')->where('order_id', $e->order_id[$i])->update([
+                        'sample_courier_document' => 1
+                    ]);
+                }
+            }
+            $qry->order_json_data = json_encode($order_codes);
+            $qry->order_details = rtrim($codes, ", ");
+        }
         if($qry->save()){ 
             return response()->json([
                 'error' => false,

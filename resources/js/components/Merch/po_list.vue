@@ -64,6 +64,18 @@ export default {
                     render: row => this.attributes[row.unit_id]
                 },
                 {
+                    title: "Prod Unit",
+                    type: "select",
+                    options: [],
+                    key: "prod_unit",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    width: '100px',
+                    render: row => this.attributes[row.prod_unit]
+                },
+                {
                     title: "Buyer",
                     type: "text",
                     key: "mr_buyer_b_id",
@@ -357,6 +369,12 @@ export default {
         const unitColumn = this.columns.find(column => column.key === 'unit_id');
         if (unitColumn) {
             unitColumn.options = Object.keys(this.attributes).map(key => ({ value: key, label: this.attributes[key] }));
+        }
+
+        const unitOptions = Object.keys(this.attributes).map(key => ({ value: key, label: this.attributes[key] }));
+        const prodUnitColumn = this.columns.find(column => column.key === 'prod_unit');
+        if (prodUnitColumn) {
+            prodUnitColumn.options = unitOptions;
         }
     },
     computed: { },

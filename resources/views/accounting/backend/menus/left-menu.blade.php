@@ -87,6 +87,31 @@
                 @empty
                     <li> No Menu Data Found</li>
                 @endforelse
+
+                @if(auth()->user()->canany(['Manage Courier Bill', 'Courier Document Bills', 'Courier Bill Payment', 'Edit Courier Bill', 'View Courier Bill', 'Courier Bill List']) || $user->hasRole('Super Admin'))
+                    <li class="@if($segment2 == 'courier-bill') active @endif">
+                        <a href="#sample-courier" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">
+                            <i class="las la-address-book"></i><span>Courier Document</span>
+                            <i class="las la-angle-right iq-arrow-right"></i>
+                        </a>
+                        <ul id="sample-courier" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                            @if($user->can('Courier Document Bills') || $user->hasRole('Super Admin'))
+                                <li class="@if($segment2 == 'courier-bill' && $segment3=='') active @endif">
+                                    <a href="{{url('accounting/courier-bill')}}">
+                                        <i class="las la-list-ol"></i> Courier Bill List
+                                    </a>
+                                </li>
+                            @endif
+                            @if($user->can('Courier Bill Payment') || $user->hasRole('Super Admin'))
+                                <li class="@if($segment2 == 'courier-bill-payment' && $segment3 == '') active @endif">
+                                    <a href="{{url('accounting/courier-bill-payment')}}">
+                                        <i class="las la-list-ol"></i> Courier Bill Payment
+                                    </a>
+                                </li>
+                            @endif
+                        </ul>
+                    </li>
+                @endif
             </ul>
         </nav>
 

@@ -336,6 +336,13 @@
                    aria-expanded="false"><i class="las la-address-book"></i><span>Courier Document</span><i
                         class="las la-angle-right iq-arrow-right"></i></a>
                 <ul id="sample-courier" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                    @if($user->can('Create Courier Order') || $user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'sample-courier' && $segment3=='new-order') active @endif">
+                            <a href="{{url('merch/sample-courier/new-order')}}">
+                                <i class="las la-folder-plus"></i> Create New Order
+                            </a>
+                        </li>
+                    @endif
                     @if($user->can('Create Courier Document') || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'sample-courier' && $segment3=='create') active @endif">
                             <a href="{{url('merch/sample-courier/create')}}">

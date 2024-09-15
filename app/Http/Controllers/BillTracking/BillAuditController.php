@@ -6,9 +6,11 @@ use DB;
 use App\User;
 use App\Models\Hr\Unit;
 use Illuminate\Http\Request;
+use App\Services\Finance\FinanceService;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Cache;
 use App\Models\Merch\MrCommonApproval;
+use App\Models\Merch\MrSampleCourier;
 use App\Models\PmsModels\HrDepartment;
 use App\Models\BillTracking\BillReceive;
 use App\Models\PmsModels\Accounts\Entry;
@@ -26,9 +28,11 @@ class BillAuditController extends Controller
 {
 
     protected $billTrackingService;
-    public function __construct(BillTrackingService $billTrackingService)
+    protected $financeService;
+    public function __construct(BillTrackingService $billTrackingService, FinanceService $financeService)
     {
         $this->billTrackingService = $billTrackingService;
+        $this->financeService = $financeService;
         ini_set('zlib.output_compression', 1);
         ini_set('max_execution_time', 1000);
     }
@@ -61,9 +65,9 @@ class BillAuditController extends Controller
         // }else{
             // $query->where('status',0)
             $query->orderBy('status', 'asc')
-            ->whereIn('approval_name',['cf_bill','bill_approval','tt_rtgs_bill'])
+            ->whereIn('approval_name',['cf_bill','bill_approval','tt_rtgs_bill','courier_document_bill'])
             ->whereIn('permission',['Cost and Freight Bill Audit','Bill Approval Audit','Cost and Freight Bill Audit Head',
-            'Bill Approval Audit Head','TT RTGS Audit Head','TT RTGS Audit']);
+            'Bill Approval Audit Head','TT RTGS Audit Head','TT RTGS Audit','Courier Document Audit']);
         // }
         $query->where('notified_id','LIKE',"%".auth()->user()->id."%")
         ->when($request->filled('search'), function ($q) use ($request) {
@@ -157,6 +161,9 @@ class BillAuditController extends Controller
                 if($billReceive->bill->approval_process_id == 11){
                     $getProcess = BillReceive::getCFBillProcess();
                     $approvalProcess = collect($getProcess->active_process)->keyBy('permission');
+                }elseif($billReceive->bill->approval_process_id == 15){
+                    $getProcess = MrSampleCourier::getCourierDocumentProcess();
+                    $approvalProcess = collect($getProcess->active_process)->keyBy('permission');
                 }else{
                     $getProcess = BillReceive::getBillProcess();
                     $approvalProcess = collect($getProcess->active_process)->keyBy('permission');
@@ -180,7 +187,7 @@ class BillAuditController extends Controller
                             {
                                 $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+2];
                                 $nextProcess = $approvalProcess[$nextPermission];
-                            }elseif(in_array($approval['process_details']['permission'],['Cost and Freight Bill Audit Head','Bill Approval Audit Head'])){
+                            }elseif(in_array($approval['process_details']['permission'],['Cost and Freight Bill Audit Head','Bill Approval Audit Head','Courier Document Audit'])){
                                 $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1];
                                 $nextProcess = $approvalProcess[$nextPermission];
                             }
@@ -297,13 +304,53 @@ class BillAuditController extends Controller
                                         }
                                     }
                                 }else{
-                                    $journal = $this->billTrackingService->payable_create_journal($billReceive);
-                                    if($journal['status'] == false)
-                                    {
-                                        $data['type'] = 'error';
-                                        $data['message'] = $journal['message'];
-                                        DB::rollback();
-                                        return response()->json($data);
+                                    if($billReceive->bill_receive_type == 115){
+                                        $mbm_bt = DB::table('mbm_bt.bill_type')->find($billReceive->bill_receive_type);
+                                        $courir = DB::table('mbmcomm.setup_shipping_company_name')->find($billReceive->supplier_id);
+                                        //payable journal
+                                        $json_data = (object)[
+                                            'source_point' => 'Courier Bill',
+                                            'show_json_data' => 1,
+                                            'details' => [
+                                                ['key'=> 'Courier','value'=> $courir->short_name],
+                                                ['key'=> 'Invoice Number','value'=> $billReceive->invoice_no],
+                                                ['key'=> 'Amount','value'=> $billReceive->amount],
+                                                ['key'=> 'Date','value'=> $billReceive->bill_of_date]
+                                            ],
+                                            'subject_id' => $billReceive->id,
+                                            'subject_type' => 'courier-document-bill-payable'
+                                        ];
+
+                                        $item_data = [];
+                                        array_push($item_data, [
+                                            'cost_centre_id' => $billReceive->cost_center,
+                                            'chart_of_account_id' => $mbm_bt->coa_id, //5020214 - Courier Charge (Export)
+                                            'debit' => $billReceive->amount,
+                                            'credit' => 0,
+                                            'narration' => "Courier Bill Payable :: Courier - ". $courir->short_name,
+                                            'type' => 'courier-bill-payable',
+                                            'source' => $courir->payable_account_id,
+                                        ]);
+                                        array_push($item_data, [
+                                            'cost_centre_id' => $billReceive->cost_center,
+                                            'chart_of_account_id' => $courir->payable_account_id,
+                                            'debit' => 0,
+                                            'credit' => $billReceive->amount,
+                                            'narration' => "Courier Bill :: Courier - ". $courir->short_name,
+                                            'type' => 'courier-bill-payable',
+                                            'source' => $courir->payable_account_id,
+                                        ]);
+                        
+                                        $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'COURIER BILL', $item_data, 135, 0, 0, 0, '', $json_data);
+                                    } else {
+                                        $journal = $this->billTrackingService->payable_create_journal($billReceive);
+                                        if($journal['status'] == false)
+                                        {
+                                            $data['type'] = 'error';
+                                            $data['message'] = $journal['message'];
+                                            DB::rollback();
+                                            return response()->json($data);
+                                        }    
                                     }
                                 }
                             }

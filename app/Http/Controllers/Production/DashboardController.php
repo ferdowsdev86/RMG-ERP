@@ -1566,8 +1566,9 @@ class DashboardController extends Controller
                     'a.hr_line_id','a.total_man_hrs', 'a.plan_target',
                     'pob.cm as po_cm',DB::raw('(d.prod_qty * pob.cm) as actual_cm'),
                     's.stl_smv', 's.production_smv',
-                    DB::raw('(d.prod_qty * s.production_smv)/60 as actual_sah'),
-                    DB::raw('(((d.prod_qty * s.production_smv)/60) / a.total_man_hrs)*100 as actural_eff'),
+                    's.unit_wise_stl_smv', 's.unit_wise_production_smv',
+                    // DB::raw('(d.prod_qty * s.production_smv)/60 as actual_sah'),
+                    // DB::raw('(((d.prod_qty * s.production_smv)/60) / a.total_man_hrs)*100 as actural_eff'),
 
                 )
                 ->join('pt_sewing_daily_line_targets as a', 'd.pt_daily_line_target_id', 'a.id')
@@ -1576,8 +1577,10 @@ class DashboardController extends Controller
                 ->where('d.mr_operation_type_id', Line::OPR_SEWING)
                 ->where('d.status', 'Out')
                 ->where('d.prod_qty', '>', '0')
+                ->whereNotIn('a.hr_line_id', [406, 644, 645, 646])
                 ->whereIn('d.prod_unit_id', $params['unit'])
-                // ->where('prod_unit_id', 1)->where('prod_date', '2024-05-21')
+                // ->where('d.prod_unit_id', 1)
+                // ->where('d.prod_date', '2024-09-04')
                 ->whereBetween('d.prod_date', [$startDate, $request->date])
                 ->get();
 
@@ -1585,18 +1588,28 @@ class DashboardController extends Controller
             $lineIds = array_values(array_unique(array_column($productData->toArray(), 'hr_line_id')));
 
             $unit = collect(unit_by_id())->whereIn('hr_unit_id', [1,2,3])->pluck('hr_unit_id', 'hr_unit_short_name');
-
-            $prodSummary = collect($prodGrpByUnit)->map(function ($uProd) {
+            
+            $prodSummary = collect($prodGrpByUnit)->map(function ($uProd, $uk) use (&$arr, $unit) {
+                $unitKey = strtolower(array_search($uk, $unit->toArray()));
                 $p = (object)[];
                 $p->total = collect($uProd)->sum('prod_qty')??0;
                 $p->per_day = collect($uProd)->groupBy('prod_date', true)
-                ->map(function ($r, $kDate) {
+                ->map(function ($r, $kDate) use (&$arr, $unitKey) {
                     $per = (object)[];
                     $per->prod_date = $kDate;
                     $per->prod_qty = collect($r)->sum('prod_qty') ?? 0;
                     $per->actual_cm = collect($r)->sum('actual_cm') ?? 0;
                     $lineData = collect($r)->groupBy('hr_line_id', true)
-                        ->map(function($rl){
+                        ->map(function($rl, $k) use (&$arr, $unitKey) {
+                            $rl = $rl->map(function ($r) use ($unitKey){
+                                $prodSMV = json_decode($r->unit_wise_production_smv, true);
+                                $smv = ($prodSMV[$unitKey]) ?? 0;
+                                $r->actual_sah = ((float)$smv * (float)$r->prod_qty) / 60;
+                                $r->actural_eff = $r->actual_sah > 0 && $r->total_man_hrs > 0 ? ($r->actual_sah / $r->total_man_hrs) * 100 : 0;
+
+                                return $r;
+                            });
+                            
                             $lx = (object)[];
                             $lx->line_sah = collect($rl)->sum('actual_sah') ?? 0;
                             $lx->line_efficiency = collect($rl)->where('actural_eff', '>', 0)->sum('actural_eff')??0;

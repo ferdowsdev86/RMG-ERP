@@ -14,6 +14,12 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('transfer-inventory-data', 'TransferInventoryController@dataTable');
     Route::post('challan-list', 'TransferInventoryController@challan_list');
     Route::get('roll-list/{gi_id}', 'TransferInventoryController@roll_list');
+
+    //Cad Bulk Consumption
+    Route::get('cad-bulk-consumption', 'CADBulkConsumptionAssignController@index');
+    Route::get('cad-bulk-consumption-data', 'CADBulkConsumptionAssignController@dataTable');
+    Route::post('cad-bulk-consumption-update', 'CADBulkConsumptionAssignController@update');
+    Route::get('cad-bulk-consumption-order-data/{order_id}', 'CADBulkConsumptionAssignController@orderData');
     //Reports
     Route::group(['prefix' => 'reports', 'namespace' => 'Reports'], function () {
         Route::get('builder', 'ReportBuilderController@index');

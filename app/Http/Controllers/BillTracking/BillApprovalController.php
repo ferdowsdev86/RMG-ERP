@@ -10,6 +10,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Commercial\BTBMaster;
 use Illuminate\Support\Facades\Cache;
 use App\Models\Merch\MrCommonApproval;
+use App\Models\Merch\MrSampleCourier;
 use App\Models\PmsModels\HrDepartment;
 use App\Models\BillTracking\AccountHead;
 use App\Models\BillTracking\BillReceive;
@@ -52,7 +53,7 @@ class BillApprovalController extends Controller
         ->where('status',0)
         ->whereIn('approval_name',['cf_bill','bill_approval','tt_rtgs_bill'])
         ->whereIn('permission',['Cost and Freight Bill Approver','Bill Approval Approver',
-        'Cost and Freight Bill Reviewer','TT RTGS Level One','TT RTGS Level Two','TT RTGS Level Three','TT RTGS Level Four'])
+        'Cost and Freight Bill Reviewer','TT RTGS Level One','TT RTGS Level Two','TT RTGS Level Three','TT RTGS Level Four','Courier Document Finance Approve'])
         ->where('notified_id','LIKE',"%".auth()->user()->id."%")
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
@@ -140,6 +141,12 @@ class BillApprovalController extends Controller
                         $comment = $request->comment ? $request->comment : ($request->status == 5 ? 'Approved' : 'Rejected');
                     }
 
+                }elseif($billReceive->bill->approval_process_id == 15){                    
+                    $getProcess = MrSampleCourier::getCourierDocumentProcess();
+                    $approvalProcess = collect($getProcess->active_process)->keyBy('permission');
+                    $approval_status = $request->status == 5 ? 1 : 2;
+                    $bill_status = $request->status == 5 ? 1 : 12;
+                    $comment = $request->comment ? $request->comment : ($request->status == 5 ? 'Approved' : 'Rejected');
                 }else{
                     if($billReceive->tt_rtgs == 1)
                     {

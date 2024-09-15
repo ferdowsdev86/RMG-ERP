@@ -659,7 +659,6 @@
                                 //     msg = 'Approve consumption can not be greater than bulk consumption!';
                                 //     count++;
                                 // }
-                                
                             }
                             qty += parseFloat(item.issue_qty) + parseFloat(item.issue_stock)??0;
                         });

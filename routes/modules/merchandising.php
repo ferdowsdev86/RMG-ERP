@@ -1217,7 +1217,9 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
 });
 
 //courier document module start
-Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
+Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {    
+    Route::get('sample-courier/new-order', 'SampleCourierController@new_order');
+    Route::post('sample-courier/order-create', 'SampleCourierController@order_create');
     Route::resource('sample-courier', 'SampleCourierController');
     Route::post('sample-courier/store', 'SampleCourierController@store');
     Route::post('sample-courier-approval', 'SampleCourierController@sacr_approval');

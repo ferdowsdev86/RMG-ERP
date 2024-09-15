@@ -295,6 +295,11 @@ class ReportBuilderController extends Controller
                 $result['input'] = $input;
                 $result['data'] = $data;
                 return response()->json($result);
+            } elseif ($input['report_type'] == 'erp_stock') {
+                $data = $this->erpStock($input);
+                $result['input'] = $input;
+                $result['data'] = $data;
+                return response()->json($result);    
             } elseif ($input['report_type'] == 'production_count') {
                 return $this->productionCountReport($input);
             }  elseif ($input['report_type'] == 'defect_product') {
@@ -415,6 +420,53 @@ class ReportBuilderController extends Controller
             $result['message'] = $e->getMessage();
         }
         return response()->json($result);
+    }
+
+    public function erpStock($input)
+    {   
+        $styles = style_by_id();  
+        $query = DB::table("mbm_store_inventory.st_stocks as s")
+                        ->select(
+                            "hu.hr_unit_short_name as unit","o.mr_style_stl_id",
+                            "s.item_id", "i.item_name", "i.item_code", "i.mcat_id", "o.order_code as order", "c.clr_name as color", 
+                            "a.art_name as article", "by.b_shortname as buyer", "s.garment_qty", "s.thread_brand", 
+                            "u.measurement_short_name as uom", "s.item_type", "s.acc_type", "s.issued_stock",
+                            's.order_id', 's.item_id', DB::raw('SUM(receive_qty) as receive_qty'), DB::raw('SUM(receive_stock) as receive_stock'), 
+                            DB::raw('SUM(qty) as inventory_qty'), DB::raw('SUM(stock) as stock_qty'), 
+                            DB::raw('SUM(leftover_qty) as leftover_stock'),
+                            DB::raw('SUM(issued_qty) as issue_qty'),
+                            DB::raw('MAX(approved_consumption) as issue_consumption'),)
+                        ->leftJoin("mr_cat_item as i", "i.id", "s.item_id")
+                        ->leftJoin("mr_order_entry as o", "o.order_id", "s.order_id")
+                        ->leftJoin("mr_material_color as c", "c.clr_id", "s.clr_id")
+                        ->leftJoin("mr_article as a", "a.id", "s.art_id")
+                        ->leftJoin("mr_buyer as by", "by.b_id", "o.mr_buyer_b_id")
+                        ->leftJoin("uom as u", "u.id", "s.uom_id")
+                        ->join("hr_unit as hu", "hu.hr_unit_id", "s.unit_id")
+                        ->when(isset($input['unit']) && count($input['unit']) > 0, function ($q) use ($input) {
+                            $q->whereIn('hu.hr_unit_short_name', $input['unit']);
+                        })
+                        ->when(isset($input['buyer']) && count($input['buyer']) > 0, function ($q) use ($input) {
+                            $q->whereIn('o.mr_buyer_b_id', $input['buyer']);
+                        })
+                        ->when(isset($input['order']),function($q) use ($input){
+                            $q->where('s.order_id', "=", $input['order']);
+                        })
+                        ->when(isset($input['category']),function($q) use ($input){
+                            if($input['category'] == 1){
+                                $q->where('i.mcat_id', "=", 1);
+                            } elseif ($input['category'] == 2){
+                                $q->where('i.mcat_id', ">", 1);
+                            }
+                        })
+                        ->groupBy('s.order_id','s.item_id')
+                        ->get();
+        $query->transform(function ($item) use ($styles) {
+            $styleId = $item->mr_style_stl_id;
+            $item->style = isset($styles[$styleId]) ? $styles[$styleId]['stl_no'] : null;
+            return $item;
+        });                
+        return $query;
     }
 
     public function materialTransactionReport($input)
@@ -1513,7 +1565,7 @@ class ReportBuilderController extends Controller
                     'bc.cm',
                     'a.order_month',
                     'a.order_year',
-                    'a.lsa_status',
+                    'a.lsa_status','a.order_status',
                     // DB::raw('0 as cm '),
                     'a.pcd as pcd_date',
                     DB::raw('substring(a.order_year,3,2) as year'),
@@ -1571,6 +1623,38 @@ class ReportBuilderController extends Controller
 
 
         $order_ids = collect($erpOrders)->pluck('order_id');
+    
+        $orderClrCon = DB::table('order_color_consumption')
+                ->whereIn('order_id', $order_ids)
+                ->where('bulk_consumption', '>', 0)
+                ->select(DB::raw('AVG(bulk_consumption) as bulk_consumption'), 'order_id')
+                ->groupBy('order_id')
+                ->get()
+                ->pluck('bulk_consumption', 'order_id');
+        // dd($orderClrCon);
+            
+        $order_achieve_cons = collect(DB::table('mbm_production.cut_plan_order_color_achieve_consumption as ac')
+            ->join('mr_order_entry as o','ac.order_id','o.order_id')
+            ->join('mr_material_color as c','ac.clr_id','c.clr_id')
+            ->leftJoin('order_color_consumption as oc', function ($q) {
+                $q->on('oc.order_id', '=', 'ac.order_id')
+                  ->on('oc.clr_id', '=', 'ac.clr_id');
+            })
+            ->selectRaw("o.order_id,o.order_code,ac.achieve_consumption,ac.fabric_req_qty,ac.net_consumption,ac.wastage_consumption,ac.clr_qty,ac.width,ac.fabric_rcv_qty,
+            CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name,' (', c.clr_addt_name,')') ELSE c.clr_name END clr_name,oc.bulk_consumption")
+            ->whereIn('ac.order_id', $order_ids)
+            ->get())->groupBy('order_id')->map(function($q){
+                $order = $q->first();
+                return (Object)[
+                    'order_id' => $order->order_id,
+                    'order_code' => $order->order_code,
+                    'achieve_consumption' => $q->avg('achieve_consumption'),
+                    'fabric_req_qty' => $q->sum('fabric_req_qty'),
+                    'colors' => $q
+                ];
+            })
+            ->keyBy('order_id');
+  
 
         $ord_bom_cost_bk = collect(DB::table('mr_order_bom_costing_booking')
             ->select('mr_cat_item_id', 'id as bom_cost_bk_id', 'consumption','order_id',
@@ -1598,16 +1682,21 @@ class ReportBuilderController extends Controller
             });
 
         $pi_details = collect(DB::table('cm_pi_details')
-            ->select('pi_id', 'mr_order_bom_costing_booking_id as bom_cost_bk_id', 'consumption as pi_consumption','order_id')
+            ->select('pi_id', 'mr_order_bom_costing_booking_id as bom_cost_bk_id', 'consumption as pi_consumption','order_id', 'garments_qty','pi_qty','size')
             ->whereIn('order_id', $order_ids)
             ->whereIn('mr_order_bom_costing_booking_id',collect($ord_bom_cost_bk)->pluck('bom_cost_bk_id')->all())
             ->get()
             ->groupBy('order_id'))->map(function($q){
                 $data = $q->first();
+                $gmt_qty = $q->sum('garments_qty') ?? 0;
+                $pi_qty = $q->sum('pi_qty') ?? 0;
                 return (Object)[
                     'order_id' => $data->order_id,
                     'bom_cost_bk_id' => $data->bom_cost_bk_id,
-                    'pi_consumption' => $q->avg('pi_consumption'),
+                    'pi_consumption' => $gmt_qty > 0 && $pi_qty > 0 ? ($pi_qty/$gmt_qty) : 0,
+                    'garment_qty' => $gmt_qty,
+                    'width' => $data->size,
+                    'pi_qty' => $pi_qty,
                 ];
             });
 
@@ -1626,10 +1715,11 @@ class ReportBuilderController extends Controller
         ->get()
         ->groupBy('order_id'))->map(function($q){
             return (Object)[
-                'issue_consumption' => number_format($q->avg('issue_consumption'),4,'.',''),
+                'issue_consumption' => number_format($q->where('issue_consumption', '>', 0)->max('issue_consumption'),4,'.',''),
                 'total_receive' => $q->sum('receive_qty') + $q->sum('receive_stock'),
                 'total_issue' => $q->sum('issued_qty') + $q->sum('issued_stock'),
-                'balance' => $q->sum('qty') + $q->sum('stock')
+                'balance' => $q->sum('qty') + $q->sum('stock'),
+                'item_id' => $q->first()->item_id??23
             ];
         });
 
@@ -1693,13 +1783,15 @@ class ReportBuilderController extends Controller
 
         // dd($salesContract);
         // dd($order_ids,$erpOrders);
-        if (empty($brand) && count($brand) == 0) {
-            $MonthlyOracleOrders = $this->getForOrderOraOrders($unit, $input, $year, $month);
-        } else {
-            $MonthlyOracleOrders = collect([]);
-        }
+        // 
+        // if (empty($brand) && count($brand) == 0) {
+        //     $MonthlyOracleOrders = $this->getForOrderOraOrders($unit, $input, $year, $month);
+        // } else {
+        //     $MonthlyOracleOrders = collect([]);
+        // }
 
-        $oracleOrdersFile = collect($MonthlyOracleOrders)->whereNotNull('erp_id')->pluck('file_no', 'erp_id')->all();
+        //$oracleOrdersFile = collect($MonthlyOracleOrders)->whereNotNull('erp_id')->pluck('file_no', 'erp_id')->all();
+        $oracleOrdersFile = collect([]);
 
         $orderStlId = collect($erpOrders)->pluck('stl_id', 'order_id')->filter()->toArray();
 
@@ -1723,7 +1815,7 @@ class ReportBuilderController extends Controller
         $unitsSortingOrder = ['MBM' => 1,'CEIL'=>2,'AQL'=>3,'GSL'=>4];
         $report_data = collect($erpOrders)->map(function ($q) use ( $orderFob, $wash_types, $input,$orderPoQty,$oracleOrdersFile,
             $sales_contact_info,$units,$brands,$buyers,$seasons, $productType, $gmtType,$order_productions,$unitsSortingOrder,$ord_bom_cost_bk,
-            $booking_details,$pi_details,$issue_details,$stock_return,$order_received_widths) {
+            $booking_details,$pi_details,$issue_details,$stock_return,$order_received_widths, $orderClrCon,$order_achieve_cons) {
             // $q->cm =  $q->cm != null ? $q->cm : $styleFob[$q->stl_id]->styleCM ?? 0;
             // $q->total_fob = $styleFob[$q->stl_id]->styleFob ?? 0;
             $q->unit = isset($units[$q->unit]) ? $units[$q->unit]['hr_unit_short_name'] : $q->unit;
@@ -1740,6 +1832,7 @@ class ReportBuilderController extends Controller
             $q->total_order_fob = $q->order_qty * $q->total_fob;
             $q->total_order_cm = $q->order_qty * $q->cm;
             $q->month_year = $q->month.'-'.$q->year;
+            $q->gmt_qty = $q->order_qty;
             // $q->wash_cm = $washCost[$q->order_id]->unit_price ?? 0;
             // $q->wash = $washCost[$q->order_id]->unit_price ?? 0;
             // $q->total_order_wash = $q->order_qty * $q->wash;
@@ -1747,7 +1840,7 @@ class ReportBuilderController extends Controller
             // $q->wash_type_data = '';
             $q->cpm = $q->smv > 0 ? $q->cm/$q->smv : 0;
             $q->total_order_cpm = $q->order_qty * $q->cpm;
-            $q->ex_factory_date = ($q->ex_factory_date != null && $q->ex_factory_date != '')?date('Y-m-d', strtotime($q->ex_factory_date)):'';
+            $q->ex_fty = ($q->ex_factory_date != null && $q->ex_factory_date != '')?date('Y-m-d', strtotime($q->ex_factory_date)):'';
             $erp_file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
             $q->sales_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
             $q->file_no = !empty($erp_file_no)  ? $erp_file_no : $oracleOrdersFile[$q->order_id] ??'';
@@ -1759,24 +1852,39 @@ class ReportBuilderController extends Controller
             $q->available_minute = $available_minute;
             $q->epm = number_format($epm,4,'.','');
 
-            $q->costing_cons = number_format($ord_bom_cost_bk[$q->order_id]->unit_consumption ?? 0,4,'.','') ?? 0;
-            $q->booking_cons = number_format($booking_details[$q->order_id]->booking_consumption ?? 0,4,'.','') ?? 0;
-            $q->booking_width =$ord_bom_cost_bk[$q->order_id]->size ?? null;
-            $q->booking_required_qty = round($q->booking_cons*$q->order_qty);
-            $q->pi_cons = number_format($pi_details[$q->order_id]->pi_consumption ?? 0,4,'.','') ?? 0;
-            $q->bulk_cons = number_format($issue_details[$q->order_id]->issue_consumption ?? 0,4,'.','') ?? 0;
-            if($q->bulk_cons <= 0)
-            {
-                $q->bulk_cons = $q->pi_cons;
-            }
-            $q->total_receive = isset($issue_details[$q->order_id]) ? round($issue_details[$q->order_id]->total_receive) : 0;
-            $q->received_width = isset($order_received_widths[$q->order_id]) ? round($order_received_widths[$q->order_id]->act_width) : null;
-            $q->required_qty = round($q->bulk_cons * $q->order_qty);
-            $q->total_issue = isset($issue_details[$q->order_id]) ? round($issue_details[$q->order_id]->total_issue) : 0;
+            $q->c_cons = number_format($ord_bom_cost_bk[$q->order_id]->unit_consumption ?? 0,4,'.','') ?? 0;
+            $q->order_req_qty = round($q->order_qty * $q->c_cons);
+            // $q->b_cons = number_format($booking_details[$q->order_id]->booking_consumption ?? 0,4,'.','') ?? 0;
+            
+            $q->width =$pi_details[$q->order_id]->width ?? null;
+            $q->act_width = null;
+            $q->marker_type = null;
+            // $q->booking_required_qty = round($q->booking_cons*$q->order_qty);
+            $q->b_cons = number_format($pi_details[$q->order_id]->pi_consumption ?? 0,4,'.','') ?? 0;
+            $q->b_qty = $pi_details[$q->order_id]->garment_qty??0;
+            $q->f_qty = $pi_details[$q->order_id]->pi_qty??0;
+            $q->iss_cons = number_format($issue_details[$q->order_id]->issue_consumption ?? 0,4,'.','') ?? 0;
+            $q->bulk_cons = number_format(($orderClrCon[$q->order_id]??0),4,'.','');
 
-            $q->total_return = isset($stock_return[$q->order_id]->total_return_qty) ? round($stock_return[$q->order_id]->total_return_qty) : 0;
+            $q->recv_qty = isset($issue_details[$q->order_id]) ? round($issue_details[$q->order_id]->total_receive) : 0;
+            $q->received_width = isset($order_received_widths[$q->order_id]) ? round($order_received_widths[$q->order_id]->act_width) : null;
+            $q->req_qty = round($q->bulk_cons * $q->order_qty);
+            $q->iss_qty = isset($issue_details[$q->order_id]) ? round($issue_details[$q->order_id]->total_issue) : 0;
+        
+            $q->item_id = isset($issue_details[$q->order_id]) && isset($issue_details[$q->order_id]->item_id)?$issue_details[$q->order_id]->item_id:23;
+            
+            $q->return = isset($stock_return[$q->order_id]->total_return_qty) ? round($stock_return[$q->order_id]->total_return_qty) : 0;
+            
+            $q->act_return_qty = $q->iss_qty > $q->req_qty ? $q->iss_qty - $q->req_qty : 0;
+            $q->return_diff = $q->return > 0 ? ($q->return != $q->act_return_qty ? ($q->act_return_qty - $q->return) : 0) : 0;
             $q->balance = isset($issue_details[$q->order_id]) ? round($issue_details[$q->order_id]->balance) : 0;
-            $q->saved_access = ($q->booking_required_qty - $q->required_qty);
+            $q->saved_access = $q->req_qty > 0 ? ($q->f_qty - $q->req_qty) : 0;
+            $q->order_status = $q->order_status == 'Closed' ? 'Closed' : 'Running';
+
+            $q->achieve_cons_data = $order_achieve_cons[$q->order_id]->colors ?? [];
+            $q->achieve_cons = $order_achieve_cons[$q->order_id]->achieve_consumption ?? null;
+            $q->fab_req_qty = $order_achieve_cons[$q->order_id]->fabric_req_qty ?? null;
+            $q->achieve_saved_access = ($order_achieve_cons[$q->order_id]->fabric_req_qty ?? 0) > 0 ? ($order_achieve_cons[$q->order_id]->fabric_req_qty -  $q->req_qty) : 0;
 
 
             // dd(($order_productions[$q->order_id]->manpower ?? 0),($order_productions[$q->order_id]->working_hour ?? 0), $q->total_order_cm,$available_minute);
@@ -1854,15 +1962,18 @@ class ReportBuilderController extends Controller
             $q->button = $button;
             return $q;
         });
-        if(count($unit) > 0)
+
+        $report_data = collect($report_data)->where('b_cons', '>', 0);
+        
+        if(count($unit) > 0 && count($report_data) > 0)
         {
             $report_data = $report_data->whereIn('unit',$unit)->sortBy('unit');
         }
-        if(isset($input['buyer']) && count($input['buyer']) > 0)
+        if(isset($input['buyer']) && count($input['buyer']) > 0 && count($report_data) > 0)
         {
             $report_data = $report_data->whereIn('b_id',$input['buyer']);
         }
-        if(isset($input['brand']) && count($input['brand']) > 0)
+        if(isset($input['brand']) && count($input['brand']) > 0 && count($report_data) > 0)
         {
             $report_data = $report_data->whereIn('brand',$input['brand']);
         }
@@ -1887,7 +1998,7 @@ class ReportBuilderController extends Controller
         //         $item->sah == $input['global_search'];
         //     });
         // }
-        if (isset($input['file_no'])) {
+        if (isset($input['file_no']) && count($report_data) > 0) {
             $file_no = $input['file_no'];
             $report_data = collect($report_data)->where('file_no',$file_no);
 

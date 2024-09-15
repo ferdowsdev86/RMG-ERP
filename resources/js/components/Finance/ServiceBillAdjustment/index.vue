@@ -647,7 +647,7 @@
                                         </tr>
                                     </tbody>
                                 </table>
-                                <template v-if="parseInt(viewData.bill_receive_type) === 94">
+                                <template v-if="parseInt(viewData.bill_receive_type) === 115">
                                     <table class="table table-bordered table-sm" style="width: 100%;">
                                         <tbody>
                                             <tr>

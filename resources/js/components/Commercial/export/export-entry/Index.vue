@@ -1153,7 +1153,7 @@
                                                                         </td>
                                                                         <td class="text-center" style="white-space: nowrap;">
 
-                                                                            <button v-if="parseInt(fields.buyer_id) === 49" @click="po_list.tc_status = (parseInt(po_list.tc_status) === 1 ? 0 : 1)" type="button"
+                                                                            <button v-if="[49,171].includes(parseInt(fields.buyer_id))" @click="po_list.tc_status = (parseInt(po_list.tc_status) === 1 ? 0 : 1)" type="button"
                                                                                 class="btn btn-xs text-white mr-2 mb-1" style="background:purple;border:1px solid purple;padding: 2px 1px 0px 1px !important;"
                                                                                 data-toggle="tooltip" data-placement="top"
                                                                                 title="TC">

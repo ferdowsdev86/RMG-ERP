@@ -367,7 +367,7 @@ class WashColorAssignController extends Controller
                 return $q;
             });
 
-            $result['rolls'] = $rolls;
+            $result['rolls'] = $rolls->values()->all();
             $result['colorList'] = collect($result['rolls'])->pluck('color_filter')->unique()->values()->toArray();
             $result['actWidthList'] = collect($result['rolls'])->pluck('act_width_filter')->unique()->values()->toArray();
             $result['invWidthList'] = collect($result['rolls'])->pluck('inv_width_filter')->unique()->values()->toArray();

@@ -549,9 +549,10 @@ class RollUpdateController extends Controller
             // Remove trailing commas from $giInIds and retrieve rolls
             
             $rolls = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
-                ->select('fcr.id as fab_id', 'fcr.unit_id', 'fcr.gi_id as gate_in_id', 'fcr.gi_details_id', 'fcr.inspection_result_id as inspection_id', 'fcr.sup_roll_no', 'fcr.roll_no', 'fcr.shrinkage_group', 'fcr.shade', 'fcr.remarks', 'fcr.aw_clr_id', 'fcr.aw_clr_name', 'fcr.aw_clr_addt_name', 'fcr.inv_width', 'fcr.inv_yds', 'fcr.stl_id', 'fcr.order_id', 'fcr.po_id', 'fcr.art_id', 'fcr.lot_no',
+                ->select('fcr.id as fab_id', 'fcr.unit_id', 'fcr.gi_id as gate_in_id', 'fcr.gi_details_id', 'fcr.inspection_result_id as inspection_id', 'fcr.sup_roll_no', 'fcr.roll_no', 'fcr.shrinkage_group', 'fcr.shade', 'fcr.remarks', 'fcr.aw_clr_id', 'fcr.aw_clr_name', 'fcr.aw_clr_addt_name', 'fcr.inv_width', 'fcr.inv_yds', 'fcr.stl_id', 'fcr.order_id', 'fcr.po_id', 'fcr.art_id', 'fcr.lot_no', 'fcr.group_name',
                     DB::raw('CASE WHEN fcr.act_width != null THEN fcr.act_width ELSE fcr.inv_width END as act_width'),
-                    DB::raw('CASE WHEN fcr.act_yds != null THEN fcr.act_yds ELSE fcr.inv_yds END as act_yds')
+                    DB::raw('CASE WHEN fcr.act_yds != null THEN fcr.act_yds ELSE fcr.inv_yds END as act_yds'),
+                    DB::raw("CONCAT(aw_clr_name, '-', IFNULL (aw_clr_addt_name, '')) as color_name")
                 )
                 ->whereIn('fcr.gi_id', $giInIds)
                 ->where('fcr.unit_id', $request->unit_id)
@@ -637,11 +638,13 @@ class RollUpdateController extends Controller
                     $roll->order_filter = '(Blank)';
                 }
                 
+                $roll->group_filter = $roll->group_name ?? '(Blank)';
                 $roll->shade_filter = $roll->shade ?? '(Blank)';
                 $roll->shrinkage_filter = $roll->shrinkage_group ?? '(Blank)';
                 $roll->cutable_witdh_filter = $roll->cutable_witdh ?? '(Blank)';
                 $roll->remarks_filter = $roll->remarks ?? '(Blank)';
                 $roll->color_filter = $roll->aw_clr_name ?? '(Blank)';
+                $roll->width_filter = $roll->act_width ?? '(Blank)';
                 
                 $order = $orderPoData->get($roll->order_id, '');
                 $roll->clr_code = $roll->aw_clr_name;
@@ -658,6 +661,7 @@ class RollUpdateController extends Controller
                     $roll->item_id = $getGiChildPi[$roll->gi_details_id]->mr_cat_item_id??null;
                     $roll->garment_qty = $getGiChildPi[$roll->gi_details_id]->garment_qty??$roll->garment_qty;
                     $roll->order_qty = $getGiChildPi[$roll->gi_details_id]->garment_qty??$roll->garment_qty;
+                    $roll->clr_qty = $getGiChildPi[$roll->gi_details_id]->garment_qty??$roll->garment_qty;
                 }
                 $roll->checked = false;
                 return $roll;
@@ -692,18 +696,24 @@ class RollUpdateController extends Controller
             })->values();
             $result['roll_summary'] = $rollSummary;
             $result['shadeList'] = collect($rolls)->pluck('shade_filter')->unique()->values()->toArray()??[];
+            $result['groupList'] = collect($rolls)->pluck('group_filter')->unique()->values()->toArray()??[];
             $result['shrinkageList'] = collect($rolls)->pluck('shrinkage_filter')->unique()->values()->toArray()??[];
             $result['orderData'] = collect($orderInfo)->keyBy('order_id')->values()->toArray();
             $result['orderList'] = collect($rolls)->pluck('order_filter')->unique()->values()->toArray();
             $result['colorList'] = collect($rolls)->pluck('color_filter')->unique()->values()->toArray();
+            $result['widthList'] = collect($rolls)->pluck('width_filter')->unique()->values()->toArray();
             $result['remarksList'] = collect($rolls)->pluck('remarks_filter')->unique()->values()->toArray();
             $result['approvalList'] = collect($rolls)->pluck('is_bin')->unique()->values()->toArray();
             $result['rollList'] = collect($rolls)->pluck('roll_no')->unique()->values()->toArray();
             $result['rolls'] = $rolls;
             $result['shrinkageWiseRoll'] = collect($rolls)->sortBy('shrinkage_filter')->groupBy('shrinkage_filter', true)
             ->map(function($q){
-                return $q->count();
+                $p = (object)[];
+                $p->qty = $q->sum('act_yds');
+                $p->count = $q->count();
+                return $p;
             });
+            // dd($result['shrinkageWiseRoll']);
             $data['type'] = 'success';
             $data['values'] = $result;
             $data['shrinkage_sheet'] = $shrinkageSheet;
@@ -730,9 +740,16 @@ class RollUpdateController extends Controller
             if(isset($filter['orders']) && $filter['orders'] != null && count($filter['orders']) > 0){
                 $rolls = collect($rolls)->whereIn('order_filter', $filter['orders']);
             }
-            $result['shrinkageWiseRoll'] = collect($rolls)->sortBy('shrinkage_filter')->groupBy('shrinkage_filter', true)
+            /*$result['shrinkageWiseRoll'] = collect($rolls)->sortBy('shrinkage_filter')->groupBy('shrinkage_filter', true)
                 ->map(function($q){
                     return $q->count();
+                });*/
+            $result['shrinkageWiseRoll'] = collect($rolls)->sortBy('shrinkage_filter')->groupBy('shrinkage_filter', true)
+                ->map(function($q){
+                    $p = (object)[];
+                    $p->qty = $q->sum('act_yds');
+                    $p->count = $q->count();
+                    return $p;
                 });
             $result['roll_summary'] = collect($rolls)->groupBy('order_id')->map(function($q){
                 $p = (object)[];
@@ -761,6 +778,14 @@ class RollUpdateController extends Controller
                 $rolls = collect($rolls)->whereIn('shrinkage_filter', $filter['shrinkages']);
                 $flag = 1;
             }
+            if(isset($filter['groups']) && $filter['groups'] != null && count($filter['groups']) > 0){
+                $rolls = collect($rolls)->whereIn('group_filter', $filter['groups']);
+                $flag = 1;
+            }
+            if(isset($filter['widths']) && $filter['widths'] != null && count($filter['widths']) > 0){
+                $rolls = collect($rolls)->whereIn('width_filter', $filter['widths']);
+                $flag = 1;
+            }
             if(isset($filter['shades']) && $filter['shades'] != null && count($filter['shades']) > 0){
                 $rolls = collect($rolls)->whereIn('shade_filter', $filter['shades']);
                 $flag = 1;
@@ -779,6 +804,8 @@ class RollUpdateController extends Controller
             });
             $result['rolls'] = $rolls->values()->all();
             $result['shadeList'] = collect($result['rolls'])->pluck('shade_filter')->unique()->values()->toArray()??[];
+            $result['widthList'] = collect($result['rolls'])->pluck('width_filter')->unique()->values()->toArray()??[];
+            $result['groupList'] = collect($result['rolls'])->pluck('group_filter')->unique()->values()->toArray()??[];
             $result['shrinkageList'] = collect($result['rolls'])->pluck('shrinkage_filter')->unique()->values()->toArray()??[];
             $result['orderData'] = collect($request->order_list);
             $result['orderList'] = collect($result['rolls'])->pluck('order_filter')->unique()->values()->toArray();
@@ -866,6 +893,9 @@ class RollUpdateController extends Controller
                 if($input['shade'] != null && $input['shade'] != ''){
                     $p['shade'] = $input['shade'];
                 }
+                if($input['group'] != null && $input['group'] != ''){
+                    $p['group_name'] = $input['group'];
+                }
                 if($input['shrinkage_group'] != null && $input['shrinkage_group'] != ''){
                     $p['shrinkage_group'] = $input['shrinkage_group'];
                 }
@@ -890,6 +920,7 @@ class RollUpdateController extends Controller
                     unset($p['item_id']);
                 }
                 $p['act_width'] = $roll['act_width'];
+
                 // $p['before_wash_width'] = $roll['before_wash_width'];
                 // update/create fabric
                 if($fabId != ''){
@@ -1141,55 +1172,52 @@ class RollUpdateController extends Controller
             throw new UserDisplayableException('There is no rolls within your specified filteration. Thank You!');
         }
 
-        $query = DB::table('mbm_store_inventory.st_inspection_fabric AS f')
-                    ->select(
-                        'f.*',
-                        'o.order_code',
-                        DB::raw("COALESCE((CASE WHEN f.order_id = '0' THEN NULL ELSE f.order_id END),gid.order_id) as order_id"),
-                        DB::raw("COALESCE((CASE WHEN f.stl_id = '0' THEN NULL ELSE f.stl_id END),gid.stl_id) as stl_id"),
-                        DB::raw('IFNULL(f.before_wash_length, 50) AS before_wash_length'),
-                        DB::raw('IFNULL(f.before_wash_width, 50) AS before_wash_width'),
-                        'im.imp_code',
-                        'im.inv_no',
-                        's.sup_name',
-                        'b.b_name',
-                        'g.package',
-                        DB::raw("COALESCE(st.stl_no,gst.stl_no) as stl_no"),
-                        'g.challan_no',
-                        'clr.clr_name',
-                        'f.after_clr_group_name',
-                        DB::raw("CASE WHEN f.after_clr_group_name = null THEN f.clr_name ELSE f.after_clr_group_name END as ref_clr_name"),
-                        DB::raw("CASE WHEN f.after_clr_group_id = null THEN f.clr_name ELSE f.after_clr_group_id END as ref_clr_id"),
-                        'gid.gate_in_id',
-                        'pim.pi_no',
-                        'art.composition',
-                        'art.art_name',
-                        'g.shrinkage_sheet',
-                        'g.mr_buyer_b_id',
-                    )
-                    ->leftJoin('mbm_store_inventory.st_inspection_master AS inm', 'f.inspection_id', 'inm.id')
-                    ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'f.gi_child_id', 'gid.id')
-                    ->leftJoin('cm_pi_master AS pim', 'pim.id', 'gid.pi_id')
-                    ->leftJoin('mbm_store_inventory.gate_in AS g', 'gid.gate_in_id', 'g.id')
-                    ->leftJoin('mbmcomm.import_master AS im', 'gid.import_master_id', 'im.id')
-                    ->leftJoin('mr_supplier AS s', 'g.mr_supplier_id', 's.sup_id')
-                    ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
-                    ->leftJoin('mr_style AS st', 'f.stl_id', 'st.stl_id')
-                    ->leftJoin('mr_style AS gst', 'gid.stl_id', 'gst.stl_id')
-                    ->leftJoin('mr_material_color AS clr', 'f.clr_id', 'clr.clr_id')
-                    ->leftJoin('mr_article AS art', 'f.art_id', 'art.id')
-                    ->leftJoin('mr_order_entry as o', 'o.order_id', 'f.order_id')
-                    ->whereIn('f.roll_no', $request->rolls);
+        $query = DB::table('mbm_store_inventory.fabric_color_rolls AS f')
+            ->select(
+                'f.*',
+                'o.order_code',
+                'f.order_id',
+                'g.inv_no',
+                's.sup_name',
+                'b.b_name',
+                'g.package',
+                'o.mr_style_stl_id as stl_id',
+                'g.challan_no',
+                'f.aw_clr_name',
+                'f.aw_clr_code',
+                'f.aw_clr_name as ref_clr_name',
+                'f.aw_clr_id',
+                'f.aw_clr_id as ref_clr_id',
+                'f.gi_id',
+                // 'pim.pi_no',
+                'art.composition',
+                'art.art_name',
+                'g.shrinkage_sheet',
+                'g.mr_buyer_b_id',
+            )
+            // ->leftJoin('mbm_store_inventory.st_inspection_master AS inm', 'f.inspection_id', 'inm.id')
+            // ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'f.gi_child_id', 'gid.id')
+            // ->leftJoin('cm_pi_master AS pim', 'pim.id', 'gid.pi_id')
+            ->leftJoin('mbm_store_inventory.gate_in AS g', 'f.gi_id', 'g.id')
+            // ->leftJoin('mbmcomm.import_master AS im', 'gid.import_master_id', 'im.id')
+            ->leftJoin('mr_supplier AS s', 'g.mr_supplier_id', 's.sup_id')
+            ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
+            ->leftJoin('mr_order_entry as o', 'o.order_id', 'f.order_id')
+            // ->leftJoin('mr_style AS st', 'o.mr_style_stl_id', 'st.stl_id')
+            // ->leftJoin('mr_style AS gst', 'gid.stl_id', 'gst.stl_id')
+            ->leftJoin('mr_material_color AS clr', 'f.aw_clr_id', 'clr.clr_id')
+            ->leftJoin('mr_article AS art', 'f.art_id', 'art.id')
+            ->whereIn('f.roll_no', $request->rolls);
 
         $data['inspection_data'] = $query->get();
 
         $filename = '';
-        $afterColorGrpIds = $data['inspection_data']->pluck('after_clr_group_id')->unique()->toArray();
+        $afterColorGrpIds = $data['inspection_data']->pluck('aw_clr_id')->unique()->toArray();
 
-        $gateIns = $data['inspection_data']->pluck('gate_in_id')->unique()->toArray();
-        $clrNames = $data['inspection_data']->pluck('clr_name')->unique()->toArray();
+        $gateIns = $data['inspection_data']->pluck('gi_id')->unique()->toArray();
+        $clrNames = $data['inspection_data']->pluck('aw_clr_name')->unique()->toArray();
         $clrIds = $data['inspection_data']->pluck('referance_clr_id')->unique()->toArray();
-        $clrCodes = $data['inspection_data']->pluck('referance_clr_code   ')->unique()->toArray();
+        $clrCodes = $data['inspection_data']->pluck('aw_clr_code')->unique()->toArray();
         $styles = $data['inspection_data']->pluck('stl_id')->unique()->toArray();
         $stylesFromCache = style_by_id();
         $styleNames = [];
@@ -1233,10 +1261,10 @@ class RollUpdateController extends Controller
         });
         $data['imploded_stls'] = implode(', ', $stlArray);
 
-        $st_inspection_fabric_child = DB::table('mbm_store_inventory.st_inspection_fabric_child')->whereIn('inspection_fabric_id', $data['inspection_data']->pluck('id'))->get();
+        $st_inspection_fabric_child = DB::table('mbm_store_inventory.fabric_wash_shrinkages')->whereIn('fcr_id', $data['inspection_data']->pluck('id'))->get();
 
         collect($data['inspection_data'])->map(function ($q) use ($st_inspection_fabric_child, $color) {
-            $child = $st_inspection_fabric_child->where('inspection_fabric_id', $q->id)->sortBy('serial');
+            $child = $st_inspection_fabric_child->where('fcr_id', $q->id)->sortBy('serial');
             if ($child->count() == 0) {
                 $wash = [];
                 array_push($wash, [
@@ -1260,7 +1288,7 @@ class RollUpdateController extends Controller
                 $q->wash_data = $child->values();
             }
 
-            $q->color_addt_name = isset($color[$q->ref_clr_id]) && isset($color[$q->ref_clr_id]->clr_addt_name) ? $color[$q->ref_clr_id]->clr_addt_name : '';
+            $q->color_addt_name = isset($color[$q->aw_clr_id]) && isset($color[$q->aw_clr_id]->clr_addt_name) ? $color[$q->aw_clr_id]->clr_addt_name : '';
 
             return $q;
         });
@@ -1337,8 +1365,8 @@ class RollUpdateController extends Controller
         collect($data['inspection_data'])->map(function ($q) use ($order_list, $po_list, $gate_id_details, $color) {
             $q->style_order = $order_list[$q->order_id]->style_order ?? null;
             $q->po_no = $po_list[$q->po_id]->po_no ?? null;
-            $q->pi_no = $gate_id_details[$q->gi_child_id]->pi_no ?? null;
-            $q->after_clr_name = $color[$q->after_clr_id]->clr_name ?? null;
+            $q->pi_no = null;
+            $q->after_clr_name = $color[$q->aw_clr_id]->clr_name ?? null;
             return $q;
         });
 
@@ -1374,6 +1402,7 @@ class RollUpdateController extends Controller
         $poData = [];
 
         // $orderList = [];
+        
         $orderData = collect($request->order_data)->map(function ($order) use (&$poData, $orderFromDB) {
             $data = json_decode($order, true);
             collect($data)->map(function($d) use (&$poData, $orderFromDB) {
@@ -1382,7 +1411,7 @@ class RollUpdateController extends Controller
                         'order_code' => $d['order_code'],
                         'clr_name' => $x['clr_name'],
                         'clr_qty' => $x['clr_qty'],
-                        'order_qty' => $d['order_qty'],
+                        'order_qty' => $d['qty'],
                         'ex_fty_date' => isset($orderFromDB[$d['order_id']]) ? $orderFromDB[$d['order_id']]->order_delivery_date : '',
                     ];
                 });

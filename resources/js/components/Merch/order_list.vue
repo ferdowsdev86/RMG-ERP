@@ -120,7 +120,14 @@
                                             </div>
                                         </div>
                                         <div class="col-sm-3 pr-0">
-                                            <div class="form-group has-required has-float-label">
+                                            <div v-if="parseInt(parseInt(order_edit.other_info.garment_qty) + parseInt(order_edit.other_info.liability_qty)) > 0 && (order_edit.other_info.remaining_po_qty > 0 || order_edit.other_info.po_ids.length > 0)" class="form-group has-required has-float-label">
+                                                <div class="info-box1 has-float-text">
+                                                    <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show PO" @click="onClickPoChoose('-1', order_edit.order_info, order_edit.order_info.order_code)" class="number fwb">{{ order_edit.order_info.order_qty }}</a>
+                                                    <p>Quantity</p>
+                                                </div>
+                                            </div>
+
+                                            <div v-else class="form-group has-required has-float-label">
                                                 <input type="number" id="order_quantity" placeholder="Enter Quantity" class="form-control" autocomplete="off" v-model="order_edit.order_info.order_qty" onClick="this.select()" @input="onChangeQty" required />
                                                 <label for="order_quantity" > Quantity </label>
                                             </div>
@@ -235,7 +242,7 @@
                                                     <div class="row">
                                                         <div class="col-sm-2 pr-0">
                                                             <div class="form-group has-float-label has-required select-search-group">
-                                                                <v-select v-model="order_edit.order_info.order_type" :options="order_type" label="key" :reduce="(type) => type.value" placeholder="Choose production type..." :id="'order-type-stl'+ord.mr_style_stl_id"></v-select>
+                                                                <v-select v-model="ord.order_type" :options="order_type" label="key" :reduce="(type) => type.value" placeholder="Choose production type..." :id="'order-type-stl'+ord.mr_style_stl_id"></v-select>
                                                                 <label :for="'order-type-stl'+ord.mr_style_stl_id" > Order Type </label>
                                                             </div>
                                                         </div>
@@ -263,7 +270,7 @@
                                                     <div class="row">
                                                         <div class="col-sm-3 pr-0">
                                                             <div class="form-group has-required has-float-label">
-                                                                <input type="month" class="form-control" :id="'year-month-order_stl'+ord.mr_style_stl_id" v-model="ord.yr_mon" placeholder=" Month-Year"required="required" autocomplete="off" @input="onChangeReservation(ord)" :min="ord.yr_mon_min" :max="ord.yr_mon_max" :readonly="ord.yr_mon_max != null?false:true" />
+                                                                <input type="month" class="form-control" :id="'year-month-order_stl'+ord.mr_style_stl_id" v-model="ord.yr_mon" placeholder=" Month-Year"required="required" autocomplete="off" @input="onChangeReservation(ord)" :min="ord.yr_mon_min" :max="ord.yr_mon_max" :readonly="!ord.yr_mon_max" />
                                                                 <label :for="'year-month-order_stl'+ord.mr_style_stl_id" > Production Month </label>
                                                             </div>
                                                         </div>
@@ -280,8 +287,15 @@
                                                             </div>
                                                         </div>
                                                         <div class="col-sm-3 pr-0">
-                                                            <div class="form-group has-required has-float-label">
-                                                                <input type="number" :id="'quantity_stl'+ord.mr_style_stl_id" placeholder="Enter Quantity" class="form-control" autocomplete="off" v-model="ord.qty" onClick="this.select()" @input="onChangeNewQty" required :readonly="parseInt(ord.res_id) > 0?false:true" />
+                                                            <div v-if="order_edit.other_info.remaining_po_qty > 0 || ord.po_ids.length > 0" class="form-group has-required has-float-label">
+                                                                <div class="info-box1 has-float-text">
+                                                                    <a v-if="parseInt(ord.res_id) > 0" data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show PO" @click="onClickPoChoose(i, ord, ord.title)" class="number fwb">{{ ord.qty }}</a>
+                                                                    <a v-else> - </a>
+                                                                    <p>Quantity</p>
+                                                                </div>
+                                                            </div>
+                                                            <div v-else class="form-group has-required has-float-label">
+                                                                <input type="number" :id="'quantity_stl'+ord.mr_style_stl_id" placeholder="Enter Quantity" class="form-control" autocomplete="off" v-model="ord.qty" onClick="this.select()" @input="onChangeNewQty" required :readonly="parseInt(ord.res_id) > 0 ? false : true" />
                                                                 <label :for="'quantity_stl'+ord.mr_style_stl_id" > Quantity </label>
                                                             </div>
                                                         </div>
@@ -417,6 +431,69 @@
                 </div>
             </div>
         </div>
+        <!-- order po list -->
+        <div class="modal fade apps-modal apps-data-modal" id="orderPoModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content" style="height:auto;left:18%;width: 55%; border-radius: 10px;min-height: 400px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                    <div class="content-area p-4">
+                        <h4 class="font-weight-bold text-center"> PO Info</h4>
+                        <h6>* {{ order_po_data.title }}</h6>
+                        <hr>
+                        <div class="item_section row">
+                            <div class='col quick-bom-table table-custom-scrollbar' id="po-list-section">
+                                <table class="table table-bordered table-hover table-fixed modal-table" id="itemList">
+                                    <thead>
+                                        <tr>
+                                            <th>
+                                                
+                                            </th>
+                                            <th>PO No</th>
+                                            <th>Color</th>
+                                            <th>Country</th>
+                                            <th>Ex-factory</th>
+                                            <th>Qty</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="po in order_po_list">
+                                            <td>
+                                                <input v-if="po.position == '' || parseInt(po.position) === parseInt(order_po_data.key)" type="checkbox" v-model="po.checked" :id="'checkbox_'+po.po_id" style="width:20px; height: 20px;" :value="po.po_id" @change="onChangeCheckpo(po)">
+                                                
+                                            </td>
+                                            <td>{{ po.po_no }}</td>
+                                            <td>{{ po.clr_name }}</td>
+                                            <td>{{ po.country_name }}</td>
+                                            <td>{{ po.po_ex_fty }}</td>
+                                            <td>{{ po.po_qty }}</td>
+                                            <td>{{ po.status }}</td>
+                                        </tr>
+                                        <tr v-if="order_po_list.length === 0">
+                                            <td colspan="7" class="text-center">No PO found!</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div> 
+                        <hr>
+                        <div class="row">
+                            <div class="col">
+                                <div class="info-box1 has-float-text">
+                                    <!-- <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Qty"  class="number">{{ total_roll_yds(roll_info.data) }}</a>
+                                    <p>Total Qty</p> -->
+                                </div>
+                            </div>
+                            <div class="col pl-0">
+                                <div class="submit-invoice invoice-save-btn pull-right">
+                                    <button type="button" class="btn btn-outline-success" @click="okModal"> <i class="fa fa-check"></i> OK &nbsp; </button> 
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 <script>
@@ -476,6 +553,7 @@ export default {
             modalTitle:'',
             selectedOrderID:'',
             set_position: '',
+            order_po_list:[],
             fields: {
                 name:""
             },
@@ -483,6 +561,12 @@ export default {
                 loader: false,
                 order_info: {},
                 other_info:{}
+            },
+            order_po_data:{
+                title:'',
+                value:'',
+                po_ids:[],
+                key:''
             },
             dataUrl: "/merch/orders-list-data-new",
             columns: [
@@ -919,11 +1003,6 @@ export default {
         showErrorModalContent() {
             $("#content-result").html('<h4 class="text-center">Something wrong, please close and try again!</h4>');
         },
-        /*orderEdit(row) {
-            this.showModal("Order Edit");
-            const url = `/merch/orders/${row.order_id}/edit?view_type=Order%Edit`;
-            this.fetchDataAndShowModal(url, this.updateModalContent, this.showErrorModalContent);
-        },*/
         async orderEdit(row) {
             $('#order-edit-modal').modal('show');
             this.remainingFlag = false;
@@ -953,6 +1032,8 @@ export default {
                 // console.log(response.data)
                 if(response.data.type === 'success'){
                     this.order_edit.other_info = response.data.values;
+                    this.order_po_list = response.data.values.po_list;
+                    this.order_edit.order_info.po_ids = response.data.values.po_ids;
                     this.order_edit.loader = false;
                     
                 }else{
@@ -999,15 +1080,25 @@ export default {
                     order.error_msg = order.yr_mon+' - No reservation create!';
                     this.updateBtn = false;
                 }
+
             })
             .finally(error => {
-                // this.order_edit.loader = false;
+                this.$forceUpdate();
             })
         },
         poList(row) {
             this.showModal("PO List");
             const url = `/merch/orders/order-wise-po-info/${row.order_id}`;
             this.fetchDataAndShowModal(url, this.updateModalContent, this.showErrorModalContent);
+        },
+        onChangeCheckpo(po){
+            if(!po.checked){
+                po.status = '';
+                po.position = '';
+            }else{
+                po.status = this.order_po_data.title;
+                po.position = this.order_po_data.key;
+            }
         },
         bookingReport(row) {
             this.showModal("Booking Report");
@@ -1022,11 +1113,6 @@ export default {
         async updateOrder(){
             let flag = 0;
             let msg = '';
-            // check po qty
-            if(parseInt(this.order_edit.other_info.po_qty) > parseInt(this.order_edit.order_info.order_qty)){
-                flag = 1;
-                msg = 'PO Quantity '+this.order_edit.other_info.po_qty+' is less than order quantity '+this.order_edit.order_info.order_qty;
-            }
             // check other liability 
             let liability = this.order_edit.other_info.liability_qty;
             let totalQty = parseInt(this.order_edit.order_info.order_qty)+parseInt(this.adjustLiability);
@@ -1034,6 +1120,12 @@ export default {
                 flag = 1;
                 msg = 'Liability not equal!';
             }
+            // check po qty
+            if(parseInt(this.order_edit.other_info.po_qty) > parseInt(totalQty)){
+                flag = 1;
+                msg = 'PO Quantity '+this.order_edit.other_info.po_qty+' is less than order quantity '+totalQty;
+            }
+            
             if(flag === 0){
                 $('.app-loader').show();
                 let data = {
@@ -1167,7 +1259,6 @@ export default {
             if (minPcdDate.getDate() >= 25) {
                 minPcdForMonth = moment(addMonths(minPcdDate, 1)).format("YYYY-MM");
             }
-
             // Update order info and message
             order.yr_mon = maxPcdForMonth;
             order.pcd = '';
@@ -1179,8 +1270,8 @@ export default {
             order.pcd_max = maxPcd;
             order.pcd_min = minPcd;
             this.onChangeReservation(order);
+            
         },
-
         onChangeQty(){
             let liability = parseInt(this.order_edit.other_info.garment_qty) + parseInt(this.order_edit.other_info.liability_qty);
             let remainingLiability = liability - parseInt(this.order_edit.order_info.order_qty);
@@ -1193,6 +1284,50 @@ export default {
                 this.updateBtn = true;
             }
         },
+        onClickPoChoose(position, value, title){
+            this.order_po_data = {
+                title: title,
+                key: position,
+                po_ids: value.po_ids,
+                value: value 
+
+            };
+            $.map(this.order_po_list, function(po) {
+                if(value.po_ids.length > 0 && value.po_ids.includes(po.po_id)){
+                    po.checked = true;
+                    po.status = title;
+                }
+            });
+            $('#orderPoModal').modal('show');
+        },
+        okModal(){
+            let self = this;
+            let qty = 0;
+            let totalQty = 0;
+            let po_list = [];
+            $.map(this.order_po_list, function(value) {
+                if(value.checked && parseInt(value.po_qty) > 0){
+                    totalQty += parseInt(value.po_qty);
+                    if(value.position == self.order_po_data.key){
+                        qty += parseInt(value.po_qty);
+                        po_list.push(value.po_id);
+                    }
+                    
+                }
+            });
+            if(this.order_po_data.key == '-1'){
+                this.order_edit.order_info.order_qty = qty;
+                this.order_edit.order_info.po_ids = po_list;
+            }else{
+                let key = this.order_po_data.key;
+                this.remaining_bucket[key].qty = qty;
+                this.remaining_bucket[key].po_ids = po_list;
+                this.onChangeNewQty();
+            }
+            this.order_edit.other_info.remaining_po_qty = parseInt(this.order_edit.other_info.po_qty) - parseInt(totalQty);
+            this.onChangeQty();
+            $('#orderPoModal').modal('hide');
+        },
         onChangeNewQty(){
             let adjust = 0;
             $.each(this.remaining_bucket, function(key, val){
@@ -1201,7 +1336,7 @@ export default {
                 }
             });
             this.adjustLiability = adjust;
-            if(this.adjustLiability != this.remainingLiability){
+            if(this.adjustLiability < this.remainingLiability){
                 this.liability_flag = 1;
             }else{
                 this.liability_flag = 0;
@@ -1226,11 +1361,12 @@ export default {
             }else if(this.set_bucket.style != null){
                 this.set_bucket.style.category = this.set_bucket.type;
                 this.set_bucket.style.title = this.set_bucket.type+' - '+this.set_bucket.style.stl_no;
-                this.set_bucket.unit_id = null;
-                this.set_bucket.prod_unit = null;
-                this.set_bucket.order_type = null;
-                this.set_bucket.pcd = null;
+                this.set_bucket.style.unit_id = null;
+                this.set_bucket.style.prod_unit = null;
+                this.set_bucket.style.order_type = null;
+                this.set_bucket.style.pcd = null;
                 data = JSON.parse(JSON.stringify(this.set_bucket.style));
+                data.po_ids = [];
             }
             
             if(data != null){
@@ -1241,7 +1377,6 @@ export default {
                 $.notify('No data choose', 'error');
             }
         },
-        
         onOrderSearch(search, loading) { 
             if (search.length) {
                 clearTimeout(this.delayTimeout);

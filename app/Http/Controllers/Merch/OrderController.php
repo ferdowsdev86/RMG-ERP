@@ -2882,7 +2882,26 @@ class OrderController extends Controller
             );
             $getOrd = OrderEntry::getResIdWiseOrder($request->res_id);
             $result['res_qty'] = ($getRes->res_quantity ?? 0) - $getOrd->sum + $request->order_qty;
-            $result['po_qty'] = PurchaseOrder::getPoOrderSumQtyOrderIdWise($request->order_id);
+            $getColor = material_color_by_id();
+            $getCountry = country_by_id();
+            $getPo = DB::table('mr_purchase_order')
+                ->select('po_id', 'po_no', 'po_qty', 'po_ex_fty', 'po_delivery_country', 'clr_id')
+                ->where('mr_order_entry_order_id', $request->order_id)
+                ->get()->toArray();
+            $getPo = collect($getPo)->map(function($q)use($getColor, $getCountry){
+                $q->country_name = $getCountry[$q->po_delivery_country]->cnt_name;
+                $q->clr_name = $getColor[$q->clr_id]->clr_name;
+                $q->status = 'master order';
+                $q->checked = true;
+                $q->position = '-1';
+                return $q;
+            });
+            $po_ids = collect($getPo)->pluck('po_id');
+            
+            $result['po_list'] = $getPo;
+            $result['po_qty'] = collect($getPo)->sum('po_qty')??0;
+            $result['remaining_po_qty'] = $result['po_qty'];
+            $result['po_ids'] = $po_ids;
             $data['values'] = $result;
             $data['type'] = 'success';
         } catch (\Exception $e) {
@@ -2903,6 +2922,11 @@ class OrderController extends Controller
             if($masterOrder['type'] == 'error'){
                 DB::rollBack();
                 return response()->json($masterOrder);
+            }
+            // master po assign
+            if(isset($request->order_info['po_ids']) && count($request->order_info['po_ids']) > 0){
+                PurchaseOrder::whereIn('po_id', $request->order_info['po_ids'])
+                    ->update(['mr_order_entry_order_id' => $request->order_info['order_id']]);
             }
             // check remainingLiability
             if(isset($request->remaining_flag) && $request->remaining_flag){
@@ -2926,6 +2950,7 @@ class OrderController extends Controller
                                 DB::rollBack();
                                 return response()->json($childOrder);
                             }
+                            $ordId = $bucket['order_id'];
                             $insertLiability[] = [
                                 'order_id' => $bucket['order_id'],
                                 'qty' => $bucket['qty'],
@@ -2934,17 +2959,24 @@ class OrderController extends Controller
                             ];
                         }else{
                             $bucket['order_qty'] = $bucket['qty'];
+                            $bucket['mr_brand_br_id'] = $request->order_info['mr_brand_br_id'];
                             $childOrder = $this->modifySingleInsert($bucket);
                             if($childOrder['type'] == 'error'){
                                 DB::rollBack();
                                 return response()->json($childOrder);
                             }
+                            $ordId = $childOrder['order_id'];
                             $insertLiability[] = [
                                 'order_id' => $childOrder['order_id'],
                                 'qty' => $bucket['qty'],
                                 'master_order_id' => $request->master_order_id,
                                 'meta_data' => json_encode($meta)
                             ];
+                        }
+                        // child po assign
+                        if(isset($bucket['po_ids']) && count($bucket['po_ids']) > 0){
+                            PurchaseOrder::whereIn('po_id', $bucket['po_ids'])
+                                ->update(['mr_order_entry_order_id' => $ordId]);
                         }
                         $remaing_info[] = [
                             'order_id' => $childOrder['order_id'],
@@ -3238,8 +3270,8 @@ class OrderController extends Controller
             $order = OrderEntry::getResIdWiseOrder($input["res_id"]);
             $orderQty = $order->sum ?? 0;
 
-            $input["bom_status"] = 0;
-            $input["costing_status"] = 0;
+            $input["bom_status"] = 1;
+            $input["costing_status"] = 1;
             // order entry
             $input["order_code"] = make_order_number($input, $input["order_year"]);
             
@@ -3256,7 +3288,7 @@ class OrderController extends Controller
             }
             $style = Style::find($input["mr_style_stl_id"]);
             $input["mr_team_id"] = $style->mr_team_id ?? null;
-
+            $input['order_type'] = (isset($input['order_type']) && $input['order_type'] != null)?$input['order_type']:1;
             $order = OrderEntry::create($input);
             $orderId = $order->order_id;
             

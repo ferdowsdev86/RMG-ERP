@@ -107,5 +107,6 @@ Vue.component("store-gete-in-to-inventory",require("../components/Store-Inventor
 Vue.component("store-dashboard",require("../components/Store-Inventory/Dashboard/Index.vue").default);
 Vue.component("transfer-inventory",require("../components/Store-Inventory/Transfer-Inventory/Index.vue").default);
 
+Vue.component("wash-color",require("../components/Store-Inventory/InitialInventory/WashColor/Assign.vue").default);
 Vue.component("roll-update",require("../components/Store-Inventory/StoreUpdate/RollUpdate.vue").default);
 Vue.component("fabric-initial-inventory",require("../components/Store-Inventory/InitialInventory/Fabric/Index.vue").default);

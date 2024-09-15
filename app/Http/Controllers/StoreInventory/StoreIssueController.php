@@ -1076,14 +1076,20 @@ class StoreIssueController extends Controller
         $data['type'] = 'error';
         // dd($request->all());
         try {
+            $bulkCon = DB::table('order_color_consumption')
+                ->where('order_id', $request->order_id)
+                ->max('bulk_consumption')??0;
+
             $queryStock = DB::table('mbm_store_inventory.st_stocks')
-                ->select('id', 'item_id', 'stock', 'qty', 'clr_id', 'pi_consumption', 'uom_id', 'size_length', 'art_id', 'shade_id', 'thread_brand', 'tex_id', 'depends_on', 'tape_id', 'size_id', 'receive_qty', 'order_qty', 'issued_qty', 'issued_stock', 'approved_consumption')
+                ->select('id', 'item_id', 'stock', 'qty', 'clr_id', 'pi_consumption', 'uom_id', 'size_length', 'art_id', 'shade_id', 'thread_brand', 'tex_id', 'depends_on', 'tape_id', 'size_id', 'receive_qty', 'order_qty', 'issued_qty', 'issued_stock', 'approved_consumption',
+                    DB::raw($bulkCon.' as bulk_consumption')
+                )
                 ->where('order_id', $request->order_id);
                 if(isset($request->type) && $request->type != null){
                     $queryStock->where('item_type', $request->type);
                 }
             $getStock = $queryStock->get();
-            // dd($getStock);
+            
             // dd($request->order_qty);
             $items = item_by_id();
             $colors = material_color_by_id();
@@ -1168,7 +1174,7 @@ class StoreIssueController extends Controller
             if(isset($request->type) && $request->type == 1 && count($getItems) > 0){
                 $getInventory = DB::table('mbm_store_inventory.st_inventory as inv')
                     ->select('inv.id', 'sif.shrinkage_group', DB::raw('CASE WHEN sif.act_width > 0 THEN sif.act_width ELSE sif.inv_width END as fab_width'), DB::raw('CASE WHEN sif.act_yds > 0 THEN sif.act_yds ELSE sif.inv_yds END as fab_yds'), 'inv.remaining_qty', 'inv.qty', DB::raw("CONCAT(CONCAT(CONCAT(inv.order_id, '-', inv.item_id), '-', inv.clr_id), '-', IFNULL (sif.art_id, '')) as item_clr"), DB::raw("CONCAT(IFNULL (sif.shrinkage_group, ''), '-', (CASE WHEN sif.act_width > 0 THEN sif.act_width ELSE sif.inv_width END)) as shrinkage_width"), 'inv.roll', 'sif.shade', DB::raw('FALSE as checked'))
-                    ->leftJoin('mbm_store_inventory.st_inspection_fabric as sif', 'inv.roll', 'sif.roll_no')
+                    ->leftJoin('mbm_store_inventory.fabric_color_rolls as sif', 'inv.roll', 'sif.roll_no')
                     ->where('inv.order_id', $request->order_id)
                     ->whereIn('inv.item_id', $getItems)
                     ->where('inv.remaining_qty', '>', 0)

@@ -248,60 +248,60 @@ class EntryController extends Controller
         return $x;
     }
 
-    public function bank_statement_preview(Request $e){
-        $file = $e->file('bank_statement_upload');
+    // public function bank_statement_preview(Request $e){
+    //     $file = $e->file('bank_statement_upload');
 
-        $arr = [];
-        if($file){
-            $sheets = Excel::toArray(new BankStatementImport, $file);
-            if(isset($sheets[0])){
-                foreach($sheets as $sheet){
-                    $arr = collect($sheet)->toArray();
-                }
-            }
-        }
+    //     $arr = [];
+    //     if($file){
+    //         $sheets = Excel::toArray(new BankStatementImport, $file);
+    //         if(isset($sheets[0])){
+    //             foreach($sheets as $sheet){
+    //                 $arr = collect($sheet)->toArray();
+    //             }
+    //         }
+    //     }
         
-        $data = [];
-        foreach($arr as $ftc){
-            $bank_info = DB::table('pms.bank_accounts as ba')
-            ->join('pms.bank_account_types as bat', 'bat.id', 'ba.type')
-            ->join('pms.chart_of_accounts as coa', 'coa.id', 'ba.chart_of_account_id')
-            ->join('pms.account_groups as ag', 'ag.id', 'coa.account_group_id')
-            ->join('pms.account_groups as ag2', 'ag2.id', 'ag.parent_id')
-            ->select(
-                'coa.name as ledger_head',
-                'coa.id as coa_id',
-                'coa.code as ledger_code',
-                'ag.code as group_code',
-                'ag.name as group_name',
-                'ag2.name as group2_name',
-                'ag2.code as group2_code',
-            )->where('ba.number', $ftc['account_number']);
-            $bank = $bank_info->exists() ? $bank_info->first() : '';
+    //     $data = [];
+    //     foreach($arr as $ftc){
+    //         $bank_info = DB::table('pms.bank_accounts as ba')
+    //         ->join('pms.bank_account_types as bat', 'bat.id', 'ba.type')
+    //         ->join('pms.chart_of_accounts as coa', 'coa.id', 'ba.chart_of_account_id')
+    //         ->join('pms.account_groups as ag', 'ag.id', 'coa.account_group_id')
+    //         ->join('pms.account_groups as ag2', 'ag2.id', 'ag.parent_id')
+    //         ->select(
+    //             'coa.name as ledger_head',
+    //             'coa.id as coa_id',
+    //             'coa.code as ledger_code',
+    //             'ag.code as group_code',
+    //             'ag.name as group_name',
+    //             'ag2.name as group2_name',
+    //             'ag2.code as group2_code',
+    //         )->where('ba.number', $ftc['account_number']);
+    //         $bank = $bank_info->exists() ? $bank_info->first() : '';
             
-            $data[] = [
-                "ledger_head" => $bank ? $bank->ledger_head : '',
-                "ledger_code" => $bank ? $bank->ledger_code : '',
-                "group_code" => $bank ? $bank->group_code : '',
-                "group_name" => $bank ? $bank->group_name : '',
-                "group2_name" => $bank ? $bank->group2_name : '',
-                "group2_code" => $bank ? $bank->group2_code : '',
-                "coa_id" => $bank ? $bank->coa_id : '',
-                "narrative" => $ftc['narrative'],
-                "value_date" => $ftc['value_date'],
-                "time" => $ftc['time'],
-                "account_name" => $ftc['account_name'],
-                "currency" => $ftc['currency'],
-                "debit_amount" => $ftc['debit_amount'] ?: 0,
-                "credit_amount" => $ftc['credit_amount'] ?: 0,
-                "effective_ledger_code" => $ftc['effective_ledger_code'],
-                "unique_type_number" => $ftc['unique_type_number'],
-                "most_related_source" => $ftc['most_related_source'],
-            ];
-        }
+    //         $data[] = [
+    //             "ledger_head" => $bank ? $bank->ledger_head : '',
+    //             "ledger_code" => $bank ? $bank->ledger_code : '',
+    //             "group_code" => $bank ? $bank->group_code : '',
+    //             "group_name" => $bank ? $bank->group_name : '',
+    //             "group2_name" => $bank ? $bank->group2_name : '',
+    //             "group2_code" => $bank ? $bank->group2_code : '',
+    //             "coa_id" => $bank ? $bank->coa_id : '',
+    //             "narrative" => $ftc['narrative'],
+    //             "value_date" => $ftc['value_date'],
+    //             "time" => $ftc['time'],
+    //             "account_name" => $ftc['account_name'],
+    //             "currency" => $ftc['currency'],
+    //             "debit_amount" => $ftc['debit_amount'] ?: 0,
+    //             "credit_amount" => $ftc['credit_amount'] ?: 0,
+    //             "effective_ledger_code" => $ftc['effective_ledger_code'],
+    //             "unique_type_number" => $ftc['unique_type_number'],
+    //             "most_related_source" => $ftc['most_related_source'],
+    //         ];
+    //     }
         
-        return $data;
-    }
+    //     return $data;
+    // }
 
     public function create()
     {

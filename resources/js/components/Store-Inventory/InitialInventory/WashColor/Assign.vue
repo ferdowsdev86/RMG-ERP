@@ -189,7 +189,7 @@
                                         <tr :class="roll.order_id == 'Yes'?'table-success':''">
                                             <td class="text-center">
                                                  <!--  -->
-                                                <input v-if="roll.order_id === ''" type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.roll_no" @change="onChangeRoll($event, roll)" style="width:20px; height: 20px;">
+                                                <input v-if="roll.order_id == null" type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.roll_no" @change="onChangeRoll($event, roll)" style="width:20px; height: 20px;">
                                             </td>
                                             <td>{{ roll.sup_roll_no }}</td>
                                             <td>{{ roll.roll_no }}</td>

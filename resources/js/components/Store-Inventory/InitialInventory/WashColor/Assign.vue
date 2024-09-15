@@ -188,8 +188,8 @@
                                     <template v-if="result.rolls && result.rolls.length > 0" v-for="(roll, r) in result.rolls">
                                         <tr :class="roll.order_id == 'Yes'?'table-success':''">
                                             <td class="text-center">
-                                                 <!-- v-if="roll.order_id === ''" -->
-                                                <input type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.roll_no" @change="onChangeRoll($event, roll)" style="width:20px; height: 20px;">
+                                                 <!--  -->
+                                                <input v-if="roll.order_id === ''" type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.roll_no" @change="onChangeRoll($event, roll)" style="width:20px; height: 20px;">
                                             </td>
                                             <td>{{ roll.sup_roll_no }}</td>
                                             <td>{{ roll.roll_no }}</td>

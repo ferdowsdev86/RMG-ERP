@@ -518,7 +518,7 @@
                                                                                             <tr v-for="(roll, i) in get_roll_item" :key="color.clr_name + '_' + i">
                                                                                                 <td class="text-center">{{ i + 1 }}</td>
                                                                                                 <td class="text-center" style="white-space: nowrap;">{{ roll.roll_no ?? '' }}</td>
-                                                                                                <td class="text-center" style="white-space: nowrap;">{{ color.art_id ? articles.find(art => parseInt(art.id) === parseInt(color.art_id)).art_name : null  }}</td>
+                                                                                                <td class="text-center" style="white-space: nowrap;">{{ parseInt(color.art_id) > 0 ? articles.find(art => parseInt(art.id) === parseInt(color.art_id)).art_name : null  }}</td>
                                                                                                 <td
                                                                                                     :class="roll.cutable_width ? 'table-warning' : 'table-danger'">
                                                                                                     <input type="text"

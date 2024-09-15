@@ -125,7 +125,7 @@ input::placeholder {
                                             <a href="javascript:" class="btn btn-info btn-sm sacr-modal-view border-0" rid="{{ $ftc->mca_id }}">
                                                 <i class="fa fa-send"></i>
                                             </a>
-                                            @elseif($ftc->status == 3 && $ftc->mca_status == 0)
+                                            {{-- @elseif($ftc->status == 3 && $ftc->mca_status == 0)
                                             <a href="javascript:" class="btn btn-info btn-sm clone_item_clone border-0">
                                                 <i class="fa fa-send"></i>
                                             </a>
@@ -237,7 +237,7 @@ input::placeholder {
                                                     </div>
                                                 </div>
                                             </div>
-                                            @endif
+                                            @endif --}}
 
                                             <a href="javascript:" rid="{{ $ftc->id }}" class="btn btn-success btn-sm border-0 courier-document-view">
                                                 <i class="fa fa-eye"></i>

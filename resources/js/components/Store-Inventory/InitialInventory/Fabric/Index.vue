@@ -1,0 +1,1470 @@
+<template>
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="panel panel-info">
+                <div class="col-12">
+                    <app-datatable :options="options" :dataUrl="dataUrl" :pagination="false" />
+                    <pagination v-if="options.responseData.length > 0" v-model="options.request.page" :records="options.meta.total" :per-page="options.meta.per_page" @paginate="getListData(dataUrl)"/>
+                </div>
+            </div>
+        </div>
+
+        <div id="right_modal_item" v-if="dialog" role="dialog" aria-labelledby="right_modal_item"
+            class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5);">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 100% !important;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="col-md-5 d-flex p-0">
+                            <a class="view prev_btn-job" @click="dialog = false" data-toggle="tooltip"
+                                data-dismiss="modal" data-placement="top" title=""
+                                data-original-title="Freight Certificate">
+                                <i class="las la-chevron-left"></i>
+                            </a>
+                            <h5 class="modal-title right-modal-title capitalize" id="modal-title-right">Initial Inventory
+                            </h5>
+                        </div>
+                        <div class="col-md-7 d-flex p-0" style="justify-content: end;">
+
+                            <div class="form-group has-required has-float-label mb-0 mr-3">
+                                <input type="text" v-model="total_yds" id="total_inv_yds" style="width:100px;"
+                                    class="form-control text-center" readonly placeholder="0.00">
+                                <label for="total_inv_yds">Total Qty Yds</label>
+                            </div>
+                            <div class="form-group has-required has-float-label mb-0 mr-3">
+                                <input type="text" v-model="total_mtr" id="total_inv_mtr" style="width:100px;"
+                                    class="form-control text-center" readonly placeholder="0.00">
+                                <label for="total_inv_mtr">Total Qty Mtr</label>
+                            </div>
+                            <template v-if="active_tab === 'package'">
+                                <button type="button" class="btb btn-sm btn-success mr-2" v-if="parseInt(fields.packing_status) !== 2" :disabled="btnDisable" @click="saveRoll(2)">
+                                    <i v-if="draftBtnLoader" class="fa fa-spinner fa-spin"></i> <i v-else
+                                        class="fa fa-folder" aria-hidden="true"></i> Draft
+                                </button>
+                                <button type="button" class="btb btn-sm btn-primary" v-if="parseInt(fields.packing_status) !== 2" :disabled="btnDisable" @click="saveRoll(1)">
+                                    <i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-floppy-o" aria-hidden="true"></i>
+                                    Save
+                                </button>
+                            </template>
+                            <template v-else>
+                                <button type="button" class="btb btn-sm btn-primary" :disabled="btnDisable" @click="updateRollData">
+                                    <i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-floppy-o" aria-hidden="true"></i>
+                                    Save
+                                </button>
+                            </template>
+                        </div>
+                    </div>
+                    <form style="position: relative;">
+                        <div class="modal-body">
+                            <div class="modal-content-result content-result" id="body_result_section">
+                                <div class="panel">
+                                    <div class="row" v-if="loader">
+                                        <div class="col">
+                                            <div class="panel">
+                                                <div class="panel-body pt-5">
+                                                    <div class="pageload report-section-fixed">
+                                                        <div class="animationLoading">
+                                                            <div id="container-loader">
+                                                                <div id="one"></div>
+                                                                <div id="two"></div>
+                                                                <div id="three"></div>
+                                                            </div>
+                                                            <div id="four"></div>
+                                                            <div id="five"></div>
+                                                            <div id="six"></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="panel-body p-0" v-else>
+                                        <div class="row">
+                                            <div class="col-12">
+                                                <table class="table table-sm table-bordered table-hover"
+                                                    style="display: table; margin-bottom: 0rem;">
+                                                    <thead></thead>
+                                                    <tbody>
+                                                        <tr>
+                                                            <th scope="col">Invoice No</th>
+                                                            <td>{{ fields.inv_no }}</td>
+                                                            <th scope="col">Gate In No</th>
+                                                            <td>{{ fields.gate_in_code }}</td>
+                                                            <th scope="col">Challan No</th>
+                                                            <td>{{ fields.challan_no }}</td>
+                                                            <th scope="col">PKG Qty</th>
+                                                            <td>
+                                                                <template v-if="parseInt(fields.packing_status) !== 2">
+                                                                    <input type="text" class="form-control" v-model="fields.package"/>
+                                                                </template>
+                                                                <template v-else>
+                                                                    {{ fields.package }}
+                                                                </template>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th scope="col">PKG Uom</th>
+                                                            <td>
+                                                                <template v-if="parseInt(fields.packing_status) !== 2">
+                                                                    <v-select class="select-data" id="pkg_uom" v-model="fields.pkg_uom_id" :options="Object.entries(uoms).map(([key, value]) => ({ id: key, name: value }))" label="name"
+                                                                    :reduce="(uom) => uom.id" >
+                                                                    </v-select>
+                                                                </template>
+                                                                <template v-else>
+                                                                    {{uoms[fields.pkg_uom_id] ?? null}}
+                                                                </template>
+                                                            </td>
+                                                            <th scope="col">Value</th>
+                                                            <td>{{ fields.pkg_value }}</td>
+                                                            <th scope="col">Ship Mode</th>
+                                                            <td>{{ fields.shipping_mode_name }}</td>
+                                                            <th scope="col">BL No</th>
+                                                            <td>{{ fields.transp_doc_no1 }}</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                            <div class="col-9 py-0">
+                                                <ul class="nav nav-pills mb-1 pl-0" id="pills-tab" role="tablist">
+
+                                                    <li class="nav-item" role="presentation">
+                                                        <button class="nav-link"
+                                                            :class="active_tab === 'package' ? 'active' : ''"
+                                                            id="pills-package-tab" data-toggle="pill"
+                                                            data-target="#pills-package" type="button" role="tab"
+                                                            aria-controls="pills-pi" aria-selected="true"
+                                                            @click="active_tab = 'package';package_rolls(fields.id)"><i
+                                                                class="las la-box"></i> Package</button>
+                                                    </li>
+                                                    <li class="nav-item" role="presentation">
+                                                        <button class="nav-link"
+                                                            :class="active_tab === 'head_cut' ? 'active' : ''"
+                                                            id="pills-package-tab" data-toggle="pill"
+                                                            data-target="#pills-head_cut" type="button" role="tab"
+                                                            aria-controls="pills-pi" aria-selected="true"
+                                                            @click="active_tab = 'head_cut';package_rolls(fields.id)"><i
+                                                                class="las la-cut"></i> Head Cut</button>
+                                                    </li>
+                                                </ul>
+                                            </div>
+
+                                            <div class="col-md-12 pb-0" style="border-top: 1px solid #eee;"></div>
+                                            <div class="col-12 pt-0 px-0">
+                                                <div class="tab-content" id="pills-tabContent">
+
+                                                    <!--Start :: Package Tab -->
+                                                    <div class="tab-pane fade" :class="active_tab === 'package' ? 'show active' : ''" id="pills-package" role="tabpanel" aria-labelledby="pills-package-tab">
+                                                        <div class="row" v-if="colorLoader">
+                                                            <div class="col">
+                                                                <div class="panel">
+                                                                    <div class="panel-body pt-5">
+                                                                        <div class="pageload report-section-fixed">
+                                                                            <div class="animationLoading">
+                                                                                <div id="container-loader">
+                                                                                    <div id="one"></div>
+                                                                                    <div id="two"></div>
+                                                                                    <div id="three"></div>
+                                                                                </div>
+                                                                                <div id="four"></div>
+                                                                                <div id="five"></div>
+                                                                                <div id="six"></div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="row mt-0 mx-3" v-else>
+
+                                                            <div class="col-md-11 pt-0 px-0 pb-0 sticky-top1">
+                                                                <ul class="nav nav-pills mb-2 mt-2 px-0" id="pills-tab" role="tablist">
+                                                                    <li v-for="(color, k) in colors" :key="k" class="nav-item"
+                                                                        style="position:relative;margin-right: 20px;margin-bottom:10px;">
+                                                                        <a @click="color_index = k; calculateTotalYds()" data-toggle="tab"
+                                                                            class="color-active-tav nav-link" role="tab"
+                                                                            aria-controls="home" aria-selected="true" :href="'#tab_' + k"
+                                                                            :class="k === color_index ? 'active' : ''">
+                                                                            <i class="green ace-icon fa fa-list bigger-120"></i>
+                                                                            Color:
+                                                                            <span style="font-weight: 600;">{{ color.clr_combine_name ?
+                                                                                color.clr_combine_name :
+                                                                                k }}</span>
+                                                                        </a>
+                                                                        <button v-if="k !== 0 && k === (colors.length - 1) && parseInt(fields.packing_status) !== 2" type="button"
+                                                                            class="btn btn-danger btn-sm" @click="removeColor(k)"
+                                                                            :title="`Remove Color: ${k}`"
+                                                                            style="position: absolute;top: -10px; right: -10px;border-radius: 50%;padding: 0px;width: 25px;height: 25px;"><i
+                                                                                class="fa fa-close"></i></button>
+                                                                    </li>
+                                                                </ul>
+                                                            </div>
+                                                            <div class="col-md-1 text-right sticky-top1 px-0 pb-0 pt-0">
+                                                                <button v-if="parseInt(fields.packing_status) !== 2" type="button" class="btn btn-outline-success btn-sm mt-3"
+                                                                    @click="addMoreColor" title="Add More Amend"><i
+                                                                        class="fa fa-plus-circle"></i></button>
+                                                            </div>
+
+                                                            <div class="col-md-12">
+                                                                <div class="tabbable">
+                                                                    <div class="tab-content no-border">
+                                                                        <div v-for="(color, k) in colors" :key="k" :id="'tab_' + k"
+                                                                            class="tab-pane" :class="k === color_index ? ' in active' : ''">
+                                                                            <div class="panel-body p-0">
+                                                                                <div class="row sticky-top2" style="padding-top:10px;">
+                                                                                    <div class="col-md-3 col-sm-4 px-1 py-0 pb-3">
+                                                                                        <div
+                                                                                            class="form-group has-required has-float-label">
+                                                                                            <v-select v-model="color.clr_id"
+                                                                                                @input="setColorName" :id="`clr_id_${k}`"
+                                                                                                :options="Object.values(data_colors)" label="clr_combine_name"
+                                                                                                :reduce="color => color.clr_id"
+                                                                                                placeholder="Select Color" :disabled="parseInt(fields.packing_status) !== 2 ? false : true">
+
+                                                                                            </v-select>
+                                                                                            <label :for="`clr_id_${k}`">Color</label>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <div class="col-md-3 col-sm-4 px-1 py-0 pb-3">
+                                                                                        <div
+                                                                                            class="form-group has-required has-float-label">
+                                                                                            <v-select v-model="color.art_id"
+                                                                                                :id="`art_id_${k}`"
+                                                                                                :options="articles" label="art_name"
+                                                                                                :reduce="art => art.id"
+                                                                                                placeholder="Select Please" :disabled="parseInt(fields.packing_status) !== 2 ? false : true">
+
+                                                                                            </v-select>
+                                                                                            <label :for="`art_id_${k}`">Article</label>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <div class="col-md-3 col-sm-4 px-1 py-0 pb-3">
+                                                                                        <div
+                                                                                            class="form-group  has-float-label">
+                                                                                            <input v-model="color.total_roll"
+                                                                                                :disabled="color.clr_id && parseInt(fields.packing_status) !== 2 ? false : true"
+                                                                                                @input="addTotalRoll" :id="`total_roll_${k}`"
+                                                                                                class="form-control"
+                                                                                                placeholder="Enter Total Roll">
+                                                                                            <label :for="`total_roll_${k}`">Total Roll</label>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <div class="col-md-3 col-sm-4 px-1 py-0 pb-3">
+                                                                                        <div
+                                                                                            class="form-group has-float-label">
+                                                                                            <input v-model="color.width" @input="setWidth"
+                                                                                                :id="`width_${k}`" class="form-control" :disabled="parseInt(fields.packing_status) !== 2 ? false : true"
+                                                                                                placeholder="Enter Width">
+                                                                                            <label :for="`width_${k}`">Width</label>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                                <div class="row">
+                                                                                    <table
+                                                                                        class="table table-bordered table-sm table-hovered">
+                                                                                        <thead>
+                                                                                            <tr class="sticky-top3">
+                                                                                                <th colspan="4" class="text-center vam">
+                                                                                                    <input v-model="supplier_roll" :disabled="parseInt(fields.packing_status) !== 2 ? false : true" @keydown.enter="setSupplierRoll(color)" type="text" name="filter"
+                                                                                                                                id="setSupplierRoll" class="form-control bg-white" placeholder="Paste Excel Roll Column Data" autocomplete="off" />
+
+                                                                                                </th>
+                                                                                                <th colspan="2" class="text-center vam">
+                                                                                                    <input v-model="roll_yards" :disabled="parseInt(fields.packing_status) !== 2 ? false : true" @keydown.enter="setSupplierRollQty(color)" type="text" name="filter"
+                                                                                                    id="setSupplierRoll" class="form-control bg-white" placeholder="Paste Excel Yards Column Data" autocomplete="off" />
+                                                                                                </th>
+                                                                                                <th class="text-center vam">
+                                                                                                    <input v-model="roll_lot" :disabled="parseInt(fields.packing_status) !== 2 ? false : true" @keydown.enter="setSupplierRollLotNo(color)" type="text" name="filter"
+                                                                                                    id="setSupplierRoll" class="form-control bg-white" placeholder="Paste Excel Lot Column Data" autocomplete="off" />
+                                                                                                </th>
+                                                                                                <th v-if="parseInt(fields.packing_status) !== 2" class="text-center vam"><button type="button" class="btn btn-outline-warning btn-sm" @click="supplier_roll = '';roll_yards = '';roll_lot='';"><i class="fa fa-undo"></i></button></th>
+
+                                                                                            </tr>
+                                                                                            <tr style="position: sticky;top: 232px;background: white;z-index: 1;">
+                                                                                                <th scope="col"
+                                                                                                    class="text-center vam"
+                                                                                                    style="width:20px;">
+                                                                                                    Sl&nbsp;NO
+                                                                                                </th>
+                                                                                                <th scope="col"
+                                                                                                    class="text-center vam">
+                                                                                                    Cutable Witdh
+                                                                                                </th>
+
+                                                                                                <th scope="col"
+                                                                                                    class="text-center vam">
+                                                                                                    Supplier Width
+                                                                                                </th>
+                                                                                                <th scope="col"
+                                                                                                    class="text-center vam">
+                                                                                                    <input v-model="filter_supplier_roll_no[k]" type="text" name="filter"
+                                                                                                                                id="filter_supplier_roll_no" class="form-control bg-white" placeholder="Search Roll No" autocomplete="off" />
+                                                                                                </th>
+                                                                                                <th scope="col"
+                                                                                                    class="text-center vam">
+                                                                                                    <input v-model="filter_supplier_length_yds[k]" type="text" name="filter"
+                                                                                                        id="filter_supplier_length_yds" class="form-control bg-white" autocomplete="off" placeholder="Search Yards" />
+                                                                                                </th>
+                                                                                                <th scope="col"
+                                                                                                    class="text-center vam">
+                                                                                                    <input v-model="filter_supplier_length_mtr[k]" type="text" name="filter"
+                                                                                                    id="filter_supplier_length_mtr" placeholder="Search Meter" class="form-control bg-white" autocomplete="off" />
+                                                                                                </th>
+                                                                                                <th scope="col"
+                                                                                                    class="text-center vam">
+                                                                                                    Lot No.
+                                                                                                </th>
+                                                                                                <!-- <th scope="col"
+                                                                                                    class="text-center vam">
+                                                                                                    Barcode
+                                                                                                </th> -->
+                                                                                                <th scope="col" v-if="parseInt(fields.packing_status) !== 2"
+                                                                                                    class="text-center vam">
+                                                                                                    <i class="ace-icon fa fa-trash"> </i>
+                                                                                                </th>
+                                                                                            </tr>
+                                                                                        </thead>
+                                                                                        <tbody>
+                                                                                            <tr v-for="(roll, i) in get_roll_item"
+                                                                                                :key="color.clr_name + '_' + i">
+                                                                                                <td class="text-center">
+                                                                                                    {{ i + 1 }}
+                                                                                                </td>
+                                                                                                <!-- <td class="text-center">
+                                                                                                    {{ roll.roll_no ?? '' }}
+                                                                                                </td> -->
+                                                                                                <td
+                                                                                                    :class="roll.cutable_width ? '' : 'table-danger'">
+                                                                                                    <input type="text" :disabled="parseInt(fields.packing_status) !== 2 ? false : true"
+                                                                                                        :id="`cut-width_${parseInt((k+1)+'000')+i}`"
+                                                                                                        :name="`cutWidth${color.clr_id}_${parseInt((k+1)+'000')+i}`"
+                                                                                                        class="form-control text-center bg-white"
+                                                                                                        v-model.trim="roll.cutable_width"
+                                                                                                        @keydown.enter="focusNext($event, roll, 1)"
+                                                                                                        @keydown.down="focusNext($event, roll, 1)"
+                                                                                                        @keydown.up="focusPrevious($event, roll, 1)"
+                                                                                                        @keydown.right="focusRight($event, roll, 1)"
+                                                                                                        @keydown.left="focusLeft($event, roll, 1)">
+                                                                                                </td>
+                                                                                                <td
+                                                                                                    :class="roll.inv_width ? '' : 'table-danger'">
+                                                                                                    <input type="text" :disabled="parseInt(fields.packing_status) !== 2 ? false : true"
+                                                                                                        :id="`inv-width_${parseInt((k+1)+'000')+i}`"
+                                                                                                        :name="`invWidth${color.clr_id}_${parseInt((k+1)+'000')+i}`"
+                                                                                                        class="form-control text-center bg-white"
+                                                                                                        v-model.trim="roll.inv_width"
+                                                                                                        @keydown.enter="focusNext($event, roll, 2)"
+                                                                                                        @keydown.down="focusNext($event, roll, 2)"
+                                                                                                        @keydown.up="focusPrevious($event, roll, 2)"
+                                                                                                        @keydown.right="focusRight($event, roll, 2)"
+                                                                                                        @keydown.left="focusLeft($event, roll, 2)">
+                                                                                                </td>
+
+                                                                                                <td
+                                                                                                    :class="roll.sup_roll_no ? '' : 'table-danger'">
+                                                                                                    <input type="text" :disabled="parseInt(fields.packing_status) !== 2 ? false : true"
+                                                                                                        :id="`sup-roll_${parseInt((k+1)+'000')+i}`"
+                                                                                                        :name="`supRoll${color.clr_id}_${parseInt((k+1)+'000')+i}`"
+                                                                                                        class="form-control text-center bg-white"
+                                                                                                        v-model.trim="roll.sup_roll_no"
+                                                                                                        @keydown.enter="focusNext($event, roll, 3)"
+                                                                                                        @keydown.down="focusNext($event, roll, 3)"
+                                                                                                        @keydown.up="focusPrevious($event, roll, 3)"
+                                                                                                        @keydown.right="focusRight($event, roll, 3)"
+                                                                                                        @keydown.left="focusLeft($event, roll, 3)">
+                                                                                                </td>
+                                                                                                <td
+                                                                                                    :class="roll.inv_yds ? '' : 'table-danger'">
+                                                                                                    <input type="text" :disabled="parseInt(fields.packing_status) !== 2 ? false : true"
+                                                                                                        :id="`inv-yds_${parseInt((k+1)+'000')+i}`"
+                                                                                                        :name="`invYds${color.clr_id}_${parseInt((k+1)+'000')+i}`"
+                                                                                                        class="form-control text-center bg-white"
+                                                                                                        v-model.trim="roll.inv_yds"
+                                                                                                        @input="convertYdsToMtr(roll)"
+                                                                                                        @keydown.enter="focusNext($event, roll, 4)"
+                                                                                                        @keydown.down="focusNext($event, roll, 4)"
+                                                                                                        @keydown.up="focusPrevious($event, roll, 4)"
+                                                                                                        @keydown.right="focusRight($event, roll, 4)"
+                                                                                                        @keydown.left="focusLeft($event, roll, 4)">
+                                                                                                </td>
+                                                                                                <td
+                                                                                                    :class="roll.inv_mtr ? '' : 'table-danger'">
+                                                                                                    <input type="text" :disabled="parseInt(fields.packing_status) !== 2 ? false : true"
+                                                                                                        :id="`inv-mtr_${parseInt((k+1)+'000')+i}`"
+                                                                                                        :name="`invMtr${color.clr_id}_${parseInt((k+1)+'000')+i}`"
+                                                                                                        class="form-control text-center bg-white"
+                                                                                                        v-model.trim="roll.inv_mtr"
+                                                                                                        @input="convertMtrToYds(roll)"
+                                                                                                        @keydown.enter="focusNext($event, roll, 5)"
+                                                                                                        @keydown.down="focusNext($event, roll, 5)"
+                                                                                                        @keydown.up="focusPrevious($event, roll, 5)"
+                                                                                                        @keydown.right="focusRight($event, roll, 5)"
+                                                                                                        @keydown.left="focusLeft($event, roll, 5)">
+                                                                                                </td>
+                                                                                                <td
+                                                                                                    :class="roll.lot_no ? '' : 'table-danger'">
+                                                                                                    <input type="text" :disabled="parseInt(fields.packing_status) !== 2 ? false : true"
+                                                                                                        :id="`lot-no_${parseInt((k+1)+'000')+i}`"
+                                                                                                        :name="`lotNo${color.clr_id}_${parseInt((k+1)+'000')+i}`"
+                                                                                                        class="form-control text-center bg-white"
+                                                                                                        v-model.trim="roll.lot_no"
+                                                                                                        @keydown.enter="focusNext($event, roll, 6)"
+                                                                                                        @keydown.down="focusNext($event, roll, 6)"
+                                                                                                        @keydown.up="focusPrevious($event, roll, 6)"
+                                                                                                        @keydown.right="focusRight($event, roll, 6)"
+                                                                                                        @keydown.left="focusLeft($event, roll, 6)">
+                                                                                                </td>
+                                                                                                <!-- <td v-if="roll.roll_no"
+                                                                                                    @click="printSlip(roll.roll_no)"
+                                                                                                    class="text-center">
+                                                                                                    <barcode :value="roll.roll_no" tag="svg"
+                                                                                                        :options="{ height: 25, width: 0.8, displayValue: false, }">
+                                                                                                    </barcode>
+                                                                                                </td>
+                                                                                                <td v-else></td> -->
+
+                                                                                                <td style="text-align: center;" v-if="parseInt(fields.packing_status) !== 2">
+                                                                                                    <a type="button"
+                                                                                                        class="btn btn-xs btn-outline-danger"
+                                                                                                        @click="removeRoll(i)">
+                                                                                                        <i class="ace-icon fa fa-trash">
+                                                                                                        </i>
+                                                                                                    </a>
+                                                                                                </td>
+                                                                                            </tr>
+                                                                                        </tbody>
+                                                                                    </table>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <!--End :: Package Tab -->
+
+                                                    <!--Start :: Head Cut Tab -->
+                                                    <div class="tab-pane fade" :class="active_tab === 'head_cut' ? 'show active' : ''" id="pills-package" role="tabpanel" aria-labelledby="pills-package-tab">
+                                                        <div class="row" v-if="colorLoader">
+                                                            <div class="col">
+                                                                <div class="panel">
+                                                                    <div class="panel-body pt-5">
+                                                                        <div class="pageload report-section-fixed">
+                                                                            <div class="animationLoading">
+                                                                                <div id="container-loader">
+                                                                                    <div id="one"></div>
+                                                                                    <div id="two"></div>
+                                                                                    <div id="three"></div>
+                                                                                </div>
+                                                                                <div id="four"></div>
+                                                                                <div id="five"></div>
+                                                                                <div id="six"></div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="row mt-0 mx-3" v-else>
+                                                            <div class="col-md-11 pt-0 px-0 pb-0 sticky-top1">
+                                                                <ul class="nav nav-pills mb-2 mt-2 px-0" id="pills-tab"
+                                                                    role="tablist">
+                                                                    <li v-for="(color, k) in colors" :key="k"
+                                                                        class="nav-item m-0"
+                                                                        style="position:relative;margin-right: 20px;margin-bottom:10px;">
+                                                                        <a @click="color_index = k;calculateTotalYds()" data-toggle="tab" class="color-active-tav nav-link" role="tab" aria-controls="home" aria-selected="true" :href="'#tab_' + k" :class="k === color_index ? 'active' : ''">
+                                                                            <i class="green ace-icon fa fa-list bigger-120"></i> Color:
+                                                                            <span style="font-weight: 600;">{{ color.clr_combine_name ? color.clr_combine_name : k }}</span>
+                                                                        </a>
+                                                                    </li>
+                                                                </ul>
+                                                            </div>
+                                                            <div class="col-md-1 px-0 pb-0 sticky-top1 text-right" style="padding-top: 12px !important;">
+                                                                <a :href="'/store_inventory/initial-inventory-fabric-head-cut-excel/' + fields.id + '/' + colors[color_index].id" class="btn btn-success btn-sm text-white">
+                                                                    <i class="fa fa-file-excel-o" aria-hidden="true"></i>
+                                                                </a>
+                                                            </div>
+                                                            <hr />
+                                                            <div class="col-md-12 pt-2">
+                                                                <div class="tabbable">
+                                                                    <div class="tab-content no-border">
+                                                                        <div v-for="(color, k) in colors" :key="k"
+                                                                            :id="'tab_' + k" class="tab-pane"
+                                                                            :class="k === color_index ? ' in active' : ''">
+                                                                            <div class="panel-body p-0">
+                                                                                <div class="row mt-2 mx-0">
+                                                                                    <table
+                                                                                        class="table table-bordered table-sm table-hovered">
+                                                                                        <thead>
+                                                                                            <tr class="sticky-top4">
+                                                                                                <th scope="col" class="text-center vam" style="width:20px;"> Sl&nbsp;NO</th>
+                                                                                                <th scope="col" class="text-center vam" style="white-space: nowrap;">Factory Roll No.</th>
+                                                                                                <th scope="col" class="text-center vam" style="white-space: nowrap;">Article</th>
+                                                                                                <th scope="col" class="text-center vam">Cutable Witdh</th>
+                                                                                                <th scope="col" class="text-center vam">Supplier Width</th>
+                                                                                                <th scope="col" class="text-center vam">Actual Width</th>
+                                                                                                <th scope="col" class="text-center vam">
+                                                                                                    <input v-model="filter_supplier_roll_no[k]" type="text"  name="filter" id="filter_supplier_roll_no" placeholder="Supplier Roll No." class="form-control bg-white" autocomplete="off" />
+                                                                                                </th>
+                                                                                                <th scope="col" class="text-center vam">
+                                                                                                    <input v-model="filter_supplier_length_yds[k]" type="text" name="filter" id="filter_supplier_length_yds" placeholder="Supplier Length Yards" class="form-control bg-white" autocomplete="off" />
+                                                                                                </th>
+                                                                                                <th scope="col" class="text-center vam">
+                                                                                                    <input v-model="filter_supplier_length_mtr[k]" type="text" name="filter" id="filter_supplier_length_mtr" placeholder="Supplier Length Mtr" class="form-control bg-white" autocomplete="off" />
+                                                                                                </th>
+                                                                                                <th scope="col" class="text-center vam">Lot No.</th>
+                                                                                            </tr>
+                                                                                        </thead>
+                                                                                        <tbody>
+                                                                                            <tr v-for="(roll, i) in get_roll_item" :key="color.clr_name + '_' + i">
+                                                                                                <td class="text-center">{{ i + 1 }}</td>
+                                                                                                <td class="text-center" style="white-space: nowrap;">{{ roll.roll_no ?? '' }}</td>
+                                                                                                <td class="text-center" style="white-space: nowrap;">{{ parseInt(color.art_id) > 0 ? articles.find(art => parseInt(art.id) === parseInt(color.art_id)).art_name : null  }}</td>
+                                                                                                <td
+                                                                                                    :class="roll.cutable_width ? 'table-warning' : 'table-danger'">
+                                                                                                    <input type="text"
+                                                                                                        :id="`cut-width_${parseInt((k+1)+'000')+i}`"
+                                                                                                        :name="`cutWidth${color.clr_id}_${parseInt((k+1)+'000')+i}`"
+                                                                                                        class="form-control text-center bg-white"
+                                                                                                        v-model.trim="roll.cutable_width"
+                                                                                                        :disabled="(roll.shrinkage_group && roll.shade) ? true : false"
+                                                                                                        @keydown.enter="focusNext($event, roll, 1)"
+                                                                                                        @keydown.down="focusNext($event, roll, 1)"
+                                                                                                        @keydown.up="focusPrevious($event, roll, 1)"
+                                                                                                        @keydown.right="focusRight($event, roll, 1)"
+                                                                                                        @keydown.left="focusLeft($event, roll, 1)">
+                                                                                                </td>
+                                                                                                <td
+                                                                                                    :class="roll.inv_width ? 'table-warning' : 'table-danger'">
+                                                                                                    <input type="text"
+                                                                                                        :id="`inv-width_${parseInt((k+1)+'000')+i}`"
+                                                                                                        :name="`invWidth${color.clr_id}_${parseInt((k+1)+'000')+i}`"
+                                                                                                        class="form-control text-center bg-white"
+                                                                                                        v-model.trim="roll.inv_width"
+                                                                                                        :disabled="(roll.shrinkage_group && roll.shade) ? true : false"
+                                                                                                        @keydown.enter="focusNext($event, roll, 2)"
+                                                                                                        @keydown.down="focusNext($event, roll, 2)"
+                                                                                                        @keydown.up="focusPrevious($event, roll, 2)"
+                                                                                                        @keydown.right="focusRight($event, roll, 2)"
+                                                                                                        @keydown.left="focusLeft($event, roll, 2)">
+                                                                                                </td>
+
+                                                                                                <td
+                                                                                                    :class="roll.act_width ? 'table-warning' : 'table-danger'">
+                                                                                                    <input type="text"
+                                                                                                        :id="`act-width_${parseInt((k+1)+'000')+i}`"
+                                                                                                        :name="`actWidth${color.clr_id}_${parseInt((k+1)+'000')+i}`"
+                                                                                                        class="form-control text-center bg-white"
+                                                                                                        v-model.trim="roll.act_width"
+                                                                                                        :disabled="(roll.shrinkage_group && roll.shade) ? true : false"
+                                                                                                        @keydown.enter="focusNext($event, roll, 3)"
+                                                                                                        @keydown.down="focusNext($event, roll, 3)"
+                                                                                                        @keydown.up="focusPrevious($event, roll, 3)"
+                                                                                                        @keydown.right="focusRight($event, roll, 3)"
+                                                                                                        @keydown.left="focusLeft($event, roll, 3)">
+                                                                                                </td>
+                                                                                                <td
+                                                                                                    :class="roll.sup_roll_no ? 'table-warning' : 'table-danger'">
+                                                                                                    <input type="text"
+                                                                                                        :id="`sup-roll_${parseInt((k+1)+'000')+i}`"
+                                                                                                        :name="`supRoll${color.clr_id}_${parseInt((k+1)+'000')+i}`"
+                                                                                                        class="form-control text-center bg-white"
+                                                                                                        v-model.trim="roll.sup_roll_no"
+                                                                                                        :disabled="(roll.shrinkage_group && roll.shade) ? true : false"
+                                                                                                        @keydown.enter="focusNext($event, roll, 3)"
+                                                                                                        @keydown.down="focusNext($event, roll, 3)"
+                                                                                                        @keydown.up="focusPrevious($event, roll, 3)"
+                                                                                                        @keydown.right="focusRight($event, roll, 4)"
+                                                                                                        @keydown.left="focusLeft($event, roll, 4)">
+                                                                                                </td>
+                                                                                                <td
+                                                                                                    :class="roll.inv_yds ? 'table-warning' : 'table-danger'">
+                                                                                                    <input type="text"
+                                                                                                        :id="`inv-yds_${parseInt((k+1)+'000')+i}`"
+                                                                                                        :name="`invYds${color.clr_id}_${parseInt((k+1)+'000')+i}`"
+                                                                                                        class="form-control text-center bg-white"
+                                                                                                        :disabled="(roll.shrinkage_group && roll.shade) ? true : false"
+                                                                                                        v-model.trim="roll.inv_yds"
+                                                                                                        @input="convertYdsToMtr(roll)"
+                                                                                                        @keydown.enter="focusNext($event, roll, 5)"
+                                                                                                        @keydown.down="focusNext($event, roll, 5)"
+                                                                                                        @keydown.up="focusPrevious($event, roll, 5)"
+                                                                                                        @keydown.right="focusRight($event, roll, 5)"
+                                                                                                        @keydown.left="focusLeft($event, roll, 5)">
+                                                                                                </td>
+                                                                                                <td
+                                                                                                    :class="roll.inv_mtr ? 'table-warning' : 'table-danger'">
+                                                                                                    <input type="text"
+                                                                                                        :id="`inv-mtr_${parseInt((k+1)+'000')+i}`"
+                                                                                                        :name="`invMtr${color.clr_id}_${parseInt((k+1)+'000')+i}`"
+                                                                                                        class="form-control text-center bg-white"
+                                                                                                        :disabled="(roll.shrinkage_group && roll.shade) ? true : false"
+                                                                                                        v-model.trim="roll.inv_mtr"
+                                                                                                        @input="convertMtrToYds(roll)"
+                                                                                                        @keydown.enter="focusNext($event, roll, 6)"
+                                                                                                        @keydown.down="focusNext($event, roll, 6)"
+                                                                                                        @keydown.up="focusPrevious($event, roll, 6)"
+                                                                                                        @keydown.right="focusRight($event, roll, 6)"
+                                                                                                        @keydown.left="focusLeft($event, roll, 6)">
+                                                                                                </td>
+                                                                                                <td
+                                                                                                    :class="roll.lot_no ? 'table-warning' : 'table-danger'">
+                                                                                                    <input type="text"
+                                                                                                        :id="`lot-no_${parseInt((k+1)+'000')+i}`"
+                                                                                                        :name="`lotNo${color.clr_id}_${parseInt((k+1)+'000')+i}`"
+                                                                                                        :disabled="(roll.shrinkage_group && roll.shade) ? true : false"
+                                                                                                        class="form-control text-center bg-white"
+                                                                                                        v-model.trim="roll.lot_no"
+                                                                                                        @keydown.enter="focusNext($event, roll, 7)"
+                                                                                                        @keydown.down="focusNext($event, roll, 7)"
+                                                                                                        @keydown.up="focusPrevious($event, roll, 7)"
+                                                                                                        @keydown.right="focusRight($event, roll, 7)"
+                                                                                                        @keydown.left="focusLeft($event, roll, 7)">
+                                                                                                </td>
+
+
+                                                                                            </tr>
+                                                                                        </tbody>
+                                                                                    </table>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <!--End :: Head Cut Tab -->
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script>
+import Pagination from 'vue-pagination-2';
+export default {
+    name: "Initial_inventory_List",
+    components: {
+        Pagination
+    },
+    data() {
+        return {
+            url: window.location.origin,
+            loader: false,
+            totalDesserts: 0,
+            dialog: false,
+            saveRollModal:false,
+            draftBtnLoader: false,
+            btnLoader:false,
+            btnDisable: false,
+            nextBtnLoader: false,
+            fields: {},
+            color_index:0,
+            colors: [{ id:'',clr_id: '', clr_name: '',clr_addt_name:'',clr_combine_name:'',art_id:'', width: '', total_roll: 0, rolls: []}],
+            total_yds:0,
+            total_mtr:0,
+            errors: {},
+            dataUrl: "/store_inventory/initial-inventory-fabric-list",
+            options: {
+                loader: false,
+                title: 'Custom Datatable',
+                responseData: [],
+                columns: [
+                    {
+                        title: 'SL',
+                        type: 'sl',
+                        isVisible: false,
+                        orderable: false
+                    },
+                    {
+                        title: 'Unit',
+                        type: 'text',
+                        key: 'unit',
+                        isFilter: false,
+                        isVisible: true,
+                        orderable: false
+                    },
+                    {
+                        title: 'Invoice No',
+                        type: 'text',
+                        key: 'inv_no',
+                        isFilter: true,
+                        isVisible: true,
+                        orderable: true
+                    },
+                    {
+                        title: 'Gate In No',
+                        type: 'component',
+                        key: 'gate_in_code',
+                        isVisible: true,
+                        orderable: false,
+                        isFilter: true,
+                        rowValues: true,
+                        componentName: 'gate-in-action'
+                    },
+                    {
+                        title: 'Challan No',
+                        type: 'text',
+                        key: 'challan_no',
+                        isVisible: true,
+                        isFilter: true,
+                        orderable: false
+                    },
+                    {
+                        title: 'PKG Qty',
+                        type: 'text',
+                        key: 'package',
+                        isVisible: true,
+                        isFilter: true,
+                        orderable: true
+                    },
+                    {
+                        title: 'Roll Qty',
+                        type: 'text',
+                        key: 'roll_count',
+                        isVisible: true,
+                        isFilter: false,
+                        orderable: false,
+                    },
+                    {
+                        title: 'PKG Uom',
+                        type: 'custom-html',
+                        key: 'pkg_uom',
+                        isVisible: true,
+                        orderable: false,
+                        render: row => this.attributes.uom[row.pkg_uom_id],
+                    },
+                    {
+                        title: 'Value',
+                        type: 'text',
+                        key: 'fab_value',
+                        isVisible: true,
+                        orderable: false
+                    },
+                    {
+                        title: 'BL No',
+                        type: 'text',
+                        key: 'transp_doc_no1',
+                        isVisible: true,
+                        isFilter: true,
+                        orderable: true
+                    },
+                    {
+                        title: 'BL Date',
+                        type: 'text',
+                        key: 'transp_doc_date',
+                        isVisible: true,
+                        orderable: true
+                    },
+                    {
+                        title: 'Supplier',
+                        type: 'custom-html',
+                        key: 'mr_supplier_id',
+                        isVisible: true,
+                        isFilter: true,
+                        orderable: true,
+                        render: row => this.attributes.supplier[row.mr_supplier_id]
+                    },
+                    // {
+                    //     title: "Received Qty",
+                    //     type: "custom-html",
+                    //     key: "gate_in_id",
+                    //     isVisible: true,
+                    //     isFilter: false,
+                    //     orderable: false,
+                    //     render: row => row.mr_cat_id == 1 ? this.data.received_by_gate_in_id[row.gate_in_id] : this.data.acc_received_by_gate_in_id[row.gate_in_id]
+                    // },
+                    {
+                        title: 'Transfered',
+                        type: 'text',
+                        key: 'transfered',
+                        isFilter: false,
+                        isVisible: true,
+                        orderable: false
+                    },
+                    // {
+                    //     title: 'Action',
+                    //     type: 'action',
+                    //     key: 'action',
+                    //     isVisible: true,
+                    //     componentName: 'roll-action'
+                    // },
+                ],
+                meta: {},
+                links: {},
+                request: {
+                    per_page: 30,
+                    search: "",
+                    orderBy: "",
+                    orderDir: "",
+                    page: 1
+                },
+                exports: {
+                    csv: window.location.origin + '/store_inventory/initial-inventory-fabric-list/export-csv',
+                    excel: window.location.origin + '/store_inventory/initial-inventory-fabric-list/export-excel',
+                    pdf: window.location.origin + '/store_inventory/initial-inventory-fabric-list/pdf',
+                    print: window.location.origin + '/store_inventory/initial-inventory-fabric-list/print',
+                },
+                filter: {},
+            },
+            tableData: [
+                {
+                    column: 0,
+                    input_id_prefix: null,
+                },
+                {
+                    column: 1,
+                    input_id_prefix: 'cut-width',
+                },
+                {
+                    column: 2,
+                    input_id_prefix: 'inv-width',
+                },
+                {
+                    column: 3,
+                    input_id_prefix: 'act-width',
+                },
+                {
+                    column: 4,
+                    input_id_prefix: 'sup-roll',
+                },
+                {
+                    column: 5,
+                    input_id_prefix: 'inv-yds',
+                },
+                {
+                    column: 6,
+                    input_id_prefix: 'inv-mtr',
+                },
+                {
+                    column: 7,
+                    input_id_prefix: 'lot-no',
+                },
+            ],
+            uoms: [],
+            color_rolls:[],
+            data_colors: [],
+            filter_supplier_roll_no: [],
+            filter_supplier_length_yds: [],
+            filter_supplier_length_mtr: [],
+            articles:[],
+            supplier_roll:'',
+            roll_yards:'',
+            roll_lot:''
+        };
+    },
+    props: ['attributes'],
+    created() {
+        this.data_colors = this.attributes.colors;
+        this.uoms = this.attributes.uom;
+
+    },
+    watch: {
+        'options.request.per_page': function () {
+            this.getListData()
+        },
+        'options.request.search': function () {
+            this.getListData()
+        },
+    },
+    mounted() {
+        this.$nextTick(() => {
+            $(document).on("click.bs.dropdown", ".column-hide-show",
+                function (e) {
+                    e.stopPropagation();
+                }
+            );
+        });
+        this.getListData();
+    },
+    computed:{
+
+        get_roll_item() {
+            let filtered_rolls = this.colors[this.color_index].rolls;
+            if(filtered_rolls.length > 0)
+            {
+                if (this.filter_supplier_roll_no[this.color_index] && this.filter_supplier_roll_no[this.color_index].trim().lenght != 0) {
+                    filtered_rolls = filtered_rolls.filter((value) => {
+                        return value.sup_roll_no
+                            ?.toLowerCase()
+                            .includes(
+                                this.filter_supplier_roll_no[this.color_index].trim().toLowerCase().trim()
+                            );
+                    });
+                }
+                if (this.filter_supplier_length_yds[this.color_index] && this.filter_supplier_length_yds[this.color_index].trim().lenght != 0) {
+                    filtered_rolls = filtered_rolls.filter((value) => {
+                        return value.inv_yds
+                            ?.toLowerCase()
+                            .includes(
+                                this.filter_supplier_length_yds[this.color_index].trim().toLowerCase().trim()
+                            );
+                    });
+                }
+                if (this.filter_supplier_length_mtr[this.color_index] && this.filter_supplier_length_mtr[this.color_index].trim().lenght != 0) {
+                    filtered_rolls = filtered_rolls.filter((value) => {
+                        return value.inv_mtr
+                            ?.toLowerCase()
+                            .includes(
+                                this.filter_supplier_length_mtr[this.color_index].trim().toLowerCase().trim()
+                            );
+                    });
+                }
+
+            }
+            this.calculateTotalYds();
+            return filtered_rolls;
+
+        },
+    },
+    methods: {
+        setOrderable(orderBy, orderDir) {
+            this.options.request.orderBy = orderBy;
+            this.options.request.orderDir = orderDir;
+            this.getListData();
+        },
+        async getListData(url) {
+            this.options.loader = true
+            this.options.responseData = [];
+            this.options.meta = {};
+            this.options.links = {};
+            await axios.get(url ?? this.url + "/store_inventory/initial-inventory-fabric-list", { params: Object.assign(this.options.request, this.options.filter) })
+                .then(res => {
+                    this.options.responseData = Object.values(res.data.data || {})
+                    this.options.links = res.data.links || {}
+                    this.options.meta = res.data.meta || {}
+                    this.options.loader = false
+                })
+                .catch(err => {
+                    console.log(err)
+                })
+        },
+        setSupplierRoll(color)
+        {
+            const rolls = this.supplier_roll.split(/[, :;]/);
+            let color_rolls = [];
+            if(rolls.length > 0)
+            {
+                color.rolls = [];
+                for (let index = 0; index < rolls.length; index++) {
+                    color_rolls.push({id:'', cutable_width: '', inv_width: '',  sup_roll_no: rolls[index], inv_yds: '',inv_mtr:'', lot_no: '' });
+                }
+                color.rolls.push(...color_rolls.filter(item => !color.rolls.some(roll => roll.sup_roll_no === item.sup_roll_no)));
+                this.supplier_roll = '';
+            }
+        },
+        setSupplierRollQty(color)
+        {
+            const yards = this.roll_yards.split(/[, :;]/);
+            if(yards.length > 0 && color.rolls.length > 0)
+            {
+                for (let index = 0; index < yards.length; index++) {
+                    color.rolls[index].inv_yds = yards[index];
+                    color.rolls[index].inv_mtr = (parseFloat(yards[index]||0)  * 0.9144).toFixed(2);
+                    this.roll_yards = '';
+                }
+
+            }
+        },
+        setSupplierRollLotNo(color)
+        {
+            const lots = this.roll_lot.split(/[, :;]/);
+            if(lots.length > 0 && color.rolls.length > 0)
+            {
+                for (let index = 0; index < lots.length; index++) {
+                    color.rolls[index].lot_no = lots[index];
+                    this.roll_lot = '';
+                }
+            }
+        },
+        async get_supplier_article_list(supplier_id) {
+            await axios
+                .get(`/commercial/import/local_chalan/supplier-articles/${supplier_id}`)
+                .then((response) => {
+                    this.articles = response.data;
+                });
+        },
+        color_wise_insertion(item) {
+
+            this.btnLoader = false;
+            this.fields = {};
+            this.filter_supplier_roll_no = [];
+            this.filter_supplier_length_yds = [];
+            this.filter_supplier_length_mtr = [];
+            this.total_yds= 0;
+            this.total_mtr= 0;
+            this.loader = true;
+            axios
+                .get(`${this.url}/store_inventory/initial-inventory-fabric-gate-in-data/${item.gate_in_id}`)
+                .then((response) => {
+                    this.loader = false;
+                   this.fields = response.data;
+                   this.active_tab = 'package';
+                   this.dialog = true;
+                   this.get_supplier_article_list(item.mr_supplier_id);
+                   this.package_rolls(item.gate_in_id);
+                });
+        },
+        saveRoll(type) {
+
+            if(this.btnDisable)
+            {
+                return;
+            }
+            if(confirm(`Are you sure to ${type === 2 ? 'draft' : 'save'} roll information?`))
+            {
+                const formData = {type:type,gi_id:this.fields.id,colors:this.colors,package:this.fields.package,pkg_uom_id:this.fields.pkg_uom_id};
+                let flag = false;
+                if(formData.colors.length === 0)
+                {
+                    flag = true;
+                    $.notify('Color is required','error');
+                }else{
+                    let clr_missing = 0;
+                    let clr_article_missing = 0;
+                    let counter = 0;
+                    let roll_no_missing = 0;
+                    let inv_qty_missing = 0;
+                    formData.colors.forEach(clr => {
+                        if(!clr.clr_id)
+                        {
+                            clr_missing++;
+                        }
+                        if(!clr.art_id)
+                        {
+                            clr_article_missing++;
+                        }
+                        if(clr.rolls.length === 0)
+                        {
+                            counter++;
+                        }
+                        clr.rolls.forEach(roll => {
+                            if(!roll.sup_roll_no)
+                            {
+                                roll_no_missing++;
+                                $.notify(`${clr.clr_combine_name} supplier roll number is blank please fill up it`,'error');
+                            }
+                            if(!roll.inv_yds)
+                            {
+                                inv_qty_missing++;
+                                $.notify(`${clr.clr_combine_name} inv yds is blank please fill up it`,'error');
+                            }
+                        })
+                    });
+                    if(clr_missing > 0)
+                    {
+                        flag = true;
+                        $.notify('Color name is required','error');
+                    }
+                    if(clr_article_missing > 0)
+                    {
+                        flag = true;
+                        $.notify('Color article is required','error');
+                    }
+                    if(counter > 0)
+                    {
+                        flag = true;
+                        $.notify('Color rolls is required','error');
+                    }
+                    if(roll_no_missing > 0)
+                    {
+                        flag = true;
+                        $.notify('Color supplier roll no is required','error');
+                    }
+                    if(inv_qty_missing > 0)
+                    {
+                        flag = true;
+                        $.notify('Color roll inv yds is required','error');
+                    }
+                }
+                if (!flag) {
+                    this.btnDisable = true;
+                    if(type === 2)
+                    {
+                        this.draftBtnLoader = true;
+                    }else{
+                        this.btnLoader = true;
+                    }
+                    axios
+                        .post("/store_inventory/initial-inventory-fabric-packing-data-store", formData)
+                        .then((response) => {
+                            this.btnDisable = false;
+                            if(type === 2)
+                            {
+                                this.draftBtnLoader = false;
+                            }else{
+                                this.btnLoader = false;
+                            }
+                            $.notify(response.data.message, response.data.status);
+                            if (response.data.status === "success") {
+                                if(type === 2)
+                                {
+                                    this.fields.packing_status = 1;
+                                }else{
+                                    this.fields.packing_status = 2;
+                                }
+                                this.package_rolls(this.fields.id);
+                            }
+                        })
+                        .catch((err) => {
+                            console.log(err);
+                        });
+                }
+            }
+
+        },
+        updateRollData(){
+            if(this.btnDisable)
+            {
+                return;
+            }
+            this.btnLoader = this.btnDisable = true;
+            axios
+                .post("/store_inventory/initial-inventory-fabric-head-cut-update", this.colors)
+                .then((response) => {
+                    this.btnLoader = this.btnDisable = false;
+                    $.notify(response.data.message, response.data.status);
+                    if (response.data.status === "success") {
+                        this.package_rolls(this.fields.id);
+                    }
+                })
+                .catch((err) => {
+                    console.log(err);
+                });
+        },
+        async package_rolls(id) {
+            this.filter_supplier_roll_no = [];
+            this.filter_supplier_length_yds = [];
+            this.filter_supplier_length_mtr = [];
+            this.total_yds= 0;
+            this.total_mtr= 0;
+
+            if(this.active_tab === 'head_cut' && parseInt(this.fields.packing_status) !== 2)
+            {
+                this.colors = [{ id:'',clr_id: '', clr_name: '',clr_addt_name:'',clr_combine_name:'',art_id:'', width: '', total_roll: 0, rolls: []}];
+                this.color_index = 0;
+                return;
+            }
+            this.colorLoader = true;
+            await axios
+                .get(`/store_inventory/initial-inventory-fabric-package-roll-list/${id}`)
+                .then((response) => {
+                    this.colorLoader = false;
+                    if (response.data.length > 0) {
+                        this.colors = [];
+                        this.colors = response.data;
+                        if(this.colors.length === 0)
+                        {
+                            this.colors = [{ id:'',clr_id: '', clr_name: '',clr_addt_name:'',clr_combine_name:'',art_id:'', width: '', total_roll: 0, rolls: []}];
+                        }
+                    }
+                    this.color_index = 0;
+                    this.calculateTotalYds();
+                });
+        },
+
+        addMoreColor() {
+            this.color_index = this.colors.length;
+            this.supplier_roll = '';
+            this.roll_yards = '';
+            this.roll_lot = '';
+            this.colors.push({id:'', clr_id: '', clr_name: '',clr_addt_name:'',clr_combine_name:'',art_id:'', width: '', total_roll: 0, rolls: [] });
+        },
+        removeColor(index) {
+            this.colors.splice(index, 1);
+            this.color_index = 0;
+        },
+        setColorName() {
+            const color = Object.values(this.data_colors).find(clr => parseInt(clr.clr_id) == parseInt(this.colors[this.color_index].clr_id));
+            this.colors[this.color_index].clr_name = color.clr_name;
+            this.colors[this.color_index].clr_addt_name = color.clr_addt_name;
+            this.colors[this.color_index].clr_combine_name = color.clr_combine_name;
+        },
+        setWidth() {
+            Object.values(this.colors[this.color_index].rolls).forEach((roll) => {
+                roll.cutable_width = this.colors[this.color_index].width;
+                roll.inv_width = this.colors[this.color_index].width;
+                // roll.act_width = this.colors[this.color_index].width;
+            });
+        },
+        addTotalRoll() {
+            if (parseInt(this.colors[this.color_index].total_roll) > 0) {
+                if (this.colors[this.color_index].rolls.length > 0) {
+                    let total_roll = 0;
+                    if (parseInt(this.colors[this.color_index].total_roll) > parseInt(this.colors[this.color_index].rolls.length)) {
+                        total_roll = parseInt(this.colors[this.color_index].total_roll) - parseInt(this.colors[this.color_index].rolls.length);
+                        for (let i = 1; i <= total_roll; i++) {
+                            this.colors[this.color_index].rolls.push({id:'', cutable_width: '', inv_width: '',  sup_roll_no: '', inv_yds: '',inv_mtr:'', lot_no: '' });
+                        }
+                    }
+
+                } else {
+
+                    for (let i = 1; i <= parseInt(this.colors[this.color_index].total_roll); i++) {
+                        this.colors[this.color_index].rolls.push({id:'',  cutable_width: '', inv_width: '',  sup_roll_no: '', inv_yds: '',inv_mtr:'', lot_no: '' });
+                    }
+                }
+            } else {
+                $.notify('Total Roll Qty Must Be Greater Than 0', 'error');
+            }
+        },
+        removeRoll(index) {
+            this.colors[this.color_index].rolls.splice(index, 1);
+            this.colors[this.color_index].total_roll = parseInt(this.colors[this.color_index].total_roll) - 1;
+            this.calculateTotalYds();
+        },
+        convertYdsToMtr(roll){
+            roll.inv_mtr = roll.inv_yds > 0 ? parseFloat(roll.inv_yds  * 0.9144).toFixed(2) : 0;
+            this.calculateTotalYds();
+        },
+        convertMtrToYds(roll){
+            roll.inv_yds = roll.inv_mtr > 0 ? parseFloat(roll.inv_mtr * 1.093613).toFixed(2) : 0;
+            this.calculateTotalYds();
+        },
+        calculateTotalYds() {
+            let total_yds = 0;
+            let total_mtr = 0;
+            Object.values(this.colors[this.color_index].rolls).forEach((roll) => {
+                // roll.inv_mtr = !roll.inv_mtr || roll.inv_mtr < 0 ? (roll.inv_yds > 0 ? parseFloat(roll.inv_yds  * 0.9144).toFixed(2) : 0) : 0;
+                total_yds += roll.inv_yds ? parseFloat(roll.inv_yds) : 0;
+                total_mtr += roll.inv_mtr ? parseFloat(roll.inv_mtr) : 0;
+            });
+            this.total_yds = parseFloat(total_yds).toFixed(2);
+            this.total_mtr = parseFloat(total_mtr).toFixed(2);
+
+        },
+        focusPrevious(event, roll, column) {
+            const inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
+            const index = inputs.indexOf(event.target);
+
+            if (index < inputs.length) {
+
+                const current_input = event.target.name
+                const current_input_prefix = current_input.split('_')[0]
+                const current_input_sl = current_input.split('_')[1]
+                const new_input_sl = (parseInt(current_input_sl) - 1)
+                const new_input = current_input_prefix + '_' + new_input_sl
+                let focusInput = document.getElementsByName(new_input)[0];
+                if (focusInput) {
+                    focusInput.focus()
+                } else {
+                    $.notify('No more row are exist !', 'error');
+                }
+            }
+        },
+        focusNext(event, roll, column) {
+            const inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
+            const index = inputs.indexOf(event.target);
+
+            if (index < inputs.length) {
+                const current_input = event.target.name
+                const current_input_prefix = current_input.split('_')[0]
+                const current_input_sl = current_input.split('_')[1]
+                const new_input_sl = (parseInt(current_input_sl) + 1)
+                const new_input = current_input_prefix + '_' + new_input_sl
+                let focusInput = document.getElementsByName(new_input)[0];
+
+                console.log(`inputs_length=${inputs.length}\nindex=${index}\ncurrent_input=${current_input}\ncurrent_input_prefix=${current_input_prefix}\ncurrent_input_sl=${current_input_sl}\nnew_input_sl=${new_input_sl}\nnew_input=${new_input}`);
+                if (focusInput) {
+                    focusInput.focus()
+                } else {
+                    $.notify('No more roll are exist !', 'error');
+                }
+
+            }
+        },
+        focusRight(event, roll, column) {
+            const inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
+
+            const index = inputs.indexOf(event.target);
+
+            if (index < inputs.length) {
+                const current_input = event.target.id
+                const current_input_prefix = current_input.split('_')[0];
+                let new_input = ''
+                this.tableData.forEach((val) => {
+                    if (val.column == column + 1) {
+                        new_input = val.input_id_prefix;
+                    }
+                });
+
+                const current_input_sl = current_input.split('_')[1]
+                new_input += '_' + current_input_sl;
+                let focusInput = document.getElementById(new_input);
+                if (focusInput) {
+                    focusInput.focus()
+                } else {
+                    $.notify('No more column are exist !', 'error');
+                }
+            }
+        },
+        focusLeft(event, roll, column) {
+            const inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
+            const index = inputs.indexOf(event.target);
+
+
+            if (index < inputs.length) {
+
+                const current_input = event.target.id
+
+                const current_input_prefix = current_input.split('_')[0];
+
+                let new_input = ''
+                this.tableData.forEach((val) => {
+                    if (val.column == column - 1) {
+                        new_input = val.input_id_prefix;
+                    }
+                });
+
+                const current_input_sl = current_input.split('_')[1]
+                new_input += '_' + current_input_sl;
+                let focusInput = document.getElementById(new_input);
+                if (focusInput) {
+                    focusInput.focus()
+                } else {
+                    $.notify('No more column are exist !', 'error');
+                }
+            }
+        },
+    },
+};
+</script>
+<style scoped>
+.v-tag-custom-style .vue-tags-input .ti-input {
+    width: 102% !important;
+    border-radius: 6px !important;
+    height: auto !important;
+}
+
+.vs__search,
+.vs__search:focus {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background: none;
+    border: 1px solid transparent;
+    border-left: none;
+    box-shadow: none;
+    color: var(--vs-search-input-color);
+    flex-grow: 1;
+    font-size: var(--vs-font-size);
+    line-height: var(--vs-line-height);
+    margin: 4px 0 0;
+    max-width: 100%;
+    outline: none;
+    padding: 0 7px;
+    width: 0;
+    z-index: 1;
+    height: 20px;
+}
+.add-more-icon {
+    position: absolute;
+    top: 35%;
+    left: 3px;
+    font-size: 20px;
+}
+
+.sticky-top1 {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 55px;
+    z-index: 4;
+    background: white;
+}
+
+.sticky-top2 {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 119px;
+    z-index: 3;
+    background: white;
+}
+
+.sticky-top3 {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 192px;
+    z-index: 1;
+    background: white;
+}
+
+.sticky-top4 {
+    position: sticky;
+    bottom: 0;
+    left: 0;
+    background: white;
+    width: 100%;
+    z-index: 2;
+}
+
+.modal-header {
+    position: sticky;
+    top: 0;
+    background-color: inherit;
+    z-index: 1055;
+}
+.modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 1rem 1rem;
+    border-bottom: 1px solid #dee2e6;
+    border-top-left-radius: calc(0.3rem - 1px);
+    border-top-right-radius: calc(0.3rem - 1px);
+}
+.modal-footer {
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    width: 100%;
+    background-color: inherit;
+    z-index: 1055;
+    background: #fff;
+    z-index: 99999;
+}
+.modal-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0.75rem;
+    border-top: 1px solid #dee2e6;
+    border-bottom-right-radius: calc(0.3rem - 1px);
+    border-bottom-left-radius: calc(0.3rem - 1px);
+}
+.sticky-head{
+    position:sticky;
+    top:0;
+    background: #fff;
+}
+.vam{
+    vertical-align: middle !important;
+}
+.table-danger{background: #ffcfce !important;}
+.delete-btn{
+    height: 25px;
+    width: 25px;
+    box-sizing: border-box;
+    padding: 3px !important;
+}
+table tbody td{
+    height: 28px !important;
+    padding: 0 !important;
+}
+table tbody td .form-control{
+    height: 25px !important;
+    line-height: 35px !important;
+    font-size: 12px;
+    color: #000;
+    border-radius: 0;
+    margin: 0;
+}
+</style>

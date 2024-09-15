@@ -53,7 +53,6 @@ class ApprovalSectionController extends Controller
                     $name = 'Sales Contract';
                 }elseif($k == 'courier_document_approval'){
                     $name = 'Courier Document';
-                }elseif($k == 'bill_approval'){
                 }elseif($k == 'bill_approval' || $k == 'tt_rtgs_bill'){
                     $name = 'Bill Tracking';
                 }else{

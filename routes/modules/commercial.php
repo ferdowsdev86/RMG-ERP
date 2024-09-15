@@ -142,8 +142,8 @@ Route::group(['prefix' => 'commercial/import/local_chalan', 'namespace' => 'Comm
 Route::group(['prefix' => 'commercial/import/local_chalan', 'namespace' => 'Commercial\Import\ChalanData'], function () {
     Route::resource('packing', 'PackingController');
     Route::get('package_roll_list', 'PackingController@package_roll_list');
-    Route::post('package_roll_draft', 'PackingController@package_roll_draft');
     Route::post('package_roll_store', 'PackingController@package_roll_store');
+    Route::get('supplier-articles/{supplier_id}', 'PackingController@supplierArticles');
 });
 Route::group(['prefix' => 'commercial/import/local_chalan', 'namespace' => 'Commercial\Import\ChalanData'], function () {
     Route::resource('carton', 'CartonController');
@@ -474,6 +474,7 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::get('/mena-coc/{id}', 'ExportDocumentController@menaCoc');
         Route::get('/invoice-list', 'ExportDocumentController@dataTable');
         Route::get('/bill-of-lading/{id}', 'ExportDocumentController@billOfLading');
+        Route::post('/update-booking-no', 'ExportDocumentController@updateBookingNo');
         Route::get('/bill-of-lading-dsv/{id}', 'ExportDocumentController@billOfLadingDsv');
         Route::get('/vgm-download/{id}', 'ExportDocumentController@verifiedGrossMassDownload');
         Route::post('/forwarding-data-store', 'ExportDocumentController@forwarding_data_store');

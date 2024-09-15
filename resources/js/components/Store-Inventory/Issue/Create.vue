@@ -108,7 +108,10 @@
                                             <th class="vertical-align" width="100">Garment Qty</th>
                                             <th class="vertical-align" width="80">Receive Qty</th>
                                             <th class="vertical-align" width="80">
-                                                <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Consumption">Cons.</a>
+                                                <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="PI Consumption">PI Cons.</a>
+                                            </th>
+                                            <th class="vertical-align" width="80">
+                                                <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Bulk Consumption">Bulk Cons.</a>
                                             </th>
                                             <th class="vertical-align" width="80">App Consumption</th>
                                             <th class="vertical-align" width="80">Total Required</th>
@@ -122,7 +125,7 @@
                                     </thead>
                                     <tbody class="xyz-body">
                                         <tr class="type-active top_fixed_area">
-                                            <td colspan="5">
+                                            <td colspan="6">
                                                 <h4 class="capilize text-blue" >
                                                     {{ details.item_name }}
                                                 </h4>
@@ -143,6 +146,7 @@
                                                 </td>
                                                 <td> {{ value.receive_qty }}</td>
                                                 <td>{{ value.pi_consumption }}</td>
+                                                <td>{{ value.bulk_consumption }}</td>
                                                 <td class="table-warning">
                                                     <input type="number" step="any" v-model="value.approved_consumption" class="form-control cursor-pointer" @input="onChangeReq(value)">
                                                 </td>
@@ -642,10 +646,19 @@
                             {
                                 msg = 'Issue stock can not be exists stock qty';
                                 count++;
-                            }else if(item.issue_qty > 0 && (typeof item.approved_consumption == 'undefined' || item.approved_consumption === '' || item.approved_consumption === null))
+                            }else if(parseFloat(item.issue_qty) > 0 || parseFloat(item.issue_stock) > 0)
                             {
-                                msg = 'Approve consumption can not be null!';
-                                count++;
+                                if(typeof item.approved_consumption == 'undefined' || parseFloat(item.approved_consumption) == 0){
+                                    msg = 'Approve consumption can not be null!';
+                                    count++;
+                                } else if(parseFloat(item.bulk_consumption) == 0){
+                                    msg = 'Bulk consumption can not be null!, Please Contract the CAD Manager';
+                                    count++;
+                                }
+                                // else if(parseFloat(item.bulk_consumption) > 0 && parseFloat(item.approved_consumption) > parseFloat(item.bulk_consumption)){
+                                //     msg = 'Approve consumption can not be greater than bulk consumption!';
+                                //     count++;
+                                // }
                             }
                             qty += parseFloat(item.issue_qty) + parseFloat(item.issue_stock)??0;
                         });

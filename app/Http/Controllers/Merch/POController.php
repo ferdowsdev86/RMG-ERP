@@ -105,7 +105,7 @@ class POController extends Controller
         $query = DB::table("mr_purchase_order as po")
             ->select("po.po_no", 'po.ref_po_no', "po.po_qty", "po.remarks", "po.po_ex_fty", "po.po_delivery_country", "po.priority_flag","po.others",
             "po.country_fob", "po.clr_id", "po.po_id", "po.sent_commercial", "po.po_status", "po.port_id","po.rfid_requirement",
-            "po.selling_fob","o.order_code","o.unit_id", "o.mr_buyer_b_id", "o.order_qty", "o.lsa_status", "po.hanger_status", "po.vendor_code",
+            "po.selling_fob","o.order_code","o.unit_id","o.prod_unit", "o.mr_buyer_b_id", "o.order_qty", "o.lsa_status", "po.hanger_status", "po.vendor_code",
             DB::raw("CONCAT(s.stl_no,'-', ms.se_name) AS stl_no"), "ms.se_name", "po.mr_order_entry_order_id as order_id")
             ->leftJoin("mr_order_entry as o", "po.mr_order_entry_order_id", "o.order_id")
             ->leftJoin("mr_style as s", "o.mr_style_stl_id", "s.stl_id")
@@ -238,7 +238,7 @@ class POController extends Controller
             ->when($request->filled('range'), function ($q) use ($request) {
                 $range = json_decode($request->range, true);
         
-                if ($range && isset($range['from']) && isset($range['to'])) {
+                if ($range && isset($range['from']) && isset($range['to']) && !empty($range['from']) && !empty($range['to'])) {
                     $q->whereBetween('po_ex_fty', [$range['from'], $range['to']]);
                 }
             });
@@ -254,6 +254,7 @@ class POController extends Controller
                 return [
                     'Order No' => $row->order_code,
                     'Unit' => $unitList[$row->unit_id] ?? "",
+                    'Prod Unit' => $unitList[$row->prod_unit] ?? "",
                     'Buyer' => $buyerList[$row->mr_buyer_b_id] ?? "",
                     'Style Season' => $row->stl_no,
                     'PO No' => $row->po_no,

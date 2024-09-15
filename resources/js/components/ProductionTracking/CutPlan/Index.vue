@@ -108,6 +108,9 @@
                                                                     <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="statementList(row)"><i class="text-primary fa fa-eye bigger-120"></i> <span class="text-black">Statement View</span>
                                                                     </a>
+                                                                    <a v-if="data.achive_consumption" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="achieveConsumption(row)"><i class="text-primary fa fa-plus-square bigger-120"></i> <span class="text-black">Achieve Consumption</span>
+                                                                    </a>
                                                                 </div>
                                                             </div>
                                                             <!-- </center> -->
@@ -732,140 +735,210 @@
             </div>
         </div>
 
-        <div id="right_modal_item" v-if="markerModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
-        <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:100% !important;">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <div class="row">
-                        <div class="col-md-8 text-left d-flex">
-                            <a class="view prev_btn-job" @click="markerModal = false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
-                                <i class="las la-chevron-left"></i>
-                            </a>
-                            <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Cut Plan Marker Entry</h5>
-                        </div>
-                        <div class="col-md-4 text-right" style="display: flex;justify-content: end;align-items: center;">
+        <div id="right_modal_item" v-if="markerModal" role="dialog" aria-labelledby="right_modal_item"
+            class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:100% !important;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="row">
+                            <div class="col-md-8 text-left d-flex">
+                                <a class="view prev_btn-job" @click="markerModal = false" data-toggle="tooltip"
+                                    data-dismiss="modal" data-placement="top" title=""
+                                    data-original-title="Back to BTB List">
+                                    <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
+                                    Cut Plan Marker Entry</h5>
+                            </div>
+                            <div class="col-md-4 text-right"
+                                style="display: flex;justify-content: end;align-items: center;">
 
+                            </div>
                         </div>
                     </div>
-                </div>
-                <div class="modal-body">
+                    <div class="modal-body">
 
-                    <div class="row" id="printArea">
-                        <div class="col-md-12 table-responsive" v-if="Object.values(fields.sizes).length > 0">
-                            <table class="table table-bordered table-sm" id="cut-table" style="width:auto;">
-                                <thead>
-                                    <tr v-if="Object.values(fields.inseams).length > 0">
-                                        <th colspan="3" class="text-right"><b>Inseam</b></th>
-                                        <th v-for="(inseam,i) in fields.inseams" :key="i" :colspan="inseam.colspan" class="text-center">{{ inseam.group_no }}</th>
-                                        <th class="text-center" colspan="4"><b>ALL</b></th>
-                                    </tr>
-                                    <tr>
-                                        <th colspan="3" class="text-right"><b>Size</b></th>
-                                        <th v-for="(size,i) in fields.sizes" :key="i" class="text-center">{{ size.size_no }}</th>
-                                        <th class="text-center"><b>Total</b></th>
-                                        <th style="white-space: nowrap;" class="text-center"><b>Delivery Dt</b></th>
-                                        <th class="text-center" colspan="2"><b>Country</b></th>
-                                    </tr>
-                                </thead>
-                                <tbody :list="fields.po_sizes">
-                                    <template v-if="Object.values(fields.po_sizes).length > 0">
-                                        <tr v-for="(item,i) in Object.values(fields.po_sizes)" :key="i" class="drag-handle" style="cursor:grabbing;">
-                                            <td colspan="2" class="text-center">{{ i+1 }}</td>
-                                            <td>{{ item.po_no }}</td>
-                                            <td v-for="(size,j) in item.sizes" :key="i+'_'+j" class="text-center" :style="parseInt(size.size_qty) === 0 ? 'background:#ffbaba;' : ''">{{ size.size_qty }}</td>
-                                            <td class="text-center" style="font-weight:bold;">{{ item.total_qty }}</td>
-                                            <td class="text-center" style="white-space: nowrap;">{{ item.delivery_dt }}</td>
-                                            <td class="text-center" colspan="2">{{ item.country }}</td>
+                        <div class="row" id="printArea">
+                            <div class="col-md-12 table-responsive" v-if="Object.values(fields.sizes).length > 0">
+                                <table class="table table-bordered table-sm" id="cut-table" style="width:auto;">
+                                    <thead>
+                                        <tr v-if="Object.values(fields.inseams).length > 0">
+                                            <th colspan="3" class="text-right"><b>Inseam</b></th>
+                                            <th v-for="(inseam,i) in fields.inseams" :key="i" :colspan="inseam.colspan"
+                                                class="text-center">{{ inseam.group_no }}</th>
+                                            <th class="text-center" colspan="4"><b>ALL</b></th>
                                         </tr>
                                         <tr>
-                                            <td colspan="3" class="text-right" style="background:#ececec;"><b><i style="font-size: 18px;margin-right: 32px;" class="fa" @click="po_expand = !po_expand" :class="po_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i> Total Order Qty</b></td>
-                                            <td v-for="(size,i) in fields.sizes" :key="i" class="text-center" style="font-weight:bold;background:#ececec;">{{ size.size_order_qty }}</td>
-                                            <td class="text-center" style="font-weight:bold;background:#ececec;">{{ fields.total_order_size_qty }}</td>
-                                            <td colspan="3" :rowspan="po_expand ? (3+Object.values(fields.po_sizes).length) : 3" style="vertical-align:bottom;font-weight:bold;">{{ fields.excess_cut_prctg ? fields.total_plan_cut_prctg : 0 }}%</td>
+                                            <th colspan="3" class="text-right"><b>Size</b></th>
+                                            <th v-for="(size,i) in fields.sizes" :key="i" class="text-center">
+                                                {{ size.size_no }}</th>
+                                            <th class="text-center"><b>Total</b></th>
+                                            <th style="white-space: nowrap;" class="text-center"><b>Delivery Dt</b></th>
+                                            <th class="text-center" colspan="2"><b>Country</b></th>
                                         </tr>
-                                        <template v-if="po_expand">
-                                            <tr  v-for="(item,i) in Object.values(fields.po_sizes)" :key="i+'_extra'">
-                                                <td colspan="2" class="text-center" style="background:#ffd68b;">{{ i+1 }}</td>
-                                                <td  style="background:#ffd68b;">{{ item.po_no }}</td>
-                                                <td v-for="(size,j) in item.sizes" :key="i+'_'+j" class="text-center p-0" style="background:#ffebc7;">
-                                                   {{size.size_extra_qty}}
+                                    </thead>
+                                    <tbody :list="fields.po_sizes">
+                                        <template v-if="Object.values(fields.po_sizes).length > 0">
+                                            <tr v-for="(item,i) in Object.values(fields.po_sizes)" :key="i"
+                                                class="drag-handle" style="cursor:grabbing;">
+                                                <td colspan="2" class="text-center">{{ i+1 }}</td>
+                                                <td>{{ item.po_no }}</td>
+                                                <td v-for="(size,j) in item.sizes" :key="i+'_'+j" class="text-center"
+                                                    :style="parseInt(size.size_qty) === 0 ? 'background:#ffbaba;' : ''">
+                                                    {{ size.size_qty }}</td>
+                                                <td class="text-center" style="font-weight:bold;">{{ item.total_qty }}
                                                 </td>
-                                                <td class="text-center" style="background:#ffd68b;font-weight:bold;">{{ item.total_extra_qty }}</td>
+                                                <td class="text-center" style="white-space: nowrap;">
+                                                    {{ item.delivery_dt }}</td>
+                                                <td class="text-center" colspan="2">{{ item.country }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="3" class="text-right" style="background:#ececec;"><b><i
+                                                            style="font-size: 18px;margin-right: 32px;" class="fa"
+                                                            @click="po_expand = !po_expand"
+                                                            :class="po_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>
+                                                        Total Order Qty</b></td>
+                                                <td v-for="(size,i) in fields.sizes" :key="i" class="text-center"
+                                                    style="font-weight:bold;background:#ececec;">
+                                                    {{ size.size_order_qty }}</td>
+                                                <td class="text-center" style="font-weight:bold;background:#ececec;">
+                                                    {{ fields.total_order_size_qty }}</td>
+                                                <td colspan="3"
+                                                    :rowspan="po_expand ? (3+Object.values(fields.po_sizes).length) : 3"
+                                                    style="vertical-align:bottom;font-weight:bold;">
+                                                    {{ fields.excess_cut_prctg ? fields.total_plan_cut_prctg : 0 }}%
+                                                </td>
+                                            </tr>
+                                            <template v-if="po_expand">
+                                                <tr v-for="(item,i) in Object.values(fields.po_sizes)"
+                                                    :key="i+'_extra'">
+                                                    <td colspan="2" class="text-center" style="background:#ffd68b;">
+                                                        {{ i+1 }}</td>
+                                                    <td style="background:#ffd68b;">{{ item.po_no }}</td>
+                                                    <td v-for="(size,j) in item.sizes" :key="i+'_'+j"
+                                                        class="text-center p-0" style="background:#ffebc7;">
+                                                        {{size.size_extra_qty}}
+                                                    </td>
+                                                    <td class="text-center"
+                                                        style="background:#ffd68b;font-weight:bold;">
+                                                        {{ item.total_extra_qty }}</td>
+                                                </tr>
+                                            </template>
+
+                                            <tr>
+                                                <td colspan="3" class="text-right" style="background:#dcf3dc;"><b>Total
+                                                        Excess Cut Qty</b></td>
+                                                <td v-for="(size,i) in fields.sizes" :key="i" class="text-center"
+                                                    style="padding:3px !important;background:#dcf3dc;font-weight:bold;">
+                                                    {{ size.size_exc_cut_qty }}
+                                                    <!-- <input type="number" v-model="size.size_exc_cut_qty" @input="reCalculateSizeData" min="0" :id="`size_exc_cut_qty_${i}`" class="text-center custom-input" /> -->
+                                                </td>
+                                                <td class="text-center" style="background:#dcf3dc;font-weight:bold;">
+                                                    {{ fields.total_exc_cut_qty }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="3" class="text-right" style="background:#ffd68b;"><b>Total
+                                                        Planned Cut Qty</b></td>
+                                                <td v-for="(size,i) in fields.sizes" :key="i" class="text-center"
+                                                    style="background:#ffd68b;color:darkred;font-weight:bold;">
+                                                    {{ size.size_plan_cut_qty }}</td>
+                                                <td class="text-center"
+                                                    style="background:#ffd68b;font-weight:bold;color:darkred;">
+                                                    {{ fields.total_plan_cut_qty }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td :colspan="markerData.sizes.length + 3"></td>
+                                                <td class="text-center"><b>Pcs</b></td>
+                                                <td class="text-center"><b>Max Pcs</b></td>
+                                                <td class="text-center"><b>No of Plies</b></td>
+                                                <td class="text-center"><b>Qty</b></td>
+                                            </tr>
+                                            <tr style="background:rgb(255, 186, 186);">
+                                                <td style="white-space: nowrap;" class="text-center"><b>Cut No</b></td>
+                                                <td colspan="2" class="text-center">{{ markerData.cut_no }}</td>
+                                                <td v-for="(size,i) in markerData.sizes" :key="i+'_msize'"
+                                                    class="text-center">{{ size.cut_qty ? size.cut_qty : '' }}</td>
+                                                <td class="text-center">{{ markerData.total_cut_qty }}</td>
+                                                <td class="text-center">{{ markerData.max_cut_qty }}</td>
+                                                <td class="text-center">{{ markerData.total_plies }}</td>
+                                                <td class="text-center">{{ markerData.total_item_qty }}</td>
+                                            </tr>
+
+                                            <tr v-for="(st,i) in markerData.statements" :key="i+'_marker'">
+                                                <td colspan="2" class="text-center"
+                                                    :rowspan="markerData.statements.length" v-if="i===0"><b>Cutting
+                                                        No</b></td>
+                                                <td class="text-center">{{ st.st_marker_no }}</td>
+                                                <td v-for="(size,j) in st.sizes" :key="j" class="text-center p-0"
+                                                    :style="parseInt(size.cut_qty) >= 0 ? 'background:#cde4cd;' : ''">
+                                                    <input type="number" @focus="selectAll"
+                                                        @input="calculateStatementColumnQty"
+                                                        :disabled="i !== (markerData.statements.length - 1)"
+                                                        :id="`st_size_qty_${i}_${j}`" v-model="size.cut_qty"
+                                                        class="text-center w-100">
+                                                </td>
+                                                <td class="text-center"><input type="number"
+                                                        :disabled="i !== (markerData.statements.length - 1)"
+                                                        :id="`st_total_cut_qty_${i}`"
+                                                        @input="calculateStatementQty(st,i)" min="1"
+                                                        :max="st.st_max_cut_qty" v-model="st.st_total_cut_qty"
+                                                        class="text-center w-100" style="background:#f1f1f1;" /></td>
+                                                <td class="text-center">{{ st.st_max_cut_qty }}</td>
+                                                <td><input type="number" min="1" :max="markerData.remaining_plies"
+                                                        :disabled="i !== (markerData.statements.length - 1)"
+                                                        :id="`st_total_plies_${i}`" @input="calculateStatementQty(st,i)"
+                                                        v-model="st.st_total_plies" class="text-center w-100"
+                                                        style="background:#f1f1f1;" /></td>
+                                                <td class="text-center">
+                                                    {{!isNaN(st.st_total_item_qty) ? st.st_total_item_qty : 0}}</td>
+                                            </tr>
+                                            <tr>
+                                                <td :colspan="3">
+                                                    <b>Remaining Plies </b>
+                                                    <a v-if="markerData.remaining_plies > 0"
+                                                        class="btn btn-xs btn-outline-danger"
+                                                        @click="removeRemainingPlies(markerData)"> <i
+                                                            class="fa fa-times"></i></a>
+                                                </td>
+                                                <td v-for="(size,j) in markerData.sizes" :key="j"
+                                                    class="text-center p-0"
+                                                    :style="parseInt(size.size_balance_qty) > 0 ? 'background:rgb(255, 214, 139);' : ''">
+                                                    {{parseInt(size.size_balance_qty) > 0 ? size.size_balance_qty : ''}}
+                                                </td>
+                                                <td class="text-center">
+                                                    {{ parseInt(Object.values(markerData.statements).reduce((total,item) => parseInt(total) + parseInt(item.st_total_cut_qty || 0),0)) }}
+                                                </td>
+                                                <td></td>
+                                                <td class="text-center">
+                                                    {{ parseInt(markerData.total_plies) - parseInt(Object.values(markerData.statements).reduce((total,item) => parseInt(total) + parseInt(item.st_total_plies || 0),0)) }}
+                                                </td>
+                                                <td class="text-center">
+                                                    {{ Object.values(markerData.statements).reduce((total,item) => parseInt(total) + parseInt(item.st_total_item_qty || 0),0) }}
+                                                </td>
                                             </tr>
                                         </template>
-
-                                        <tr>
-                                            <td colspan="3" class="text-right" style="background:#dcf3dc;"><b>Total Excess Cut Qty</b></td>
-                                            <td v-for="(size,i) in fields.sizes" :key="i" class="text-center" style="padding:3px !important;background:#dcf3dc;font-weight:bold;">
-                                                {{ size.size_exc_cut_qty }}
-                                                <!-- <input type="number" v-model="size.size_exc_cut_qty" @input="reCalculateSizeData" min="0" :id="`size_exc_cut_qty_${i}`" class="text-center custom-input" /> -->
-                                            </td>
-                                            <td class="text-center" style="background:#dcf3dc;font-weight:bold;">{{ fields.total_exc_cut_qty }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="3" class="text-right" style="background:#ffd68b;"><b>Total Planned Cut Qty</b></td>
-                                            <td v-for="(size,i) in fields.sizes" :key="i" class="text-center" style="background:#ffd68b;color:darkred;font-weight:bold;">{{ size.size_plan_cut_qty }}</td>
-                                            <td class="text-center" style="background:#ffd68b;font-weight:bold;color:darkred;">{{ fields.total_plan_cut_qty }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td :colspan="markerData.sizes.length + 3"></td>
-                                            <td class="text-center"><b>Pcs</b></td>
-                                            <td class="text-center"><b>Max Pcs</b></td>
-                                            <td class="text-center"><b>No of Plies</b></td>
-                                            <td class="text-center"><b>Qty</b></td>
-                                        </tr>
-                                        <tr style="background:rgb(255, 186, 186);">
-                                            <td style="white-space: nowrap;" class="text-center"><b>Cut No</b></td>
-                                            <td colspan="2" class="text-center">{{ markerData.cut_no }}</td>
-                                            <td v-for="(size,i) in markerData.sizes" :key="i+'_msize'"  class="text-center">{{ size.cut_qty ? size.cut_qty : '' }}</td>
-                                            <td class="text-center">{{ markerData.total_cut_qty }}</td>
-                                            <td class="text-center">{{ markerData.max_cut_qty }}</td>
-                                            <td class="text-center">{{ markerData.total_plies }}</td>
-                                            <td class="text-center">{{ markerData.total_item_qty }}</td>
-                                        </tr>
-
-                                        <tr v-for="(st,i) in markerData.statements" :key="i+'_marker'">
-                                            <td colspan="2" class="text-center" :rowspan="markerData.statements.length" v-if="i===0"><b>Cutting No</b></td>
-                                            <td class="text-center">{{ st.st_marker_no }}</td>
-                                            <td  v-for="(size,j) in st.sizes" :key="j" class="text-center p-0" :style="parseInt(size.cut_qty) >= 0 ? 'background:#cde4cd;' : ''">
-                                                <input type="number" @focus="selectAll" @input="calculateStatementColumnQty" :disabled="i !== (markerData.statements.length - 1)" :id="`st_size_qty_${i}_${j}`" v-model="size.cut_qty" class="text-center w-100">
-                                            </td>
-                                            <td class="text-center"><input type="number" :disabled="i !== (markerData.statements.length - 1)" :id="`st_total_cut_qty_${i}`"  @input="calculateStatementQty(st,i)" min="1" :max="st.st_max_cut_qty" v-model="st.st_total_cut_qty"  class="text-center w-100" style="background:#f1f1f1;"  /></td>
-                                            <td class="text-center">{{ st.st_max_cut_qty }}</td>
-                                            <td><input type="number" min="1" :max="markerData.remaining_plies" :disabled="i !== (markerData.statements.length - 1)" :id="`st_total_plies_${i}`" @input="calculateStatementQty(st,i)" v-model="st.st_total_plies"  class="text-center w-100" style="background:#f1f1f1;"  /></td>
-                                            <td class="text-center">{{!isNaN(st.st_total_item_qty) ? st.st_total_item_qty : 0}}</td>
-                                        </tr>
-                                        <tr>
-                                            <td :colspan="3">
-                                                <b>Remaining Plies </b>
-                                                <a v-if="markerData.remaining_plies > 0" class="btn btn-xs btn-outline-danger" @click="removeRemainingPlies(markerData)"> <i class="fa fa-times"></i></a>
-                                            </td>
-                                            <td  v-for="(size,j) in markerData.sizes" :key="j" class="text-center p-0" :style="parseInt(size.size_balance_qty) > 0 ? 'background:rgb(255, 214, 139);' : ''">
-                                                {{parseInt(size.size_balance_qty) > 0 ? size.size_balance_qty : ''}}
-                                            </td>
-                                            <td class="text-center">{{ parseInt(Object.values(markerData.statements).reduce((total,item) => parseInt(total) + parseInt(item.st_total_cut_qty || 0),0)) }}</td>
-                                            <td></td>
-                                            <td class="text-center">{{ parseInt(markerData.total_plies) - parseInt(Object.values(markerData.statements).reduce((total,item) => parseInt(total) + parseInt(item.st_total_plies || 0),0)) }}</td>
-                                            <td class="text-center">{{ Object.values(markerData.statements).reduce((total,item) => parseInt(total) + parseInt(item.st_total_item_qty || 0),0) }}</td>
-                                        </tr>
-                                    </template>
-                                </tbody>
-                            </table>
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <div class="col-md-12 text-right">
-                        <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="markerModal = false"><i class="las la-times"></i> Close</button>
-                        <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="saveMarker()"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="las la-check"></i> Save</button>
+                    <div class="modal-footer">
+                        <div class="col-md-12 text-right">
+                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                                @click="markerModal = false"><i class="las la-times"></i> Close</button>
+                            <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
+                                @click="saveMarker()"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else
+                                    class="las la-check"></i> Save</button>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
 
         <ViewModal  v-if="viewModal" :item="viewData"
         @hideModal="viewModal = false" />
+        <AchieveConsumptionModal  v-if="achieveConsumptionDataModal" :item="consumptionData"
+        @hideModal="achieveConsumptionDataModal = false" />
         <StatementGenerateModal v-if="statementGenerateModal" :item="viewData" @hideModal="statementGenerateModal = false" @statementShow="statementShow" />
         <CutStatementEntryModal  v-if="statementModal" :item="viewData"
         @hideModal="statementModal = false" />
@@ -881,6 +954,7 @@ import ViewModal from './ViewModal.vue';
 import StatementGenerateModal from './StatementGenerateModal.vue';
 import BundleGenerateModal from './BundleGenerateModal.vue';
 import StatementViewModal from './StatementViewModal.vue';
+import AchieveConsumptionModal from './AchieveConsumptionModal.vue';
 import draggable from 'vuedraggable';
 import CutStatementEntryModal from './CutStatementEntryModal.vue';
 export default {
@@ -892,7 +966,8 @@ export default {
         ViewModal,draggable,
         CutStatementEntryModal,
         BundleGenerateModal,
-        StatementViewModal
+        StatementViewModal,
+        AchieveConsumptionModal
     },
     data() {
         return {
@@ -906,6 +981,8 @@ export default {
             statementViewModal: false,
             statementModal: false,
             markerModal:false,
+            achieveConsumptionDataModal:false,
+            consumptionData:{},
             statement_view: {},
             modalType:'Add',
             modalTitle:'',
@@ -1102,6 +1179,11 @@ export default {
     },
 
     methods: {
+        achieveConsumption(item)
+        {
+            this.consumptionData = item;
+            this.achieveConsumptionDataModal = true;
+        },
         selectAll(event)
         {
             event.target.select();
@@ -1827,7 +1909,7 @@ export default {
             if(typeof mid !== 'undefined'){
                 this.fields.remove_marker.push(mid);
             }
-            
+
             this.callSummedMarker();
         },
         setData()
@@ -2721,7 +2803,7 @@ export default {
                     .catch(err => {
                         console.error(err)
                     })
-                
+
             }
         },
         getClrCode(row) {

@@ -294,12 +294,12 @@ class BundleCutController extends Controller
         ->select('sp.barcode','s.shade','s.shade_remarks','sz.size_no as size','csz.size_group','csz.bundle_no', 'csz.start_ply',
         DB::raw("CONCAT(sz.size_no,'_',csz.size_group) as group_code"),'sp.bcss_id',
         'csz.end_ply', 's.qty',DB::raw("DATE_FORMAT(s.delivery_dt,'%d-%b-%y') as delivery_dt"),'bcm.cut_no', 'bcm.stl_remarks','bcm.bundle_category',
-        'bcm.po_remarks','bcm.body',"sp.part","mpt.prd_type_name as product","cl.clr_addt_name", DB::raw('CASE WHEN mpo.ref_po_no IS NOT NULL THEN SUBSTRING(mpo.ref_po_no, LENGTH(mpo.ref_po_no) - 2) ELSE SUBSTRING(mpo.po_no, LENGTH(mpo.po_no) - 2) END AS po_no'), DB::raw("SUBSTRING(mpo.ref_po_no, LENGTH(mpo.ref_po_no) - 2) as ref_po_no"),DB::raw("SUBSTRING(c.cnt_name, 1, 3) as cnt_name"), 'c.cnt_name as country', 'c.cnt_id')
+        'bcm.po_remarks','bcm.body',"sp.part","mpt.prd_type_name as product","cl.clr_addt_name", DB::raw('CASE WHEN mpo.ref_po_no IS NOT NULL THEN SUBSTRING(mpo.ref_po_no, LENGTH(mpo.ref_po_no) - 4) ELSE SUBSTRING(mpo.po_no, LENGTH(mpo.po_no) - 4) END AS po_no'), DB::raw("SUBSTRING(mpo.ref_po_no, LENGTH(mpo.ref_po_no) - 4) as ref_po_no"),DB::raw("SUBSTRING(c.cnt_name, 1, 3) as cnt_name"), 'c.cnt_name as country', 'c.cnt_id')
         ->where('sp.bcm_id',$id)
         // ->orderBy('sp.bcss_id','asc')
         ->orderBy('sp.id','asc')
         ->get()->unique('barcode');
-        // dd($slip_records); 
+        // dd($slip_records);
         // DB::raw("SUBSTRING(mpo.po_no, LENGTH(mpo.po_no) - 2) as po_no")
         $countries = collect($slip_records)->pluck('country', 'cnt_id');
         $countries = collect($countries)->map(function($q, $k){
@@ -320,21 +320,21 @@ class BundleCutController extends Controller
         $divGroup = [null];
         if($totalRecode > 26){
             $tdivGroup = (int)ceil($totalRecode/26);
-            for ($i=1; $i < $tdivGroup; $i++) { 
+            for ($i=1; $i < $tdivGroup; $i++) {
                 $divGroup[] = str_repeat('A', $i);
             }
         }
         $groupList = [];
         foreach ($divGroup as $key => $value) {
-            for( $x = 65; $x <= 90; $x++) { 
-                $groupList[] = $value.chr($x); 
+            for( $x = 65; $x <= 90; $x++) {
+                $groupList[] = $value.chr($x);
             }
         }
         $secondArray = [];
         $g = 0;
         /*$groupList = [];
-        for( $x = 65; $x <= 90; $x++) { 
-            $groupList[] = chr($x); 
+        for( $x = 65; $x <= 90; $x++) {
+            $groupList[] = chr($x);
         }*/
         foreach ($slip_data as $i => $group) {
             foreach ($group as $j => $size) {
@@ -350,7 +350,7 @@ class BundleCutController extends Controller
             }
             $g++;
         }
-        
+
         $response = [
             'countries' => $countries,
             'value' => $secondArray
@@ -361,7 +361,7 @@ class BundleCutController extends Controller
 
     public function getSlipsCountry(Request $request)
     {
-        
+
         $slip_records =  DB::table('mbm_production.bundle_cut_slips as sp')
         ->join('mbm_production.bundle_cut_master as bcm','sp.bcm_id','bcm.id')
         ->join('mr_style as ms','bcm.stl_id','ms.stl_id')
@@ -399,7 +399,7 @@ class BundleCutController extends Controller
                 $secondArray[$i][$j] = collect($organizedArray)->values();
             }
         }
-        
+
         return response()->json($secondArray);
 
     }
@@ -457,7 +457,7 @@ class BundleCutController extends Controller
             $q->shrinkage = $match[0]??'';
             return $q;
         });
-        
+
         $data['id'] = $records->first()->id;
         $data['ssid'] = $records->first()->ssid;
         $data['num_of_item'] = $records->first()->num_of_item;
@@ -481,19 +481,19 @@ class BundleCutController extends Controller
         $divGroup = [null];
         if($totalRecode > 26){
             $tdivGroup = (int)ceil($totalRecode/26);
-            for ($i=1; $i < $tdivGroup; $i++) { 
+            for ($i=1; $i < $tdivGroup; $i++) {
                 $divGroup[] = str_repeat('A', $i);
             }
         }
         $groupList = [];
         foreach ($divGroup as $key => $value) {
-            for( $x = 65; $x <= 90; $x++) { 
-                $groupList[] = $value.chr($x); 
+            for( $x = 65; $x <= 90; $x++) {
+                $groupList[] = $value.chr($x);
             }
         }
-        
+
         $data['group_list'] = $groupList;
-        
+
         $data['total_layers'] = $bundle->num_of_item;
         $data['records'] = $records->groupby(['size', 'size_group']);
 

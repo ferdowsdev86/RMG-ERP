@@ -120,13 +120,15 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
     /* inspection */
     Route::group(['prefix' => 'inspection','namespace' => 'Inspection'], function() {
-        Route::group(['middleware' => ['can:Shade Shrinkage']], function () {
+        Route::group(['middleware' => ['can:Shade Shrinkage'], 'prefix' => 'shade-shrinkages'], function () {
             /** Shade Shrinkage */
-            Route::post('/shade-shrinkages/save-as-file', 'ShadeShrinkageController@saveAsFile');
-            Route::get('/shade-shrinkages/list', 'ShadeShrinkageController@list');
-            Route::post('/shade-shrinkages/save-shade-shrinkage', 'ShadeShrinkageController@saveShadeShrinkage');
-            Route::get('/shade-shrinkages/get-colors-by-challans', 'ShadeShrinkageController@getColorsByChallans');
-            Route::resource('/shade-shrinkages', 'ShadeShrinkageController', ['except' => ['show']]);
+            Route::get('/challan-invoice-seach', 'ShadeShrinkageController@challanSearch');
+            Route::post('/save-as-file', 'ShadeShrinkageController@saveAsFile');
+            Route::get('/list', 'ShadeShrinkageController@list');
+            Route::post('/save-shade-shrinkage', 'ShadeShrinkageController@saveShadeShrinkage');
+            Route::get('/get-colors-by-challans', 'ShadeShrinkageController@getColorsByChallans');
+            Route::get('/download/{hash}', 'ShadeShrinkageController@download')->name('shade-shirnkage-download');
+            Route::resource('/', 'ShadeShrinkageController', ['except' => ['show']]);
         });
         
         /* fabric inspection */

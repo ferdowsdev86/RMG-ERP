@@ -190,7 +190,7 @@
             <ul id="inspection" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                 @if($user->can('Shade Shrinkage'))
                 <li class="@if($segment3 == 'shade-shrinkages') active @endif">
-                    <a href="{{ url('store_inventory/inspection/shade-shrinkages') }}"><i class="lab la-leanpub"></i>Shade Shrinkage List</a>
+                    <a href="{{ url('store_inventory/inspection/shade-shrinkages') }}"><i class="lab la-leanpub"></i>Shade Shrinkage Files</a>
                 </li>
                 @endif
                 @if($user->can('Store Inventory Fabric Inspection'))

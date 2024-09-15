@@ -86,7 +86,7 @@ class FourPointInspectionController extends Controller
                 $query->where('a.art_name', 'like', '%'.$request->art_name.'%');
             }
             if ($request->has('unit')) {
-                $query->where('h.hr_unit_short_name', 'like', '%'.$request->art_name.'%');
+                $query->where('h.hr_unit_short_name', 'like', '%'.$request->unit.'%');
             }
             if ($request->has('lot_no')) {
                 $query->where('f.lot_no', 'like', '%'.$request->lot_no.'%');

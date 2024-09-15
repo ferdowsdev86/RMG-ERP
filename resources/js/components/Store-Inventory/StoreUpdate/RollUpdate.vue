@@ -255,19 +255,19 @@
                                 </div>
                                 <div class="col-sm-1 pr-0">
                                     <div class="form-group has-float-label mb-0">
-                                        <input type="text" class="form-control" id="group_name" placeholder="Group" v-model="fields.group">
+                                        <input type="text" class="form-control" id="group_name" placeholder="Group" v-model="fields.group" autocomplete="off">
                                         <label for="group_name"> Group</label>
                                     </div>
                                 </div>
                                 <div class="col-sm-2 pr-0">
                                     <div class="form-group has-float-label mb-0">
-                                        <input type="text" class="form-control" id="shrinkage_name" placeholder="Shrinkage" v-model="fields.shrinkage_group">
+                                        <input type="text" class="form-control" id="shrinkage_name" placeholder="Shrinkage" v-model="fields.shrinkage_group" autocomplete="off">
                                         <label for="shrinkage_name"> Shrinkage</label>
                                     </div>
                                 </div>
                                 <div class="col-sm-1 pr-0">
                                     <div class="form-group has-float-label mb-0">
-                                        <input type="text" class="form-control" id="shade_name" placeholder="Shade" v-model="fields.shade">
+                                        <input type="text" class="form-control" id="shade_name" placeholder="Shade" v-model="fields.shade" autocomplete="off">
                                         <label for="shade_name"> Shade</label>
                                     </div>
                                 </div>
@@ -593,6 +593,11 @@
                         $.notify(response.data.message, response.data.type);
                         if(response.data.type == 'success'){
                             this.rolls = [];
+                            this.fields.order_id = null;
+                            this.fields.shrinkage_group = null;
+                            this.fields.shade = null;
+                            this.fields.group = null;
+                            this.fields.remarks = null;
                             this.getAllRolls();
                         }
                     })

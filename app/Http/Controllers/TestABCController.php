@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use DateTime;
+use Exception;
 use DatePeriod;
 use DateInterval;
 use Carbon\Carbon;
@@ -13,10 +14,11 @@ use App\Services\Finance\FinanceService;
 use App\Models\Production\DailyProduction;
 use App\Exceptions\UserDisplayableException;
 use App\Models\PmsModels\Accounts\BankAccount;
+use App\Models\StoreInventory\InspectionResult;
 use App\Models\PmsModels\Accounts\LTLInstallment;
+use App\Models\Commercial\Import\StInspectionFabric;
 use App\Models\PmsModels\Accounts\LTLMonthlyInterest;
 use App\Models\PmsModels\Accounts\LTLMonthlyPrincipal;
-use Exception;
 
 class TestABCController extends Controller
 {
@@ -91,7 +93,234 @@ class TestABCController extends Controller
 
     public function index()
     {
-        return $this->_ltlCurrentMonthProvisionJournal();
+        // return $this->_ltlCurrentMonthProvisionJournal();
+        // return $this->_migrateInspectionResult();
+        // return $this->_newInspectionResultIdToStInspectionFabricTable();
+    }
+    
+    /**
+     * http://localhost:8000/alpha-check
+     * 
+     * @return mixed|\Illuminate\Http\JsonResponse
+     */
+    private function _stuffingUnitNGiIdOnStInspection() {
+        DB::beginTransaction();
+        try {
+            $gateIn = DB::table("mbm_store_inventory.gate_in")->select('id as gi_id', 'receiver_unit_id')->limit(request()->limit)->offset(request()->offset)->get()->keyBy('gi_id');
+
+            $gateInIds = $gateIn->pluck('id')->unique()->toArray();
+
+            $inspectionMaster = DB::table("mbm_store_inventory.st_inspection_master")->select('id as inspection_id', 'gi_id')->whereIn('gi_id', $gateInIds)->get()->keyBy('gi_id');
+
+            $inspMasterIds = $inspectionMaster->pluck('inspection_id')->unique()->toArray();
+
+            $rolls = DB::table('st_inspection_fabric')->select('inspection_id','roll_no')->whereIn('inspection_id', $inspMasterIds)->get()->keyBy('inspection_id');
+
+            $count = $rolls->count();
+            $serial = 1;
+            $rolls->map(function ($roll) use ($inspectionMaster, $gateIn, &$serial, $count) {
+                DB::table('st_inspection_fabric')->where('roll_no', $roll)->update([
+                    'receiver_unit_id' => $gateIn[$inspectionMaster[$roll->inspection_id]->gi_id]->receiver_unit_id,
+                    'gi_id' => $gateIn[$inspectionMaster[$roll->inspection_id]->gi_id]->gi_id
+                ]);
+
+                print("$serial of $count operation successful!\n\r");
+            });
+
+            DB::commit();
+
+            return response(['message' => "$serial of $count successful!"]);
+        } catch (Exception $exception) {
+            DB::rollBack();
+
+            return response()->json(['message' => $exception->getMessage()]);
+        }
+    }
+
+    private function _newInspectionResultIdToStInspectionFabricTable()
+    {
+        DB::beginTransaction();
+        DB::enableQueryLog();
+        try {
+            $res = DB::table("mbm_store_inventory.inspection_results")->whereIn('id', [5441, 5442, 5443, 5444, 5445, 5446, 5447, 5448, 5449, 5450, 5451, 5452, 5453, 5454, 5455, 5456, 5457, 5458, 5459, 5460, 5461, 5462, 5463, 5464, 5465, 5466, 5467, 5468, 5469, 5470, 5471])->get()->keyBy('id');
+
+            // dd($res);
+            $res->map(function($r) {
+                DB::enableQueryLog();
+                dump($r->art_id, $r->clr_id, $r->unit_id);
+                $x = DB::table('mbm_store_inventory.st_inspection_fabric')
+                                    ->where('gi_id', $r->gi_id)
+                                    // ->where('art_id', $r->art_id == 0 ? null : $r->art_id)
+                                    ->where('art_id', null)
+                                    ->where('clr_group_id', $r->clr_id)
+                                    ->where('receiver_unit_id', $r->unit_id)
+                                    // ->get();
+                                    ->update([
+                                        'inspection_result_id' => $r->id
+                                    ]);
+                                    // dump(DB::getQueryLog());
+                                    // dump($x->toArray());
+                print($x . '<br />');
+                // dd($rolls);
+                // dd(DB::getQueryLog());
+            });
+
+            DB::commit();
+
+            dd('--DONE--');
+        } catch (Exception $exception) {
+            DB::rollBack();
+
+            dd($exception->getMessage());
+        }
+    }
+
+    private function _migrateFabricRolls()
+    {
+        DB::beginTransaction();
+        try {
+            $rolls = DB::table("mbm_store_inventory.st_inspection_fabric as f")
+                        ->select("f.*", "r.is_passed")
+                        ->leftJoin('mbm_store_inventory.st_inspection_results as r', 'r.st_inspection_id', 'f.inspection_id')
+                        ->get()->toArray();
+
+            $colors = material_color_by_id();
+
+            $dataForFabricColorRolls = [];
+            $dataForFabricFourPointDefect = [];
+            foreach($rolls as $roll) {
+                $dataForFabricColorRolls[] = [
+                    'id'                    => $roll->id,
+                    'unit_id'               => $roll->receiver_unit_id,
+                    'gi_id'                 => $roll->gi_id,
+                    'fc_id'                 => $roll->fc_id,
+                    'inspection_result_id'  => $roll->inspection_result_id,
+                    'art_id'                => $roll->art_id,
+                    'stl_id'                => $roll->stl_id,
+                    'order_id'              => $roll->order_id,
+                    'po_id'                 => $roll->po_id,
+                    'roll_no'               => $roll->roll_no,
+                    'sup_roll_no'           => $roll->sup_roll_no,
+                    'cutable_width'         => $roll->cutable_witdh,
+                    'inv_width'             => $roll->inv_width,
+                    'act_width'             => $roll->act_width,
+                    'inv_yds'               => $roll->inv_yds,
+                    'act_yds'               => $roll->act_yds,
+                    'inv_mtr'               => $roll->inv_mtr,
+                    'lot_no'                => $roll->lot_no,
+                    'shrinkage_group'       => $roll->shrinkage_group,
+                    'shade'                 => $roll->shade,
+                    'total_point'           => $roll->total_point,
+                    'avg_point'             => $roll->avg_point,
+                    'fabric_length'         => $roll->fabric_length,
+                    'fp_status'             => $roll->inspection_status,
+                    'fp_comment'            => $roll->comment,
+                    'fp_by'                 => $roll->inspected_by,
+                    'fp_date'               => $roll->inspection_date,
+                    'total_first_pt'        => $roll->total_first_pt,
+                    'total_second_pt'       => $roll->total_second_pt,
+                    'total_third_pt'        => $roll->total_third_pt,
+                    'avg_point_per_100sq'   => $roll->avg_point_per_100sq,
+                    'inv_point'             => $roll->inv_point,
+                    'inv_weight'            => $roll->inv_weight,
+                    'inv_net_weight'        => $roll->inv_net_weight,
+                    'fab_weight'            => $roll->fab_weight,
+                    'fabric_width_first'   => $roll->fabric_width_first,
+                    'fabric_width_middle'  => $roll->fabric_width_middle,
+                    'fabric_width_last'    => $roll->fabric_width_last,
+                    'declaration_weight'    => $roll->declaration_weight,
+                    'physical_weight'       => $roll->physical_weight,
+                    'weight'                => $roll->weight,
+                    'weight_remarks'        => $roll->weight_remarks,
+                    'weight_record_date'    => $roll->weight_record_date,
+                    'roll_no_year_month'    => $roll->roll_no_year_month,
+                    'roll_no_unique'        => $roll->roll_no_unique,
+                    'avg_shrinkage_length'  => $roll->avg_shrinkage_length,
+                    'avg_shrinkage_width'   => $roll->avg_shrinkage_width,
+                    'binable'               => $roll->binable,
+                    'remarks'               => $roll->remarks,
+                    'wash_shrinkage_status' => !is_null($roll->avg_shrinkage_length)??false,
+                    'gi_details_id'         => $roll->gi_child_id,
+                    'fp_result'             => $roll->result,
+                    'aw_clr_id'             => $roll->after_clr_group_id,
+                    'aw_clr_name'           => $roll->after_clr_group_name,
+                    'aw_clr_addt_name'      => isset($colors[$roll->after_clr_group_id]) ? $colors[$roll->after_clr_group_id]->clr_addt_name : null,
+                    'aw_clr_code'           => $roll->after_clr_group_code ?? '',
+                    'group_name'            => null
+                ];
+
+            }
+
+
+            foreach (array_chunk($dataForFabricColorRolls, 5000) as $chunk) {
+                DB::table("mbm_store_inventory.fabric_color_rolls")->insert($chunk);
+                print('first chunk done <br />');
+            }
+
+            DB::commit();
+
+            dd('--');
+        } catch (Exception $exception) {
+            DB::rollBack();
+
+            dd($exception->getMessage());
+        }
+    }
+
+    private function _migrateInspectionResult() {
+        DB::beginTransaction();
+        // dd('dad');
+        try {
+            // transfer existing 
+            $data = DB::table("mbm_store_inventory.st_inspection_fabric AS f")
+            ->select("f.st_inspection_result_id", "f.receiver_unit_id as unit_id", "f.gi_id", "fc.pm_clr_id", "fc.art_id", "m.is_passed as fp_passed", "m.notes", "m.binable",
+            DB::raw("CONCAT_WS('_', f.receiver_unit_id, f.gi_id, fc.pm_clr_id, fc.art_id) AS grp"))
+            ->leftJoin('mbm_store_inventory.fabric_colors AS fc', 'f.fc_id', 'fc.id')
+            ->leftJoin('mbm_store_inventory.st_inspection_results AS m', 'f.inspection_id', 'm.id')
+            // ->where('f.fc_id', '!=', NULL)
+            ->whereIn('f.fc_id', [5300, 5296, 5305, 5306, 5307, 5295, 5293, 5294, 5297, 5298, 5299, 5308, 5304, 5303, 5312, 5311, 5310, 5309, 5314, 5315, 5316, 5323, 5321, 5322, 5326, 5324, 5325, 5320, 5317, 5319, 5318])
+            // ->whereIn('f.fc_id', [5300])
+            // ->orderBy('f.gi_id', 'ASC')
+            ->get()->groupBy('grp')->map(function ($x) {
+                $arr = [
+                    'gi_id' => $x->first()->gi_id,
+                    'unit_id' => $x->first()->unit_id,
+                    'art_id' => $x->first()->art_id,
+                    'clr_id' => $x->first()->pm_clr_id,
+                    'fp_passed' => $x->first()->fp_passed,
+                    'weight_passed' => null,
+                    'subsidiary_passed' => null,
+                    'binable' => $x->first()->binable??0,
+                    'created_by' => 399,
+                    'updated_by' => null,
+                    'created_at' => Carbon::now(),
+                    'updated_at' => null,
+                    'fp_passed_by' => $x->first()->fp_passed ? 399 : null,
+                    'fp_passed_date' => $x->first()->fp_passed ? Carbon::now() : null 
+                ];
+                // dump($arr);
+                
+                $c = InspectionResult::create($arr);
+
+                dump($arr);
+                print_r($c->toArray()['id']);
+                print('Inserted \n\r ');
+            });
+
+            // dd($data);
+
+            DB::commit();
+
+            dd('done');
+        } catch (Exception $ex) {
+            DB::rollBack();
+
+            dd($ex->getMessage());
+        }
+        
+
+        // stuff new that are missing
+
     }
 
     private function _ltlCurrentMonthProvisionJournal()

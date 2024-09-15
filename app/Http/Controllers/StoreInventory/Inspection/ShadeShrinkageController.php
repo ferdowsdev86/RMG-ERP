@@ -273,6 +273,19 @@ class ShadeShrinkageController extends Controller
         $arts = $request->article_id;
         $clrs = $request->color_id;
         
+        $artKey = array_search('null', $arts);
+        if ($artKey !== false) {
+            unset($arts[$artKey]);
+        }
+
+        $clrKey = array_search('null', $clrs);
+        if ($clrKey !== false) {
+            unset($clrs[$clrKey]);
+        }
+        
+        
+        // dd($unitId, $gateIns, $arts, $clrs);
+        
         $rows = collect($request->rows)->map(function ($row) {
             return collect(json_decode($row));
         });
@@ -325,11 +338,11 @@ class ShadeShrinkageController extends Controller
                                         ->where('fcr.unit_id', $unitId)
                                         ->whereIn('fcr.gi_id', $gateInIds);
 
-        if (!is_null($referenceClrIds)) {
+        if (!is_null($referenceClrIds) && count($referenceClrIds) > 0) {
             $query = $query->whereIn('fcr.aw_clr_id', $referenceClrIds);
         }
 
-        if (!is_null($arts)) {
+        if (!is_null($arts) && count($arts) > 0) {
             $query = $query->whereIn('fcr.art_id', $arts);
         }
                                         
@@ -449,7 +462,7 @@ class ShadeShrinkageController extends Controller
         $titleTable['color'] = [];
         $titleTable['article'] = [];
         $d = $data['inspection_data']->map(function($data) use ($articls, &$titleTable) {
-            $data->art_name = $articls[$data->art_id]->art_name;
+            $data->art_name = isset($articls[$data->art_id]) ? $articls[$data->art_id]->art_name : '';
 
             $data->ica = $data->inv_no . ' | ' . $data->aw_clr_name . ' | ' . $data->art_name;
 

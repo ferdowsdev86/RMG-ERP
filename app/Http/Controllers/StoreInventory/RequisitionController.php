@@ -945,7 +945,7 @@ class RequisitionController extends Controller
                 ->select('inv.id', 'inv.roll','inv.remaining_qty',
                     DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(inv.item_id, '-', inv.clr_id), '-', IFNULL (fab.art_id, '')), '-', IFNULL (fab.shrinkage_group, '')), '-',(CASE WHEN fab.act_width > 0 THEN fab.act_width ELSE fab.inv_width END)) as item_shirnk")
                 )
-                ->leftJoin('mbm_store_inventory.st_inspection_fabric as fab', 'inv.roll', 'fab.roll_no')
+                ->leftJoin('mbm_store_inventory.fabric_color_rolls as fab', 'inv.roll', 'fab.roll_no')
                 ->where('inv.order_id', $requisition->order_id)
                 ->where('inv.remaining_qty', '>', 0)
                 ->whereIn('inv.roll_stage', [1,2])
@@ -1090,7 +1090,7 @@ class RequisitionController extends Controller
                     DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(inv.item_id, '-', inv.clr_id), '-', IFNULL (fab.art_id, '')), '-', IFNULL (fab.shrinkage_group, '')), '-',(CASE WHEN fab.act_width > 0 THEN fab.act_width ELSE fab.inv_width END)) as item_shirnk"),
                     DB::raw('FALSE as checked')
                 )
-                ->leftJoin('mbm_store_inventory.st_inspection_fabric as fab', 'inv.roll', 'fab.roll_no')
+                ->leftJoin('mbm_store_inventory.fabric_color_rolls as fab', 'inv.roll', 'fab.roll_no')
                 ->where('inv.order_id', $requisition->order_id)
                 ->where('inv.remaining_qty', '>', 0)
                 ->whereIn('inv.roll_stage', [1,2])

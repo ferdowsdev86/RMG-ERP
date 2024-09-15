@@ -66,7 +66,7 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        return $this->outTimeSecUpdate();
+        // return $this->piConUp();
 
         // return $this->_convertPlanSMV2NewStyle2();
         // $d = $this->attSyn->mbmLineDeviceSyn();
@@ -1430,12 +1430,12 @@ class TestXYZController extends Controller
     }
     public function aqlBillCheck()
     {
-        $date = '2024-07-';
+        $date = '2024-08-';
         $data = [];
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2024-07-01', '2024-07-31'])
+            ->whereBetween('bill_date', ['2024-08-01', '2024-08-31'])
             ->where('bill_type', 1)
             ->get()
             ->keyBy('asdate')
@@ -1453,10 +1453,10 @@ class TestXYZController extends Controller
             //     $q->on('s.hr_shift_code', 'm.hr_shift_code');
             // })
             ->where('m.in_date', $day)
-            // ->where('m.out_time', '<=', $addEndDate.' 01:00:00')
-            ->where('m.out_time', '>', $day.' 22:59:59')
-            ->where('m.out_time', '<=', $day.' 23:59:59')
-            ->where('m.shift_start', '=', $day.' 08:00:00')
+            ->where('m.out_time', '<=', $addEndDate.' 01:00:00')
+            ->where('m.out_time', '>', $day.' 23:59:59')
+            // ->where('m.out_time', '<=', $day.' 23:59:59')
+            ->where('m.shift_start', '=', $day.' 09:00:00')
             // ->where('s.hr_shift_night_flag', 0)
             ->whereIn('b.as_location', [9])
             //->whereNotIn('b.as_location', [12,13])
@@ -3902,7 +3902,7 @@ class TestXYZController extends Controller
         // 
         $buyerId = 5; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
 
-        $start_date = '2024-07-01';
+        $start_date = '2024-08-01';
         // $end_date = '2023-09-30';
         $end_date = date('Y-m-t', strtotime($start_date));
         /*$start_date = '2023-09-26';
@@ -4046,10 +4046,7 @@ class TestXYZController extends Controller
 
         $buyerId = 3; //3 = ceil2, 4 = ceil4, 8 =ceil, 9=mbm, 7=aql
         
-        $insert = [
-            30762
-        ];
-        
+        $insert = [];
         $date = '2024-03-01';
 
         $buyer = DB::table('hr_buyer_template')->where('id', $buyerId)->first();
@@ -7449,10 +7446,10 @@ class TestXYZController extends Controller
 
     public function lineManHourUpdate($production_date=null)
     {
-        if($production_date == null){
+        /*if($production_date == null){
             $production_date = date('Y-m-d', strtotime('-1 day'));
-        }
-        // $production_date= '2024-03-13';
+        }*/
+        $production_date= '2024-09-10';
         $unitId= 1;
         $d = $this->dailyLineTarget->updateTargetManPower($production_date, $unitId);
         dd($d);
@@ -7671,48 +7668,25 @@ class TestXYZController extends Controller
 
     public function outTimeSecUpdate($value='')
     {
-        $data = [3750,
-            2767,
-            1731,
-            3743,
-            2756,
-            2987,
-            1741,
-            3753,
-            1727,
-            2853,
-            2859,
-            1837,
-            2854,
-            38,
-            3742,
-            2761,
-            2774,
-            1728,
-            3744,
-            2883,
-            3745,
-            1838,
-            8137,
-            22671,
-            23839,
-            23854,
-            24889,
-            28352,
-            28502,
-            28503,
-            30317,
-            32369,
-            32971,
-            33131,
-            3737,
-            2771,
-            2941,
-            2948,
-            2842,3739];
+        $data = [1797,
+            1799,
+            1793,
+            1802,
+            1798,
+            8241,
+            10267,
+            12407,
+            29972,
+            30991,
+            32580,
+            33024,
+            33051,
+            33194,
+            33471,
+        ];
         $unit = 1;
         $tableName = get_att_table($unit);
-        $monthYear = '2024-08';
+        $monthYear = '2024-09';
         $getData = DB::table($tableName)
             ->where('in_date', 'like', $monthYear.'%')
             ->whereIn('as_id', $data)
@@ -8583,6 +8557,185 @@ class TestXYZController extends Controller
         }
 
         dd($insert);
+    }
+
+    public function styleSMVReport($value='')
+    {
+        $getStyle = DB::table('mr_style as s')
+            ->select('o.order_code', 's.stl_no', 's.unit_wise_production_smv', 's.unit_wise_stl_smv')
+            ->leftJoin('mr_order_entry as o', 'o.mr_style_stl_id', 's.stl_id')
+            ->get();
+        foreach ($getStyle as $stl) {
+            $stlSMV = json_decode($stl->unit_wise_stl_smv);
+            $prodSMV = json_decode($stl->unit_wise_production_smv);
+            $d[] = array(
+                'Style No' => $stl->stl_no,
+                'Order No' => $stl->order_code,
+                'Style MBM SMV' => $stlSMV->mbm??0,
+                'Style CEIL SMV' => $stlSMV->ceil??0,
+                'Style AQL SMV' => $stlSMV->aql??0,
+                'Production MBM SMV' => $prodSMV->mbm??0,
+                'Production CEIL SMV' => $prodSMV->ceil??0,
+                'Production AQL SMV' => $prodSMV->aql??0,
+            );
+        }
+        
+        return (new FastExcel(collect($d)))->download('Style-smv.xlsx');
+        dd($getStyle[0]);
+    }
+
+    public function piConUp($value='')
+    {
+        $data = [];
+        $piDetailsUpdate = [];
+        foreach ($data as $key => $pid) {
+            $piDetailsUpdate[] =
+            [
+                'data' => [
+                    'consumption' => round($pid['manual_consumption'], 4),
+                    'bk_consumption' => round($pid['manual_consumption'], 4),
+                ],
+                'keyval' => $pid['id']
+            ];
+        }
+        $chunked = array_chunk($piDetailsUpdate, 50);
+        foreach ($chunked as $key => $update) {
+            if(count($update) > 0){
+                (new QueryExtra)
+                ->table('cm_pi_details')
+                ->whereKey('id')
+                ->bulkup($update);
+            }
+        }
+        dd($piDetailsUpdate);
+
+        $ordIds = collect($data)->pluck('order_id')->unique()->values();
+        // dd($ordIds);
+        $dataOrderWise = collect($data)->groupBy('order_id', true)->map(function($q){
+            return $q->max('Proposed consumption');
+        });
+        // dd($dataOrderWise);
+        /*$ordBom = DB::table('mr_order_bom_costing_booking')
+            ->select('order_id', 'id', 'consumption', 'mr_cat_item_id')
+            ->whereIn('order_id', $ordIds)
+            ->groupBy('order_id')
+            ->orderBy('consumption', 'desc')
+            ->get();*/
+        /*$ordBom = DB::table('mr_order_bom_costing_booking')
+            ->select('order_id', 'id', 'consumption', 'mr_cat_item_id')
+            ->whereIn('order_id', $ordIds)
+            ->groupBy('order_id')
+            ->orderBy('consumption', 'desc')
+            ->get();
+        dd($ordBom);
+        dd(collect($ordBom)->groupBy('order_id', true)->max('consumption'));
+        $ordBom = collect($ordBom)->groupBy('order_id', true)
+            ->map(function($q){
+                $p = (object)[];
+                dd($q->first());
+                $p->order_id = $q->first()->order_id;
+                $p->order_id = $q->first()->order_id;
+            });*/
+        // dd($ordBom);
+        $getPI = DB::table('cm_pi_details')
+            ->select('id', 'order_id', 'consumption', 'bk_consumption')
+            ->whereIn('order_id', $ordIds)
+            ->whereIn('mr_cat_item_id', [23, 227])
+            ->get();
+        // dd($getPI);
+        $piIds = collect($getPI)->pluck('id')->unique()->values();
+        $getPIDetails = DB::table('cm_pi_size_details')
+            ->select('id', 'cm_pi_details_id', 'bk_unit_consumption', 'pi_unit_consumption')
+            ->whereIn('cm_pi_details_id', $piIds)
+            ->get()
+            ->groupBy('cm_pi_details_id', true);
+        $piDetailsUpdate = [];
+        $piSizeUpdate = [];
+        foreach ($getPI as $key => $pid) {
+            $piDetailsUpdate[] =
+            [
+                'data' => [
+                    'consumption' => round($dataOrderWise[$pid->order_id], 4),
+                    'bk_consumption' => round($dataOrderWise[$pid->order_id], 4),
+                ],
+                'keyval' => $pid->id
+            ];
+
+            $pisize = $getPIDetails[$pid->id]??'';
+            if($pisize != ''){
+                foreach ($pisize as $key => $size) {
+                    $piSizeUpdate[] =
+                    [
+                        'data' => [
+                            'pi_unit_consumption' => round($dataOrderWise[$pid->order_id], 4),
+                            'bk_unit_consumption' => round($dataOrderWise[$pid->order_id], 4),
+                        ],
+                        'keyval' => $size->id
+                    ];
+                }
+            }
+
+        }
+        // dd($piDetailsUpdate, $piSizeUpdate);
+        $chunked = array_chunk($piDetailsUpdate, 50);
+        foreach ($chunked as $key => $update) {
+            if(count($update) > 0){
+                (new QueryExtra)
+                ->table('cm_pi_details')
+                ->whereKey('id')
+                ->bulkup($update);
+            }
+        }
+        $sizechunked = array_chunk($piSizeUpdate, 50);
+        foreach ($sizechunked as $key => $update) {
+            if(count($update) > 0){
+                (new QueryExtra)
+                ->table('cm_pi_size_details')
+                ->whereKey('id')
+                ->bulkup($update);
+            }
+        }
+
+        return 'done';
+    }
+
+    public function bulkOrdClrCon($value='')
+    {
+        $data = array(
+            0 => array('order_id' => '10974', 'clr_id' => '0', 'bulk_consumption' => '1.704'),
+            1 => array('order_id' => '10952', 'clr_id' => '0', 'bulk_consumption' => '1.864'),
+            2 => array('order_id' => '10946', 'clr_id' => '0', 'bulk_consumption' => '2.1'),
+            3 => array('order_id' => '10939', 'clr_id' => '0', 'bulk_consumption' => '2.156'),
+            4 => array('order_id' => '12254', 'clr_id' => '0', 'bulk_consumption' => '2.375'),
+            5 => array('order_id' => '12253', 'clr_id' => '0', 'bulk_consumption' => '2.307'),
+            6 => array('order_id' => '12725', 'clr_id' => '0', 'bulk_consumption' => '0.42'),
+            7 => array('order_id' => '10794', 'clr_id' => '0', 'bulk_consumption' => '0.935'),
+            8 => array('order_id' => '12275', 'clr_id' => '0', 'bulk_consumption' => '0.782'),
+            9 => array('order_id' => '12424', 'clr_id' => '0', 'bulk_consumption' => '1.44'),
+            10 => array('order_id' => '11786', 'clr_id' => '0', 'bulk_consumption' => '1.814'),
+            11 => array('order_id' => '11796', 'clr_id' => '0', 'bulk_consumption' => '1.678'),
+            12 => array('order_id' => '12003', 'clr_id' => '0', 'bulk_consumption' => '1.671'),
+            13 => array('order_id' => '12005', 'clr_id' => '0', 'bulk_consumption' => '1.671'),
+            14 => array('order_id' => '11798', 'clr_id' => '0', 'bulk_consumption' => '1.681'),
+            15 => array('order_id' => '11797', 'clr_id' => '0', 'bulk_consumption' => '1.619'),
+            16 => array('order_id' => '11909', 'clr_id' => '0', 'bulk_consumption' => '1.4'),
+            17 => array('order_id' => '11759', 'clr_id' => '0', 'bulk_consumption' => '1.75'),
+            18 => array('order_id' => '12331', 'clr_id' => '0', 'bulk_consumption' => '1.406'),
+            19 => array('order_id' => '12332', 'clr_id' => '0', 'bulk_consumption' => '1.491'),
+            20 => array('order_id' => '12329', 'clr_id' => '0', 'bulk_consumption' => '1.91'),
+            21 => array('order_id' => '12326', 'clr_id' => '0', 'bulk_consumption' => '1.567'),
+            22 => array('order_id' => '11150', 'clr_id' => '0', 'bulk_consumption' => '1.595'),
+            23 => array('order_id' => '11800', 'clr_id' => '0', 'bulk_consumption' => '1.619'),
+            24 => array('order_id' => '11799', 'clr_id' => '0', 'bulk_consumption' => '1.678'),
+            25 => array('order_id' => '11908', 'clr_id' => '0', 'bulk_consumption' => '1.4'),
+            26 => array('order_id' => '9864', 'clr_id' => '0', 'bulk_consumption' => '1.609'),
+            27 => array('order_id' => '12330', 'clr_id' => '0', 'bulk_consumption' => '1.41'),
+            28 => array('order_id' => '10969', 'clr_id' => '0', 'bulk_consumption' => '1.294'),
+        );
+        
+        DB::table('order_color_consumption')->insertOrIgnore($data);
+        dd(count($data));
+        
     }
 } 
 

@@ -855,7 +855,7 @@ class BankAdviceController extends Controller
             $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($value['rdt'])), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, ($costCenter ? $costCenter->company_id : 0), $json_data);
             $buyer_ledger = (object)[
                 'supplier_id' => $value['buyer_id'],
-                'date' => date('Y-m-d'),
+                'date' => $value['rdt'],
                 'debit' => 0,
                 'credit' => number_format($total_amount,2,'.',''),
                 'payment_type' => 'bank-transfer',

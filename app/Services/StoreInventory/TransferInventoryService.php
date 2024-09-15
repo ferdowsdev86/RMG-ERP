@@ -12,19 +12,24 @@ use App\Models\StoreInventory\StInventory;
 use App\Exceptions\UserDisplayableException;
 use App\Models\StoreInventory\FabricSummary;
 use App\Models\StoreInventory\GateInDetails;
+use App\Models\StoreInventory\FabricColorRoll;
+use App\Models\StoreInventory\TransferChallan;
 use App\Models\StoreInventory\InspectionFabric;
 use App\Models\StoreInventory\InspectionMaster;
 use Illuminate\Http\Resources\Json\JsonResource;
 use App\Models\StoreInventory\StoreInventoryStocks;
 use App\Exports\StoreInventory\TransferInventoryExport;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\StoreInventory\InspectionResult;
+use App\Models\StoreInventory\TransferChallanRoll;
+use Illuminate\Support\Facades\Auth;
 
 class TransferInventoryService
 {
     public function index()
     {
         $data['uom'] = uom_4_select();
-        $data['units'] = Unit::select('hr_unit_id','hr_unit_short_name')->whereIn('hr_unit_id',[1,2,3])->get();
+        $data['units'] = Unit::select('hr_unit_id','hr_unit_short_name','hr_unit_name','hr_unit_logo','hr_unit_address')->whereIn('hr_unit_id',[1,2,3])->get();
         $data['user_unit_id'] = auth()->user()->employee->as_unit_id;
         $data['current_date'] = date('Y-m-d');
         return $data;
@@ -32,19 +37,19 @@ class TransferInventoryService
 
     public function dataTable($request)
     {
-        $myUnitPermissions = explode(',', auth()->user()->unit_permissions);
+        $myUnitPermissions = auth()->user()->unit_permissions();
 
         $units = unit_by_id()->toArray();
 
-        $query = DB::table('mbm_production.pr_challan_master as c')
-                ->select("c.id", "c.challan_no as transfered_challan", "sg.challan_no", "c.challan_date", "c.total_rolls", "c.total_roll_qty", 
-                "sg.gate_in_code as source_gate_in", "dg.gate_in_code as destination_gate_in", 
-                "sg.receiver_unit_id as source_unit_id", "dg.receiver_unit_id as destination_unit_id",
+        $query = DB::table('mbm_store_inventory.transfer_challans as c')
+                ->select("c.id", "c.challan_no as transfered_challan", "sg.challan_no", DB::raw("DATE_FORMAT(c.challan_date,'%d-%b-%y %h:%i%p') AS challan_date"), "c.total_rolls", "c.total_roll_qty",
+                "sg.gate_in_code as source_gate_in", "sg.gate_in_code as destination_gate_in",
+                "c.from_unit_id as source_unit_id", "c.to_unit_id as destination_unit_id",
                 )
-                ->join('mbm_store_inventory.gate_in as sg', 'sg.id', 'c.gi_id')
-                ->join('mbm_store_inventory.gate_in as dg', 'dg.id', 'c.new_gi_id')
+                ->join('mbm_store_inventory.gate_in as sg', 'c.gi_id', 'sg.id')
+                // ->join('mbm_store_inventory.gate_in as dg', 'dg.id', 'c.new_gi_id')
                 ->where(function ($q) use ($myUnitPermissions) {
-                    return $q->whereIn('sg.receiver_unit_id', $myUnitPermissions)->orWhereIn('dg.receiver_unit_id', $myUnitPermissions);
+                    return $q->whereIn('c.from_unit_id', $myUnitPermissions);
                 });
 
         if ($request->has('search') && $request->search != '') {
@@ -55,7 +60,7 @@ class TransferInventoryService
             $query->orWhere('sg.challan_no', 'LIKE', '%'.$request->search.'%');
         }
 
-        $query = $query->where('challan_type', 3);
+        $query = $query->orderByDesc('c.id');
 
         if ($request->has('csv') || $request->has('excel')) {
             $serial = 1;
@@ -72,7 +77,7 @@ class TransferInventoryService
             if ($request->csv == "true") {
                 return Excel::download(new TransferInventoryExport($data), 'transfer-inventory.csv');
             }
-    
+
             if ($request->excel == "true") {
                 return Excel::download(new TransferInventoryExport($data), 'transfer-inventory.xlsx');
             }
@@ -91,79 +96,22 @@ class TransferInventoryService
         $data = $paginator->extract_paginated_response($data->toArray());
 
         return JsonResource::collection($data);
-        
-        // $query = DB::table('mbm_production.pr_challan_master as c')
-        //     ->join('mbm_store_inventory.gate_in as g','c.gi_id','g.id')
-        //     ->select('c.*','g.challan_no as gate_in_challan')
-        //     // ->where([['c.challan_type',3],['c.unit_id',auth()->user()->employee->as_unit_id]])
-        //     ->where('c.challan_type',3)
-        //     ->where('c.unit_id', auth()->user()->employee->as_unit_id)
-        //     // ->where('c.to_unit_id', auth()->user()->employee->as_unit_id)
-        //     ->when($request->filled('challan_no'), function ($q) use ($request) {
-        //         $q->where('c.challan_no', 'like', "%{$request->challan_no}%");
-        //     })
-        //     ->when($request->filled('gate_in_challan'), function ($q) use ($request) {
-        //         $q->where('g.challan_no', 'like', "%{$request->challan_no}%");
-        //     })
-        //     ->when($request->filled('unit_id'), function ($q) use ($request) {
-        //         $q->where('c.unit_id', 'like', "%{$request->unit_id}%");
-        //     })
-        //     ->when($request->filled('unit_name'), function ($q) use ($request) {
-        //         $q->where('c.destination', 'like', "%{$request->unit_name}%");
-        //     })
-        //     ->when($request->filled('search'), function ($q) use ($request) {
-        //     $q->where(function ($o) use ($request) {
-        //         $o->where('c.challan_no', 'like', "%{$request->search}%")
-        //         ->orWhere('g.challan_no', 'like', "%{$request->search}%")
-        //         ->orWhere('c.destination', 'like', "%{$request->search}%");
-        //     });
-        //     })
-        //     ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
-        //         $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
-        //     })
-        //     ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
-        //         $q->orderByDesc('c.id');
-        //     });
 
-        // if ($request->per_page == 'All' && $query->count() > 0) {
-        //     $per_page = $query->count();
-        // } else if ($request->per_page == 'All' && $query->count() == 0) {
-        //     $per_page = 1;
-        // } else {
-        //     $per_page = $request->per_page;
-        // }
-        // $query = $query->paginate($per_page);
-        // // dd(DB::getQueryLog());
-        // return new QueryBuilderBaseDataTableCollection($query);
     }
 
     public function show(int $id)
     {
-        $challan  = DB::table('mbm_production.pr_challan_master as c')
-                        ->join('mbm_store_inventory.gate_in as g','c.new_gi_id','g.id')
-                        ->join('hr_unit as from_unit','c.unit_id','from_unit.hr_unit_id')
-                        ->join('hr_unit as to_unit','g.receiver_unit_id','to_unit.hr_unit_id')
-                        ->join('mr_supplier as s','g.mr_supplier_id','s.sup_id')
-                        ->selectRaw("c.*,g.challan_no as gate_in_challan,g.mr_buyer_b_id as buyer_id,from_unit.hr_unit_name,
-                        from_unit.hr_unit_short_name,  from_unit.hr_unit_address,from_unit.hr_unit_telephone,
-                        from_unit.hr_unit_logo,to_unit.hr_unit_name as to_hr_unit_name,to_unit.hr_unit_address as to_hr_unit_address,s.sup_name")
-                        ->where('c.id',$id)
-                        ->first();
-
-        $challan->rolls = collect(DB::table('mbm_store_inventory.st_inspection_fabric as f')
-            ->join('mbm_store_inventory.st_inspection_master as im','f.inspection_id','im.id')
-            ->join('mbm_store_inventory.gate_in as g','im.gi_id','g.id')
-            ->leftJoin('mr_order_entry as o','f.order_id','o.order_id')
-            ->leftJoin('mr_style as s','f.stl_id','s.stl_id')
-            ->leftJoin('mr_purchase_order as po','f.po_id','po.po_id')
-            ->leftJoin('mbm_store_inventory.st_inventory as inv','f.roll_no','inv.roll')
-            ->where('im.gi_id',$challan->new_gi_id)
-            ->selectRaw("f.id,f.roll_no,f.sup_roll_no,o.order_code,s.stl_no,po.po_no,f.inspection_entry_status,
-            f.inspection_status,f.inv_yds,f.clr_group_name,inv.bin_id,f.clr_name")
-            ->orderBy('f.id','asc')
-            ->get()
-        )->chunk(50);
-
+        $challan = DB::table('mbm_store_inventory.transfer_challans')->where('id',$id)->first();
+        $challan->challan_date = date('d-M-y h:iA',strtotime($challan->challan_date));
+        $challan->rolls  = collect(DB::table('mbm_store_inventory.transfer_challan_rolls as tcr')
+                        ->join('mbm_store_inventory.fabric_color_rolls as fcr','tcr.fcr_id','fcr.id')
+                        ->leftJoin('mr_order_entry as o','fcr.order_id','o.order_id')
+                        ->leftJoin('mr_style as s','fcr.stl_id','s.stl_id')
+                        ->leftJoin('mr_purchase_order as po','fcr.po_id','po.po_id')
+                        ->selectRaw("fcr.roll_no,tcr.sup_roll_no,CASE WHEN tcr.pm_clr_addt_name IS NOT NULL THEN CONCAT(tcr.pm_clr_name, ' (', tcr.pm_clr_addt_name, ')') ELSE tcr.pm_clr_name END as clr_name,
+                        o.order_code,s.stl_no,po.po_no,tcr.inv_yds")
+                        ->where('tcr.tc_id',$id)
+                        ->get())->chunk(50);
         return $challan;
     }
 
@@ -180,35 +128,34 @@ class TransferInventoryService
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
-            $rolls = DB::table('mbm_store_inventory.st_inspection_fabric as f')
-                        ->join('mbm_store_inventory.st_inspection_master as im','f.inspection_id','im.id')
-                        ->join('mbm_store_inventory.gate_in as g','im.gi_id','g.id')
+            $rolls = DB::table('mbm_store_inventory.fabric_color_rolls as f')
+                        ->join('mbm_store_inventory.fabric_colors as c','f.fc_id','c.id')
+                        ->join('mbm_store_inventory.gate_in as g','f.gi_id','g.id')
                         ->leftJoin('mr_order_entry as o','f.order_id','o.order_id')
                         ->leftJoin('mr_style as s','f.stl_id','s.stl_id')
                         ->leftJoin('mr_purchase_order as po','f.po_id','po.po_id')
                         ->leftJoin('mbm_store_inventory.st_inventory as inv','f.roll_no','inv.roll')
-                        ->leftJoin('mbm_store_inventory.gate_in_details as gid','f.gi_child_id','gid.id')
-                        ->where('im.gi_id',$request->gi_id)
+                        ->leftJoin('mbm_store_inventory.gate_in_details as gid','f.gi_details_id','gid.id')
+                        ->where('f.gi_id',$request->gi_id)
                         ->whereIn('f.id',$request->rolls)
-                        ->selectRaw("f.id,f.roll_no,f.sup_roll_no,f.order_id,f.stl_id,f.inspection_entry_status,f.inspection_id,f.gi_child_id,
-                        f.inspection_status,f.inv_yds,f.clr_group_name,inv.bin_id,f.clr_group_id,f.clr_group_code,f.after_clr_group_id,gid.art_id,
-                        gid.mr_cat_item_id,g.receiver_unit_id,f.reference_clr_id,f.clr_name,f.reference_clr_code,
-                        CONCAT(CONCAT(CONCAT(CONCAT(f.order_id,'_',f.after_clr_group_id),'_',gid.mr_cat_item_id),'_',gid.art_id),'_',g.receiver_unit_id) AS stock_key")
+                        ->selectRaw("f.*,c.pm_clr_name,c.pm_clr_addt_name,c.pm_clr_id,c.pm_clr_code, c.aw_clr_id,c.aw_clr_name,
+                        c.aw_clr_addt_name, c.aw_clr_code,gid.mr_cat_item_id,g.receiver_unit_id,inv.bin_id,c.art_id as article_id,CONCAT_WS('_',c.pm_clr_id,c.art_id) as color_article,
+                        CONCAT(CONCAT(CONCAT(CONCAT(f.order_id,'_',c.aw_clr_id),'_',gid.mr_cat_item_id),'_',f.art_id),'_',g.receiver_unit_id) AS stock_key")
                         ->orderBy('f.id','asc')
                         ->get();
 
             if ($rolls->isEmpty()) {
                 throw new UserDisplayableException("Please select some roll to transfer.");
             }
-           
+
             $bin_rolls = collect($rolls)->whereNotNull('bin_id');
 
-            if($bin_rolls->count() > 0) { // binned roll selected 
+            if($bin_rolls->count() > 0) { // binned roll selected
                 $order_stock_groups = collect($bin_rolls)->groupBy('stock_key')->map(function($q){
                     $roll = collect($q)->first();
                     return (Object)[
                         'order_id' => $roll->order_id,
-                        'clr_id' => $roll->after_clr_group_id,
+                        'clr_id' => $roll->aw_clr_id,
                         'item_id' => $roll->mr_cat_item_id,
                         'art_id' => $roll->art_id,
                         'unit_id' => $roll->receiver_unit_id,
@@ -246,235 +193,105 @@ class TransferInventoryService
                 StInventory::whereIn('roll', collect($bin_rolls)->pluck('roll_no')->all())->delete();
             }
 
+            $rollIds = collect($rolls)->pluck('id')->all();//plucked all roll ids
             if ($request->saveOrTransfer == 1) {
-                DB::table('mbm_store_inventory.st_inspection_fabric_child')->whereIn('inspection_fabric_id',collect($rolls)->pluck('id')->all())->delete();
-                DB::table('mbm_store_inventory.st_inspection_fabric_defect')->whereIn('ins_fab_id',collect($rolls)->pluck('id')->all())->delete();
+                DB::table('mbm_store_inventory.fabric_wash_shrinkages')->whereIn('fcr_id',$rollIds)->delete();
+                DB::table('mbm_store_inventory.fabric_four_point_defects')->whereIn('fcr_id',$rollIds)->delete();
             }
-
-            $old_gate_in = GateIn::findOrFail($request->gi_id);
-            $new_gate_in = $old_gate_in->replicate()->fill([
-                'gate_in_code' => date('ymdHis') . substr(number_format(time() * rand(), 0, '', ''), 0, 3),
-                'receiver_unit_id' => $request->to_unit_id,
-                // 'package' => $request->total_rolls,
-                'package' => $old_gate_in->package,
-                'ref_gi_id' => $request->gi_id,
-                'status' => 0,
-                'gi_type' => '0',
-                'grn_status' => 2,
-                'package_status' => 1,
-                'send_status' => null,
-                'receive_status' => null,
-                'shrinkage_sheet' => null,
-            ]);
-            $new_gate_in->save();
-            // $old_gate_in->package = $old_gate_in->package - $request->total_rolls;
-
-            // $old_gate_in->update();
-
+            $createdBy = auth()->user()->id;
             $challan_no = $request->challan_no;
-            $collection = collect($request->all())->except(['rolls','to_unit_id','saveOrTransfer'])->merge([
-                'new_gi_id' => $new_gate_in->id,
-                'challan_no' => $challan_no,
-                'created_by' => auth()->user()->id,
-                'created_at' => date('Y-m-d H:i:s')
-            ])->all();
+            $challan = TransferChallan::create(collect($request->all())->only([
+                'to_unit_id', 'challan_no', 'licence_no','transport_name','driver_name',
+                'contact','vehicle_no','total_rolls','total_roll_qty','gi_id','remarks'
+            ])->merge(['from_unit_id' => $request->unit_id,'type'=>$request->saveOrTransfer,
+            'challan_date' => $request->challan_date.' '.date('H:i:s'),
+            'created_by' =>  $createdBy])->all());
+            $challnRolls = [];
 
-            $challan = DB::table('mbm_production.pr_challan_master')->insertGetId($collection);
-
-            $old_inspection_master = InspectionMaster::findOrFail(collect($rolls)->first()->inspection_id);
-            $new_inspection_master = $old_inspection_master->replicate()->fill([
-                'gi_id' => $new_gate_in->id,
-                'inspection_date' => null,
-                'total_avg_point' => null,
-                'width' => null,
-                'weight' => null,
-                'ship_description' => null,
-                'shrinkage_group' => null,
-                'shade' => null,
-                'qty' => $request->total_roll_qty,
-                'inspection_result' => '0',
-                'package_qty' => $request->total_roll_qty,
-                'comment' => null,
-                'gi_type' => 2,
-                'receiver_unit_id' => $request->to_unit_id,
-            ]);
-            $new_inspection_master->save();
-
-            $old_inspection_master->qty = $old_inspection_master->qty - $request->total_roll_qty;
-            // $old_inspection_master->package_qty = $old_inspection_master->package_qty - $request->total_rolls;
-
-            $old_inspection_master->update();
-
-            if($old_gate_in->import_master_id) {
-                ImportMaster::findOrFail($old_gate_in->import_master_id)->update(['store_receive_status' => 3]);
+            foreach ($rolls as $key => $roll) {
+                $challnRolls[] = collect($roll)->only([
+                    'bin_id', 'art_id', 'pm_clr_id', 'pm_clr_name', 'pm_clr_addt_name', 'pm_clr_code', 'aw_clr_id', 'aw_clr_name',
+                    'aw_clr_addt_name', 'aw_clr_code', 'sup_roll_no', 'cutable_width', 'inv_width', 'act_width', 'inv_yds',
+                    'act_yds', 'inv_mtr', 'lot_no', 'shrinkage_group', 'shade', 'fp_status', 'wash_shrinkage_status','unit_id','inspection_result_id'
+                ])->merge(['tc_id' => $challan->id, 'fcr_id' => $roll->id,'created_at' => date('Y-m-d H:i:s')])->all();
             }
-
-            //Gate in details data
-            $gate_in_details = collect($rolls)->whereNotNull('gi_child_id')->groupBy('gi_child_id')->map(function($q,$key) {
+            if(count($challnRolls))
+            {
+                TransferChallanRoll::insert($challnRolls);
+            }
+            $color_articles = collect($rolls)->groupBy('color_article')->map(function($q) use ($request){
+                $data = $q->first();
                 return (Object)[
-                    'id' => $key,
-                    'receive_qty' => collect($q)->sum('inv_yds'),
-                    'roll_qty' => collect($q)->count(),
+                    'clr_id' => $data->pm_clr_id,
+                    'art_id' => $data->article_id,
+                    'unit_id' => $request->to_unit_id
                 ];
             })->values();
 
-            if(count($gate_in_details) > 0) {
-                foreach ($gate_in_details as $item) {
-                    $gi_child = GateInDetails::findOrFail($item->id);
-                    if($gi_child) {
-                        $gi_child->receive_qty = $gi_child->receive_qty - $item->receive_qty;
-                        $gi_child->roll_qty = $gi_child->roll_qty - $item->roll_qty;
-                        if($gi_child->receive_qty > 0) {
-                            $gi_child->update();//If qty is greater than zero then update
-                        } else {
-                            $gi_child->delete();//If qty is zero then delete the record
-                        }
-                    }
+            $inspection_result_list = [];
+            foreach ($color_articles as $value) {
+                $inspection_results = InspectionResult::where(['gi_id'=>$request->gi_id,'clr_id' => $value->clr_id,
+                    'art_id' => $value->art_id,
+                    'unit_id' => $value->unit_id])->first();
+                if(!$inspection_results)
+                {
+                    $inspection_results = InspectionResult::create([
+                        'gi_id'=>$request->gi_id,
+                        'clr_id' => $value->clr_id,
+                        'art_id' => $value->art_id,
+                        'unit_id' => $value->unit_id,
+                        'created_by' => $createdBy,
+                        'updated_by' => $createdBy,
+                    ]);
+                }
+                if(!isset($inspection_result_list[$value->unit_id][$value->clr_id][$value->art_id]))
+                {
+                    $inspection_result_list[$value->unit_id][$value->clr_id][$value->art_id] = $inspection_results->id;
                 }
             }
 
-            $rollIds = collect($rolls)->pluck('id')->toArray();//plucked all roll ids
-            [$clrNames, $referenceClrIds, $referenceClrCodes, $orderQty, $styleQty, $fabricColor] = [[], [], [], [], [], []]; //Initialized all empty array
-
-            foreach ($rolls as $roll) {
-                $clrNames[$roll->id] = $roll->clr_group_name;
-                $referenceClrIds[$roll->id] = $roll->clr_group_id;
-                $referenceClrCodes[$roll->id] = $roll->clr_group_code;
-                if($roll->order_id) {
-                    if(isset($orderQty[$roll->order_id])) {
-                        $orderQty[$roll->order_id]['receive_qty'] += $roll->inv_yds;
-                        $orderQty[$roll->order_id]['total_roll']  += 1;
-                    } else {
-                        $orderQty[$roll->order_id] = ['receive_qty' => $roll->inv_yds,'total_roll' => 1];
-                    }
-                }
-                if($roll->stl_id) {
-                    if(isset($styleQty[$roll->stl_id])) {
-                        $styleQty[$roll->stl_id]['receive_qty'] += $roll->inv_yds;
-                        $styleQty[$roll->stl_id]['total_roll'] += 1;
-                    } else {
-                        $styleQty[$roll->stl_id] = ['receive_qty' => $roll->inv_yds,'total_roll' => 1];
-                    }
-                }
-                if($roll->reference_clr_id && $roll->clr_name && $roll->reference_clr_code) {
-                    $color_key = $request->gi_id.'_'.$roll->reference_clr_id.'_'.$roll->clr_name.'_'.$roll->reference_clr_code;
-                    if(isset($fabricColor[$color_key])) {
-                        $fabricColor[$color_key]['receive_qty'] += $roll->inv_yds;
-                        $fabricColor[$color_key]['total_roll']  += 1;
-                    } else {
-                        $fabricColor[$color_key] = ['receive_qty' => $roll->inv_yds,'total_roll' => 1];
-                    }
-                }
-            }
-            //Update fabric summary
-            $fabricSummaries = FabricSummary::where('gate_in_id',$request->gi_id)->get();
-            if(!$fabricSummaries->isEmpty()) {
-                foreach ($fabricSummaries as $fabricSummary) {
-                    $color_key = $fabricSummary->gate_in_id.'_'.$fabricSummary->reference_clr_id.'_'.$fabricSummary->reference_clr_name.'_'.$fabricSummary->reference_clr_code;
-                    if(isset($fabricColor[$color_key])) {
-                        $fabricSummary->qty = $fabricSummary->qty - $fabricColor[$color_key]['receive_qty'];
-                        $fabricSummary->act_qty = $fabricSummary->act_qty - $fabricColor[$color_key]['receive_qty'];
-                        $fabricSummary->roll_qty =  $fabricSummary->roll_qty - $fabricColor[$color_key]['total_roll'];
-                        $color_styles = json_decode($fabricSummary->style_summary);
-                        if(collect($color_styles)->count() > 0) {
-                            $color_styles =  collect($color_styles)->map(function($s) use ($styleQty) {
-                                $s->receive_qty = isset($styleQty[$s->stl_id]) ? ($s->receive_qty - $styleQty[$s->stl_id]['receive_qty']) : $s->receive_qty;
-                                $s->total_roll = isset($styleQty[$s->stl_id]) ? ($s->total_roll - $styleQty[$s->stl_id]['total_roll']) : $s->total_roll;
-                                return $s;
-                            })->values()->all();
-                            $fabricSummary->style_summary = json_encode($color_styles);
-                        }
-                        $color_orders = json_decode($fabricSummary->order_summary);
-                        if(collect($color_orders)->count() > 0) {
-                            $color_orders =  collect($color_orders)->map(function($o) use ($orderQty){
-                                $o->receive_qty = isset($orderQty[$o->order_id]) ? ($o->receive_qty - $orderQty[$o->order_id]['receive_qty']) : $o->receive_qty;
-                                $o->total_roll = isset($orderQty[$o->order_id]) ? ($o->total_roll - $orderQty[$o->order_id]['total_roll']) : $o->total_roll;
-                                if (!isset($o->disable)) {
-                                    $o->disable = 0;
-                                }
-                                $o->disable = isset($orderQty[$o->order_id]) ? ($o->disable - (isset($orderQty[$o->order_id]['disable']) ? $orderQty[$o->order_id]['disable'] : 0)) : $o->disable;
-                                return $o;
-                            })->values()->all();
-                            $fabricSummary->order_summary = json_encode($color_orders);
-                        }
-                        $fabricSummary->save();
-                    }
-                }
-            }
-            //Update all transfered fabric rolls
-            $inspectionUpdateData = [
-                'clr_name' => DB::raw("CASE id " . implode(" ", array_map(function ($id) use ($clrNames) {
-                    return "WHEN {$id} THEN '{$clrNames[$id]}' ";
-                }, $rollIds)) . "END"),
-                'reference_clr_id' => DB::raw("CASE id " . implode(" ", array_map(function ($id) use ($referenceClrIds) {
-                    return "WHEN {$id} THEN '{$referenceClrIds[$id]}' ";
-                }, $rollIds)) . "END"),
-                'reference_clr_code' => DB::raw("CASE id " . implode(" ", array_map(function ($id) use ($referenceClrCodes) {
-                    return "WHEN {$id} THEN '{$referenceClrCodes[$id]}' ";
-                }, $rollIds)) . "END"),
-                'inspection_id' => $new_inspection_master->id,
-                'receiver_unit_id' => $request->to_unit_id
-            ];
-
-            if ($request->saveOrTransfer == 1) {
-                $inspectionUpdateData = array_merge($inspectionUpdateData, [
-                    'gi_child_id' => null,
-                    'shrinkage_group' => null,
-                    'shade' => null,
-                    'act_width' => null,
-                    'shrinkage_length' => null,
-                    'shrinkage_width' => null,
-                    'inspection_status' => null,
-                    'inspected_by' => null,
-                    'total_points' => null,
-                    'avg_point_per_100sq' => null,
-                    'remarks' => null,
-                    'avg_point' => null,
-                    'fabric_length' => null,
-                    'inspection_date' => null,
-                    'total_first_pt' => null,
-                    'total_second_pt' => null,
-                    'total_third_pt' => null,
-                    'total_fourth_pt' => null,
-                    'inv_point' => null,
-                    'inv_weight' => null,
-                    'inv_net_weight' => null,
-                    'result' => null,
-                    'comment' => null,
-                    'fabric_width' => null,
-                    'fabric_width_first' => null,
-                    'fabric_width_middle' => null,
-                    'fabric_width_last' => null,
-                    'after_clr_id' => null,
-                    'weight_record_prepared_by' => null,
-                    'cutable_witdh' => null,
-                    'inspection_entry_status' => null,
-                    'barcode_status' => null,
-                    'avg_shrinkage_length' => null,
-                    'avg_shrinkage_width' => null,
-                    'clr_group_id' => null,
-                    'clr_group_name' => null,
-                    'clr_group_code' => null,
-                    'binable' => null,
-                    'st_inspection_result_id' => null,
-                    'after_clr_group_id' => null,
-                    'after_clr_group_name' => null,
-                    'after_clr_group_code' => null,
-                ]);
-            }
-            // dd($inspectionUpdateData);
-            $inspection_update = InspectionFabric::whereIn('id', $rollIds)->update($inspectionUpdateData);
-
-            if($inspection_update)
+            $roll_counter = 0;
+            if($request->saveOrTransfer == 1)
             {
+                foreach ($rolls as $key => $roll) {
+                    $rollUpdate = FabricColorRoll::where('id',$roll->id)->update([
+                        'unit_id' =>  $request->to_unit_id, 'stl_id' => null,'order_id' => null,'po_id' => null,'act_width' => null,'act_yds' => null,
+                        'shrinkage_group' => null,'shade' => null,'total_point' => null,'avg_point' => null,
+                        'fabric_length' => null,'fp_status' => 0, 'fp_comment' => null,'fp_by' => null,
+                        'fp_date' => null,'total_first_pt' => null,'total_second_pt' => null,'total_third_pt' => null,
+                        'total_fourth_pt' => null,'inv_point' => null,'inv_weight' => null,'inv_net_weight' => null,
+                        'fabric_width' => null,'fabric_width_first' => null,'fabric_width_middle' => null,'fabric_width_last' => null,
+                        'declaration_weight' => null,'physical_weight' => null,'weight' => null,'weight_remarks' => null,
+                        'fab_weight' => null,'weight_record_date' => null,'avg_shrinkage_length' => null,
+                        'avg_shrinkage_width' => null,'binable' => 0,'remarks' => null,'wash_shrinkage_status' => 0,'gi_details_id' => null,
+                        'inspection_result_id' => $inspection_result_list[$request->to_unit_id][$roll->pm_clr_id][$roll->article_id]
+                    ]);
+                    if($rollUpdate)
+                    {
+                        $roll_counter++;
+                    }
+                }
+            }else{
+
+                foreach ($rolls as $key => $roll) {
+                    $rollUpdate = FabricColorRoll::whereIn('id',$request->rolls)->update(['unit_id' => $request->to_unit_id,'inspection_result_id' => $inspection_result_list[$request->to_unit_id][$roll->pm_clr_id][$roll->article_id]]);
+                    if($rollUpdate)
+                    {
+                        $roll_counter++;
+                    }
+                }
+            }
+
+            if($challan && ($roll_counter == count($request->rolls)))
+            {
+                InspectionResult::whereDoesntHave('rolls')->delete();
+                DB::commit();
                 $data['status'] = 'success';
                 $data['message'] = "Challan No. $challan_no has been created successfully.";
             }else{
+                DB::rollBack();
                 $data['message'] = 'Failed to create challan! Try again.';
             }
-            
-
-            DB::commit();
         } catch (\Throwable $th) {
             DB::rollBack();
             $data['message'] = $th->getMessage();
@@ -490,29 +307,28 @@ class TransferInventoryService
     public function roll_list(int $gi_id)
     {
         if (request()->has('unit_id'))
-        $query = DB::table('mbm_store_inventory.st_inspection_fabric as f')
-                    ->join('mbm_store_inventory.st_inspection_master as im','f.inspection_id','im.id')
-                    ->join('mbm_store_inventory.gate_in as g','im.gi_id','g.id')
+        $query = DB::table('mbm_store_inventory.fabric_color_rolls as f')
+                    ->join('mbm_store_inventory.fabric_colors as c','f.fc_id','c.id')
+                    ->join('mbm_store_inventory.gate_in as g','f.gi_id','g.id')
                     ->leftJoin('mr_order_entry as o','f.order_id','o.order_id')
                     ->leftJoin('mr_style as s','f.stl_id','s.stl_id')
                     ->leftJoin('mr_purchase_order as po','f.po_id','po.po_id')
                     ->leftJoin('mbm_store_inventory.st_inventory as inv','f.roll_no','inv.roll')
-                    ->where('im.gi_id',$gi_id);
+                    ->where('f.gi_id',$gi_id);
 
         if (request()->has('unit_id') && request()->unit_id != '') {
-            $query = $query->where('g.receiver_unit_id', request()->unit_id);
+            $query = $query->where('f.unit_id', request()->unit_id);
         }
-
         $serial = 1;
-        return $query->selectRaw("f.id,f.roll_no,f.sup_roll_no,o.order_code, o.order_id, s.stl_no, s.stl_id, po.po_no,f.inspection_entry_status,
-                    f.inspection_status,f.inv_yds,f.clr_group_name,inv.bin_id,f.clr_group_name as clr_name, f.clr_group_id as clr_id,f.after_clr_group_name")
+        return $query->selectRaw("f.id,f.roll_no,f.sup_roll_no,o.order_code, o.order_id, s.stl_no, s.stl_id, po.po_no,f.wash_shrinkage_status,f.fp_status,f.inv_yds,
+                    CASE WHEN c.pm_clr_addt_name IS NOT NULL THEN CONCAT(c.pm_clr_name, ' (', c.pm_clr_addt_name, ')') ELSE c.pm_clr_name END as clr_name,
+                    CASE WHEN c.aw_clr_addt_name IS NOT NULL THEN CONCAT(c.aw_clr_name, ' (', c.aw_clr_addt_name, ')') ELSE c.aw_clr_name END as after_clr_group_name,
+                     c.pm_clr_id as clr_id,inv.bin_id")
                     ->orderBy('f.id','asc')
                     ->get()->map(function($row) use (&$serial) {
                         $row->serial = $serial;
                         $row->checked = false;
-
                         $serial++;
-
                         return $row;
                     });
     }

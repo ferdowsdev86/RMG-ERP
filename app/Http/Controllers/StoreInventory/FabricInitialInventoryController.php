@@ -1,0 +1,434 @@
+<?php
+
+namespace App\Http\Controllers\StoreInventory;
+
+use Exception;
+use Illuminate\Http\Request;
+use Barryvdh\DomPDF\Facade\Pdf;
+use App\Models\Merch\CmPiDetail;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use function GuzzleHttp\Promise\all;
+use Maatwebsite\Excel\Facades\Excel;
+use Rap2hpoutre\FastExcel\FastExcel;
+use App\Models\Commercial\CmPiMaster;
+use App\Models\StoreInventory\GateIn;
+use App\Packages\Pagination\Paginator;
+use App\Services\Common\CommonService;
+use App\Exports\StoreInventory\HeadCut;
+use App\Models\PmsModels\Accounts\Entry;
+use App\Models\StoreInventory\GateInGrn;
+use App\Services\Finance\FinanceService;
+use App\Models\Commercial\ImportCfCharge;
+use App\Models\StoreInventory\FabricColor;
+use App\Exceptions\UserDisplayableException;
+use App\Models\StoreInventory\GateInDetails;
+
+use App\Models\StoreInventory\FabricColorRoll;
+use App\Models\PmsModels\Accounts\ExchangeRate;
+use App\Models\StoreInventory\InspectionFabric;
+use App\Models\StoreInventory\InspectionMaster;
+use App\Models\StoreInventory\InspectionResult;
+use Illuminate\Http\Resources\Json\JsonResource;
+use App\Models\StoreInventory\StAccessoriesDetail;
+use App\Models\StoreInventory\InspectionFabricDraft;
+use App\Models\StoreInventory\InspectionMasterDraft;
+use App\Exports\StoreInventory\InitialInventoryExport;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\StoreInventory\AccessoriesInspectionSummary;
+use App\Http\Resources\StoreInventory\InitialInventoryDataTableCollection;
+
+class FabricInitialInventoryController extends Controller
+{
+    protected $commService;
+    protected $financeService;
+
+    public function __construct(CommonService $commService,FinanceService $financeService)
+    {
+        $this->commService = $commService;
+        $this->financeService = $financeService;
+    }
+
+    public function index()
+    {
+        $data['supplier'] = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
+        $data['uom'] = collect(uom_by_id())->pluck('measurement_short_name', 'id');
+        $color_by_id = unique_material_color_by_id();
+        $data['colors'] = collect($color_by_id)->filter(function($q){
+            return !empty($q->clr_name);
+        })->unique('clr_name')->all();
+        return view('store_inventory/fabric_initial_inventory', compact('data'));
+    }
+
+    function list(Request $request)
+    {
+        $query = DB::table('mbm_store_inventory.gate_in AS gi')
+                    ->select(
+                        DB::raw("CASE WHEN receiver_unit_id = 1 THEN 'MBM' WHEN receiver_unit_id = 2 THEN 'CEIL' WHEN receiver_unit_id = 3 THEN 'AQL' ELSE '-' END as unit"),
+                        DB::raw("CASE WHEN ref_gi_id IS NOT NULL THEN 'Transfered' ELSE '-' END as transfered"),
+                        'im.id',
+                        'gi.id as gate_in_id',
+                        'gi.mr_cat_id',
+                        'gi.gate_in_code',
+                        'gi.challan_no',
+                        'gi.pkg_uom_id',
+                        'gi.mr_supplier_id',
+                        'gi.inv_no',
+                        'gi.d_gate_in_master_id',
+                        'im.transp_doc_date',
+                        'gi.package',
+                        'im.fab_value',
+                        'im.transp_doc_no1',
+                        'im.btb_master_id',
+                        'gi.import_master_id',
+                        'gi.status as gate_in_status',
+                        'gi.grn_status'
+                    )
+                    ->leftJoin('mbmcomm.import_master AS im', 'im.id', 'gi.import_master_id')
+                    ->where('gi.status', '>', 0)
+                    ->where('gi.mr_cat_id', 1)
+                    ->when($request->filled('search'), function ($q) use ($request) {
+                        $q->where(function ($q) use ($request) {
+                            $q->where('gi.gate_in_code', 'like', "%{$request->search}%")
+                            ->orWhere('gi.challan_no', 'like', "%{$request->search}%")
+                            ->orWhere('gi.inv_no', 'like', "%{$request->search}%");
+                        });
+                    })
+                    ->when($request->filled('filter'), function ($q) use ($request) {
+                        $filter = json_decode($request->filter, true);
+                        if ($filter) {
+                            foreach ($filter as $name => $value) {
+                                $value = trim($value);
+                                if (!empty($value)) {
+                                    switch ($name) {
+                                        case 'mr_supplier_id':
+                                            $supplierList = collect(supplier_by_id())->pluck('sup_name', 'sup_id');
+                                            $filteredSupplierIds = $supplierList->filter(function ($shortname) use ($value) {
+                                                return stripos($shortname, $value) !== false;
+                                            })->keys()->toArray();
+                                            $q->whereIn('gi.mr_supplier_id', $filteredSupplierIds);
+                                            break;
+                                        case 'package':
+                                            $q->where('gi.package', '=', $value);
+                                            break;
+                                        case 'inv_no':
+                                            $q->where('gi.inv_no', 'like', "%$value%");
+                                            break;
+                                        default:
+                                            $q->where($name, 'like', "%{$value}%");
+                                            break;
+                                    }
+                                }
+                            }
+                        }
+                    })
+                    ->orderBy('gi.id', 'DESC');
+
+        $gateInIds = $query->pluck('gate_in_id');
+
+        $rollCounts = DB::table('mbm_store_inventory.st_inspection_fabric as f')
+                            ->select('g.id', DB::raw('COUNT(f.id) as roll_count'))
+                            ->leftJoin('mbm_store_inventory.st_inspection_master as m', 'm.id', 'f.inspection_id')
+                            ->leftJoin('mbm_store_inventory.gate_in as g', 'g.id', 'm.gi_id')
+                            ->whereIn('g.id', $gateInIds->toArray())
+                            ->groupBy('g.id')
+                            ->get()->keyBy('id')->map(function ($count) {
+                                return collect($count)->toArray();
+                            })->toArray();
+            // dd($rollCounts);
+        $filename = 'Initial-Inventory-List.xlsx';
+        $uom = collect(uom_by_id())->pluck('measurement_short_name', 'id');
+        $supplier = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
+        $received_by_gate_in_id = DB::table('mbm_store_inventory.st_inspection_fabric as sif')
+                                    ->selectRaw('sim.gi_id, ROUND(SUM(sif.inv_yds), 2) as total_inv_yds')
+                                    ->leftJoin('mbm_store_inventory.st_inspection_master as sim', 'sim.id', '=', 'sif.inspection_id')
+                                    ->groupBy('sim.gi_id')
+                                    ->pluck('total_inv_yds', 'gi_id');
+
+        if($request->export == 'excel') {
+            $exportedFilePath = (new FastExcel($query->get()))->export($filename, function($row) use ($uom, $supplier, $received_by_gate_in_id) {
+                return [
+                    'Invoice No' => $row->inv_no,
+                    'Gate In No' => $row->gate_in_code,
+                    'Challan No' => $row->challan_no,
+                    'PKG QTY' => $row->package,
+                    'PKG UOM' => $uom[$row->pkg_uom_id] ?? "",
+                    'Value' => $row->fab_value,
+                    'BL No' => $row->transp_doc_no1,
+                    'BL Date' => $row->transp_doc_date,
+                    'Supplier' => $supplier[$row->mr_supplier_id] ?? "",
+                    'Received Qty' => $received_by_gate_in_id[$row->gate_in_id] ?? "",
+                ];
+            });
+            $explodedPath = explode('/', $exportedFilePath);
+            $fileName = $explodedPath[count($explodedPath) - 1];
+
+            return response()->json(['download' => config('app.url').'/'.$fileName]);
+        } elseif ($request->export == 'print') {
+            $columns = json_decode(request()->get('columns'), true);
+            foreach ($columns as $key => $column) {
+                if (isset($column['key']) && $column['key'] == 'po_status') {
+                    unset($columns[$key]);
+                    break;
+                }
+            }
+            $data = $query->get();
+            $output = view('common.dataTablePrint', compact('data', 'columns', 'uom', 'supplier','received_by_gate_in_id'))->render();
+
+            return response()->json(['html' => $output]);
+        }
+
+        $paginator = new Paginator();
+        $data = $paginator->paginateWithCallback($request, $query, url()->current(), function ($items) use ($rollCounts) {
+            return $items->map(function ($item) use ($rollCounts) {
+                $item->roll_count = isset($rollCounts[$item->gate_in_id]) ? $rollCounts[$item->gate_in_id]['roll_count'] : 0;
+
+                return $item;
+            });
+
+        });
+
+        $data = $paginator->extract_paginated_response($data->toArray());
+
+        return JsonResource::collection($data);
+    }
+
+    public function package_roll_list(int $id)
+    {
+        $rolls = DB::table('mbm_store_inventory.fabric_color_rolls')
+        ->selectRaw("id, gi_id, fc_id,roll_no, sup_roll_no, cutable_width, inv_width,act_width, inv_yds, inv_mtr, lot_no")
+        ->where('gi_id',$id)
+        ->whereIn('unit_id',auth()->user()->unit_permissions())
+        ->orderBy('id','asc')
+        ->get()->groupBy('fc_id');
+        $colors = collect(DB::table('mbm_store_inventory.fabric_colors')
+        ->selectRaw("id,pm_clr_id as clr_id,pm_clr_name as clr_name,pm_clr_addt_name as clr_addt_name,
+        CONCAT_WS(' | ',pm_clr_name,pm_clr_addt_name) as clr_combine_name,art_id,null as width,total_roll")
+        ->where('gi_id',$id)
+        ->whereIn('id',array_keys(collect($rolls)->all()))
+        ->orderBy('id','asc')
+        ->get())->map(function($q) use ($rolls){
+            $q->rolls = isset($rolls[$q->id]) ?  collect($rolls[$q->id])->values()->all() : [];
+            return $q;
+        })->values()->all();
+        return response()->json($colors);
+    }
+
+    public function gate_in_data($id)
+    {
+        $gate_in_data = DB::table('mbm_store_inventory.gate_in as gi')
+                ->leftJoin('mbmcomm.import_master as im', 'gi.import_master_id', 'im.id')
+                ->leftJoin('mbmcomm.setup_shipping_mode as s', 'im.ship_mode_id', 's.id')
+                ->leftJoin('mr_buyer as b', 'gi.mr_buyer_b_id', 'b.b_id')
+                ->leftJoin('mr_supplier as s', 'gi.mr_supplier_id', 's.sup_id')
+                ->leftJoin('hr_unit as h', 'gi.unit_id', 'h.hr_unit_id')
+                ->leftJoin('uom as fu', 'im.fab_uom_id', 'fu.id')
+                ->select(
+                    'gi.*',
+                    'im.inv_no',
+                    'im.transp_doc_no1',
+                    's.shipping_mode_name',
+                    'im.pkg_value',
+                    'b.b_shortname',
+                    's.sup_name',
+                    'h.hr_unit_short_name',
+                    'im.fab_uom_id',
+                    'im.acc_uom_id',
+                    'im.pkg_uom_id',
+                    'fu.measurement_short_name as fabric_uom',
+                    DB::raw("CASE WHEN ref_gi_id > 0 THEN true ELSE false END as is_transfered")
+                )
+                ->where('gi.id', $id)
+                ->first();
+        return response()->json($gate_in_data);
+    }
+
+    public function packingDataStore(Request $request)
+    {
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            $total_color        = count($request->colors);
+            $count_color        = 0;
+            $gateIn = GateIn::find($request->gi_id);
+            $old_colors         = FabricColor::where('gi_id',$request->gi_id)->pluck('id')->toArray();
+            $color_old_rolls    = FabricColorRoll::where('gi_id',$request->gi_id)->pluck('id')->toArray();
+            $new_colors         = collect($request->colors)->pluck('id')->filter()->all();
+            $removed_colors     = array_diff($old_colors,$new_colors);
+            $user_id            = auth()->user()->id;
+            $color_new_rolls    = [];
+            $color_keys = [];
+            $supplier_rolls = [];
+            $createdBy = auth()->user()->id;
+            $inspection_result_data = collect($request->colors)->pluck('art_id','clr_id')->toArray();
+            $inspection_result = [];
+            foreach ($inspection_result_data as $clr_id => $art_id) {
+                $inspectionData = InspectionResult::updateOrCreate(['gi_id' => $request->gi_id,
+                    'unit_id' => $gateIn->receiver_unit_id,
+                    'clr_id' => $clr_id,
+                    'art_id' => $art_id],[
+                    'gi_id' => $request->gi_id,
+                    'unit_id' => $gateIn->receiver_unit_id,
+                    'clr_id' => $clr_id,
+                    'art_id' => $art_id,
+                    'created_by' => $createdBy,
+                    'updated_by' => $createdBy,
+                ]);
+                if($inspectionData)
+                {
+                    $inspection_result[$inspectionData->unit_id][$clr_id][$art_id] = $inspectionData->id;
+                }
+            }
+
+            foreach ($request->colors as $key => $value) {
+                $color = FabricColor::updateOrCreate(['id' => $value['id']],[
+                    'gi_id' => $request->gi_id,
+                    'art_id' => $value['art_id'],
+                    'pm_clr_id' => $value['clr_id'],
+                    'pm_clr_name' => $value['clr_name'],
+                    'pm_clr_addt_name' => $value['clr_addt_name'],
+                    'pm_clr_code' => $key,
+                    'aw_clr_id' => $value['clr_id'],
+                    'aw_clr_name' => $value['clr_name'],
+                    'aw_clr_addt_name' => $value['clr_addt_name'],
+                    'aw_clr_code' => $key,
+                    'total_roll' => count($value['rolls']),
+                    'total_inv_yds' => collect($value['rolls'])->sum('inv_yds'),
+                    'total_inv_mtr' => collect($value['rolls'])->sum('inv_mtr'),
+                    'created_by' => $user_id,
+                    'updated_by' => $user_id,
+                ]);
+                if($color)
+                {
+                    $color_keys[] = $key;
+                    $count_color++;
+                    $color_new_rolls = array_merge($color_new_rolls,  collect($value['rolls'])->pluck('id')->filter()->all());
+                    $chunk = collect($value['rolls'])->chunk(50);
+                    foreach ($chunk as $n) {
+                        foreach (collect($n)->toArray() as $rollInfo) {
+                            if(!in_array($rollInfo['sup_roll_no'],$supplier_rolls))
+                            {
+                                if(isset($rollInfo['id']) && !empty($rollInfo['id']))
+                                {
+                                    $roll = FabricColorRoll::findOrFail($rollInfo['id']);
+                                    $roll->update(collect($rollInfo)->only(['cutable_width','inv_mtr','inv_width','inv_yds','lot_no','sup_roll_no'])->all());
+                                }else{
+                                    $rollMonthYear = date('ym');
+                                    $maxUniqueNumber = (int)(FabricColorRoll::query()
+                                        ->where('roll_no_year_month', $rollMonthYear)
+                                        ->max('roll_no_unique')) + 1;
+
+                                    $newRollNo = $rollMonthYear . str_pad($maxUniqueNumber, 6, 00, STR_PAD_LEFT);
+                                    $rollData = collect($rollInfo)->only(['cutable_width','inv_mtr','inv_width','inv_yds','lot_no','sup_roll_no'])->merge([
+                                        'gi_id' => $gateIn->id,
+                                        'unit_id' => $gateIn->receiver_unit_id,
+                                        'fc_id'=> $color->id,
+                                        'roll_no' => $newRollNo,
+                                        'roll_no_year_month' => $rollMonthYear,
+                                        'roll_no_unique' => $maxUniqueNumber,
+                                        'created_by' => $createdBy,
+                                        'art_id' => $color->art_id,
+                                        'inspection_result_id' => $inspection_result[$gateIn->receiver_unit_id][$color->pm_clr_id][$color->art_id],
+                                        'aw_clr_id' => $color->aw_clr_id,
+                                        'aw_clr_name' => $color->aw_clr_name,
+                                        'aw_clr_addt_name' => $color->aw_clr_addt_name,
+                                        'aw_clr_code' => $color->aw_clr_code,
+                                    ])->all();
+                                    $roll = FabricColorRoll::create($rollData);
+                                }
+                                if($roll)
+                                {
+                                    $supplier_rolls[] = $roll->sup_roll_no;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if($count_color == $total_color)
+            {
+                $color_removed_rolls = array_diff($color_old_rolls,$color_new_rolls);
+                if(count($color_removed_rolls) > 0)
+                {
+                    FabricColorRoll::where('gi_id',$gateIn->id)->whereIn('id',$color_removed_rolls)->delete();
+                }
+                if(count($removed_colors) > 0)
+                {
+                    FabricColor::where('gi_id',$gateIn->id)->whereIn('id',$removed_colors)->delete();
+                }
+                if(count($inspection_result) > 0)
+                {
+                    InspectionResult::where('gi_id',$gateIn->id)->whereNotIn('id',call_user_func_array('array_merge', array_values(array_map('array_values', $inspection_result))))->delete();
+                }
+                $gateIn->update(['package' => $request->package,'pkg_uom_id' => $request->pkg_uom_id,'packing_status' => $request->type == 2 ? 1 : 2]);
+                DB::commit();
+                $data['status']  = 'success';
+                $data['message'] = $request->type == 2 ? 'Color rolls data drafted' : 'Color rolls data saved';
+            }else{
+                DB::rollback();
+                $data['message'] =  $request->type == 2 ? 'Failed to draft' : 'Failed to save';
+            }
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function head_cut_roll_data_update(Request $request)
+    {
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            $counter = 0;
+            $colors = $request->all();
+            foreach ($colors as $key => $color) {
+                $rolls = collect($color['rolls'])->chunk(100);
+                foreach ($rolls as $roll) {
+                    foreach (collect($roll)->toArray() as $rollInfo) {
+                        $result = FabricColorRoll::findOrFail($rollInfo['id'])
+                        ->update(collect($rollInfo)->only(["cutable_width", "sup_roll_no","inv_width","act_width","inv_yds","inv_mtr","lot_no"])->all());
+                        if($result)
+                        {
+                            $counter++;
+                        }
+                    }
+                }
+            }
+            if ($counter > 0) {
+                $data['status'] = 'success';
+                $data['message'] = 'Data Has Been Updated Successfully';
+            }else{
+                $data['message'] = 'Failed To Update!';
+            }
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+
+    public function export_head_cut($gi_id, $clr_id)
+    {
+        $rolls_data = DB::table('mbm_store_inventory.fabric_color_rolls as sti')
+            ->join('mbm_store_inventory.fabric_colors as im', 'sti.fc_id', 'im.id')
+            ->join('mbm_store_inventory.gate_in as gi', 'im.gi_id', 'gi.id')
+            ->leftJoin('mbmcomm.import_master as imp', 'gi.import_master_id', 'imp.id')
+            ->leftJoin('mbmcomm.btb_master as btb', 'imp.btb_master_id', 'btb.id')
+            ->leftJoin('cm_file as fl', 'btb.file_id', 'fl.id')
+            ->leftJoin('mr_supplier as sup', 'btb.mr_supplier_id', 'sup.sup_id')
+            ->leftJoin('mr_style as s', 'sti.stl_id', 's.stl_id')
+            ->leftJoin('mr_buyer as byr', 's.mr_buyer_b_id', 'byr.b_id')
+            ->where('sti.gi_id', $gi_id)
+            ->where('im.id', $clr_id)
+            ->select('sti.*', 'im.gi_id', 'fl.file_no', 'byr.b_name', 'sup.sup_name', 'gi.inv_no',
+            'gi.package','gi.receive_date', 's.stl_no', DB::raw("CASE WHEN im.pm_clr_addt_name IS NOT NULL THEN CONCAT(im.pm_clr_name, ' (', im.pm_clr_addt_name, ')') ELSE im.pm_clr_name END as clr_group_name"))
+            ->orderBy('sti.id', 'asc')->get();
+        $filename = 'Head_cut';
+        $filename .= $rolls_data->first()->package;
+        $filename .= '.xlsx';
+        return Excel::download(new HeadCut($rolls_data), $filename);
+    }
+}

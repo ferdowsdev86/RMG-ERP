@@ -95,12 +95,13 @@
                                 </div>
                             </div>
 
-                            <div class="col-md-2">
+                            <div class="col-md-2" style="position:relative;">
                                 <div class="form-group has-float-label mb-0 has-required">
                                     <input type="text" id="challan_no" v-model="inputField.challan_no"
                                         class="form-control" />
                                     <label for="challan_no">Transfer Challan No.</label>
                                 </div>
+                                <i class="fa fa-refresh generatebtn" @click="generateChallanNo"></i>
                             </div>
                             <div class="col-md-2">
                                 <div class="form-group has-float-label has-required mb-0">
@@ -221,7 +222,7 @@
                                                 <!-- <label for="challan_no" >Challan</label> -->
                                             </td>
                                             <td class="sticky-head2">
-                                                <input type="text" class="form-control bg-white" style="width:120px;" id="after_clr_group_name"
+                                                <input type="text" class="form-control bg-white" style="width:100%;" id="after_clr_group_name"
                                                    v-model="search_params.after_clr_group_name" autocomplete="off" />
                                             </td>
                                             <td class="sticky-head2" colspan="4"></td>
@@ -234,7 +235,7 @@
                                         <template v-else>
                                             <template v-if="rollListData.length > 0">
                                                 <template v-for="(rollList,i) in rollListData">
-                                                    <tr v-for="(roll,j) in rollList" :key="i+'_'+j" :style="`background:${selected_rolls.includes(roll.id) ? '#c6e7c6' : ''}`">
+                                                    <tr v-for="(roll,j) in rollList" :key="i+'_'+j" :style="`background:${roll.checked ? '#c6e7c6' : ''}`">
                                                         <td class="text-center">
                                                             <input type="checkbox" :id="`bci_id_${roll.id}`" :name="`roll_id_${roll.id}`" v-model="roll.checked" @change="selectRoll()" :checked="roll.checked" />
                                                         </td>
@@ -247,8 +248,8 @@
                                                         <td class="text-center">{{ roll.clr_name }}</td>
                                                         <td class="text-center">{{ roll.after_clr_group_name }}</td>
                                                         <td class="text-center">{{ roll.inv_yds }}</td>
-                                                        <td class="text-center" :class="parseInt(roll.inspection_status) === 1 ? 'bg-success' : 'bg-danger'">{{ parseInt(roll.inspection_status) === 1 ? 'Yes' : 'No' }}</td>
-                                                        <td class="text-center" :class="parseInt(roll.inspection_entry_status) === 1 ? 'bg-success' : 'bg-danger'">{{ parseInt(roll.inspection_entry_status) === 1 ? 'Yes' : 'No' }}</td>
+                                                        <td class="text-center" :class="parseInt(roll.fp_status) === 1 ? 'bg-success' : 'bg-danger'">{{ parseInt(roll.fp_status) === 1 ? 'Yes' : 'No' }}</td>
+                                                        <td class="text-center" :class="parseInt(roll.wash_shrinkage_status) === 1 ? 'bg-success' : 'bg-danger'">{{ parseInt(roll.wash_shrinkage_status) === 1 ? 'Yes' : 'No' }}</td>
                                                         <td class="text-center" :class="roll.bin_id ? 'bg-success' : 'bg-danger'">{{ roll.bin_id ? 'Yes' : 'No' }}</td>
                                                     </tr>
                                                 </template>
@@ -366,7 +367,7 @@ export default {
         {
             if (this.roll_list.length > 0) {
                 let rolls = this.roll_list.filter((item) => {
-                    const anyConditionNonEmpty = Object.values(this.search_params).some(value => { 
+                    const anyConditionNonEmpty = Object.values(this.search_params).some(value => {
                         if (value) {
                             return value.trim() !== ''
                         }
@@ -401,7 +402,7 @@ export default {
         colors() {
             if (this.roll_list.length > 0) {
                 const rolls = this.roll_list;
-                
+
                 let clrs = Object.values(Object.assign({}, rolls)).map(roll => {
                     return Object.assign({}, roll).clr_name
                 }).filter(function (value, index, array) {
@@ -421,7 +422,7 @@ export default {
         orders() {
             if (this.roll_list.length > 0) {
                 const rolls = this.roll_list;
-                
+
                 let orders = Object.values(Object.assign({}, rolls)).map(roll => {
                     return Object.assign({}, roll).order_code
                 }).filter(function (value, index, array) {
@@ -441,7 +442,7 @@ export default {
         styles() {
             if (this.roll_list.length > 0) {
                 const rolls = this.roll_list;
-                
+
                 let orders = Object.values(Object.assign({}, rolls)).map(roll => {
                     return Object.assign({}, roll).stl_no
                 }).filter(function (value, index, array) {
@@ -494,7 +495,7 @@ export default {
 
             if (this.roll_list.length > 0) {
                 let rolls = this.roll_list.filter((item) => {
-                    const anyConditionNonEmpty = Object.values(this.search_params).some(value => { 
+                    const anyConditionNonEmpty = Object.values(this.search_params).some(value => {
                         if (value) {
                             return value.trim() !== ''
                         }
@@ -602,7 +603,7 @@ export default {
 
                 this.inputField.total_rolls = this.totalRoll;
                 this.inputField.total_roll_qty = this.totalRollQuantity;
-                
+
                 console.log(this.inputField);
 
                 axios
@@ -623,6 +624,29 @@ export default {
                     });
             }
         },
+
+        generateChallanNo()
+        {
+            if(this.inputField.unit_id)
+            {
+                const length = 10;
+                const currentDate = new Date();
+                const year = currentDate.getFullYear().toString().slice(-2);
+                const month = (currentDate.getMonth() + 1).toString().padStart(2, '0');
+                const date = currentDate.getDate().toString().padStart(2, '0');
+
+                const characters = '0123456789';
+                let result = year + month + date;
+
+                for (let i = result.length; i < length; i++) {
+                    const randomIndex = Math.floor(Math.random() * characters.length);
+                    result += characters.charAt(randomIndex);
+                }
+                this.inputField.challan_no = (Object.values(this.$parent.attributes.units).find(u => parseInt(u.hr_unit_id) === parseInt(this.inputField.unit_id)).hr_unit_short_name)+'-'+result;
+            }else{
+                $.notify('Please select unit','error');
+            }
+        }
 
     },
 };
@@ -678,5 +702,15 @@ export default {
     top: 30px;
     z-index: 999;
     background: #f3f3f3;
+}
+.generatebtn{
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    padding: 7px 5px;
+    width: 25px;
+    height: 25px;
+    font-size: 15px;
+    color: #089bab;
 }
 </style>

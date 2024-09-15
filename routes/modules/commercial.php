@@ -142,8 +142,8 @@ Route::group(['prefix' => 'commercial/import/local_chalan', 'namespace' => 'Comm
 Route::group(['prefix' => 'commercial/import/local_chalan', 'namespace' => 'Commercial\Import\ChalanData'], function () {
     Route::resource('packing', 'PackingController');
     Route::get('package_roll_list', 'PackingController@package_roll_list');
-    Route::post('package_roll_draft', 'PackingController@package_roll_draft');
     Route::post('package_roll_store', 'PackingController@package_roll_store');
+    Route::get('supplier-articles/{supplier_id}', 'PackingController@supplierArticles');
 });
 Route::group(['prefix' => 'commercial/import/local_chalan', 'namespace' => 'Commercial\Import\ChalanData'], function () {
     Route::resource('carton', 'CartonController');

@@ -75,19 +75,13 @@
 
                                                     </div>
                                                     <div class="col hidden-print">
-                                                        <label style="font-weight: 700; padding-top: 10px;" for="print_date">Print Date</label>
+                                                            <label style="font-weight: 700; padding-top: 10px;" for="print_date">Print Date</label>
+                                                            <input type="date" name="print_date" style="width: 150px;" class="form-control" v-model="getData.date" />
                                                     </div>
 
                                                     <div class="col hidden-print">
-                                                        <input type="date" name="print_date" style="width: 150px;" class="form-control" v-model="getData.date" />
-                                                    </div>
-
-                                                    <div class="col hidden-print">
-                                                        <label style="font-weight: 700; padding-top: 10px;" for="inspection_date">Inspection Date</label>
-                                                    </div>
-
-                                                    <div class="col hidden-print">
-                                                        <input type="date" name="inspection_date" style="width: 150px;" class="form-control" v-model="getData.first_inspection_date" />
+                                                            <label style="font-weight: 700; padding-top: 10px;" for="inspection_date">Inspection Date</label>
+                                                            <input type="date" name="inspection_date" style="width: 150px;" class="form-control" v-model="getData.first_inspection_date" />
                                                     </div>
                                                 </div>
 
@@ -124,54 +118,46 @@
                                                     <p style="margin:0;" class="small-text">Inspection Date: {{ getData.first_inspection_date }}</p>
                                                 </td>
                                                 <td colspan="2" rowspan="4" style="white-space: nowrap; padding-top: 0; padding-bottom: 0;">&nbsp;</td>
-                                                <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Challan No.</b></td>
-                                                <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.challan_no }}</td>
-                                                <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-left: 10px; padding-top: 0; padding-bottom: 0;">Mill</b></td>
-                                                <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.sup_name }}</td>
-                                                <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-left: 10px; padding-top: 0; padding-bottom: 0;">Total Rolls</b></td>
-                                                <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.total_rolls }} Rolls</td>
+                                                <td style="font-size: 6.5pt;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Challan No.</b></td>
+                                                <td style="font-size: 6.5pt;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.challan_no }}</td>
+                                                <td style="font-size: 6.5pt;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Supplier</b></td>
+                                                <td style="font-size: 6.5pt;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.sup_name }}</td>
+                                                <td style="font-size: 6.5pt;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Buyer</b></td>
+                                                <td style="font-size: 6.5pt;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.b_shortname }}</td>
+                                                <td style="font-size: 6.5pt;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Total Rolls</b></td>
+                                                <td style="font-size: 6.5pt;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.total_rolls }} Rolls</td>
                                             </tr>
                                             <tr>
-                                                <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Buyer</b></td>
-                                                <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.b_shortname }}</td>
-                                                <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-left: 10px; padding-top: 0; padding-bottom: 0;">Style No.</b></td>
-                                                <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ getData.styles }}</td>
-                                                <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-left: 10px; padding-top: 0; padding-bottom: 0;">Total Yds</b></td>
-                                                <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.total_yds }} Yds</td>
+                                                <td style="font-size: 6.5pt;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Total Yds</b></td>
+                                                <td style="font-size: 6.5pt;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.total_yds }} Yds</td>
+                                                <td style="font-size: 6.5pt;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Sample Roll</b></td>
+                                                <td style="font-size: 6.5pt;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.total_inspected_rolls }} Rolls {{ sampleLength }} Yds</td>
+                                                <td style="font-size: 6.5pt;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Style No.</b></td>
+                                                <td style="font-size: 6.5pt;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ getData.styles }}</td>
+                                                <td style="font-size: 6.5pt;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Defect Point/100sq. yds</b></td>
+                                                <td style="font-size: 6.5pt;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.total_point }}%</td>
                                             </tr>
                                             <tr>
-
-                                                <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Fabric Construction</b></td>
-                                                <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ getData.construction }}</td>
-                                                <!-- <td><b>Finishing Width</b></td>
-                                                <td><b>: </b>{{ resultData.width }}</td> -->
                                                 <template v-if="getData.input.clr_id">
-                                                    <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-left: 10px; padding-top: 0; padding-bottom: 0;">Color Wise Rolls </b></td>
-                                                    <td style="font-size: 7pt; font-size: 7pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: {{ getData.color_wise_roll_count }} Rolls</td>
+                                                    <td style="font-size: 6.5pt;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Color Wise Yds </b></td>
+                                                    <td style="font-size: 6.5pt; font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: {{ getData.color_wise_yds }} Yds</td>
+                                                    <td style="font-size: 6.5pt;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Fabric Construction</b></td>
+                                                    <td style="font-size: 6.5pt;" colspan="5"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ getData.construction }}</td>
                                                 </template>
                                                 <template v-else>
-                                                    <td>&nbsp;</td>
-                                                    <td>&nbsp;</td>
+                                                    <td style="font-size: 6.5pt;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Fabric Construction</b></td>
+                                                    <td style="font-size: 6.5pt;" colspan="3"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ getData.construction }}</td>
+                                                    <td style="font-size: 6.5pt;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Fabric Content</b></td>
+                                                    <td style="font-size: 6.5pt;" colspan="3"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ getData.composition }}</td>
                                                 </template>
 
-                                                <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-left: 10px; padding-top: 0; padding-bottom: 0;">Sample Roll</b></td>
-                                                <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.total_inspected_rolls }} Rolls {{ sampleLength }} Yds</td>
+
+
                                             </tr>
-                                            <tr>
-                                                <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Fabric Content</b></td>
-                                                <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ getData.composition }}</td>
-                                                <!-- <td><b>Finishing Weight</b></td>
-                                                <td><b>: </b>{{ resultData.weight }}</td> -->
-                                                <template v-if="getData.input.clr_id">
-                                                    <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-left: 10px; padding-top: 0; padding-bottom: 0;">Color Wise Yds </b></td>
-                                                    <td style="font-size: 7pt; font-size: 7pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: {{ getData.color_wise_yds }} Yds</td>
-                                                </template>
-                                                <template v-else>
-                                                    <td>&nbsp;</td>
-                                                    <td>&nbsp;</td>
-                                                </template>
-                                                <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap;padding-left: 10px; padding-top: 0; padding-bottom: 0;">Defect Point/100sq. yds</b></td>
-                                                <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.total_point }}%</td>
+                                            <tr  v-if="getData.input.clr_id">
+                                                <td style="font-size: 6.5pt;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Fabric Content</b></td>
+                                                <td style="font-size: 6.5pt;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ getData.composition }}</td>
+
                                             </tr>
                                                 <!-- <td>
                                                     <table class="" style="width:100%">
@@ -229,82 +215,78 @@
                                                             <table class="table table-bordered roll-table mb-0" style="width:100%">
                                                                 <tbody>
                                                                     <tr :key="`${i}_${r}_one`">
-                                                                        <td style="font-weight:bold;border-top:1px solid white;line-height: 10px;" width="9.23%" v-if="parseInt(r) === 0" class="fp-label">Color</td>
-                                                                        <td colspan="4" style="border-top:1px solid white;font-size: 10px;line-height: 10px;" class="fp-4" width="18.15%">
-                                                                            {{ roll.clr_name }} <br />
-                                                                            <span style="font-size: 7pt;line-height: 10px;" v-if="roll.clr_code">({{ roll.clr_code }})</span>
-                                                                            <template v-else>
-                                                                                <span style="font-size: 7pt;line-height: 10px;" v-if="roll.clr_addt_name">({{ roll.clr_addt_name }})</span>
-                                                                            </template>
+                                                                        <td style="font-weight:bold;border-top:1px solid white;line-height: 10px;width:10% !important;" v-if="parseInt(r) === 0" class="fp-label">Color</td>
+                                                                        <td colspan="4" style="border-top:1px solid white;font-size: 10px;line-height: 10px;width:17.5% !important;" class="fp-4">
+                                                                           <span> {{ roll.clr_name }} </span> <span style="font-size: 7pt;line-height: 10px;" v-if="roll.clr_addt_name">({{ roll.clr_addt_name }})</span>
                                                                         </td>
                                                                     </tr>
                                                                     <tr :key="`${i}_${r}_two`">
-                                                                        <td style="font-weight:bold;font-size: 7pt;" width="9.23%" v-if="parseInt(r) === 0" class="fp-label">Lot No</td>
-                                                                        <td colspan="4" class="text-right fp-4" width="18.15%">{{ roll.lot_no }}</td>
+                                                                        <td style="font-weight:bold;font-size: 7pt;" v-if="parseInt(r) === 0" class="fp-label">Lot No</td>
+                                                                        <td colspan="4" class="text-right fp-4">{{ roll.lot_no }}</td>
                                                                     </tr>
                                                                     <tr :key="`${i}_${r}_three`">
-                                                                        <td style="font-weight:bold;font-size: 7pt;" width="9.23%" v-if="parseInt(r) === 0" class="fp-label">Roll/ Sup Roll</td>
-                                                                        <td colspan="4" class="text-right fp-4" width="18.15%">{{ roll.roll_no }} / <b>{{ roll.sup_roll_no }}</b></td>
+                                                                        <td style="font-weight:bold;font-size: 7pt;" v-if="parseInt(r) === 0" class="fp-label">Roll/ Sup Roll</td>
+                                                                        <td colspan="4" class="text-right fp-4">{{ roll.roll_no }} / <b>{{ roll.sup_roll_no }}</b></td>
                                                                     </tr>
                                                                     <tr :key="`${i}_${r}_four`">
-                                                                        <td style="font-weight:bold;font-size: 7pt;" width="9.23%" v-if="parseInt(r) === 0" class="fp-label">Invoice</td>
-                                                                        <td colspan="2" class="text-right fp-2" width="9.0768%">{{ numberFormat(roll.inv_yds, 2, '.', ',') }} y</td>
-                                                                        <td colspan="2" class="text-right fp-2" width="9.0768%">{{ numberFormat(roll.inv_width, 2, '.', ',') }}<i v-if="roll.inv_width">"</i></td>
+                                                                        <td style="font-weight:bold;font-size: 7pt;" v-if="parseInt(r) === 0" class="fp-label">Invoice</td>
+                                                                        <td colspan="2" class="text-right fp-2">{{ numberFormat(roll.inv_yds, 2, '.', ',') }} y</td>
+                                                                        <td colspan="2" class="text-right fp-2">{{ numberFormat(roll.inv_width, 2, '.', ',') }}<i v-if="roll.inv_width">"</i></td>
                                                                     </tr>
 
                                                                     <tr :key="`${i}_${r}_five`">
-                                                                        <td style="font-weight:bold;font-size: 7pt;" width="9.23%" v-if="parseInt(r) === 0" class="fp-label">Actual</td>
-                                                                        <td colspan="2" class="text-right fp-2" width="9.0768%">{{ numberFormat(roll.act_yds, 2, '.', ',') }} y</td>
-                                                                        <td colspan="2" class="text-right fp-2" width="9.0768%">{{ numberFormat(roll.fabric_width_avg, 2, '.', ',') }}<i v-if="roll.fabric_width_avg">"</i> w</td>
+                                                                        <td style="font-weight:bold;font-size: 7pt;" v-if="parseInt(r) === 0" class="fp-label">Actual</td>
+                                                                        <td colspan="2" class="text-right fp-2">{{ numberFormat(roll.act_yds, 2, '.', ',') }} y</td>
+                                                                        <td colspan="2" class="text-right fp-2">{{ numberFormat(roll.fabric_width_avg, 2, '.', ',') }}<i v-if="roll.fabric_width_avg">"</i> w</td>
                                                                     </tr>
 
                                                                     <tr :key="`${i}_${r}_six`">
-                                                                        <td v-if="parseInt(r) === 0" width="9.23%" style="font-weight:bold;font-size: 7pt;" class="fp-label">Cuttable Width</td>
-                                                                        <td class="text-center fp-1" width="4.538%"></td>
-                                                                        <td class="text-right fp-1" width="4.538%">{{ numberFormat(roll.fabric_width_first, 2, '.', ',') }} w</td>
-                                                                        <td class="text-right fp-1" width="4.538%">{{ numberFormat(roll.fabric_width_middle, 2, '.', ',') }} w</td>
-                                                                        <td class="text-right fp-1" width="4.538%">{{ numberFormat(roll.fabric_width_last, 2, '.', ',') }} w</td>
+                                                                        <td v-if="parseInt(r) === 0" style="font-weight:bold;font-size: 7pt;" class="fp-label">Cuttable Width</td>
+                                                                        <td class="text-center fp-1"></td>
+                                                                        <td class="text-right fp-1">{{ numberFormat(roll.fabric_width_first, 2, '.', ',') }} w</td>
+                                                                        <td class="text-right fp-1">{{ numberFormat(roll.fabric_width_middle, 2, '.', ',') }} w</td>
+                                                                        <td class="text-right fp-1">{{ numberFormat(roll.fabric_width_last, 2, '.', ',') }} w</td>
                                                                     </tr>
 
                                                                     <tr :key="`${i}_${r}_seven`">
-                                                                        <td class="font-weight-bold fp-label" width="9.23%" v-if="parseInt(r) === 0">Inspected By</td>
-                                                                        <td class="text-right font-weight-bold fp-4" colspan="4" width="18.15%">{{ roll.inspected_by }}</td>
+                                                                        <td class="font-weight-bold fp-label" v-if="parseInt(r) === 0">Inspected By</td>
+                                                                        <td class="text-right font-weight-bold fp-4" colspan="4">{{ roll.inspected_by }}</td>
                                                                     </tr>
 
                                                                     <tr :key="`${i}_${r}_eight`">
-                                                                        <td v-if="parseInt(r) === 0" rowspan="2" width="9.23%" class="text-left font-weight-bold fp-label">Defect Point</td>
-                                                                        <td class="text-center font-weight-bold fp-1" width="4.538%">0-3"</td>
-                                                                        <td class="text-center font-weight-bold fp-1" width="4.538%">3-6"</td>
-                                                                        <td class="text-center font-weight-bold fp-1" width="4.538%">6-9"</td>
-                                                                        <td class="text-center font-weight-bold fp-1" width="4.538%">9-A"</td>
+                                                                        <td v-if="parseInt(r) === 0" rowspan="2" class="text-left font-weight-bold fp-label">Defect Point</td>
+                                                                        <td class="text-center font-weight-bold fp-1">0-3"</td>
+                                                                        <td class="text-center font-weight-bold fp-1">3-6"</td>
+                                                                        <td class="text-center font-weight-bold fp-1">6-9"</td>
+                                                                        <td class="text-center font-weight-bold fp-1">9-A"</td>
                                                                     </tr>
                                                                     <tr :key="`${i}_${r}_nine`">
-                                                                        <td class="text-center font-weight-bold fp-1" width="4.538%">1p</td>
-                                                                        <td class="text-center font-weight-bold fp-1" width="4.538%">2p</td>
-                                                                        <td class="text-center font-weight-bold fp-1" width="4.538%">3p</td>
-                                                                        <td class="text-center font-weight-bold fp-1" width="4.538%">4p</td>
+                                                                        <td class="text-center font-weight-bold fp-1">1p</td>
+                                                                        <td class="text-center font-weight-bold fp-1">2p</td>
+                                                                        <td class="text-center font-weight-bold fp-1">3p</td>
+                                                                        <td class="text-center font-weight-bold fp-1">4p</td>
                                                                     </tr>
                                                                     <tr v-for="(dp,d) in roll.defect_points" :key="`${i}_${r}_${d}`">
-                                                                        <td v-if="parseInt(r) === 0" class="fp-label" width="9.23%">{{ dp.name }}</td>
-                                                                        <td class="text-center fp-1" width="4.538%">{{ parseInt(dp.first_point) !== 0 ? dp.first_point : '' }}</td>
-                                                                        <td class="text-center fp-1" width="4.538%">{{ parseInt(dp.second_point) !== 0 ? dp.second_point : '' }}</td>
-                                                                        <td class="text-center fp-1" width="4.538%">{{ parseInt(dp.third_point) !== 0 ? dp.third_point : '' }}</td>
-                                                                        <td class="text-center fp-1" width="4.538%">{{ parseInt(dp.fourth_point) !== 0 ? dp.fourth_point : '' }}</td>
+                                                                        <td v-if="parseInt(r) === 0" class="fp-label">{{ dp.name }}</td>
+                                                                        <td class="text-center fp-1">{{ parseInt(dp.first_point) !== 0 ? dp.first_point : '' }}</td>
+                                                                        <td class="text-center fp-1">{{ parseInt(dp.second_point) !== 0 ? dp.second_point : '' }}</td>
+                                                                        <td class="text-center fp-1">{{ parseInt(dp.third_point) !== 0 ? dp.third_point : '' }}</td>
+                                                                        <td class="text-center fp-1">{{ parseInt(dp.fourth_point) !== 0 ? dp.fourth_point : '' }}</td>
                                                                     </tr>
                                                                     <tr :key="`${i}_${r}_ten`">
-                                                                        <td class="font-weight-bold fp-label" width="9.23%" v-if="parseInt(r) === 0">Sub Total</td>
-                                                                        <td class="text-center font-weight-bold fp-1" width="4.538%">{{ parseInt(roll.total_first_pt) !== 0 ? roll.total_first_pt : '' }}</td>
-                                                                        <td class="text-center font-weight-bold fp-1" width="4.538%">{{ parseInt(roll.total_second_pt) !== 0 ? roll.total_second_pt : '' }}</td>
-                                                                        <td class="text-center font-weight-bold fp-1" width="4.538%">{{ parseInt(roll.total_third_pt) !== 0 ? roll.total_third_pt : '' }}</td>
-                                                                        <td class="text-center font-weight-bold fp-1" width="4.538%">{{ parseInt(roll.total_fourth_pt) !== 0 ? roll.total_fourth_pt : '' }}</td>
+                                                                        <td class="font-weight-bold fp-label" v-if="parseInt(r) === 0">Sub Total</td>
+                                                                        <td class="text-center font-weight-bold fp-1">{{ parseInt(roll.total_first_pt) !== 0 ? roll.total_first_pt : '' }}</td>
+                                                                        <td class="text-center font-weight-bold fp-1">{{ parseInt(roll.total_second_pt) !== 0 ? roll.total_second_pt : '' }}</td>
+                                                                        <td class="text-center font-weight-bold fp-1">{{ parseInt(roll.total_third_pt) !== 0 ? roll.total_third_pt : '' }}</td>
+                                                                        <td class="text-center font-weight-bold fp-1">{{ parseInt(roll.total_fourth_pt) !== 0 ? roll.total_fourth_pt : '' }}</td>
                                                                     </tr>
                                                                     <tr :key="`${i}_${r}_eleven`">
-                                                                        <td class="font-weight-bold fp-label" width="9.23%" v-if="parseInt(r) === 0">Total Point</td>
-                                                                        <td class="text-center font-weight-bold fp-4" colspan="4" width="18.15%">{{ roll.total_point }}</td>
+                                                                        <td class="font-weight-bold fp-label" v-if="parseInt(r) === 0">Total Point</td>
+                                                                        <td class="text-center font-weight-bold fp-4" colspan="4">{{ roll.total_point }}</td>
                                                                     </tr>
                                                                     <tr :key="`${i}_${r}_twelve`">
-                                                                        <td class="font-weight-bold fp-label" width="9.23%" v-if="parseInt(r) === 0">Point/100sq.yds</td>
-                                                                        <td class="text-center font-weight-bold fp-4" colspan="4" width="18.15%">{{ roll.avg_point }}%</td>
+                                                                        <td class="font-weight-bold fp-label" v-if="parseInt(r) === 0">Point/100sq.yds</td>
+                                                                        <td class="text-center font-weight-bold fp-4" colspan="4" >{{ roll.avg_point }}%</td>
                                                                     </tr>
                                                                 </tbody>
                                                             </table>
@@ -315,54 +297,57 @@
                                                             <table class="table table-bordered roll-table mb-0" style="width:100%">
                                                                 <tbody>
                                                                     <tr :key="`${i}_${r}_one`">
-                                                                        <td colspan="4" class="fp-4" width="18.15%" style="border-top:1px solid white; line-height: 10px;">&nbsp; <br /> &nbsp;</td>
+                                                                        <td colspan="4" class="fp-4" style="border-top:1px solid white; line-height: 10px;width:17.5% !important;"></td>
                                                                     </tr>
                                                                     <tr :key="`${i}_${r}_two`">
-                                                                        <td colspan="4" class="text-right fp-4" width="18.15%"></td>
+                                                                        <td colspan="4" class="text-right fp-4" ></td>
                                                                     </tr>
                                                                     <tr :key="`${i}_${r}_three`">
-                                                                        <td colspan="4" class="text-right fp-4" width="18.15%"></td>
+                                                                        <td colspan="4" class="text-right fp-4" ></td>
+                                                                    </tr>
+                                                                    <tr :key="`${i}_${r}_three`">
+                                                                        <td colspan="4" class="text-right fp-4" ></td>
                                                                     </tr>
                                                                     <tr :key="`${i}_${r}_four`">
-                                                                        <td colspan="2" class="text-right fp-2" width="9.0768%"> y</td>
-                                                                        <td colspan="2" class="text-right fp-2" width="9.0768%"> width</td>
+                                                                        <td colspan="2" class="text-right fp-2"> y</td>
+                                                                        <td colspan="2" class="text-right fp-2"> width</td>
                                                                     </tr>
                                                                     <tr :key="`${i}_${r}_five`">
-                                                                        <td colspan="2" class="text-right fp-2" width="9.0768%"> y</td>
-                                                                        <td colspan="2" class="text-right fp-2" width="9.0768%"> width</td>
+                                                                        <td colspan="2" class="text-right fp-2"> y</td>
+                                                                        <td colspan="2" class="text-right fp-2"> width</td>
                                                                     </tr>
                                                                     <tr>
                                                                         <td colspan="4">&nbsp;</td>
                                                                     </tr>
                                                                     <tr :key="`${i}_${r}_six`">
-                                                                        <td class="text-center font-weight-bold fp-1" width="4.538%">0-3"</td>
-                                                                        <td class="text-center font-weight-bold fp-1" width="4.538%">3-6"</td>
-                                                                        <td class="text-center font-weight-bold fp-1" width="4.538%">6-9"</td>
-                                                                        <td class="text-center font-weight-bold fp-1" width="4.538%">9-A"</td>
+                                                                        <td class="text-center font-weight-bold fp-1">0-3"</td>
+                                                                        <td class="text-center font-weight-bold fp-1">3-6"</td>
+                                                                        <td class="text-center font-weight-bold fp-1">6-9"</td>
+                                                                        <td class="text-center font-weight-bold fp-1">9-A"</td>
                                                                     </tr>
                                                                     <tr :key="`${i}_${r}_seven`">
-                                                                        <td class="text-center font-weight-bold fp-1" width="4.538%">1p</td>
-                                                                        <td class="text-center font-weight-bold fp-1" width="4.538%">2p</td>
-                                                                        <td class="text-center font-weight-bold fp-1" width="4.538%">3p</td>
-                                                                        <td class="text-center font-weight-bold fp-1" width="4.538%">4p</td>
+                                                                        <td class="text-center font-weight-bold fp-1">1p</td>
+                                                                        <td class="text-center font-weight-bold fp-1">2p</td>
+                                                                        <td class="text-center font-weight-bold fp-1">3p</td>
+                                                                        <td class="text-center font-weight-bold fp-1">4p</td>
                                                                     </tr>
                                                                     <tr v-for="(dp,d) in fabric[0].defect_points" :key="`${i}_${r}_${d}`">
-                                                                        <td class="text-center fp-1" width="4.538%"></td>
-                                                                        <td class="text-center fp-1" width="4.538%"></td>
-                                                                        <td class="text-center fp-1" width="4.538%"></td>
-                                                                        <td class="text-center fp-1" width="4.538%"></td>
+                                                                        <td class="text-center fp-1"></td>
+                                                                        <td class="text-center fp-1"></td>
+                                                                        <td class="text-center fp-1"></td>
+                                                                        <td class="text-center fp-1"></td>
                                                                     </tr>
                                                                     <tr :key="`${i}_${r}_eight`">
-                                                                        <td class="text-center font-weight-bold fp-1" width="4.538%"></td>
-                                                                        <td class="text-center font-weight-bold fp-1" width="4.538%"></td>
-                                                                        <td class="text-center font-weight-bold fp-1" width="4.538%"></td>
-                                                                        <td class="text-center font-weight-bold fp-1" width="4.538%"></td>
+                                                                        <td class="text-center font-weight-bold fp-1"></td>
+                                                                        <td class="text-center font-weight-bold fp-1"></td>
+                                                                        <td class="text-center font-weight-bold fp-1"></td>
+                                                                        <td class="text-center font-weight-bold fp-1"></td>
                                                                     </tr>
                                                                     <tr :key="`${i}_${r}_nine`">
-                                                                        <td class="text-center font-weight-bold fp-4" colspan="4" width="18.15%"></td>
+                                                                        <td class="text-center font-weight-bold fp-4" colspan="4"></td>
                                                                     </tr>
                                                                     <tr :key="`${i}_${r}_ten`">
-                                                                        <td class="text-center font-weight-bold fp-4" style="border-bottom:1px solid white;" colspan="4" width="18.15%"></td>
+                                                                        <td class="text-center font-weight-bold fp-4" style="border-bottom:1px solid white;" colspan="4"></td>
                                                                     </tr>
                                                                 </tbody>
                                                             </table>
@@ -372,21 +357,21 @@
                                                 <tr>
                                                     <td colspan="5">
                                                         <div style="display:flex;justify-content: space-between;">
-                                                            <ul style="list-style:none;margin-right:10px;">
-                                                                <li><strong>TTL Fab. Insp:</strong> mtr/{{ summary.total_col_grp }}</li>
+                                                            <ul class="mb-0" style="list-style:none;margin-right:10px;margin-top: 0;margin-bottom: 0;">
+                                                                <li style="font-size: 6.5pt;"><strong>TTL Fab. Insp:</strong> mtr/{{ summary.total_col_grp }}</li>
                                                             </ul>
 
-                                                            <ul style="list-style:none;margin-right:10px;" class="mb-0">
-                                                                <li style="text-align:center; font-size: 7pt;"><strong>Rolls:</strong> ({{ numberFormat(summary.total_yds, 2, '.', ',') }} yds) Found Fab.</li>
+                                                            <ul style="list-style:none;margin-right:10px;margin-top: 0;margin-bottom: 0;" class="mb-0">
+                                                                <li style="text-align:center; font-size: 6.5pt;"><strong>Rolls:</strong> ({{ numberFormat(summary.total_yds, 2, '.', ',') }} yds) Found Fab.</li>
                                                             </ul>
-                                                            <ul style="list-style:none;" class="mb-0">
-                                                                <li style="text-align:center; font-size: 7pt;"><strong>Defect Point:</strong> {{ numberFormat(summary.defect_point, 2, '.', ',') }}</li>
+                                                            <ul style="list-style:none;margin-top: 0;margin-bottom: 0;" class="mb-0">
+                                                                <li style="text-align:center; font-size: 6.5pt;"><strong>Defect Point:</strong> {{ numberFormat(summary.defect_point, 2, '.', ',') }}</li>
                                                             </ul>
-                                                            <ul style="list-style:none;padding-top: 10px;margin-left: 10px; font-size: 7pt;" class="mb-0">
+                                                            <ul style="list-style:none;margin-left: 10px; font-size: 6.5pt;margin-top: 0;margin-bottom: 0;" class="mb-0">
                                                                 <li><strong>Average Cut Width:</strong> {{ summary.avg_cut_width.toFixed(2) }}</li>
                                                             </ul>
-                                                            <ul style="list-style:none;padding-top: 9px;margin-left: 10px; font-size: 7pt;" class="mb-0">
-                                                                <li style="display: flex;align-items: center; font-size: 7pt;"><strong>Shipment Point:</strong>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Per 100 sq. yds</li>
+                                                            <ul style="list-style:none;margin-left: 10px; font-size: 6.5pt;margin-top: 0;margin-bottom: 0;" class="mb-0">
+                                                                <li style="display: flex;align-items: center; font-size: 6.5pt;"><strong>Shipment Point:</strong>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Per 100 sq. yds</li>
                                                             </ul>
                                                         </div>
                                                     </td>
@@ -394,40 +379,30 @@
                                                 <tr>
                                                     <td colspan="5">
                                                         <div style="display:flex;justify-content: space-between;">
-                                                            <ul style="list-style:none;margin-right:10px;">
+                                                            <ul  class="mb-0" style="list-style:none;margin-right:10px;margin-top: 0;margin-bottom: 0;">
                                                                 <li><b>Action:</b></li>
                                                             </ul>
 
                                                             <ul style="list-style:none;margin-right:10px;" class="mb-0">
-                                                                <li style="border-bottom:1px solid black;text-align:center; font-size: 7pt;">Total Defect Point X 36 X 100 :</li>
-                                                                <li style="text-align:center; font-size: 7pt;">Sample Yds X Cuttable Width:</li>
+                                                                <li style="border-bottom:1px solid black;text-align:center; font-size: 6.5pt;">Total Defect Point X 36 X 100 :</li>
+                                                                <li style="text-align:center; font-size: 6.5pt;">Sample Yds X Cuttable Width:</li>
                                                             </ul>
                                                             <ul style="list-style:none;" class="mb-0">
-                                                                <li style="border-bottom:1px solid black;text-align:center; font-size: 7pt;">{{ resultData.total_defect_points }} X 3600</li>
-                                                                <li style="text-align:center; font-size: 7pt;">{{ resultData.total_inspected_yds }} X {{ resultData.total_avg_width }}<i v-if="resultData.total_avg_width">"</i></li>
+                                                                <li style="border-bottom:1px solid black;text-align:center; font-size: 6.5pt;">{{ resultData.total_defect_points }} X 3600</li>
+                                                                <li style="text-align:center; font-size: 6.5pt;">{{ resultData.total_inspected_yds }} X {{ resultData.total_avg_width }}<i v-if="resultData.total_avg_width">"</i></li>
                                                             </ul>
-                                                            <ul style="list-style:none;padding-top: 10px;margin-left: 10px; font-size: 7pt;" class="mb-0">
-                                                                <li> = {{ resultData.total_point }}% <span style="margin-left:10px; font-size: 7pt;">Average defect point per 100 square yds</span></li>
+                                                            <ul style="list-style:none;margin-left: 10px; font-size: 6.5pt;" class="mb-0">
+                                                                <li> = {{ resultData.total_point }}% <span style="margin-left:10px; font-size: 6.5pt;">Average defect point per 100 square yds</span></li>
                                                             </ul>
-                                                            <ul style="list-style:none;padding-top: 9px;margin-left: 10px; font-size: 7pt;" class="mb-0">
-                                                                <!-- <li style="display: flex;align-items: center; font-size: 7pt;">
-                                                                    <template v-if="printResult">
-                                                                        <span v-html="printResult"></span>
-                                                                    </template>
-                                                                </li> -->
-                                                                <template v-if="results.length == 1">
-                                                                    <li v-if="results[0].is_passed == 1">
-                                                                        <span style="width:50px;height:20px;display:flex;justify-content:center;align-items:center;border:2px solid green;color:green; font-size: 7pt;">Pass</span>
+                                                            <ul style="list-style:none;margin-left: 10px; font-size: 6.5pt;" class="mb-0">
+
+                                                                <template v-if="results.length > 0">
+                                                                    <li v-if="results.filter(item => item.result === 'Pass').length === results.length">
+                                                                        <span style="width:50px;height:20px;display:flex;justify-content:center;align-items:center;border:2px solid green;color:green; font-size: 6.5pt;">Pass</span>
                                                                     </li>
-                                                                    <li v-if="results[0].is_passed == 0">
-                                                                        <span style="width:50px;height:20px;display:flex;justify-content:center;align-items:center;border:2px solid red;color:red; font-size: 7pt;">Fail</span>
+                                                                    <li v-if="results.filter(item => item.result === 'Fail').length > 0">
+                                                                        <span style="width:50px;height:20px;display:flex;justify-content:center;align-items:center;border:2px solid red;color:red; font-size: 6.5pt;">Fail</span>
                                                                     </li>
-                                                                    <!-- <li v-if="parseInt(resultData.inspection_result) === 1" >
-                                                                        <span style="width:50px;height:20px;display:flex;justify-content:center;align-items:center;border:2px solid green;color:green; font-size: 7pt;">Pass</span>
-                                                                    </li>
-                                                                    <li v-if="parseInt(resultData.inspection_result) === 2" style="display: flex;align-items: center; font-size: 7pt;">
-                                                                        <span style="width:50px;height:20px;display:flex;justify-content:center;align-items:center;border:2px solid red;color:red; font-size: 7pt;">Fail</span>
-                                                                    </li> -->
                                                                 </template>
 
                                                             </ul>
@@ -479,7 +454,7 @@
                                 </div> -->
 
                                 <div class="col-md-12 pt-0 pb-0">
-                                    <table class="table table-bordered page-break-here" style="width: 100%;" :class="results.length == 1 ? 'hidden-print' : ''">
+                                    <table class="table table-bordered page-break-here" style="width: 100%;" :class="results.length > 0 ? 'hidden-print' : ''">
                                         <template v-if="results.length > 0">
                                             <thead>
                                                 <tr>
@@ -487,17 +462,18 @@
                                                 </tr>
                                                 <tr>
                                                     <th colspan="1">Color</th>
+                                                    <th colspan="1">Article</th>
                                                     <th colspan="1">Result</th>
-                                                    <th colspan="1">Binable</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 <tr v-for="(result, k) in results" :key="k">
                                                     <td colspan="1" style="border: 1px solid #ccc;">{{ result.clr_addt_name }} ({{ result.clr_name }})</td>
-                                                    <td colspan="1" style="border: 1px solid #ccc;">
-                                                        <div>
-                                                            <div>{{ result.result }}</div>
-                                                            <template v-if="result.id == null">
+                                                    <td colspan="1" style="border: 1px solid #ccc;">{{ result.art_name }}</td>
+                                                    <td colspan="1" style="border: 1px solid #ccc;" class="py-2">
+                                                        <div style="display:flex;justify-content: center;align-items: center;">
+
+                                                            <template v-if="!['Pass','Fail'].includes(result.result)">
                                                                 <div style="display: inline-flex;">
                                                                     <div style="padding: 0 10px;">
                                                                         <input type="radio" :id="`pass_${k}`" :name="`result_${k}`" v-model="results[k].is_passed" value="1" checked />
@@ -509,7 +485,7 @@
                                                                         <label :for="`fail_${k}`">Fail</label>
                                                                     </div>
                                                                 </div>
-                                                                <div>
+                                                                <div class="ml-3">
                                                                     <button
                                                                         type="button"
                                                                         class="btn btn-sm btn-primary hidden-print"
@@ -520,9 +496,12 @@
                                                                         :data-original-title="getData.input.clr_id == null ? 'Pass This Challan' : 'Pass This Color'"
                                                                         style="font-size: 14px"
                                                                     >
-                                                                        Generate Result
+                                                                       <i v-if="passChallanLoading && result_index === k" class="fa fa-spinner fa-spin"></i> Generate Result
                                                                     </button>
                                                                 </div>
+                                                            </template>
+                                                            <template v-else>
+                                                                {{ result.result }}
                                                             </template>
                                                         </div>
 
@@ -541,7 +520,7 @@
                                                             </button>
                                                         </template> -->
                                                     </td>
-                                                    <td colspan="1">
+                                                    <!-- <td colspan="1">
                                                         <template v-if="result.binable_status == 'non binable'">
                                                             <button class="btn btn-sm btn-warning" @click="markAsBinable(result.id)">Mark as Binable</button>
                                                         </template>
@@ -551,7 +530,7 @@
                                                         <template v-else>
                                                             <span class="badge badge-sm badge-default">N/a</span>
                                                         </template>
-                                                    </td>
+                                                    </td> -->
                                                 </tr>
                                             </tbody>
                                         </template>
@@ -560,9 +539,9 @@
                                         <tbody>
 
                                             <tr style="align-items: center;">
-                                                <template v-if="results.length > 1">
-                                                    <td width="10%" style="font-size: 7pt;"><b style="font-size: 7pt;">Comment:</b></td>
-                                                    <td width="25%" style="font-size: 7pt;">
+                                                <template v-if="results.length > 0">
+                                                    <td width="10%" style="font-size: 6.5pt;"><b style="font-size: 7pt;">Comment:</b></td>
+                                                    <td width="25%" style="font-size: 6.5pt;">
 
                                                             <span>{{ resultData.comment }}</span>
                                                         <!-- <template v-if="results.length == 1">
@@ -573,12 +552,12 @@
                                                 <template v-else>
                                                     <td colspan="2"></td>
                                                 </template>
-                                                <template v-if="results.length == 1">
+                                                <template v-if="results.length > 0">
                                                     <td class="pb-1" width="5%" style="font-size: 7pt;padding-top: 0px;"><b style="font-size: 7pt;">Remarks:</b></td>
-                                                    <td width="60%" style="font-size: 7pt;margin-left:15px;">
+                                                    <td width="60%" style="font-size: 6.5pt;margin-left:15px;">
                                                         <div class="form-group row mb-0" v-if="!editing">
                                                             <div class="col-md-9" style="padding-left: 20px;">
-                                                                <p class="form-control border-1" style="align-items: center;border-radius: 5px;background-color: #d7dbda;margin-top: 0px;">
+                                                                <p style="margin-top: 3px;font-size:6.5pt;">
                                                                     {{ editedRemarks != null && editedRemarks.length > 0 ? editedRemarks : results[0].notes ? results[0].notes : ' ' }}
                                                                 </p>
                                                             </div>
@@ -998,6 +977,7 @@ export default {
             base_url: window.location.origin,
             loader: true,
             availableColumnSection: false,
+            result_index:null,
             // resultData: [],
             summary: {},
             getData: [],
@@ -1135,14 +1115,15 @@ export default {
         },
         async editComment() {
             // console.log(this.results.length);
-            if (this.results.length == 1) {
+            if (this.results.length > 0) {
                 try {
                     this.updating = true;
-                    const inspectionIds = this.resultData.fabric_inspection[0].map(item => item.id);
+                    // const inspectionIds = this.resultData.fabric_inspection[0].map(item => item.id);
                     const response = await axios.post(`${window.location.origin}/store_inventory/inspection/four-point-inspection-comment-update`, {
-                        inspectionIds: inspectionIds,
+                        gi_id: this.resultData.id,
                         remarks: this.editedRemarks,
-                        clr_id: this.results[0].clr_id
+                        unit_id:this.fields.unit[0]
+                        // clr_id: this.results[0].clr_id
                     });
                     this.resultData.fabric_inspection[0][0].remarks = this.editedRemarks;
                     this.editing = false;
@@ -1329,6 +1310,7 @@ export default {
 
         async passThisChallanByClr(resultKey) {
             if (confirm(`Are you sure to generate four point inspection result for this color challan?`)) {
+                this.result_index = resultKey;
                 this.passChallanLoading = true;
                 let url = window.location.origin + '/store_inventory/reports/four-point-inspection/pass-this-challan'
                 // this.$parent.fields.clr_id = clr
@@ -1337,23 +1319,29 @@ export default {
                 let result = this.results[resultKey];
                 await axios.post(url, { ...fields, ...{result: result}})
                     .then(res => {
-                        $.notify(res.data.message, res.data.type);
-                        this.results = this.results.map(result => {
-                            if(result.clr_id == res.data.data.results[0].clr_id) {
-                                result.binable = res.data.data.results[0].binable;
-                                result.binable_status = res.data.data.results[0].binable_status;
-                                result.id = res.data.data.results[0].id;
-                                result.is_passed = res.data.data.results[0].is_passed;
-                                result.result = res.data.data.results[0].result;
-                            }
+                        this.passChallanLoading = false;
+                        $.notify(res.data.message, res.data.status);
+                        if(res.data.status === 'success')
+                        {
+                            this.results[resultKey].result = parseInt(this.results[resultKey].is_passed) === 1 ? 'Pass' : 'Fail';
+                        }
+                        this.result_index = null;
+                        // this.results = this.results.map(result => {
+                        //     if(result.clr_id == res.data.data.results[0].clr_id) {
+                        //         result.binable = res.data.data.results[0].binable;
+                        //         result.binable_status = res.data.data.results[0].binable_status;
+                        //         result.id = res.data.data.results[0].id;
+                        //         result.is_passed = res.data.data.results[0].is_passed;
+                        //         result.result = res.data.data.results[0].result;
+                        //     }
 
-                            return result;
-                        });
+                        //     return result;
+                        // });
                         // let index = this.results.findIndex(r => r.clr_id = res.data.data.results[0].clr_id);
                         // this.results[index] = res.data.data.results[0];
                         // // this.results = res.data.data.results;
-                        this.passChallanLoading = false;
-                        this.getData.data.inspection_result = res.data.data.report.inspection_result;
+
+                        // this.getData.data.inspection_result = res.data.data.report.inspection_result;
 
                         this.$emit('fetch-again');
                     })

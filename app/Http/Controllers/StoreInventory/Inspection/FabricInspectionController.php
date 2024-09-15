@@ -110,47 +110,49 @@ class FabricInspectionController extends Controller
     function dataTable(Request $request)
     {
         DB::enableQueryLog();
-        $query = DB::table('mbm_store_inventory.st_inspection_fabric AS f')
+        $query = DB::table('mbm_store_inventory.fabric_color_rolls AS f')
         ->select(
-            'o.order_code',
-            'im.inv_no',
+            // 'o.order_code',
+            'g.receiver_unit_id',
             'g.id as gate_in_id',
             'g.challan_no',
             'f.stl_id',
-            'f.after_clr_group_id',
-            'f.after_clr_group_name',
-            'f.after_clr_group_code',
-            'f.after_clr_group_name as ref_clr_name',
+            'f.aw_clr_id',
+            'f.aw_clr_name',
+            'f.aw_clr_code',
+            'f.aw_clr_name as ref_clr_name',
             'g.package',
-            'f.inspection_entry_status',
+            // 'f.inspection_entry_status',
+            'f.wash_shrinkage_status',
             'g.mr_buyer_b_id',
             'g.mr_buyer_b_id as b_id',
             'g.id as gate_id',
             'g.shrinkage_sheet',
             'g.mr_supplier_id',
-            DB::raw("CONCAT(CONCAT(gid.gate_in_id,'_',CONCAT(f.after_clr_group_id,'_',CONCAT(REPLACE(f.after_clr_group_name,' ','_'),'_',f.after_clr_group_code))),'_',gid.art_id,'_',f.stl_id) as ref_code"),
-            DB::raw("CONCAT_WS('-', g.id, f.after_clr_group_id, gid.art_id, f.stl_id) as gca"),
-            DB::raw("CONCAT_WS('-', 'g', g.id, 'c', f.after_clr_group_id, 'a', gid.art_id, 's', f.stl_id, 'o', f.order_id) as gcaso"),
-            'gid.art_id',
+            DB::raw("CONCAT_WS('-', g.id, f.aw_clr_id, f.art_id) as ref_code"),
+            // DB::raw("CONCAT_WS('-', g.id, f.after_clr_group_id, gid.art_id, f.stl_id) as gca"),
+            DB::raw("CONCAT_WS('-', 'g', g.id, 'c', f.aw_clr_id, 'a', f.art_id, 's', f.stl_id, 'o', f.order_id) as gcaso"),
+            'f.art_id',
             DB::raw("ROUND(SUM(f.inv_yds), 2) as total_inv_yds"),
             DB::raw("COUNT(f.id) as total_roll"),
             DB::raw("f.id as roll_id")
         )
-        ->leftJoin('mr_order_entry as o', 'o.order_id', 'f.order_id')
-        ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'f.gi_child_id', 'gid.id')
-        ->leftJoin('mbm_store_inventory.gate_in AS g', 'gid.gate_in_id', 'g.id')
-        ->leftJoin('mbmcomm.import_master AS im', 'gid.import_master_id', 'im.id')
-        ->whereNotNull('f.gi_child_id')
-        ->whereNotNull('f.clr_id')
-        ->whereNotNull('f.reference_clr_code')
+        // ->leftJoin('mr_order_entry as o', 'o.order_id', 'f.order_id')
+        // ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'f.gi_child_id', 'gid.id')
+        ->leftJoin('mbm_store_inventory.gate_in AS g', 'f.gi_id', 'g.id')
+        // ->leftJoin('mbmcomm.import_master AS im', 'gid.import_master_id', 'im.id')
+        // ->whereNotNull('f.gi_id')
+        // ->whereNotNull('f.clr_id')
+        // ->whereNotNull('f.reference_clr_code')
+        
         ->whereIn('g.receiver_unit_id', auth()->user()->unit_permissions())
         ->groupBy('ref_code')
         ->orderBy('f.id', 'desc')
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->where('g.challan_no', 'like', "%{$request->search}%")
-       ->orWhere('im.inv_no', 'like', "%{$request->search}%")
-                ->orWhere('f.after_clr_group_name', 'like', "%{$request->search}%");
+       ->orWhere('g.inv_no', 'like', "%{$request->search}%")
+                ->orWhere('f.aw_clr_name', 'like', "%{$request->search}%");
                 // ->orWhere('g.package', $request->search);
             });
         })
@@ -167,7 +169,7 @@ class FabricInspectionController extends Controller
                                 $filteredArticleIds = $articleList->filter(function ($shortname) use ($value) {
                                     return stripos($shortname, $value) !== false;
                                 })->keys()->toArray();
-                                $q->whereIn('gid.art_id', $filteredArticleIds);
+                                $q->whereIn('f.art_id', $filteredArticleIds);
                                 break;
                             case 'mr_supplier_id':
                                 $supplierList = collect(supplier_by_id())->pluck('sup_name', 'sup_id');
@@ -185,10 +187,10 @@ class FabricInspectionController extends Controller
                                 $q->whereIn('g.mr_buyer_b_id', $filteredBuyerIds);
                                 break;
                             case 'ref_clr_name':
-                                $q->where('f.after_clr_group_name', 'like', "%{$value}%");
+                                $q->where('f.aw_clr_name', 'like', "%{$value}%");
                                 break;
                             case 'inv_no':
-                                $q->where('im.inv_no', 'LIKE', "%$value%");
+                                $q->where('g.inv_no', 'LIKE', "%$value%");
                                 break;
                             case 'package':
                                 $q->where('g.package', '=', $value);
@@ -204,7 +206,7 @@ class FabricInspectionController extends Controller
                 }
             }                
         });
-        // $query->get();
+        // return $query->get();
         // dd(DB::getQueryLog());
         
         // Initial and Paginated HTTP Response

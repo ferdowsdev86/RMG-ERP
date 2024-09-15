@@ -1,11 +1,20 @@
 <template>
     <div class="row">
-        <div class="col-md-12">
-            <div class="panel panel-info">
-                <div class="panel-body pb-0">
-                    <div class="row">
-
-                        <div class="col-sm-4 col-md-2 px-1">
+        <div class="col-sm-12">
+            <div class="panel panel-info px-1">
+                <div class="row">
+                    <div class="col-md-2 pb-0 pl-4" v-if="!loader">
+                        <div class="form-group m-0 has-float-label select-search-group">
+                            <v-select
+                                v-model="limit"
+                                :options="per_page_data" @input="getData()"
+                            ></v-select>
+                            <label for="po_id">Show</label>
+                        </div>
+                    </div>
+                    <div class="col-md-7 pb-0" v-if="!loader">
+                        <div class="row">
+                            <div class="col-sm-4 col-md-4 px-1">
                             <div class="form-group m-0 has-float-label select-search-group">
                                 <v-select
                                     v-model="query.challan_no"
@@ -57,18 +66,18 @@
                             </div>
                         </div>
 
-                        <div class="col-sm-4 col-md-4">
+                        <div class="col-sm-4 col-md-2">
                             <div class="form-group m-0 text-center pull-right">
                                 <button
                                     type="button"
-                                    class="btn btn-success btn-sm mr-3" title="Search"
+                                    class="btn btn-outline-success btn-sm mr-3" title="Search"
                                     @click="getData()"
                                 >
                                     <i class="fa fa-search"></i>
                                 </button>
                                 <button
                                     type="button"
-                                    class="btn btn-danger btn-sm" title="Reset"
+                                    class="btn btn-outline-danger btn-sm" title="Reset"
                                     @click="reload()"
                                 >
                                     <i class="fa fa-refresh"></i>
@@ -76,50 +85,9 @@
                             </div>
                         </div>
 
-                    </div>
-                </div>
-            </div>
-        </div>
-        <br>
-        <div class="col-sm-12">
-            <div class="panel panel-info px-1">
-                <div class="row">
-                    <div class="col-md-2 pb-0 pl-4" v-if="!loader">
-                        <div class="form-group m-0 has-float-label select-search-group">
-                            <v-select
-                                v-model="limit"
-                                :options="per_page_data" @input="getData()"
-                            ></v-select>
-                            <label for="po_id">Show</label>
                         </div>
                     </div>
-                    <div class="col-md-6 pb-0" v-if="!loader">
-                        <!-- <button
-                            type="button"
-                            class="btn btn-md btn-primary hidden-print mr-3"
-                            @click="printReport"
-                            data-toggle="tooltip"
-                            data-placement="top"
-                            title=""
-                            data-original-title="Print Report"
-                            style="font-size: 14px;"
-                        >
-                            <i class="las la-print"></i>
-                        </button>
-
-                        <a
-                            :href="urldata"
-                            target="_blank"
-                            class="btn btn-md btn-info hidden-print mr-3"
-                            id="excel"
-                            data-toggle="tooltip"
-                            data-placement="top"
-                            title=""
-                            data-original-title="Excel Download"
-                            ><i class="fa fa-file-excel-o"></i
-                        ></a> -->
-                    </div>
-                    <div class="col-md-4 pb-0 pr-4" v-if="!loader">
+                    <div class="col-md-3 pb-0 pr-4" v-if="!loader">
                         <div class="icon-input col-md-4 p-0 float-right">
                             <input autofocus ref="barcode" class="form-control float-right" style="width: 250px" type="text"
                                 v-model="barcode" @input="getfabricRollDataBySearch" @keyup="getfabricRollDataBySearch" placeholder="Search By Barcode..." />
@@ -153,25 +121,32 @@
                             <thead>
                                 <tr>
                                     <th class="sticky_head text-center">SL</th>
-                                    <td class="sticky_head text-center">Challan No.</td>
                                     <td class="sticky_head text-center">
-                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'clr_name')].value" @keyup.enter="getData(1)" placeholder="color" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'unit')].value" @keyup.enter="getData(1)" placeholder="Unit" style="background-color: rgb(255, 255, 255);width: 50px;" class="form-control">
+                                    </td>
+                                    <td class="sticky_head text-center" style="white-space: nowrap;">Challan No.</td>
+
+                                    <td class="sticky_head text-center">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'clr_name')].value" @keyup.enter="getData(1)" placeholder="Color" style="background-color: rgb(255, 255, 255);width: 100%;" class="form-control">
                                     </td>
                                     <td class="sticky_head text-center">
-                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'lot_no')].value" @keyup.enter="getData(1)" placeholder="Lot No." style="background-color: rgb(255, 255, 255);" class="form-control">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'art_name')].value" @keyup.enter="getData(1)" placeholder="Article Name" style="background-color: rgb(255, 255, 255);width: 100%;" class="form-control">
                                     </td>
                                     <td class="sticky_head text-center">
-                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'sup_roll_no')].value" @keyup.enter="getData(1)" placeholder="Sup Roll No." style="background-color: rgb(255, 255, 255);" class="form-control">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'lot_no')].value" @keyup.enter="getData(1)" placeholder="Lot No." style="background-color: rgb(255, 255, 255);width:50px;" class="form-control">
+                                    </td>
+                                    <td class="sticky_head text-center">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'sup_roll_no')].value" @keyup.enter="getData(1)" placeholder="Sup Roll No." style="background-color: rgb(255, 255, 255);width:100px;" class="form-control">
                                     </td>
                                     <td class="sticky_head text-center" style="width: 100px;">Roll No.</td>
                                     <td class="sticky_head text-center">
-                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'act_yds')].value" @keyup.enter="getData" placeholder="Yds" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'act_yds')].value" @keyup.enter="getData" placeholder="Yds" style="background-color: rgb(255, 255, 255);width: 80px;" class="form-control">
                                     </td>
                                     <td class="sticky_head text-center">
-                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'inv_width')].value" @keyup.enter="getData(1)" placeholder="Inv Width" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'inv_width')].value" @keyup.enter="getData(1)" placeholder="Inv Width" style="background-color: rgb(255, 255, 255);width: 80px;" class="form-control">
                                     </td>
                                     <td class="sticky_head text-center">
-                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'act_width')].value" @keyup.enter="getData(1)" placeholder="Act. Width" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'act_width')].value" @keyup.enter="getData(1)" placeholder="Act. Width" style="background-color: rgb(255, 255, 255);width: 80px;" class="form-control">
                                     </td>
                                     <td class="sticky_head text-center">Total Point</td>
                                     <td class="sticky_head text-center">Point/100sq.yds</td>
@@ -185,7 +160,7 @@
                                             label="label"
                                             :reduce="(status) => status.value"
                                             @input="getData(1)"
-                                            placeholder="Choose a status"
+                                            placeholder="Status"
                                             style="min-width: 90px;"
                                         ></v-select>
                                     </td>
@@ -199,12 +174,13 @@
                                             label="label"
                                             :reduce="(result_label) => result_label.value"
                                             @input="getData(1)"
-                                            placeholder="Choose a result label"
+                                            placeholder="Result"
                                             style="min-width: 90px;"
                                         ></v-select>
                                     </td>
                                     <td class="sticky_head text-center">Inspection Date</td>
                                     <td class="sticky_head text-center">Inspected By</td>
+                                    <td class="sticky_head text-center">Action</td>
                                 </tr>
                             </thead>
                             <tbody>
@@ -214,25 +190,25 @@
                                 <template v-if="tableData.length">
                                     <tr v-for="(item,i) in tableData" :key="i">
                                         <td class="text-center">{{ i+1 }}</td>
-                                        <td class="text-center">{{ item.challan_no }}</td>
-                                        <td class="text-center">{{ item.clr_name }}</td>
+                                        <td class="text-center" style="white-space: nowrap;">{{ item.unit }}</td>
+                                        <td class="text-center px-2" style="white-space: nowrap;">{{ item.challan_no }}</td>
+                                        <td class="text-center px-2" style="white-space: nowrap;">{{ item.clr_name }}</td>
+                                        <td class="text-center px-2" style="white-space: nowrap;">{{ item.art_name }}</td>
                                         <td class="text-center">{{ item.lot_no }}</td>
-                                        <td class="text-center">{{ item.sup_roll_no }}</td>
-                                        <td class="text-center">
-                                            <!-- <a class="text-primary" @click="showInspectionDetails(item)">{{ item.roll_no }}</a> -->
-                                            {{ item.roll_no }}
-                                            <a style="padding: 0.15rem 0.2rem;" class="btn btn-primary" @click="showInspectionDetails(item)"><i class="las la-eye"></i></a>
-                                            <a style="padding: 0.15rem 0.2rem;" class="btn btn-info" @click="getfabricRollData(item.roll_no)"><i class="las la-edit"></i></a>
+                                        <td class="text-center px-2" style="white-space: nowrap;">{{ item.sup_roll_no }}</td>
+                                        <td class="text-center text-primary px-2" style="white-space: nowrap;"><span  @click="showInspectionDetails(item)" style="cursor: pointer;">{{ item.roll_no }}</span></td>
+                                        <td class="text-center px-2">{{ item.fabric_length ?? 0 }}</td>
+                                        <td class="text-center px-2">{{ item.inv_width }}</td>
+                                        <td class="text-center px-2">{{ item.act_width }}</td>
+                                        <td class="text-center px-2">{{ item.total_point }}</td>
+                                        <td class="text-center px-2">{{ item.avg_point }}%</td>
+                                        <td class="text-center px-2"  style="white-space: nowrap;" :class="parseInt(item.inspection_status) === 1 ? 'bg-success text-white' : ''">{{ item.inspection_status_label }}</td>
+                                        <td class="text-center px-2" :class="item.result_bg"  style="white-space: nowrap;">{{ item.result_label }}</td>
+                                        <td class="text-center px-2" style="white-space: nowrap;">{{ item.inspection_date }}</td>
+                                        <td class="text-center px-2"  style="white-space: nowrap;">{{ item.name }}</td>
+                                        <td class="text-center px-2">
+                                            <button type="button" class="btn btn-primary btn-sm edit-btn" @click="getfabricRollData(item.roll_no)"><i class="las la-edit"></i></button>
                                         </td>
-                                        <td class="text-center">{{ item.fabric_length ?? 0 }}</td>
-                                        <td class="text-center">{{ item.inv_width }}</td>
-                                        <td class="text-center">{{ item.act_width }}</td>
-                                        <td class="text-center">{{ item.total_point }}</td>
-                                        <td class="text-center">{{ item.avg_point }}%</td>
-                                        <td class="text-center" :class="parseInt(item.inspection_status) === 1 ? 'bg-success text-white' : ''">{{ item.inspection_status_label }}</td>
-                                        <td class="text-center" :class="item.result_bg">{{ item.result_label }}</td>
-                                        <td class="text-center">{{ item.inspection_date }}</td>
-                                        <td class="text-center">{{ item.name }}</td>
                                     </tr>
                                 </template>
                             </tbody>
@@ -252,7 +228,7 @@
 
         <!-- Start :: Roll List Modal -->
         <div id="right_modal_item" v-if="fabricEditModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);z-index:999;">
-            <div class="modal-dialog modal-lg right-modal-width-100" role="document" >
+            <div class="modal-dialog modal-lg" role="document" style="width:100% !important;">
                 <div class="modal-content">
                     <div class="modal-header">
                         <a class="view prev_btn-job" @click="fabricEditModal = false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
@@ -289,7 +265,7 @@
                                     </div>
                                     <div class="row" v-else>
                                         <div class="col-md-12">
-                                            <table class="table table-bordered">
+                                            <table class="table table-bordered table-sm">
                                                 <tbody>
                                                     <tr>
                                                         <td style="height:40px;verticle-align:top;border-top: 1px solid white;border-left: 1px solid white;border-right: 1px solid white;text-align:center;" colspan="4">
@@ -303,7 +279,7 @@
                                                         <td>{{ fabricInputs.inv_no }}</td>
                                                     </tr>
                                                     <tr>
-                                                        <td><b>Mill</b></td>
+                                                        <td><b>Supplier</b></td>
                                                         <td>{{ fabricInputs.sup_name }}</td>
                                                         <td><b>Buyer</b></td>
                                                         <td>{{ fabricInputs.b_shortname }}</td>
@@ -426,34 +402,34 @@
                                                         </td>
                                                         <td class="text-center" :class="parseInt(fabric_defect.first_point) > 0 ? 'table-warning' : ''" style="padding: 20px 10px;">
                                                             <div class="w-100 btn-gp">
-                                                                <button type="button" class="btn btn-danger btn-sm" @click="fabric_defect.first_point--;calculate_first_point()" :disabled="parseInt(fabric_defect.first_point) === 0 ? true : false"><i class="fa fa-chevron-down"></i></button>
+                                                                <button type="button" class="btn btn-outline-danger btn-sm" @click="fabric_defect.first_point--;calculate_first_point()" :disabled="parseInt(fabric_defect.first_point) === 0 ? true : false"><i class="fa fa-chevron-down"></i></button>
                                                                 <!-- <input type="text" :id="`1p_${i}`" class="form-control text-center bg-white" v-model="fabric_defect.first_point" min="0" style="border:0;" readonly> -->
                                                                 <span>{{ fabric_defect.first_point }}</span>
-                                                                <button type="button" class="btn btn-success btn-sm" @click="fabric_defect.first_point++;calculate_first_point()"><i class="fa fa-chevron-up"></i></button>
+                                                                <button type="button" class="btn btn-outline-success btn-sm" @click="fabric_defect.first_point++;calculate_first_point()"><i class="fa fa-chevron-up"></i></button>
                                                             </div>
                                                         </td>
                                                         <td class="text-center" :class="parseInt(fabric_defect.second_point) > 0 ? 'table-warning' : ''" style="padding: 20px 10px;">
                                                             <div class="w-100 btn-gp">
-                                                                <button type="button" class="btn btn-danger btn-sm" @click="fabric_defect.second_point--;calculate_second_point()" :disabled="parseInt(fabric_defect.second_point) === 0 ? true : false"><i class="fa fa-chevron-down"></i></button>
+                                                                <button type="button" class="btn btn-outline-danger btn-sm" @click="fabric_defect.second_point--;calculate_second_point()" :disabled="parseInt(fabric_defect.second_point) === 0 ? true : false"><i class="fa fa-chevron-down"></i></button>
                                                                 <!-- <input type="text" :id="`2p_${i}`" class="form-control text-center bg-white" v-model="fabric_defect.second_point" min="0" style="border:0;" readonly> -->
                                                                 <span>{{ fabric_defect.second_point }}</span>
-                                                                <button type="button" class="btn btn-success btn-sm" @click="fabric_defect.second_point++;calculate_second_point()"><i class="fa fa-chevron-up"></i></button>
+                                                                <button type="button" class="btn btn-outline-success btn-sm" @click="fabric_defect.second_point++;calculate_second_point()"><i class="fa fa-chevron-up"></i></button>
                                                             </div>
                                                         </td>
                                                         <td class="text-center" :class="parseInt(fabric_defect.third_point) > 0 ? 'table-warning' : ''" style="padding: 20px 10px;">
                                                             <div class="w-100 btn-gp">
-                                                                <button type="button" class="btn btn-danger btn-sm" @click="fabric_defect.third_point--;calculate_third_point()" :disabled="parseInt(fabric_defect.third_point) === 0 ? true : false"><i class="fa fa-chevron-down"></i></button>
+                                                                <button type="button" class="btn btn-outline-danger btn-sm" @click="fabric_defect.third_point--;calculate_third_point()" :disabled="parseInt(fabric_defect.third_point) === 0 ? true : false"><i class="fa fa-chevron-down"></i></button>
                                                                 <!-- <input type="text" :id="`3p_${i}`" class="form-control text-center bg-white" v-model="fabric_defect.third_point" min="0" style="border:0;" readonly> -->
                                                                 <span>{{ fabric_defect.third_point }}</span>
-                                                                <button type="button" class="btn btn-success btn-sm" @click="fabric_defect.third_point++;calculate_third_point()"><i class="fa fa-chevron-up"></i></button>
+                                                                <button type="button" class="btn btn-outline-success btn-sm" @click="fabric_defect.third_point++;calculate_third_point()"><i class="fa fa-chevron-up"></i></button>
                                                             </div>
                                                         </td>
                                                         <td class="text-center" :class="parseInt(fabric_defect.fourth_point) > 0 ? 'table-warning' : ''" style="padding: 20px 10px;">
                                                             <div class="w-100 btn-gp">
-                                                                <button type="button" class="btn btn-danger btn-sm" @click="fabric_defect.fourth_point--;calculate_fourth_point()" :disabled="parseInt(fabric_defect.fourth_point) === 0 ? true : false"><i class="fa fa-chevron-down"></i></button>
+                                                                <button type="button" class="btn btn-outline-danger btn-sm" @click="fabric_defect.fourth_point--;calculate_fourth_point()" :disabled="parseInt(fabric_defect.fourth_point) === 0 ? true : false"><i class="fa fa-chevron-down"></i></button>
                                                                 <!-- <input type="text" :id="`4p_${i}`" class="form-control text-center bg-white" v-model="fabric_defect.fourth_point" min="0" style="border:0;" readonly> -->
                                                                 <span>{{ fabric_defect.fourth_point }}</span>
-                                                                <button type="button" class="btn btn-success btn-sm" @click="fabric_defect.fourth_point++;calculate_fourth_point()"><i class="fa fa-chevron-up"></i></button>
+                                                                <button type="button" class="btn btn-outline-success btn-sm" @click="fabric_defect.fourth_point++;calculate_fourth_point()"><i class="fa fa-chevron-up"></i></button>
                                                             </div>
                                                         </td>
                                                     </tr>
@@ -481,8 +457,8 @@
                             </div>
                             <div class="modal-footer">
                                 <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="fabricEditModal = false"><i class="fa fa-times-circle-o"></i> Close</button>
-                                <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="save()">
-                                <i class="fa fa-check-circle"></i> Confirm &amp; Save</button>
+                                <button :disabled="btnDisable" type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="save()">
+                               <i class="fa fa-spinner fa-spin" v-if="btnLoader"></i> <i v-else class="fa fa-check-circle"></i> Confirm &amp; Save</button>
                             </div>
                         </form>
                     </div>
@@ -493,7 +469,7 @@
 
          <!-- Start :: View Modal -->
         <div id="right_modal_item" v-if="viewModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);z-index:999;">
-            <div class="modal-dialog modal-lg right-modal-width-100" role="document" >
+            <div class="modal-dialog modal-lg" role="document"  style="width:100% !important;">
                 <div class="modal-content">
                     <div class="modal-header">
                         <a class="view prev_btn-job" @click="viewModal = false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
@@ -510,10 +486,10 @@
                                 <div class="container-fluid pt-3">
                                     <div class="row">
                                         <div class="col-md-12">
-                                            <table class="table table-bordered">
+                                            <table class="table table-bordered table-sm">
                                                 <tbody>
                                                     <tr>
-                                                        <td style="height:40px;verticle-align:top;border-top: 1px solid white;border-left: 1px solid white;border-right: 1px solid white;text-align:center;" colspan="4">
+                                                        <td style="height:40px;vertical-align: top;border-top: 1px solid white;border-left: 1px solid white;border-right: 1px solid white;text-align:center;" colspan="4">
                                                         <b style="font-size:16px;">{{ viewData.hr_unit_name }}</b>
                                                         </td>
                                                     </tr>
@@ -524,7 +500,7 @@
                                                         <td>{{ viewData.inv_no }}</td>
                                                     </tr>
                                                     <tr>
-                                                        <td><b>Mill</b></td>
+                                                        <td><b>Supplier</b></td>
                                                         <td>{{ viewData.sup_name }}</td>
                                                         <td><b>Buyer</b></td>
                                                         <td>{{ viewData.b_shortname }}</td>
@@ -654,6 +630,8 @@ export default {
             url: window.location.origin,
             loader:true,
             formLoading:true,
+            btnDisable:false,
+            btnLoader:false,
             tableData:[],
             urldata:"",
             query: {
@@ -665,7 +643,7 @@ export default {
             pagination: {
                 current_page: 1
             },
-            limit:25,
+            limit:15,
             per_page_data:[5, 10, 15, 25, 50, 100, 1000, 10000, "All"],
 
             fabricEditModal:false,
@@ -680,7 +658,9 @@ export default {
             rolls:[],
             viewData:{},
             columns: [
-                { 'key': 'clr_name', 'title': "Title", 'value': null, },
+                { 'key': 'unit', 'title': "Unit", 'value': null, },
+                { 'key': 'clr_name', 'title': "Color", 'value': null, },
+                { 'key': 'art_name', 'title': "Article", 'value': null, },
                 { 'key': 'lot_no', 'title': "Lot No.", 'value': null, },
                 { 'key': 'sup_roll_no', 'title': "Sup Roll No.", 'value': null, },
                 { 'key': 'act_yds', 'title': "Yds", 'value': null, },
@@ -802,43 +782,48 @@ export default {
 
         },
         save() {
-            let self = this;
+            if(this.btnDisable)
+            {
+                return;
+            }
             let flag = true;
-            if(!self.fabricInputs.fabric_length) {
+            if(!this.fabricInputs.fabric_length) {
                 flag = false;
                 $.notify('Fabric length is required','error');
             }
-            if(!self.fabricInputs.fabric_width_first) {
+            if(!this.fabricInputs.fabric_width_first) {
                 flag = false;
                 $.notify('Fabric first width is required','error');
             }
-            if(!self.fabricInputs.fabric_width_middle) {
+            if(!this.fabricInputs.fabric_width_middle) {
                 flag = false;
                 $.notify('Fabric middle width is required','error');
             }
-            if(!self.fabricInputs.fabric_width_last) {
+            if(!this.fabricInputs.fabric_width_last) {
                 flag = false;
                 $.notify('Fabric last width is required','error');
             }
-            if(!self.fabricInputs.inspection_date) {
+            if(!this.fabricInputs.inspection_date) {
                 flag = false;
                 $.notify('Inspection date is required','error');
             }
-            if(!parseInt(self.fabricInputs.total_point) > 0) {
+            if(!parseInt(this.fabricInputs.total_point) > 0) {
                 flag = false;
                 $.notify('Please add at least one defect point','error');
             }
 
             if(flag) {
+                this.btnDisable = this.btnLoader =true;
                 axios
-                .post(`/store_inventory/inspection/four-point-inspection/store`, self.fabricInputs)
+                .post(`/store_inventory/inspection/four-point-inspection/store`, this.fabricInputs)
                 .then(res => {
+                    this.btnDisable = this.btnLoader =false;
                     if(res.data.type == 'success') {
-                        self.getData();
-                        self.barcode = '';
-                        self.fabricEditModal = false;
+                        this.getData();
+                        this.barcode = '';
+                        this.fabricEditModal = false;
                         setTimeout(function () {
-                            self.$refs.barcode.focus()
+                            this.$refs.barcode.focus()
                         }, 400);
                     }
 
@@ -941,17 +926,6 @@ export default {
 };
 </script>
 
-<style>
-.style-chooser .vs__search::placeholder,
-.style-chooser .vs__dropdown-toggle,
-.style-chooser .vs__dropdown-menu {
-  color: #6c7585;
-}
-.style-chooser .vs__dropdown-menu .vs__dropdown-option {
-    color: #2a2e31;
-}
-</style>
-
 <style scoped>
 .sticky_head{
     position: sticky;
@@ -1041,4 +1015,10 @@ export default {
     align-items: center;
 }
 .btn-gp span{width:40px;}
+.edit-btn{
+    width: 25px !important;
+    height: 25px !important;
+    padding: 0px !important;
+    box-sizing: border-box !important;
+}
 </style>

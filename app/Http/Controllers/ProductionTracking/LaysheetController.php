@@ -271,7 +271,7 @@ class LaysheetController extends Controller
         if(count($rolls) > 0)
         {
             $inventory_rolls = DB::table('mbm_store_inventory.st_inventory as si')
-            ->join('mbm_store_inventory.st_inspection_fabric as f','si.roll','f.roll_no')
+            ->join('mbm_store_inventory.fabric_color_rolls as f','si.roll','f.roll_no')
             ->join('mr_order_entry as o','si.order_id','o.order_id')
             ->selectRaw("si.roll as roll_no,f.shade,f.shrinkage_group,COALESCE(si.laysheet_remaining_qty,si.qty) as qty,null as lay,
             null as used_qty,null as remaining_qty,null as short_qty,null as remarks,o.order_code,o.order_id")
@@ -287,7 +287,7 @@ class LaysheetController extends Controller
         $inventory_rolls = DB::table('mbm_store_inventory.st_issue as s')
         ->join('mbm_store_inventory.st_issue_roll as sr','s.id','sr.issue_id')
         ->join('mbm_store_inventory.st_inventory as si','sr.roll_no','si.roll')
-        ->join('mbm_store_inventory.st_inspection_fabric as f','si.roll','f.roll_no')
+        ->join('mbm_store_inventory.fabric_color_rolls as f','si.roll','f.roll_no')
         ->join('mr_material_color as c','si.clr_id','c.clr_id')
         ->join('mr_order_entry as o','si.order_id','o.order_id')
         ->selectRaw("si.roll as roll_no,f.shade,f.shrinkage_group,COALESCE(si.laysheet_remaining_qty,si.qty) as qty,null as lay,

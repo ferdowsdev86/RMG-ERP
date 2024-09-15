@@ -86,6 +86,14 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/export-PDF', 'ChallanReceivedController@exportPDF');
         Route::get('/export-Print', 'ChallanReceivedController@exportPrint');
     });
+    //Initial Inventory Fabric
+    Route::get('initial-inventory-fabric','FabricInitialInventoryController@index');
+    Route::get('initial-inventory-fabric-list','FabricInitialInventoryController@list');
+    Route::get('initial-inventory-fabric-gate-in-data/{id}','FabricInitialInventoryController@gate_in_data');
+    Route::post('initial-inventory-fabric-packing-data-store','FabricInitialInventoryController@packingDataStore');
+    Route::post('initial-inventory-fabric-head-cut-update','FabricInitialInventoryController@head_cut_roll_data_update');
+    Route::get('initial-inventory-fabric-package-roll-list/{id}','FabricInitialInventoryController@package_roll_list');
+    Route::get('initial-inventory-fabric-head-cut-excel/{gi_id}/{clr_id}', 'FabricInitialInventoryController@export_head_cut');
 
     Route::group(['prefix' => 'initial_inventory'], function () {
         Route::resource('/', InitialInventoryController::class);
@@ -117,7 +125,18 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     });
 
     /* inspection */
-    Route::group(['prefix' => 'inspection','namespace' => 'Inspection'], function(){
+    Route::group(['prefix' => 'inspection','namespace' => 'Inspection'], function() {
+        Route::group(['middleware' => ['can:Shade Shrinkage'], 'prefix' => 'shade-shrinkages'], function () {
+            /** Shade Shrinkage */
+            Route::get('/challan-invoice-seach', 'ShadeShrinkageController@challanSearch');
+            Route::post('/save-as-file', 'ShadeShrinkageController@saveAsFile');
+            Route::get('/list', 'ShadeShrinkageController@list');
+            Route::post('/save-shade-shrinkage', 'ShadeShrinkageController@saveShadeShrinkage');
+            Route::get('/get-colors-by-challans', 'ShadeShrinkageController@getColorsByChallans');
+            Route::get('/download/{hash}', 'ShadeShrinkageController@download')->name('shade-shirnkage-download');
+            Route::resource('/', 'ShadeShrinkageController', ['except' => ['show']]);
+        });
+        
         /* fabric inspection */
         Route::resource('/fabric-inspection', 'FabricInspectionController');
         Route::get('/fabric-inspection-data', 'FabricInspectionController@dataTable');
@@ -256,6 +275,11 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/report/{type}', 'WarehouseInventoryController@downloadFile');
 
     });
+
+    Route::get('wash-color-assign', 'WashColorAssignController@index');
+    Route::get('wash-color-roll', 'WashColorAssignController@roll');
+    Route::post('wash-color-roll-filter', 'WashColorAssignController@rollFilter');
+    Route::post('wash-color-update', 'WashColorAssignController@update');
 
     Route::resource('roll-update', RollUpdateController::class)->only(['index', 'store']);
 

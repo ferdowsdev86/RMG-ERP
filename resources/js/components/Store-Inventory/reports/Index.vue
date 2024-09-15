@@ -641,14 +641,18 @@ export default {
                 flag = false;
                 message = "Date fields required!";
             }
-            // if (this.fields.report_type === "four_point_inspection") {
-            //     if(this.fields.clr_id == null || this.fields.clr_id == "")
-            //     {
-            //         flag = false;
-            //         message = "Please select a color";
-            //     }
+            if (this.fields.report_type === "four_point_inspection") {
+                if(this.fields.unit.length === 0)
+                {
+                    flag = false;
+                    message = "Please select a unit";
+                }else if(this.fields.unit.length > 1)
+                {
+                    flag = false;
+                    message = "You can\'t select multiple unit";
+                }
 
-            // }
+            }
 
             this.reportShow = false;
             setTimeout(() => {

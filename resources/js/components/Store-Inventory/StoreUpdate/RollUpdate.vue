@@ -53,6 +53,29 @@
                 <div v-if="summary_expand" class="panel-body">
                     <div class="row">
                         <div class="col-7">
+                            <h6>Order Allocation</h6>
+                            <table class="table table-bordered table-sm" id="app-table" >
+                                <thead>
+                                    <tr>
+                                        <th>Style</th>
+                                        <th>Order</th>
+                                        <th>Garment Qty</th>
+                                        <th>Consumption</th>
+                                        <th>Total Yds</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="sum in base_result.orderData">
+                                        <td>{{ sum.stl_no }}</td>
+                                        <td>{{ sum.order_code }}</td>
+                                        <td>{{ sum.qty }}</td>
+                                        <td>{{ sum.consumption }}</td>
+                                        <td>{{ Math.round(sum.qty*sum.consumption) }}</td>
+                                        
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <hr>
                             <table class="table table-bordered table-sm" id="app-table" >
                                 <tr>
                                     <th>Challan No</th>
@@ -76,21 +99,19 @@
                                     <tr>
                                         <th>Order</th>
                                         <th>Code</th>
-                                        <th>Garment Qty</th>
+                                        <!-- <th>Garment Qty</th> -->
                                         <th>Rolls</th>
                                         <th>Yds</th>
                                         <th>Shrinkage</th>
                                         <th>Shade</th>
-                                        <th>
-
-                                        </th>
+                                        <th></th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr v-for="sum in result.roll_summary">
                                         <td>{{ sum.order_no }}</td>
                                         <td>{{ sum.clr_code }}</td>
-                                        <td>{{ sum.clr_qty }}</td>
+                                        <!-- <td>{{ sum.clr_qty }}</td> -->
                                         <td>{{ sum.total_roll }}</td>
                                         <td>{{ sum.total_yds }}</td>
                                         <td>{{ sum.shrinkages }}</td>
@@ -107,6 +128,7 @@
                                     <th>Length</th>
                                     <th>Width</th>
                                     <th>Total Roll</th>
+                                    <th>Total Yds</th>
                                 </tr>
                                 <tr v-for="(sg_roll, k) in result.shrinkageWiseRoll">
                                     <td>{{ k }}</td>
@@ -125,7 +147,8 @@
                                         {{ shrinkage_sheet[k]?shrinkage_sheet[k].max_width_percentage:'' }}
                                         </span>
                                     </td>
-                                    <td>{{ sg_roll }}</td>
+                                    <td>{{ sg_roll.count }}</td>
+                                    <td>{{ sg_roll.qty }}</td>
                                 </tr>
                             </table>
                         </div>
@@ -170,10 +193,16 @@
                                             <v-select v-model="search.shades" @input="onChangeSearch()" multiple :options="result.shadeList" :reduce="item=>item" id="shades" placeholder="Shade"></v-select>
                                         </th>
                                         <th class="vertical-align" width="50">Yds</th>
-                                        <th class="vertical-align" width="80">C/Width</th>
+                                        <!-- <th class="vertical-align" width="80">C/Width</th> -->
+                                        <th class="vertical-align" width="100">
+                                            <v-select v-model="search.widths" @input="onChangeSearch()" multiple :options="result.widthList" :reduce="item=>item" id="widths" placeholder="Width"></v-select>
+                                        </th>
                                         <th class="vertical-align" width="80">B/Width</th>
-                                        <th class="vertical-align" width="80">Color</th>
+                                        <th class="vertical-align" width="150">Color</th>
                                         <th class="vertical-align" width="80">Article</th>
+                                        <th class="vertical-align" width="100">
+                                            <v-select v-model="search.groups" @input="onChangeSearch()" multiple :options="result.groupList" :reduce="item=>item" id="groups" placeholder="Group"></v-select>
+                                        </th>
                                         <th class="vertical-align" width="100">
                                             <v-select v-model="search.approved" @input="onChangeSearch()" multiple :options="result.approvalList" :reduce="item=>item" id="approved" placeholder="Approved"></v-select>
                                         </th>
@@ -197,8 +226,9 @@
                                             <td>{{ roll.act_yds }}</td>
                                             <td>{{ roll.act_width }}</td>
                                             <td>{{ roll.inv_width }}</td>
-                                            <td>{{ roll.after_clr_group_name }}</td>
+                                            <td>{{ roll.color_name }}</td>
                                             <td>{{ roll.art_name }}</td>
+                                            <td>{{ roll.group_name }}</td>
                                             <td>{{ roll.is_bin }}</td>
                                             <td>{{ roll.remarks }}</td>
                                             
@@ -206,7 +236,7 @@
                                     </template>
                                     <template v-else>
                                         <tr>
-                                            <td colspan="13" class="text-center">No data found!</td>
+                                            <td colspan="14" class="text-center">No data found!</td>
                                         </tr>
                                     </template>
                                 </tbody>
@@ -223,6 +253,12 @@
                                         <label for="order_name">Order </label>
                                     </div>
                                 </div>
+                                <div class="col-sm-1 pr-0">
+                                    <div class="form-group has-float-label mb-0">
+                                        <input type="text" class="form-control" id="group_name" placeholder="Group" v-model="fields.group">
+                                        <label for="group_name"> Group</label>
+                                    </div>
+                                </div>
                                 <div class="col-sm-2 pr-0">
                                     <div class="form-group has-float-label mb-0">
                                         <input type="text" class="form-control" id="shrinkage_name" placeholder="Shrinkage" v-model="fields.shrinkage_group">
@@ -235,7 +271,7 @@
                                         <label for="shade_name"> Shade</label>
                                     </div>
                                 </div>
-                                <div class="col-sm-4 pr-0">
+                                <div class="col-sm-3 pr-0">
                                     <div class="form-group has-float-label mb-0">
                                         <input type="text" class="form-control" id="remarks_name" placeholder="Remarks" v-model="fields.remarks">
                                         <label for="remarks_name"> Remarks</label>
@@ -288,6 +324,7 @@
                     order_id: null,
                     shrinkage_group: null,
                     shade: null,
+                    group: null,
                     remarks: null,
                 },
                 search: {
@@ -295,6 +332,8 @@
                     orders: null,
                     rolls: null,
                     approved: null,
+                    groups: null,
+                    widths: null,
                     shades: null,
                     shrinkages: null,
                     remarks: null,
@@ -392,7 +431,7 @@
                 // this.base_result = [];
                 // this.result = [];
                 await axios.get(this.url+'/store_inventory/challan-roll-info', {
-                        params: this.challans
+                        params: {'challans':this.challans, 'unit_id': this.fields.unit_id}
                     })
                     .then(response => {
                         // console.log(response.data)
@@ -423,6 +462,10 @@
                 }else if(this.search.shrinkages != null){
                     flag = 1;
                 }else if(this.search.shades != null){
+                    flag = 1;
+                }else if(this.search.groups != null){
+                    flag = 1;
+                }else if(this.search.widths != null){
                     flag = 1;
                 }else if(this.search.remarks != null){
                     flag = 1;
@@ -467,6 +510,12 @@
                             }
                             if(this.search.shades == null || this.search.shades.length == 0){
                                 this.result.shadeList = response.data.values.shadeList
+                            }
+                            if(this.search.widths == null || this.search.widths.length == 0){
+                                this.result.widthList = response.data.values.widthList
+                            }
+                            if(this.search.groups == null || this.search.groups.length == 0){
+                                this.result.groupList = response.data.values.groupList
                             }
                             if(this.search.remarks == null || this.search.remarks.length == 0){
                                 this.result.remarksList = response.data.values.remarksList
@@ -515,6 +564,7 @@
                     selected_roll_ids: this.roll_ids,
                     rolls: this.base_result.rolls,
                     fields: this.fields,
+                    order_data: this.base_result.orderData
                 };
                 await http.post('store_inventory/challan-roll-approved', data)
                     .then(response => {
@@ -535,6 +585,7 @@
                     selected_roll_ids: this.roll_ids,
                     rolls: this.base_result.rolls,
                     fields: this.fields,
+                    order_data: this.base_result.orderData
                 };
                 await http.post('store_inventory/challan-roll-update', data)
                     .then(response => {

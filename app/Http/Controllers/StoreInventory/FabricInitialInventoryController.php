@@ -196,7 +196,7 @@ class FabricInitialInventoryController extends Controller
     public function package_roll_list(int $id)
     {
         $rolls = DB::table('mbm_store_inventory.fabric_color_rolls')
-        ->selectRaw("id, gi_id, fc_id,roll_no, sup_roll_no, cutable_width, inv_width,act_width, inv_yds, inv_mtr, lot_no")
+        ->selectRaw("id, gi_id, fc_id,roll_no, sup_roll_no, cutable_width, inv_width,act_width, inv_yds, inv_mtr, lot_no,art_id")
         ->where('gi_id',$id)
         ->whereIn('unit_id',auth()->user()->unit_permissions())
         ->orderBy('id','asc')

@@ -95,7 +95,7 @@ class Paginator
         // dd($page);
 
         // Detecting Per Page
-        $perPage = 10;
+        $perPage = 30;
         if ($request->has('per_page')) {
             $perPage = intval($request->per_page);
         }

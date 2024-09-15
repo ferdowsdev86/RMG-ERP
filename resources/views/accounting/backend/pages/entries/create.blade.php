@@ -44,6 +44,7 @@
             <div class="panel panel-info mt-3">
                 <div class="panel-boby p-3">
 
+                    {{-- 
                     <div class="row">
                         <div class="col-lg-3">
                             <div class="custom-file mb-3">
@@ -54,7 +55,7 @@
                                 </form>
                             </div>
                         </div>
-                    </div>
+                    </div> --}}
 
                     <form action="{{ route('accounting.entries.store') }}?type={{ request()->get('type') }}&unit={{ request()->get('unit') }}&company={{ request()->get('company') }}" method="post" accept-charset="utf-8" class="entry-form">
                     @csrf
@@ -515,74 +516,74 @@
         calculation();
     }
 
-    $(document).on("change", "#bank_statement_upload", function(event){
-        $("#excel-upload-form").submit();
-    });
+    // $(document).on("change", "#bank_statement_upload", function(event){
+    //     $("#excel-upload-form").submit();
+    // });
 
-    $("form").on("submit", function(event){
-        event.preventDefault();
-        $("#excel-preview-modal").modal("show");
-        $("#excel-preview-modal").find('.modal-content form').html("<h1 class='alert alert-warning text-center m-3 align-items-center font-weight-bold'><i class='fa fa-spin fa-spinner mr-2'></i> Please Wait...</h1>");
+    // $("form").on("submit", function(event){
+    //     event.preventDefault();
+    //     $("#excel-preview-modal").modal("show");
+    //     $("#excel-preview-modal").find('.modal-content form').html("<h1 class='alert alert-warning text-center m-3 align-items-center font-weight-bold'><i class='fa fa-spin fa-spinner mr-2'></i> Please Wait...</h1>");
         
-        //var filename = $(this)[0].name;
-        //$(this).next("label").html(filename ? filename : 'Choose File');
-        var ts = $(this);
-        var myform = document.getElementById(ts.attr("id"));
-        var formData = new FormData(myform);  
-        $.ajax({
-            url: ts.data('url'),
-            method: ts.data('method'),
-            data: formData,
-            cache: false,
-            processData: false,
-            contentType: false,
-            before: function(){
+    //     //var filename = $(this)[0].name;
+    //     //$(this).next("label").html(filename ? filename : 'Choose File');
+    //     var ts = $(this);
+    //     var myform = document.getElementById(ts.attr("id"));
+    //     var formData = new FormData(myform);  
+    //     $.ajax({
+    //         url: ts.data('url'),
+    //         method: ts.data('method'),
+    //         data: formData,
+    //         cache: false,
+    //         processData: false,
+    //         contentType: false,
+    //         before: function(){
                 
-            },
-            success: function(rsp){
-                console.log(rsp);
-                if(rsp.back){
-                    return window.location = rsp.back;
-                }
+    //         },
+    //         success: function(rsp){
+    //             console.log(rsp);
+    //             if(rsp.back){
+    //                 return window.location = rsp.back;
+    //             }
 
-                var cont = "<tr class='text-center'><th>Sl</th><th>Date</th><th>Unit</th><th>Cost Center</th><th>Group</th><th>Ledger</th><th>Currency</th><th>Debit</th><th>Credit</th></tr>";
-                var total_debit = total_credit = 0;
-                $(rsp).each(function(i){
+    //             var cont = "<tr class='text-center'><th>Sl</th><th>Date</th><th>Unit</th><th>Cost Center</th><th>Group</th><th>Ledger</th><th>Currency</th><th>Debit</th><th>Credit</th></tr>";
+    //             var total_debit = total_credit = 0;
+    //             $(rsp).each(function(i){
 
-                    cont += 
-                    "<tr>\
-                        <td class='text-center'>\
-                            <input type='hidden' value='"+ this.value_date +"' name='date'>\
-                            <input type='hidden' value='"+ this.time +"' name='time'>\
-                            <input type='hidden' value='"+ this.debit_amount +"' name='debit_amount'>\
-                            <input type='hidden' value='"+ this.credit_amount +"' name='credit_amount'>\
-                            <input type='hidden' value='"+ this.coa_id +"' name='chart_of_account_id'>\
-                            <input type='hidden' value='"+ this.narrative +"' name='narrative'>"+ (++i) +"</td>\
-                        <td class='text-center'>"+ this.value_date +"</td>\
-                        <td>"+ this.account_name +"</td>\
-                        <td>-</td>\
-                        <td>["+this.group_code+"] "+this.group_name+"</td>\
-                        <td>["+this.ledger_code+"] "+this.ledger_head+"<br>"+this.narrative+"</td>\
-                        <td class='text-center'>"+ this.currency +"</td>\
-                        <td class='text-right'>"+ this.debit_amount +"</td>\
-                        <td class='text-right'>"+ this.credit_amount +"</td>\
-                    </tr>";
+    //                 cont += 
+    //                 "<tr>\
+    //                     <td class='text-center'>\
+    //                         <input type='hidden' value='"+ this.value_date +"' name='date'>\
+    //                         <input type='hidden' value='"+ this.time +"' name='time'>\
+    //                         <input type='hidden' value='"+ this.debit_amount +"' name='debit_amount'>\
+    //                         <input type='hidden' value='"+ this.credit_amount +"' name='credit_amount'>\
+    //                         <input type='hidden' value='"+ this.coa_id +"' name='chart_of_account_id'>\
+    //                         <input type='hidden' value='"+ this.narrative +"' name='narrative'>"+ (++i) +"</td>\
+    //                     <td class='text-center'>"+ this.value_date +"</td>\
+    //                     <td>"+ this.account_name +"</td>\
+    //                     <td>-</td>\
+    //                     <td>["+this.group_code+"] "+this.group_name+"</td>\
+    //                     <td>["+this.ledger_code+"] "+this.ledger_head+"<br>"+this.narrative+"</td>\
+    //                     <td class='text-center'>"+ this.currency +"</td>\
+    //                     <td class='text-right'>"+ this.debit_amount +"</td>\
+    //                     <td class='text-right'>"+ this.credit_amount +"</td>\
+    //                 </tr>";
 
-                    total_debit += parseFloat(this.debit_amount);
-                    total_credit += parseFloat(this.credit_amount);
-                });
+    //                 total_debit += parseFloat(this.debit_amount);
+    //                 total_credit += parseFloat(this.credit_amount);
+    //             });
 
-                cont += "<tr><th></th><th></th><th></th><th>-</th><th>-</th><th>-</th><th>Total</th><th class='text-right'>"+ parseFloat(total_debit).toFixed(2) +"</th><th class='text-right'>"+ parseFloat(total_credit).toFixed(2) +"</th></tr>";
-                cont += "<tr><th colspan='9'><button class='btn btn-primary btn-block'>Submit</button></th></tr>";
+    //             cont += "<tr><th></th><th></th><th></th><th>-</th><th>-</th><th>-</th><th>Total</th><th class='text-right'>"+ parseFloat(total_debit).toFixed(2) +"</th><th class='text-right'>"+ parseFloat(total_credit).toFixed(2) +"</th></tr>";
+    //             cont += "<tr><th colspan='9'><button class='btn btn-primary btn-block'>Submit</button></th></tr>";
 
-                cont = "<table class='table table-bordered table-stipped'>"+cont+"</table>";
-                $("#excel-preview-modal").find('.modal-content form').html(cont);
-            },
-            error: function(err){
-                console.log(err);
-                $("#excel-preview-modal").modal("hide");
-            }
-        });
-    });
+    //             cont = "<table class='table table-bordered table-stipped'>"+cont+"</table>";
+    //             $("#excel-preview-modal").find('.modal-content form').html(cont);
+    //         },
+    //         error: function(err){
+    //             console.log(err);
+    //             $("#excel-preview-modal").modal("hide");
+    //         }
+    //     });
+    // });
 </script>
 @endsection

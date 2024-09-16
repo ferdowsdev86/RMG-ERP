@@ -211,7 +211,6 @@ if(!function_exists('unique_material_color_by_id')){
        return  Cache::remember('unique_material_color_by_id', Carbon::now()->addHour(12), function () {
             return DB::table('mr_material_color')
             ->whereNotNull('clr_name')
-            ->whereNotNull('clr_addt_name')
             ->select('clr_id',DB::raw("REPLACE(REPLACE(REPLACE(REPLACE(clr_name, '.', ''), ',', ''), '-', ''),'+','') as clr_name"),
             DB::raw("REPLACE(REPLACE(REPLACE(REPLACE(clr_addt_name, '.', ''), ',', ''), '-', ''),'+','') as clr_addt_name"),
             DB::raw("CONCAT_WS(' | ',REPLACE(REPLACE(REPLACE(REPLACE(clr_name, '.', ''), ',', ''), '-', ''),'+',''),REPLACE(REPLACE(REPLACE(REPLACE(clr_addt_name, '.', ''), ',', ''), '-', ''),'+','')) as clr_combine_name"))

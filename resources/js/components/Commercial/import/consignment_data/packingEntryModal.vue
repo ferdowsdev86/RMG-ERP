@@ -538,6 +538,7 @@ export default {
                 });
         },
         async package_roll_list() {
+            this.colors = [];
             await axios
                 .get(
                     "/commercial/import/local_chalan/package_roll_list",
@@ -550,7 +551,7 @@ export default {
                 .then((response) => {
                     this.loader = false;
                     if (response.data.length > 0) {
-                        this.colors = [];
+
                         this.colors = response.data;
                     }
                     this.color_index = 0;

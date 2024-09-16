@@ -13,7 +13,7 @@
                         }}</h5>
                     </div>
                     <div class="col-md-7 d-flex p-0" style="justify-content: end;">
-                        <div class="form-group has-required has-float-label mb-0 mr-3">
+                        <div class="form-group has-required has-float-label mb-0 mr-3" v-if="parseInt(data.packing_status) !== 2">
                             <input type="radio" id="po_color" v-model="color_source" value="1" @change="get_packing_data"> PO Color
                             <input type="radio" id="all_color" v-model="color_source" value="2" @change="get_packing_data"> All Color
                         </div>

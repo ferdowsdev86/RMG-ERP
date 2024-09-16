@@ -630,7 +630,8 @@ class GateInController extends Controller
                         foreach ($packing_data as $key => $value) {
                             if(!in_array($key,$color_keys))
                             {
-                                $color = FabricColor::create(collect($value)->except(['id','created_by','updated_by','article_id','import_master_id','rolls'])->merge([
+                                $color = FabricColor::create(collect($value)->except(['id','created_by','updated_by','article_id','import_master_id','rolls',
+                                "aw_clr_id","aw_clr_name","aw_clr_addt_name","aw_clr_code"])->merge([
                                     'gi_id' => $gate_in_id,
                                     'art_id' => $value['article_id'],
                                     'created_by' => $createdBy
@@ -686,54 +687,6 @@ class GateInController extends Controller
                             return $data;
                         }
                     }
-
-
-
-
-                    // $cm_st_inspection_master = DB::table('mbmcomm.st_inspection_master')->where('import_master_id', $master_data->id)->first();
-                    // // $cm_st_inspection_fabric_summery = DB::table('mbmcomm.gate_in_details_fabric_summary')->where('import_master_id', $master_data->id)->get();
-                    // $cm_st_inspection_fabric = DB::table('mbmcomm.st_inspection_fabric as fab')
-                    //     ->leftJoin('mbmcomm.po_roll as pr', 'fab.id', 'pr.st_inspection_fabric_id')
-                    //     ->select('fab.*', 'pr.po_id', 'pr.po_qty', 'pr.roll_qty')
-                    //     ->where('fab.import_master_id', $master_data->id)->get();
-                    // if($cm_st_inspection_master && count($cm_st_inspection_fabric) > 0)
-                    // {
-                    //     //Inspection Master
-                    //     $inspection_master = InspectionMaster::create(collect($cm_st_inspection_master)
-                    //     ->only(['qty', 'act_qty', 'uom', 'inspection_result', 'package_qty'])
-                    //     ->merge(['gi_id' => $gate_in_id, 'gi_type' => 2,'type'=>1, 'inspection_date' => date('Y-m-d'), 'created_by' => $createdBy])
-                    //     ->all());
-
-                    //     //Inspection Fabric
-                    //     $count = 0;
-                    //     $chunk = collect($cm_st_inspection_fabric)->chunk(20);
-                    //     foreach ($chunk as $key => $n) {
-                    //         foreach (collect($n)->toArray() as $rollInfo) {
-                    //             $rollMonthYear = date('ym');
-                    //             $maxUniqueNumber = (int)(InspectionFabric::query()
-                    //                 ->where('roll_no_year_month', $rollMonthYear)
-                    //                 ->max('roll_no_unique')) + 1;
-
-                    //             $newRollNo = $rollMonthYear . str_pad($maxUniqueNumber, 6, 00, STR_PAD_LEFT);
-                    //             $rollInfo = collect($rollInfo)->except(["po_id", "po_qty", "roll_qty","import_master_id","id"])->merge([
-                    //                 'inspection_id' => $inspection_master->id,
-                    //                 'roll_no' => $newRollNo,
-                    //                 'roll_no_year_month' => $rollMonthYear,
-                    //                 'roll_no_unique' => $maxUniqueNumber,
-                    //                 'created_by' => $createdBy,
-                    //                 'clr_group_id' => $rollInfo->reference_clr_id,
-                    //                 'clr_group_name' => $rollInfo->clr_name,
-                    //                 'clr_group_code' => $rollInfo->reference_clr_code,
-                    //             ])->all();
-                    //             $roll = InspectionFabric::create($rollInfo);
-                    //             if($roll)
-                    //             {
-                    //                 $count++;
-                    //             }
-                    //         }
-                    //     }
-                    //     GateIn::findOrFail($gate_in_id)->update(['gi_type' => 2,'status' => 1,'package_status'=>0]);//gi_type = 2 package wise roll entry, status=1 inventory, package_status = 0 Initial Stage
-                    // }
                 }
             }
 

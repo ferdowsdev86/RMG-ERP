@@ -3532,8 +3532,8 @@ class ManagementReportBuilderController extends Controller
             ELSE mb.b_shortname END) as buyer,o.order_code,x.po_no,x.po_qty,x.selling_fob,x.po_id,o.order_id,
             REPLACE(FORMAT(x.po_qty * x.selling_fob,2),',','') as value,des.cnt_name,x.po_ex_fty,
             mb.ageing as buyer_ageing,(CASE
-            WHEN e.bl_date IS NOT NULL AND mb.b_shortname <> 'LEVIS' AND des.cnt_name <> 'India' THEN DATE_ADD(e.bl_date, INTERVAL (IFNULL(mb.ageing,0)) DAY)
-            WHEN e.ex_factory_date IS NOT NULL  AND mb.b_shortname <> 'LEVIS' AND des.cnt_name <> 'India' THEN DATE_ADD(e.ex_factory_date, INTERVAL (10 + mb.ageing) DAY)
+            WHEN e.bl_date IS NOT NULL THEN DATE_ADD(e.bl_date, INTERVAL mb.ageing DAY)
+            WHEN e.ex_factory_date IS NOT NULL THEN DATE_ADD(e.ex_factory_date, INTERVAL (10 + mb.ageing) DAY)
             WHEN e.bl_date IS NOT NULL AND mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN e.bl_date
             WHEN e.ex_factory_date IS NOT NULL  AND mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN e.ex_factory_date
             WHEN mb.b_shortname = 'LEVIS' AND (
@@ -3565,8 +3565,8 @@ class ManagementReportBuilderController extends Controller
              WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN x.po_ex_fty
             ELSE DATE_ADD(x.po_ex_fty, INTERVAL (10 + mb.ageing) DAY) END) as expected_dt")
         ->whereRaw("(CASE
-        WHEN e.bl_date IS NOT NULL AND mb.b_shortname <> 'LEVIS' AND des.cnt_name <> 'India' THEN DATE_ADD(e.bl_date, INTERVAL (IFNULL(mb.ageing,0)) DAY)
-        WHEN e.ex_factory_date IS NOT NULL  AND mb.b_shortname <> 'LEVIS' AND des.cnt_name <> 'India' THEN DATE_ADD(e.ex_factory_date, INTERVAL (10 + mb.ageing) DAY)
+        WHEN e.bl_date IS NOT NULL THEN DATE_ADD(e.bl_date, INTERVAL mb.ageing DAY)
+        WHEN e.ex_factory_date IS NOT NULL THEN DATE_ADD(e.ex_factory_date, INTERVAL (10 + mb.ageing) DAY)
         WHEN e.bl_date IS NOT NULL AND mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN e.bl_date
         WHEN e.ex_factory_date IS NOT NULL  AND mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN e.ex_factory_date
         WHEN mb.b_shortname = 'LEVIS' AND (
@@ -3606,7 +3606,7 @@ class ManagementReportBuilderController extends Controller
         ->orderBy('x.po_ex_fty','asc')
         ->get();
 
-        // dd($master_data->groupBy('po_id'));
+        // dd($master_data->where('po_no','2100088150')->groupBy('po_id'));
 
         // $poIds = collect($master_data)->pluck('po_id')->unique()->all();
         $orderIds = collect($master_data)->pluck('order_id')->unique()->all();

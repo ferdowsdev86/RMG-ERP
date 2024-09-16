@@ -73,8 +73,8 @@
                                                 <tr v-for="(data,i) in Object.values(summaryData)" :key="i">
                                                     <td style="text-align: center;white-space: nowrap;">{{ $parent.attributes.units.find(unit => parseInt(unit.hr_unit_id) === parseInt(data.unit)).hr_unit_short_name }}</td>
                                                     <td style="text-align: center;white-space: nowrap;">{{ $parent.attributes.currencies[parseInt(data.currency)].currency_name }}</td>
-                                                    <td style="text-align: right;white-space: nowrap;">{{ numberFormat(data.totalAmount) }}</td>
-                                                    <td style="text-align: right;white-space: nowrap;">{{ numberFormat(data.totalPaidAmount) }}</td>
+                                                    <td style="text-align: right;white-space: nowrap;">{{ parseFloat(data.totalAmount).toFixed(2) }}</td>
+                                                    <td style="text-align: right;white-space: nowrap;">{{ parseFloat(data.totalPaidAmount).toFixed(2) }}</td>
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -135,10 +135,10 @@
                                                         <td style="text-align: center;white-space: nowrap;">{{ data.days_of_int }}</td>
                                                         <td style="text-align: center;white-space: nowrap;">{{ $parent.attributes.currencies[parseInt(data.btb_master.lc_currency)].currency_name }}</td>
                                                         <td style="text-align: right;white-space: nowrap;">{{ data.exchange_rate }}</td>
-                                                        <td style="text-align: right;white-space: nowrap;">{{ numberFormat(data.value) }}</td>
-                                                        <td style="text-align: right;white-space: nowrap;">{{ numberFormat(data.interest_rate) }}</td>
-                                                        <td style="text-align: right;white-space: nowrap;">{{ numberFormat(data.interest_amount) }}</td>
-                                                        <td style="text-align: right;white-space: nowrap;">{{ numberFormat(data.dad_amount) }}</td>
+                                                        <td style="text-align: right;white-space: nowrap;">{{ data.value }}</td>
+                                                        <td style="text-align: right;white-space: nowrap;">{{ data.interest_rate }}</td>
+                                                        <td style="text-align: right;white-space: nowrap;">{{ data.interest_amount }}</td>
+                                                        <td style="text-align: right;white-space: nowrap;">{{ data.dad_amount }}</td>
                                                         <td style="text-align: center;white-space: nowrap;">{{ data.dad_amount ? (parseInt(data.dad_erq) === 2 ? 'ERQ' : 'DAD') : null }}</td>
                                                     </tr>
                                                 </template>

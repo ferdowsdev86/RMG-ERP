@@ -212,7 +212,7 @@ class MaterialController extends Controller
 
     public function itemStoreAjax(Request $request)
     {
-        
+
         $request->validate([
             'mcat_id' => 'required',
             'item_name' => 'required',
@@ -632,6 +632,9 @@ class MaterialController extends Controller
             if (Cache::has('material_color_by_id')) {
                 Cache::forget('material_color_by_id');
             }
+            if (Cache::has('unique_material_color_by_id')) {
+                Cache::forget('unique_material_color_by_id');
+            }
 
             DB::commit();
             return back();
@@ -657,6 +660,9 @@ class MaterialController extends Controller
             DB::commit();
             if (Cache::has('material_color_by_id')) {
                 Cache::forget('material_color_by_id');
+            }
+            if (Cache::has('unique_material_color_by_id')) {
+                Cache::forget('unique_material_color_by_id');
             }
             return back();
         } catch (\Exception $e) {
@@ -738,6 +744,9 @@ class MaterialController extends Controller
             //Log Entry
             $this->logFileWrite("Material Color Updated", $request->color_id);
             Cache::forget('material_color_by_id');
+            if (Cache::has('unique_material_color_by_id')) {
+                Cache::forget('unique_material_color_by_id');
+            }
             return back()
                 ->with('success', "Material Color Successfully Updated!!");
         }
@@ -833,6 +842,9 @@ class MaterialController extends Controller
             $data['type'] = 'success';
             $data['msg'] = 'Color Successfully updated';
             Cache::forget('material_color_by_id');
+            if (Cache::has('unique_material_color_by_id')) {
+                Cache::forget('unique_material_color_by_id');
+            }
             return $data;
         } catch (\Exception $e) {
             $data['msg'] = $e->getMessage();

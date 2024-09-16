@@ -120,15 +120,27 @@ class ShadeShrinkageController extends Controller
         $articles = article_by_id();
         $arts = [];
         $clrs = [];
-        DB::table('mbm_store_inventory.fabric_colors as fc')->select('art_id', 'pm_clr_id', 'pm_clr_name', 'pm_clr_addt_name')->whereIn('gi_id', $_gateIns)->get()->map(function ($clrRow) use ($articles, &$arts, &$clrs) {
+        DB::table('mbm_store_inventory.fabric_colors as fc')->select('fc.art_id', 'fc.pm_clr_id', 'fc.pm_clr_name', 'fc.pm_clr_addt_name', 'fcr.art_id as fcr_art_id', 'fcr.aw_clr_id', 'fcr.aw_clr_name', 'fcr.aw_clr_addt_name')
+        ->leftJoin('mbm_store_inventory.fabric_color_rolls as fcr', 'fcr.fc_id', 'fc.id')->whereIn('fc.gi_id', $_gateIns)->get()->map(function ($clrRow) use ($articles, &$arts, &$clrs) {
+            // article stuffing
             $arts[$clrRow->art_id] = [
                 'value' => $clrRow->art_id,
                 'label' => isset($articles[$clrRow->art_id]) ? $articles[$clrRow->art_id]->art_name : '',
             ];
+            $arts[$clrRow->fcr_art_id] = [
+                'value' => $clrRow->fcr_art_id,
+                'label' => isset($articles[$clrRow->fcr_art_id]) ? $articles[$clrRow->fcr_art_id]->art_name : '',
+            ];
 
+            // color stuffing
             $clrs[$clrRow->pm_clr_id] = [
                 'value' => $clrRow->pm_clr_id,
                 'label' => $clrRow->pm_clr_name . (!is_null($clrRow->pm_clr_addt_name) && strlen($clrRow->pm_clr_addt_name) > 0 ? ' ('.$clrRow->pm_clr_addt_name.')' : '')
+            ];
+
+            $clrs[$clrRow->aw_clr_id] = [
+                'value' => $clrRow->aw_clr_id,
+                'label' => $clrRow->aw_clr_name . (!is_null($clrRow->aw_clr_addt_name) && strlen($clrRow->aw_clr_addt_name) > 0 ? ' ('.$clrRow->aw_clr_addt_name.')' : '')
             ];
         });
 

@@ -73,6 +73,14 @@
                                     </v-card-title>
                                 </div>
                                 <div class="panel-body">
+                                    <div v-if="colorList && colorList.length > 0">
+                                        <ul style="display: inline-block; list-style-type: none">
+                                            <template v-for="(c, k) in  colorList">
+                                                <button :style="c.is_active ? 'background: green; color: white' : ''" :disable="c.is_active" style="border: 1px solid gray; padding: 5px 8px; text-align: center; display: inline-block; border-radius: 4px; margin-right: 4px; cursor: pointer;" @click="getRollByColor(c)">{{ c.label }}</button>
+                                            </template>
+                                            
+                                        </ul>
+                                    </div>
                                     <form>
                                         <table class="table table-sm table-bordered table-hover roll_table" style="display: grid; overflow: auto;">
                                             <thead class="sticky-top">
@@ -82,7 +90,7 @@
                                                     </th>
                                                     
                                                     <th scope="col" rowspan="2" class="text-center" style="min-width: 148px; max-width: 148px; background-color: #0db5c8;">
-                                                        <v-select v-model="filter.roll" :options="filters.rolls" label="label" :reduce="(sheet) => sheet.value" id="roll_list" placeholder="Select a roll" @input="filterRolls">
+                                                        <v-select v-model="filter.roll" :options="filters.rolls" label="label" :reduce="(sheet) => sheet.value" id="roll_list" placeholder="Select a roll">
                                                             <template v-slot:option="option">
                                                                 <i class="las la-toilet-paper"></i>
                                                                 {{ option.label }}
@@ -125,14 +133,14 @@
                                                         Actual Width
                                                     </th>
                                                     <th scope="col" rowspan="2" class="text-center" style="min-width: 150px;max-width: 150px;background-color: #0cb1c4;">
-                                                        <v-select v-model="filter.shrinkage_group" :options="Object.values(filters.shrinkage_group)" label="label" :reduce="(sheet) => sheet.value" id="shrinkage_group_list" placeholder="Select a shrinkage group" @input="filterRolls"></v-select>
+                                                        <v-select v-model="filter.shrinkage_group" :options="Object.values(filters.shrinkage_group)" label="label" :reduce="(sheet) => sheet.value" id="shrinkage_group_list" placeholder="Select a shrinkage group"></v-select>
                                                         <!-- <input v-model="filter_shrinkage_group" type="text" name="filter"
                                                             id="filter_shrinkage_group" class="form-control" autocomplete="off"
                                                             placeholder="Shrinkage" :readonly="Object.keys(inspection_data).length == 0"
                                                             style="background: aliceblue;width: 100px; margin-left: auto; margin-right: auto;" /> -->
                                                     </th>
                                                     <th scope="col" rowspan="2" class="text-center" style="min-width: 150px;max-width: 150px; background-color: #0cb1c4;">
-                                                        <v-select v-model="filter.shade" :options="filters.shade" label="label" :reduce="(sheet) => sheet.value" id="shade_list" placeholder="Select a shade" @input="filterRolls"></v-select>
+                                                        <v-select v-model="filter.shade" :options="filters.shade" label="label" :reduce="(sheet) => sheet.value" id="shade_list" placeholder="Select a shade"></v-select>
                                                         <!-- <input v-model="filter_shade" type="text" name="filter" id="filter_shade" class="form-control" autocomplete="off" placeholder="Shade"
                                                             :readonly="Object.keys(inspection_data).length == 0"
                                                             style="background: aliceblue;margin-left: auto; margin-right: auto; " /> -->
@@ -250,7 +258,7 @@
 
                                                 <tr :style="row.is_disabled ? 'background: #8bdb7d' : 'background: inherit'" v-for="(row, index) in filteredInspectionData" :key="index">
                                                     <td class="text-center" style="min-width: 60px; max-width: 60px;">
-                                                        {{ (meta.per_page * meta.current_page) - meta.per_page + index + 1 }}
+                                                        {{ row.serial }}
                                                     </td>
                                                     <td class="text-center" style="min-width: 148px; max-width: 148px;">
                                                         {{ row.roll_no ?? '' }}
@@ -453,7 +461,7 @@
                                             </tbody>
                                         </table>
                                     </form>
-                                    <pagination v-if="inspection_data.length > 0" v-model="page" :records="meta.total" :per-page="meta.per_page" @paginate="paginate(page)"/>
+                                    <!-- <pagination v-if="inspection_data.length > 0" v-model="page" :records="meta.total" :per-page="meta.per_page" @paginate="paginate(page)"/> -->
 
                                     <!-- <table class="table table-bordered table-striped text-center" style="display: grid; overflow: auto;">
                                         <thead>
@@ -725,6 +733,7 @@
                     aw_clr_addt_name: null,
                     art_name: null
                 },
+                colorList: null
             };
         },
         mounted(){
@@ -736,10 +745,11 @@
             // get params from url
             let paramGrp = window.location.search.replace('?','').split('&');
 
-            this.inspection_data = this.attributes.inspection_data.data;
+            // this.inspection_data = this.attributes.inspection_data.data;
+            this.inspection_data = this.attributes.inspection_data;
 
-            this.links = this.attributes.inspection_data.links;
-            this.meta = this.attributes.inspection_data.meta;
+            // this.links = this.attributes.inspection_data.links;
+            // this.meta = this.attributes.inspection_data.meta;
 
             this.loader = false;
 
@@ -749,13 +759,15 @@
 
             let number_of_wash = 1
 
-            this.attributes.inspection_data.data.map(d => {
+            this.attributes.inspection_data.map(d => {
                 if (d.wash_data.length > number_of_wash) {
                     this.number_of_wash = d.wash_data.length
                 }
             })
 
             this.gate_in_data = this.attributes.gate_in_data;
+
+            this.colorList = this.attributes.color_tab_title ?? null;
             // this.currentUrl = window.location.href;
             // this.number_of_wash = number_of_wash;
 
@@ -770,7 +782,7 @@
         },
         computed: {
             currentUrl() {
-                console.log(window.location.search.replace('?', '').split("&")[0].split("=")[1]);
+                // console.log(window.location.search.replace('?', '').split("&")[0].split("=")[1]);
                 let x = window.location.href.split('?')[0];
 
                 let gis = [];
@@ -813,13 +825,17 @@
 
             filteredInspectionData: function () {
                 let filteredInspection = this.inspection_data;
-
-                if (this.filter_roll_no && this.filter_roll_no.trim().lenght != 0) {
+                
+                // console.log(this.filter.roll)
+                // if (this.filter.roll != null) {
+                //     console.log(this.filter.roll.replace(/\s/g, ""))
+                // }
+                if (this.filter != null && this.filter.roll && this.filter.roll != null && this.filter.roll && this.filter.roll.trim().lenght != 0) {
                     filteredInspection = filteredInspection.filter((value) => {
                         return value.roll_no
                             ?.toLowerCase()
                             .includes(
-                                this.filter_roll_no.trim().toLowerCase().trim()
+                                this.filter.roll.replace(/\s/g, "")
                             );
                     });
                 }
@@ -828,7 +844,7 @@
                         return value.sup_roll_no
                             ?.toLowerCase()
                             .includes(
-                                this.filter_sup_roll_no.trim().toLowerCase().trim()
+                                this.filter_sup_roll_no.trim().toLowerCase()
                             );
                     });
                 }
@@ -837,54 +853,86 @@
                         return value.inv_yds
                             ?.toLowerCase()
                             .includes(
-                                this.filter_inv_yds.trim().toLowerCase().trim()
+                                this.filter_inv_yds.trim().toLowerCase()
                             );
                     });
                 }
-                if (this.filter_shrinkage_group && this.filter_shrinkage_group.trim().lenght != 0) {
+                if (this.filter != null && this.filter.shrinkage_group && this.filter.shrinkage_group != null && this.filter.shrinkage_group && this.filter.shrinkage_group.trim().lenght != 0) {
                     filteredInspection = filteredInspection.filter((value) => {
                         return value.shrinkage_group
                             ?.toLowerCase()
                             .includes(
-                                this.filter_shrinkage_group.trim().toLowerCase().trim()
+                                // this.filter_shrinkage_group.trim().toLowerCase()
+                                this.filter.shrinkage_group.replace(/\s/g, "")
                             );
                     });
                 }
-                if (this.filter_shade && this.filter_shade.trim().lenght != 0) {
+                if (this.filter != null && this.filter.shade && this.filter.shade != null && this.filter.shade && this.filter.shade.trim().lenght != 0) {
                     filteredInspection = filteredInspection.filter((value) => {
                         return value.shade
                             ?.toLowerCase()
                             .includes(
-                                this.filter_shade.trim().toLowerCase().trim()
+                                // this.filter_shade.trim().toLowerCase()
+                                this.filter.shade.replace(/\s/g, "")
                             );
                     });
                 }
-                const inspection_data = _.chunk(filteredInspection,30);
-                this.total_page = inspection_data.length;
-                this.current_page = this.total_page === 1 ? 0 : ((this.total_page - 1) < this.current_page ? 0 : this.current_page);
-                return inspection_data[this.current_page];
+                return filteredInspection;
+                // const inspection_data = _.chunk(filteredInspection,30);
+                // this.total_page = inspection_data.length;
+                // this.current_page = this.total_page === 1 ? 0 : ((this.total_page - 1) < this.current_page ? 0 : this.current_page);
+                // return inspection_data[this.current_page];
             },
         },
         methods: {
-            async paginate(page) {
-                await http.get(`${window.location.href}&page=${page}`)
-                            .then(res => {
-                                if (res.status == 200) {
-                                    this.inspection_data = res.data.data
-                                    this.meta = res.data.meta;
-                                    this.links = res.data.links;
+            async getRollByColor(color) {
+                $('.app-loader').show();
+                // console.log(color.value)
+                await http.get(`${window.location.href}&active_color=${color.value}`)
+                    .then(res => {
+                        if (res.status == 200) {
+                            // console.log(res.data);
+                            this.inspection_data = res.data.inspection_data;
+                            this.shrinkage_sheet = res.data.inspection_data[0].shrinkage_sheet;
+
+                            this.shrinkage_group = res.data.shrinkage_group;
+                            this.shrinkage_group_data = res.data.shrinkage_group;
+
+                            let number_of_wash = 1
+
+                            res.data.inspection_data.map(d => {
+                                if (d.wash_data.length > number_of_wash) {
+                                    this.number_of_wash = d.wash_data.length
                                 }
                             })
+                            // this.gate_in_data = this.data.gate_in_data;
+
+                            this.colorList = res.data.color_tab_title;
+
+                            this.filters = res.data.filters;
+                        }
+                        $('.app-loader').hide();
+                    });
             },
+            // async paginate(page) {
+            //     await http.get(`${window.location.href}&page=${page}`)
+            //                 .then(res => {
+            //                     if (res.status == 200) {
+            //                         this.inspection_data = res.data.data
+            //                         this.meta = res.data.meta;
+            //                         this.links = res.data.links;
+            //                     }
+            //                 })
+            // },
 
             async filterRolls() {
-                console.log({'filter': this.filter}, $.param({'filter': this.filter}))
+                // console.log({'filter': this.filter}, $.param({'filter': this.filter}))
                 await http.get(`${window.location.href}&=${$.param({'filter': this.filter})}`)
                             .then(res => {
                                 if (res.status == 200) {
                                     this.inspection_data = res.data.data
-                                    this.meta = res.data.meta;
-                                    this.links = res.data.links;
+                                    // this.meta = res.data.meta;
+                                    // this.links = res.data.links;
                                 }
                             })
             },
@@ -1391,8 +1439,8 @@
                 }
             },
             save(event) {
-                console.log('saving');
-                // $(".app-loader").show();
+                // console.log('saving');
+                $(".app-loader").show();
                 event.preventDefault();
                 let self = this;
                 let counter = 0;

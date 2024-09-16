@@ -1683,7 +1683,7 @@ export default {
                     { sl: 5, name: "order_req_qty" },
                     { sl: 6, name: "ex_fty" },
 
-                    
+
                     { sl: 7, name: "b_qty" },
                     { sl: 8, name: "b_cons" },
                     { sl: 9, name: "f_qty" },
@@ -1716,7 +1716,7 @@ export default {
                     { sl: 5, name: "order_req_qty" },
                     { sl: 6, name: "ex_fty" },
 
-                    
+
                     { sl: 7, name: "b_qty" },
                     { sl: 8, name: "b_cons" },
                     { sl: 9, name: "f_qty" },

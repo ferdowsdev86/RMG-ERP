@@ -15,12 +15,52 @@ class PackingController extends Controller
     {
         $data['type'] = 'error';
         try {
-            $import_master = DB::table("mbmcomm.import_master")->where('id', $request->import_id)->first();
-            $data['import_master'] = $import_master;
-            $color_by_id = unique_material_color_by_id();
-            $data['colors'] = collect($color_by_id)->filter(function($q){
-                return !empty($q->clr_name);
-            })->unique('clr_name')->all();
+            $data['import_master'] = DB::table("mbmcomm.import_master")->where('id', $request->import_id)->first();
+            if($request->color_source == 1)
+            {
+                $orderIds = DB::table('mbmcomm.import_child_pi as icp')
+                ->join('mbmcomm.import_child as ic', 'icp.import_child_id', '=', 'ic.id')
+                ->where('ic.import_id', $request->import_id)
+                ->select('icp.order_id')
+                ->distinct()
+                ->pluck('icp.order_id')
+                ->toArray();
+
+
+                $colors = DB::table('mr_purchase_order as po')
+                ->join('mr_material_color as c','po.clr_id','c.clr_id')
+                ->whereIn('po.mr_order_entry_order_id',$orderIds)
+                ->select('c.clr_id',DB::raw("REPLACE(REPLACE(REPLACE(REPLACE(c.clr_name, '.', ''), ',', ''), '-', ''),'+','') as clr_name"),
+                DB::raw("REPLACE(REPLACE(REPLACE(REPLACE(c.clr_addt_name, '.', ''), ',', ''), '-', ''),'+','') as clr_addt_name"),
+                DB::raw("CONCAT_WS(' | ',REPLACE(REPLACE(REPLACE(REPLACE(c.clr_name, '.', ''), ',', ''), '-', ''),'+',''),REPLACE(REPLACE(REPLACE(REPLACE(c.clr_addt_name, '.', ''), ',', ''), '-', ''),'+','')) as clr_combine_name"))
+                ->distinct()
+                ->get()
+                ->keyBy('clr_id')
+                ->toArray();
+                $orderMissing = array_diff($orderIds,collect($colors)->pluck('order_id')->unique()->all());
+                if(count($orderMissing) > 0)
+                {
+                    $styleIds = DB::table('mr_order_entry')->whereIn('order_id',$orderMissing)->distinct()->pluck('mr_style_stl_id')->toArray();
+                    $style_colors = DB::table('mr_style_color as sc')
+                    ->join('mr_material_color as c','sc.clr_id','c.clr_id')
+                    ->whereIn('sc.stl_id',$styleIds)
+                    ->select('c.clr_id',DB::raw("REPLACE(REPLACE(REPLACE(REPLACE(c.clr_name, '.', ''), ',', ''), '-', ''),'+','') as clr_name"),
+                    DB::raw("REPLACE(REPLACE(REPLACE(REPLACE(c.clr_addt_name, '.', ''), ',', ''), '-', ''),'+','') as clr_addt_name"),
+                    DB::raw("CONCAT_WS(' | ',REPLACE(REPLACE(REPLACE(REPLACE(c.clr_name, '.', ''), ',', ''), '-', ''),'+',''),REPLACE(REPLACE(REPLACE(REPLACE(c.clr_addt_name, '.', ''), ',', ''), '-', ''),'+','')) as clr_combine_name"))
+                    ->distinct()
+                    ->get()
+                    ->keyBy('clr_id')
+                    ->toArray();
+                    $colors = collect($colors)->merge($style_colors)->unique('clr_combine_name');
+                }
+                $data['colors'] = $colors;
+            }else{
+                $color_by_id = unique_material_color_by_id();
+                $data['colors'] = collect($color_by_id)->filter(function($q){
+                    return !empty($q->clr_name);
+                })->unique('clr_name')->all();
+            }
+
             $data['type'] = 'success';
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
@@ -33,6 +73,7 @@ class PackingController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
+
             $total_color        = count($request->colors);
             $count_color        = 0;
             $old_colors         = FabricColor::where('import_master_id',$request->import_master_id)->pluck('id')->toArray();
@@ -70,10 +111,6 @@ class PackingController extends Controller
             }
             if($count_color == $total_color)
             {
-                // DB::table('mbmcomm.import_master')->where('id', $request->import_master_id)
-                //     ->update([
-                //         'gi_type' => 1,
-                //     ]);
                 $color_removed_rolls = array_diff($color_old_rolls,$color_new_rolls);
                 if(count($color_removed_rolls) > 0)
                 {
@@ -83,7 +120,7 @@ class PackingController extends Controller
                 {
                     FabricColor::whereIn('id',$removed_colors)->delete();
                 }
-                ImportMaster::find($request->import_master_id)->update([ 'gi_type' => 1,'packing_status' => $request->type == 2 ? 1 : 2]);
+                ImportMaster::find($request->import_master_id)->update([ 'gi_type' => 1,'packing_status' => $request->type == 2 ? 1 : 2,'color_source' => $request->color_source]);
                 DB::commit();
                 $data['status']  = 'success';
                 $data['message'] = $request->type == 2 ? 'Color rolls data drafted' : 'Color rolls data saved';

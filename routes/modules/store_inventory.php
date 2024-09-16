@@ -9,13 +9,16 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
     Route::post('article-list', 'Reports\ReportBuilderController@articleList');
     Route::post('color-list', 'Reports\ReportBuilderController@colorList');
-
+    //Transfer Inventory
     Route::resource('transfer-inventory', 'TransferInventoryController');
     Route::get('transfer-inventory-data', 'TransferInventoryController@dataTable');
     Route::post('challan-list', 'TransferInventoryController@challan_list');
     Route::get('roll-list/{gi_id}', 'TransferInventoryController@roll_list');
+    //Store Wash Challan
+    Route::resource('wash-challan', 'StoreWashChallanController');
+    Route::get('wash-challan-data', 'StoreWashChallanController@dataTable');
+    Route::get('wash-challan-roll-list/{gi_id}', 'StoreWashChallanController@roll_list');
 
-    //Cad Bulk Consumption
     Route::get('cad-bulk-consumption', 'CADBulkConsumptionAssignController@index');
     Route::get('cad-bulk-consumption-data', 'CADBulkConsumptionAssignController@dataTable');
     Route::post('cad-bulk-consumption-update', 'CADBulkConsumptionAssignController@update');
@@ -94,6 +97,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::post('initial-inventory-fabric-head-cut-update','FabricInitialInventoryController@head_cut_roll_data_update');
     Route::get('initial-inventory-fabric-package-roll-list/{id}','FabricInitialInventoryController@package_roll_list');
     Route::get('initial-inventory-fabric-head-cut-excel/{gi_id}/{clr_id}', 'FabricInitialInventoryController@export_head_cut');
+    Route::post('initial-inventory-fabric-color-list', 'FabricInitialInventoryController@color_list');
 
     Route::group(['prefix' => 'initial_inventory'], function () {
         Route::resource('/', InitialInventoryController::class);
@@ -136,7 +140,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
             Route::get('/download/{hash}', 'ShadeShrinkageController@download')->name('shade-shirnkage-download');
             Route::resource('/', 'ShadeShrinkageController', ['except' => ['show']]);
         });
-        
+
         /* fabric inspection */
         Route::resource('/fabric-inspection', 'FabricInspectionController');
         Route::get('/fabric-inspection-data', 'FabricInspectionController@dataTable');

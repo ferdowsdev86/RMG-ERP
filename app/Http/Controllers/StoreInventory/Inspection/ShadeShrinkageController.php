@@ -607,6 +607,7 @@ class ShadeShrinkageController extends Controller
                 ];
             })->toArray(),
         ];
+        // dd($data['filters']);
 
         // pagination
         $paginator = new Paginator();
@@ -685,11 +686,11 @@ class ShadeShrinkageController extends Controller
                 $query = $query->whereIn('g.id', $gateIns);
             }
             
-            if(count($clrIds) > 0) {
+            if(!is_null($clrIds) && count($clrIds) > 0) {
                 $query = $query->whereIn('fcr.aw_clr_id', $clrIds);
             }
             
-            if(count($articles) > 0) {
+            if(!is_null($articles) && count($articles) > 0) {
                 $query = $query->whereIn('fcr.art_id', $articles);
             }
 

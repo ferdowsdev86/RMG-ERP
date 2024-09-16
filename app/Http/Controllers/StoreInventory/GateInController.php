@@ -638,12 +638,13 @@ class GateInController extends Controller
                                 ])->all());
                                 if($color)
                                 {
+                                    $supplier_rolls[$color->id] = [];
                                     $color_keys[] = $key;
                                     $count_color++;
                                     $chunk = collect($value->rolls)->chunk(50);
                                     foreach ($chunk as $n) {
                                         foreach (collect($n)->toArray() as $rollInfo) {
-                                            if(!in_array($rollInfo['sup_roll_no'],$supplier_rolls))
+                                            if(!in_array($rollInfo['sup_roll_no'],$supplier_rolls[$color->id]))
                                             {
                                                 $rollMonthYear = date('ym');
                                                 $maxUniqueNumber = (int)(FabricColorRoll::query()
@@ -669,7 +670,7 @@ class GateInController extends Controller
                                                 $roll = FabricColorRoll::create($rollData);
                                                 if($roll)
                                                 {
-                                                    $supplier_rolls[] = $roll->sup_roll_no;
+                                                    $supplier_rolls[$color->id][] = $roll->sup_roll_no;
                                                 }
                                             }
 

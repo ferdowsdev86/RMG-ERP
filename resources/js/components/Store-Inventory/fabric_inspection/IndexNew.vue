@@ -446,7 +446,8 @@ export default {
                     isVisible: true,
                     isFilter: true,
                     orderable: true,
-                    textAlign: 'center'
+                    textAlign: 'center',
+                    width: '150px',
                 },
                 {
                     title: "Total Roll",

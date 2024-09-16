@@ -232,7 +232,7 @@ class FabricInitialInventoryController extends Controller
                     'h.hr_unit_short_name',
                     'im.fab_uom_id',
                     'im.acc_uom_id',
-                    'im.pkg_uom_id',
+                    // 'im.pkg_uom_id',
                     'fu.measurement_short_name as fabric_uom',
                     DB::raw("CASE WHEN ref_gi_id > 0 THEN true ELSE false END as is_transfered")
                 )
@@ -435,7 +435,7 @@ class FabricInitialInventoryController extends Controller
                 {
                     InspectionResult::where('gi_id',$gateIn->id)->whereNotIn('id',call_user_func_array('array_merge', array_values(array_map('array_values', $inspection_result))))->delete();
                 }
-                $gateIn->update(['package' => $request->package,'pkg_uom_id' => $request->pkg_uom_id,'packing_status' => $request->type == 2 ? 1 : 2,'color_source' => $request->color_source]);
+                $gateIn->update(['package' => $request->package,'pkg_uom_id' => $request->pkg_uom_id,'packing_status' => ($request->type == 2 ? 1 : 2),'color_source' => $request->color_source]);
                 DB::commit();
                 $data['status']  = 'success';
                 $data['message'] = $request->type == 2 ? 'Color rolls data drafted' : 'Color rolls data saved';

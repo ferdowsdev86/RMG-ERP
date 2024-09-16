@@ -488,7 +488,7 @@ class RollUpdateController extends Controller
                 $dirGateInOrderInfo = DB::table('mbm_store_inventory.direct_gate_in_child as dgic')
                     ->leftJoin('cm_pi_details as cpd', 'dgic.pi_id', 'cpd.pi_id')
                     ->whereIn('dgic.gate_in_id', $dirGateIn)
-                    ->select('cpd.id as cm_pi_details_id', 'cpd.order_id', 'cpd.garments_qty as qty', 'cpd.clr_id', 'cpd.consumption', 'cpd.mr_cat_item_id as item_id')
+                    ->select('cpd.id as cm_pi_details_id', 'cpd.order_id', 'cpd.garments_qty as qty', 'cpd.clr_id', 'cpd.consumption', 'cpd.mr_cat_item_id as item_id', 'cpd.pi_id')
                     ->groupBy('cpd.id')
                     ->get()
                     ->toArray();
@@ -500,7 +500,7 @@ class RollUpdateController extends Controller
                 $consignmentOrderInfo = DB::table('mbmcomm.import_child as ic')
                     ->leftJoin('mbmcomm.import_child_pi as pi', 'ic.id', 'pi.import_child_id')
                     ->whereIn('ic.import_id', $importMasterIds)
-                    ->select('pi.cm_pi_details_id', 'pi.order_id', 'pi.garment_qty as qty', 'pi.clr_id', 'pi.consumption', 'pi.mr_cat_item_id as item_id')
+                    ->select('pi.cm_pi_details_id', 'pi.order_id', 'pi.garment_qty as qty', 'pi.clr_id', 'pi.consumption', 'pi.mr_cat_item_id as item_id', 'pi.cm_pi_master_id as pi_id')
                     ->groupBy('pi.cm_pi_details_id')
                     ->get()
                     ->toArray();
@@ -598,6 +598,36 @@ class RollUpdateController extends Controller
                 ->select('o.order_code', 'o.order_id', 'o.mr_style_stl_id as stl_id', 's.stl_no')
                 ->get()
                 ->keyBy('order_id');
+            $getColor = material_color_by_id();
+            $piIds = collect($orderInfo)->pluck('pi_id')->unique()->values();
+
+            $pi = DB::table('cm_pi_master as p')
+                ->select(
+                    'p.id as pi_id', 
+                    'p.pi_no', 
+                    'pd.order_id', 
+                    // 'pd.consumption',
+                    'pd.mr_cat_item_id as item_id',
+                    DB::raw('COALESCE(psd.clr_id, pd.clr_id) as clr_id'), 
+                    DB::raw('COALESCE(psd.pi_qty, pd.pi_qty) as pi_qty'),
+                    DB::raw('COALESCE(psd.pi_unit_consumption, pd.consumption) as consumption'),
+                    DB::raw('COALESCE(psd.garment_qty, pd.garments_qty) as garments_qty'),
+                    DB::raw("CONCAT(p.id, '-', pd.order_id, '-', pd.mr_cat_item_id, '-', COALESCE(psd.clr_id, pd.clr_id)) as pi_key")
+                )
+                ->leftJoin('cm_pi_details as pd', 'p.id', '=', 'pd.pi_id')
+                ->leftJoin('cm_pi_size_details as psd', 'pd.id', '=', 'psd.cm_pi_details_id')
+                ->whereIn('p.id', $piIds)
+                ->whereIn('pd.order_id', $ordIds)
+                ->get();
+
+            $piInfo = collect($pi)->map(function($q)use($getColor, $getOrder){
+                $q->order_no = $getOrder[$q->order_id]->order_code??null;
+                $q->stl_no = $getOrder[$q->order_id]->stl_no??null;
+                $q->clr_name = $getColor[$q->clr_id]->clr_name??null;
+                $q->addt_clr_name = $getColor[$q->clr_id]->clr_addt_name??null;
+                return $q;
+            });
+
             $stInventory = [];
             if(count($getOrdIds) > 0){
                 $stInventory = DB::table('mbm_store_inventory.st_inventory as si')
@@ -717,6 +747,7 @@ class RollUpdateController extends Controller
             $data['type'] = 'success';
             $data['values'] = $result;
             $data['shrinkage_sheet'] = $shrinkageSheet;
+            $data['pi_info'] = $piInfo;
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
         }

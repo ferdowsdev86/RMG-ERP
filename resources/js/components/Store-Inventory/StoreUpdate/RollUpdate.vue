@@ -52,43 +52,71 @@
                 </div>
                 <div v-if="summary_expand" class="panel-body">
                     <div class="row">
-                        <div class="col-7">
-                            <h6>Order Allocation</h6>
-                            <table class="table table-bordered table-sm" id="app-table" >
-                                <thead>
-                                    <tr>
-                                        <th>Style</th>
-                                        <th>Order</th>
-                                        <th>Garment Qty</th>
-                                        <th>Consumption</th>
-                                        <th>Total Yds</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr v-for="sum in base_result.orderData">
-                                        <td>{{ sum.stl_no }}</td>
-                                        <td>{{ sum.order_code }}</td>
-                                        <td>{{ sum.qty }}</td>
-                                        <td>{{ sum.consumption }}</td>
-                                        <td>{{ Math.round(sum.qty*sum.consumption) }}</td>
-                                        
-                                    </tr>
-                                </tbody>
-                            </table>
-                            <hr>
+                        <div class="col-7 p-1">
+                            <div class="panel border-1 p-1 m-0 mb-1">
+                                <div class="panel-heading p-1"><a><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="pi_expand = !pi_expand" :class="pi_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>PI Info</a></div>
+                                <div class="panel-body p-0" v-if="pi_expand">
+                                    <table class="table table-bordered table-sm mb-0" id="app-table" >
+                                        <tr class="table-info">
+                                            <th>PI</th>
+                                            <th>Style</th>
+                                            <th>Order</th>
+                                            <th>Color</th>
+                                            <th>Gmt Qty</th>
+                                            <th>Cons.</th>
+                                            <th>PI Yds</th>
+                                        </tr>
+                                        <tr v-for="(pi, k) in pi_info">
+                                            <td>{{ pi.pi_no }}</td>
+                                            <td>{{ pi.stl_no }}</td>
+                                            <td>{{ pi.order_no }}</td>
+                                            <td>
+                                                {{ pi.clr_name }} ({{ pi.addt_clr_name }})
+                                            </td>
+                                            <td>{{ pi.garments_qty }}</td>
+                                            <td>{{ pi.consumption }}</td>
+                                            <td>{{ pi.pi_qty }}</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="panel border-1 p-1 m-0 mb-1">
+                                <div class="panel-heading p-1"><b>Order Allocation</b></div>
+                                <div class="panel-body p-0">
+                                    <table class="table table-bordered table-sm mb-0" id="app-table" >
+                                        <thead>
+                                            <tr>
+                                                <th>Style</th>
+                                                <th>Order</th>
+                                                <th>Garment Qty</th>
+                                                <th>Consumption</th>
+                                                <th>Total Yds</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="sum in base_result.orderData">
+                                                <td>{{ sum.stl_no }}</td>
+                                                <td>{{ sum.order_code }}</td>
+                                                <td>{{ sum.qty }}</td>
+                                                <td>{{ sum.consumption }}</td>
+                                                <td>{{ Math.round(sum.qty*sum.consumption) }}</td>
+                                                
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            
                             <table class="table table-bordered table-sm" id="app-table" >
                                 <tr>
                                     <th>Challan No</th>
-                                    <td>: 
-                                        <span v-for="challan in challans">{{ challan.challan_no }},</span>
+                                    <td><span v-for="challan in challans">{{ challan.challan_no }},</span>
                                     </td>
                                     <th>Invoice No</th>
-                                    <td>: 
-                                        <span v-for="challan in challans">{{ challan.inv_no }},</span>
+                                    <td><span v-for="challan in challans">{{ challan.inv_no }},</span>
                                     </td>
                                     <th>Package</th>
-                                    <td>: 
-                                        <span v-for="challan in challans">{{ challan.package }},</span>
+                                    <td><span v-for="challan in challans">{{ challan.package }},</span>
                                     </td>
                                 </tr>
                                 
@@ -314,6 +342,7 @@
                 url: window.location.origin,
                 dataUrl: window.location.origin + "/store_inventory/transfer-inventory-data",
                 itemLoading: false,
+                pi_expand: false,
                 summary_expand: false,
                 filter_expand: false,
                 isCheckAll: false,
@@ -338,6 +367,7 @@
                     shrinkages: null,
                     remarks: null,
                 },
+                pi_info:[],
                 rolls: [],
                 roll_ids: [],
                 styleFromPi: [],
@@ -426,6 +456,7 @@
                 // this.fields.challan_no = this.challan.challan_no;
             },
             async getAllRolls() {
+                this.resultFlag = false;
                 this.itemLoading = true;
                 this.disableGetRollBtn = true;
                 // this.base_result = [];
@@ -440,15 +471,18 @@
                             this.disableGetRollBtn = false;
                             this.base_result = response.data.values;
                             this.shrinkage_sheet = response.data.shrinkage_sheet;
+                            this.pi_info = response.data.pi_info;
                             this.result = JSON.parse(JSON.stringify(this.base_result));
                             this.onChangeSearch();
                             this.itemLoading = false;
                         }else{
                             $.notify(response.data.message, response.data.type);
                         }
+                        $('.app-loader').hide();
                     })
                     .finally(error => {
                         this.disableGetRollBtn = false;
+                        $('.app-loader').hide();
                     })
             },
             async onChangeSearch(){
@@ -531,33 +565,6 @@
                 }
                 
             },
-            async save() {
-                this.disableSaveBtn = true;
-                let checkedRoll = this.rolls.filter(r => r.checked)
-                let data = Object.assign({}, { rolls: checkedRoll }, this.fields);
-                await http.post('store_inventory/roll-update', data)
-                .then(response => {
-                    this.disableSaveBtn = false;
-                    if (response.data.message) {
-                        $.notify(response.data.message, 'success');
-                    }
-                    if (response.data.rolls.length == 0) {
-                        this.getAllRolls();
-                    } else {
-                        let rolls = response.data.rolls;
-
-                        rolls.map(roll => {
-                            let index = this.rolls.findIndex(r => r.roll_no == roll.roll_no)
-                            if (index != -1) {
-                                this.rolls[index] = roll;
-                            }
-                        })
-                    }
-                })
-                .finally(error => {
-                    this.disableSaveBtn = false;
-                })
-            },
             async approvedUpdate(){
                 $('.app-loader').show();
                 let data = {
@@ -572,6 +579,7 @@
                         $.notify(response.data.message, response.data.type);
                         if(response.data.type == 'success'){
                             this.rolls = [];
+                            
                             this.getAllRolls();
                         }
                     })
@@ -598,6 +606,7 @@
                             this.fields.shade = null;
                             this.fields.group = null;
                             this.fields.remarks = null;
+                            
                             this.getAllRolls();
                         }
                     })

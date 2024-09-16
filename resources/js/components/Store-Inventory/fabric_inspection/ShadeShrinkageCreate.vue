@@ -461,6 +461,13 @@
                                             </tbody>
                                         </table>
                                     </form>
+
+                                    <div class="modal-footer">
+                                        <span>Total Page {{ total_page }}</span>
+                                        <span>Showing Page {{ parseInt(current_page) + 1 }}</span>
+                                        <button class="btn btn-sm" :class="current_page === 0 ? 'btn-secondary' : 'btn-info'"  @click="current_page--" :disabled="current_page === 0">Prev</button>
+                                        <button class="btn btn-sm" :class="current_page === (parseInt(total_page) - 1) ? 'btn-secondary' : 'btn-info'" @click="current_page++" :disabled="current_page === (parseInt(total_page) - 1)">Next</button>
+                                    </div>
                                     <!-- <pagination v-if="inspection_data.length > 0" v-model="page" :records="meta.total" :per-page="meta.per_page" @paginate="paginate(page)"/> -->
 
                                     <!-- <table class="table table-bordered table-striped text-center" style="display: grid; overflow: auto;">
@@ -877,11 +884,11 @@
                             );
                     });
                 }
-                return filteredInspection;
-                // const inspection_data = _.chunk(filteredInspection,30);
-                // this.total_page = inspection_data.length;
-                // this.current_page = this.total_page === 1 ? 0 : ((this.total_page - 1) < this.current_page ? 0 : this.current_page);
-                // return inspection_data[this.current_page];
+                // return filteredInspection;
+                const inspection_data = _.chunk(filteredInspection,30);
+                this.total_page = inspection_data.length;
+                this.current_page = this.total_page === 1 ? 0 : ((this.total_page - 1) < this.current_page ? 0 : this.current_page);
+                return inspection_data[this.current_page];
             },
         },
         methods: {

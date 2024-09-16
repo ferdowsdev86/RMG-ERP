@@ -161,16 +161,26 @@
             </a>
         </li>
         @endif
-        {{-- @if ($user->can(['Store Inventory Initial Inventory']))
-        <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'initial_inventory' ? 'active' : '' }}">
-            <a href="{{ url('/store_inventory/initial_inventory') }}" class="iq-waves-effect">
-                <i class="las la-th"></i>
+        @if ($user->can(['Store Wash Challan']))
+        <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'wash-challan' ? 'active' : '' }}">
+            <a href="{{ url('/store_inventory/wash-challan') }}" class="iq-waves-effect">
+                <i class="las la-boxes"></i>
                 <span>
-                    Initial Inventory List
+                    Wash Challan
                 </span>
             </a>
         </li>
-        @endif --}}
+        @endif
+        @if ($user->can(['CAD Bulk Consumption Assign']))
+        <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'cad-bulk-consumption' ? 'active' : '' }}">
+            <a href="{{ url('/store_inventory/cad-bulk-consumption') }}" class="iq-waves-effect">
+                <i class="las la-th"></i>
+                <span>
+                    CAD Bulk Consumption Assign
+                </span>
+            </a>
+        </li>
+        @endif
         @if (auth()->user()->canany(['Store Inventory Initial Inventory']))
         <li class="@if($segment3 == 'initial-inventory-fabric' || $segment3 == 'initial_inventory') active @endif">
             <a href="#initial_inventory" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="lab la-readme"></i><span>Initial Inventory</span><i class="las la-angle-right iq-arrow-right"></i></a>

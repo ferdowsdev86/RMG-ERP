@@ -160,6 +160,7 @@ class ShadeShrinkageController extends Controller
      */
     public function saveAsFile(Request $request)
     {
+        // dd($request->all());
         try {
             $data = $this->_excelDownload($request, true); // return data
 
@@ -176,7 +177,7 @@ class ShadeShrinkageController extends Controller
             ], [
                 'name' => $filename,
                 'file_path' => $path,
-                'challans' => implode(', ', $request->challan_id),
+                'challans' => implode(',', $request->challan_id),
                 'colors' => implode(',', $request->color_id),
                 'articles' => implode(',', $request->article_id),
                 'created_by' => auth()->user()->id,
@@ -281,6 +282,7 @@ class ShadeShrinkageController extends Controller
      */
     public function create(Request $request)
     {
+        // dd($request->all());
         if ($request->has('action') && $request->action == 'download') {
             // return download response;
             return $this->_excelDownload($request);
@@ -289,6 +291,7 @@ class ShadeShrinkageController extends Controller
         // dd($request->all());
         // gather the rolls accordint to parameter for shade shrinkage
         $gateIns = collect($request->challan_id)->pluck('gi_id')->unique()->toArray();
+        
         $_gateIns = [];
         foreach($gateIns as $gi) {
             $x = explode(',', $gi);
@@ -296,6 +299,7 @@ class ShadeShrinkageController extends Controller
                 $_gateIns[] = $_x;
             }
         }
+        // dd($_gateIns);
         // dd($gateIns, $request->all());
         $unitId = $request->unit_id;
         $arts = $request->article_id;
@@ -521,23 +525,34 @@ class ShadeShrinkageController extends Controller
         $titleTable['invoice'] = [];
         $titleTable['color'] = [];
         $titleTable['article'] = [];
-        $d = $data['inspection_data']->map(function($data) use ($articls, &$titleTable) {
+        $fileSettings = [
+            'challan_id' => [],
+            'color_id' => [],
+            'article_id' => []
+        ];
+        $d = $data['inspection_data']->map(function($data) use ($articls, &$titleTable, &$fileSettings) {
             $data->art_name = isset($articls[$data->art_id]) ? $articls[$data->art_id]->art_name : '';
 
             $data->ica = $data->inv_no . ' | ' . $data->aw_clr_name . ' | ' . $data->art_name;
 
-            $titleTable['invoice'][$data->inv_no] = $data->challan_no;
+            $titleTable['invoice'][$data->challan_no] = $data->challan_no;
             $titleTable['color'][$data->aw_clr_name] = $data->aw_clr_name;
             $titleTable['article'][$data->art_name] = $data->art_name;
+
+            $fileSettings['challan_id'][$data->gate_in_id] = $data->gate_in_id;
+            $fileSettings['color_id'][$data->aw_clr_id] = $data->aw_clr_id;
+            $fileSettings['article_id'][$data->art_id] = $data->art_id;
 
             return $data;
         })->pluck('ica');
 
-
+        // dd($data['inspection_data']->pluck('challan_no'));
         $titleTable['invoice'] = implode(', ', $titleTable['invoice']);
         $titleTable['color'] = implode(', ', $titleTable['color']);
         $titleTable['article'] = implode(', ', $titleTable['article']);
         $data['title_table'] = $titleTable;
+        $data['file_settings'] = $fileSettings;
+        // dd($data['file_settings']);
 
         $data['title'] = implode(', ', array_unique($d->toArray()));
 
@@ -611,6 +626,8 @@ class ShadeShrinkageController extends Controller
         $inventory = DB::table("mbm_store_inventory.st_inventory as i")->whereIn('roll', $rollNos)->get()->keyBy('roll')->toArray();
 
         // dd($data['inspection_data']);
+        $length_1 = [];
+        $width_1 = [];
         $data['filters'] = [
             'rolls' => $data['inspection_data']->pluck('roll_no')->unique()->map(function ($x) {
                 return [
@@ -642,12 +659,29 @@ class ShadeShrinkageController extends Controller
                     'value' => $x
                 ];
             })->toArray(),
+            // 'length_1' => $data['inspection_data']->map(function ($roll) use ($length_1) {
+            //     return $roll->wash_data->map(function ($ws)  use ($length_1) {  
+            //         if ($ws->length_1) {
+            //             $length_1[] = $ws->langth_1; 
+            //         }
+            //     });
+            // }),
+            // 'width_1' => $data['inspection_data']->map(function ($roll) use ($width_1) {
+            //     return $roll->wash_data->map(function ($ws)  use ($width_1)  { 
+            //         if ($ws->width_1) {
+            //             $width_1[] = $ws->width_1; 
+            //         }
+            //     });
+            // }),
         ];
         $data['filters']['rolls'] = array_values($data['filters']['rolls']);
         $data['filters']['shrinkage_group'] = array_values($data['filters']['shrinkage_group']);
         $data['filters']['shade'] = array_values($data['filters']['shade']);
         $data['filters']['aw_clr_addt_name'] = array_values($data['filters']['aw_clr_addt_name']);
         $data['filters']['art_name'] = array_values($data['filters']['art_name']);
+        // dd($data['filters']['length_1']);
+        // $data['filters']['length_1'] = array_values($data['filters']['length_1']);
+        // $data['filters']['width_1'] = array_values($data['filters']['width_1']);
         // dd($data['filters']);
 
         // pagination

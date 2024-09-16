@@ -679,7 +679,7 @@ class GateInController extends Controller
                         }
                         if($count_color == count($packing_data))
                         {
-                            GateIn::findOrFail($gate_in_id)->update(['gi_type' => 2,'status' => 1,'packing_status' => 2]);//gi_type = 2 package wise roll entry, status=1 inventory, package_status = 0 Initial Stage
+                            GateIn::findOrFail($gate_in_id)->update(['gi_type' => 2,'status' => 1,'packing_status' => 2,'color_source' =>  $master_data->color_source]);//gi_type = 2 package wise roll entry, status=1 inventory, package_status = 0 Initial Stage
                         }else{
                             DB::rollBack();
                             $data['message'] = 'Failed to gate in';

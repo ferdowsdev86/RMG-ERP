@@ -134,7 +134,7 @@
                 </div>
 
 
-                <div class="col-md-2 pb-0" v-if="(['monthly_payable_monitoring','monthly_receivable_monitoring']).includes(fields.report_type)">
+                <div class="col-md-2 pb-0" v-if="(['monthly_payable_monitoring','monthly_receivable_monitoring','overdue_monitoring']).includes(fields.report_type)">
                     <div class="form-group has-float-label select-search-group">
                         <v-select
                             v-model="fields.month"
@@ -310,7 +310,7 @@ export default {
         GenrtBtnClass()
         {
             let gnrtBtnClass = 'col-md-12 pb-0';
-            if((['monthly_payable_monitoring','monthly_receivable_monitoring','fund_position_summary']).includes(this.fields.report_type))
+            if((['monthly_payable_monitoring','monthly_receivable_monitoring','fund_position_summary','overdue_monitoring']).includes(this.fields.report_type))
             {
                 gnrtBtnClass = 'col-md-6 pb-0';
             }else if((['monthly_plan','monthly_receivable_as_per_plan','receivable_vs_shipped']).includes(this.fields.report_type))

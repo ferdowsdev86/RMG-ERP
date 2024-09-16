@@ -1675,7 +1675,7 @@ export default {
                 this.fields.range_type = "order";
                 this.styles = styles;
                 this.orders = orders;
-                this.fields.columns = [
+                this.availableColumn = [
                     { sl: 1, name: "unit" },
                     { sl: 2, name: "order_no" },
                     { sl: 3, name: "file_no" },
@@ -1711,6 +1711,30 @@ export default {
                     { sl: 33, name: "balance" },
                     { sl: 34, name: "saved_access" },
                 ];
+
+                this.fields.columns = [
+                    { sl: 2, name: "order_no" },
+                    { sl: 8, name: "style" },
+                    { sl: 9, name: "product_type" },
+                    { sl: 11, name: "garment_type" },
+                    { sl: 13, name: "order_qty" },
+                    { sl: 14, name: "pcd_date" },
+                    { sl: 15, name: "ex_factory_date" },
+                    { sl: 22, name: "costing_cons" },
+                    { sl: 23, name: "booking_cons" },
+                    { sl: 24, name: "booking_width" },
+                    { sl: 25, name: "booking_required_qty" },
+                    { sl: 26, name: "pi_cons" },
+                    { sl: 27, name: "received_width" },
+                    { sl: 28, name: "total_receive" },
+                    { sl: 29, name: "bulk_cons" },
+                    { sl: 30, name: "required_qty" },
+                    { sl: 31, name: "total_issue" },
+                    { sl: 32, name: "total_return" },
+                    { sl: 33, name: "balance" },
+                    { sl: 34, name: "saved_access" },
+                ];
+
             } else if (this.fields.report_type === "order_reconciliation") {
                 this.brandSection = true;
                 this.styleSection = true;
@@ -2010,10 +2034,10 @@ export default {
                 this.columnSection = false;
 
             }
-            if (this.fields.report_type !== "shipment_schedule") {
+            if (this.fields.report_type !== "shipment_schedule" && this.fields.report_type !== 'order_consumption_monitoring') {
                 this.availableColumn = this.fields.columns;
             }
-            if (this.fields.report_type !== "shipment_plan") {
+            if (this.fields.report_type !== "shipment_plan" && this.fields.report_type !== 'order_consumption_monitoring') {
                 this.availableColumn = this.fields.columns;
             }
         },

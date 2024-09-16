@@ -3162,7 +3162,10 @@ class ManagementReportBuilderController extends Controller
 
     public function overdue_report($input)
     {
-        $from_date = date('Y-m-01');
+        $to_date = isset($input['month']) && !empty($input['month'])
+            ? date('Y-m-d', strtotime(date('Y-m-01', strtotime($input['month'])) . ' -1 day'))
+            : date('Y-m-d', strtotime(date('Y-m-01') . ' -1 day'));
+
         $buyer = isset($input['buyers']) ? $input['buyers'] : [];
         $files = isset($input['files']) ? $input['files'] : [];
         $oracleDB = oracle_db();
@@ -3267,7 +3270,7 @@ class ManagementReportBuilderController extends Controller
                     OR EXPORT123_ERP_INT.dest = 'KOREA'
                     OR EXPORT123_ERP_INT.dest = 'CANADA'
                     ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.vsl_sail + 63),'yyyy-mm-dd')
-                    ELSE to_char(EXPORT123_ERP_INT.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) BETWEEN ? AND ?",['2022-01-01',date('Y-m-d',strtotime('-1 day', strtotime($from_date)))])
+                    ELSE to_char(EXPORT123_ERP_INT.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) BETWEEN ? AND ?",['2022-01-01',$to_date])
                 ->get();
 
         $erp_overdue_po = DB::table('mbmcomm.export_child_po_info as epo')
@@ -3393,7 +3396,7 @@ class ManagementReportBuilderController extends Controller
                     OR des.cnt_name = 'Korea'
                     OR des.cnt_name = 'Canada'
                     ) THEN LAST_DAY(DATE_ADD(e.vessel_sail,INTERVAL 63 DAY))
-                    ELSE DATE_ADD(e.vessel_sail, INTERVAL mr_buyer.ageing DAY) END) BETWEEN ? AND ?",['2023-01-01',date('Y-m-d',strtotime('-1 day', strtotime($from_date)))])
+                    ELSE DATE_ADD(e.vessel_sail, INTERVAL mr_buyer.ageing DAY) END) BETWEEN ? AND ?",['2023-01-01',$to_date])
                     ->get();
         $overdue_po = collect($oracle_overdue_po)->merge($erp_overdue_po)->sortByDesc('po_value')->values();
         if(count($files) > 0)
@@ -3513,7 +3516,11 @@ class ManagementReportBuilderController extends Controller
         // ->leftJoin('hr_unit as hu','o.unit_id','hu.hr_unit_id')
         ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id','mb.b_id')
         ->leftJoin('mr_country as des', 'x.po_delivery_country','des.cnt_id')
-        ->selectRaw("x.po_id,o.unit_id,mb.b_id,x.po_delivery_country as cnt_id,(CASE WHEN mb.b_shortname = 'LEVIS' THEN 'LVI'
+        ->leftJoin('mbmcomm.export_child_po_info as epo','x.po_id','epo.mr_purchase_order_id')
+        ->join('mbmcomm.export_master as e','epo.export_master_id','e.id')
+        ->leftJoin('mbmcomm.cm_bank_advice_child as a','e.id','a.export_master_id')
+        ->selectRaw("x.po_id,o.unit_id,mb.b_id,x.po_delivery_country as cnt_id,e.dad_status,e.invoice_no,epo.value,e.bl_date,a.rdt,e.ex_factory_date,epo.inv_qty,epo.unit_price,
+        (CASE WHEN mb.b_shortname = 'LEVIS' THEN 'LVI'
             WHEN mb.b_shortname = 'H&M' THEN 'HNM'
             WHEN mb.b_shortname = 'G-STAR' THEN 'GST'
             WHEN mb.b_shortname = 'TOPTEN' THEN 'TEN'
@@ -3524,7 +3531,12 @@ class ManagementReportBuilderController extends Controller
             WHEN mb.b_shortname = 'K&F' THEN 'KNF'
             ELSE mb.b_shortname END) as buyer,o.order_code,x.po_no,x.po_qty,x.selling_fob,x.po_id,o.order_id,
             REPLACE(FORMAT(x.po_qty * x.selling_fob,2),',','') as value,des.cnt_name,x.po_ex_fty,
-            mb.ageing as buyer_ageing,(CASE WHEN mb.b_shortname = 'LEVIS' AND (
+            mb.ageing as buyer_ageing,(CASE
+            WHEN e.bl_date IS NOT NULL AND mb.b_shortname <> 'LEVIS' AND des.cnt_name <> 'India' THEN DATE_ADD(e.bl_date, INTERVAL (IFNULL(mb.ageing,0)) DAY)
+            WHEN e.ex_factory_date IS NOT NULL  AND mb.b_shortname <> 'LEVIS' AND des.cnt_name <> 'India' THEN DATE_ADD(e.ex_factory_date, INTERVAL (10 + mb.ageing) DAY)
+            WHEN e.bl_date IS NOT NULL AND mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN e.bl_date
+            WHEN e.ex_factory_date IS NOT NULL  AND mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN e.ex_factory_date
+            WHEN mb.b_shortname = 'LEVIS' AND (
             des.cnt_name = 'Turkey'
             OR des.cnt_name = 'Pakistan'
             OR des.cnt_name = 'Brazil'
@@ -3552,7 +3564,12 @@ class ManagementReportBuilderController extends Controller
             ) THEN LAST_DAY(DATE_ADD(x.po_ex_fty,INTERVAL 63 DAY))
              WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN x.po_ex_fty
             ELSE DATE_ADD(x.po_ex_fty, INTERVAL (10 + mb.ageing) DAY) END) as expected_dt")
-        ->whereRaw("(CASE WHEN mb.b_shortname = 'LEVIS' AND (
+        ->whereRaw("(CASE
+        WHEN e.bl_date IS NOT NULL AND mb.b_shortname <> 'LEVIS' AND des.cnt_name <> 'India' THEN DATE_ADD(e.bl_date, INTERVAL (IFNULL(mb.ageing,0)) DAY)
+        WHEN e.ex_factory_date IS NOT NULL  AND mb.b_shortname <> 'LEVIS' AND des.cnt_name <> 'India' THEN DATE_ADD(e.ex_factory_date, INTERVAL (10 + mb.ageing) DAY)
+        WHEN e.bl_date IS NOT NULL AND mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN e.bl_date
+        WHEN e.ex_factory_date IS NOT NULL  AND mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN e.ex_factory_date
+        WHEN mb.b_shortname = 'LEVIS' AND (
         des.cnt_name = 'Turkey'
         OR des.cnt_name = 'Pakistan'
         OR des.cnt_name = 'Brazil'
@@ -3589,7 +3606,9 @@ class ManagementReportBuilderController extends Controller
         ->orderBy('x.po_ex_fty','asc')
         ->get();
 
-        $poIds = collect($master_data)->pluck('po_id')->unique()->all();
+        // dd($master_data->groupBy('po_id')['26940']);
+
+        // $poIds = collect($master_data)->pluck('po_id')->unique()->all();
         $orderIds = collect($master_data)->pluck('order_id')->unique()->all();
 
         $order_sales_contracts = DB::table('cm_sales_contract_order as o')
@@ -3600,51 +3619,131 @@ class ManagementReportBuilderController extends Controller
         ->orderByDesc('o.id')
         ->get()->groupBy('order_id')->toArray();
 
-        $exportInvoices = DB::table('mbmcomm.export_child_po_info as epo')
-        ->join('mbmcomm.export_master as e','epo.export_master_id','e.id')
-        ->leftJoin('mbmcomm.cm_bank_advice_child as a','e.id','a.export_master_id')
-        ->where('epo.export_master_id','>',0)
-        ->whereIn('epo.mr_purchase_order_id',$poIds)
-        ->selectRaw("epo.mr_purchase_order_id as po_id,e.dad_status,e.invoice_no,epo.value,e.bl_date,a.rdt")
-        ->get()
-        ->groupBy('po_id');
+        // $exportInvoices = DB::table('mbmcomm.export_child_po_info as epo')
+        // ->join('mbmcomm.export_master as e','epo.export_master_id','e.id')
+        // ->leftJoin('mbmcomm.cm_bank_advice_child as a','e.id','a.export_master_id')
+        // ->where('epo.export_master_id','>',0)
+        // ->whereIn('epo.mr_purchase_order_id',$poIds)
+        // ->selectRaw("epo.mr_purchase_order_id as po_id,e.dad_status,e.invoice_no,epo.value,e.bl_date,a.rdt,e.ex_factory_date,epo.inv_qty,epo.unit_price")
+        // ->get()
+        // ->groupBy('po_id');
 
-        $data['total_qty']   = collect($master_data)->sum('po_qty');
-        $data['total_value'] = number_format(collect($master_data)->sum('value'),2,'.','');
-        $data['master_data'] = collect($master_data)->map(function($q) use ($banks,$files,$order_sales_contracts,$units,$exportInvoices){
 
-            $contract_no = isset($order_sales_contracts[$q->order_id]) ? $order_sales_contracts[$q->order_id][0]->lc_contract_no : null;
-            $file_id = isset($order_sales_contracts[$q->order_id]) ? $order_sales_contracts[$q->order_id][0]->file_id : null;
+        $data['master_data'] = collect($master_data)->groupBy('po_id')->map(function($q) use ($banks,$files,$order_sales_contracts,$units){
+
+            $po = $q->first();
+            $contract_no = isset($order_sales_contracts[$po->order_id]) ? $order_sales_contracts[$po->order_id][0]->lc_contract_no : null;
+            $file_id = isset($order_sales_contracts[$po->order_id]) ? $order_sales_contracts[$po->order_id][0]->file_id : null;
             $file_unit_id = $file_id && isset($files[$file_id]) ? $files[$file_id]->hr_unit : null;
-            $bank_id = isset($order_sales_contracts[$q->order_id]) ? $order_sales_contracts[$q->order_id][0]->bank_id : null;
-            $q->file_no = $file_id ? ($files[$file_id]->file_no ?? null) : null;
-            $q->bank = $bank_id && isset($banks[$bank_id]) ? $banks[$bank_id] : null;
-            $q->unit = $units[$q->unit_id] ?? null;
-            $q->contract_no = $contract_no;
-            $q->file_unit = $file_unit_id ?  ($units[$file_unit_id] ?? null) : null;
-            if(isset($exportInvoices[$q->po_id]) && count($exportInvoices[$q->po_id]) > 0)
-            {
-                $dad_invoice = collect($exportInvoices[$q->po_id])->where('dad_status',1)->count();
-                if($dad_invoice > 0)
-                {
-                    $q->status = $dad_invoice == count($exportInvoices[$q->po_id]) ? 'Received' : 'Partial Received';
-                }else{
-                    $q->status = 'Receivable';
-                }
-                $q->expected_dt = $q->b_id == 68 && $q->cnt_id == 99 ? (collect($exportInvoices[$q->po_id])->sortBy('bl_date')->first()->bl_date ?? $q->expected_dt) : $q->expected_dt;
-                $q->bl_date = collect($exportInvoices[$q->po_id])->sortBy('bl_date')->first()->bl_date ?? null;
-                $q->rdt = collect($exportInvoices[$q->po_id])->sortBy('rdt')->first()->rdt ?? null;
-            }else{
-                $q->status = 'Receivable';
-                $q->bl_date = '';
-                $q->rdt = '';
-            }
-            // $q->invoices = isset($exportInvoices[$q->po_id]) ? $exportInvoices[$q->po_id] : [];
-            return $q;
-        });
-        // dd($data['master_data']);
+            $bank_id = isset($order_sales_contracts[$po->order_id]) ? $order_sales_contracts[$po->order_id][0]->bank_id : null;
+            $po_data = (Object)[];
+            $po_data->po_id = $po->po_id;
+            $po_data->unit_id = $po->unit_id;
+            $po_data->b_id = $po->b_id;
+            $po_data->cnt_id = $po->cnt_id;
+            $po_data->buyer = $po->buyer;
+            $po_data->order_code = $po->order_code;
+            $po_data->po_no = $po->po_no;
+            $po_data->order_id = $po->order_id;
+            $po_data->cnt_name = $po->cnt_name;
+            $po_data->po_ex_fty = $po->po_ex_fty;
+            $po_data->buyer_ageing = $po->buyer_ageing;
 
-        $data['run_time']   = date('l, F d Y').' '.date('h:i A');
+            $po_data->file_no = $file_id ? ($files[$file_id]->file_no ?? null) : null;
+            $po_data->bank = $bank_id && isset($banks[$bank_id]) ? $banks[$bank_id] : null;
+            $po_data->unit = $units[$po_data->unit_id] ?? null;
+            $po_data->contract_no = $contract_no;
+            $po_data->file_unit = $file_unit_id ?  ($units[$file_unit_id] ?? null) : null;
+
+            $po_data->selling_fob = $po->unit_price ?? $po->selling_fob;
+            $po_data->po_qty = $po->inv_qty ?? $po->po_qty;
+            $po_data->expected_dt = $po->expected_dt;
+            $po_data->invoice_ex_fty = $po->ex_factory_date;
+            $po_data->bl_date = $po->bl_date;
+            $po_data->rdt = $po->rdt;
+            if($po_data->rdt)
+            {
+                $po_data->status = 'Received';
+                $po_data->sorting_no = 4;
+                $po_data->bg = '#e5ffe5';
+            }else{
+                $po_data->status = 'Receivable';
+                $po_data->sorting_no = 1;
+                $po_data->bg = '#fff';
+            }
+            $max_inv_qty = $q->max('inv_qty');
+            if(count($q) > 1)
+            {
+                $invoice = collect($q)->where('inv_qty','>',0)->sortByDesc('inv_qty')->first() ?? null;
+                if($invoice)
+                {
+                    $po_data->selling_fob = $invoice->unit_price;
+                    $po_data->po_qty = $q->sum('inv_qty');
+                    $po_data->expected_dt = $invoice->expected_dt;
+                    $po_data->invoice_ex_fty = $invoice->ex_factory_date;
+                    $po_data->bl_date = $invoice->bl_date;
+                    $po_data->rdt = $invoice->rdt;
+                }
+                $dad_invoice = collect($q)->where('dad_status',1)->count();
+                if($dad_invoice == count($q))
+                {
+                    $po_data->status = 'Received';
+                    $po_data->sorting_no = 4;
+                    $po_data->bg = '#e5ffe5';
+                }else{
+                    $po_data->status = 'Partial Received';
+                    $po_data->sorting_no = 3;
+                    $po_data->bg = '#fffde5';
+                }
+            }
+            $po_data->value = number_format($po_data->selling_fob * $po_data->po_qty,2,'.','');
+
+
+            // $q->file_no = $file_id ? ($files[$file_id]->file_no ?? null) : null;
+            // $q->bank = $bank_id && isset($banks[$bank_id]) ? $banks[$bank_id] : null;
+            // $q->unit = $units[$q->unit_id] ?? null;
+            // $q->contract_no = $contract_no;
+            // $q->file_unit = $file_unit_id ?  ($units[$file_unit_id] ?? null) : null;
+            // if(isset($exportInvoices[$q->po_id]) && count($exportInvoices[$q->po_id]) > 0)
+            // {
+            //     $dad_invoice = collect($exportInvoices[$q->po_id])->where('dad_status',1)->count();
+            //     if($dad_invoice > 0)
+            //     {
+            //         if($dad_invoice == count($exportInvoices[$q->po_id]))
+            //         {
+            //             $q->status = 'Received';
+            //             $q->sorting_no = 4;
+            //             $q->bg = '#e5ffe5';
+            //         }else{
+            //             $q->status = 'Partial Received';
+            //             $q->sorting_no = 3;
+            //             $q->bg = '#fffde5';
+            //         }
+            //     }else{
+            //         $q->status = 'Receivable';
+            //         $q->sorting_no = 2;
+            //         $q->bg = '#fff';
+            //     }
+            //     $q->expected_dt = $q->b_id == 68 && $q->cnt_id == 99 ? (collect($exportInvoices[$q->po_id])->sortBy('bl_date')->first()->bl_date ?? $q->expected_dt) : $q->expected_dt;
+            //     $q->bl_date = collect($exportInvoices[$q->po_id])->sortBy('bl_date')->first()->bl_date ?? null;
+            //     $q->rdt = collect($exportInvoices[$q->po_id])->sortBy('rdt')->first()->rdt ?? null;
+            //     $q->invoice_ex_fty = collect($exportInvoices[$q->po_id])->sortBy('ex_factory_date')->first()->ex_factory_date ?? null;
+            //     $q->selling_fob = collect($exportInvoices[$q->po_id])->sortBy('ex_factory_date')->first()->unit_price ?? $q->selling_fob;
+            //     $q->po_qty = collect($exportInvoices[$q->po_id])->sum('inv_qty') ?? $q->po_qty;
+            // }else{
+            //     $q->status = 'Receivable';
+            //     $q->bl_date = '';
+            //     $q->rdt = '';
+            //     $q->invoice_ex_fty = '';
+            //     $q->sorting_no = 1;
+            //     $q->bg = '#fff';
+            // }
+
+            return $po_data;
+        })->sortBy('sorting_no')->values();
+        $data['total_qty']   = collect($data['master_data'])->sum('po_qty');
+        $data['total_value'] = number_format(collect($data['master_data'])->sum('value'),2,'.','');
+        $data['run_time']   = date('l, M d Y').' '.date('h:i A');
         return $data;
     }
 

@@ -498,7 +498,7 @@ class ShadeShrinkageController extends Controller
 
         // merge with pm color
         // dd($data['inspection_data']->pluck('pm_clr_id')->unique()->toArray());
-        $colorIds = array_merge($colorIds, $data['inspection_data']->pluck('pm_clr_id')->unique()->toArray());
+        // $colorIds = array_merge($colorIds, $data['inspection_data']->pluck('pm_clr_id')->unique()->toArray());
         $colorIds = array_merge($colorIds, $data['inspection_data']->pluck('aw_clr_id')->unique()->toArray());
         $nullClrKey = array_search(null, $colorIds);
         if ($nullClrKey != false) {

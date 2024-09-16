@@ -117,6 +117,12 @@
                         <label for="to_delivery_date">To Delivery Date</label>
                     </div>
                 </div>
+                <div class="col pb-0" v-if="fields.shipment_flag">
+                    <div class="form-group mb-0 has-float-label" style="margin-top: 10px;">
+                        <input type="checkbox" v-model="fields.all_po_status" class="form-control" id="all_po" autocomplete="off" style="width:15px; height:15px;" />
+                        <label for="all_po" style="margin-left: 10px; margin-top: 7px;">All PO</label>
+                    </div>
+                </div>
                 <div class="col pb-0" style="grid-column: 6/6;">
                     <div class="form-group mb-0 text-center pull-right">
                         <button type="button" class="btn btn-primary" @click="filter()">
@@ -221,7 +227,8 @@ export default {
                 buyer_id:'',
                 po_no:'',
                 from_delivery_date:'',
-                to_delivery_date:''
+                to_delivery_date:'',
+                all_po_status: false
             },
             floors: [],
             styleList:[],
@@ -668,7 +675,7 @@ export default {
             setTimeout(function() {window.URL.revokeObjectURL(url);},0);
         },
         onChangeShipment(){
-            console.log(this.fields.shipment_flag)
+            // console.log(this.fields.shipment_flag)
             this.dateSection = this.fields.shipment_flag?true:false;
             this.productionDateSection = this.fields.shipment_flag?false:true;
         }

@@ -86,6 +86,16 @@
             </ul>
         </li>
         @endif
+        @if ($user->can(['CAD Bulk Consumption Assign']))
+        <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'cad-bulk-consumption' ? 'active' : '' }}">
+            <a href="{{ url('/store_inventory/cad-bulk-consumption') }}" class="iq-waves-effect">
+                <i class="las la-th"></i>
+                <span>
+                    CAD Bulk Consumption Assign
+                </span>
+            </a>
+        </li>
+        @endif
         @if(auth()->user()->canany(['Manage Store Issue','Create Store Issue','Store Issue List','Store Pending Issue']))
         <li class="menu-level @if($segment2 == 'store_inventory') active @endif">
             <a href="#store_inventory_return" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
@@ -186,10 +196,23 @@
             </ul>
         </li>
         @endif
+        @if (auth()->user()->canany(['Store Inventory Fabric Inspection']))
+        <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'wash-color-assign' ? 'active' : '' }}">
+            <a href="{{ url('/store_inventory/wash-color-assign') }}" class="iq-waves-effect">
+                <i class="las la-palette"></i>
+                <span>Wash Color Assign</span>
+            </a>
+        </li>
+        @endif
         @if (auth()->user()->canany(['Store Inspection']))
         <li class="@if($segment2 == 'inspection') active @endif">
             <a href="#inspection" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="lab la-readme"></i><span>Inspection</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="inspection" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                @if($user->can('Shade Shrinkage'))
+                <li class="@if($segment3 == 'shade-shrinkages') active @endif">
+                    <a href="{{ url('store_inventory/inspection/shade-shrinkages') }}"><i class="lab la-leanpub"></i>Shade Shrinkage Files</a>
+                </li>
+                @endif
                 @if($user->can('Store Inventory Fabric Inspection'))
                 <li class="@if($segment3 == 'fabric-inspection') active @endif">
                     <a href="{{ url('store_inventory/inspection/fabric-inspection') }}"><i class="lab la-leanpub"></i>Shade Shrinkage</a>
@@ -309,14 +332,12 @@
         @endif
 
         @if (auth()->user()->canany(['Roll Update']))
-
         <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'roll-update' ? 'active' : '' }}">
             <a href="{{ url('/store_inventory/roll-update') }}" class="iq-waves-effect">
                 <i class="las la-list-ol"></i>
-                <span>Roll Update</span>
+                <span>Roll Distribution</span>
             </a>
         </li>
-
         @endif
 
         @if (auth()->user()->canany(['Store Final Inventory']))

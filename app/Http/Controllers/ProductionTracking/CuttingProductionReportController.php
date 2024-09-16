@@ -199,6 +199,23 @@ class CuttingProductionReportController extends Controller
             ->get()
             ->pluck('ship_qty', 'po_id');
 
+            // get and stuffing ref po
+            $poIds = $dataList->pluck('po_id')->unique()->toArray();
+
+            $tree = [];
+            if (count($poIds) > 0) {
+                $refPos = DB::table('mr_purchase_order as po')->select('po.po_id', 'po.po_no', 'po.ref_po_id', 'po.ref_po_no')->whereIn('po.ref_po_id', $poIds)->get()->groupBy('ref_po_id')->map(function ($v, $k) use (&$tree) {
+                    $tree[$k] = implode(', ', $v->pluck('po_no')->unique()->toArray());
+                });
+            }
+
+            $dataList = $dataList->map(function ($row) use ($tree) {
+                $row->ref_pos = isset($row->po_id) && isset($tree[$row->po_id]) ? $tree[$row->po_id] : null;
+
+                return $row;
+            });
+            // end get and stuffing ref po
+
             $dailyProductionReportData = collect($dataList)->map(function ($dailyProduction) use ($dailyProductionGrp, $request,$operations,$getPacking) {
 
                 $key1 = $dailyProduction->hr_unit_id . '-' . $dailyProduction->stl_id . '-' . $dailyProduction->order_id . '-'. $dailyProduction->po_id . '-' . $dailyProduction->clr_id . '-1-Out';

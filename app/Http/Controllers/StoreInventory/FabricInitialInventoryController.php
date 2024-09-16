@@ -350,16 +350,17 @@ class FabricInitialInventoryController extends Controller
                     'pm_clr_name' => $value['clr_name'],
                     'pm_clr_addt_name' => $value['clr_addt_name'],
                     'pm_clr_code' => $key,
-                    'aw_clr_id' => $value['clr_id'],
-                    'aw_clr_name' => $value['clr_name'],
-                    'aw_clr_addt_name' => $value['clr_addt_name'],
-                    'aw_clr_code' => $key,
+                    // 'aw_clr_id' => $value['clr_id'],
+                    // 'aw_clr_name' => $value['clr_name'],
+                    // 'aw_clr_addt_name' => $value['clr_addt_name'],
+                    // 'aw_clr_code' => $key,
                     'total_roll' => count($value['rolls']),
                     'total_inv_yds' => collect($value['rolls'])->sum('inv_yds'),
                     'total_inv_mtr' => collect($value['rolls'])->sum('inv_mtr'),
                     'created_by' => $user_id,
                     'updated_by' => $user_id,
                 ]);
+                // dd($color);
                 if($color)
                 {
                     $color_keys[] = $key;
@@ -391,10 +392,10 @@ class FabricInitialInventoryController extends Controller
                                         'created_by' => $createdBy,
                                         'art_id' => $color->art_id,
                                         'inspection_result_id' => $inspection_result[$gateIn->receiver_unit_id][$color->pm_clr_id][$color->art_id],
-                                        'aw_clr_id' => $color->aw_clr_id,
-                                        'aw_clr_name' => $color->aw_clr_name,
-                                        'aw_clr_addt_name' => $color->aw_clr_addt_name,
-                                        'aw_clr_code' => $color->aw_clr_code,
+                                        // 'aw_clr_id' => $color->aw_clr_id,
+                                        // 'aw_clr_name' => $color->aw_clr_name,
+                                        // 'aw_clr_addt_name' => $color->aw_clr_addt_name,
+                                        // 'aw_clr_code' => $color->aw_clr_code,
                                     ])->all();
                                     $roll = FabricColorRoll::create($rollData);
                                 }

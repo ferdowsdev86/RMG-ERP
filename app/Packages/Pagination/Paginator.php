@@ -81,6 +81,53 @@ class Paginator
         return $paginatedData;
     }
 
+    public function paginationOnArray($request, $array, $path, $callback = false) {
+        // dd($request->all());
+        // dd($request->has('page'));
+        // Detecting Page
+        $page = 1;
+        if ($request->has('page')) {
+            $page = intval($request->page);
+        }
+        if ($page == 0) {
+            $page = 1;
+        }
+        // dd($page);
+
+        // Detecting Per Page
+        $perPage = 30;
+        if ($request->has('per_page')) {
+            $perPage = intval($request->per_page);
+        }
+        if ($perPage == 0)
+        {
+            $perPage = 10;
+        }
+        // $perPage = 2;
+        // dd($page, $perPage);
+        $offset = ($page * $perPage) - $perPage;
+        // dd($offset);
+        $count = count($array);
+        $serial = $offset + 1;
+
+        // $data = collect(array_slice($array, $offset, $perPage))->map(function ($d) use (&$serial) {
+        //     $d->serial = $serial;
+        //     $serial++;
+
+        //     return $d;
+        // });
+
+        if ($callback) {
+            $array = $callback($array);
+        }
+
+        $paginatedData = new LengthAwarePaginator(array_slice($array, $offset, $perPage), $count, $perPage, $page);
+        $paginatedData->setPath($path);
+        $paginatedData->appends(['per_page' => $perPage]);
+
+        return $paginatedData;
+    }
+
     public function extract_paginated_response($array) {
         return [
             'data' => $array['data'],

@@ -64,7 +64,7 @@ class ProformaInvoiceController extends Controller
             ->leftJoin('users as u', function ($join) {
                 $join->on(DB::raw('FIND_IN_SET(u.id, mca.notified_id)'), '>', DB::raw('0'));
             })
-            ->whereIn('cpm.tt_foc_type', [1, 3])
+            ->whereIn('cpm.tt_foc_type', [1, 2, 3])
             ->select('cpm.id', DB::raw('GROUP_CONCAT(u.name SEPARATOR ", ") as user_names'))
             ->groupBy('mca.id')
             ->pluck('user_names', 'cpm.id'); 

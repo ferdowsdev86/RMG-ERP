@@ -3950,27 +3950,38 @@ table {
     bottom: 3px;
     background-color: white;
     transition: 0.4s;
-}
+  }
 
-input:checked + .slider {
-  background-color: #089bab;
-}
+  .slider:before {
+    position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.4s;
+  }
 
-input:focus + .slider {
-  box-shadow: 0 0 1px #101010;
-}
+  input:checked + .slider {
+    background-color: #089bab;
+  }
 
-input:checked + .slider:before {
-  -webkit-transform: translateX(24px);
-  -ms-transform: translateX(24px);
-  transform: translateX(24px);
-}
+  input:focus + .slider {
+    box-shadow: 0 0 1px #101010;
+  }
 
-.slider.round {
-  border-radius: 34px;
-}
+  input:checked + .slider:before {
+    -webkit-transform: translateX(24px);
+    -ms-transform: translateX(24px);
+    transform: translateX(24px);
+  }
 
-.slider.round:before {
-  border-radius: 50%;
-}
-</style>
+  .slider.round {
+    border-radius: 34px;
+  }
+
+  .slider.round:before {
+    border-radius: 50%;
+  }
+  </style>

@@ -154,6 +154,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch', 'middleware' => ['per
 Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::resource('orders', 'OrderController');
     Route::get('orders-modify-info', 'OrderController@modify');
+    Route::post('orders-modify-update', 'OrderController@modifyUpdate');
     Route::get('orders/unlock-order/{order_id}', 'OrderController@unlockOrder');
     Route::get('orders_new', 'OrderController@indexNew');
     Route::get('orders/costingView/{id}/{view_type}', 'OrderController@costingView');
@@ -169,6 +170,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     // Route::get('orders/costing-approval-history/{order_id}', 'OrderController@approvalHistory');
     Route::get('order_copy_search', 'OrderController@orderCopySearchForm');
     Route::post('order_copy_store', 'OrderController@orderCopy');
+    Route::get('unit-reservation-data', 'OrderController@unitReservtion');
     Route::post('check-reservation-for-unit-change', 'OrderController@checkReservtionForUnitChange');
     Route::get('orders/order-wise-po-list/{order_id}', 'OrderController@ordPoList');
     Route::get('orders/order-wise-po-info/{order_id}', 'OrderController@ordPoInfo');
@@ -316,6 +318,8 @@ Route::group(['prefix' => 'merch/search', 'namespace' => 'Merch\Search'], functi
     Route::get('ajax-style-wise-info', 'AjaxSearchController@styleInfo');
     Route::get('mbm-order-no', 'AjaxSearchController@orderNo');
     Route::get('get-order-search', 'AjaxSearchController@orderSearch');
+    Route::get('buyer-order-info-list', 'AjaxSearchController@orderByrSearch');
+    Route::get('buyer-style-info-list', 'AjaxSearchController@styleByrSearch');
     Route::get('order-wise-po-color/{ord_id}', 'AjaxSearchController@poColorList');
     Route::get('po-no', 'AjaxSearchController@poNo');
     Route::get('group-po-no', 'AjaxSearchController@groupPoNo');
@@ -1213,7 +1217,9 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
 });
 
 //courier document module start
-Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
+Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {    
+    Route::get('sample-courier/new-order', 'SampleCourierController@new_order');
+    Route::post('sample-courier/order-create', 'SampleCourierController@order_create');
     Route::resource('sample-courier', 'SampleCourierController');
     Route::post('sample-courier/store', 'SampleCourierController@store');
     Route::post('sample-courier-approval', 'SampleCourierController@sacr_approval');

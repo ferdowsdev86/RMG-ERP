@@ -120,23 +120,24 @@ class ShadeShrinkageController extends Controller
         $articles = article_by_id();
         $arts = [];
         $clrs = [];
-        DB::table('mbm_store_inventory.fabric_colors as fc')->select('fc.art_id', 'fc.pm_clr_id', 'fc.pm_clr_name', 'fc.pm_clr_addt_name', 'fcr.art_id as fcr_art_id', 'fcr.aw_clr_id', 'fcr.aw_clr_name', 'fcr.aw_clr_addt_name')
-        ->leftJoin('mbm_store_inventory.fabric_color_rolls as fcr', 'fcr.fc_id', 'fc.id')->whereIn('fc.gi_id', $_gateIns)->get()->map(function ($clrRow) use ($articles, &$arts, &$clrs) {
+        // DB::table('mbm_store_inventory.fabric_colors as fc')->select('fc.art_id', 'fc.pm_clr_id', 'fc.pm_clr_name', 'fc.pm_clr_addt_name', 'fcr.art_id as fcr_art_id', 'fcr.aw_clr_id', 'fcr.aw_clr_name', 'fcr.aw_clr_addt_name')
+        // ->leftJoin('mbm_store_inventory.fabric_color_rolls as fcr', 'fcr.fc_id', 'fc.id')->whereIn('fc.gi_id', $_gateIns)->get();
+        DB::table('mbm_store_inventory.fabric_color_rolls as fcr')->select('fcr.art_id', 'fcr.aw_clr_id', 'fcr.aw_clr_name', 'fcr.aw_clr_addt_name')->whereIn('fcr.gi_id', $_gateIns)->get()->map(function ($clrRow) use ($articles, &$arts, &$clrs) {
             // article stuffing
             $arts[$clrRow->art_id] = [
                 'value' => $clrRow->art_id,
                 'label' => isset($articles[$clrRow->art_id]) ? $articles[$clrRow->art_id]->art_name : '',
             ];
-            $arts[$clrRow->fcr_art_id] = [
-                'value' => $clrRow->fcr_art_id,
-                'label' => isset($articles[$clrRow->fcr_art_id]) ? $articles[$clrRow->fcr_art_id]->art_name : '',
-            ];
+            // $arts[$clrRow->fcr_art_id] = [
+            //     'value' => $clrRow->fcr_art_id,
+            //     'label' => isset($articles[$clrRow->fcr_art_id]) ? $articles[$clrRow->fcr_art_id]->art_name : '',
+            // ];
 
             // color stuffing
-            $clrs[$clrRow->pm_clr_id] = [
-                'value' => $clrRow->pm_clr_id,
-                'label' => $clrRow->pm_clr_name . (!is_null($clrRow->pm_clr_addt_name) && strlen($clrRow->pm_clr_addt_name) > 0 ? ' ('.$clrRow->pm_clr_addt_name.')' : '')
-            ];
+            // $clrs[$clrRow->pm_clr_id] = [
+            //     'value' => $clrRow->pm_clr_id,
+            //     'label' => $clrRow->pm_clr_name . (!is_null($clrRow->pm_clr_addt_name) && strlen($clrRow->pm_clr_addt_name) > 0 ? ' ('.$clrRow->pm_clr_addt_name.')' : '')
+            // ];
 
             $clrs[$clrRow->aw_clr_id] = [
                 'value' => $clrRow->aw_clr_id,
@@ -278,7 +279,7 @@ class ShadeShrinkageController extends Controller
      * Gather and return all the folls for shade shrinkage
      * 
      * @param \Illuminate\Http\Request $request
-     * @return \Illuminate\Contracts\View\Factory|\Illuminate\View\View
+     * @return \Illuminate\Contracts\View\Factory|\Illuminate\View\View|\Illuminate\Http\Response
      */
     public function create(Request $request)
     {
@@ -304,6 +305,12 @@ class ShadeShrinkageController extends Controller
         $unitId = $request->unit_id;
         $arts = $request->article_id;
         $clrs = $request->color_id;
+        
+        if (is_null($clrs) || count($clrs) == 0) {
+            $message = "Back to previous tab and make sure you have select at least one color.";
+            return response()->view('error-page', compact('message'))->setStatusCode(400);
+        }
+
         // dd($arts);
         if (!is_null($arts)) {
             $artKey = array_search('null', $arts);
@@ -328,6 +335,7 @@ class ShadeShrinkageController extends Controller
 
         $gateInIds = $gateIns;
         $referenceClrIds = $clrs;
+        // dd($request->all());
         // DB::enableQueryLog();
         $query = DB::table('mbm_store_inventory.fabric_color_rolls AS fcr')
                                         ->select(
@@ -386,34 +394,41 @@ class ShadeShrinkageController extends Controller
                                         ->orderBy('fcr.roll_no')
                                         ->get();
 
+        if ($data['inspection_data']->count() == 0)
+        {   
+            $message = "No roll found! Please back to previous tab and make sure you have correctly select unit, challan, color and article. Thank you!";
+
+            return response()->view('error-page', compact('message'))->setStatusCode(400);
+        }
+
         $colorLib = material_color_by_id(); 
         $colorsInRolls = $data['inspection_data']->pluck('aw_clr_id')->unique();
 
-        $data['color_tab_title'] = [];
-        $colorsInRolls->map(function ($color) use ($colorLib, &$data) {
-            if (isset($colorLib[$color])) {
-                // dd($colorLib[$color]->clr_name);
-                $data['color_tab_title'][] = [
-                    'value' => $color,
-                    'label' => $colorLib[$color]->clr_name,
-                    'is_active' => false
-                ];// . !is_null($colorLib[$color]->clr_addt_name) && strlen($colorLib[$color]->clr_addt_name) > 0 ? '(' . $colorLib[$color]->clr_addt_name . ')' : '';
-            }
-        });
+        // $data['color_tab_title'] = [];
+        // $colorsInRolls->map(function ($color) use ($colorLib, &$data) {
+        //     if (isset($colorLib[$color])) {
+        //         // dd($colorLib[$color]->clr_name);
+        //         $data['color_tab_title'][] = [
+        //             'value' => $color,
+        //             'label' => $colorLib[$color]->clr_name . (!is_null($colorLib[$color]->clr_addt_name) && strlen($colorLib[$color]->clr_addt_name) > 0 ? '('. $colorLib[$color]->clr_addt_name .')' : ""),
+        //             'is_active' => false
+        //         ];// . !is_null($colorLib[$color]->clr_addt_name) && strlen($colorLib[$color]->clr_addt_name) > 0 ? '(' . $colorLib[$color]->clr_addt_name . ')' : '';
+        //     }
+        // });
 
-        $activeKey = 0;
-        if ($request->has('active_color') && $request->active_color) {
-            $activeColor = $request->active_color;
-            // dd($activeColor);
-            collect($data['color_tab_title'])->map(function ($clr, $k) use ($activeColor, &$activeKey) {
-                if ($clr['value'] == $activeColor) {
-                    $activeKey = $k;
-                }
-            });
-        }
+        // $activeKey = 0;
+        // if ($request->has('active_color') && $request->active_color) {
+        //     $activeColor = $request->active_color;
+        //     // dd($activeColor);
+        //     collect($data['color_tab_title'])->map(function ($clr, $k) use ($activeColor, &$activeKey) {
+        //         if ($clr['value'] == $activeColor) {
+        //             $activeKey = $k;
+        //         }
+        //     });
+        // }
 
-        $data['color_tab_title'][$activeKey]['is_active'] = true;
-        $activeColor = $data['color_tab_title'][$activeKey]['value'];
+        // $data['color_tab_title'][$activeKey]['is_active'] = true;
+        // $activeColor = $data['color_tab_title'][$activeKey]['value'];
 
         // dd($colorTabTitle);
         // dd(DB::getQueryLog());
@@ -492,10 +507,26 @@ class ShadeShrinkageController extends Controller
 
         // merge with pm color
         // dd($data['inspection_data']->pluck('pm_clr_id')->unique()->toArray());
-        $colorIds = array_merge($colorIds, $data['inspection_data']->pluck('pm_clr_id')->unique()->toArray());
+        // $colorIds = array_merge($colorIds, $data['inspection_data']->pluck('pm_clr_id')->unique()->toArray());
         $colorIds = array_merge($colorIds, $data['inspection_data']->pluck('aw_clr_id')->unique()->toArray());
-        // dd($colorIds);
+        $nullClrKey = array_search(null, $colorIds);
+        if ($nullClrKey != false) {
+            unset($colorIds[$nullClrKey]);
+        }
+
         $colorFromCache = material_color_by_id();
+        // dd($colorIds);
+        $_clr = [];
+        foreach($colorIds as $z) {
+            $_clr[$z] = $z;
+        }
+    
+        $clr= [];
+        foreach($_clr as $c) {
+            $clr[] = $c;
+        }
+        $colorIds = $clr;
+        // dd($colorIds);
 
         $data['color'] = collect($colorIds)->map(function ($clr) use ($colorFromCache) {
             if (isset($colorFromCache[$clr])) {
@@ -507,6 +538,7 @@ class ShadeShrinkageController extends Controller
 
             return false;
         })->filter()->toArray();
+        // dd($data['color']);
 
         // dd($data['color']);
 
@@ -609,7 +641,7 @@ class ShadeShrinkageController extends Controller
             $data['gate_in_data'] = [];
         }
 
-        $data['inspection_data'] = collect($data['inspection_data'])->where('aw_clr_id', $activeColor)->toArray();
+        // $data['inspection_data'] = collect($data['inspection_data'])->where('aw_clr_id', $activeColor)->toArray();
         // dd($data['inspection_data']);
         $serial = 1;
         $data['inspection_data'] = collect($data['inspection_data'])->map(function ($data) use (&$serial) {

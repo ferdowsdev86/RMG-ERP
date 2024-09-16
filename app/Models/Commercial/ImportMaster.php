@@ -72,4 +72,9 @@ class ImportMaster extends Model
     {
         return $this->hasMany(ImportChildManualPi::class, 'import_id', 'id');
     }
+
+    public function fabric_rolls()
+    {
+        return $this->hasMany(FabricColorRoll::class, 'import_master_id', 'id');
+    }
 }

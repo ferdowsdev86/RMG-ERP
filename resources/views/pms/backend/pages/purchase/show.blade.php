@@ -290,9 +290,7 @@
         </div>
         <div class="form-group">
             <label for="remarks"><strong>Notes</strong>:</label>
-
-            <span>{!! isset($purchaseOrder->remarks)?$purchaseOrder->remarks:'' !!}</span>
-
+            <span>{!! $amend_id ? $po_amend['remarks'] : (isset($purchaseOrder->remarks)?$purchaseOrder->remarks:'') !!}</span>
         </div>
         @if($purchaseOrder->cash_note !=null)
         <div class="form-group">

@@ -58,7 +58,12 @@
                                                                         <label :for="`amend_date_${k}`">Amend Date</label>
                                                                     </div>
                                                                 </div>
-                                                                <div class="col-md-10"></div>
+                                                                <div class="col-md-10 pb-0 " style="padding-top:20px;">
+                                                                    <div class="form-group has-required has-float-label">
+                                                                        <input type="text" v-model="amend.remarks" :id="`remarks_${k}`" class="form-control">
+                                                                        <label :for="`remarks_${k}`">Remarks</label>
+                                                                    </div>
+                                                                </div>
                                                                 <div class="col-md-12 table-responsive" style="height:500px;">
                                                                     <table class="table table-bordered table-sm m-0 p-0 w-100">
                                                                         <thead>

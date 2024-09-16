@@ -486,7 +486,12 @@ $getUnitName = getUnitCode($purchaseOrder->id);
     @if(!empty($purchaseOrder->remarks))
     <strong>Remarks:</strong>
     <div>
+        @if($amend_data)
+        {!! $amend_data->remarks !!}
+        @else
         {!! $purchaseOrder->remarks !!}
+        @endif
+       
     </div>
     <br />
     <br />

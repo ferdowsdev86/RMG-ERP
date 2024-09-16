@@ -661,10 +661,10 @@ class GateInController extends Controller
                                                     'created_by' => $createdBy,
                                                     'art_id' => $value->article_id,
                                                     'inspection_result_id' => $inspection_result[$value->pm_clr_id][$value->article_id],
-                                                    'aw_clr_id' => $color->aw_clr_id,
-                                                    'aw_clr_name' => $color->aw_clr_name,
-                                                    'aw_clr_addt_name' => $color->aw_clr_addt_name,
-                                                    'aw_clr_code' => $color->aw_clr_code,
+                                                    'aw_clr_id' => $color->pm_clr_id,
+                                                    'aw_clr_name' => $color->pm_clr_name,
+                                                    'aw_clr_addt_name' => $color->pm_clr_addt_name,
+                                                    'aw_clr_code' => $color->pm_clr_code,
                                                 ])->all();
                                                 $roll = FabricColorRoll::create($rollData);
                                                 if($roll)

@@ -1002,6 +1002,7 @@ export default {
             this.filter_supplier_roll_no = [];
             this.filter_supplier_length_yds = [];
             this.filter_supplier_length_mtr = [];
+
             this.total_yds= 0;
             this.total_mtr= 0;
             this.loader = true;
@@ -1161,6 +1162,7 @@ export default {
             this.filter_supplier_roll_no = [];
             this.filter_supplier_length_yds = [];
             this.filter_supplier_length_mtr = [];
+            this.colors = [];
             this.total_yds= 0;
             this.total_mtr= 0;
 
@@ -1176,7 +1178,6 @@ export default {
                 .then((response) => {
                     this.colorLoader = false;
                     if (response.data.length > 0) {
-                        this.colors = [];
                         this.colors = response.data;
                         if(this.colors.length === 0)
                         {

@@ -1183,6 +1183,8 @@ export default {
                         {
                             this.colors = [{ id:'',clr_id: '', clr_name: '',clr_addt_name:'',clr_combine_name:'',art_id:'', width: '', total_roll: 0, rolls: []}];
                         }
+                    }else{
+                        this.colors = [{ id:'',clr_id: '', clr_name: '',clr_addt_name:'',clr_combine_name:'',art_id:'', width: '', total_roll: 0, rolls: []}];
                     }
                     this.color_index = 0;
                     this.calculateTotalYds();

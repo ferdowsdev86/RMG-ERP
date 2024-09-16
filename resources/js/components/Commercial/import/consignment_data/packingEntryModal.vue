@@ -553,6 +553,8 @@ export default {
                     if (response.data.length > 0) {
 
                         this.colors = response.data;
+                    }else{
+                        this.colors = [{ id:'',clr_id: '', clr_name: '',clr_addt_name:'',clr_combine_name:'',article_id:'', width: '', total_roll: 0, rolls: []}];
                     }
                     this.color_index = 0;
                     this.package_color = parseInt(this.data.packing_status) === 2 ? true : false;

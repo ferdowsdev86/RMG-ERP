@@ -39,7 +39,7 @@ class TransferInventoryService
     {
         $myUnitPermissions = auth()->user()->unit_permissions();
 
-        $units = unit_by_id()->toArray();
+        $units = Unit::get()->keyBy('hr_unit_id')->toArray();
 
         $query = DB::table('mbm_store_inventory.transfer_challans as c')
                 ->select("c.id", "c.challan_no as transfered_challan", "sg.challan_no", DB::raw("DATE_FORMAT(c.challan_date,'%d-%b-%y %h:%i%p') AS challan_date"), "c.total_rolls", "c.total_roll_qty",

@@ -3517,7 +3517,7 @@ class ManagementReportBuilderController extends Controller
         ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id','mb.b_id')
         ->leftJoin('mr_country as des', 'x.po_delivery_country','des.cnt_id')
         ->leftJoin('mbmcomm.export_child_po_info as epo','x.po_id','epo.mr_purchase_order_id')
-        ->join('mbmcomm.export_master as e','epo.export_master_id','e.id')
+        ->leftJoin('mbmcomm.export_master as e','epo.export_master_id','e.id')
         ->leftJoin('mbmcomm.cm_bank_advice_child as a','e.id','a.export_master_id')
         ->selectRaw("x.po_id,o.unit_id,mb.b_id,x.po_delivery_country as cnt_id,e.dad_status,e.invoice_no,epo.value,e.bl_date,a.rdt,e.ex_factory_date,epo.inv_qty,epo.unit_price,
         (CASE WHEN mb.b_shortname = 'LEVIS' THEN 'LVI'
@@ -3606,7 +3606,7 @@ class ManagementReportBuilderController extends Controller
         ->orderBy('x.po_ex_fty','asc')
         ->get();
 
-        // dd($master_data->groupBy('po_id')['26940']);
+        // dd($master_data->groupBy('po_id'));
 
         // $poIds = collect($master_data)->pluck('po_id')->unique()->all();
         $orderIds = collect($master_data)->pluck('order_id')->unique()->all();

@@ -276,9 +276,9 @@ class FabricInitialInventoryController extends Controller
                 $colors = DB::table('mr_purchase_order as po')
                 ->join('mr_material_color as c','po.clr_id','c.clr_id')
                 ->whereIn('po.mr_order_entry_order_id',$orderIds)
-                ->select('c.clr_id','po.mr_order_entry_order_id as order_id',DB::raw("REPLACE(REPLACE(REPLACE(REPLACE(c.clr_name, '.', ''), ',', ''), '-', ''),'+','') as clr_name"),
-                DB::raw("REPLACE(REPLACE(REPLACE(REPLACE(c.clr_addt_name, '.', ''), ',', ''), '-', ''),'+','') as clr_addt_name"),
-                DB::raw("CONCAT_WS(' | ',REPLACE(REPLACE(REPLACE(REPLACE(c.clr_name, '.', ''), ',', ''), '-', ''),'+',''),REPLACE(REPLACE(REPLACE(REPLACE(c.clr_addt_name, '.', ''), ',', ''), '-', ''),'+','')) as clr_combine_name"))
+                ->select('c.clr_id','po.mr_order_entry_order_id as order_id',DB::raw("REPLACE(REPLACE(REPLACE(c.clr_name, ',', ''), '-', ''),'+','') as clr_name"),
+                DB::raw("REPLACE(REPLACE(REPLACE(c.clr_addt_name, ',', ''), '-', ''),'+','') as clr_addt_name"),
+                DB::raw("CONCAT_WS(' | ',REPLACE(REPLACE(REPLACE(c.clr_name, ',', ''), '-', ''),'+',''),REPLACE(REPLACE(REPLACE(c.clr_addt_name, ',', ''), '-', ''),'+','')) as clr_combine_name"))
                 ->distinct()
                 ->get()
                 ->keyBy('clr_id')
@@ -292,9 +292,9 @@ class FabricInitialInventoryController extends Controller
                     $style_colors = DB::table('mr_style_color as sc')
                     ->join('mr_material_color as c','sc.clr_id','c.clr_id')
                     ->whereIn('sc.stl_id',$styleIds)
-                    ->select('c.clr_id',DB::raw("REPLACE(REPLACE(REPLACE(REPLACE(c.clr_name, '.', ''), ',', ''), '-', ''),'+','') as clr_name"),
-                    DB::raw("REPLACE(REPLACE(REPLACE(REPLACE(c.clr_addt_name, '.', ''), ',', ''), '-', ''),'+','') as clr_addt_name"),
-                    DB::raw("CONCAT_WS(' | ',REPLACE(REPLACE(REPLACE(REPLACE(c.clr_name, '.', ''), ',', ''), '-', ''),'+',''),REPLACE(REPLACE(REPLACE(REPLACE(c.clr_addt_name, '.', ''), ',', ''), '-', ''),'+','')) as clr_combine_name"))
+                    ->select('c.clr_id',DB::raw("REPLACE(REPLACE(REPLACE(c.clr_name, ',', ''), '-', ''),'+','') as clr_name"),
+                    DB::raw("REPLACE(REPLACE(REPLACE(c.clr_addt_name, ',', ''), '-', ''),'+','') as clr_addt_name"),
+                    DB::raw("CONCAT_WS(' | ',REPLACE(REPLACE(REPLACE(c.clr_name, ',', ''), '-', ''),'+',''),REPLACE(REPLACE(REPLACE(c.clr_addt_name, ',', ''), '-', ''),'+','')) as clr_combine_name"))
                     ->distinct()
                     ->get()
                     ->keyBy('clr_id')

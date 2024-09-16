@@ -109,10 +109,18 @@ class ShadeShrinkageController extends Controller
 
         $gateIns = collect($request->challan_id)->pluck('gi_id');
 
+        $_gateIns = [];
+        foreach($gateIns as $gi) {
+            $x = explode(',', $gi);
+            foreach($x as $_x) {
+                $_gateIns[] = $_x;
+            }
+        }
+
         $articles = article_by_id();
         $arts = [];
         $clrs = [];
-        DB::table('mbm_store_inventory.fabric_colors as fc')->select('art_id', 'pm_clr_id', 'pm_clr_name', 'pm_clr_addt_name')->get()->map(function ($clrRow) use ($articles, &$arts, &$clrs) {
+        DB::table('mbm_store_inventory.fabric_colors as fc')->select('art_id', 'pm_clr_id', 'pm_clr_name', 'pm_clr_addt_name')->whereIn('gi_id', $_gateIns)->get()->map(function ($clrRow) use ($articles, &$arts, &$clrs) {
             $arts[$clrRow->art_id] = [
                 'value' => $clrRow->art_id,
                 'label' => isset($articles[$clrRow->art_id]) ? $articles[$clrRow->art_id]->art_name : '',
@@ -261,6 +269,7 @@ class ShadeShrinkageController extends Controller
      */
     public function create(Request $request)
     {
+        // dd($request->all());
         if ($request->has('action') && $request->action == 'download') {
             // return download response;
             return $this->_excelDownload($request);
@@ -269,20 +278,32 @@ class ShadeShrinkageController extends Controller
         // dd($request->all());
         // gather the rolls accordint to parameter for shade shrinkage
         $gateIns = collect($request->challan_id)->pluck('gi_id')->unique()->toArray();
+        $_gateIns = [];
+        foreach($gateIns as $gi) {
+            $x = explode(',', $gi);
+            foreach($x as $_x) {
+                $_gateIns[] = $_x;
+            }
+        }
+        // dd($gateIns, $request->all());
         $unitId = $request->unit_id;
         $arts = $request->article_id;
         $clrs = $request->color_id;
-        
-        $artKey = array_search('null', $arts);
-        if ($artKey !== false) {
-            unset($arts[$artKey]);
+        // dd($arts);
+        if (!is_null($arts)) {
+            $artKey = array_search('null', $arts);
+            if ($artKey !== false) {
+                unset($arts[$artKey]);
+            }
         }
+        
 
-        $clrKey = array_search('null', $clrs);
-        if ($clrKey !== false) {
-            unset($clrs[$clrKey]);
+        if (!is_null($clrs)) {
+            $clrKey = array_search('null', $clrs);
+            if ($clrKey !== false) {
+                unset($clrs[$clrKey]);
+            }
         }
-        
         
         // dd($unitId, $gateIns, $arts, $clrs);
         
@@ -292,7 +313,7 @@ class ShadeShrinkageController extends Controller
 
         $gateInIds = $gateIns;
         $referenceClrIds = $clrs;
-
+        // DB::enableQueryLog();
         $query = DB::table('mbm_store_inventory.fabric_color_rolls AS fcr')
                                         ->select(
                                             "fcr.id",
@@ -336,7 +357,7 @@ class ShadeShrinkageController extends Controller
                                         // ->leftJoin('mbm_store_inventory.fabric_colors AS fc', 'fcr.fc_id', 'fc.id')
                                         ->leftJoin('mbm_store_inventory.gate_in AS g', 'fcr.gi_id', 'g.id')
                                         ->where('fcr.unit_id', $unitId)
-                                        ->whereIn('fcr.gi_id', $gateInIds);
+                                        ->whereIn('fcr.gi_id', $_gateIns);
 
         if (!is_null($referenceClrIds) && count($referenceClrIds) > 0) {
             $query = $query->whereIn('fcr.aw_clr_id', $referenceClrIds);
@@ -349,6 +370,8 @@ class ShadeShrinkageController extends Controller
         $data['inspection_data'] = $query->orderBy('g.challan_no')
                                         ->orderBy('fcr.roll_no')
                                         ->get();
+        // dd(DB::getQueryLog());
+        // dd($data);
 
         $serial = 1;
         $data['inspection_data'] = collect($data['inspection_data'])->map(function ($data) use (&$serial) {
@@ -466,7 +489,7 @@ class ShadeShrinkageController extends Controller
 
             $data->ica = $data->inv_no . ' | ' . $data->aw_clr_name . ' | ' . $data->art_name;
 
-            $titleTable['invoice'][$data->inv_no] = $data->inv_no;
+            $titleTable['invoice'][$data->inv_no] = $data->challan_no;
             $titleTable['color'][$data->aw_clr_name] = $data->aw_clr_name;
             $titleTable['article'][$data->art_name] = $data->art_name;
 
@@ -476,7 +499,7 @@ class ShadeShrinkageController extends Controller
 
         $titleTable['invoice'] = implode(', ', $titleTable['invoice']);
         $titleTable['color'] = implode(', ', $titleTable['color']);
-        $titleTable['article'] = implode(',', $titleTable['article']);
+        $titleTable['article'] = implode(', ', $titleTable['article']);
         $data['title_table'] = $titleTable;
 
         $data['title'] = implode(', ', array_unique($d->toArray()));

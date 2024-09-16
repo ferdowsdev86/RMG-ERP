@@ -37,10 +37,11 @@ class PackingController extends Controller
                 ->get()
                 ->keyBy('clr_id')
                 ->toArray();
-                if(count($colors) == 0)
+                $orderMissing = array_diff($orderIds,collect($colors)->pluck('order_id')->unique()->all());
+                if(count($orderMissing) > 0)
                 {
-                    $styleIds = DB::table('mr_order_entry')->whereIn('order_id',$orderIds)->distinct()->pluck('mr_style_stl_id')->toArray();
-                    $colors = DB::table('mr_style_color as sc')
+                    $styleIds = DB::table('mr_order_entry')->whereIn('order_id',$orderMissing)->distinct()->pluck('mr_style_stl_id')->toArray();
+                    $style_colors = DB::table('mr_style_color as sc')
                     ->join('mr_material_color as c','sc.clr_id','c.clr_id')
                     ->whereIn('sc.stl_id',$styleIds)
                     ->select('c.clr_id',DB::raw("REPLACE(REPLACE(REPLACE(REPLACE(c.clr_name, '.', ''), ',', ''), '-', ''),'+','') as clr_name"),
@@ -50,6 +51,7 @@ class PackingController extends Controller
                     ->get()
                     ->keyBy('clr_id')
                     ->toArray();
+                    $colors = collect($colors)->merge($style_colors)->unique('clr_combine_name');
                 }
                 $data['colors'] = $colors;
             }else{

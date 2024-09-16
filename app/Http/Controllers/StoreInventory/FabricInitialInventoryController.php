@@ -276,17 +276,20 @@ class FabricInitialInventoryController extends Controller
                 $colors = DB::table('mr_purchase_order as po')
                 ->join('mr_material_color as c','po.clr_id','c.clr_id')
                 ->whereIn('po.mr_order_entry_order_id',$orderIds)
-                ->select('c.clr_id',DB::raw("REPLACE(REPLACE(REPLACE(REPLACE(c.clr_name, '.', ''), ',', ''), '-', ''),'+','') as clr_name"),
+                ->select('c.clr_id','po.mr_order_entry_order_id as order_id',DB::raw("REPLACE(REPLACE(REPLACE(REPLACE(c.clr_name, '.', ''), ',', ''), '-', ''),'+','') as clr_name"),
                 DB::raw("REPLACE(REPLACE(REPLACE(REPLACE(c.clr_addt_name, '.', ''), ',', ''), '-', ''),'+','') as clr_addt_name"),
                 DB::raw("CONCAT_WS(' | ',REPLACE(REPLACE(REPLACE(REPLACE(c.clr_name, '.', ''), ',', ''), '-', ''),'+',''),REPLACE(REPLACE(REPLACE(REPLACE(c.clr_addt_name, '.', ''), ',', ''), '-', ''),'+','')) as clr_combine_name"))
                 ->distinct()
                 ->get()
                 ->keyBy('clr_id')
                 ->toArray();
-                if(count($colors) == 0)
+
+                $orderMissing = array_diff($orderIds,collect($colors)->pluck('order_id')->unique()->all());
+
+                if(count($orderMissing) > 0)
                 {
-                    $styleIds = DB::table('mr_order_entry')->whereIn('order_id',$orderIds)->distinct()->pluck('mr_style_stl_id')->toArray();
-                    $colors = DB::table('mr_style_color as sc')
+                    $styleIds = DB::table('mr_order_entry')->whereIn('order_id',$orderMissing)->distinct()->pluck('mr_style_stl_id')->toArray();
+                    $style_colors = DB::table('mr_style_color as sc')
                     ->join('mr_material_color as c','sc.clr_id','c.clr_id')
                     ->whereIn('sc.stl_id',$styleIds)
                     ->select('c.clr_id',DB::raw("REPLACE(REPLACE(REPLACE(REPLACE(c.clr_name, '.', ''), ',', ''), '-', ''),'+','') as clr_name"),
@@ -296,6 +299,8 @@ class FabricInitialInventoryController extends Controller
                     ->get()
                     ->keyBy('clr_id')
                     ->toArray();
+
+                    $colors = collect($colors)->merge($style_colors)->unique('clr_combine_name');
                 }
             }else{
                 $colors = [];
@@ -361,20 +366,27 @@ class FabricInitialInventoryController extends Controller
                     'updated_by' => $user_id,
                 ]);
 
+
                 if($color)
                 {
+                    $supplier_rolls[$color->id] = [];
                     $color_keys[] = $key;
                     $count_color++;
                     $color_new_rolls = array_merge($color_new_rolls,  collect($value['rolls'])->pluck('id')->filter()->all());
                     $chunk = collect($value['rolls'])->chunk(50);
                     foreach ($chunk as $n) {
                         foreach (collect($n)->toArray() as $rollInfo) {
-                            if(!in_array($rollInfo['sup_roll_no'],$supplier_rolls))
+                            if(!in_array($rollInfo['sup_roll_no'],$supplier_rolls[$color->id]))
                             {
                                 if(isset($rollInfo['id']) && !empty($rollInfo['id']))
                                 {
                                     $roll = FabricColorRoll::findOrFail($rollInfo['id']);
-                                    $roll->update(collect($rollInfo)->only(['cutable_width','inv_mtr','inv_width','inv_yds','lot_no','sup_roll_no'])->all());
+                                    $roll->update(collect($rollInfo)->only(['cutable_width','inv_mtr','inv_width','inv_yds','lot_no','sup_roll_no'])->merge([
+                                        'aw_clr_id' => $color->pm_clr_id,
+                                        'aw_clr_name' => $color->pm_clr_name,
+                                        'aw_clr_addt_name' => $color->pm_clr_addt_name,
+                                        'aw_clr_code' => $color->pm_clr_code
+                                    ])->all());
                                 }else{
                                     $rollMonthYear = date('ym');
                                     $maxUniqueNumber = (int)(FabricColorRoll::query()
@@ -401,7 +413,7 @@ class FabricInitialInventoryController extends Controller
                                 }
                                 if($roll)
                                 {
-                                    $supplier_rolls[] = $roll->sup_roll_no;
+                                    $supplier_rolls[$color->id][] = $roll->sup_roll_no;
                                 }
                             }
                         }

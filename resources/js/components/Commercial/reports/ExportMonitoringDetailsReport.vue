@@ -452,7 +452,7 @@
                                                 <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>BL DT</b></td>
                                                 <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>DOC SUB DT</b></td>
                                                 <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>PAYMENT SUB DT</b></td>
-                                                <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;" v-if="report_data.buyer === 'LEVIS'"><b>FINANCING REQ DT</b></td>
+                                                <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;" v-if="report_data.buyer === 'LEVIS'"><b>ETA DT</b></td>
                                                 <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>BANK SUB DT</b></td>
                                                 <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>ST DT</b></td>
                                                 <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>DP(SEF)</b></td>
@@ -473,7 +473,7 @@
                                                         <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;">{{ invoice.bl_date }}</td>
                                                         <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;">{{ invoice.doc_sub_buyer_date }}</td>
                                                         <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;">{{ invoice.payment_inv_sd_date }}</td>
-                                                        <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;" v-if="report_data.buyer === 'LEVIS'">{{ invoice.fr_dt }}</td>
+                                                        <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;" v-if="report_data.buyer === 'LEVIS'">{{ invoice.eta_date }}</td>
                                                         <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;">{{ invoice.bank_sub_date }}</td>
                                                         <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;">{{ invoice.st_date }}</td>
                                                         <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;">{{ invoice.sef_days_count }}</td>

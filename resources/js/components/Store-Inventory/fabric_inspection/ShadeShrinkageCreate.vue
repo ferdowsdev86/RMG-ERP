@@ -10,7 +10,7 @@
                                     <v-card-title class="custom-header">
                                         <div class="col-7">
                                             <!-- <h6>{{ attributes.title }}</h6> -->
-                                            <table class="table table-borderless">
+                                            <table class="table table-bordered">
                                                 <thead>
                                                     <tr>
                                                         <th style="color: #0baabc; font-size: 14px;">Challan</th>

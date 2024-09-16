@@ -207,11 +207,17 @@ class ManagementReportBuilderController extends Controller
                 DB::raw("(SELECT SUM(shift_qty) FROM mbm_production.pr_challan_child WHERE po_id = a.po_id) as po_ship_qty"),
                 'a.po_delivery_country'
             )
-            ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
-            ->join('daily_productions as dp', 'a.po_id', '=', 'dp.po_id')
-            ->whereNotNull('a.po_no')
+            ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id');
+        if($shipFlag == 1 && isset($input['all_po_status']) && $input['all_po_status'] == true){
+            $prodPoQuery->where('b.prod_unit', $input['unit_id'])
+            ->leftJoin('daily_productions as dp', 'a.po_id', '=', 'dp.po_id');
+        }else{
+            $prodPoQuery->where('dp.prod_unit_id', $input['unit_id'])
+            ->join('daily_productions as dp', 'a.po_id', '=', 'dp.po_id');
+        }
+            
+        $prodPoQuery->whereNotNull('a.po_no')
             ->whereNotNull('a.po_qty')
-            ->where('dp.prod_unit_id', $input['unit_id'])
             ->when(isset($input['stl_id']), function ($q) use ($input) {
                 $q->where('dp.stl_id', $input['stl_id']);
             })
@@ -224,6 +230,7 @@ class ManagementReportBuilderController extends Controller
             ->when(isset($input['po_no']) && $input['po_no'] != '', function ($q) use ($input) {
                 $q->where('a.po_no', 'like', '%'.$input['po_no'].'%');
             });
+        
         if($shipFlag == 1){
            $prodPoQuery->where(function ($o) use ($from_date, $to_date) {
                 $o->whereBetween('a.po_ex_fty', [$from_date, $to_date]);
@@ -239,7 +246,7 @@ class ManagementReportBuilderController extends Controller
         }
             
         $prodPo = $prodPoQuery->groupBy('a.po_id')->get();
-
+        
         if(count($nonProdPO) > 0 && count($prodPo) > 0) {
             $prodPo = array_merge($nonProdPO->toArray(), $prodPo->toArray());
         }elseif(count($nonProdPO) > 0){

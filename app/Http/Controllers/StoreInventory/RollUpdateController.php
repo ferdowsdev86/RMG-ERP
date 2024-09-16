@@ -655,7 +655,8 @@ class RollUpdateController extends Controller
                 $roll->sup_id = $gate_info[$roll->gate_in_id]?$gate_info[$roll->gate_in_id]['sup_id']:null;
                 $roll->b_id = $b_id;
                 $roll->challan_no = $gate_info[$roll->gate_in_id]?$gate_info[$roll->gate_in_id]['challan_no']:null;;
-                $roll->art_name = $getArticle[$roll->art_id]->art_name ?? '(Blank)';
+                $roll->art_name = $getArticle[$roll->art_id]->art_name ?? '';
+                $roll->art_name_filter = $getArticle[$roll->art_id]->art_name ?? '(Blank)';
                 if(isset($getOrder[$roll->order_id])){
                     $roll->stl_id = $getOrder[$roll->order_id]->stl_id??null;
                     $roll->stl_no = $getOrder[$roll->order_id]->stl_no??null;
@@ -1459,7 +1460,6 @@ class RollUpdateController extends Controller
         // })->filter();
         // // dd($data);
         $filename .= '.xlsx';
-
         return Excel::download(new RollExcel($data), $filename);
         
     }

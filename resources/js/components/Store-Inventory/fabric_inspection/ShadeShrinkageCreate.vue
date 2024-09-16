@@ -938,9 +938,11 @@
             },
 
             async saveShadeShrinkageFile(fileName) {
+                $('.app-loader').show();
                 this.shadeShrinkageSavingAttributes.disabledSaveBtn = true;
-                await http.post(`store_inventory/inspection/shade-shrinkages/save-as-file?filename=${fileName}&${$.param(this.params)}`)
+                await http.post(`store_inventory/inspection/shade-shrinkages/save-as-file?filename=${fileName}&${$.param(this.attributes.file_settings)}`)
                         .then(res => { 
+                            $('.app-loader').hide();
                             if (res.status == 201) {
                                 this.shadeShrinkageSavingAttributes.disabledSaveBtn = false;
                                 this.shadeShrinkageSavingAttributes.download = res.data.downloadable + '.xslx';

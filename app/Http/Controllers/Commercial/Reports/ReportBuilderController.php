@@ -872,7 +872,7 @@ class ReportBuilderController extends Controller
         })
         ->when(!empty($unit_id),function($query) use ($unit_id){
             $query->whereHas('btb_master.file',function($q) use ($unit_id){
-                $q->whereIn('hr_unit',$unit_id);
+                $q->where('hr_unit',$unit_id);
             });
         })
         ->when(!empty($btb_master_id),function($q) use ($btb_master_id){
@@ -2664,7 +2664,7 @@ class ReportBuilderController extends Controller
         ->leftJoin('mr_order_entry as o', 'a.mr_order_entry_order_id', '=', 'o.order_id')
         ->leftJoin('mr_style as st', 'o.mr_style_stl_id', '=', 'st.stl_id')
         ->leftJoin('mr_brand as br', 'st.mr_brand_br_id', '=', 'br.br_id')
-        ->leftJoin('mr_purchase_order as d', 'a.mr_purchase_order_id', '=', 'd.po_id')
+        ->join('mr_purchase_order as d', 'a.mr_purchase_order_id', '=', 'd.po_id')
 
         ->leftJoin('hr_unit as unit','a.production_unit_id','=','unit.hr_unit_id')
         // ->leftJoin('mr_material_color as m','d.clr_id','=','m.clr_id')
@@ -2685,6 +2685,7 @@ class ReportBuilderController extends Controller
         ->select('a.mr_purchase_order_id as po_id',
             'f.file_no','funit.hr_unit_short_name as unit','e.buyer_id','byr.b_shortname as buyer',DB::raw("COALESCE(b.bank_name,leanb.bank_name) as bank"),'e.invoice_no','e.elc_no',
             DB::raw("DATE_FORMAT(e.ex_factory_date,'%d-%b-%y') as ex_fty"),
+            DB::raw("DATE_FORMAT(d.po_ex_fty,'%d-%b-%y') as actual_ex_fty"),
             DB::raw("DATE_FORMAT(e.vessel_sail,'%d-%b-%y') as bl_date"),'e.item','st.stl_no as style','a.garment_description',
             'o.order_code as order_no','d.po_no','a.inv_qty as ship_qty','a.value as ship_value','d.po_qty',
             DB::raw("REPLACE(FORMAT((d.po_qty * a.unit_price),2),',','') as po_value"),

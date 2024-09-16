@@ -511,19 +511,20 @@ class RollUpdateController extends Controller
             $ordIds = collect($orderInfo)->pluck('order_id')->values();
             // get ref
             $orderRef = DB::table('mr_order_ref_liability')
-                ->select('order_id', 'qty', 'meta_data')
+                ->select('order_id', 'qty', 'meta_data', 'master_order_id')
                 ->whereIn('master_order_id', $ordIds)
-                ->where('qty', '<', 0)
+                // ->where('qty', '<', 0)
                 ->get();
+
             $orderRefWiseQty = collect($orderRef)->groupBy('order_id', true)->map(function($q, $oid){
                 return $q->sum('qty')??0;
             });
-            // dd($orderRefWiseQty);
+            // dd($orderRef);
             $orderKeyList = collect($orderInfo)->keyBy('order_id');
             $refOrd = [];
             foreach ($orderRef as $key => $refOrder) {
                 $metaData = (array)json_decode($refOrder->meta_data);
-                $getOrd = $orderKeyList[$refOrder->order_id]??'';
+                $getOrd = $orderKeyList[$refOrder->master_order_id]??'';
 
                 foreach ($metaData as &$item) {
                     $item->cm_pi_details_id = $getOrd->cm_pi_details_id??'';

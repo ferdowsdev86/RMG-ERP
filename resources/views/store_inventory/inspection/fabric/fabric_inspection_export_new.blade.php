@@ -255,15 +255,15 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <th rowspan="2" style="border:solid;">
                 <b>Supplier Length (Yds.)</b>
             </th>
-            <th rowspan="2" style="border:solid;">
+            {{-- <th rowspan="2" style="border:solid;">
                 <b>Style | Order</b>
-            </th>
-            <th rowspan="2" style="border:solid;">
+            </th> --}}
+            {{-- <th rowspan="2" style="border:solid;">
                 <b>PO No</b>
             </th>
             <th rowspan="2" style="border:solid;">
                 <b>PI No</b>
-            </th>
+            </th> --}}
             <th rowspan="2" style="border:solid;">
                 <b>Actual Width</b>
             </th>

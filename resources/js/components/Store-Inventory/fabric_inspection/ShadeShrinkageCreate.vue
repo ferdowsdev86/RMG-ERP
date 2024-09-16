@@ -76,7 +76,7 @@
                                     <div v-if="colorList && colorList.length > 0">
                                         <ul style="display: inline-block; list-style-type: none">
                                             <template v-for="(c, k) in  colorList">
-                                                <button :style="c.is_active ? 'background: green; color: white' : ''" :disable="c.is_active" style="border: 1px solid gray; padding: 5px 8px; text-align: center; display: inline-block; border-radius: 4px; margin-right: 4px; cursor: pointer;" @click="getRollByColor(c)">{{ c.label }}</button>
+                                                <button :style="c.is_active ? 'background: green; color: white' : ''" :disable="c.is_active" style="border: 1px solid gray; padding: 5px 8px; text-align: center; display: inline-block; border-radius: 4px; margin-right: 4px; margin-bottom: 4px; cursor: pointer;" @click="getRollByColor(c)">{{ c.label }}</button>
                                             </template>
                                             
                                         </ul>

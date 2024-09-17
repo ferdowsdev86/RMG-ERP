@@ -20,9 +20,9 @@ class PoShipmentMonitoringEmail implements ShouldQueue
 
     public function handle()
     {
-        $currentMonthStart = new DateTime('first day of this month');
-        $threeMonthsAgoStart = new DateTime('first day of -3 months');
-        $currentMonthStartFormatted = date('Y-m-d');
+        $currentMonthStart            = new DateTime('first day of this month');
+        $threeMonthsAgoStart          = new DateTime('first day of -3 months');
+        $currentMonthStartFormatted   = date('Y-m-d', strtotime(date('Y-m-d') . ' -1 day'));
         $threeMonthsAgoStartFormatted = $threeMonthsAgoStart->format('Y-m-d');
 
         $po_list = DB::table('mr_purchase_order as po')
@@ -44,7 +44,7 @@ class PoShipmentMonitoringEmail implements ShouldQueue
             'c.cnt_name',
             DB::raw("(CASE WHEN cl.clr_addt_name IS NOT NULL THEN CONCAT(CONCAT(cl.clr_name, ' (',cl.clr_addt_name),')') ELSE cl.clr_name END) as clr_name")
         )
-        ->where('po.export_status', 3)
+        ->where([['po.export_status', 3],['po.po_qty','>',0]])
         ->whereBetween('po.po_ex_fty', [$threeMonthsAgoStartFormatted, $currentMonthStartFormatted])
         ->get();
         $users = User::with('employee')->permission('PO Shipment Targete Fail Email')->get();

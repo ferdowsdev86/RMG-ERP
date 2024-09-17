@@ -223,7 +223,7 @@
                                         <th class="vertical-align" width="50">Yds</th>
                                         <!-- <th class="vertical-align" width="80">C/Width</th> -->
                                         <th class="vertical-align" width="100">
-                                            <v-select v-model="search.widths" @input="onChangeSearch()" multiple :options="result.widthList" :reduce="item=>item" id="widths" placeholder="Width"></v-select>
+                                            <v-select v-model="search.widths" @input="onChangeSearch()" multiple :options="result.widthList" :reduce="item=>item" id="widths" placeholder="Act Width"></v-select>
                                         </th>
                                         <th class="vertical-align" width="80">B/Width</th>
                                         <th class="vertical-align" width="150">Color</th>

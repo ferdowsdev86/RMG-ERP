@@ -54,7 +54,7 @@
                     <div class="row">
                         <div class="col-7">
                             <div class="panel border-1 p-1 m-0 mb-1">
-                                <div class="panel-heading p-1"><a><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="pi_expand = !pi_expand" :class="pi_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>PI Info</a></div>
+                                <div class="panel-heading p-1"><b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="pi_expand = !pi_expand" :class="pi_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>PI Info</b></div>
                                 <div class="panel-body p-0" v-if="pi_expand">
                                     <table class="table table-bordered table-sm mb-0" id="app-table" >
                                         <tr class="table-info">

@@ -511,19 +511,20 @@ class RollUpdateController extends Controller
             $ordIds = collect($orderInfo)->pluck('order_id')->values();
             // get ref
             $orderRef = DB::table('mr_order_ref_liability')
-                ->select('order_id', 'qty', 'meta_data')
+                ->select('order_id', 'qty', 'meta_data', 'master_order_id')
                 ->whereIn('master_order_id', $ordIds)
-                ->where('qty', '<', 0)
+                // ->where('qty', '<', 0)
                 ->get();
+
             $orderRefWiseQty = collect($orderRef)->groupBy('order_id', true)->map(function($q, $oid){
                 return $q->sum('qty')??0;
             });
-            // dd($orderRefWiseQty);
+            // dd($orderRef);
             $orderKeyList = collect($orderInfo)->keyBy('order_id');
             $refOrd = [];
             foreach ($orderRef as $key => $refOrder) {
                 $metaData = (array)json_decode($refOrder->meta_data);
-                $getOrd = $orderKeyList[$refOrder->order_id]??'';
+                $getOrd = $orderKeyList[$refOrder->master_order_id]??'';
 
                 foreach ($metaData as &$item) {
                     $item->cm_pi_details_id = $getOrd->cm_pi_details_id??'';
@@ -655,7 +656,8 @@ class RollUpdateController extends Controller
                 $roll->sup_id = $gate_info[$roll->gate_in_id]?$gate_info[$roll->gate_in_id]['sup_id']:null;
                 $roll->b_id = $b_id;
                 $roll->challan_no = $gate_info[$roll->gate_in_id]?$gate_info[$roll->gate_in_id]['challan_no']:null;;
-                $roll->art_name = $getArticle[$roll->art_id]->art_name ?? '(Blank)';
+                $roll->art_name = $getArticle[$roll->art_id]->art_name ?? '';
+                $roll->art_name_filter = $getArticle[$roll->art_id]->art_name ?? '(Blank)';
                 if(isset($getOrder[$roll->order_id])){
                     $roll->stl_id = $getOrder[$roll->order_id]->stl_id??null;
                     $roll->stl_no = $getOrder[$roll->order_id]->stl_no??null;
@@ -1459,7 +1461,6 @@ class RollUpdateController extends Controller
         // })->filter();
         // // dd($data);
         $filename .= '.xlsx';
-
         return Excel::download(new RollExcel($data), $filename);
         
     }

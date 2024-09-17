@@ -3,6 +3,12 @@
         <div class="panel panel-info border-panel">
             <div class="panel-body">
                 <div class="row">
+                    <div class="col-sm-2 pr-0 pb-0">
+                        <div class="form-group has-float-label has-required">
+                            <v-select v-model="fields.unit_id" :options="unitList" label="hr_unit_short_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose unit..." id="unit"></v-select>
+                            <label for="unit">Unit</label>
+                        </div>
+                    </div>
                     <div class="col-sm-5 pr-0 pb-0">
                         <div class="form-group has-float-label">
                             <v-select v-model="fields.challan_id" :options="challans" :filterable="false" @search="onSearchInvoice" @input="getItem" label="label" :reduce="(challan) => challan.value" placeholder="Type To Search Challan No. ..."> <template slot="no-options">Type To Search Challan No....</template></v-select>
@@ -261,6 +267,7 @@
                 searchColor:'',
                 warehouse:null,
                 colors: [],
+                unitList: [],
                 styles: [],
                 orders: [],
                 articles: [],
@@ -335,6 +342,7 @@
             },
         },
         created() {
+            this.unitList = this.attributes.unit;
             this.fields.receive_date = this.attributes.receive_date;
             this.loadWarehouse();
         },
@@ -425,6 +433,10 @@
                 // this.checkAll();
             },
             onClickFilter(){
+                if(this.fields.unit_id == null){
+                    $.notify('Unit can not be null', 'error');
+                    return ;
+                }
                 this.resLoading = true;
                 axios.get(this.url+'/store_inventory/reports/challan-inventory', {params:this.fields})
                 .then((response) => {

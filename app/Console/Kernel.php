@@ -7,6 +7,7 @@ use App\Jobs\ProcessOraSynStlOrd;
 use App\Console\Commands\OraSynPo;
 use App\Jobs\ProcessDailyActivity;
 use App\Console\Commands\OraSynStlOrd;
+use App\Jobs\PoShipmentMonitoringEmail;
 use App\Console\Commands\OrderChangeLog;
 use App\Jobs\RollLaysheetMonitoringEmail;
 use App\Console\Commands\DailyStockReport;
@@ -76,6 +77,8 @@ class Kernel extends ConsoleKernel
         $schedule->job((new ProcessDailyActivity())->onQueue('default'))->dailyAt('3:00');
         $schedule->job(new RollLaysheetMonitoringEmail())
         ->dailyAt('6:00');
+        $schedule->job(new PoShipmentMonitoringEmail())
+        ->weeklyOn(6, '8:30');
         // // dispatch daily oracle data syn job
         /*$schedule->job((new ProcessOraSynStlOrd())->onQueue('default'))->twiceDaily(7, 12);
         $schedule->job((new ProcessOraSynPo())->onQueue('default'))->twiceDaily(6, 14, 35);*/

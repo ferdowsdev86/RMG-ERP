@@ -1727,6 +1727,7 @@
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Expected Date</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">BL Date</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">RDT</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Buyer Ageing</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Status</th>
                                             </tr>
                                         </thead>
@@ -1750,6 +1751,7 @@
                                                 <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;font-size:11px;white-space:nowrap;">{{ po.expected_dt }}</td>
                                                 <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;font-size:11px;white-space:nowrap;">{{ po.bl_date }}</td>
                                                 <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;font-size:11px;white-space:nowrap;">{{ po.rdt }}</td>
+                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.buyer_ageing }}</td>
                                                 <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.status }}</td>
                                             </tr>
 
@@ -1758,7 +1760,7 @@
                                                 <th style="text-align:center;">{{parseFloat(resultData.total_qty).toLocaleString('en-US')}}</th>
                                                 <th></th>
                                                 <th style="text-align:right;">${{parseFloat(resultData.total_value).toLocaleString('en-US')}}</th>
-                                                <th colspan="6"></th>
+                                                <th colspan="7"></th>
                                             </tr>
                                         </tbody>
                                     </table>

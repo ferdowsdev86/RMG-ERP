@@ -753,7 +753,9 @@ function check_all() {
             var delivery = $.trim($('#deliverySearch').val().toLowerCase());
             var createdBy = $.trim($('#createdBySearch').val().toLowerCase());
             var orderType = $.trim($('#orderTypeSearch').val().toLowerCase());
-            var lsa_status = $.trim($('#lsa_status').val().toLowerCase());
+            if(buyer == '68'){
+              var lsa_status = $.trim($('#lsa_status').val().toLowerCase());
+            }
             $('#orderListTable tr').removeAttr('class');
             $("#orderListTable #order_info tr").filter(function() {
                 var buyer = $("#buyer").val();

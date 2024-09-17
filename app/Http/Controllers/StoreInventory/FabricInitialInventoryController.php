@@ -376,7 +376,7 @@ class FabricInitialInventoryController extends Controller
                     $chunk = collect($value['rolls'])->chunk(50);
                     foreach ($chunk as $n) {
                         foreach (collect($n)->toArray() as $rollInfo) {
-                            if(!in_array($rollInfo['sup_roll_no'],$supplier_rolls[$color->id]))
+                            if(!in_array($rollInfo['sup_roll_no'].'_'.$rollInfo['inv_yds'],$supplier_rolls[$color->id]))
                             {
                                 if(isset($rollInfo['id']) && !empty($rollInfo['id']))
                                 {
@@ -414,7 +414,7 @@ class FabricInitialInventoryController extends Controller
                                 }
                                 if($roll)
                                 {
-                                    $supplier_rolls[$color->id][] = $roll->sup_roll_no;
+                                    $supplier_rolls[$color->id][] = $roll->sup_roll_no.'_'.$roll->inv_yds;
                                 }
                             }
                         }

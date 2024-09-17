@@ -47,7 +47,7 @@ class PoShipmentMonitoringEmail implements ShouldQueue
         ->where([['po.export_status', 3],['po.po_qty','>',0]])
         ->whereBetween('po.po_ex_fty', [$threeMonthsAgoStartFormatted, $currentMonthStartFormatted])
         ->get();
-        $users = User::with('employee')->permission('PO Shipment Targete Fail Email')->get();
+        $users = User::with('employee')->permission('PO Shipment Date Failed Email')->get();
         if(!$users->isEmpty())
         {
             foreach ($users as $user) {

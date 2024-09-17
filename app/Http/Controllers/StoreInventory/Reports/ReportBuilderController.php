@@ -1538,6 +1538,8 @@ class ReportBuilderController extends Controller
     public function challanInv(Request $request)
     {
         $data['type'] = 'error';
+        // dd($request->all());
+        $input = $request->all();
         try {
             if($request->challan_id == null || $request->challan_id == ''){
                 $data['message'] = "Challan Not found!";
@@ -1558,15 +1560,19 @@ class ReportBuilderController extends Controller
 
             if($items->mr_cat_id == '1'){
                 $getInvRoll = collect($getInv)->keyBy('roll');
-                $invQuery = DB::table('mbm_store_inventory.st_inspection_fabric as sif')
-                    ->select('sif.id', 'sif.sup_roll_no', 'sif.roll_no', 'sif.inspection_id', 'sif.inv_yds', 'sif.inv_yds as qty', 'sif.act_yds', 'sif.shrinkage_group', 'sif.shade', 'mr_style.stl_no', 'o.order_code', 'c.clr_name', DB::raw("'0' as checked"), DB::raw("CONCAT_WS('-', c.clr_name, c.clr_addt_name) as clr_add_name"), 'o.order_qty as garments_qty', 'gid.cm_pi_details_id', 'gid.pi_unit_price', 'gid.pi_id', 'c.clr_id', 'sif.order_id', 'gid.mr_cat_item_id as item_id', 'sif.gi_child_id as gid_id', 'gid.gate_in_id as gi_id', 'sif.stl_id', 'gi.mr_supplier_id as sup_id', 'gi.mr_buyer_b_id as b_id', 'gid.pi_uom_id as uom_id', 'gi.challan_no', 'sif.art_id', 'gid.mr_order_bom_costing_booking_id as bom_id', DB::raw('CASE WHEN gid.garment_qty > 0 THEN gid.garment_qty ELSE o.order_qty END as item_order_qty'), 'a.art_name', 'gi.send_status', 'sif.binable')
-                    ->leftJoin('mbm_store_inventory.gate_in_details as gid','gid.id','sif.gi_child_id')
+                $invQuery = DB::table('mbm_store_inventory.fabric_color_rolls as sif')
+                    ->select('sif.id', 'sif.sup_roll_no', 'sif.roll_no', 'sif.inv_yds', 'sif.inv_yds as qty', 'sif.act_yds', 'sif.shrinkage_group', 'sif.shade', 'mr_style.stl_no', 'o.order_code', 'c.clr_name', DB::raw("'0' as checked"), DB::raw("CONCAT_WS('-', c.clr_name, c.clr_addt_name) as clr_add_name"), 'o.order_qty as garments_qty', 'gid.cm_pi_details_id', 'gid.pi_unit_price', 'gid.pi_id', 'c.clr_id', 'sif.order_id', 'gid.mr_cat_item_id as item_id', 'sif.gi_details_id as gid_id', 'sif.gi_id', 'sif.stl_id', 'gi.mr_supplier_id as sup_id', 'gi.mr_buyer_b_id as b_id', 'gid.pi_uom_id as uom_id', 'gi.challan_no', 'sif.art_id', 'gid.mr_order_bom_costing_booking_id as bom_id', DB::raw('CASE WHEN gid.garment_qty > 0 THEN gid.garment_qty ELSE o.order_qty END as item_order_qty'), 'a.art_name', 'gi.send_status', 'sif.binable')
+                    ->leftJoin('mbm_store_inventory.gate_in_details as gid','gid.id','sif.gi_details_id')
                     ->leftJoin('mr_article as a', 'a.id', 'sif.art_id')
                     ->leftJoin('mbm_store_inventory.gate_in as gi','gi.id','gid.gate_in_id')
                     ->leftJoin('mr_style','mr_style.stl_id','sif.stl_id')
                     ->leftJoin('mr_order_entry as o','o.order_id','sif.order_id')
-                    ->leftJoin('mr_material_color as c','sif.after_clr_group_id','c.clr_id')
-                    ->whereIn('gi.receiver_unit_id', auth()->user()->unit_permissions())
+                    ->leftJoin('mr_material_color as c','sif.aw_clr_id','c.clr_id')
+                    // ->whereIn('gi.receiver_unit_id', auth()->user()->unit_permissions())
+                    
+                    ->when(isset($input['unit_id']), function ($q) use ($input) {
+                        $q->where('sif.unit_id', $input['unit_id']);
+                    })
                     // ->when(function ($q) {
                     //     // if ($q->send_sataus == 1) {
                     //     //     return $q->where('sif.binable', 1);

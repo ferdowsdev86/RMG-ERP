@@ -382,6 +382,7 @@ class FabricInitialInventoryController extends Controller
                                 {
                                     $roll = FabricColorRoll::findOrFail($rollInfo['id']);
                                     $roll->update(collect($rollInfo)->only(['cutable_width','inv_mtr','inv_width','inv_yds','lot_no','sup_roll_no'])->merge([
+                                        'art_id' => $value['art_id'],
                                         'aw_clr_id' => $color->pm_clr_id,
                                         'aw_clr_name' => $color->pm_clr_name,
                                         'aw_clr_addt_name' => $color->pm_clr_addt_name,

@@ -3513,7 +3513,6 @@ class ManagementReportBuilderController extends Controller
 
         $master_data = DB::table('mr_purchase_order as x')
         ->leftJoin('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
-        // ->leftJoin('hr_unit as hu','o.unit_id','hu.hr_unit_id')
         ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id','mb.b_id')
         ->leftJoin('mr_country as des', 'x.po_delivery_country','des.cnt_id')
         ->leftJoin('mbmcomm.export_child_po_info as epo','x.po_id','epo.mr_purchase_order_id')
@@ -3532,14 +3531,17 @@ class ManagementReportBuilderController extends Controller
             ELSE mb.b_shortname END) as buyer,o.order_code,x.po_no,x.po_qty,x.selling_fob,x.po_id,o.order_id,
             REPLACE(FORMAT(x.po_qty * x.selling_fob,2),',','') as value,des.cnt_name,x.po_ex_fty,
             mb.ageing as buyer_ageing,(CASE
-            WHEN e.bl_date IS NOT NULL THEN DATE_ADD(e.bl_date, INTERVAL mb.ageing DAY)
-            WHEN e.ex_factory_date IS NOT NULL THEN DATE_ADD(e.ex_factory_date, INTERVAL (10 + mb.ageing) DAY)
             WHEN e.bl_date IS NOT NULL AND mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN e.bl_date
-            WHEN e.ex_factory_date IS NOT NULL  AND mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN e.ex_factory_date
-            WHEN mb.b_shortname = 'LEVIS' AND (
+            WHEN e.ex_factory_date IS NOT NULL AND mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN e.ex_factory_date
+            WHEN e.bl_date IS NOT NULL AND mb.b_shortname = 'LEVIS' AND des.cnt_name <> 'India' THEN DATE_ADD(e.bl_date, INTERVAL (mb.ageing) DAY)
+            WHEN e.ex_factory_date IS NOT NULL AND mb.b_shortname = 'LEVIS' AND des.cnt_name <> 'India' THEN DATE_ADD(e.ex_factory_date, INTERVAL (10 + mb.ageing) DAY)
+            WHEN e.bl_date IS NOT NULL AND mb.b_shortname <> 'LEVIS' THEN DATE_ADD(e.bl_date, INTERVAL (mb.ageing) DAY)
+            WHEN e.ex_factory_date IS NOT NULL AND mb.b_shortname <> 'LEVIS' THEN DATE_ADD(e.ex_factory_date, INTERVAL (10 + mb.ageing) DAY)
+            WHEN e.bl_date IS NULL AND e.ex_factory_date IS NULL AND mb.b_shortname = 'LEVIS' AND (
             des.cnt_name = 'Turkey'
             OR des.cnt_name = 'Pakistan'
             OR des.cnt_name = 'Brazil'
+            OR des.cnt_name = 'BRASIL'
             OR des.cnt_name = 'Egypt'
             OR des.cnt_name = 'Lebanon'
             OR des.cnt_name = 'Monaco'
@@ -3553,7 +3555,7 @@ class ManagementReportBuilderController extends Controller
             OR des.cnt_name = 'Vietnam'
             OR des.cnt_name = 'Qatar'
             OR des.cnt_name = 'Iraq') THEN DATE_ADD(x.po_ex_fty,INTERVAL 90 DAY)
-            WHEN mb.b_shortname = 'H&M' AND (des.cnt_name = 'Chile'
+            WHEN e.bl_date IS NULL AND e.ex_factory_date IS NULL AND mb.b_shortname = 'H&M' AND (des.cnt_name = 'Chile'
             OR des.cnt_name = 'Taiwan'
             OR des.cnt_name = 'India'
             OR des.cnt_name = 'Philippines'
@@ -3562,41 +3564,44 @@ class ManagementReportBuilderController extends Controller
             OR des.cnt_name = 'Korea'
             OR des.cnt_name = 'Canada'
             ) THEN LAST_DAY(DATE_ADD(x.po_ex_fty,INTERVAL 63 DAY))
-             WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN x.po_ex_fty
+             WHEN e.bl_date IS NULL AND e.ex_factory_date IS NULL AND mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN x.po_ex_fty
             ELSE DATE_ADD(x.po_ex_fty, INTERVAL (10 + mb.ageing) DAY) END) as expected_dt")
         ->whereRaw("(CASE
-        WHEN e.bl_date IS NOT NULL THEN DATE_ADD(e.bl_date, INTERVAL mb.ageing DAY)
-        WHEN e.ex_factory_date IS NOT NULL THEN DATE_ADD(e.ex_factory_date, INTERVAL (10 + mb.ageing) DAY)
-        WHEN e.bl_date IS NOT NULL AND mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN e.bl_date
-        WHEN e.ex_factory_date IS NOT NULL  AND mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN e.ex_factory_date
-        WHEN mb.b_shortname = 'LEVIS' AND (
-        des.cnt_name = 'Turkey'
-        OR des.cnt_name = 'Pakistan'
-        OR des.cnt_name = 'Brazil'
-        OR des.cnt_name = 'Egypt'
-        OR des.cnt_name = 'Lebanon'
-        OR des.cnt_name = 'Monaco'
-        OR des.cnt_name = 'China'
-        OR des.cnt_name = 'Algeria'
-        OR des.cnt_name = 'United Arab Emirates'
-        OR des.cnt_name = 'Saudi Arabia'
-        OR des.cnt_name = 'Guam'
-        OR des.cnt_name = 'Libya'
-        OR des.cnt_name = 'Singapore'
-        OR des.cnt_name = 'Vietnam'
-        OR des.cnt_name = 'Qatar'
-        OR des.cnt_name = 'Iraq') THEN DATE_ADD(x.po_ex_fty,INTERVAL 90 DAY)
-        WHEN mb.b_shortname = 'H&M' AND (des.cnt_name = 'Chile'
-        OR des.cnt_name = 'Taiwan'
-        OR des.cnt_name = 'India'
-        OR des.cnt_name = 'Philippines'
-        OR des.cnt_name = 'Serbia'
-        OR des.cnt_name = 'Peru'
-        OR des.cnt_name = 'Korea'
-        OR des.cnt_name = 'Canada'
-        ) THEN LAST_DAY(DATE_ADD(x.po_ex_fty,INTERVAL 63 DAY))
-         WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN x.po_ex_fty
-        ELSE DATE_ADD(x.po_ex_fty, INTERVAL (10 + mb.ageing) DAY) END) BETWEEN ? AND ?",[$from_date,$to_date])
+            WHEN e.bl_date IS NOT NULL AND mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN e.bl_date
+            WHEN e.ex_factory_date IS NOT NULL AND mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN e.ex_factory_date
+            WHEN e.bl_date IS NOT NULL AND mb.b_shortname = 'LEVIS' AND des.cnt_name <> 'India' THEN DATE_ADD(e.bl_date, INTERVAL (mb.ageing) DAY)
+            WHEN e.ex_factory_date IS NOT NULL AND mb.b_shortname = 'LEVIS' AND des.cnt_name <> 'India' THEN DATE_ADD(e.ex_factory_date, INTERVAL (10 + mb.ageing) DAY)
+            WHEN e.bl_date IS NOT NULL AND mb.b_shortname <> 'LEVIS' THEN DATE_ADD(e.bl_date, INTERVAL (mb.ageing) DAY)
+            WHEN e.ex_factory_date IS NOT NULL AND mb.b_shortname <> 'LEVIS' THEN DATE_ADD(e.ex_factory_date, INTERVAL (10 + mb.ageing) DAY)
+            WHEN e.bl_date IS NULL AND e.ex_factory_date IS NULL AND mb.b_shortname = 'LEVIS' AND (
+            des.cnt_name = 'Turkey'
+            OR des.cnt_name = 'Pakistan'
+            OR des.cnt_name = 'Brazil'
+            OR des.cnt_name = 'BRASIL'
+            OR des.cnt_name = 'Egypt'
+            OR des.cnt_name = 'Lebanon'
+            OR des.cnt_name = 'Monaco'
+            OR des.cnt_name = 'China'
+            OR des.cnt_name = 'Algeria'
+            OR des.cnt_name = 'United Arab Emirates'
+            OR des.cnt_name = 'Saudi Arabia'
+            OR des.cnt_name = 'Guam'
+            OR des.cnt_name = 'Libya'
+            OR des.cnt_name = 'Singapore'
+            OR des.cnt_name = 'Vietnam'
+            OR des.cnt_name = 'Qatar'
+            OR des.cnt_name = 'Iraq') THEN DATE_ADD(x.po_ex_fty,INTERVAL 90 DAY)
+            WHEN e.bl_date IS NULL AND e.ex_factory_date IS NULL AND mb.b_shortname = 'H&M' AND (des.cnt_name = 'Chile'
+            OR des.cnt_name = 'Taiwan'
+            OR des.cnt_name = 'India'
+            OR des.cnt_name = 'Philippines'
+            OR des.cnt_name = 'Serbia'
+            OR des.cnt_name = 'Peru'
+            OR des.cnt_name = 'Korea'
+            OR des.cnt_name = 'Canada'
+            ) THEN LAST_DAY(DATE_ADD(x.po_ex_fty,INTERVAL 63 DAY))
+             WHEN e.bl_date IS NULL AND e.ex_factory_date IS NULL AND mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN x.po_ex_fty
+            ELSE DATE_ADD(x.po_ex_fty, INTERVAL (10 + mb.ageing) DAY) END) BETWEEN ? AND ?",[$from_date,$to_date])
         ->when($unit_id != '',function($q) use ($unit_id){
             $q->where('o.unit_id',$unit_id);
         })

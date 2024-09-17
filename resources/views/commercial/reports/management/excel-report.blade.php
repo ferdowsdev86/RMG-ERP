@@ -1023,6 +1023,7 @@
             <td style="text-align:center;border: 1px solid #000;"><b>EXPECTED DATE</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>BL DATE</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>RDT</b></td>
+            {{-- <td style="text-align:center;border: 1px solid #000;"><b>DAYS</b></td> --}}
             <td style="text-align:center;border: 1px solid #000;"><b>STATUS</b></td>
         </tr>
 
@@ -1047,6 +1048,7 @@
                 <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->expected_dt }}</td>
                 <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->bl_date }}</td>
                 <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->rdt }}</td>
+                {{-- <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->buyer_ageing }}</td> --}}
                 <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->status }}</td>
             @endforeach
             <tr class="bg-primary text-white">

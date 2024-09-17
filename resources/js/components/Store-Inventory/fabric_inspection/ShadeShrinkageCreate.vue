@@ -954,7 +954,7 @@
                                 this.shadeShrinkageSavingAttributes.disabledSaveBtn = false;
                                 this.shadeShrinkageSavingAttributes.download = res.data.downloadable + '.xslx';
 
-                                $.notify(response.data.message, 'success')
+                                $.notify(res.data.message, 'success')
                             }
                          })
                         // .catch(err => { console.log(err) })

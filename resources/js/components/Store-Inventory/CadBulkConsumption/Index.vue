@@ -433,10 +433,10 @@ export default {
                 await axios
                 .post(`/store_inventory/cad-bulk-consumption-update`,{order_id:this.fields.order_id,bulk_consumption:this.fields.bulk_consumption,colors:this.fields.colors.map(item => ({clr_id:item.clr_id,bulk_consumption:item.bulk_consumption}))})
                 .then((response) => {
+                    this.btnDisable = this.btnLoader = false;
                     $.notify(response.data.message,response.data.status);
                     if(response.data.status === 'success')
                     {
-                        this.btnDisable = this.btnLoader = false;
                         this.$refs.inside.getListData();
                         this.dialog  = false;
                     }

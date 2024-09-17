@@ -73,7 +73,7 @@
 
         <table class="table table-borderless mb-3" style="width:100%;">
             <tbody>
-                <tr><td class="text-center"><h4 class="font-weight-bolder">Shipment Date Missed PO List</h4></td></tr>
+                <tr><td class="text-center"><h4 class="font-weight-bolder">Shipment Date Failed PO List</h4></td></tr>
                 <tr><td class="text-center"><h6 class="font-weight-bolder">Date: {{ date('d-M-Y h:i:s A') }}</h6></td></tr>
             </tbody>
         </table>

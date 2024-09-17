@@ -963,10 +963,11 @@ class ShadeShrinkageController extends Controller
             // dd($data['gate']);
             
             $receiverUnitId = $data['gate']->first()['receiver_unit_id'];
+            // dd(unit_by_id(), $receiverUnitId);
             $unit_data = unit_by_id()[$receiverUnitId] ?? null;
-            if (is_null($unit_data)) {
-                throw new UserDisplayableException("You do not have the unit permission to download this Shade Shrinkage Report. Challan: " . $data['gate']->challan_no . " and Color: " . $request->ref_clr_name);
-            }
+            // if (is_null($unit_data)) {
+            //     throw new UserDisplayableException("You do not have the unit permission to download this Shade Shrinkage Report. Challan: " . $data['gate']->challan_no . " and Color: " . $request->ref_clr_name);
+            // }
 
             // dd($data['gate']->pluck('package'));
             $data['gate']->packages = implode(',', $data['gate']->pluck('package')->unique()->toArray());

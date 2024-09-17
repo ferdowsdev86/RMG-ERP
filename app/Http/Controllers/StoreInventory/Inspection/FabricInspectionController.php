@@ -114,6 +114,7 @@ class FabricInspectionController extends Controller
         ->select(
             // 'o.order_code',
             'g.receiver_unit_id',
+            'f.unit_id',
             'g.id as gate_in_id',
             'g.challan_no',
             'f.stl_id',
@@ -129,7 +130,7 @@ class FabricInspectionController extends Controller
             'g.id as gate_id',
             'g.shrinkage_sheet',
             'g.mr_supplier_id',
-            DB::raw("CONCAT_WS('-', g.id, f.aw_clr_id, f.art_id) as ref_code"),
+            DB::raw("CONCAT_WS('-', g.id, f.unit_id, f.aw_clr_id, f.art_id) as ref_code"),
             // DB::raw("CONCAT_WS('-', g.id, f.after_clr_group_id, gid.art_id, f.stl_id) as gca"),
             DB::raw("CONCAT_WS('-', 'g', g.id, 'c', f.aw_clr_id, 'a', f.art_id, 's', f.stl_id, 'o', f.order_id) as gcaso"),
             'f.art_id',
@@ -145,7 +146,7 @@ class FabricInspectionController extends Controller
         // ->whereNotNull('f.clr_id')
         // ->whereNotNull('f.reference_clr_code')
         
-        ->whereIn('g.receiver_unit_id', auth()->user()->unit_permissions())
+        ->whereIn('f.unit_id', auth()->user()->unit_permissions())
         ->groupBy('ref_code')
         ->orderBy('f.id', 'desc')
         ->when($request->filled('search'), function ($q) use ($request) {
@@ -206,7 +207,7 @@ class FabricInspectionController extends Controller
                 }
             }                
         });
-        // return $query->get();
+        // dd($query->get());
         // dd(DB::getQueryLog());
         
         // Initial and Paginated HTTP Response

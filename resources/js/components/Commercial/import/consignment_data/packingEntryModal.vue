@@ -406,13 +406,14 @@ export default {
     },
     created() {
         this.data = this.row_data;
+        this.color_source = this.row_data.color_source ? parseInt(this.row_data.color_source) : 1;
         this.get_packing_data();
         if(parseInt(this.data.gi_type) == 1)
         {
             this.package_color = true;
             this.packageTabDisabled = true;
         }
-        this.color_source = this.row_data.color_source ? parseInt(this.row_data.color_source) : 1;
+
 
     },
     computed: {
@@ -731,38 +732,86 @@ export default {
             }
             if(confirm(`Are you sure to ${type === 2 ? 'save' : 'draft'} roll information?`))
             {
-                let formData = {
-                    import_master_id:this.data.id,type:type,colors:this.colors,color_source:this.color_source
-                };
-                this.btnDisable = true;
-                if (type === 2) {
-                    this.draftBtnLoader = true;
-                }else{
-                    this.btnLoader = true;
+                let flag = false;
+                let clr_counter = 0;
+                let art_counter = 0;
+                let sup_roll_counter = 0;
+                let sup_roll_qty = 0;
+                this.colors.forEach(color => {
+                    if(!color.clr_id)
+                    {
+                        clr_counter++;
+
+                    }
+                    if(!color.article_id)
+                    {
+                        art_counter++;
+                        $.notify('Please select article','error');
+                    }
+                    if(color.rolls.filter(roll => !roll.sup_roll_no).length > 0)
+                    {
+                        sup_roll_counter++;
+                    }
+                    if(color.rolls.filter(roll => !roll.inv_yds).length > 0)
+                    {
+                        sup_roll_qty++;
+                    }
+                });
+                if(clr_counter > 0)
+                {
+                    flag = true;
+                    $.notify('Please select color','error');
                 }
-                axios
-                    .post("/commercial/import/local_chalan/package_roll_store", formData)
-                    .then((response) => {
-                        this.btnDisable = false;
-                        if (type === 2) {
-                            this.draftBtnLoader = false;
-                        }else{
-                            this.btnLoader = false;
-                        }
-                        $.notify(response.data.message, response.data.status);
-                        if (response.data.status === "success") {
-                            this.package_roll_list();
-                            this.package_color = parseInt(type) === 2 ? true : false;
-                            this.packageTabDisabled = parseInt(type) === 2 ? true : false;
-                            if(type === 1)
-                            {
-                                this.data.packing_status = 2;
+                if(art_counter > 0)
+                {
+                    flag = true;
+                    $.notify('Please select article','error');
+                }
+                if(sup_roll_counter > 0)
+                {
+                    flag = true;
+                    $.notify('Please provide roll supplier no','error');
+                }
+                if(sup_roll_qty > 0)
+                {
+                    flag = true;
+                    $.notify('Please provide roll inv yds','error');
+                }
+                if(!flag)
+                {
+                    let formData = {
+                        import_master_id:this.data.id,type:type,colors:this.colors,color_source:this.color_source
+                    };
+                    this.btnDisable = true;
+                    if (type === 2) {
+                        this.draftBtnLoader = true;
+                    }else{
+                        this.btnLoader = true;
+                    }
+                    axios
+                        .post("/commercial/import/local_chalan/package_roll_store", formData)
+                        .then((response) => {
+                            this.btnDisable = false;
+                            if (type === 2) {
+                                this.draftBtnLoader = false;
+                            }else{
+                                this.btnLoader = false;
                             }
-                        }
-                    })
-                    .catch((err) => {
-                        console.log(err);
-                    });
+                            $.notify(response.data.message, response.data.status);
+                            if (response.data.status === "success") {
+                                this.package_roll_list();
+                                this.package_color = parseInt(type) === 2 ? true : false;
+                                this.packageTabDisabled = parseInt(type) === 2 ? true : false;
+                                if(type === 1)
+                                {
+                                    this.data.packing_status = 2;
+                                }
+                            }
+                        })
+                        .catch((err) => {
+                            console.log(err);
+                        });
+                }
             }
 
 

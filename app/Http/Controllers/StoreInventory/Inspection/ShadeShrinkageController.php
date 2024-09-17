@@ -37,7 +37,7 @@ class ShadeShrinkageController extends Controller
         })->toArray();
 
         $query = DB::table('mbm_store_inventory.cca_shade_shrinkage_files as f')
-                    ->select("f.name", "u.name as created_by", "f.challans", "f.hash", "articles", "colors", DB::raw("DATE_FORMAT(f.created_at, '%d %M %u %H:%i') as created_at"))
+                    ->select("f.name", "u.name as created_by", "f.challans", "f.hash", "f.articles", "f.colors", "f.unit_id", DB::raw("DATE_FORMAT(f.created_at, '%d %M %u %H:%i') as created_at"))
                     ->leftJoin('users as u', 'u.id', 'f.created_by');
         
         if (request()->search) {
@@ -59,7 +59,13 @@ class ShadeShrinkageController extends Controller
             $colors = material_color_by_id();
             
             return $_data->map(function ($item) use ($gateIn, $articles, $colors) {
-                $_challans = explode(',', $item->challans);
+
+
+                // $item->challans = explode(',', $item->challans);
+                // $item->articles = explode(',', $item->articles);
+                // $item->colors = explode(',', $item->colors);
+
+                $item->_challans = $_challans = explode(',', $item->challans);
                 $cln = [];
                 foreach($_challans as $a) {
                     $cln[] = $gateIn[$a]->challan_no;
@@ -67,19 +73,27 @@ class ShadeShrinkageController extends Controller
                 $item->challans = implode(', ', $cln);
 
                 // articles
-                $_articles = explode(',', $item->articles);
+                $item->_articles = $_articles = explode(',', $item->articles);
                 $art = [];
                 foreach($_articles as $a) {
                     $art[] = $articles[$a]->art_name;
                 }
                 $item->articles = implode(', ', $art);
 
-                $_colors = explode(',', $item->colors);
+                $item->_colors = $_colors = explode(',', $item->colors);
                 $clr = [];
                 foreach($_colors as $a) {
                     $clr[] = $colors[$a]->clr_name;
                 }
                 $item->colors = implode(', ', $clr);
+
+                $_challan = [];
+                collect($item->_challans)->map(function ($gi) use (&$_challan) {
+                    $_challan[] = [
+                        'gi_id' => $gi
+                    ];
+                });
+                $item->_challans =  $_challan;
 
                 return $item;
             });
@@ -161,7 +175,6 @@ class ShadeShrinkageController extends Controller
      */
     public function saveAsFile(Request $request)
     {
-        // dd($request->all());
         try {
             $data = $this->_excelDownload($request, true); // return data
 
@@ -176,6 +189,7 @@ class ShadeShrinkageController extends Controller
             $insert = DB::table('mbm_store_inventory.cca_shade_shrinkage_files')->updateOrInsert([
                 'hash' => $hash
             ], [
+                'unit_id' => $request->unit_id,
                 'name' => $filename,
                 'file_path' => $path,
                 'challans' => implode(',', $request->challan_id),
@@ -560,7 +574,8 @@ class ShadeShrinkageController extends Controller
         $fileSettings = [
             'challan_id' => [],
             'color_id' => [],
-            'article_id' => []
+            'article_id' => [],
+            'unit_id' => $request->unit_id,
         ];
         $d = $data['inspection_data']->map(function($data) use ($articls, &$titleTable, &$fileSettings) {
             $data->art_name = isset($articls[$data->art_id]) ? $articls[$data->art_id]->art_name : '';

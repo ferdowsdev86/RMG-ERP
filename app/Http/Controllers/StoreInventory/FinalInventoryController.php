@@ -732,7 +732,7 @@ class FinalInventoryController extends Controller
 
     public function binIndex()
     {
-        $data['unit'] = collect(unit_by_id())->whereIn('hr_unit_id', [1,2,3]);
+        $data['unit'] = collect(unit_by_id())->whereIn('hr_unit_id', [1,2,3])->values();
         $data['receive_date'] = date('Y-m-d');
         return view('store_inventory.bin_assign', compact("data"));
     }

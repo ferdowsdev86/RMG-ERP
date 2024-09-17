@@ -34,7 +34,9 @@
         },
         watch: {
             file_name() {
-                this.file_name = this.file_name.replace(/[^a-zA-Z0-9]/g, '');
+                let regex = /([A-Za-z0-9]+(-[A-Za-z0-9]+)+)/i;
+                // /[^a-zA-Z0-9]/g
+                this.file_name = this.file_name.replace(/([A-Za-z0-9]+(-[A-Za-z0-9]+)+)/g, '');
             }
         }
     }

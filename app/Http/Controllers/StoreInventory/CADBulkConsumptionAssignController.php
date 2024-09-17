@@ -89,7 +89,14 @@ class CADBulkConsumptionAssignController extends Controller
                     }
 
                 })
-                ->orderByDesc('order_delivery_date');
+                ->when($request->filled('orderBy'),function($q) use ($request){
+                    $q->orderBy($request->orderBy,$request->orderDir);
+                })
+                ->when(!$request->filled('orderBy'),function($q){
+                    $q->orderByDesc('order_delivery_date');
+                });
+
+
 
         if ($request->export == 'excel') {
             return $this->exportToExcel($query);

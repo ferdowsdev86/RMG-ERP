@@ -227,7 +227,7 @@ export default {
                     orderable: true,
                     textAlign: 'center',
                     width: '100px',
-                    render: row => this.unit_list[row.unit_id].hr_unit_short_name
+                    render: row => row.unit_id ? this.unit_list[row.unit_id]?.hr_unit_short_name : null
                 },
                 {
                     title: "Prod Unit",
@@ -239,7 +239,7 @@ export default {
                     orderable: true,
                     textAlign: 'center',
                     width: '100px',
-                    render: row => this.unit_list[row.prod_unit].hr_unit_short_name
+                    render: row => row.prod_unit ? this.unit_list[row.prod_unit]?.hr_unit_short_name : null
                 },
                 {
                     title: "Buyer",
@@ -408,6 +408,7 @@ export default {
         {
             this.dialog = true;
             this.loader = true;
+            this.btnDisable = this.btnLoader = false;
             await axios
                 .get(`/store_inventory/cad-bulk-consumption-order-data/${order.order_id}`)
                 .then((response) => {

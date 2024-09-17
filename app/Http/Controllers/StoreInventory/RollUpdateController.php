@@ -596,7 +596,7 @@ class RollUpdateController extends Controller
             $getOrder = DB::table('mr_order_entry as o')
                 ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
                 ->whereIn('o.order_id', $ordIds)
-                ->select('o.order_code', 'o.order_id', 'o.mr_style_stl_id as stl_id', 's.stl_no')
+                ->select('o.order_code', 'o.order_id', 'o.mr_style_stl_id as stl_id', 's.stl_no', 'o.order_qty')
                 ->get()
                 ->keyBy('order_id');
             $getColor = material_color_by_id();
@@ -645,6 +645,7 @@ class RollUpdateController extends Controller
                     $q->stl_no = $getOrder[$q->order_id]->stl_no??'';
                     $q->stl_id = $getOrder[$q->order_id]->stl_id??'';
                 }
+                $q->qty = $getOrder[$q->order_id]->order_qty??$q->qty;
                 return $q;
             });
             

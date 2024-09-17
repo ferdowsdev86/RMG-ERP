@@ -21,7 +21,7 @@ class PoShipmentMonitoring extends Mailable
     public function build()
     {
         $pdf = PDF::loadView('emails.po-shipment-monitoring-pdf', ['pos'=>$this->pos]);
-        return $this->subject('Shipment Date Missed PO List')->markdown('emails.po-shipment-monitoring',['pos'=>$this->pos])
-        ->attachData($pdf->output(),'shipment-date-missed-po-list-report-'.(date('d-M-y')).'.pdf');
+        return $this->subject('Shipment Date Failed PO List')->markdown('emails.po-shipment-monitoring',['pos'=>$this->pos])
+        ->attachData($pdf->output(),'shipment-date-failed-po-list-report-'.(date('d-M-y')).'.pdf');
     }
 }

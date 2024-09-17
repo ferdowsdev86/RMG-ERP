@@ -408,6 +408,8 @@ class ShadeShrinkageController extends Controller
                                         ->orderBy('fcr.roll_no')
                                         ->get();
 
+                                        // dd(DB::getQueryLog());
+
         if ($data['inspection_data']->count() == 0)
         {   
             $message = "No roll found! Please back to previous tab and make sure you have correctly select unit, challan, color and article. Thank you!";
@@ -1153,9 +1155,10 @@ class ShadeShrinkageController extends Controller
     public function challanSearch(Request $request)
     {
         // dd($request->all());
-        $query = DB::table('mbm_store_inventory.gate_in as gi');
+        $query = DB::table('mbm_store_inventory.gate_in as gi')
+        ->leftJoin('mbm_store_inventory.fabric_color_rolls as fcr', 'fcr.gi_id', 'gi.id');
         if(isset($request->unit_id)){
-            $query->where('gi.receiver_unit_id',$request->unit_id);
+            $query->where('fcr.unit_id',$request->unit_id);
         }
         $seachText = trim($request->search_text);
         $query->where(function($q)use($seachText){
@@ -1167,6 +1170,7 @@ class ShadeShrinkageController extends Controller
         $challans = $query->take(20)->get();
         
         $challanIds = collect($challans)->pluck('gi_id')->unique();
+
         if(count($challanIds) > 0){
             $piInfos = DB::table('mbm_store_inventory.gate_in_details as d')
                 ->select('d.gate_in_id', 'pid.order_id', 'o.order_code', 'o.order_qty')

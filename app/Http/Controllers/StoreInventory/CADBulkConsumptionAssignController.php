@@ -385,6 +385,7 @@ class CADBulkConsumptionAssignController extends Controller
         $data['status'] = 'error';
         try {
             $counter = 0;
+            $userId = auth()->user()->id;
             foreach ($request->colors as $color) {
                 $result = OrderColorConsumption::updateOrCreate([
                     'order_id' => $request->order_id,
@@ -393,8 +394,8 @@ class CADBulkConsumptionAssignController extends Controller
                     'order_id' => $request->order_id,
                     'clr_id' => $color['clr_id'],
                     'bulk_consumption' => $color['bulk_consumption'],
-                    'created_by' => auth()->user()->id,
-                    'updated_by' => auth()->user()->id,
+                    'created_by' => $userId,
+                    'updated_by' => $userId,
                 ]);
                 if($result)
                 {
@@ -404,8 +405,19 @@ class CADBulkConsumptionAssignController extends Controller
 
             if($counter > 0)
             {
-                $data['status'] = 'success';
-                $data['message'] = 'Order bulk consumption updated';
+                $order = OrderEntry::find($request->order_id)->update([
+                    'bulk_consumption' => $request->bulk_consumption,
+                    'cons_updated_by' => $userId,
+                    'cons_updated_at' => date('Y-m-d H:i:s'),
+                ]);
+                if($order)
+                {
+                    $data['status'] = 'success';
+                    $data['message'] = 'Order bulk consumption updated';
+                }else{
+                    $data['message'] = 'Failed to update order bulk consumption';
+                }
+
             }else{
                 $data['message'] = 'Failed to update order bulk consumption';
             }

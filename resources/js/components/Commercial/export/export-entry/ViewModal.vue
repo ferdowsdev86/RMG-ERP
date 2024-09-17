@@ -29,6 +29,11 @@
                                     <input type="radio" id="view_type_1" :checked="parseInt(view_type) === 1 ? true : false" v-model="view_type" value="1"> CM
                                     <input type="radio" id="view_type_2" :checked="parseInt(view_type) === 2 ? true : false" v-model="view_type" value="2"> FOB
                                 </div>
+                                <div class="form-group" style="width:210px;margin-right:10px;"  v-if="[1,2].includes(parseInt(item.lsa_status))">
+                                    <input type="checkbox" @click="customText = !customText">
+                                    <label>Show First Sale Invoice</label>
+                                </div>
+
                                 <button v-if="[1,2].includes(parseInt(item.lsa_status))"
                                     type="button"
                                     class="btn btn-sm btn-info hidden-print"
@@ -2279,6 +2284,7 @@
                                             <h3 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;font-size:18px;">{{ item.hr_unit_name }}</h3>
                                             <span class="address" style="text-transform:uppercase;font-weight:bold;margin:0;color:black;">{{ item.hr_unit_address }}</span>
                                             <h4 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;margin: 5px 0;font-size: 15px;">COMMERCIAL INVOICE</h4>
+                                            <h5 style="position:absolute;right:10px;bottom:0;font-weight:bold;margin:0;color:black;font-size: 13px;" v-if="customText">FIRST SALE INVOICE</h5>
                                         </td>
                                     </tr>
                                     <tr>
@@ -2540,7 +2546,7 @@
                                                         <td style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 5px 5px 0px 5px;"><b>{{ parseInt(item.lc_type) === 2 ?  'L/C No.':'Contract No.' }}</b></td>
                                                         <td style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 5px 5px 0px 5px;"><b>: {{ item.elc_no }}</b></td>
                                                         <td style="text-align:right;border-bottom:0px;border-left:0px;border-right:0px;padding: 5px 5px 0px 5px;"><b>Date</b></td>
-                                                        <td style="text-align:left;border-bottom:0px;border-right:0px;border-left:0px;padding: 5px 5px 0px 5px;"><b>: {{ item.elc_date }}</b></td>
+                                                        <td style="text-align:left;border-bottom:0px;border-right:0px;border-left:0px;padding: 5px 5px 0px 5px;"><b>: {{ parseInt(item.mr_buyer_b_id) === 68 && parseInt(item.lsa_status) === 2 ? item.contract_issue_date : item.elc_date }}</b></td>
                                                     </tr>
                                                     <tr v-if="parseInt(item.mr_buyer_b_id) === 165">
                                                         <td style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 5px 5px 0px 5px;"><b>B/L No.</b></td>
@@ -3674,7 +3680,8 @@ export default {
             apparel_invoice:true,
             view_type:1,
             viewWeightReportModal:false,
-            weightReportData:{}
+            weightReportData:{},
+            customText:false
         }
     },
     created(){

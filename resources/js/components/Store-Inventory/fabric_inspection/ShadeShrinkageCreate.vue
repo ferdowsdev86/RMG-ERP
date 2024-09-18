@@ -82,7 +82,7 @@
                                         </ul>
                                     </div>
                                     <form>
-                                        <table class="table table-sm table-bordered table-hover roll_table" style="display: grid; overflow: auto; height: 70vh;">
+                                        <table class="table table-sm table-bordered table-hover roll_table" style="display: grid; overflow: auto;" :style="filteredInspectionData.length > 7 ? 'height: 70vh' : 'auto'">
                                             <thead class="sticky-top">
                                                 <tr>
                                                     <th scope="col" rowspan="2" class="text-center bg-primary first_column fixed-column"  style="min-width: 60px; max-width: 60px;position: sticky;left: 0px;z-index: 0;top: 0;">

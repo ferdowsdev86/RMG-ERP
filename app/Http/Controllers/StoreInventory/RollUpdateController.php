@@ -759,9 +759,10 @@ class RollUpdateController extends Controller
                 return $p;
             })->values();
             $result['roll_summary'] = $rollSummary;
-            $result['shadeList'] = collect($rolls)->pluck('shade_filter')->unique()->values()->toArray()??[];
+            $result['shadeList'] = collect($rolls)->sortBy('shade_filter')->pluck('shade_filter')->unique()->values()->toArray()??[];
+            
             $result['groupList'] = collect($rolls)->pluck('group_filter')->unique()->values()->toArray()??[];
-            $result['shrinkageList'] = collect($rolls)->pluck('shrinkage_filter')->unique()->values()->toArray()??[];
+            $result['shrinkageList'] = collect($rolls)->sortBy('shrinkage_filter')->pluck('shrinkage_filter')->unique()->values()->toArray()??[];
             $result['orderData'] = collect($orderInfo)->keyBy('order_id')->values()->toArray();
             $result['orderList'] = collect($rolls)->pluck('order_filter')->unique()->values()->toArray();
             

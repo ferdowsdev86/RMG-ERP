@@ -760,7 +760,7 @@ class RollUpdateController extends Controller
             })->values();
             $result['roll_summary'] = $rollSummary;
             $result['shadeList'] = collect($rolls)->sortBy('shade_filter')->pluck('shade_filter')->unique()->values()->toArray()??[];
-            
+
             $result['groupList'] = collect($rolls)->pluck('group_filter')->unique()->values()->toArray()??[];
             $result['shrinkageList'] = collect($rolls)->sortBy('shrinkage_filter')->pluck('shrinkage_filter')->unique()->values()->toArray()??[];
             $result['orderData'] = collect($orderInfo)->keyBy('order_id')->values()->toArray();
@@ -887,8 +887,9 @@ class RollUpdateController extends Controller
                 }
                 return $q;
             });
+
             $result['rolls'] = $rolls->values()->all();
-            $result['shadeList'] = collect($result['rolls'])->pluck('shade_filter')->unique()->values()->toArray()??[];
+            $result['shadeList'] = collect($result['rolls'])->sortBy('shade_filter')->pluck('shade_filter')->unique()->values()->toArray()??[];
             // $result['widthList'] = collect($result['rolls'])->pluck('width_filter')->unique()->values()->toArray()??[];
             $result['widthList'] = collect($result['rolls'])->groupBy('width_filter', true)->map(function($clr, $ck){
                 $c = (object)[];
@@ -897,7 +898,7 @@ class RollUpdateController extends Controller
                 return $c;
             })->values();
             $result['groupList'] = collect($result['rolls'])->pluck('group_filter')->unique()->values()->toArray()??[];
-            $result['shrinkageList'] = collect($result['rolls'])->pluck('shrinkage_filter')->unique()->values()->toArray()??[];
+            $result['shrinkageList'] = collect($result['rolls'])->sortBy('shrinkage_filter')->pluck('shrinkage_filter')->unique()->values()->toArray()??[];
             $result['orderData'] = collect($request->order_list);
             $result['orderList'] = collect($result['rolls'])->pluck('order_filter')->unique()->values()->toArray();
             /*if($flag == 1){

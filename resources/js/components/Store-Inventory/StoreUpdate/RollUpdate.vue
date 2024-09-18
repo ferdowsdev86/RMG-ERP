@@ -464,8 +464,10 @@
             },
             total_filter_yds() {
                 return this.result.rolls.reduce((yds, val) => {
-                    yds += parseFloat(val.act_yds);
-                    return yds;
+                    if(val.is_bin == 'No'){
+                        yds += parseFloat(val.act_yds);
+                        return yds;
+                    }
                 }, 0).toFixed(2);
             },
             excelDownloadUrl() {

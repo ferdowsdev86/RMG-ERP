@@ -1563,27 +1563,42 @@ class RollUpdateController extends Controller
         $data['additional_info'] = DB::table('mbm_store_inventory.st_inspection_fabric_additional_info')->whereIn('gate_in_id', $gateIns)->whereIn('reference_clr_id', $clrIds)->whereIn('stl_id', $styles)->first();
         
         // dd($orderIdList);
-        $orderFromDB = DB::table('mr_order_entry')->select('order_id', 'order_delivery_date')->where('order_id', $orderIdList)->get()->keyBy('order_id')->toArray();
+
+        $orderIdList = collect($request->order_clr_info)->pluck('order_id')->unique()->toArray();
+        $orderFromDB = DB::table('mr_order_entry')->select('order_id', 'order_delivery_date')->whereIN('order_id', $orderIdList)->get()->keyBy('order_id')->toArray();
         // dd($orderFromDB);
 
         $poData = [];
 
         // $orderList = [];
-        
-        $orderData = collect($request->order_data)->map(function ($order) use (&$poData, $orderFromDB) {
-            $data = json_decode($order, true);
-            collect($data)->map(function($d) use (&$poData, $orderFromDB) {
-                collect($d['po_data'])->map(function ($x, $k) use (&$poData, $d, $orderFromDB) {
-                    $poData[] = [
-                        'order_code' => $d['order_code'],
-                        'clr_name' => $x['clr_name'],
-                        'clr_qty' => $x['clr_qty'],
-                        'order_qty' => $d['qty'],
-                        'ex_fty_date' => isset($orderFromDB[$d['order_id']]) ? $orderFromDB[$d['order_id']]->order_delivery_date : '',
-                    ];
-                });
+        // dd($request->order_clr_info);
+        collect($request->order_clr_info)->map(function ($order) use (&$poData, $orderFromDB) {
+            collect($order['clr_data'])->map(function ($clr) use ($order, &$poData, $orderFromDB) {
+                $poData[] = [
+                    'order_code' => $order['order_code'],
+                    'clr_name' => $clr['clr_name'],
+                    'clr_qty' => $clr['clr_qty'],
+                    'order_qty' => $order['order_qty'],
+                    'ex_fty_date' => isset($orderFromDB[$order['order_id']]) ? $orderFromDB[$order['order_id']]->order_delivery_date: '',
+                ];
             });
         });
+        // dd($poData);
+        // $orderData = collect($request->order_data)->map(function ($order) use (&$poData, $orderFromDB) {
+        //     $data = json_decode($order, true);
+        //     dd($data);
+        //     collect($data)->map(function($d) use (&$poData, $orderFromDB) {
+        //         collect($d['po_data'])->map(function ($x, $k) use (&$poData, $d, $orderFromDB) {
+        //             $poData[] = [
+        //                 'order_code' => $d['order_code'],
+        //                 'clr_name' => $x['clr_name'],
+        //                 'clr_qty' => $x['clr_qty'],
+        //                 'order_qty' => $d['qty'],
+        //                 'ex_fty_date' => isset($orderFromDB[$d['order_id']]) ? $orderFromDB[$d['order_id']]->order_delivery_date : '',
+        //             ];
+        //         });
+        //     });
+        // });
         
 
         $data['po_data'] = $poData;

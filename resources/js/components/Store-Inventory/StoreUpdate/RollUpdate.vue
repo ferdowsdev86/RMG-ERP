@@ -498,13 +498,18 @@
                     let param = $.param({
                             // unit: this.fields.unit_id,
                             rolls: rolls,
-                            order_data: JSON.stringify(this.result.orderData)
+                            // order_data: JSON.stringify(this.result.orderData),
+                            order_clr_info: this.result.order_clr_info
                         });
 
+                        console.log({
+                            // unit: this.fields.unit_id,
+                            rolls: rolls,
+                            order_clr_info: this.order_clr_info})
                     http.post(`/store_inventory/challan-roll-excel`, {
                             // unit: this.fields.unit_id,
                             rolls: rolls,
-                            order_data: JSON.stringify(this.result.orderData)
+                            order_clr_info: this.order_clr_info
                         })
                         .then(res => {
                             $('.app-loader').hide();

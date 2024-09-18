@@ -66,7 +66,7 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        return $this->lineManHourUpdate();
+        return $this->rollUpdate();
 
         // return $this->_convertPlanSMV2NewStyle2();
         // $d = $this->attSyn->mbmLineDeviceSyn();
@@ -8701,41 +8701,45 @@ class TestXYZController extends Controller
 
     public function bulkOrdClrCon($value='')
     {
-        $data = array(
-            0 => array('order_id' => '10974', 'clr_id' => '0', 'bulk_consumption' => '1.704'),
-            1 => array('order_id' => '10952', 'clr_id' => '0', 'bulk_consumption' => '1.864'),
-            2 => array('order_id' => '10946', 'clr_id' => '0', 'bulk_consumption' => '2.1'),
-            3 => array('order_id' => '10939', 'clr_id' => '0', 'bulk_consumption' => '2.156'),
-            4 => array('order_id' => '12254', 'clr_id' => '0', 'bulk_consumption' => '2.375'),
-            5 => array('order_id' => '12253', 'clr_id' => '0', 'bulk_consumption' => '2.307'),
-            6 => array('order_id' => '12725', 'clr_id' => '0', 'bulk_consumption' => '0.42'),
-            7 => array('order_id' => '10794', 'clr_id' => '0', 'bulk_consumption' => '0.935'),
-            8 => array('order_id' => '12275', 'clr_id' => '0', 'bulk_consumption' => '0.782'),
-            9 => array('order_id' => '12424', 'clr_id' => '0', 'bulk_consumption' => '1.44'),
-            10 => array('order_id' => '11786', 'clr_id' => '0', 'bulk_consumption' => '1.814'),
-            11 => array('order_id' => '11796', 'clr_id' => '0', 'bulk_consumption' => '1.678'),
-            12 => array('order_id' => '12003', 'clr_id' => '0', 'bulk_consumption' => '1.671'),
-            13 => array('order_id' => '12005', 'clr_id' => '0', 'bulk_consumption' => '1.671'),
-            14 => array('order_id' => '11798', 'clr_id' => '0', 'bulk_consumption' => '1.681'),
-            15 => array('order_id' => '11797', 'clr_id' => '0', 'bulk_consumption' => '1.619'),
-            16 => array('order_id' => '11909', 'clr_id' => '0', 'bulk_consumption' => '1.4'),
-            17 => array('order_id' => '11759', 'clr_id' => '0', 'bulk_consumption' => '1.75'),
-            18 => array('order_id' => '12331', 'clr_id' => '0', 'bulk_consumption' => '1.406'),
-            19 => array('order_id' => '12332', 'clr_id' => '0', 'bulk_consumption' => '1.491'),
-            20 => array('order_id' => '12329', 'clr_id' => '0', 'bulk_consumption' => '1.91'),
-            21 => array('order_id' => '12326', 'clr_id' => '0', 'bulk_consumption' => '1.567'),
-            22 => array('order_id' => '11150', 'clr_id' => '0', 'bulk_consumption' => '1.595'),
-            23 => array('order_id' => '11800', 'clr_id' => '0', 'bulk_consumption' => '1.619'),
-            24 => array('order_id' => '11799', 'clr_id' => '0', 'bulk_consumption' => '1.678'),
-            25 => array('order_id' => '11908', 'clr_id' => '0', 'bulk_consumption' => '1.4'),
-            26 => array('order_id' => '9864', 'clr_id' => '0', 'bulk_consumption' => '1.609'),
-            27 => array('order_id' => '12330', 'clr_id' => '0', 'bulk_consumption' => '1.41'),
-            28 => array('order_id' => '10969', 'clr_id' => '0', 'bulk_consumption' => '1.294'),
-        );
+        $data = [];
         
         DB::table('order_color_consumption')->insertOrIgnore($data);
         dd(count($data));
         
+    }
+
+    public function rollUpdate($value='')
+    {
+        $data = [];
+        $rollIds = collect($data)->pluck('roll_no');
+        $getFabric = DB::table('mbm_store_inventory.fabric_color_rolls')
+            ->whereIn('roll_no', $rollIds)
+            ->pluck('id', 'roll_no');
+        $piDetailsUpdate = [];
+        foreach ($data as $key => $value) {
+            $id = $getFabric[$value['roll_no']]??'';
+            if($id == ''){
+                dd($value);
+            }
+            $piDetailsUpdate[] =
+            [
+                'data' => [
+                    'act_width' => $value['act_width']
+                ],
+                'keyval' => $id
+            ];
+        }
+        $chunked = array_chunk($piDetailsUpdate, 50);
+        // dd($piDetailsUpdate);
+        foreach ($chunked as $key => $update) {
+            if(count($update) > 0){
+                (new QueryExtra)
+                ->table('mbm_store_inventory.fabric_color_rolls')
+                ->whereKey('id')
+                ->bulkup($update);
+            }
+        }
+        dd($piDetailsUpdate);
     }
 } 
 

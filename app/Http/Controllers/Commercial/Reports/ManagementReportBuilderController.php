@@ -3705,6 +3705,9 @@ class ManagementReportBuilderController extends Controller
                     $po_data->sorting_no = 3;
                     $po_data->bg = '#fffde5';
                 }
+                $po_data->invoice_no = implode(', ',$q->pluck('invoice_no')->all());
+            }else{
+                $po_data->invoice_no = $po->invoice_no;
             }
             $po_data->value = number_format($po_data->selling_fob * $po_data->po_qty,2,'.','');
 

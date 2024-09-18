@@ -11,12 +11,13 @@ use Maatwebsite\Excel\Facades\Excel;
 use App\Services\Common\CommonService;
 use App\Models\StoreInventory\StStocks;
 use App\Packages\QueryExtra\QueryExtra;
+use Illuminate\Support\Facades\Storage;
 use App\Exports\StoreInventory\RollExcel;
 use App\Models\StoreInventory\StInventory;
 use App\Exceptions\UserDisplayableException;
+use App\Models\StoreInventory\GateInDetails;
 use Illuminate\Pagination\LengthAwarePaginator;
 use App\Models\StoreInventory\WarehouseInventory;
-use App\Models\StoreInventory\GateInDetails;
 use App\Exports\StoreInventory\WarehouseInventoryReportExport;
 
 class RollUpdateController extends Controller
@@ -1294,7 +1295,13 @@ class RollUpdateController extends Controller
 
     public function rollsExcel(Request $request)
     {
-        // dd($request->all());
+        if ($request->has('download')) {
+            $exploded = explode('/', $request->download);
+            $fileName = $exploded[count($exploded) - 1];
+            
+            return Storage::download($request->download, $fileName, ['Content-Type' => 'application/octet-stream', 'Content-Disposition' => 'attachment; filename="' . $fileName . '"']);
+        }
+
         if (!$request->has('rolls')) {
             throw new UserDisplayableException('There is no rolls within your specified filteration. Thank You!');
         }
@@ -1338,6 +1345,8 @@ class RollUpdateController extends Controller
 
         $data['inspection_data'] = $query->get();
 
+        // dd($data['inspection_data']);
+
         $filename = '';
         $afterColorGrpIds = $data['inspection_data']->pluck('aw_clr_id')->unique()->toArray();
 
@@ -1348,9 +1357,18 @@ class RollUpdateController extends Controller
         $styles = $data['inspection_data']->pluck('stl_id')->unique()->toArray();
         $stylesFromCache = style_by_id();
         $styleNames = [];
-        collect($styles)->map(function ($stlId) use ($stylesFromCache, &$styleNames) {
-            $styleNames[] = Str::slug($stylesFromCache[$stlId]['stl_no']);
-        })->toArray();
+        
+        $nullStlKey = array_search(null, $styles);
+        // dd($nullStlKey >= 0);
+        if ($nullStlKey >= 0) {
+            unset($styles[$nullStlKey]);
+        }
+        if (count($styles) > 0) {
+            collect($styles)->map(function ($stlId) use ($stylesFromCache, &$styleNames) {
+                $styleNames[] = Str::slug($stylesFromCache[$stlId]['stl_no']);
+            })->toArray();
+        }
+        
         unset($stylesFromCache);
         $filename .= implode('-', $styleNames);
         $filename .= '-' . $data['inspection_data']->first()->package;
@@ -1467,6 +1485,28 @@ class RollUpdateController extends Controller
             $data['shrinkageGroupData'] = [];
         }
 
+        $_ss = [];
+        $data['shrinkageGroupData']->map(function ($ss) use (&$_ss) {
+            $_ss[] = $ss;
+        });
+        $data['shrinkageGroupData'] = collect($_ss);
+        // dd(count($data['shrinkageGroupData']->toArray()) > 10);
+
+        // if(count($data['shrinkageGroupData']->toArray()) > 10) {
+
+        //     $lastSS = count($data['shrinkageGroupData']);
+            
+        //     for ($i = 11; $i <= $lastSS; $i++) {
+        //     dump($i);
+        //         echo "<tr><td colspan=\"11\"></td><td colspan=\"3\">".isset($data['shrinkageGroupData'][$i]) ? $data['shrinkageGroupData'][$i] : ''."</td><td colspan=\"5\"></td></tr>";
+        //     }
+        // }
+        // dd('----');
+        
+        
+        
+        // dd($data['shrinkageGroupData']);
+
         $gate_id_details = DB::table('mbm_store_inventory.gate_in_details as gid')
                                 ->leftJoin('cm_pi_details as cpd', 'gid.cm_pi_details_id', 'cpd.id')
                                 ->leftJoin('cm_pi_master as cpm', 'cpd.pi_id', 'cpm.id')
@@ -1523,27 +1563,42 @@ class RollUpdateController extends Controller
         $data['additional_info'] = DB::table('mbm_store_inventory.st_inspection_fabric_additional_info')->whereIn('gate_in_id', $gateIns)->whereIn('reference_clr_id', $clrIds)->whereIn('stl_id', $styles)->first();
         
         // dd($orderIdList);
-        $orderFromDB = DB::table('mr_order_entry')->select('order_id', 'order_delivery_date')->where('order_id', $orderIdList)->get()->keyBy('order_id')->toArray();
+
+        $orderIdList = collect($request->order_clr_info)->pluck('order_id')->unique()->toArray();
+        $orderFromDB = DB::table('mr_order_entry')->select('order_id', 'order_delivery_date')->whereIN('order_id', $orderIdList)->get()->keyBy('order_id')->toArray();
         // dd($orderFromDB);
 
         $poData = [];
 
         // $orderList = [];
-        
-        $orderData = collect($request->order_data)->map(function ($order) use (&$poData, $orderFromDB) {
-            $data = json_decode($order, true);
-            collect($data)->map(function($d) use (&$poData, $orderFromDB) {
-                collect($d['po_data'])->map(function ($x, $k) use (&$poData, $d, $orderFromDB) {
-                    $poData[] = [
-                        'order_code' => $d['order_code'],
-                        'clr_name' => $x['clr_name'],
-                        'clr_qty' => $x['clr_qty'],
-                        'order_qty' => $d['qty'],
-                        'ex_fty_date' => isset($orderFromDB[$d['order_id']]) ? $orderFromDB[$d['order_id']]->order_delivery_date : '',
-                    ];
-                });
+        // dd($request->order_clr_info);
+        collect($request->order_clr_info)->map(function ($order) use (&$poData, $orderFromDB) {
+            collect($order['clr_data'])->map(function ($clr) use ($order, &$poData, $orderFromDB) {
+                $poData[] = [
+                    'order_code' => $order['order_code'],
+                    'clr_name' => $clr['clr_name'],
+                    'clr_qty' => $clr['clr_qty'],
+                    'order_qty' => $order['order_qty'],
+                    'ex_fty_date' => isset($orderFromDB[$order['order_id']]) ? $orderFromDB[$order['order_id']]->order_delivery_date: '',
+                ];
             });
         });
+        // dd($poData);
+        // $orderData = collect($request->order_data)->map(function ($order) use (&$poData, $orderFromDB) {
+        //     $data = json_decode($order, true);
+        //     dd($data);
+        //     collect($data)->map(function($d) use (&$poData, $orderFromDB) {
+        //         collect($d['po_data'])->map(function ($x, $k) use (&$poData, $d, $orderFromDB) {
+        //             $poData[] = [
+        //                 'order_code' => $d['order_code'],
+        //                 'clr_name' => $x['clr_name'],
+        //                 'clr_qty' => $x['clr_qty'],
+        //                 'order_qty' => $d['qty'],
+        //                 'ex_fty_date' => isset($orderFromDB[$d['order_id']]) ? $orderFromDB[$d['order_id']]->order_delivery_date : '',
+        //             ];
+        //         });
+        //     });
+        // });
         
 
         $data['po_data'] = $poData;
@@ -1554,8 +1609,15 @@ class RollUpdateController extends Controller
         //     return $serial > 0 ? false : $x;
         // })->filter();
         // // dd($data);
-        $filename .= '.xlsx';
-        return Excel::download(new RollExcel($data), $filename);
+        $filename = Str::random(9) . Str::random(11) .'.xlsx';
+
+        $path = Str::random(40);
+
+        // dd();
+        Excel::store(new RollExcel($data), $path.'/'.$filename);
+
+        return response()->json(['message' => 'File Generated!', 'download' => url()->current() . '?download=' . $path.'/'.$filename]);
+        // return Excel::download(new RollExcel($data), $filename);
         
     }
 }

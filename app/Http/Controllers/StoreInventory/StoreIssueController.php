@@ -1169,6 +1169,7 @@ class StoreIssueController extends Controller
                     $queryStock->where('item_type', $request->type);
                 }
             $getStock = $queryStock->get();
+            // dd($getStock);
             $getItems = collect($getStock)->pluck('item_id')->unique();
             $getInventory = [];
             if(isset($request->type) && $request->type == 1 && count($getItems) > 0){
@@ -1190,7 +1191,7 @@ class StoreIssueController extends Controller
             $texs = thread_tex_by_id();
             $tapes = tape_color_by_id();
             $sizes = size_by_id();
-            // dd($items);
+            // dd($getStock);
             $getItems = collect($getStock)->map(function($q)use($items, $colors, $articles, $uoms, $shades, $texs, $tapes, $sizes, $request, $getInventory){
                 $q->item_name = $items[$q->item_id]->item_name;
                 $clr_name = '';

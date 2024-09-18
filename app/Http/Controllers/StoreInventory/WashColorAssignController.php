@@ -193,9 +193,6 @@ class WashColorAssignController extends Controller
                 }
 
                 foreach ($po as $item) {
-                    if(!isset($item->clr_id)){
-                        dd($po, $item);
-                    }
                     $pi = $orderKeyList[$ord->order_id]->pi_id??null;
                     $poColorData[] = [
                         'order_code' => $ord->order_code,

@@ -814,19 +814,33 @@ class ReportBuilderController extends Controller
         $resultIds = array_unique($fabric_inspection->pluck('inspection_result_id')->toArray());
 
         $results = DB::table('mbm_store_inventory.inspection_results as r')
-                        ->select("r.id", "r.clr_id","a.art_name","r.art_id",
+                        ->select("r.id", "r.clr_id",
+                        // "a.art_name",
+                        "r.art_id",
                         "c.clr_name", "c.clr_code", "c.clr_addt_name",
                         "r.notes", "r.fp_passed as is_passed", "r.binable",
                         DB::raw("CASE WHEN r.binable = 1 THEN 'binable' ELSE 'non binable' END as binable_status"),
                         DB::raw("CASE WHEN r.fp_passed = '1' THEN 'Pass' WHEN r.fp_passed = '0' THEN 'Fail' ELSE '' END result"))
                         ->join("mr_material_color as c", "c.clr_id", "r.clr_id")
-                        ->join("mr_article as a", "r.art_id", "a.id")
+                        // ->join("mr_article as a", "r.art_id", "a.id")
                         ->whereIn("r.id", $resultIds)
                         ->where('unit_id',$unit_id)
                         ->get()->toArray();
                         // ->keyBy("clr_id")->map(function($result) {
                         //     return collect($result)->toArray();
                         // })->toArray();
+
+        $_articles = article_by_id();
+        $results = collect($results)->map(function ($result) use ($_articles) {
+            if ((int)$result->art_id > 0) {
+                $result->art_name = isset($_articles[$result->art_id]) ? $_articles[$result->art_id]->art_name : 'Not Defined';
+            } else {
+                $result->art_name = 'Not Defined';
+            }
+
+            return $result;
+        })->toArray();
+                        // dd(DB::getQueryLog());
 
         $inspectedResultClrs = collect($results)->pluck('clr_id')->toArray();
 
@@ -1108,6 +1122,7 @@ class ReportBuilderController extends Controller
             {
                 $to_date = $input['to_date'];
             }
+            // dd($input);
             $inpectionResult = InspectionResult::findOrFail($input['result']['id']);
             if($inpectionResult->update(['fp_passed' => $input['result']['is_passed'],'fp_passed_by' => auth()->user()->id,'fp_passed_date' => date('Y-m-d H:i:s')])){
                 $data['status'] = 'success';

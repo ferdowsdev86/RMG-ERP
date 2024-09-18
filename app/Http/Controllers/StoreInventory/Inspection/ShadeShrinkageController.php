@@ -37,7 +37,7 @@ class ShadeShrinkageController extends Controller
         })->toArray();
 
         $query = DB::table('mbm_store_inventory.cca_shade_shrinkage_files as f')
-                    ->select("f.name", "u.name as created_by", "f.challans", "f.hash", "articles", "colors", DB::raw("DATE_FORMAT(f.created_at, '%d %M %u %H:%i') as created_at"))
+                    ->select("f.name", "u.name as created_by", "f.challans", "f.hash", "f.articles", "f.colors", "f.unit_id", DB::raw("DATE_FORMAT(f.created_at, '%d %M %u %H:%i') as created_at"))
                     ->leftJoin('users as u', 'u.id', 'f.created_by');
         
         if (request()->search) {
@@ -59,27 +59,41 @@ class ShadeShrinkageController extends Controller
             $colors = material_color_by_id();
             
             return $_data->map(function ($item) use ($gateIn, $articles, $colors) {
-                $_challans = explode(',', $item->challans);
+
+
+                // $item->challans = explode(',', $item->challans);
+                // $item->articles = explode(',', $item->articles);
+                // $item->colors = explode(',', $item->colors);
+
+                $item->_challans = $_challans = explode(',', $item->challans);
                 $cln = [];
                 foreach($_challans as $a) {
-                    $cln[] = $gateIn[$a]->challan_no;
+                    $cln[] = isset($gateIn[$a]) ? $gateIn[$a]->challan_no : '';
                 }
                 $item->challans = implode(', ', $cln);
 
                 // articles
-                $_articles = explode(',', $item->articles);
+                $item->_articles = $_articles = explode(',', $item->articles);
                 $art = [];
                 foreach($_articles as $a) {
-                    $art[] = $articles[$a]->art_name;
+                    $art[] = isset($articles[$a]) ? $articles[$a]->art_name : '';
                 }
                 $item->articles = implode(', ', $art);
 
-                $_colors = explode(',', $item->colors);
+                $item->_colors = $_colors = explode(',', $item->colors);
                 $clr = [];
                 foreach($_colors as $a) {
-                    $clr[] = $colors[$a]->clr_name;
+                    $clr[] = isset($colors[$a]) ? $colors[$a]->clr_name : '';
                 }
                 $item->colors = implode(', ', $clr);
+
+                $_challan = [];
+                collect($item->_challans)->map(function ($gi) use (&$_challan) {
+                    $_challan[] = [
+                        'gi_id' => $gi
+                    ];
+                });
+                $item->_challans =  $_challan;
 
                 return $item;
             });
@@ -161,7 +175,6 @@ class ShadeShrinkageController extends Controller
      */
     public function saveAsFile(Request $request)
     {
-        // dd($request->all());
         try {
             $data = $this->_excelDownload($request, true); // return data
 
@@ -176,6 +189,7 @@ class ShadeShrinkageController extends Controller
             $insert = DB::table('mbm_store_inventory.cca_shade_shrinkage_files')->updateOrInsert([
                 'hash' => $hash
             ], [
+                'unit_id' => $request->unit_id,
                 'name' => $filename,
                 'file_path' => $path,
                 'challans' => implode(',', $request->challan_id),
@@ -394,6 +408,8 @@ class ShadeShrinkageController extends Controller
                                         ->orderBy('fcr.roll_no')
                                         ->get();
 
+                                        // dd(DB::getQueryLog());
+
         if ($data['inspection_data']->count() == 0)
         {   
             $message = "No roll found! Please back to previous tab and make sure you have correctly select unit, challan, color and article. Thank you!";
@@ -560,7 +576,8 @@ class ShadeShrinkageController extends Controller
         $fileSettings = [
             'challan_id' => [],
             'color_id' => [],
-            'article_id' => []
+            'article_id' => [],
+            'unit_id' => $request->unit_id,
         ];
         $d = $data['inspection_data']->map(function($data) use ($articls, &$titleTable, &$fileSettings) {
             $data->art_name = isset($articls[$data->art_id]) ? $articls[$data->art_id]->art_name : '';
@@ -946,10 +963,11 @@ class ShadeShrinkageController extends Controller
             // dd($data['gate']);
             
             $receiverUnitId = $data['gate']->first()['receiver_unit_id'];
+            // dd(unit_by_id(), $receiverUnitId);
             $unit_data = unit_by_id()[$receiverUnitId] ?? null;
-            if (is_null($unit_data)) {
-                throw new UserDisplayableException("You do not have the unit permission to download this Shade Shrinkage Report. Challan: " . $data['gate']->challan_no . " and Color: " . $request->ref_clr_name);
-            }
+            // if (is_null($unit_data)) {
+            //     throw new UserDisplayableException("You do not have the unit permission to download this Shade Shrinkage Report. Challan: " . $data['gate']->challan_no . " and Color: " . $request->ref_clr_name);
+            // }
 
             // dd($data['gate']->pluck('package'));
             $data['gate']->packages = implode(',', $data['gate']->pluck('package')->unique()->toArray());
@@ -1138,9 +1156,10 @@ class ShadeShrinkageController extends Controller
     public function challanSearch(Request $request)
     {
         // dd($request->all());
-        $query = DB::table('mbm_store_inventory.gate_in as gi');
+        $query = DB::table('mbm_store_inventory.gate_in as gi')
+        ->leftJoin('mbm_store_inventory.fabric_color_rolls as fcr', 'fcr.gi_id', 'gi.id');
         if(isset($request->unit_id)){
-            $query->where('gi.receiver_unit_id',$request->unit_id);
+            $query->where('fcr.unit_id',$request->unit_id);
         }
         $seachText = trim($request->search_text);
         $query->where(function($q)use($seachText){
@@ -1152,6 +1171,7 @@ class ShadeShrinkageController extends Controller
         $challans = $query->take(20)->get();
         
         $challanIds = collect($challans)->pluck('gi_id')->unique();
+
         if(count($challanIds) > 0){
             $piInfos = DB::table('mbm_store_inventory.gate_in_details as d')
                 ->select('d.gate_in_id', 'pid.order_id', 'o.order_code', 'o.order_qty')

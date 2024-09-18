@@ -299,7 +299,7 @@ class ReportBuilderController extends Controller
                 $data = $this->erpStock($input);
                 $result['input'] = $input;
                 $result['data'] = $data;
-                return response()->json($result);    
+                return response()->json($result);
             } elseif ($input['report_type'] == 'production_count') {
                 return $this->productionCountReport($input);
             }  elseif ($input['report_type'] == 'defect_product') {
@@ -423,16 +423,16 @@ class ReportBuilderController extends Controller
     }
 
     public function erpStock($input)
-    {   
-        $styles = style_by_id();  
+    {
+        $styles = style_by_id();
         $query = DB::table("mbm_store_inventory.st_stocks as s")
                         ->select(
                             "hu.hr_unit_short_name as unit","o.mr_style_stl_id",
-                            "s.item_id", "i.item_name", "i.item_code", "i.mcat_id", "o.order_code as order", "c.clr_name as color", 
-                            "a.art_name as article", "by.b_shortname as buyer", "s.garment_qty", "s.thread_brand", 
+                            "s.item_id", "i.item_name", "i.item_code", "i.mcat_id", "o.order_code as order", "c.clr_name as color",
+                            "a.art_name as article", "by.b_shortname as buyer", "s.garment_qty", "s.thread_brand",
                             "u.measurement_short_name as uom", "s.item_type", "s.acc_type", "s.issued_stock",
-                            's.order_id', 's.item_id', DB::raw('SUM(receive_qty) as receive_qty'), DB::raw('SUM(receive_stock) as receive_stock'), 
-                            DB::raw('SUM(qty) as inventory_qty'), DB::raw('SUM(stock) as stock_qty'), 
+                            's.order_id', 's.item_id', DB::raw('SUM(receive_qty) as receive_qty'), DB::raw('SUM(receive_stock) as receive_stock'),
+                            DB::raw('SUM(qty) as inventory_qty'), DB::raw('SUM(stock) as stock_qty'),
                             DB::raw('SUM(leftover_qty) as leftover_stock'),
                             DB::raw('SUM(issued_qty) as issue_qty'),
                             DB::raw('MAX(approved_consumption) as issue_consumption'),)
@@ -465,7 +465,7 @@ class ReportBuilderController extends Controller
             $styleId = $item->mr_style_stl_id;
             $item->style = isset($styles[$styleId]) ? $styles[$styleId]['stl_no'] : null;
             return $item;
-        });                
+        });
         return $query;
     }
 
@@ -542,8 +542,8 @@ class ReportBuilderController extends Controller
                 'mci.id',
                 DB::raw("
                     CASE
-                        WHEN mci.mcat_id = 1 
-                            AND (mci.id != 23 AND mci.id != 24 AND mci.id != 175) 
+                        WHEN mci.mcat_id = 1
+                            AND (mci.id != 23 AND mci.id != 24 AND mci.id != 175)
                         THEN 'Shell'
                         ELSE mci.item_name
                     END as item_name
@@ -555,8 +555,8 @@ class ReportBuilderController extends Controller
                 'ss.issued_qty',
                 'ss.issued_stock',
                 DB::raw('CONCAT(ss.order_id, "-", (CASE
-                        WHEN mci.mcat_id = 1 
-                            AND (mci.id != 23 AND mci.id != 24 AND mci.id != 175) 
+                        WHEN mci.mcat_id = 1
+                            AND (mci.id != 23 AND mci.id != 24 AND mci.id != 175)
                         THEN "Shell"
                         ELSE mci.item_name
                     END)) as obcb_id')
@@ -608,7 +608,7 @@ class ReportBuilderController extends Controller
 
         $ord_bom_cost_bk = collect($ord_bom_cost_bk)->groupBy('order_id');
 
-        
+
 
         // return $stock_issue_query;
         $order = collect($order)->map(function ($q) use ($buyer, $ord_bom_cost_bk, $stock_issue_query, $item) {
@@ -645,7 +645,7 @@ class ReportBuilderController extends Controller
                         ? $stock_issue_query[$q->order_id . '-' . $p->item_name]->total_issue
                         : 0;
                     $p->total_issue = number_format($total_issue, 2);
-                    
+
                     $total_balance = isset($stock_issue_query[$q->order_id . '-' . $p->item_name])
                         ? $stock_issue_query[$q->order_id . '-' . $p->item_name]->balance
                         : 0;
@@ -1565,7 +1565,7 @@ class ReportBuilderController extends Controller
                     'bc.cm',
                     'a.order_month',
                     'a.order_year',
-                    'a.lsa_status','a.order_status',
+                    'a.lsa_status','a.order_status','a.bulk_consumption',
                     // DB::raw('0 as cm '),
                     'a.pcd as pcd_date',
                     DB::raw('substring(a.order_year,3,2) as year'),
@@ -1623,16 +1623,16 @@ class ReportBuilderController extends Controller
 
 
         $order_ids = collect($erpOrders)->pluck('order_id');
-    
-        $orderClrCon = DB::table('order_color_consumption')
-                ->whereIn('order_id', $order_ids)
-                ->where('bulk_consumption', '>', 0)
-                ->select(DB::raw('AVG(bulk_consumption) as bulk_consumption'), 'order_id')
-                ->groupBy('order_id')
-                ->get()
-                ->pluck('bulk_consumption', 'order_id');
+
+        // $orderClrCon = DB::table('order_color_consumption')
+        //         ->whereIn('order_id', $order_ids)
+        //         ->where('bulk_consumption', '>', 0)
+        //         ->select(DB::raw('AVG(bulk_consumption) as bulk_consumption'), 'order_id')
+        //         ->groupBy('order_id')
+        //         ->get()
+        //         ->pluck('bulk_consumption', 'order_id');
         // dd($orderClrCon);
-            
+
         $order_achieve_cons = collect(DB::table('mbm_production.cut_plan_order_color_achieve_consumption as ac')
             ->join('mr_order_entry as o','ac.order_id','o.order_id')
             ->join('mr_material_color as c','ac.clr_id','c.clr_id')
@@ -1654,7 +1654,7 @@ class ReportBuilderController extends Controller
                 ];
             })
             ->keyBy('order_id');
-  
+
 
         $ord_bom_cost_bk = collect(DB::table('mr_order_bom_costing_booking')
             ->select('mr_cat_item_id', 'id as bom_cost_bk_id', 'consumption','order_id',
@@ -1783,7 +1783,7 @@ class ReportBuilderController extends Controller
 
         // dd($salesContract);
         // dd($order_ids,$erpOrders);
-        // 
+        //
         // if (empty($brand) && count($brand) == 0) {
         //     $MonthlyOracleOrders = $this->getForOrderOraOrders($unit, $input, $year, $month);
         // } else {
@@ -1815,7 +1815,7 @@ class ReportBuilderController extends Controller
         $unitsSortingOrder = ['MBM' => 1,'CEIL'=>2,'AQL'=>3,'GSL'=>4];
         $report_data = collect($erpOrders)->map(function ($q) use ( $orderFob, $wash_types, $input,$orderPoQty,$oracleOrdersFile,
             $sales_contact_info,$units,$brands,$buyers,$seasons, $productType, $gmtType,$order_productions,$unitsSortingOrder,$ord_bom_cost_bk,
-            $booking_details,$pi_details,$issue_details,$stock_return,$order_received_widths, $orderClrCon,$order_achieve_cons) {
+            $booking_details,$pi_details,$issue_details,$stock_return,$order_received_widths, $order_achieve_cons) {
             // $q->cm =  $q->cm != null ? $q->cm : $styleFob[$q->stl_id]->styleCM ?? 0;
             // $q->total_fob = $styleFob[$q->stl_id]->styleFob ?? 0;
             $q->unit = isset($units[$q->unit]) ? $units[$q->unit]['hr_unit_short_name'] : $q->unit;
@@ -1855,7 +1855,7 @@ class ReportBuilderController extends Controller
             $q->c_cons = number_format($ord_bom_cost_bk[$q->order_id]->unit_consumption ?? 0,4,'.','') ?? 0;
             $q->order_req_qty = round($q->order_qty * $q->c_cons);
             // $q->b_cons = number_format($booking_details[$q->order_id]->booking_consumption ?? 0,4,'.','') ?? 0;
-            
+
             $q->width =$pi_details[$q->order_id]->width ?? null;
             $q->act_width = null;
             $q->marker_type = null;
@@ -1864,17 +1864,17 @@ class ReportBuilderController extends Controller
             $q->b_qty = $pi_details[$q->order_id]->garment_qty??0;
             $q->f_qty = $pi_details[$q->order_id]->pi_qty??0;
             $q->iss_cons = number_format($issue_details[$q->order_id]->issue_consumption ?? 0,4,'.','') ?? 0;
-            $q->bulk_cons = number_format(($orderClrCon[$q->order_id]??0),4,'.','');
+            $q->bulk_cons = $q->bulk_consumption ?? 0;
 
             $q->recv_qty = isset($issue_details[$q->order_id]) ? round($issue_details[$q->order_id]->total_receive) : 0;
             $q->received_width = isset($order_received_widths[$q->order_id]) ? round($order_received_widths[$q->order_id]->act_width) : null;
             $q->req_qty = round($q->bulk_cons * $q->order_qty);
             $q->iss_qty = isset($issue_details[$q->order_id]) ? round($issue_details[$q->order_id]->total_issue) : 0;
-        
+
             $q->item_id = isset($issue_details[$q->order_id]) && isset($issue_details[$q->order_id]->item_id)?$issue_details[$q->order_id]->item_id:23;
-            
+
             $q->return = isset($stock_return[$q->order_id]->total_return_qty) ? round($stock_return[$q->order_id]->total_return_qty) : 0;
-            
+
             $q->act_return_qty = $q->iss_qty > $q->req_qty ? $q->iss_qty - $q->req_qty : 0;
             $q->return_diff = $q->return > 0 ? ($q->return != $q->act_return_qty ? ($q->act_return_qty - $q->return) : 0) : 0;
             $q->balance = isset($issue_details[$q->order_id]) ? round($issue_details[$q->order_id]->balance) : 0;
@@ -1964,7 +1964,7 @@ class ReportBuilderController extends Controller
         });
 
         $report_data = collect($report_data)->where('b_cons', '>', 0);
-        
+
         if(count($unit) > 0 && count($report_data) > 0)
         {
             $report_data = $report_data->whereIn('unit',$unit)->sortBy('unit');

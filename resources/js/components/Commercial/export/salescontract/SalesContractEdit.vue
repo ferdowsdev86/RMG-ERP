@@ -74,8 +74,8 @@
                                 <tr class="text-center">
                                     <th>Amend No</th>
                                     <th>Amend Date</th>
-                                    <th>Amend Apparel Date</th>
                                     <th>Amend Value</th>
+                                    <th>Amend Apparel Date</th>
                                 </tr>
                             </thead>
                             <tbody>

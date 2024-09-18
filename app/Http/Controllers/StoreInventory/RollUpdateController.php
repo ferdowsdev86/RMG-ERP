@@ -382,9 +382,10 @@ class RollUpdateController extends Controller
     public function challanSearch(Request $request)
     {
         // dd($request->all());
-        $query = DB::table('mbm_store_inventory.gate_in as gi');
+        $query = DB::table('mbm_store_inventory.gate_in as gi')
+                    ->leftJoin('mbm_store_inventory.fabric_color_rolls as fcr', 'fcr.gi_id', 'gi.id');
         if(isset($request->unit_id)){
-            $query->where('gi.receiver_unit_id',$request->unit_id);
+            $query->where('fcr.unit_id',$request->unit_id);
         }
         $seachText = trim($request->search_text);
         $query->where(function($q)use($seachText){

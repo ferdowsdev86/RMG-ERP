@@ -85,11 +85,11 @@
                                         <table class="table table-sm table-bordered table-hover roll_table" style="display: grid; overflow: auto;" :style="filteredInspectionData.length > 7 ? 'height: 70vh' : 'auto'">
                                             <thead class="sticky-top">
                                                 <tr>
-                                                    <th scope="col" rowspan="2" class="text-center bg-primary first_column fixed-column"  style="min-width: 60px; max-width: 60px;position: sticky;left: 0px;z-index: 0;top: 0;">
+                                                    <th scope="col" rowspan="2" class="text-center bg-primary first_column fixed-column"  style="min-width: 60px; max-width: 60px;position: sticky;left: 0px;z-index: 1;top: 0;">
                                                         Sl&nbsp;NO
                                                     </th>
                                                     
-                                                    <th scope="col" rowspan="2" class="text-center fixed-column" style="min-width: 148px; max-width: 148px; background-color: #0db5c8;position: sticky;left: 60px;z-index: 0;top: 0;">
+                                                    <th scope="col" rowspan="2" class="text-center fixed-column" style="min-width: 148px; max-width: 148px; background-color: #0db5c8;position: sticky;left: 60px;z-index: 1;top: 0;">
                                                         <v-select v-model="filter.roll" :options="filters.rolls" label="label" :reduce="(sheet) => sheet.value" id="roll_list" placeholder="Select a roll">
                                                             <template v-slot:option="option">
                                                                 <i class="las la-toilet-paper"></i>
@@ -100,10 +100,10 @@
                                                         <!-- <input v-model="filter_roll_no" type="text" name="filter" id="filter_roll_no" class="form-control" autocomplete="off" placeholder="Roll No." :readonly="Object.keys(inspection_data).length == 0"
                                                             style="background: aliceblue; " /> -->
                                                     </th>
-                                                    <th scope="col" colspan="3" class="text-center bg-primary third_column fixed-column" style="min-width: 240px; max-width: 240px;position: sticky;top: 0;z-index: 0;left: 208px;">
+                                                    <th scope="col" colspan="3" class="text-center bg-primary third_column fixed-column" style="min-width: 240px; max-width: 240px;position: sticky;top: 0;z-index: 1;left: 208px;">
                                                         Supplier
                                                     </th>
-                                                    <th scope="col" rowspan="2" class="text-center fixed-column" style="min-width: 200px;max-width: 200px; position: relative; background-color: #0cb1c4;position: sticky;top: 0;left: 448px;z-index: 0;">
+                                                    <th scope="col" rowspan="2" class="text-center fixed-column" style="min-width: 200px;max-width: 200px; position: relative; background-color: #0cb1c4;position: sticky;top: 0;z-index: 0;">
                                                         <!-- <div class="custom-control custom-checkbox">
                                                             <input type="checkbox" class="custom-control-input bg-success" id="checkall" v-model="checkAll" @click="checkAllForBulkColorAssign">
                                                             <label class="custom-control-label" for="checkall">Check all</label>
@@ -118,7 +118,7 @@
                                                             <label class="custom-control-label" for="checkall">&nbsp;</label>
                                                         </div><span style="color: white;">| &nbsp; After Color |</span> <a @click="unSetCheck('color')" class="text-red">UNSET</a>
                                                     </th>
-                                                    <th scope="col" rowspan="2" class="text-center fixed-column" style="min-width: 200px;max-width: 200px; position: relative; background-color: #0cb1c4;position: sticky;top: 0;left: 648px;z-index: 0;">
+                                                    <th scope="col" rowspan="2" class="text-center fixed-column" style="min-width: 200px;max-width: 200px; position: relative; background-color: #0cb1c4;position: sticky;top: 0;z-index: 0;">
                                                         <div>
                                                             <v-select id="article-id_bulk" name="article-id_bulk" v-model="blukArticle" :options="Object.values(attributes.articles)" label="label" :style="{ width: '100%' }" 
                                                             :reduce="(art) => art.value" placeholder="Article" @input="changeBulkArticle"></v-select>
@@ -259,22 +259,22 @@
                                             <tbody>
 
                                                 <tr v-for="(row, index) in filteredInspectionData" :key="index">
-                                                    <td class="text-center" style="min-width: 60px; max-width: 60px; position: sticky; left: 0; z-index: 0;" :style="row.is_disabled ? 'background: #5dc34b' : 'background: white'">
+                                                    <td class="text-center" style="min-width: 60px; max-width: 60px; position: sticky; left: 0; z-index: 2;" :style="row.is_disabled ? 'background: #5dc34b' : 'background: white'">
                                                         {{ row.serial }}
                                                     </td>
-                                                    <td class="text-center" style="min-width: 148px; max-width: 148px; position: sticky; left: 60px; z-index: 0;" :style="row.is_disabled ? 'background: #5dc34b' : 'background: white'">
+                                                    <td class="text-center" style="min-width: 148px; max-width: 148px; position: sticky; left: 60px; z-index: 2;" :style="row.is_disabled ? 'background: #5dc34b' : 'background: white'">
                                                         {{ row.roll_no ?? '' }}
                                                     </td>
-                                                    <td class="text-center" style="min-width: 80px; max-width: 80px; position: sticky; left: 208px; z-index: 0;" :style="row.is_disabled ? 'background: #5dc34b' : 'background: white'">
+                                                    <td class="text-center" style="min-width: 80px; max-width: 80px; position: sticky; left: 208px; z-index: 2;" :style="row.is_disabled ? 'background: #5dc34b' : 'background: white'">
                                                         {{ row.sup_roll_no ?? '' }}
                                                     </td>
-                                                    <td class="text-center" style="min-width: 80px; max-width: 80px; position: sticky; left: 288px; z-index: 0;" :style="row.is_disabled ? 'background: #5dc34b' : 'background: white'">
+                                                    <td class="text-center" style="min-width: 80px; max-width: 80px; position: sticky; left: 288px; z-index: 2;" :style="row.is_disabled ? 'background: #5dc34b' : 'background: white'">
                                                         {{ row.inv_yds }}
                                                     </td>
-                                                    <td class="text-center" style="min-width: 80px; max-width: 80px; position: sticky; left: 368px; z-index: 0;" :style="row.is_disabled ? 'background: #5dc34b' : 'background: white'">
+                                                    <td class="text-center" style="min-width: 80px; max-width: 80px; position: sticky; left: 368px; z-index: 2;" :style="row.is_disabled ? 'background: #5dc34b' : 'background: white'">
                                                         {{ row.inv_mtr }}
                                                     </td>
-                                                    <td class="text-center" :class="row.after_clr_id ? '' : 'table-danger'" style="min-width: 200px;max-width: 200px; position: sticky; left: 448px; z-index: 0;" :style="row.is_disabled ? 'background: #5dc34b' : 'background: white'">
+                                                    <td class="text-center" :class="row.after_clr_id ? '' : 'table-danger'" style="min-width: 200px;max-width: 200px;" :style="row.is_disabled ? 'background: #8bdb7d' : 'background: white'">
                                                         <div class="" style="display: inline-flex; justify-content: space-between;">
                                                             <input :disabled="row.is_disabled" type="checkbox" :id="`check_${index}`" :name="`check_${index}`" style="margin-right: 12px; width: 20px;" v-model="checkedRolesForBulkAssignColor" :value="row.id" />
                                                             <v-select :disabled="row.is_disabled" :id="`after-clr-id_${index}`" :name="`after-clr-id_${index}`"
@@ -283,7 +283,7 @@
                                                                 :reduce="(clr) => clr.value" placeholder="After Color"></v-select>
                                                         </div>
                                                     </td>
-                                                    <td class="text-center" :class="row.art_id ? '' : 'table-danger'" style="min-width: 200px;max-width: 200px; position: sticky; left: 648px; z-index: 0;" :style="row.is_disabled ? 'background: #5dc34b' : 'background: white'">
+                                                    <td class="text-center" :class="row.art_id ? '' : 'table-danger'" style="min-width: 200px;max-width: 200px;" :style="row.is_disabled ? 'background: #8bdb7d' : 'background: white'">
                                                         <div style="display: inline-flex; justify-content: space-between;">
                                                             <input :disabled="row.is_disabled" type="checkbox" :id="`check1_${index}`" :name="`check1_${index}`" style="margin-right: 12px; width: 20px;" v-model="checkedRolesForBulkAssignArticle" :value="row.id" />
                                                         <v-select :disabled="row.is_disabled" :id="`art-id_${index}`" :name="`art-id_${index}`"

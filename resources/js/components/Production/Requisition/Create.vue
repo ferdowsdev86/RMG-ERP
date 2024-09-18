@@ -79,6 +79,7 @@
                                             <th class="vertical-align">Width</th>
                                             <th class="vertical-align">Total&nbsp;Yds (Roll)</th>
                                             <th class="vertical-align" width="80">Requisition Yds</th>
+                                            <th class="vertical-align" width="80">Shade(Roll)</th>
                                         </tr>
                                     </thead>
                                     <tbody class="xyz-body">
@@ -93,7 +94,7 @@
                                             </td>
                                             <td ></td>
                                             <td>{{ parseFloat(details.total_qty).toFixed(2) }}</td>
-                                            <td colspan="5">{{ parseFloat(details.total_stock).toFixed(2) }}</td>
+                                            <td colspan="6">{{ parseFloat(details.total_stock).toFixed(2) }}</td>
                                         </tr>
                                         <template v-for="(value,j) in details.values">
                                             <tr class="top_fixed_color">
@@ -135,6 +136,9 @@
                                                         <div v-else class="info-box1 has-float-text">
                                                             <a @click="onClickRollDetails(value.description, shrink_wid, shrink_wid.available_qty, 'requisition', i, j, s)" data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show Roll" class="number fwb">{{ shrink_wid.qty }}</a>
                                                         </div>
+                                                    </td>
+                                                    <td>
+                                                        {{ shrink_wid.shade_info }}
                                                     </td>
                                                     <!-- <td v-if="shrink_wid.qty > 0" class="text-center" :class="shrink_wid.check?'table-success':'table-warning'">
                                                         <input type="checkbox" v-model="shrink_wid.check" :id="'checkbox_'+i+s" style="width:20px; height: 20px;">

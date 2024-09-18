@@ -463,14 +463,28 @@
                 }, 0).toFixed(2);
             },
             total_filter_yds() {
-                return this.result.rolls.reduce((yds, val) => {
-                    if(val.is_bin == 'No'){
-                        yds += parseFloat(val.act_yds);
-                        return yds;
-                    }
-                }, 0).toFixed(2);
+                // if (typeof this.result.rolls !== 'undefined' && this.result.rolls.length > 0) {
+                //     return this.result.rolls.reduce((yds, val) => {
+                //         if (val.is_bin === 'No') {
+                //             yds += parseFloat(val.act_yds) || 0;  // Ensure act_yds is a number
+                //         }
+                //         return yds; // Always return yds
+                //     }, 0).toFixed(2);
+                // } else {
+                //     return '0.00';
+                // }
+                if (typeof this.result.rolls !== 'undefined' && this.result.rolls.length > 0) {
+                    return this.result.rolls.reduce((yds, val) => {
+                        yds += parseFloat(val.act_yds) || 0;  // Ensure act_yds is a number
+                        return yds; // Always return yds
+                    }, 0).toFixed(2);
+                } else {
+                    return '0.00';
+                }
             },
-            
+            total_filter_count() {
+                return this.result?.rolls?.filter(val => val.is_bin === 'No').length || '0';
+            },
         },
         methods: {
             excelDownloadUrl() {

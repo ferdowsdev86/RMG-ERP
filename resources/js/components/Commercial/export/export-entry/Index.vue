@@ -1256,7 +1256,7 @@
                                                                         <template v-if="parseInt(fields.buyer_id) === 44">
                                                                             <tr>
                                                                                 <td  :colspan="fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : 12">Subtotal</td>
-                                                                                <td><span class="form-control wd100 text-right">{{ (parseFloat(fields.total_invoice_value) - parseFloat(fields.transport_value||0)).toFixed(2) }}</span> </td>
+                                                                                <td><span class="form-control wd100 text-right">{{ totalInvoiceValue }}</span> </td>
                                                                                 <td></td>
                                                                             </tr>
                                                                             <tr>
@@ -2815,6 +2815,10 @@ export default {
             }
             return resultArray;
         },
+        totalInvoiceValue()
+        {
+            return (parseFloat(this.fields.invoice_value||0) - (parseFloat(this.fields.pli_discount_amount||0) + parseFloat(this.fields.spl_discount_amount||0))).toFixed(2);
+        }
     },
 
     methods: {
@@ -4077,7 +4081,7 @@ export default {
                 this.fields.total_prc_amount = parseFloat(parseFloat(this.fields.invoice_value) * 0.011).toFixed(2);
             }
 
-            this.fields.total_invoice_value = (parseFloat(this.fields.invoice_value) - (parseFloat(this.fields.total_discount_amount || 0) + parseFloat(this.fields.total_prc_amount||0) + parseFloat(this.fields.transport_value||0))).toFixed(2);
+            this.fields.total_invoice_value = (parseFloat(this.fields.invoice_value) - (parseFloat(this.fields.total_discount_amount || 0) + parseFloat(this.fields.total_prc_amount||0)) + parseFloat(this.fields.transport_value||0)).toFixed(2);
             console.log(this.fields.total_invoice_value);
             this.calculateTransportCost();
             if(parseInt(this.fields.buyer_id) === 51)

@@ -68,7 +68,7 @@ class ShadeShrinkageController extends Controller
                 $item->_challans = $_challans = explode(',', $item->challans);
                 $cln = [];
                 foreach($_challans as $a) {
-                    $cln[] = $gateIn[$a]->challan_no;
+                    $cln[] = isset($gateIn[$a]) ? $gateIn[$a]->challan_no : '';
                 }
                 $item->challans = implode(', ', $cln);
 
@@ -76,14 +76,14 @@ class ShadeShrinkageController extends Controller
                 $item->_articles = $_articles = explode(',', $item->articles);
                 $art = [];
                 foreach($_articles as $a) {
-                    $art[] = $articles[$a]->art_name;
+                    $art[] = isset($articles[$a]) ? $articles[$a]->art_name : '';
                 }
                 $item->articles = implode(', ', $art);
 
                 $item->_colors = $_colors = explode(',', $item->colors);
                 $clr = [];
                 foreach($_colors as $a) {
-                    $clr[] = $colors[$a]->clr_name;
+                    $clr[] = isset($colors[$a]) ? $colors[$a]->clr_name : '';
                 }
                 $item->colors = implode(', ', $clr);
 

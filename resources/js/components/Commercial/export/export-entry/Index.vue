@@ -1307,7 +1307,7 @@
                                                                     </template>
                                                                     <template v-if="![44,51].includes(parseInt(fields.buyer_id))">
                                                                         <tr>
-                                                                            <td  :colspan="fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : 12"></td>
+                                                                            <td  :colspan="fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : (parseInt(fields.buyer_id) === 72 ? 13 : 12)"></td>
                                                                             <td>
                                                                                 <input type="text"
                                                                                     class="form-control wd100 text-right"
@@ -1318,7 +1318,7 @@
                                                                             <td></td>
                                                                         </tr>
                                                                         <tr>
-                                                                            <td  :colspan="fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : 12">
+                                                                            <td  :colspan="fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : (parseInt(fields.buyer_id) === 72 ? 13 : 12)">
                                                                                 <div class="form-group">
                                                                                     <input type="text" v-model="fields.discount_remarks" class="form-control" placeholder="Discount Remarks" />
                                                                                 </div>
@@ -2818,12 +2818,14 @@ export default {
         totalInvoiceValue()
         {
             return (parseFloat(this.fields.invoice_value||0) - (parseFloat(this.fields.pli_discount_amount||0) + parseFloat(this.fields.spl_discount_amount||0))).toFixed(2);
-        }
+        },
+
     },
 
     methods: {
         calculateTransportCost(){
-            this.fields.transport_value = (this.fields.transport_charge * this.fields.total_invoice_qty).toFixed(2);
+            this.fields.transport_value = (parseFloat(this.fields.transport_charge||0) * Object.values(this.fields.po_list).reduce((total,{invoice_qty}) => parseInt(total) + parseInt(invoice_qty||0),0)).toFixed(2);
+            this.calculateTotalValue();
         },
         //Start::DataTable
         async getListData(url) {
@@ -3952,8 +3954,10 @@ export default {
                     this.fields.fabric_description = this.fields.fabric_description ? this.fields.fabric_description : this.fields.po_list[0].fabric_description;
                     this.fields.garment_description = this.fields.garment_description ? this.fields.garment_description : this.fields.po_list[0].garment_description;
                 }
+                console.log('1');
 
-                this.calculateTotalValue();
+                this.calculateTransportCost();
+                // this.calculateTotalValue();
                 this.poListDataModal = false;
             } else {
                 this.fields.po_list = [];
@@ -4080,10 +4084,10 @@ export default {
                 this.fields.prc_remarks = "1.1% PRC";
                 this.fields.total_prc_amount = parseFloat(parseFloat(this.fields.invoice_value) * 0.011).toFixed(2);
             }
-
+            // this.calculateTransportCost();
             this.fields.total_invoice_value = (parseFloat(this.fields.invoice_value) - (parseFloat(this.fields.total_discount_amount || 0) + parseFloat(this.fields.total_prc_amount||0)) + parseFloat(this.fields.transport_value||0)).toFixed(2);
             console.log(this.fields.total_invoice_value);
-            this.calculateTransportCost();
+
             if(parseInt(this.fields.buyer_id) === 51)
             {
                 this.calculateInspectionCharge();

@@ -6,7 +6,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
 <html>
 <head>
     <meta charset="utf-8">
-    <title> NestedTables </title>
+    <title> Shrinkage Report </title>
 </head>
 <body>
     <caption title="Container Table"> Container Table </caption>

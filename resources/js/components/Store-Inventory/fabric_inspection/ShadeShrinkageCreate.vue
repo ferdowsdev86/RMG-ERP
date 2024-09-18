@@ -72,7 +72,7 @@
                                         </div>
                                     </v-card-title>
                                 </div>
-                                <div class="panel-body">
+                                <div class="panel-body" style="padding: 15px 5px;">
                                     <div v-if="colorList && colorList.length > 0">
                                         <ul style="display: inline-block; list-style-type: none">
                                             <template v-for="(c, k) in  colorList">
@@ -82,14 +82,14 @@
                                         </ul>
                                     </div>
                                     <form>
-                                        <table class="table table-sm table-bordered table-hover roll_table" style="display: grid; overflow: auto;">
+                                        <table class="table table-sm table-bordered table-hover roll_table" style="display: grid; overflow: auto; height: 70vh;">
                                             <thead class="sticky-top">
                                                 <tr>
-                                                    <th scope="col" rowspan="2" class="text-center bg-primary first_column"  style="min-width: 60px; max-width: 60px;">
+                                                    <th scope="col" rowspan="2" class="text-center bg-primary first_column fixed-column"  style="min-width: 60px; max-width: 60px;position: sticky;left: 0px;z-index: 0;top: 0;">
                                                         Sl&nbsp;NO
                                                     </th>
                                                     
-                                                    <th scope="col" rowspan="2" class="text-center" style="min-width: 148px; max-width: 148px; background-color: #0db5c8;">
+                                                    <th scope="col" rowspan="2" class="text-center fixed-column" style="min-width: 148px; max-width: 148px; background-color: #0db5c8;position: sticky;left: 60px;z-index: 0;top: 0;">
                                                         <v-select v-model="filter.roll" :options="filters.rolls" label="label" :reduce="(sheet) => sheet.value" id="roll_list" placeholder="Select a roll">
                                                             <template v-slot:option="option">
                                                                 <i class="las la-toilet-paper"></i>
@@ -100,10 +100,10 @@
                                                         <!-- <input v-model="filter_roll_no" type="text" name="filter" id="filter_roll_no" class="form-control" autocomplete="off" placeholder="Roll No." :readonly="Object.keys(inspection_data).length == 0"
                                                             style="background: aliceblue; " /> -->
                                                     </th>
-                                                    <th scope="col" colspan="3" class="text-center bg-primary third_column" style="min-width: 240px; max-width: 240px;">
+                                                    <th scope="col" colspan="3" class="text-center bg-primary third_column fixed-column" style="min-width: 240px; max-width: 240px;position: sticky;top: 0;z-index: 0;left: 208px;">
                                                         Supplier
                                                     </th>
-                                                    <th scope="col" rowspan="2" class="text-center" style="min-width: 200px;max-width: 200px; position: relative; background-color: #0cb1c4;">
+                                                    <th scope="col" rowspan="2" class="text-center fixed-column" style="min-width: 200px;max-width: 200px; position: relative; background-color: #0cb1c4;position: sticky;top: 0;left: 448px;z-index: 0;">
                                                         <!-- <div class="custom-control custom-checkbox">
                                                             <input type="checkbox" class="custom-control-input bg-success" id="checkall" v-model="checkAll" @click="checkAllForBulkColorAssign">
                                                             <label class="custom-control-label" for="checkall">Check all</label>
@@ -116,9 +116,9 @@
                                                         <div class="custom-control custom-checkbox d-inline">
                                                             <input type="checkbox" class="custom-control-input bg-success" id="checkall" v-model="checkAll" @click="checkAllForBulkColorAssign">
                                                             <label class="custom-control-label" for="checkall">&nbsp;</label>
-                                                        </div>| &nbsp; After Color | <a @click="unSetCheck('color')" class="text-red">UNSET</a>
+                                                        </div><span style="color: white;">| &nbsp; After Color |</span> <a @click="unSetCheck('color')" class="text-red">UNSET</a>
                                                     </th>
-                                                    <th scope="col" rowspan="2" class="text-center" style="min-width: 200px;max-width: 200px; position: relative; background-color: #0cb1c4;">
+                                                    <th scope="col" rowspan="2" class="text-center fixed-column" style="min-width: 200px;max-width: 200px; position: relative; background-color: #0cb1c4;position: sticky;top: 0;left: 648px;z-index: 0;">
                                                         <div>
                                                             <v-select id="article-id_bulk" name="article-id_bulk" v-model="blukArticle" :options="Object.values(attributes.articles)" label="label" :style="{ width: '100%' }" 
                                                             :reduce="(art) => art.value" placeholder="Article" @input="changeBulkArticle"></v-select>
@@ -126,13 +126,14 @@
                                                         <div class="custom-control custom-checkbox d-inline">
                                                             <input type="checkbox" class="custom-control-input bg-success" id="checkall-article" v-model="checkAllArticle" @click="checkAllForBulkArticleAssign">
                                                             <label class="custom-control-label" for="checkall-article">&nbsp;</label>
-                                                        </div>| &nbsp; Article | <a @click="unSetCheck('article')" class="text-red">UNSET</a>
+                                                        </div><span style="color: white;">| &nbsp; Article |</span> <a @click="unSetCheck('article')" class="text-red">UNSET</a>
                                                     </th>
                                                 
                                                     <th scope="col" rowspan="2" class="text-center bg-primary" style="min-width: 150px;max-width: 150px;">
                                                         Actual Width
                                                     </th>
                                                     <th scope="col" rowspan="2" class="text-center" style="min-width: 150px;max-width: 150px;background-color: #0cb1c4;">
+                                                        <span class="text-white">Shrinkage Group</span>
                                                         <v-select v-model="filter.shrinkage_group" :options="Object.values(filters.shrinkage_group)" label="label" :reduce="(sheet) => sheet.value" id="shrinkage_group_list" placeholder="Select a shrinkage group"></v-select>
                                                         <!-- <input v-model="filter_shrinkage_group" type="text" name="filter"
                                                             id="filter_shrinkage_group" class="form-control" autocomplete="off"
@@ -140,6 +141,7 @@
                                                             style="background: aliceblue;width: 100px; margin-left: auto; margin-right: auto;" /> -->
                                                     </th>
                                                     <th scope="col" rowspan="2" class="text-center" style="min-width: 150px;max-width: 150px; background-color: #0cb1c4;">
+                                                        <span class="text-white">Shade</span>
                                                         <v-select v-model="filter.shade" :options="filters.shade" label="label" :reduce="(sheet) => sheet.value" id="shade_list" placeholder="Select a shade"></v-select>
                                                         <!-- <input v-model="filter_shade" type="text" name="filter" id="filter_shade" class="form-control" autocomplete="off" placeholder="Shade"
                                                             :readonly="Object.keys(inspection_data).length == 0"
@@ -148,7 +150,7 @@
                                                     <th v-for="wash_index in number_of_wash" :key="wash_index" scope="col" colspan="12"
                                                         class="text-center " style="min-width: 150px;max-width: 150px;"
                                                         :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'">
-                                                        Wash {{ wash_index }}
+                                                        <span class="text-white">Wash {{ wash_index }}</span>
                                                     </th>
                                                     
                                                     <th scope="col" rowspan="2" class="text-center bg-primary" style="min-width: 150px;max-width: 150px;">
@@ -165,16 +167,16 @@
 
                                                 </tr>
                                                 <tr>
-                                                    <th scope="col" class="text-center bg-primary sup_roll_column" style=" min-width: 80px; max-width: 80px;">
+                                                    <th scope="col" class="text-center bg-primary sup_roll_column" style=" min-width: 80px; max-width: 80px;position: sticky;left: 208px;top: 23.5px;">
                                                         <input v-model="filter_sup_roll_no" type="text" name="filter"
                                                             id="filter_sup_roll_no" class="form-control" autocomplete="off"
                                                             placeholder="Sup Roll" :readonly="Object.keys(inspection_data).length == 0" style="background: aliceblue;" />
                                                     </th>
-                                                    <th scope="col" class="text-center bg-primary sup_len" style=" min-width: 80px; max-width: 80px;">
+                                                    <th scope="col" class="text-center bg-primary sup_len" style=" min-width: 80px; max-width: 80px;position: sticky;left: 288px;top: 23.5px;">
                                                         <input v-model="filter_inv_yds" type="text" name="filter" id="filter_inv_yds" class="form-control" autocomplete="off" placeholder="Len (Yds.)" :readonly="Object.keys(inspection_data).length == 0" style="background: aliceblue;" />
                                                     </th>
 
-                                                    <th scope="col" rowspan="2" class="text-center bg-primary" style=" min-width: 80px; max-width: 80px;">
+                                                    <th scope="col" rowspan="2" class="text-center bg-primary" style=" min-width: 80px; max-width: 80px;position: sticky;left: 368px;top: 23.5px;">
                                                         Supplier Len&nbsp;(Mtr.)
                                                     </th>
 
@@ -194,17 +196,17 @@
                                                         <th scope="col" class="text-center" :key="m+'_2'"
                                                             :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
                                                             style="min-width: 120px;max-width: 120px;position: static;">
-                                                            Length 1
+                                                            <span class="text-white">Length 1</span>
                                                         </th>
                                                         <th scope="col" class="text-center" :key="m+'_3'"
                                                             :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
                                                             style="min-width: 120px;max-width: 120px;position: static;">
-                                                            Length 2
+                                                            <span class="text-white">Length 2</span>
                                                         </th>
                                                         <th scope="col" class="text-center" :key="m+'_4'"
                                                             :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
                                                             style="min-width: 120px;max-width: 120px;position: static;">
-                                                            Length 3
+                                                            <span class="text-white">Length 3</span>
                                                         </th>
                                                         <th scope="col" class="text-center" :key="m+'_5'"
                                                             :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'" style="min-width: 120px;max-width: 120px;">
@@ -218,37 +220,37 @@
                                                         <th scope="col" class="text-center" :key="m+'_6'"
                                                             :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
                                                             style="min-width: 120px;max-width: 120px;">
-                                                            Width 1
+                                                            <span class="text-white">Width 1</span>
                                                         </th>
                                                         <th scope="col" class="text-center" :key="m+'_7'"
                                                             :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
                                                             style="min-width: 120px;max-width: 120px;">
-                                                            Width 2
+                                                            <span class="text-white">Width 2</span>
                                                         </th>
                                                         <th scope="col" class="text-center" :key="m+'_8'"
                                                             :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
                                                             style="min-width: 120px;max-width: 120px;">
-                                                            Width 3
+                                                            <span class="text-white">Width 3</span>
                                                         </th>
                                                         <th scope="col" class="text-center" :key="m+'_9'"
                                                             :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
                                                             style="min-width: 120px;max-width: 120px;">
-                                                            Avg&nbsp;Len
+                                                            <span class="text-white">Avg&nbsp;Len</span>
                                                         </th>
                                                         <th scope="col" class="text-center" :key="m+'_10'"
                                                             :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
                                                             style="min-width: 120px;max-width: 120px;">
-                                                            Avg&nbsp;Width
+                                                            <span class="text-white">Avg&nbsp;Width</span>
                                                         </th>
                                                         <th scope="col" class="text-center" :key="m+'_11'"
                                                             :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
                                                             style="min-width: 120px;max-width: 120px;">
-                                                            Shrinkage&nbsp;Len
+                                                            <span class="text-white">Shrinkage&nbsp;Len</span>
                                                         </th>
                                                         <th scope="col" class="text-center" :key="m+'_12'"
                                                             :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
                                                             style="min-width: 120px;max-width: 120px;">
-                                                            Shrinkage&nbsp;Width
+                                                            <span class="text-white">Shrinkage&nbsp;Width</span>
                                                         </th>
                                                     </template>
                                                 </tr>
@@ -256,23 +258,23 @@
                                             </thead>
                                             <tbody>
 
-                                                <tr :style="row.is_disabled ? 'background: #8bdb7d' : 'background: inherit'" v-for="(row, index) in filteredInspectionData" :key="index">
-                                                    <td class="text-center" style="min-width: 60px; max-width: 60px;">
+                                                <tr v-for="(row, index) in filteredInspectionData" :key="index">
+                                                    <td class="text-center" style="min-width: 60px; max-width: 60px; position: sticky; left: 0; z-index: 0;" :style="row.is_disabled ? 'background: #5dc34b' : 'background: white'">
                                                         {{ row.serial }}
                                                     </td>
-                                                    <td class="text-center" style="min-width: 148px; max-width: 148px;">
+                                                    <td class="text-center" style="min-width: 148px; max-width: 148px; position: sticky; left: 60px; z-index: 0;" :style="row.is_disabled ? 'background: #5dc34b' : 'background: white'">
                                                         {{ row.roll_no ?? '' }}
                                                     </td>
-                                                    <td class="text-center" style="min-width: 80px; max-width: 80px;">
+                                                    <td class="text-center" style="min-width: 80px; max-width: 80px; position: sticky; left: 208px; z-index: 0;" :style="row.is_disabled ? 'background: #5dc34b' : 'background: white'">
                                                         {{ row.sup_roll_no ?? '' }}
                                                     </td>
-                                                    <td class="text-center" style="min-width: 80px; max-width: 80px;">
+                                                    <td class="text-center" style="min-width: 80px; max-width: 80px; position: sticky; left: 288px; z-index: 0;" :style="row.is_disabled ? 'background: #5dc34b' : 'background: white'">
                                                         {{ row.inv_yds }}
                                                     </td>
-                                                    <td class="text-center" style="min-width: 80px; max-width: 80px;">
+                                                    <td class="text-center" style="min-width: 80px; max-width: 80px; position: sticky; left: 368px; z-index: 0;" :style="row.is_disabled ? 'background: #5dc34b' : 'background: white'">
                                                         {{ row.inv_mtr }}
                                                     </td>
-                                                    <td class="text-center" :class="row.after_clr_id ? '' : 'table-danger'" style="min-width: 200px;max-width: 200px;">
+                                                    <td class="text-center" :class="row.after_clr_id ? '' : 'table-danger'" style="min-width: 200px;max-width: 200px; position: sticky; left: 448px; z-index: 0;" :style="row.is_disabled ? 'background: #5dc34b' : 'background: white'">
                                                         <div class="" style="display: inline-flex; justify-content: space-between;">
                                                             <input :disabled="row.is_disabled" type="checkbox" :id="`check_${index}`" :name="`check_${index}`" style="margin-right: 12px; width: 20px;" v-model="checkedRolesForBulkAssignColor" :value="row.id" />
                                                             <v-select :disabled="row.is_disabled" :id="`after-clr-id_${index}`" :name="`after-clr-id_${index}`"
@@ -281,7 +283,7 @@
                                                                 :reduce="(clr) => clr.value" placeholder="After Color"></v-select>
                                                         </div>
                                                     </td>
-                                                    <td class="text-center" :class="row.art_id ? '' : 'table-danger'" style="min-width: 200px;max-width: 200px;">
+                                                    <td class="text-center" :class="row.art_id ? '' : 'table-danger'" style="min-width: 200px;max-width: 200px; position: sticky; left: 648px; z-index: 0;" :style="row.is_disabled ? 'background: #5dc34b' : 'background: white'">
                                                         <div style="display: inline-flex; justify-content: space-between;">
                                                             <input :disabled="row.is_disabled" type="checkbox" :id="`check1_${index}`" :name="`check1_${index}`" style="margin-right: 12px; width: 20px;" v-model="checkedRolesForBulkAssignArticle" :value="row.id" />
                                                         <v-select :disabled="row.is_disabled" :id="`art-id_${index}`" :name="`art-id_${index}`"
@@ -292,7 +294,7 @@
                                                         
                                                     </td>
 
-                                                    <td :class="row.act_width ? '' : 'table-danger'" style="min-width: 150px;max-width: 150px;">
+                                                    <td :class="row.act_width ? '' : 'table-danger'" style="min-width: 150px;max-width: 150px;" :style="row.is_disabled ? 'background: #8bdb7d' : 'background: inherit'">
                                                         <input :disabled="row.is_disabled" type="text" :id="`actual-width_${index}`" :name="`actual-width_${index}`"
                                                             @keydown.up="focusPrevious($event, row, 1)"
                                                             @keydown.enter="focusNext($event, row, 1)"
@@ -303,7 +305,7 @@
                                                             @input="row.act_width = $event.target.value"
                                                             >
                                                     </td>
-                                                    <td :class="row.shrinkage_group ? '' : 'table-danger'" style="min-width: 150px;max-width: 150px;">
+                                                    <td :class="row.shrinkage_group ? '' : 'table-danger'" style="min-width: 150px;max-width: 150px;" :style="row.is_disabled ? 'background: #8bdb7d' : 'background: inherit'">
                                                         <input :disabled="row.is_disabled" type="text" :id="`shrinkage-group_${index}`"
                                                             :name="`shrinkage-group_${index}`"
                                                             @keydown.up="focusPrevious($event, row, 2)"
@@ -315,7 +317,7 @@
 
                                                             v-model="row.shrinkage_group">
                                                     </td>
-                                                    <td :class="row.shade ? '' : 'table-danger'" style="min-width: 150px;max-width: 150px;">
+                                                    <td :class="row.shade ? '' : 'table-danger'" style="min-width: 150px;max-width: 150px;" :style="row.is_disabled ? 'background: #8bdb7d' : 'background: inherit'">
                                                         <input :disabled="row.is_disabled" type="text" :id="`shade_${index}`" :name="`shade_${index}`"
                                                             @keydown.up="focusPrevious($event, row, 3)"
                                                             @keydown.enter="focusNext($event, row, 3)"
@@ -328,7 +330,7 @@
                                                     </td>
                                                     <template v-for="(wash, w_i) in row.wash_data">
 
-                                                        <td :class="wash.before_wash_length ? '' : 'table-danger'" :key="index+'_'+w_i+'_1'" style="min-width: 120px;max-width: 120px;">
+                                                        <td :class="wash.before_wash_length ? '' : 'table-danger'" :key="index+'_'+w_i+'_1'" style="min-width: 120px;max-width: 120px;" :style="row.is_disabled ? 'background: #8bdb7d' : 'background: inherit'">
                                                             <input :disabled="row.is_disabled" type="text" :id="`before-wash-length-${w_i}_${index}`"
                                                                 @input="wash.before_wash_length = $event.target.value;calculate_avg_length(row, w_i);"
                                                                 :name="`before-wash-length-${w_i}_${index}`"
@@ -342,7 +344,7 @@
                                                                 v-model="wash.before_wash_length">
 
                                                         </td>
-                                                        <td :class="wash.length_1 ? '' : 'table-danger'" :key="index+'_'+w_i+'_2'" style="min-width: 120px;max-width: 120px;">
+                                                        <td :class="wash.length_1 ? '' : 'table-danger'" :key="index+'_'+w_i+'_2'" style="min-width: 120px;max-width: 120px;" :style="row.is_disabled ? 'background: #8bdb7d' : 'background: inherit'">
                                                             <input :disabled="row.is_disabled" type="text" :id="`length-1-${w_i}_${index}`"
                                                                 :name="`length-1-${w_i}_${index}`" @input="wash.length_1 = $event.target.value;length_1_input(row, w_i);"
                                                                 @keydown.up="focusPrevious($event, row, 5)"
@@ -352,7 +354,7 @@
                                                                 @keydown.left="focusLeft($event, row, 5, '-' + w_i)"
                                                                 class="form-control text-center bg-white" v-model="wash.length_1">
                                                         </td>
-                                                        <td :class="wash.length_2 ? '' : 'table-danger'" :key="index+'_'+w_i+'_3'" style="min-width: 120px;max-width: 120px;">
+                                                        <td :class="wash.length_2 ? '' : 'table-danger'" :key="index+'_'+w_i+'_3'" style="min-width: 120px;max-width: 120px;" :style="row.is_disabled ? 'background: #8bdb7d' : 'background: inherit'">
                                                             <input :disabled="row.is_disabled" type="text" :id="`length-2-${w_i}_${index}`"
                                                                 :name="`length-2-${w_i}_${index}`"
                                                                 @input="wash.length_2 = $event.target.value;calculate_avg_length(row, w_i);"
@@ -363,7 +365,7 @@
                                                                 @keydown.left="focusLeft($event, row, 6, '-' + w_i)"
                                                                 class="form-control text-center bg-white" v-model="wash.length_2">
                                                         </td>
-                                                        <td :class="wash.length_3 ? '' : 'table-danger'" :key="index+'_'+w_i+'_4'" style="min-width: 120px;max-width: 120px;">
+                                                        <td :class="wash.length_3 ? '' : 'table-danger'" :key="index+'_'+w_i+'_4'" style="min-width: 120px;max-width: 120px;" :style="row.is_disabled ? 'background: #8bdb7d' : 'background: inherit'">
                                                             <input :disabled="row.is_disabled" type="text" :id="`length-3-${w_i}_${index}`"
                                                                 :name="`length-3-${w_i}_${index}`"
                                                                 @keydown.up="focusPrevious($event, row, 7)"
@@ -374,7 +376,7 @@
                                                                 @input="wash.length_3 = $event.target.value;calculate_avg_length(row, w_i);"
                                                                 class="form-control text-center bg-white" v-model="wash.length_3">
                                                         </td>
-                                                        <td :class="wash.before_wash_width ? '' : 'table-danger'" :key="index+'_'+w_i+'_5'" style="min-width: 120px;max-width: 120px;">
+                                                        <td :class="wash.before_wash_width ? '' : 'table-danger'" :key="index+'_'+w_i+'_5'" style="min-width: 120px;max-width: 120px;" :style="row.is_disabled ? 'background: #8bdb7d' : 'background: inherit'">
                                                             <input :disabled="row.is_disabled" type="text" :id="`before-wash-width-${w_i}_${index}`"
                                                                 @input="wash.before_wash_width = $event.target.value;calculate_avg_width(row, w_i);"
                                                                 :name="`before-wash-width-${w_i}_${index}`"
@@ -386,7 +388,7 @@
                                                                 class="form-control text-center bg-white"
                                                                 v-model="wash.before_wash_width">
                                                         </td>
-                                                        <td :class="wash.width_1 ? '' : 'table-danger'" :key="index+'_'+w_i+'_6'" style="min-width: 120px;max-width: 120px;">
+                                                        <td :class="wash.width_1 ? '' : 'table-danger'" :key="index+'_'+w_i+'_6'" style="min-width: 120px;max-width: 120px;" :style="row.is_disabled ? 'background: #8bdb7d' : 'background: inherit'">
                                                             <input :disabled="row.is_disabled" type="text" :id="`width-1-${w_i}_${index}`"
                                                                 :name="`width-1-${w_i}_${index}`" @input="wash.width_1 = $event.target.value;width_1_input(row, w_i);"
                                                                 @keydown.up="focusPrevious($event, row, 9)"
@@ -396,7 +398,7 @@
                                                                 @keydown.left="focusLeft($event, row, 9, '-' + w_i)"
                                                                 class="form-control text-center bg-white" v-model="wash.width_1">
                                                         </td>
-                                                        <td :class="wash.width_2 ? '' : 'table-danger'" :key="index+'_'+w_i+'_7'" style="min-width: 120px;max-width: 120px;">
+                                                        <td :class="wash.width_2 ? '' : 'table-danger'" :key="index+'_'+w_i+'_7'" style="min-width: 120px;max-width: 120px;" :style="row.is_disabled ? 'background: #8bdb7d' : 'background: inherit'">
                                                             <input :disabled="row.is_disabled" type="text" :id="`width-2-${w_i}_${index}`"
                                                                 :name="`width-2-${w_i}_${index}`"
                                                                 @keydown.up="focusPrevious($event, row, 10)"
@@ -408,7 +410,7 @@
                                                                 class="form-control text-center bg-white"
                                                                 v-model="wash.width_2">
                                                         </td>
-                                                        <td :class="wash.width_3 ? '' : 'table-danger'" :key="index+'_'+w_i+'_8'" style="min-width: 120px;max-width: 120px;">
+                                                        <td :class="wash.width_3 ? '' : 'table-danger'" :key="index+'_'+w_i+'_8'" style="min-width: 120px;max-width: 120px;" :style="row.is_disabled ? 'background: #8bdb7d' : 'background: inherit'">
                                                             <input :disabled="row.is_disabled" type="text" :id="`width-3-${w_i}_${index}`"
                                                                 :name="`width-3-${w_i}_${index}`"
                                                                 @keydown.up="focusPrevious($event, row, 11)"
@@ -420,28 +422,28 @@
                                                                 class="form-control text-center bg-white"
                                                                 v-model="wash.width_3">
                                                         </td>
-                                                        <td class="text-center" :class="wash.avg_length ? '' : 'table-danger'" :key="index+'_'+w_i+'_9'" style="min-width: 120px;max-width: 120px;">
+                                                        <td class="text-center" :class="wash.avg_length ? '' : 'table-danger'" :key="index+'_'+w_i+'_9'" style="min-width: 120px;max-width: 120px;" :style="row.is_disabled ? 'background: #8bdb7d' : 'background: inherit'">
                                                             {{ wash.avg_length }}
                                                         </td>
-                                                        <td class="text-center" :class="wash.avg_width ? '' : 'table-danger'" :key="index+'_'+w_i+'_10'" style="min-width: 120px;max-width: 120px;">
+                                                        <td class="text-center" :class="wash.avg_width ? '' : 'table-danger'" :key="index+'_'+w_i+'_10'" style="min-width: 120px;max-width: 120px;" :style="row.is_disabled ? 'background: #8bdb7d' : 'background: inherit'">
                                                             {{ wash.avg_width }}
                                                         </td>
-                                                        <td class="text-center" :class="wash.shrinkage_length ? '' : 'table-danger'" :key="index+'_'+w_i+'_11'" style="min-width: 120px;max-width: 120px;">
+                                                        <td class="text-center" :class="wash.shrinkage_length ? '' : 'table-danger'" :key="index+'_'+w_i+'_11'" style="min-width: 120px;max-width: 120px;" :style="row.is_disabled ? 'background: #8bdb7d' : 'background: inherit'">
                                                             {{ wash.shrinkage_length }}
                                                         </td>
-                                                        <td class="text-center" :class="wash.shrinkage_width ? '' : 'table-danger'" :key="index+'_'+w_i+'_12'" style="min-width: 120px;max-width: 120px;">
+                                                        <td class="text-center" :class="wash.shrinkage_width ? '' : 'table-danger'" :key="index+'_'+w_i+'_12'" style="min-width: 120px;max-width: 120px;" :style="row.is_disabled ? 'background: #8bdb7d' : 'background: inherit'">
                                                             {{ wash.shrinkage_width }}
                                                         </td>
                                                     </template>
                                                     
-                                                    <td class="text-center" :class="row.avg_shrinkage_length ? '' : 'table-danger'" style="min-width: 150px;max-width: 150px;">
+                                                    <td class="text-center" :class="row.avg_shrinkage_length ? '' : 'table-danger'" style="min-width: 150px;max-width: 150px;" :style="row.is_disabled ? 'background: #8bdb7d' : 'background: inherit'">
                                                         {{ row.avg_shrinkage_length }}
                                                     </td>
-                                                    <td class="text-center" :class="row.avg_shrinkage_width ? '' : 'table-danger'" style="min-width: 150px;max-width: 150px;">
+                                                    <td class="text-center" :class="row.avg_shrinkage_width ? '' : 'table-danger'" style="min-width: 150px;max-width: 150px;" :style="row.is_disabled ? 'background: #8bdb7d' : 'background: inherit'">
                                                         {{ row.avg_shrinkage_width }}
                                                     </td>
 
-                                                    <td :class="row.remarks ? '' : 'table-danger'" style="min-width: 150px;max-width: 150px;">
+                                                    <td :class="row.remarks ? '' : 'table-danger'" style="min-width: 150px;max-width: 150px;" :style="row.is_disabled ? 'background: #8bdb7d' : 'background: inherit'">
                                                         <input :disabled="row.is_disabled" type="text" :id="`remarks_${index}`" :name="`remarks_${index}`"
                                                             @keydown.up="focusPrevious($event, row, 12)"
                                                             @keydown.enter="focusNext($event, row, 12)"
@@ -452,7 +454,7 @@
                                                             @input="row.remarks = $event.target.value;"
                                                             v-model="row.remarks">
                                                     </td>
-                                                    <td @click="printSlipSingle(row.roll_no, row, row.ref_clr_name ? row.ref_clr_name : '' + row.clr_name ? row.clr_name : '');" class="text-center" style="min-width: 150px;max-width: 150px;">
+                                                    <td @click="printSlipSingle(row.roll_no, row, row.ref_clr_name ? row.ref_clr_name : '' + row.clr_name ? row.clr_name : '');" class="text-center" style="min-width: 150px;max-width: 150px;" :style="row.is_disabled ? 'background: #8bdb7d' : 'background: inherit'">
                                                         <barcode :value="row.roll_no" tag="svg"
                                                             :options="{ height: 15, width: 0.8, displayValue: false, }">
                                                         </barcode>
@@ -1550,6 +1552,7 @@
 
     .table th {
         padding: 10px;
+        vertical-align: middle;
     }
 
     .table th, .table td {

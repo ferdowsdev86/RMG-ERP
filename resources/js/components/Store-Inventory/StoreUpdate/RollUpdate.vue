@@ -317,13 +317,13 @@
                             <div class='row'>
                                 <div class="col-md-2 pr-0">
                                     <div class="form-group has-float-label">
-                                        <v-select v-model="fields.order_id" :options="base_result.orderData" label="order_code" :reduce="order=>order.order_id" @input="onChangeOrd" placeholder="Select Order" id="order_name"> </v-select>
+                                        <v-select v-model="fields.order_id" :options="base_result.orderData" label="order_code" :reduce="order=>order.order_id" @input="onChangeOrd" placeholder="Select Order" id="order_name" append-to-body> </v-select>
                                         <label for="order_name">Order </label>
                                     </div>
                                 </div>
                                 <div class="col-sm-3 pr-0">
                                     <div class="form-group has-float-label">
-                                        <v-select v-model="fields.clr_id" :options="order_clr_list" label="clr_name" :reduce="(clr) =>clr.clr_id" id="filter-clr-id" placeholder="Select Color ...">
+                                        <v-select v-model="fields.clr_id" :options="order_clr_list" label="clr_name" :reduce="(clr) =>clr.clr_id" id="filter-clr-id" placeholder="Select Color ..." append-to-body>
                                             <template slot="no-options">
                                                 Type to search color ...
                                             </template>
@@ -839,5 +839,12 @@
     }
     .pa-7{
         padding: 7px !important;
+    }
+    .v-select-list {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+    .v-select-list {
+        z-index: 9999;
     }
 </style>

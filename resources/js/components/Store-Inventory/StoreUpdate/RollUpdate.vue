@@ -27,7 +27,7 @@
                     </div>
                     <div class="col-sm-4 pl-0 pb-0" v-if="base_result.colorList && base_result.colorList.length > 0">
                         <div class="form-group has-float-label has-required">
-                            <v-select v-model="search.colors" multiple @input="onChangeSearch()" :options="base_result.colorList" id="clr_id" placeholder="Search Color ...">
+                            <v-select v-model="search.colors" multiple @input="onChangeSearch()" :options="base_result.colorList" label="label" :reduce="(clr) =>clr.value" id="clr_id" placeholder="Search Color ...">
                                 <template slot="no-options">
                                     Type to search color ...
                                 </template>
@@ -54,7 +54,7 @@
                     <div class="row">
                         <div class="col-7 p-1">
                             <div class="panel border-1 p-1 m-0 mb-1">
-                                <div class="panel-heading p-1"><a><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="pi_expand = !pi_expand" :class="pi_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>PI Info</a></div>
+                                <div class="panel-heading p-1"><b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="pi_expand = !pi_expand" :class="pi_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>PI Info</b></div>
                                 <div class="panel-body p-0" v-if="pi_expand">
                                     <table class="table table-bordered table-sm mb-0" id="app-table" >
                                         <tr class="table-info">
@@ -81,9 +81,9 @@
                                 </div>
                             </div>
                             <div class="panel border-1 p-1 m-0 mb-1">
-                                <div class="panel-heading p-1"><b>Order Allocation</b></div>
-                                <div class="panel-body p-0">
-                                    <table class="table table-bordered table-sm mb-0" id="app-table" >
+                                <div class="panel-heading p-1"><b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="ord_expand = !ord_expand" :class="ord_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>Order Allocation</b></div>
+                                <div class="panel-body p-0" v-if="ord_expand">
+                                    <table class="table table-bordered table-sm mb-0" id="app-table">
                                         <thead>
                                             <tr>
                                                 <th>Style</th>
@@ -94,14 +94,47 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <tr v-for="sum in base_result.orderData">
-                                                <td>{{ sum.stl_no }}</td>
-                                                <td>{{ sum.order_code }}</td>
-                                                <td>{{ sum.qty }}</td>
-                                                <td>{{ sum.consumption }}</td>
-                                                <td>{{ Math.round(sum.qty*sum.consumption) }}</td>
+                                            <tr v-for="sum_ord in base_result.orderData">
+                                                <td>{{ sum_ord.stl_no }}</td>
+                                                <td>{{ sum_ord.order_code }}</td>
+                                                <td>{{ sum_ord.qty }}</td>
+                                                <td>{{ sum_ord.consumption }}</td>
+                                                <td>{{ Math.round(sum_ord.qty*sum_ord.consumption) }}</td>
                                                 
                                             </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="panel border-1 p-1 m-0 mb-1">
+                                <div class="panel-heading p-1"><b>Order Color Allocation</b></div>
+                                <div class="panel-body p-0">
+                                    <table class="table table-bordered table-sm mb-0" id="app-table" >
+                                        <thead>
+                                            <tr>
+                                                <th>Style</th>
+                                                <th>Order</th>
+                                                <th>Group Qty</th>
+                                                <th>Color Name</th>
+                                                <th>Color Qty</th>
+                                                <th>Cons.</th>
+                                                <th>Total Yds</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template v-for="sum_clr in order_clr_info">
+                                                <tr>
+                                                    <td class="vertical-align" :rowspan="sum_clr.clr_count">{{ sum_clr.stl_no }}</td>
+                                                    <td class="vertical-align" :rowspan="sum_clr.clr_count">{{ sum_clr.order_code }}</td>
+                                                    <td class="vertical-align" :rowspan="sum_clr.clr_count">{{ sum_clr.order_qty }}</td>
+                                                </tr>
+                                                <tr v-for="clr in sum_clr.clr_data">
+                                                    <td>{{ clr.clr_name }}</td>
+                                                    <td>{{ clr.clr_qty }}</td>
+                                                    <td>{{ clr.consumption }}</td>
+                                                    <td>{{ Math.round(clr.clr_qty*clr.consumption) }}</td>
+                                                </tr>
+                                            </template>
                                         </tbody>
                                     </table>
                                 </div>
@@ -190,8 +223,11 @@
                         <div class="col">
                             Details
                         </div>
-                        <div class="col text-center" v-if="roll_ids.length > 0">
-                            <b>Selected Rolls: {{ roll_ids.length }}, Total selected yds: {{ total_selected_yds }}</b>
+                        <div class="col text-center">
+                            <b class="text-success">Total Rolls: {{ result.rolls.length }}, Total yds: {{ total_filter_yds }}</b>
+                        </div>
+                        <div class="col text-center" >
+                            <b class="text-red">Selected Rolls: {{ roll_ids.length }}, Total selected yds: {{ total_selected_yds }}</b>
                         </div>
                         <div class="col text-right pa-7">
                             <button v-if="roll_ids.length > 0" type="button" class="btn btn-sm btn-outline-success" @click="approvedUpdate"> <i class="fa fa-check"></i> Approved</button>
@@ -223,10 +259,14 @@
                                         <th class="vertical-align" width="50">Yds</th>
                                         <!-- <th class="vertical-align" width="80">C/Width</th> -->
                                         <th class="vertical-align" width="100">
-                                            <v-select v-model="search.widths" @input="onChangeSearch()" multiple :options="result.widthList" :reduce="item=>item" id="widths" placeholder="Act Width"></v-select>
+                                            <v-select v-model="search.widths" multiple @input="onChangeSearch()" :options="result.widthList" label="label" :reduce="(wid) =>wid.value" id="widths" placeholder="A/Width"></v-select>
                                         </th>
+                                        
                                         <th class="vertical-align" width="80">B/Width</th>
-                                        <th class="vertical-align" width="150">Color</th>
+                                        <!-- <th class="vertical-align" width="150">Color</th> -->
+                                        <th class="vertical-align" width="180">
+                                            <v-select v-model="search.child_colors" multiple @input="onChangeSearch()" :options="result.colorList" label="label" :reduce="(clr) =>clr.value" id="child_clr_id" placeholder="Search Color ..."></v-select>
+                                        </th>
                                         <th class="vertical-align" width="80">Article</th>
                                         <th class="vertical-align" width="100">
                                             <v-select v-model="search.groups" @input="onChangeSearch()" multiple :options="result.groupList" :reduce="item=>item" id="groups" placeholder="Group"></v-select>
@@ -246,19 +286,19 @@
                                             <td class="text-center">
                                                 <input v-if="roll.is_bin === 'No'" type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.roll_no" @change="onChangeRoll($event, roll)" style="width:20px; height: 20px;">
                                             </td>
-                                            <td>{{ roll.sup_roll_no }}</td>
-                                            <td>{{ roll.roll_no }}</td>
-                                            <td>{{ roll.order_no }}</td>
-                                            <td>{{ roll.shrinkage_group }}</td>
-                                            <td>{{ roll.shade }}</td>
-                                            <td>{{ roll.act_yds }}</td>
-                                            <td>{{ roll.act_width }}</td>
-                                            <td>{{ roll.inv_width }}</td>
-                                            <td>{{ roll.color_name }}</td>
-                                            <td>{{ roll.art_name }}</td>
-                                            <td>{{ roll.group_name }}</td>
-                                            <td>{{ roll.is_bin }}</td>
-                                            <td>{{ roll.remarks }}</td>
+                                            <td class="text-center">{{ roll.sup_roll_no }}</td>
+                                            <td class="text-center">{{ roll.roll_no }}</td>
+                                            <td class="text-center">{{ roll.order_no }}</td>
+                                            <td class="text-center">{{ roll.shrinkage_group }}</td>
+                                            <td class="text-center">{{ roll.shade }}</td>
+                                            <td class="text-center">{{ roll.act_yds }}</td>
+                                            <td class="text-center">{{ roll.act_width }}</td>
+                                            <td class="text-center">{{ roll.inv_width }}</td>
+                                            <td class="text-center">{{ roll.color_name }}</td>
+                                            <td class="text-center">{{ roll.art_name }}</td>
+                                            <td class="text-center">{{ roll.group_name }}</td>
+                                            <td class="text-center">{{ roll.is_bin }}</td>
+                                            <td class="text-center">{{ roll.remarks }}</td>
                                             
                                         </tr>
                                     </template>
@@ -275,10 +315,20 @@
                     <div class="panel panel-info border-panel">
                         <div class="panel-body">
                             <div class='row'>
-                                <div class="col-md-3 pr-0">
+                                <div class="col-md-2 pr-0">
                                     <div class="form-group has-float-label">
-                                        <v-select v-model="fields.order_id" :options="base_result.orderData" label="order_code" :reduce="order=>order.order_id" placeholder="Select Order" id="order_name"> </v-select>
+                                        <v-select v-model="fields.order_id" :options="base_result.orderData" label="order_code" :reduce="order=>order.order_id" @input="onChangeOrd" placeholder="Select Order" id="order_name"> </v-select>
                                         <label for="order_name">Order </label>
+                                    </div>
+                                </div>
+                                <div class="col-sm-3 pr-0">
+                                    <div class="form-group has-float-label">
+                                        <v-select v-model="fields.clr_id" :options="order_clr_list" label="clr_name" :reduce="(clr) =>clr.clr_id" id="filter-clr-id" placeholder="Select Color ...">
+                                            <template slot="no-options">
+                                                Type to search color ...
+                                            </template>
+                                        </v-select>
+                                        <label for="filter-clr-id">Color </label>
                                     </div>
                                 </div>
                                 <div class="col-sm-1 pr-0">
@@ -299,13 +349,13 @@
                                         <label for="shade_name"> Shade</label>
                                     </div>
                                 </div>
-                                <div class="col-sm-3 pr-0">
+                                <div class="col-sm-2 pr-0">
                                     <div class="form-group has-float-label mb-0">
                                         <input type="text" class="form-control" id="remarks_name" placeholder="Remarks" v-model="fields.remarks">
                                         <label for="remarks_name"> Remarks</label>
                                     </div>
                                 </div>
-                                <div class='col-sm-2 pr0'>
+                                <div class='col-sm-1 pr0'>
                                     <div class="submit-invoice invoice-save-btn pull-right">
                                         <button type="button" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Update</button>
                                     </div>
@@ -343,6 +393,7 @@
                 dataUrl: window.location.origin + "/store_inventory/transfer-inventory-data",
                 itemLoading: false,
                 pi_expand: false,
+                ord_expand: false,
                 summary_expand: false,
                 filter_expand: false,
                 isCheckAll: false,
@@ -351,6 +402,7 @@
                 fields: {
                     unit_id:null,
                     order_id: null,
+                    clr_id: null,
                     shrinkage_group: null,
                     shade: null,
                     group: null,
@@ -358,6 +410,7 @@
                 },
                 search: {
                     colors: null,
+                    child_colors: null,
                     orders: null,
                     rolls: null,
                     approved: null,
@@ -368,6 +421,8 @@
                     remarks: null,
                 },
                 pi_info:[],
+                order_clr_list:[],
+                order_clr_info:[],
                 rolls: [],
                 roll_ids: [],
                 styleFromPi: [],
@@ -405,7 +460,15 @@
                         yds += parseFloat(val.act_yds);
                     }
                     return yds;
-                }, 0);
+                }, 0).toFixed(2);
+            },
+            total_filter_yds() {
+                return this.result.rolls.reduce((yds, val) => {
+                    if(val.is_bin == 'No'){
+                        yds += parseFloat(val.act_yds);
+                        return yds;
+                    }
+                }, 0).toFixed(2);
             },
             
         },
@@ -483,6 +546,7 @@
                             this.base_result = response.data.values;
                             this.shrinkage_sheet = response.data.shrinkage_sheet;
                             this.pi_info = response.data.pi_info;
+                            this.order_clr_info = response.data.order_clr_info;
                             this.result = JSON.parse(JSON.stringify(this.base_result));
                             this.onChangeSearch();
                             this.itemLoading = false;
@@ -499,6 +563,8 @@
             async onChangeSearch(){
                 let flag = 0;
                 if(this.search.colors != null){
+                    flag = 1;
+                }else if(this.search.child_colors != null){
                     flag = 1;
                 }else if(this.search.approved != null){
                     flag = 1;
@@ -538,9 +604,8 @@
                             this.checkStatus();
                             this.result.shrinkageWiseRoll = response.data.values.shrinkageWiseRoll;
                             this.result.roll_summary = response.data.values.roll_summary;
-                            if(this.search.colors == null || this.search.colors.length == 0){
-                                this.result.colorList = response.data.values.colorList
-                            }
+                            this.result.colorList = response.data.values.colorList;
+
                             if(this.search.orders == null || this.search.orders.length == 0){
                                 this.result.orderList = response.data.values.orderList
                             }
@@ -577,14 +642,16 @@
                 
             },
             async approvedUpdate(){
-                $('.app-loader').show();
-                let data = {
-                    selected_roll_ids: this.roll_ids,
-                    rolls: this.base_result.rolls,
-                    fields: this.fields,
-                    order_data: this.base_result.orderData
-                };
-                await http.post('store_inventory/challan-roll-approved', data)
+                let concent = confirm("Are you sure you want to approve the order roll?");
+                if (concent) {
+                    $('.app-loader').show();
+                    let data = {
+                        selected_roll_ids: this.roll_ids,
+                        rolls: this.base_result.rolls,
+                        fields: this.fields,
+                        order_clr_data: this.order_clr_info
+                    };
+                    await http.post('store_inventory/challan-roll-approved', data)
                     .then(response => {
                         $('.app-loader').hide();
                         $.notify(response.data.message, response.data.type);
@@ -597,33 +664,51 @@
                     .finally(error => {
                         $('.app-loader').hide(); 
                     })
+                }
             },
             async formSubmit(){
-                $('.app-loader').show();
-                let data = {
-                    selected_roll_ids: this.roll_ids,
-                    rolls: this.base_result.rolls,
-                    fields: this.fields,
-                    order_data: this.base_result.orderData
-                };
-                await http.post('store_inventory/challan-roll-update', data)
+                if(this.fields.order_id != null && this.fields.clr_id == null){
+                    $.notify('Order Color can not be null!', 'error');
+                    return;
+                }
+                let concent = confirm("Are you sure you want to update?");
+                if (concent) {
+                    $('.app-loader').show();
+                    let data = {
+                        selected_roll_ids: this.roll_ids,
+                        rolls: this.base_result.rolls,
+                        fields: this.fields,
+                        order_data: this.base_result.orderData
+                    };
+                    await http.post('store_inventory/challan-roll-update', data)
                     .then(response => {
                         $('.app-loader').hide();
                         $.notify(response.data.message, response.data.type);
                         if(response.data.type == 'success'){
                             this.rolls = [];
-                            this.fields.order_id = null;
-                            this.fields.shrinkage_group = null;
-                            this.fields.shade = null;
-                            this.fields.group = null;
-                            this.fields.remarks = null;
-                            
+                            this.resetFilter();
                             this.getAllRolls();
                         }
                     })
                     .finally(error => {
                         $('.app-loader').hide(); 
                     })
+                }
+            },
+            onChangeOrd(){
+                this.order_clr_list = [];
+                if(this.fields.order_id != null){
+                    let ordId = this.fields.order_id;
+                    this.order_clr_list = this.order_clr_info[ordId].clr_info;
+                }
+            },
+            resetFilter(){
+                this.fields.order_id = null;
+                this.fields.clr_id = null;
+                this.fields.shrinkage_group = null;
+                this.fields.shade = null;
+                this.fields.group = null;
+                this.fields.remarks = null;
             },
             async excelDownload(){
                 $('.app-loader').show();
@@ -698,7 +783,7 @@
         margin-top: 5px;
     }
     .fixed_making{
-        height: calc(48vh);
+        height: calc(60vh);
         overflow: auto;
     }
     .form-group {

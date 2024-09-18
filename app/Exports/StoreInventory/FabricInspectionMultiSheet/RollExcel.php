@@ -36,7 +36,7 @@ class RollExcel extends DefaultValueBinder implements FromView, WithHeadingRow, 
     {
         $export = $this->data;
 
-        return view('store_inventory.inspection.fabric.roll_excel', compact('export'));
+        return view('store_inventory.inspection.fabric.roll_excel2', compact('export'));
     }
 
 

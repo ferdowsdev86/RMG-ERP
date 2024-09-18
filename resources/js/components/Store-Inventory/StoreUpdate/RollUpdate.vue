@@ -46,7 +46,7 @@
                             <b><i style="font-size: 18px;margin-right: 5px;background:#ececec;" class="fa" @click="summary_expand = !summary_expand" :class="summary_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i> Summary</b>
                         </div>
                         <div class="col text-right pa-7">
-                            <a target="_blank" :href="excelDownloadUrl" v-if="result.rolls.length > 0" type="button" class="btn btn-sm btn-outline-primary"> <i class="fa fa-file-excel-o"></i> Excel</a>
+                            <a target="_blank" @click="excelDownloadUrl" v-if="result.rolls.length > 0" type="button" class="btn btn-sm btn-outline-primary"> <i class="fa fa-file-excel-o"></i>Generate Excel</a>
                         </div>
                     </div>
                 </div>
@@ -407,25 +407,36 @@
                     return yds;
                 }, 0);
             },
+            
+        },
+        methods: {
             excelDownloadUrl() {
+                $('.app-loader').show();
                 let rolls = [];
                 $.each(this.result.rolls, function(index, val){
                     rolls.push(val.roll_no);
                 });
                 if(rolls.length > 0){
                     let param = $.param({
-                            fields: this.fields,
+                            // unit: this.fields.unit_id,
                             rolls: rolls,
                             order_data: JSON.stringify(this.result.orderData)
                         });
 
-                    return `challan-roll-excel?${param}`;
+                    http.post(`/store_inventory/challan-roll-excel`, {
+                            // unit: this.fields.unit_id,
+                            rolls: rolls,
+                            order_data: JSON.stringify(this.result.orderData)
+                        })
+                        .then(res => {
+                            $('.app-loader').hide();
+                        });
+
+                    // return `challan-roll-excel?${param}`;
                 }
 
                 return false
-            }
-        },
-        methods: {
+            },
             onChallanSearch(search, loading) {
                 if(this.fields.unit_id == null){
                     $.notify('Unit can not be null', 'error');

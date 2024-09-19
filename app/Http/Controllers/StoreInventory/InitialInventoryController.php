@@ -48,6 +48,11 @@ class InitialInventoryController extends Controller
 
     public function index()
     {
+        if (!auth()->user()->hasAnyRole(['Super Admin', 'Developer'])) {
+            $message = "You don't have permission to Access this page.";
+            
+            return response()->view('error-page', compact('message'))->setStatusCode(400);
+        }
         $data['supplier'] = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
         $data['uom'] = collect(uom_by_id())->pluck('measurement_short_name', 'id');
         $data['colors'] = DB::table('mr_material_color')->where('status', 1)->get()->map(function ($color) {

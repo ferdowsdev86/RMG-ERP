@@ -25,9 +25,9 @@ class RollExcel extends DefaultValueBinder implements WithMultipleSheets
             'Worksheet 2' => new RollExcelView($this->data),
         ];
 
-        // if (count($this->data['po_data']) > 5) {
-        //     $sheets['Worksheet 3'] = new RollExcelOrder($this->data);
-        // }
+        if (count($this->data['po_data']) > 5) {
+            $sheets['Worksheet 3'] = new RollExcelOrder($this->data);
+        }
 
         return $sheets;
     }

@@ -1564,25 +1564,52 @@ class RollUpdateController extends Controller
         
         // dd($orderIdList);
 
-        $orderIdList = collect($request->order_clr_info)->pluck('order_id')->unique()->toArray();
-        $orderFromDB = DB::table('mr_order_entry')->select('order_id', 'order_delivery_date')->whereIN('order_id', $orderIdList)->get()->keyBy('order_id')->toArray();
+        $orderIdList = $data['inspection_data']->pluck('order_id')->unique()->values()->toArray();
+        // $orderIdList = collect($request->order_clr_info)->pluck('order_id')->unique()->toArray();
+        // $orderFromDB = DB::table('mr_order_entry')->select('order_id', 'order_delivery_date')->whereIN('order_id', $orderIdList)->get()->keyBy('order_id')->toArray();
         // dd($orderFromDB);
-
+        $clrs = $data['inspection_data']->pluck('aw_clr_id')->unique()->values()->toArray();
+        // dd($request->all());
         $poData = [];
-
-        // $orderList = [];
-        // dd($request->order_clr_info);
-        collect($request->order_clr_info)->map(function ($order) use (&$poData, $orderFromDB) {
-            collect($order['clr_data'])->map(function ($clr) use ($order, &$poData, $orderFromDB) {
-                $poData[] = [
-                    'order_code' => $order['order_code'],
-                    'clr_name' => $clr['clr_name'],
-                    'clr_qty' => $clr['clr_qty'],
-                    'order_qty' => $order['order_qty'],
-                    'ex_fty_date' => isset($orderFromDB[$order['order_id']]) ? $orderFromDB[$order['order_id']]->order_delivery_date: '',
-                ];
+        $order_clr_info = $request->order_clr_info;
+        collect($orderIdList)->map(function($orderId) use ($order_clr_info, $clrs, &$poData) {
+            collect($clrs)->map(function ($clr) use ($order_clr_info, $orderId, &$poData) {
+                $clrInfo = collect($order_clr_info[$orderId]['clr_data'])->keyBy('clr_id');
+                
+                if (isset($clrInfo[$clr])) {
+                    if (isset($order_clr_info[$orderId])) {
+                        $poData[] = [
+                            'order_code' => $order_clr_info[$orderId]['order_code'],
+                            'clr_name' => $clrInfo[$clr]['color'] ?? $clrInfo[$clr]['clr_name'],
+                            'clr_qty' => $clrInfo[$clr]['clr_qty'] ?? 0,
+                            'order_qty' => $order_clr_info[$orderId]['order_qty'] ?? 0,
+                            'ex_fty_date' => $order_clr_info[$orderId]['order_delivery_date'] ?? null,
+                        ];
+                    }
+                } else {
+                    $poData[] = [
+                        'order_code' => $order_clr_info[$orderId]['order_code'],
+                        'clr_name' => null,
+                        'clr_qty' => null,
+                        'order_qty' => $order_clr_info[$orderId]['order_qty'] ?? 0,
+                        'ex_fty_date' => $order_clr_info[$orderId]['order_delivery_date'] ?? null,
+                    ];
+                }
             });
+            
         });
+        
+        // collect($request->order_clr_info)->map(function ($order) use (&$poData, $orderFromDB) {
+        //     collect($order['clr_data'])->map(function ($clr) use ($order, &$poData, $orderFromDB) {
+        //         $poData[] = [
+        //             'order_code' => $order['order_code'],
+        //             'clr_name' => $clr['clr_name'],
+        //             'clr_qty' => $clr['clr_qty'],
+        //             'order_qty' => $order['order_qty'],
+        //             'ex_fty_date' => isset($orderFromDB[$order['order_id']]) ? $orderFromDB[$order['order_id']]->order_delivery_date: '',
+        //         ];
+        //     });
+        // });
         // dd($poData);
         // $orderData = collect($request->order_data)->map(function ($order) use (&$poData, $orderFromDB) {
         //     $data = json_decode($order, true);

@@ -612,8 +612,10 @@ class ShadeShrinkageController extends Controller
         $st_inspection_fabric_child = DB::table('mbm_store_inventory.fabric_wash_shrinkages')->whereIn('fcr_id', $data['inspection_data']->pluck('id'))->get();
 
         $buyers = buyer_by_id();
+        $ordersFromCache = order_by_id();
+        $articlesFromCache = article_by_id();
 
-        collect($data['inspection_data'])->map(function ($q) use ($st_inspection_fabric_child, $buyers) {
+        collect($data['inspection_data'])->map(function ($q) use ($st_inspection_fabric_child, $buyers, $ordersFromCache, $articlesFromCache) {
             $child = $st_inspection_fabric_child->where('fcr_id', $q->id)->sortBy('serial');
             
             if ($child->count() == 0) {
@@ -639,9 +641,15 @@ class ShadeShrinkageController extends Controller
                 $q->wash_data = $child->values();
             }
             
-            $q->article = $ordWiseInfo[$q->order_id]->art_name??0;
-            $q->composition = $ordWiseInfo[$q->order_id]->composition??0;
+
+            // $q->article = $ordWiseInfo[$q->order_id]->art_name??0;
+            // $q->composition = $ordWiseInfo[$q->order_id]->composition??0;
             $q->buyer_name = $buyers[$q->b_id]->b_shortname??'';
+
+            $q->article = isset($articlesFromCache[$q->art_id]) ? $articlesFromCache[$q->art_id]->art_name : '';
+            $q->composition = isset($articlesFromCache[$q->art_id]) ? $articlesFromCache[$q->art_id]->composition : '';
+            $q->order_code = isset($ordersFromCache[$q->order_id]) ? $ordersFromCache[$q->order_id]['order_code'] : '';
+            $q->order_qty = isset($ordersFromCache[$q->order_id]) ? $ordersFromCache[$q->order_id]['order_qty'] : '';
 
             return $q;
         });

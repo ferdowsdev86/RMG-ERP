@@ -90,10 +90,10 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td colspan="3"></td>
             <td style="background-color: #ffff00"><b>Ex Fty Dt:</b></td>
             <td>{{ isset($export['po_data'][0]) ? $export['po_data'][0]['ex_fty_date'] : '' }}</td>
-            <td>{{ isset($export['po_data'][0]) ? $export['po_data'][0]['ex_fty_date'] : '' }}</td>
-            <td>{{ isset($export['po_data'][0]) ? $export['po_data'][0]['ex_fty_date'] : '' }}</td>
-            <td>{{ isset($export['po_data'][0]) ? $export['po_data'][0]['ex_fty_date'] : '' }}</td>
-            <td>{{ isset($export['po_data'][0]) ? $export['po_data'][0]['ex_fty_date'] : '' }}</td>
+            <td>{{ isset($export['po_data'][1]) ? $export['po_data'][1]['ex_fty_date'] : '' }}</td>
+            <td>{{ isset($export['po_data'][2]) ? $export['po_data'][2]['ex_fty_date'] : '' }}</td>
+            <td>{{ isset($export['po_data'][3]) ? $export['po_data'][3]['ex_fty_date'] : '' }}</td>
+            <td>{{ isset($export['po_data'][4]) ? $export['po_data'][4]['ex_fty_date'] : '' }}</td>
             <td colspan="2"></td>
             <td colspan="3" style="{{ isset($export['shrinkageGroupData'][6]) ? 'border: 1px solid black;' : '' }}">{{ isset($export['shrinkageGroupData'][6]) ? $export['shrinkageGroupData'][6] : '' }}</td>
             <td colspan="5"></td>

@@ -1570,9 +1570,9 @@ class RollUpdateController extends Controller
         // dd($orderIdList);
 
         $orderIdList = $data['inspection_data']->pluck('order_id')->unique()->values()->toArray();
-        // dump($orderIdList);
+        
         $orderIdList = null_clean_array($orderIdList);
-        // dd($orderIdList);
+        
         // $orderIdList = collect($request->order_clr_info)->pluck('order_id')->unique()->toArray();
         // $orderFromDB = DB::table('mr_order_entry')->select('order_id', 'order_delivery_date')->whereIN('order_id', $orderIdList)->get()->keyBy('order_id')->toArray();
         // dd($orderFromDB);
@@ -1581,6 +1581,7 @@ class RollUpdateController extends Controller
         $poData = [];
         $order_clr_info = $request->order_clr_info;
         $seasons = [];
+        // dd($orderIdList);
         collect($orderIdList)->map(function($orderId) use ($order_clr_info, $clrs, &$poData, &$seasons) {
             collect($clrs)->map(function ($clr) use ($order_clr_info, $orderId, &$poData, &$seasons) {
                 $clrInfo = collect($order_clr_info[$orderId]['clr_data'])->keyBy('clr_id');
@@ -1653,7 +1654,8 @@ class RollUpdateController extends Controller
         //     return $serial > 0 ? false : $x;
         // })->filter();
         // // dd($data);
-        $filename = Str::random(9) . Str::random(11) .'.xlsx';
+        $filename .= '.xlsx';
+        // $filename = Str::random(9) . Str::random(11) .'.xlsx';
 
         $path = Str::random(40);
 

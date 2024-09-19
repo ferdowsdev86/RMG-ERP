@@ -580,7 +580,7 @@ class RollUpdateController extends Controller
             $getOrder = DB::table('mr_order_entry as o')
                 ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
                 ->whereIn('o.order_id', $ordIds)
-                ->select('o.order_code', 'o.order_id', 'o.mr_style_stl_id as stl_id', 's.stl_no', 'o.order_qty')
+                ->select('o.order_code', 'o.order_id', 'o.mr_style_stl_id as stl_id', 's.stl_no', 'o.order_qty', 'o.order_delivery_date')
                 ->get()
                 ->keyBy('order_id');
 
@@ -614,6 +614,7 @@ class RollUpdateController extends Controller
                         $clr->clr_id = $c->first()->clr_id;
                         $clr->clr_name = $getColor[$clr->clr_id]->clr_name??null;
                         $clr->clr_addt_name = $getColor[$clr->clr_id]->clr_addt_name??null;
+                        $clr->color = $clr->clr_name;
                         $clr->clr_name = $clr->clr_name.' - '.$clr->clr_addt_name;
                         $clr->clr_qty = $c->sum('garments_qty')??0;
                         $clr->consumption = $c->where('consumption', '>', 0)->avg('consumption')??0;
@@ -628,6 +629,7 @@ class RollUpdateController extends Controller
                         $clr->clr_id = $c->first()->clr_id;
                         $clr->clr_name = $c->first()->clr_name;
                         $clr->clr_addt_name = $c->first()->clr_addt_name;
+                        $clr->color = $clr->clr_name;
                         $clr->clr_name = $clr->clr_name.' - '.$clr->clr_addt_name;
                         $clr->clr_qty = $c->sum('clr_qty')??0;
                         $clr->consumption = $clrPidata[$clr->clr_id]??$clrFirstCon;

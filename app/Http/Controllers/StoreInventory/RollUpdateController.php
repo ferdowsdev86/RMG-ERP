@@ -580,7 +580,7 @@ class RollUpdateController extends Controller
             $getOrder = DB::table('mr_order_entry as o')
                 ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
                 ->whereIn('o.order_id', $ordIds)
-                ->select('o.order_code', 'o.order_id', 'o.mr_style_stl_id as stl_id', 's.stl_no', 'o.order_qty', 'o.order_delivery_date')
+                ->select('o.order_code', 'o.order_id', 'o.mr_style_stl_id as stl_id', 's.stl_no', 'o.order_qty', 'o.order_delivery_date', 's.mr_season_se_id as se_id')
                 ->get()
                 ->keyBy('order_id');
 
@@ -1347,6 +1347,9 @@ class RollUpdateController extends Controller
 
         $data['inspection_data'] = $query->get();
 
+        $data['challan_nos'] = implode(', ', $data['inspection_data']->pluck('challan_no')->unique()->toArray());
+        $data['packages'] = implode(' Rolls, ', $data['inspection_data']->pluck('package')->unique()->toArray());
+
         // dd($data['inspection_data']);
 
         $filename = '';
@@ -1567,6 +1570,9 @@ class RollUpdateController extends Controller
         // dd($orderIdList);
 
         $orderIdList = $data['inspection_data']->pluck('order_id')->unique()->values()->toArray();
+        // dump($orderIdList);
+        $orderIdList = null_clean_array($orderIdList);
+        // dd($orderIdList);
         // $orderIdList = collect($request->order_clr_info)->pluck('order_id')->unique()->toArray();
         // $orderFromDB = DB::table('mr_order_entry')->select('order_id', 'order_delivery_date')->whereIN('order_id', $orderIdList)->get()->keyBy('order_id')->toArray();
         // dd($orderFromDB);
@@ -1574,9 +1580,13 @@ class RollUpdateController extends Controller
         // dd($request->all());
         $poData = [];
         $order_clr_info = $request->order_clr_info;
-        collect($orderIdList)->map(function($orderId) use ($order_clr_info, $clrs, &$poData) {
-            collect($clrs)->map(function ($clr) use ($order_clr_info, $orderId, &$poData) {
+        $seasons = [];
+        collect($orderIdList)->map(function($orderId) use ($order_clr_info, $clrs, &$poData, &$seasons) {
+            collect($clrs)->map(function ($clr) use ($order_clr_info, $orderId, &$poData, &$seasons) {
                 $clrInfo = collect($order_clr_info[$orderId]['clr_data'])->keyBy('clr_id');
+                if (isset($order_clr_info[$orderId]['se_id'])) {
+                    $seasons[] = $order_clr_info[$orderId]['se_id'];
+                }
                 
                 if (isset($clrInfo[$clr])) {
                     if (isset($order_clr_info[$orderId])) {
@@ -1591,8 +1601,8 @@ class RollUpdateController extends Controller
                 } else {
                     $poData[] = [
                         'order_code' => $order_clr_info[$orderId]['order_code'],
-                        'clr_name' => null,
-                        'clr_qty' => null,
+                        'clr_name' => '-',
+                        'clr_qty' => $order_clr_info[$orderId]['order_qty'] ?? 0,
                         'order_qty' => $order_clr_info[$orderId]['order_qty'] ?? 0,
                         'ex_fty_date' => $order_clr_info[$orderId]['order_delivery_date'] ?? null,
                     ];
@@ -1600,6 +1610,11 @@ class RollUpdateController extends Controller
             });
             
         });
+
+        $data['season'] = null;
+        if (isset($seasons[0])) {
+            $data['season'] = season_by_id()[$seasons[0]]->se_name ?? null;
+        }
         
         // collect($request->order_clr_info)->map(function ($order) use (&$poData, $orderFromDB) {
         //     collect($order['clr_data'])->map(function ($clr) use ($order, &$poData, $orderFromDB) {

@@ -82,7 +82,7 @@
                                         </ul>
                                     </div>
                                     <form>
-                                        <table class="table table-sm table-bordered table-hover roll_table" style="display: grid; overflow: auto;" :style="filteredInspectionData.length > 7 ? 'height: 70vh' : 'auto'">
+                                        <table class="table table-sm table-bordered table-hover roll_table" style="display: grid; overflow: auto;" :style="filteredInspectionData && filteredInspectionData.length > 7 ? 'height: 70vh' : 'auto'">
                                             <thead class="sticky-top">
                                                 <tr>
                                                     <th scope="col" rowspan="2" class="text-center bg-primary first_column fixed-column"  style="min-width: 60px; max-width: 60px;position: sticky;left: 0px;z-index: 1;top: 0;">
@@ -196,7 +196,10 @@
                                                         <th scope="col" class="text-center" :key="m+'_2'"
                                                             :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
                                                             style="min-width: 120px;max-width: 120px;position: static;">
-                                                            <span class="text-white">Length 1</span>
+                                                            <input v-model="filter_length_1" type="text" name="filter"
+                                                            id="filter_length_1" class="form-control" autocomplete="off"
+                                                            placeholder="Length 1" :readonly="Object.keys(inspection_data).length == 0" style="background: aliceblue;" />
+                                                            <!-- <span class="text-white">Length 1</span> -->
                                                         </th>
                                                         <th scope="col" class="text-center" :key="m+'_3'"
                                                             :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
@@ -220,7 +223,10 @@
                                                         <th scope="col" class="text-center" :key="m+'_6'"
                                                             :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
                                                             style="min-width: 120px;max-width: 120px;">
-                                                            <span class="text-white">Width 1</span>
+                                                            <input v-model="filter_width_1" type="text" name="filter"
+                                                            id="filter_width_1" class="form-control" autocomplete="off"
+                                                            placeholder="Width 1" :readonly="Object.keys(inspection_data).length == 0" style="background: aliceblue;" />
+                                                            <!-- <span class="text-white">Width 1</span> -->
                                                         </th>
                                                         <th scope="col" class="text-center" :key="m+'_7'"
                                                             :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
@@ -712,6 +718,8 @@
                 filter_inv_yds: null,
                 filter_shrinkage_group: null,
                 filter_shade: null,
+                filter_length_1: null,
+                filter_width_1: null,
                 total_page:0,
                 current_page:0,
                 slip_data: {},
@@ -839,7 +847,7 @@
                 // if (this.filter.roll != null) {
                 //     console.log(this.filter.roll.replace(/\s/g, ""))
                 // }
-                if (this.filter != null && this.filter.roll && this.filter.roll != null && this.filter.roll && this.filter.roll.trim().lenght != 0) {
+                if (this.filter != null && this.filter.roll && this.filter.roll != null && this.filter.roll && this.filter.roll.trim().length != 0) {
                     filteredInspection = filteredInspection.filter((value) => {
                         return value.roll_no
                             ?.toLowerCase()
@@ -848,7 +856,7 @@
                             );
                     });
                 }
-                if (this.filter_sup_roll_no && this.filter_sup_roll_no.trim().lenght != 0) {
+                if (this.filter_sup_roll_no && this.filter_sup_roll_no.trim().length != 0) {
                     filteredInspection = filteredInspection.filter((value) => {
                         return value.sup_roll_no
                             ?.toLowerCase()
@@ -857,7 +865,17 @@
                             );
                     });
                 }
-                if (this.filter_inv_yds && this.filter_inv_yds.trim().lenght != 0) {
+                if (this.filter_length_1 && this.filter_length_1.trim().length != 0) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        return parseFloat(value.wash_data[0].length_1) === parseFloat(this.filter_length_1);
+                    });
+                }
+                if (this.filter_width_1 && this.filter_width_1.trim().length != 0) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        return parseFloat(value.wash_data[0].width_1) === parseFloat(this.filter_width_1);
+                    });
+                }
+                if (this.filter_inv_yds && this.filter_inv_yds.trim().length != 0) {
                     filteredInspection = filteredInspection.filter((value) => {
                         return value.inv_yds
                             ?.toLowerCase()
@@ -866,7 +884,7 @@
                             );
                     });
                 }
-                if (this.filter != null && this.filter.shrinkage_group && this.filter.shrinkage_group != null && this.filter.shrinkage_group && this.filter.shrinkage_group.trim().lenght != 0) {
+                if (this.filter != null && this.filter.shrinkage_group && this.filter.shrinkage_group != null && this.filter.shrinkage_group && this.filter.shrinkage_group.trim().length != 0) {
                     filteredInspection = filteredInspection.filter((value) => {
                         return value.shrinkage_group
                             ?.toLowerCase()
@@ -876,13 +894,13 @@
                             );
                     });
                 }
-                if (this.filter != null && this.filter.shade && this.filter.shade != null && this.filter.shade && this.filter.shade.trim().lenght != 0) {
+                // console.log(this.filter != null && this.filter.shade && this.filter.shade != null && this.filter.shade.trim().length != 0);
+                if (this.filter != null && this.filter.shade && this.filter.shade != null && this.filter.shade.trim().length != 0) {
                     filteredInspection = filteredInspection.filter((value) => {
                         return value.shade
                             ?.toLowerCase()
                             .includes(
-                                // this.filter_shade.trim().toLowerCase()
-                                this.filter.shade.replace(/\s/g, "")
+                                this.filter.shade.toLowerCase().replace(/\s/g, "")
                             );
                     });
                 }

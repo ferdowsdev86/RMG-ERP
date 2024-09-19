@@ -17,7 +17,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use App\Models\StoreInventory\FabricWashShrinkage;
 use App\Exports\StoreInventory\ExportFabricInspectionNew;
 use App\Exports\StoreInventory\ExportFabricInspectionMultiNew;
-use App\Exports\StoreInventory\FabricInspectionMultiSheet\ExportFabricInspectionGrpNew;
+use App\Exports\StoreInventory\ExportFabricInspectionCutMultiNew;
 
 class ShadeShrinkageController extends Controller
 {
@@ -996,7 +996,7 @@ class ShadeShrinkageController extends Controller
             if ($request->type == '4') {
                 $filename .= '.xlsx';
 
-                // return Excel::download(new ExportFabricInspectionCutMultiGrp($data), $filename);
+                return Excel::download(new ExportFabricInspectionCutMultiNew($data), $filename);
             }
             if ($request->type == '2') {
                 $filename .= '.xlsx';

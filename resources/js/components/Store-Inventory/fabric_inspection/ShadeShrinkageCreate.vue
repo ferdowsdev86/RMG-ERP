@@ -58,7 +58,7 @@
                                                     
                                                     <a target="_blank" type="button" class="btn btn-sm btn-warning text-white" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="CEIL Shrinkage Report" :href="`${currentUrl}&action=download&type=4`"> <i class="las la-file-excel"></i></a>
                                                     
-                                                    <a class="btn btn-sm btn-secondary hidden-print text-white" id="slip" data-toggle="tooltip" data-placement="bottom" title="Slip Print" data-original-title="Slip Print">
+                                                    <a @click="allPrint = true" class="btn btn-sm btn-secondary hidden-print text-white" id="slip" data-toggle="tooltip" data-placement="bottom" title="Slip Print" data-original-title="Slip Print">
                                                         <i class="fa fa-barcode" aria-hidden="true"></i>
                                                     </a>
                                                 </div>
@@ -593,8 +593,8 @@
         </div>
         <ShrinkageFileSaveDialog v-if="openShadeShrinkageSaveAsFileModal" :attributes="shadeShrinkageSavingAttributes" />
 
-        <!-- <slip_print :data="slip_data" v-if="printDialogSingle" class="slippart" style="display: none;"></slip_print> -->
-        <!-- <all-roll-slip-print :item="{rolls:filteredInspectionData}" :gate_in_data="gate_in_data" :gi_type="''" v-if="allPrint" class="slippart" style="display: none;" /> -->
+        <slip_print :data="slip_data" v-if="printDialogSingle" class="slippart" style="display: none;"></slip_print>
+        <all-roll-slip-print :item="{rolls:filteredInspectionData}" :gate_in_data="gate_in_data" :gi_type="''" v-if="allPrint" class="slippart" style="display: none;" />
     </div>
     
 </template>
@@ -603,7 +603,7 @@
     import { http } from '@/http';
     import ShrinkageFileSaveDialog from './ShrinkageFileSaveDialog.vue';
     import Pagination from 'vue-pagination-2';
-    // import slip_print from "./../InitialInventory/SlipPrint.vue";
+    import slip_print from "./../InitialInventory/SlipPrint.vue";
 
     export default {
         name: "ShadeShrinkageCreate",
@@ -611,7 +611,7 @@
         components: { 
             ShrinkageFileSaveDialog, 
             Pagination, 
-            // slip_print 
+            slip_print 
         },
         data() {
             return {

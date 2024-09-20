@@ -66,7 +66,7 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        return $this->rollUpdate();
+        // return $this->rollUpdate();
 
         // return $this->_convertPlanSMV2NewStyle2();
         // $d = $this->attSyn->mbmLineDeviceSyn();

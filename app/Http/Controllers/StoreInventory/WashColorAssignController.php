@@ -222,7 +222,6 @@ class WashColorAssignController extends Controller
                 ->orderBy('fcr.roll_no', 'ASC')
                 ->get();
             
-            
             // Retrieve order IDs and related data
             $getOrdIds = $rolls->pluck('order_id')->unique();
             $getArticle = article_by_id();
@@ -261,12 +260,13 @@ class WashColorAssignController extends Controller
                 $roll->cutable_width_filter = $roll->cutable_width ?? '(Blank)';
                 
                 $order = $poColorDataKey[$roll->order_id]??'';
+
                 $roll->clr_code = $roll->aw_clr_name;
                 $roll->garment_qty = $order->order_qty ?? 0;
                 $roll->clr_qty = $roll->garment_qty;
                 $roll->clr_id = $roll->aw_clr_id;
                 if ($order != '' && isset($order->color[$roll->aw_clr_name])) {
-                    $po = $order->color[$roll->aw_clr_id];
+                    // $po = $order->color[$roll->aw_clr_name]??'';
                     $roll->clr_qty = $order->color[$roll->aw_clr_name] ?? $roll->garment_qty;
                 }
                 

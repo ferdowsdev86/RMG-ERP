@@ -155,6 +155,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::resource('orders', 'OrderController');
     Route::get('orders-modify-info', 'OrderController@modify');
     Route::post('orders-modify-update', 'OrderController@modifyUpdate');
+    Route::post('order-ref-include', 'OrderController@ordRefInc');
     Route::get('orders/unlock-order/{order_id}', 'OrderController@unlockOrder');
     Route::get('orders_new', 'OrderController@indexNew');
     Route::get('orders/costingView/{id}/{view_type}', 'OrderController@costingView');

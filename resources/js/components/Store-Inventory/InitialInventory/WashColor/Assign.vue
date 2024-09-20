@@ -230,7 +230,7 @@
                             <div class='row'>
                                 <div class="col-md-3 pr-0">
                                     <div class="form-group has-float-label">
-                                        <v-select v-model="fields.clr_id" :options="base_result.colorData" label="clr_name" :reduce="clr=>clr.clr_id" placeholder="Select Color" id="color_name"> </v-select>
+                                        <v-select v-model="fields.clr_id" :options="base_result.colorData" label="clr_name" :reduce="clr=>clr.clr_id" placeholder="Select Color" id="color_name" append-to-body> </v-select>
                                         <label for="clr_name">Color </label>
                                     </div>
                                 </div>
@@ -613,5 +613,12 @@
     }
     .pa-7{
         padding: 7px !important;
+    }
+    .v-select-list {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+    .v-select-list {
+        z-index: 9999;
     }
 </style>

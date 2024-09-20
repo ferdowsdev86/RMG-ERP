@@ -24,6 +24,9 @@
                             </h5>
                         </div>
                         <div class="col-md-7 d-flex p-0" style="justify-content: end;">
+                            <button type="button" class="btb btn-sm btn-success mr-2" v-if="parseInt(fields.packing_status) == 2 && attributes.packing_draft_status === true" :disabled="btnDisable" @click="rollBackToDraft">
+                                <i class="fa fa-angle-double-left" aria-hidden="true"></i> Back To Draft
+                            </button>
                             <div class="form-group has-required has-float-label mb-0 mr-3" v-if="active_tab === 'package' && parseInt(fields.packing_status) !== 2">
                                 <input type="radio" id="po_color" v-model="fields.color_source" value="1" @change="get_packing_color_data"> PO Color
                                 <input type="radio" id="all_color" v-model="fields.color_source" value="2" @change="get_packing_color_data"> All Color
@@ -1354,6 +1357,30 @@ export default {
                 }
             }
         },
+        async rollBackToDraft(){
+            let concent = confirm("Are you sure you want to back to draft mode?");
+                if (concent) {
+                    $('.app-loader').show();
+                    let data = {
+                        id: this.fields.id
+                    };
+                    await axios.post('/store_inventory/back-to-the-draft-mode', data)
+                    .then(response => {
+                        $('.app-loader').hide();
+                        $.notify(response.data.message, response.data.type);
+                        if(response.data.type == 'success'){
+                            let d = {
+                                gate_in_id: this.fields.id,
+                                mr_supplier_id: this.fields.mr_supplier_id,
+                            }
+                            this.color_wise_insertion(d);
+                        }
+                    })
+                    .finally(error => {
+                        $('.app-loader').hide(); 
+                    })
+                }
+        }
     },
 };
 </script>

@@ -91,6 +91,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     });
     //Initial Inventory Fabric
     Route::get('initial-inventory-fabric','FabricInitialInventoryController@index');
+    Route::post('back-to-the-draft-mode','FabricInitialInventoryController@packingDraft');
     Route::get('initial-inventory-fabric-list','FabricInitialInventoryController@list');
     Route::get('initial-inventory-fabric-gate-in-data/{id}','FabricInitialInventoryController@gate_in_data');
     Route::post('initial-inventory-fabric-packing-data-store','FabricInitialInventoryController@packingDataStore');

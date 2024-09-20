@@ -47,6 +47,8 @@ class RollUpdateController extends Controller
             }elseif(in_array(8, $unitIds)){
                 $data['unit_id'] = '8';
             }
+            $data['order_extend_status'] = auth()->user()->can('Order Extend');
+            
             return view("store_inventory.update_store.roll-update", compact('data'));
         }
         
@@ -442,12 +444,15 @@ class RollUpdateController extends Controller
 
     public function challanRolls(Request $request)
     {
+        $data['type'] = 'error';
         $unit_id = $request->unit_id;
         $challans = $request->challans;
-        // dd($challans);
+        if($challans == null){
+            $data['message'] = 'No challan selected, please make sure it';
+            return $data;
+        }
         $data = [];
         $result = [];
-        $data['type'] = 'error';
         try {
             $challanList = collect($challans)->map(function ($value) {
                 $challan = (array)json_decode($value);

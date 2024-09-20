@@ -20,11 +20,11 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
         <tr>
             <td colspan="3" style="border-bottom: 1px double black;"><b>SHRINKAGE TEST &amp; SHADE BAND REPORT.</b></td>
             <td></td>
-            <td style="background-color: #ffc000">{{ isset($export['po_data'][0]) ? $export['po_data'][0]['clr_name'] : '' }}</td>
-            <td style="background-color: #ffc000">{{ isset($export['po_data'][1]) ? $export['po_data'][1]['clr_name'] : '' }}</td>
-            <td style="background-color: #ffc000">{{ isset($export['po_data'][2]) ? $export['po_data'][2]['clr_name'] : '' }}</td>
-            <td style="background-color: #ffc000">{{ isset($export['po_data'][3]) ? $export['po_data'][3]['clr_name'] : '' }}</td>
-            <td style="background-color: #ffc000">{{ isset($export['po_data'][4]) ? $export['po_data'][4]['clr_name'] : '' }}</td>
+            <td style="{{ isset($export['po_data'][0]) ? 'background-color: #ffc000' : '' }}">{{ isset($export['po_data'][0]) ? $export['po_data'][0]['clr_name'] : '' }}</td>
+            <td style="{{ isset($export['po_data'][1]) ? 'background-color: #ffc000' : '' }}">{{ isset($export['po_data'][1]) ? $export['po_data'][1]['clr_name'] : '' }}</td>
+            <td style="{{ isset($export['po_data'][2]) ? 'background-color: #ffc000' : '' }}">{{ isset($export['po_data'][2]) ? $export['po_data'][2]['clr_name'] : '' }}</td>
+            <td style="{{ isset($export['po_data'][3]) ? 'background-color: #ffc000' : '' }}">{{ isset($export['po_data'][3]) ? $export['po_data'][3]['clr_name'] : '' }}</td>
+            <td style="{{ isset($export['po_data'][4]) ? 'background-color: #ffc000' : '' }}">{{ isset($export['po_data'][4]) ? $export['po_data'][4]['clr_name'] : '' }}</td>
             <td colspan="2"></td>
             <td colspan="3" style="{{ isset($export['shrinkageGroupData'][0]) ? 'border: 1px solid black;' : '' }}">{{ isset($export['shrinkageGroupData'][0]) ? $export['shrinkageGroupData'][0] : '' }}</td>
             <td></td>
@@ -51,25 +51,13 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
         </tr>
         <tr>
             <td colspan="4"></td>
-            <td style="background-color: #ffc000">{{ isset($export['po_data'][0]) ? $export['po_data'][0]['order_code'] : '' }}</td>
-            <td style="background-color: #ffc000">{{ isset($export['po_data'][1]) ? $export['po_data'][1]['order_code'] : '' }}</td>
-            <td style="background-color: #ffc000">{{ isset($export['po_data'][2]) ? $export['po_data'][2]['order_code'] : '' }}</td>
-            <td style="background-color: #ffc000">{{ isset($export['po_data'][3]) ? $export['po_data'][3]['order_code'] : '' }}</td>
-            <td style="background-color: #ffc000">{{ isset($export['po_data'][4]) ? $export['po_data'][4]['order_code'] : '' }}</td>
+            <td style="{{ isset($export['po_data'][0]) ? 'background-color: #ffc000' : '' }}">{{ isset($export['po_data'][0]) ? $export['po_data'][0]['order_code'] : '' }}</td>
+            <td style="{{ isset($export['po_data'][1]) ? 'background-color: #ffc000' : '' }}">{{ isset($export['po_data'][1]) ? $export['po_data'][1]['order_code'] : '' }}</td>
+            <td style="{{ isset($export['po_data'][2]) ? 'background-color: #ffc000' : '' }}">{{ isset($export['po_data'][2]) ? $export['po_data'][2]['order_code'] : '' }}</td>
+            <td style="{{ isset($export['po_data'][3]) ? 'background-color: #ffc000' : '' }}">{{ isset($export['po_data'][3]) ? $export['po_data'][3]['order_code'] : '' }}</td>
+            <td style="{{ isset($export['po_data'][4]) ? 'background-color: #ffc000' : '' }}">{{ isset($export['po_data'][4]) ? $export['po_data'][4]['order_code'] : '' }}</td>
             <td colspan="2"></td>
             <td colspan="3" style="{{ isset($export['shrinkageGroupData'][2]) ? 'border: 1px solid black;' : '' }}">{{ isset($export['shrinkageGroupData'][2]) ? $export['shrinkageGroupData'][2] : '' }}</td>
-            <td colspan="5"></td>
-        </tr>
-        <tr>
-            <td colspan="11"></td>
-            <td colspan="3" style="{{ isset($export['shrinkageGroupData'][3]) ? 'border: 1px solid black;' : '' }}">{{ isset($export['shrinkageGroupData'][3]) ? $export['shrinkageGroupData'][3] : '' }}</td>
-            <td colspan="2"></td>
-            <td colspan="2"></td>
-            <td></td>
-        </tr>
-        <tr>
-            <td colspan="11"></td>
-            <td colspan="3" style="{{ isset($export['shrinkageGroupData'][4]) ? 'border: 1px solid black;' : '' }}">{{ isset($export['shrinkageGroupData'][4]) ? $export['shrinkageGroupData'][4] : '' }}</td>
             <td colspan="5"></td>
         </tr>
         <tr>
@@ -81,7 +69,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td>{{ isset($export['po_data'][3]) ? $export['po_data'][3]['order_qty'] . ' pcs' : '' }}</td>
             <td>{{ isset($export['po_data'][4]) ? $export['po_data'][4]['order_qty'] . ' pcs' : '' }}</td>
             <td colspan="2"></td>
-            <td colspan="3" style="{{ isset($export['shrinkageGroupData'][5]) ? 'border: 1px solid black;' : '' }}">{{ isset($export['shrinkageGroupData'][5]) ? $export['shrinkageGroupData'][5] : '' }}</td>
+            <td colspan="3" style="{{ isset($export['shrinkageGroupData'][3]) ? 'border: 1px solid black;' : '' }}">{{ isset($export['shrinkageGroupData'][3]) ? $export['shrinkageGroupData'][3] : '' }}</td>
             <td colspan="2"></td>
             <td colspan="2"></td>
             <td></td>
@@ -95,6 +83,16 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td>{{ isset($export['po_data'][3]) ? $export['po_data'][3]['ex_fty_date'] : '' }}</td>
             <td>{{ isset($export['po_data'][4]) ? $export['po_data'][4]['ex_fty_date'] : '' }}</td>
             <td colspan="2"></td>
+            <td colspan="3" style="{{ isset($export['shrinkageGroupData'][4]) ? 'border: 1px solid black;' : '' }}">{{ isset($export['shrinkageGroupData'][4]) ? $export['shrinkageGroupData'][4] : '' }}</td>
+            <td colspan="5"></td>
+        </tr>
+        <tr>
+            <td colspan="11"></td>
+            <td colspan="3" style="{{ isset($export['shrinkageGroupData'][5]) ? 'border: 1px solid black;' : '' }}">{{ isset($export['shrinkageGroupData'][5]) ? $export['shrinkageGroupData'][5] : '' }}</td>
+            <td colspan="5"></td>
+        </tr>
+        <tr>
+            <td colspan="11"></td>
             <td colspan="3" style="{{ isset($export['shrinkageGroupData'][6]) ? 'border: 1px solid black;' : '' }}">{{ isset($export['shrinkageGroupData'][6]) ? $export['shrinkageGroupData'][6] : '' }}</td>
             <td colspan="5"></td>
         </tr>

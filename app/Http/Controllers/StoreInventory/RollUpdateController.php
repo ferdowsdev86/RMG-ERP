@@ -1356,35 +1356,56 @@ class RollUpdateController extends Controller
         $afterColorGrpIds = $data['inspection_data']->pluck('aw_clr_id')->unique()->toArray();
 
         $gateIns = $data['inspection_data']->pluck('gi_id')->unique()->toArray();
-        $clrNames = $data['inspection_data']->pluck('aw_clr_name')->unique()->toArray();
+        $clrNames = null_clean_array($data['inspection_data']->pluck('aw_clr_name')->unique()->toArray());
         $clrIds = $data['inspection_data']->pluck('referance_clr_id')->unique()->toArray();
         $clrCodes = $data['inspection_data']->pluck('aw_clr_code')->unique()->toArray();
         $styles = $data['inspection_data']->pluck('stl_id')->unique()->toArray();
-        $stylesFromCache = style_by_id();
+        $arts = null_clean_array($data['inspection_data']->pluck('art_id')->unique()->toArray());
+        // $stylesFromCache = style_by_id();
         $styleNames = [];
         
-        $nullStlKey = array_search(null, $styles);
-        // dd($nullStlKey >= 0);
-        if ($nullStlKey >= 0) {
-            unset($styles[$nullStlKey]);
+        $styles = null_clean_array($styles);
+        if (isset($styles[0])) {
+            $filename .= 'Stl-' . DB::table("mr_style")->select('stl_no')->where('stl_id', $styles[0])->first()->stl_no;
         }
-        if (count($styles) > 0) {
-            collect($styles)->map(function ($stlId) use ($stylesFromCache, &$styleNames) {
-                $styleNames[] = Str::slug($stylesFromCache[$stlId]['stl_no']);
-            })->toArray();
+        // $nullStlKey = array_search(null, $styles);
+        // // dd($nullStlKey >= 0);
+        // if ($nullStlKey >= 0) {
+        //     unset($styles[$nullStlKey]);
+        // }
+        // if (count($styles) > 0) {
+        //     collect($styles)->map(function ($stlId) use ($stylesFromCache, &$styleNames) {
+        //         dd($stylesFromCache[$stlId]);
+        //         $styleNames[] = Str::slug($stylesFromCache[$stlId]['stl_no']);
+        //     })->toArray();
+        // }
+        
+        // unset($stylesFromCache);
+        // $filename .= implode('-', $styleNames);
+        // $filename .= '-' . $data['inspection_data']->first()->package;
+        // $filename .= implode('-', $clrNames);
+
+        // $filename .= $styleNames[0];
+        $filename .= '-Pkg-' . $data['inspection_data']->first()->package;
+        $filename .= '-Clr-' . $clrNames[0] ?? '';
+        if (isset($arts[0])) {
+            $filename .= '-Art-' . DB::table("mr_article")->select('art_name')->where('id', $arts[0])->first()->art_name;
         }
         
-        unset($stylesFromCache);
-        $filename .= implode('-', $styleNames);
-        $filename .= '-' . $data['inspection_data']->first()->package;
-        $filename .= implode('-', $clrNames);
-        $articleFromCache = article_by_id();
-        $articleNames = [];
-        $data['inspection_data']->pluck('art_id')->unique()->map(function ($a) use ($articleFromCache, &$articleNames) {
-            $articleNames[] = str_replace('/', '-', $articleFromCache[$a]->art_name);
-        });
-        unset($articleFromCache);
-        $filename .= '-' . implode('-', $articleNames);
+        $filename = str_replace('/', '', $filename);
+        // dd($filename);
+        // $articleFromCache = article_by_id();
+        // $articleNames = [];
+        // $data['inspection_data']->pluck('art_id')->unique()->map(function ($a) use ($articleFromCache, &$articleNames) {
+        //     $articleNames[] = str_replace('/', '-', $articleFromCache[$a]->art_name);
+        // });
+        // unset($articleFromCache);
+        
+        // $filename .= implode('-', $styleNames);
+        // $filename .= '-' . $data['inspection_data']->first()->package;
+        // $filename .= implode('-', $clrNames);
+
+        // $filename .= $clrNames[0];
 
         $orderList = array_unique($data['inspection_data']->pluck('order_code')->toArray());
 

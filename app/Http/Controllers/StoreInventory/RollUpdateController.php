@@ -585,7 +585,7 @@ class RollUpdateController extends Controller
             $getOrder = DB::table('mr_order_entry as o')
                 ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
                 ->whereIn('o.order_id', $ordIds)
-                ->select('o.order_code', 'o.order_id', 'o.mr_style_stl_id as stl_id', 's.stl_no', 'o.order_qty', 'o.order_delivery_date')
+                ->select('o.order_code', 'o.order_id', 'o.mr_style_stl_id as stl_id', 's.stl_no', 'o.order_qty', 'o.order_delivery_date', 's.mr_season_se_id as se_id')
                 ->get()
                 ->keyBy('order_id');
 
@@ -1352,41 +1352,65 @@ class RollUpdateController extends Controller
 
         $data['inspection_data'] = $query->get();
 
+        $data['challan_nos'] = implode(', ', $data['inspection_data']->pluck('challan_no')->unique()->toArray());
+        $data['packages'] = implode(' Rolls, ', $data['inspection_data']->pluck('package')->unique()->toArray());
+
         // dd($data['inspection_data']);
 
         $filename = '';
         $afterColorGrpIds = $data['inspection_data']->pluck('aw_clr_id')->unique()->toArray();
 
         $gateIns = $data['inspection_data']->pluck('gi_id')->unique()->toArray();
-        $clrNames = $data['inspection_data']->pluck('aw_clr_name')->unique()->toArray();
+        $clrNames = null_clean_array($data['inspection_data']->pluck('aw_clr_name')->unique()->toArray());
         $clrIds = $data['inspection_data']->pluck('referance_clr_id')->unique()->toArray();
         $clrCodes = $data['inspection_data']->pluck('aw_clr_code')->unique()->toArray();
         $styles = $data['inspection_data']->pluck('stl_id')->unique()->toArray();
-        $stylesFromCache = style_by_id();
+        $arts = null_clean_array($data['inspection_data']->pluck('art_id')->unique()->toArray());
+        // $stylesFromCache = style_by_id();
         $styleNames = [];
         
-        $nullStlKey = array_search(null, $styles);
-        // dd($nullStlKey >= 0);
-        if ($nullStlKey >= 0) {
-            unset($styles[$nullStlKey]);
+        $styles = null_clean_array($styles);
+        if (isset($styles[0])) {
+            $filename .= 'Stl-' . DB::table("mr_style")->select('stl_no')->where('stl_id', $styles[0])->first()->stl_no;
         }
-        if (count($styles) > 0) {
-            collect($styles)->map(function ($stlId) use ($stylesFromCache, &$styleNames) {
-                $styleNames[] = Str::slug($stylesFromCache[$stlId]['stl_no']);
-            })->toArray();
+        // $nullStlKey = array_search(null, $styles);
+        // // dd($nullStlKey >= 0);
+        // if ($nullStlKey >= 0) {
+        //     unset($styles[$nullStlKey]);
+        // }
+        // if (count($styles) > 0) {
+        //     collect($styles)->map(function ($stlId) use ($stylesFromCache, &$styleNames) {
+        //         dd($stylesFromCache[$stlId]);
+        //         $styleNames[] = Str::slug($stylesFromCache[$stlId]['stl_no']);
+        //     })->toArray();
+        // }
+        
+        // unset($stylesFromCache);
+        // $filename .= implode('-', $styleNames);
+        // $filename .= '-' . $data['inspection_data']->first()->package;
+        // $filename .= implode('-', $clrNames);
+
+        // $filename .= $styleNames[0];
+        $filename .= '-Pkg-' . $data['inspection_data']->first()->package;
+        $filename .= '-Clr-' . $clrNames[0] ?? '';
+        if (isset($arts[0])) {
+            $filename .= '-Art-' . DB::table("mr_article")->select('art_name')->where('id', $arts[0])->first()->art_name;
         }
         
-        unset($stylesFromCache);
-        $filename .= implode('-', $styleNames);
-        $filename .= '-' . $data['inspection_data']->first()->package;
-        $filename .= implode('-', $clrNames);
-        $articleFromCache = article_by_id();
-        $articleNames = [];
-        $data['inspection_data']->pluck('art_id')->unique()->map(function ($a) use ($articleFromCache, &$articleNames) {
-            $articleNames[] = str_replace('/', '-', $articleFromCache[$a]->art_name);
-        });
-        unset($articleFromCache);
-        $filename .= '-' . implode('-', $articleNames);
+        $filename = str_replace('/', '', $filename);
+        // dd($filename);
+        // $articleFromCache = article_by_id();
+        // $articleNames = [];
+        // $data['inspection_data']->pluck('art_id')->unique()->map(function ($a) use ($articleFromCache, &$articleNames) {
+        //     $articleNames[] = str_replace('/', '-', $articleFromCache[$a]->art_name);
+        // });
+        // unset($articleFromCache);
+        
+        // $filename .= implode('-', $styleNames);
+        // $filename .= '-' . $data['inspection_data']->first()->package;
+        // $filename .= implode('-', $clrNames);
+
+        // $filename .= $clrNames[0];
 
         $orderList = array_unique($data['inspection_data']->pluck('order_code')->toArray());
 
@@ -1571,25 +1595,65 @@ class RollUpdateController extends Controller
         
         // dd($orderIdList);
 
-        $orderIdList = collect($request->order_clr_info)->pluck('order_id')->unique()->toArray();
-        $orderFromDB = DB::table('mr_order_entry')->select('order_id', 'order_delivery_date')->whereIN('order_id', $orderIdList)->get()->keyBy('order_id')->toArray();
+        $orderIdList = $data['inspection_data']->pluck('order_id')->unique()->values()->toArray();
+        
+        $orderIdList = null_clean_array($orderIdList);
+        
+        // $orderIdList = collect($request->order_clr_info)->pluck('order_id')->unique()->toArray();
+        // $orderFromDB = DB::table('mr_order_entry')->select('order_id', 'order_delivery_date')->whereIN('order_id', $orderIdList)->get()->keyBy('order_id')->toArray();
         // dd($orderFromDB);
-
+        $clrs = $data['inspection_data']->pluck('aw_clr_id')->unique()->values()->toArray();
+        // dd($request->all());
         $poData = [];
-
-        // $orderList = [];
-        // dd($request->order_clr_info);
-        collect($request->order_clr_info)->map(function ($order) use (&$poData, $orderFromDB) {
-            collect($order['clr_data'])->map(function ($clr) use ($order, &$poData, $orderFromDB) {
-                $poData[] = [
-                    'order_code' => $order['order_code'],
-                    'clr_name' => $clr['clr_name'],
-                    'clr_qty' => $clr['clr_qty'],
-                    'order_qty' => $order['order_qty'],
-                    'ex_fty_date' => isset($orderFromDB[$order['order_id']]) ? $orderFromDB[$order['order_id']]->order_delivery_date: '',
-                ];
+        $order_clr_info = $request->order_clr_info;
+        $seasons = [];
+        // dd($orderIdList);
+        collect($orderIdList)->map(function($orderId) use ($order_clr_info, $clrs, &$poData, &$seasons) {
+            collect($clrs)->map(function ($clr) use ($order_clr_info, $orderId, &$poData, &$seasons) {
+                $clrInfo = collect($order_clr_info[$orderId]['clr_data'])->keyBy('clr_id');
+                if (isset($order_clr_info[$orderId]['se_id'])) {
+                    $seasons[] = $order_clr_info[$orderId]['se_id'];
+                }
+                
+                if (isset($clrInfo[$clr])) {
+                    if (isset($order_clr_info[$orderId])) {
+                        $poData[] = [
+                            'order_code' => $order_clr_info[$orderId]['order_code'],
+                            'clr_name' => $clrInfo[$clr]['color'] ?? $clrInfo[$clr]['clr_name'],
+                            'clr_qty' => $clrInfo[$clr]['clr_qty'] ?? 0,
+                            'order_qty' => $order_clr_info[$orderId]['order_qty'] ?? 0,
+                            'ex_fty_date' => $order_clr_info[$orderId]['order_delivery_date'] ?? null,
+                        ];
+                    }
+                } else {
+                    $poData[] = [
+                        'order_code' => $order_clr_info[$orderId]['order_code'],
+                        'clr_name' => '-',
+                        'clr_qty' => $order_clr_info[$orderId]['order_qty'] ?? 0,
+                        'order_qty' => $order_clr_info[$orderId]['order_qty'] ?? 0,
+                        'ex_fty_date' => $order_clr_info[$orderId]['order_delivery_date'] ?? null,
+                    ];
+                }
             });
+            
         });
+
+        $data['season'] = null;
+        if (isset($seasons[0])) {
+            $data['season'] = season_by_id()[$seasons[0]]->se_name ?? null;
+        }
+        
+        // collect($request->order_clr_info)->map(function ($order) use (&$poData, $orderFromDB) {
+        //     collect($order['clr_data'])->map(function ($clr) use ($order, &$poData, $orderFromDB) {
+        //         $poData[] = [
+        //             'order_code' => $order['order_code'],
+        //             'clr_name' => $clr['clr_name'],
+        //             'clr_qty' => $clr['clr_qty'],
+        //             'order_qty' => $order['order_qty'],
+        //             'ex_fty_date' => isset($orderFromDB[$order['order_id']]) ? $orderFromDB[$order['order_id']]->order_delivery_date: '',
+        //         ];
+        //     });
+        // });
         // dd($poData);
         // $orderData = collect($request->order_data)->map(function ($order) use (&$poData, $orderFromDB) {
         //     $data = json_decode($order, true);
@@ -1616,7 +1680,8 @@ class RollUpdateController extends Controller
         //     return $serial > 0 ? false : $x;
         // })->filter();
         // // dd($data);
-        $filename = Str::random(9) . Str::random(11) .'.xlsx';
+        $filename .= '.xlsx';
+        // $filename = Str::random(9) . Str::random(11) .'.xlsx';
 
         $path = Str::random(40);
 

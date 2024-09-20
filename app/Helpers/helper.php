@@ -2413,3 +2413,19 @@ if(!function_exists('pi_by_id')){
         });
     }
 }
+
+if (!function_exists('null_clean_array')) {
+    function null_clean_array(array $array) {
+        $nullStrKey = array_search('null', $array);
+        if ($nullStrKey !== false) {
+            unset($array[$nullStrKey]);
+        }
+        
+        $nullKey = array_search(null, $array);
+        if ($nullKey !== false) {
+            unset($array[$nullKey]);
+        }
+
+        return collect($array)->values()->toArray();
+    }
+}

@@ -278,10 +278,10 @@
                                     <select name="chart_of_account_id[]" class="form-control chart_of_account_id select2" onchange="Entries()">{!! $chartOfAccountsOptions !!}</select>
                                 </td>
                                 <td>
-                                    <input type="number" min="0" step="any" name="debit[]" class="form-control debit text-right" onchange="debitChanged($(this))" onkeyup="debitChanged($(this))" value="0">
+                                    <input type="number" min="0" step="any" name="debit[]" class="form-control debit text-right" onchange="debitChanged($(this))" onkeyup="debitChanged($(this))">
                                 </td>
                                 <td>
-                                    <input type="number" min="0" step="any" name="credit[]" class="form-control credit text-right" onchange="creditChanged($(this))" onkeyup="creditChanged($(this))" value="0">
+                                    <input type="number" min="0" step="any" name="credit[]" class="form-control credit text-right" onchange="creditChanged($(this))" onkeyup="creditChanged($(this))">
                                 </td>
 
                                 <td class="text-center">
@@ -310,7 +310,7 @@
     function debitChanged(element) {
         var debit = (element.val() != ""  ? parseFloat(element.val()) : parseFloat(0));
         if(debit > 0){
-            element.parent().parent().find('.credit').val(0);
+            element.parent().parent().find('.credit').val("");
         }
         calculation();
     }
@@ -318,7 +318,7 @@
     function creditChanged(element) {
         var credit = (element.val() != ""  ? parseFloat(element.val()) : parseFloat(0));
         if(credit > 0){
-            element.parent().parent().find('.debit').val(0);
+            element.parent().parent().find('.debit').val("");
         }
         calculation();
     }

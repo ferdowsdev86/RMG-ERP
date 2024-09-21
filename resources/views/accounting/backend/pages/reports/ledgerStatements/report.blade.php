@@ -15,14 +15,14 @@
         <th colspan="3">Ledger</th>
         <th>From</th>
         <th>To</th>
-        <th colspan="4" class="text-right">Opening Balance</th>
+        <th class="text-right">Opening Balance</th>
     </tr>
     <tr>
         <td colspan="3">{{ '['.$account->accountGroup->code.'] '.$account->accountGroup->name }}</td>
         <td colspan="3">{{ '['.$account->code.'] '.$account->name }}</td>
         <td>{{ $from }}</td>
         <td>{{ $to }}</td>
-        <td colspan="4" class="text-right">
+        <td class="text-right">
             {{ @$currency->symbol }} {{ $global_balance }} {{-- @$opening_balance['balance'] --}}
         </td>
     </tr>
@@ -34,9 +34,9 @@
         <td style="width: 10%"><strong>Ledger</strong></td>
         <td style="width: 10%"><strong>Supplier</strong></td>
         <td style="width: 8%"><strong>Type</strong></td>
-        <td style="width: 7%" class="text-right"><strong>Currency</strong></td>
+        <!-- <td style="width: 7%" class="text-right"><strong>Currency</strong></td>
         <td style="width: 9%" class="text-right"><strong>Debit</strong></td>
-        <td style="width: 9%" class="text-right"><strong>Credit</strong></td>
+        <td style="width: 9%" class="text-right"><strong>Credit</strong></td> -->
         <td style="width: 9%" class="text-right"><strong>Debit ({{ @$currency->code }})</strong></td>
         <td style="width: 9%" class="text-right"><strong>Credit ({{ @$currency->code }})</strong></td>
         <td style="width: 14%" class="text-right"><strong>Closing Balance ({{ @$currency->code }})</strong></td>
@@ -51,7 +51,7 @@
             $closing_balance = 0; //@$opening_balance['balance'];                
         @endphp
         <tr>
-            <td colspan="12">
+            <td colspan="9">
             @foreach($units as $unit_name)
                 @if($unit_ids[$i] == $unit_name->hr_unit_id)
                     <h4 class="py-2 font-weight-bold">
@@ -101,9 +101,9 @@
             {{ getEntryVendor($entry) }}
         </td>
         <td>{{ $entry->entryType ? $entry->entryType->name : '' }}</td>
-        <td class="text-center">{{ @$entry->exchangeRate->currency->code }}</td>
+        <!-- <td class="text-center">{{ @$entry->exchangeRate->currency->code }}</td>
         <td class="text-right">{{ $debit > 0 ? systemMoneyFormat($debit) : '' }}</td>
-        <td class="text-right">{{ $credit > 0 ? systemMoneyFormat($credit) : '' }}</td>
+        <td class="text-right">{{ $credit > 0 ? systemMoneyFormat($credit) : '' }}</td> -->
         <td class="text-right">{{ $debit > 0 ? systemMoneyFormat($debit*$exchangeRate) : '' }}</td>
         <td class="text-right">{{ $credit > 0 ? systemMoneyFormat($credit*$exchangeRate) : '' }}</td>
         <td class="text-right">
@@ -118,7 +118,7 @@
     $grand_credit += $total_credit > 0 ? $total_credit : 0;
     @endphp
     <tr>
-        <td colspan="9" class="text-right"><strong>Balance: ({{ @$currency->code }})</strong></td>
+        <td colspan="6" class="text-right"><strong>Balance: ({{ @$currency->code }})</strong></td>
         <td class="text-right"><strong>{{ $total_debit > 0 ? systemMoneyFormat($total_debit) : '' }}</strong></td>
         <td class="text-right"><strong>{{ $total_credit > 0 ? systemMoneyFormat($total_credit) : '' }}</strong></td>
         <td class="text-right"><strong>{{ systemMoneyFormat($closing_balance) }}</strong></td>
@@ -127,13 +127,13 @@
     @endif
     
     <tr>
-        <td colspan="9" class="text-right"><strong>Grand Total</strong></td>
+        <td colspan="6" class="text-right"><strong>Grand Total</strong></td>
         <td class="text-right"><strong>{{ $grand_debit > 0 ? systemMoneyFormat($grand_debit) : '' }}</strong></td>
         <td class="text-right"><strong>{{ $grand_credit > 0 ? systemMoneyFormat($grand_credit) : '' }}</strong></td>
         <td></td>
     </tr>
     <tr>
-        <td colspan="9" class="text-right"><strong>Closing Balance</strong></td>
+        <td colspan="6" class="text-right"><strong>Closing Balance</strong></td>
         <td></td>
         <td></td>
         <td class="text-right"><strong>{{ systemMoneyFormat($global_balance) }}</strong></td>

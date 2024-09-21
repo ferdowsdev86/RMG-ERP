@@ -151,7 +151,7 @@
                                 <div class="col-md-12">
                                     <table class="table table-bordered table-sm">
                                         <tbody>
-                                            <tr v-for="(data,i) in entry.json_details" :key="i">
+                                            <tr v-for="(data,i) in entries[0].json_details" :key="i">
                                             <td class="font-weight-bold text-left" style="width: 40%;">{{ data.key }}</td>
                                             <td class="font-weight-bold text-center" style="width:5%;">:</td>
                                             <td class="text-left" style="width: 44%;">{{ data.value }}</td>
@@ -187,12 +187,14 @@ export default {
         showJsonData()
         {
             this.jsonDataModal = true;
+            //console.log(this.entries[0].json_details);
         },
         async getJournal() {
             await axios.post(`/pms/accounts/payment-journal`,{entry_ids:this.item})
                 .then(response => {
                     this.entries = response.data;
                     this.loader = false;
+                    //console.log(this.entries);
                 })
                 .catch(error => {
                     console.log(error)

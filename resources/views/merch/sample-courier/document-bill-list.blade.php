@@ -16,7 +16,22 @@ label.custom-input-label{
 }
 input::placeholder {
     -size: 13px;
-}    
+}
+.bg-aliceblue{
+    background: aliceblue;
+}
+.fs-14{
+    font-size: 14px;
+}
+.fade2 {
+    transform: scale(0.9);
+    opacity: 0;
+    transition: all .2s linear;
+}
+.fade2.show {
+    opacity: 1;
+    transform: scale(1);
+}
 </style>
 @endpush
 <div class="main-content">
@@ -279,6 +294,25 @@ input::placeholder {
             </div>
         </div>
     </div>
+</div>
+
+<div class="modal fade2" id="courier_document_details_view" tabindex="-1" role="dialog" aria-labelledby="courier_document_details_viewLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+        <div class="modal-header py-2 bg-lightblue align-items-center">
+            <h3 class="modal-title font-weight-bold" id="courier_document_details_viewLabel">
+                <i class="fa fa-eye"></i> Courier Document View
+            </h3>
+            <i class="fa fa-times-circle text-danger close fa-2x cursor-pointer opacity-1" data-dismiss="modal" aria-label="Close"></i>
+            <!-- <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button> -->
+      </div>
+      <div class="modal-body">
+        
+      </div>
+    </div>
+  </div>
 </div>
 
 <div class="modal right fade" id="sacr-modal-view" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="right_modal_navbar">
@@ -620,18 +654,18 @@ $(document).on("click", ".courier-document-view", function(){
         url: "{{ url('merch/courier-document-view') }}/"+id,
         method: "GET",
         beforeSend: function(){
-            $("#sacr-modal-view").modal('show');
-            $("#sacr-modal-view .modal-body").html(loaderContent);
+            $("#courier_document_details_view").modal();
+            $("#courier_document_details_view .modal-body").html(loaderContent);
         },
         success: function(rsp){
             console.log(rsp);
             var order_details = $.parseJSON(rsp.order_json_data);
             var total_qty = 0;
             var order_codes = 
-                "<tr class='text-center bg-secondary'>\
-                    <td>Order Code</td>\
-                    <td>Style</td>\
-                    <td>Order Qty</td>\
+                "<tr class='text-center bg-aliceblue'>\
+                    <th class='py-1' width='150'>Order Code</th>\
+                    <th class='py-1'>Style</th>\
+                    <th class='py-1' width='100'>Order Qty</th>\
                 </tr>";
             $(order_details).each(function(){
                 //"[{"order_id":"11722","order_code":"24WISAN071","stl_no":"CSJ50 (WSCE-2358)","order_qty":"20"}]"
@@ -652,62 +686,47 @@ $(document).on("click", ".courier-document-view", function(){
                 <td class="text-center font-weight-bold">'+ total_qty +'</td>\
             </tr>';
 
-            var sts = '';
-            if(rsp.status == 1){
-                sts = '<label class="badge badge-warning">Sent to HOD</label>';
-            } else if(rsp.status == 2){
-                sts = '<label class="badge badge-danger">HOD Rejected</label>';
-            } else if(rsp.status == 3){
-                sts = '<label class="badge badge-success">HOD Approved</label>';
-            } else if(rsp.status == 4){
-                sts = '<label class="badge badge-warning">Sent to Audit</label>';
-            } else if(rsp.status == 5){
-                sts = '<label class="badge badge-danger">Audit Rejected</label>';
-            } else if(rsp.status == 6){
-                sts = '<label class="badge badge-success">Audit Approved</label>';
-            } else if(rsp.status == 7){
-                sts = '<label class="badge badge-danger">Finance Rejected</label>';
-            } else if(rsp.status == 8){
-                sts = '<label class="badge badge-success">Finance Approved</label>';
-            } else if(rsp.status == 9){
-                sts = '<label class="badge badge-success">Documment Bill Settled</label>';
-            } else {
-                sts = '<label class="badge badge-primary p-2">Documment Initiated</label>';
-            }
-
             var cont = 
-            '<div class="form-group row mb-0">\
-                <label class="col-lg-2 col-2 font-weight-bold">Unit</label>\
-                <div class="col-lg-4 col-4">'+ rsp.shipper +'</div>\
-                <label class="col-lg-2 col-2 font-weight-bold">Buyer</label>\
-                <div class="col-lg-4 col-4">'+ rsp.buyer +'</div>\
+            '<div class="form-group row">\
+                <div class="col-lg-12">\
+                    <table class="table table-bordered mb-0">\
+                        <tr>\
+                            <td class="font-weight-bold bg-aliceblue" width="150">Shipper</td>\
+                            <td>'+ rsp.shipper +'</td>\
+                        </tr>\
+                        <tr>\
+                            <td class="font-weight-bold bg-aliceblue" width="150">Buyer</td>\
+                            <td>'+ rsp.buyer +'</td>\
+                        </tr>\
+                        <tr>\
+                            <td class="font-weight-bold bg-aliceblue" width="150">Courier</td>\
+                            <td>'+ rsp.courier +'</td>\
+                        </tr>\
+                        <tr>\
+                            <td class="font-weight-bold bg-aliceblue" width="150">Destination</td>\
+                            <td>'+ rsp.country +'</td>\
+                        </tr>\
+                        <tr>\
+                            <td class="font-weight-bold bg-aliceblue" width="150">Way Bill Number</td>\
+                            <td>'+ (rsp.way_bill_number ?? '-') +'</td>\
+                        </tr>\
+                        <tr>\
+                            <td class="font-weight-bold bg-aliceblue">Buyer Address</td>\
+                            <td>'+ rsp.address +'</td>\
+                        </tr>\
+                    </table>\
+                </div>\
             </div>\
             <div class="form-group row mb-0">\
-                <label class="col-lg-2 col-2 font-weight-bold">Courier</label>\
-                <div class="col-lg-4 col-4">'+ rsp.courier +'</div>\
-                <label class="col-lg-2 col-2 font-weight-bold">Destination</label>\
-                <div class="col-lg-4 col-4">'+ rsp.country +'</div>\
-            </div>\
-            <div class="form-group row mb-0">\
-                <label class="col-lg-2 col-2 font-weight-bold">Way Bill Number</label>\
-                <div class="col-lg-4 col-4">'+ (rsp.way_bill_number ?? '-') +'</div>\
-                <label class="col-lg-2 col-2 font-weight-bold">Buyer Address</label>\
-                <div class="col-lg-4 col-4">'+ rsp.address +'</div>\
-            </div>\
-            <div class="form-group row mb-0">\
-                <div class="col-lg-12"><table class="table table-bordered">'+order_codes+'</table></div>\
+                <div class="col-lg-12"><table class="table table-bordered fs-14">'+order_codes+'</table></div>\
             </div>';
-
-            $("#sacr-modal-view").modal('show');
-            $("#sacr-modal-view .modal-body").html(cont).addClass('text-left').removeClass('text-center');
+            
+            $("#courier_document_details_view .modal-body").html(cont).addClass('text-left').removeClass('text-center');
         },
         error: function(err){
             console.log(err);
         }
     });
-
-    //$("#sacr-modal-view").modal('show');
-    //$("#sacr-modal-view").find("#id").val(id);
 });
 
 $.ajaxSetup({
@@ -900,6 +919,14 @@ $(document).on("click", ".check-all", function(){
   } else {
     $(".check-single").prop("checked", false);
   }
+});
+
+function afterModalTransition(e) {
+  e.setAttribute("style", "display: none !important;");
+}
+
+$('#courier_document_details_view').on('hide.bs.modal', function (e) {
+	setTimeout( () => afterModalTransition(this), 200);
 });
 </script>
 @endpush

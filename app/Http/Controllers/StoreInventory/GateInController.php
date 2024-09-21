@@ -606,19 +606,27 @@ class GateInController extends Controller
                 if(FabricColor::where('gi_id', $gate_in_id)->count() == 0)
                 {
                     $packing_data = CommercialFabricColor::with('rolls')->where('import_master_id',$master_data->id)->orderBy('id','asc')->get();
-                    $inspection_result_data = collect($packing_data)->pluck('article_id','pm_clr_id')->toArray();
+                    $inspection_result_data = collect($packing_data)->map(function($clr) {
+
+                        return (Object)[
+                            'gkey' => $clr['pm_clr_id'] .'_'. $clr['article_id'],
+                            'clr_id' => $clr['pm_clr_id'],
+                            'art_id' => $clr['article_id'],
+                        ];
+                    });
+                    // ->pluck('article_id','pm_clr_id')->toArray();
                     $inspection_result = [];
-                    foreach ($inspection_result_data as $clr_id => $art_id) {
+                    foreach ($inspection_result_data as $value) {
                         $inspectionData = InspectionResult::create([
                             'gi_id' => $gate_in_id,
                             'unit_id' => auth()->user()->unit_permissions()[0]??1,
-                            'clr_id' => $clr_id,
-                            'art_id' => $art_id,
+                            'clr_id' => $value['clr_id'],
+                            'art_id' => $value['art_id'],
                             'created_by' => $createdBy
                         ]);
                         if($inspectionData)
                         {
-                            $inspection_result[$clr_id][$art_id] = $inspectionData->id;
+                            $inspection_result[$value->clr_id.'_'.$value->art_id] = $inspectionData->id;
                         }
                     }
 
@@ -661,7 +669,7 @@ class GateInController extends Controller
                                                     'roll_no_unique' => $maxUniqueNumber,
                                                     'created_by' => $createdBy,
                                                     'art_id' => $value->article_id,
-                                                    'inspection_result_id' => $inspection_result[$value->pm_clr_id][$value->article_id],
+                                                    'inspection_result_id' => $inspection_result[$value->pm_clr_id.'_'.$value->article_id],
                                                     'aw_clr_id' => $color->pm_clr_id,
                                                     'aw_clr_name' => $color->pm_clr_name,
                                                     'aw_clr_addt_name' => $color->pm_clr_addt_name,

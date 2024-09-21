@@ -249,6 +249,7 @@ class PurchaseController extends BaseController
                 'gross_price' => $purchaseOrder->gross_price,
                 'amend_date' => date('Y-m-d',strtotime($purchaseOrder->po_date)),
                 'approval_status' => 0,
+                'remarks' => '',
                 'products' => collect($purchaseOrder->relPurchaseOrderItems)->map(function($q) use ($id) {
                     return (Object)[
                         'id' => $q->id,
@@ -287,6 +288,7 @@ class PurchaseController extends BaseController
                     'gross_price' => $value->gross_price,
                     'amend_date' => $value->amend_date,
                     'approval_status' => $value->approval_status,
+                    'remarks' => $value->remarks,
                     'products' => collect($amend_product[$value->id])->map(function($q) use ($id) {
                         return (Object)[
                             'id' => $q->id,
@@ -339,7 +341,7 @@ class PurchaseController extends BaseController
                     {
                         $po_amend->update(collect($amend)->only([
                             "po_id","amend_no","total_price","discount_percentage",
-                            "discount","vat_percentage","vat", "gross_price","amend_date"
+                            "discount","vat_percentage","vat", "gross_price","amend_date","remarks"
                         ])->merge(["lock_status" => $po_amend->lock_status != 1 ?  ($request->type == 2 ? 1 : 0) : $po_amend->lock_status,'updated_by' => auth()->user()->id])->all());
                     }else{
                         $flag = true;
@@ -347,7 +349,7 @@ class PurchaseController extends BaseController
                 }else{
                     $po_amend = PurchaseOrderAmend::create(collect($amend)->only([
                         "po_id","amend_no","total_price","discount_percentage",
-                        "discount","vat_percentage","vat", "gross_price","amend_date"
+                        "discount","vat_percentage","vat", "gross_price","amend_date","remarks"
                     ])->merge(["lock_status" => $request->type == 2 ? 1 : 0,'created_by' => auth()->user()->id])->all());
                 }
                 if($first_amend == $key)

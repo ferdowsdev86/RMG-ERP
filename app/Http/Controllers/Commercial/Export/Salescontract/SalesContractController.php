@@ -518,7 +518,10 @@ class SalesContractController extends Controller
         }
 
         $amend = SalesContractAmend::where('cm_sales_contract_id', $id)
-            ->get()->keyBy('id');
+        ->where('lock_status',1)
+        ->orderBy('id','asc')
+        ->get()
+        ->keyBy('id');
         $data['total_qty'] = collect($amend)->sum('contract_qty');
         $data['total_value'] = collect($amend)->sum('contract_value');
 
@@ -528,6 +531,10 @@ class SalesContractController extends Controller
         $data['branch'] = Branch::where('status', 1)->get();
 
         $data['file'] = DB::table('cm_file')->select('id', 'file_no')->get();
+        $data['amend'] = $amend;
+        $data['hs_codes'] = DB::table('mbmcomm.garment_hs_code')->select('id','hs_code')->get();
+
+        // dd($data['sales'],$data['amend']);
         // $data['currency_mode']=collect(currency_mode())->map(function ($value,$key) {
         //     $q=[];
         //     $q['label']=$value;
@@ -857,7 +864,16 @@ class SalesContractController extends Controller
                    'ud_date' => $request->ud_date,
                    'buyer_apparel_bank_id' => $request->buyer_apparel_bank_id,
                    'buyer_apparel_bank_branch_id' => $request->buyer_apparel_bank_branch_id,
+                   'apparel_issue_date' => $request->apparel_issue_date,
+                   'hs_code' => json_encode($request->hs_codes),
                 ]);
+            foreach($request->amends as $amend)
+            {
+                if(!empty($amend['amend_apparel_date']) && !empty($amend['id']))
+                {
+                    DB::table('cm_sales_contract_amend')->where('id', $amend['id'])->update(['amend_apparel_date' => $amend['amend_apparel_date']]);
+                }
+            }
 
             $this->logFileWrite("Data has been updated successfully", $request->id);
 

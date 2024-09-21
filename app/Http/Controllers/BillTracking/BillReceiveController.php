@@ -128,7 +128,8 @@ class BillReceiveController extends Controller
 
     public function list(Request $request)
     {
-        $query = BillReceive::with(['subject','truck_no'])->where('bill_receive_type','<>',94);//94 = Sub Contract Expense (Sewing)
+        $query = BillReceive::with(['subject','truck_no']);
+        // ->where('bill_receive_type','<>',94);//94 = Sub Contract Expense (Sewing)
         $userId = auth()->user()->id;
         if (!auth()->user()->hasRole('Super Admin') && !auth()->user()->canany(['Bill Approval Settlement','Bill Approval Finance Reviewer'])) {
             if(auth()->user()->canany(['Bill Draft']))

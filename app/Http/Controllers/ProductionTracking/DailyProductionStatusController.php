@@ -1273,7 +1273,7 @@ class DailyProductionStatusController extends Controller
             $q->other_hours = 0;
             if($q->out_time != '' && $q->out_time != null){
                 if($q->out_time > date('Y-m-d H:i:s', strtotime('+ 10 minutes', strtotime($q->in_time)))){
-                    if($empAtt->shift_start > $q->in_time){
+                    if(isset($empAtt->shift_start) && $empAtt->shift_start > $q->in_time){
                         $to = Carbon::createFromFormat('Y-m-d H:s:i', $empAtt->shift_start);
                     }else{
                         $to = Carbon::createFromFormat('Y-m-d H:s:i', $q->in_time);

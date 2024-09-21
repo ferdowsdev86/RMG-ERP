@@ -24,7 +24,13 @@
                             </h5>
                         </div>
                         <div class="col-md-7 d-flex p-0" style="justify-content: end;">
-
+                            <button type="button" class="btb btn-sm btn-success mr-2" v-if="parseInt(fields.packing_status) == 2 && attributes.packing_draft_status === true" :disabled="btnDisable" @click="rollBackToDraft">
+                                <i class="fa fa-angle-double-left" aria-hidden="true"></i> Back To Draft
+                            </button>
+                            <div class="form-group has-required has-float-label mb-0 mr-3" v-if="active_tab === 'package' && parseInt(fields.packing_status) !== 2">
+                                <input type="radio" id="po_color" v-model="fields.color_source" value="1" @change="get_packing_color_data"> PO Color
+                                <input type="radio" id="all_color" v-model="fields.color_source" value="2" @change="get_packing_color_data"> All Color
+                            </div>
                             <div class="form-group has-required has-float-label mb-0 mr-3">
                                 <input type="text" v-model="total_yds" id="total_inv_yds" style="width:100px;"
                                     class="form-control text-center" readonly placeholder="0.00">
@@ -263,17 +269,17 @@
                                                                                         <thead>
                                                                                             <tr class="sticky-top3">
                                                                                                 <th colspan="4" class="text-center vam">
-                                                                                                    <input v-model="supplier_roll" :disabled="parseInt(fields.packing_status) !== 2 ? false : true" @keydown.enter="setSupplierRoll(color)" type="text" name="filter"
-                                                                                                                                id="setSupplierRoll" class="form-control bg-white" placeholder="Paste Excel Roll Column Data" autocomplete="off" />
+                                                                                                    <textarea rows="1" style="height: 30px;" v-model="supplier_roll" :disabled="parseInt(fields.packing_status) !== 2 ? false : true" @keydown.enter="setSupplierRoll(color)" type="text" name="filter"
+                                                                                                                                id="setSupplierRoll" class="form-control styled-textarea bg-white" placeholder="Paste Excel Roll Column Data" autocomplete="off" ></textarea>
 
                                                                                                 </th>
                                                                                                 <th colspan="2" class="text-center vam">
-                                                                                                    <input v-model="roll_yards" :disabled="parseInt(fields.packing_status) !== 2 ? false : true" @keydown.enter="setSupplierRollQty(color)" type="text" name="filter"
-                                                                                                    id="setSupplierRoll" class="form-control bg-white" placeholder="Paste Excel Yards Column Data" autocomplete="off" />
+                                                                                                    <textarea rows="1" style="height: 30px;" v-model="roll_yards" :disabled="parseInt(fields.packing_status) !== 2 ? false : true" @keydown.enter="setSupplierRollQty(color)" type="text" name="filter"
+                                                                                                    id="setSupplierRoll" class="form-control styled-textarea bg-white" placeholder="Paste Excel Yards Column Data" autocomplete="off" ></textarea>
                                                                                                 </th>
                                                                                                 <th class="text-center vam">
-                                                                                                    <input v-model="roll_lot" :disabled="parseInt(fields.packing_status) !== 2 ? false : true" @keydown.enter="setSupplierRollLotNo(color)" type="text" name="filter"
-                                                                                                    id="setSupplierRoll" class="form-control bg-white" placeholder="Paste Excel Lot Column Data" autocomplete="off" />
+                                                                                                    <textarea rows="1" style="height: 30px;" v-model="roll_lot" :disabled="parseInt(fields.packing_status) !== 2 ? false : true" @keydown.enter="setSupplierRollLotNo(color)" type="text" name="filter"
+                                                                                                    id="setSupplierRoll" class="form-control styled-textarea bg-white" placeholder="Paste Excel Lot Column Data" autocomplete="off" ></textarea>
                                                                                                 </th>
                                                                                                 <th v-if="parseInt(fields.packing_status) !== 2" class="text-center vam"><button type="button" class="btn btn-outline-warning btn-sm" @click="supplier_roll = '';roll_yards = '';roll_lot='';"><i class="fa fa-undo"></i></button></th>
 
@@ -518,7 +524,7 @@
                                                                                             <tr v-for="(roll, i) in get_roll_item" :key="color.clr_name + '_' + i">
                                                                                                 <td class="text-center">{{ i + 1 }}</td>
                                                                                                 <td class="text-center" style="white-space: nowrap;">{{ roll.roll_no ?? '' }}</td>
-                                                                                                <td class="text-center" style="white-space: nowrap;">{{ parseInt(color.art_id) > 0 ? articles.find(art => parseInt(art.id) === parseInt(color.art_id)).art_name : null  }}</td>
+                                                                                                <td class="text-center" style="white-space: nowrap;">{{ roll.art_id && parseInt(roll.art_id) !== 0 ? Object.values(articles).find((art) => parseInt(art.id) === parseInt(roll.art_id))?.art_name : null  }}</td>
                                                                                                 <td
                                                                                                     :class="roll.cutable_width ? 'table-warning' : 'table-danger'">
                                                                                                     <input type="text"
@@ -570,9 +576,9 @@
                                                                                                         class="form-control text-center bg-white"
                                                                                                         v-model.trim="roll.sup_roll_no"
                                                                                                         :disabled="(roll.shrinkage_group && roll.shade) ? true : false"
-                                                                                                        @keydown.enter="focusNext($event, roll, 3)"
-                                                                                                        @keydown.down="focusNext($event, roll, 3)"
-                                                                                                        @keydown.up="focusPrevious($event, roll, 3)"
+                                                                                                        @keydown.enter="focusNext($event, roll, 4)"
+                                                                                                        @keydown.down="focusNext($event, roll, 4)"
+                                                                                                        @keydown.up="focusPrevious($event, roll, 4)"
                                                                                                         @keydown.right="focusRight($event, roll, 4)"
                                                                                                         @keydown.left="focusLeft($event, roll, 4)">
                                                                                                 </td>
@@ -858,12 +864,13 @@ export default {
             articles:[],
             supplier_roll:'',
             roll_yards:'',
-            roll_lot:''
+            roll_lot:'',
+            active_tab:'package',
         };
     },
     props: ['attributes'],
     created() {
-        this.data_colors = this.attributes.colors;
+        // this.data_colors = this.attributes.colors;
         this.uoms = this.attributes.uom;
 
     },
@@ -949,7 +956,7 @@ export default {
         },
         setSupplierRoll(color)
         {
-            const rolls = this.supplier_roll.split(/[, :;]/);
+            const rolls = this.supplier_roll.split(/\r?\n/).filter(line => line.trim() !== '');
             let color_rolls = [];
             if(rolls.length > 0)
             {
@@ -963,7 +970,7 @@ export default {
         },
         setSupplierRollQty(color)
         {
-            const yards = this.roll_yards.split(/[, :;]/);
+            const yards = this.roll_yards.split(/\r?\n/).filter(line => line.trim() !== '');
             if(yards.length > 0 && color.rolls.length > 0)
             {
                 for (let index = 0; index < yards.length; index++) {
@@ -976,7 +983,7 @@ export default {
         },
         setSupplierRollLotNo(color)
         {
-            const lots = this.roll_lot.split(/[, :;]/);
+            const lots = this.roll_lot.split(/\r?\n/).filter(line => line.trim() !== '');
             if(lots.length > 0 && color.rolls.length > 0)
             {
                 for (let index = 0; index < lots.length; index++) {
@@ -993,12 +1000,12 @@ export default {
                 });
         },
         color_wise_insertion(item) {
-
             this.btnLoader = false;
             this.fields = {};
             this.filter_supplier_roll_no = [];
             this.filter_supplier_length_yds = [];
             this.filter_supplier_length_mtr = [];
+
             this.total_yds= 0;
             this.total_mtr= 0;
             this.loader = true;
@@ -1006,11 +1013,25 @@ export default {
                 .get(`${this.url}/store_inventory/initial-inventory-fabric-gate-in-data/${item.gate_in_id}`)
                 .then((response) => {
                     this.loader = false;
-                   this.fields = response.data;
-                   this.active_tab = 'package';
-                   this.dialog = true;
-                   this.get_supplier_article_list(item.mr_supplier_id);
-                   this.package_rolls(item.gate_in_id);
+                    this.fields = response.data;
+                    this.active_tab = parseInt(this.fields.packing_status) === 2 ? 'head_cut' : 'package';
+                    this.dialog = true;
+                    this.get_packing_color_data();
+                    this.get_supplier_article_list(item.mr_supplier_id);
+                    this.package_rolls(item.gate_in_id);
+                });
+        },
+        get_packing_color_data() {
+            this.data_colors = [];
+            this.loader = true;
+            axios
+                .post(`${this.url}/store_inventory/initial-inventory-fabric-color-list`,{
+                    id:this.fields.id,
+                    color_source: this.fields.color_source
+                })
+                .then((response) => {
+                    this.loader = false;
+                    this.data_colors = response.data;
                 });
         },
         saveRoll(type) {
@@ -1021,7 +1042,7 @@ export default {
             }
             if(confirm(`Are you sure to ${type === 2 ? 'draft' : 'save'} roll information?`))
             {
-                const formData = {type:type,gi_id:this.fields.id,colors:this.colors,package:this.fields.package,pkg_uom_id:this.fields.pkg_uom_id};
+                const formData = {type:type,gi_id:this.fields.id,color_source:this.fields.color_source,colors:this.colors,package:this.fields.package,pkg_uom_id:this.fields.pkg_uom_id};
                 let flag = false;
                 if(formData.colors.length === 0)
                 {
@@ -1144,6 +1165,7 @@ export default {
             this.filter_supplier_roll_no = [];
             this.filter_supplier_length_yds = [];
             this.filter_supplier_length_mtr = [];
+            this.colors = [];
             this.total_yds= 0;
             this.total_mtr= 0;
 
@@ -1159,12 +1181,13 @@ export default {
                 .then((response) => {
                     this.colorLoader = false;
                     if (response.data.length > 0) {
-                        this.colors = [];
                         this.colors = response.data;
                         if(this.colors.length === 0)
                         {
                             this.colors = [{ id:'',clr_id: '', clr_name: '',clr_addt_name:'',clr_combine_name:'',art_id:'', width: '', total_roll: 0, rolls: []}];
                         }
+                    }else{
+                        this.colors = [{ id:'',clr_id: '', clr_name: '',clr_addt_name:'',clr_combine_name:'',art_id:'', width: '', total_roll: 0, rolls: []}];
                     }
                     this.color_index = 0;
                     this.calculateTotalYds();
@@ -1334,6 +1357,30 @@ export default {
                 }
             }
         },
+        async rollBackToDraft(){
+            let concent = confirm("Are you sure you want to back to draft mode?");
+                if (concent) {
+                    $('.app-loader').show();
+                    let data = {
+                        id: this.fields.id
+                    };
+                    await axios.post('/store_inventory/back-to-the-draft-mode', data)
+                    .then(response => {
+                        $('.app-loader').hide();
+                        $.notify(response.data.message, response.data.type);
+                        if(response.data.type == 'success'){
+                            let d = {
+                                gate_in_id: this.fields.id,
+                                mr_supplier_id: this.fields.mr_supplier_id,
+                            }
+                            this.color_wise_insertion(d);
+                        }
+                    })
+                    .finally(error => {
+                        $('.app-loader').hide(); 
+                    })
+                }
+        }
     },
 };
 </script>
@@ -1466,5 +1513,25 @@ table tbody td .form-control{
     color: #000;
     border-radius: 0;
     margin: 0;
+}
+.styled-textarea {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ced4da; /* Match input field border */
+    border-radius: 4px;
+    font-size: 16px;
+    line-height: 1.5;
+    background-color: #fff; /* Same background as input */
+    resize: none; /* Prevents resizing */
+    outline: none;
+    box-shadow: none;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    overflow-y: hidden;
+}
+
+.styled-textarea:focus {
+    border-color: #80bdff;
+    outline: none;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25); /* Match input focus style */
 }
 </style>

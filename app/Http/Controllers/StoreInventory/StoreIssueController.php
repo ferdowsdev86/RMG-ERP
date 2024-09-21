@@ -1169,6 +1169,7 @@ class StoreIssueController extends Controller
                     $queryStock->where('item_type', $request->type);
                 }
             $getStock = $queryStock->get();
+            // dd($getStock);
             $getItems = collect($getStock)->pluck('item_id')->unique();
             $getInventory = [];
             if(isset($request->type) && $request->type == 1 && count($getItems) > 0){
@@ -1190,7 +1191,7 @@ class StoreIssueController extends Controller
             $texs = thread_tex_by_id();
             $tapes = tape_color_by_id();
             $sizes = size_by_id();
-            // dd($items);
+            // dd($getStock);
             $getItems = collect($getStock)->map(function($q)use($items, $colors, $articles, $uoms, $shades, $texs, $tapes, $sizes, $request, $getInventory){
                 $q->item_name = $items[$q->item_id]->item_name;
                 $clr_name = '';
@@ -1230,6 +1231,15 @@ class StoreIssueController extends Controller
                 // $q->roll_data = $shrinkage_data;
                 if(count($shrinkage_data) > 0){
                     $shrinkage_width = collect($shrinkage_data)->sortBy('shrinkage_group')->groupBy('shrinkage_width', true)->map(function($s){
+                        $shadeData = collect($s)->sortBy('shade')->groupBy('shade', true)
+                            ->map(function($q, $sk){
+                                $shadeCount = $q->count()??0;
+                                return $sk.'('.$shadeCount.') ';
+                            })->values()->toArray();
+                        $shads = null;
+                        if(count($shadeData) > 0){
+                            $shads = implode(',', $shadeData);
+                        }
                         return [
                             'shrinkage' => $s->first()->shrinkage_group??null,
                             'width' => $s->first()->fab_width??null,
@@ -1237,7 +1247,8 @@ class StoreIssueController extends Controller
                             'no_of_roll' => $s->count()??0,
                             'require_garment' => null,
                             'qty' => 0,
-                            'data' => collect($s)->map(function ($item) {
+                            'shade_info' => $shads,
+                            'data' => collect($s)->sortBy('shade')->map(function ($item) {
                                 $item->checked = $item->checked ? true : false;
                                 return $item;
                             })->all()??[],
@@ -1251,6 +1262,7 @@ class StoreIssueController extends Controller
                         'available_qty' => 0,
                         'qty' => 0,
                         'no_of_roll' => 0,
+                        'shade_info' => null,
                         'data' => [],
                         'require_garment' => null
                     ];

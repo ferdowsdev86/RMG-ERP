@@ -70,6 +70,7 @@ class ProductCOAController extends Controller
                         'id' => $product->id,
                         'name' => $product->name.(isset($productAttributes[$product->id]) ? ' '.$productAttributes[$product->id] : null),
                         'uom'  => $product_units[$product->product_unit_id] ?? null,
+                        'product_unit_id' => $product->product_unit_id,
                         'category_name' => $category,
                         'sub_category_name' => $sub_categoery,
                         'inventory_account_id' => $product->inventory_account_id > 0 && !empty($product->inventory_account_id) ? (int) $product->inventory_account_id : null,

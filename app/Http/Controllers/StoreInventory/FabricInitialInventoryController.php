@@ -53,10 +53,8 @@ class FabricInitialInventoryController extends Controller
     {
         $data['supplier'] = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
         $data['uom'] = collect(uom_by_id())->pluck('measurement_short_name', 'id');
-        $color_by_id = unique_material_color_by_id();
-        $data['colors'] = collect($color_by_id)->filter(function($q){
-            return !empty($q->clr_name);
-        })->unique('clr_name')->all();
+
+        $data['packing_draft_status'] = auth()->user()->can('Packing Draft');
         return view('store_inventory/fabric_initial_inventory', compact('data'));
     }
 
@@ -82,7 +80,7 @@ class FabricInitialInventoryController extends Controller
                         'im.btb_master_id',
                         'gi.import_master_id',
                         'gi.status as gate_in_status',
-                        'gi.grn_status'
+                        'gi.grn_status','gi.packing_status','gi.color_source'
                     )
                     ->leftJoin('mbmcomm.import_master AS im', 'im.id', 'gi.import_master_id')
                     ->where('gi.status', '>', 0)
@@ -196,7 +194,7 @@ class FabricInitialInventoryController extends Controller
     public function package_roll_list(int $id)
     {
         $rolls = DB::table('mbm_store_inventory.fabric_color_rolls')
-        ->selectRaw("id, gi_id, fc_id,roll_no, sup_roll_no, cutable_width, inv_width,act_width, inv_yds, inv_mtr, lot_no")
+        ->selectRaw("id, gi_id, fc_id,roll_no, sup_roll_no, cutable_width, inv_width,act_width, inv_yds, inv_mtr, lot_no,art_id")
         ->where('gi_id',$id)
         ->whereIn('unit_id',auth()->user()->unit_permissions())
         ->orderBy('id','asc')
@@ -234,13 +232,82 @@ class FabricInitialInventoryController extends Controller
                     'h.hr_unit_short_name',
                     'im.fab_uom_id',
                     'im.acc_uom_id',
-                    'im.pkg_uom_id',
+                    // 'im.pkg_uom_id',
                     'fu.measurement_short_name as fabric_uom',
                     DB::raw("CASE WHEN ref_gi_id > 0 THEN true ELSE false END as is_transfered")
                 )
                 ->where('gi.id', $id)
                 ->first();
+        $gate_in_data->color_source = (int) ($gate_in_data->color_source ?? 1);
         return response()->json($gate_in_data);
+    }
+
+    public function color_list(Request $request)
+    {
+        $gateIn = GateIn::find($request->id);
+        if($request->color_source == 2)
+        {
+            $color_by_id = unique_material_color_by_id();
+            $colors = collect($color_by_id)->filter(function($q){
+                return !empty($q->clr_name);
+            })->unique('clr_name')->all();
+        }else{
+            if($gateIn->import_master_id)
+            {
+                $orderIds = DB::table('mbmcomm.import_child_pi as icp')
+                ->join('mbmcomm.import_child as ic', 'icp.import_child_id', '=', 'ic.id')
+                ->where('ic.import_id', $gateIn->import_master_id)
+                ->select('icp.order_id')
+                ->distinct()
+                ->pluck('icp.order_id')
+                ->toArray();
+            }else{
+                $orderIds = DB::table('mbm_store_inventory.direct_gate_in_child as dgi')
+                ->join('cm_pi_master as pi','dgi.pi_id','pi.id')
+                ->join('cm_pi_details as pd','pi.id','pd.pi_id')
+                ->where('dgi.gate_in_id',$request->id)
+                ->select('pd.order_id')
+                ->distinct()
+                ->pluck('icp.order_id')
+                ->toArray();
+            }
+            if(count($orderIds) > 0)
+            {
+                $colors = DB::table('mr_purchase_order as po')
+                ->join('mr_material_color as c','po.clr_id','c.clr_id')
+                ->whereIn('po.mr_order_entry_order_id',$orderIds)
+                ->select('c.clr_id','po.mr_order_entry_order_id as order_id',DB::raw("REPLACE(REPLACE(c.clr_name, ',', ''),'+','') as clr_name"),
+                DB::raw("REPLACE(REPLACE(c.clr_addt_name, ',', ''),'+','') as clr_addt_name"),
+                DB::raw("CONCAT_WS(' | ',REPLACE(REPLACE(c.clr_name, ',', ''),'+',''),REPLACE(REPLACE(c.clr_addt_name, ',', ''),'+','')) as clr_combine_name"))
+                ->distinct()
+                ->get()
+                ->keyBy('clr_id')
+                ->toArray();
+
+                $orderMissing = array_diff($orderIds,collect($colors)->pluck('order_id')->unique()->all());
+
+                if(count($orderMissing) > 0)
+                {
+                    $styleIds = DB::table('mr_order_entry')->whereIn('order_id',$orderMissing)->distinct()->pluck('mr_style_stl_id')->toArray();
+                    $style_colors = DB::table('mr_style_color as sc')
+                    ->join('mr_material_color as c','sc.clr_id','c.clr_id')
+                    ->whereIn('sc.stl_id',$styleIds)
+                    ->select('c.clr_id',DB::raw("REPLACE(REPLACE(c.clr_name, ',', ''),'+','') as clr_name"),
+                    DB::raw("REPLACE(REPLACE(c.clr_addt_name, ',', ''),'+','') as clr_addt_name"),
+                    DB::raw("CONCAT_WS(' | ',REPLACE(REPLACE(c.clr_name, ',', ''),'+',''),REPLACE(REPLACE(c.clr_addt_name, ',', ''),'+','')) as clr_combine_name"))
+                    ->distinct()
+                    ->get()
+                    ->keyBy('clr_id')
+                    ->toArray();
+
+                    $colors = collect($colors)->merge($style_colors)->unique('clr_combine_name');
+                }
+            }else{
+                $colors = [];
+            }
+
+        }
+        return response()->json($colors);
     }
 
     public function packingDataStore(Request $request)
@@ -260,25 +327,36 @@ class FabricInitialInventoryController extends Controller
             $color_keys = [];
             $supplier_rolls = [];
             $createdBy = auth()->user()->id;
-            $inspection_result_data = collect($request->colors)->pluck('art_id','clr_id')->toArray();
+            // dd(collect($request->colors)->pluck('clr_id'));
+            $inspection_result_data = collect($request->colors)->map(function($clr) {
+
+                return (Object)[
+                    'gkey' => $clr['clr_id'] .'_'. $clr['art_id'],
+                    'clr_id' => $clr['clr_id'],
+                    'art_id' => $clr['art_id'],
+                ];
+            })->groupBy('gkey')->map(function($q){return $q->first();});
+
+            // dd($inspection_result_data);
             $inspection_result = [];
-            foreach ($inspection_result_data as $clr_id => $art_id) {
+            foreach ($inspection_result_data as $value) {
                 $inspectionData = InspectionResult::updateOrCreate(['gi_id' => $request->gi_id,
                     'unit_id' => $gateIn->receiver_unit_id,
-                    'clr_id' => $clr_id,
-                    'art_id' => $art_id],[
+                    'clr_id' => $value->clr_id,
+                    'art_id' => $value->art_id],[
                     'gi_id' => $request->gi_id,
                     'unit_id' => $gateIn->receiver_unit_id,
-                    'clr_id' => $clr_id,
-                    'art_id' => $art_id,
+                    'clr_id' => $value->clr_id,
+                    'art_id' => $value->art_id,
                     'created_by' => $createdBy,
                     'updated_by' => $createdBy,
                 ]);
                 if($inspectionData)
                 {
-                    $inspection_result[$inspectionData->unit_id][$clr_id][$art_id] = $inspectionData->id;
+                    $inspection_result[$inspectionData->unit_id][$value->clr_id.'_'.$value->art_id] = $inspectionData->id;
                 }
             }
+            // dd($inspection_result);
 
             foreach ($request->colors as $key => $value) {
                 $color = FabricColor::updateOrCreate(['id' => $value['id']],[
@@ -288,30 +366,40 @@ class FabricInitialInventoryController extends Controller
                     'pm_clr_name' => $value['clr_name'],
                     'pm_clr_addt_name' => $value['clr_addt_name'],
                     'pm_clr_code' => $key,
-                    'aw_clr_id' => $value['clr_id'],
-                    'aw_clr_name' => $value['clr_name'],
-                    'aw_clr_addt_name' => $value['clr_addt_name'],
-                    'aw_clr_code' => $key,
+                    // 'aw_clr_id' => $value['clr_id'],
+                    // 'aw_clr_name' => $value['clr_name'],
+                    // 'aw_clr_addt_name' => $value['clr_addt_name'],
+                    // 'aw_clr_code' => $key,
                     'total_roll' => count($value['rolls']),
                     'total_inv_yds' => collect($value['rolls'])->sum('inv_yds'),
                     'total_inv_mtr' => collect($value['rolls'])->sum('inv_mtr'),
                     'created_by' => $user_id,
                     'updated_by' => $user_id,
                 ]);
+
+
                 if($color)
                 {
+                    $supplier_rolls[$color->id] = [];
                     $color_keys[] = $key;
                     $count_color++;
                     $color_new_rolls = array_merge($color_new_rolls,  collect($value['rolls'])->pluck('id')->filter()->all());
                     $chunk = collect($value['rolls'])->chunk(50);
                     foreach ($chunk as $n) {
                         foreach (collect($n)->toArray() as $rollInfo) {
-                            if(!in_array($rollInfo['sup_roll_no'],$supplier_rolls))
+                            
+                            if(!in_array($rollInfo['sup_roll_no'].'_'.$rollInfo['inv_yds'],$supplier_rolls[$color->id]))
                             {
                                 if(isset($rollInfo['id']) && !empty($rollInfo['id']))
                                 {
                                     $roll = FabricColorRoll::findOrFail($rollInfo['id']);
-                                    $roll->update(collect($rollInfo)->only(['cutable_width','inv_mtr','inv_width','inv_yds','lot_no','sup_roll_no'])->all());
+                                    $roll->update(collect($rollInfo)->only(['cutable_width','inv_mtr','inv_width','inv_yds','lot_no','sup_roll_no'])->merge([
+                                        'art_id' => $value['art_id'],
+                                        'aw_clr_id' => $color->pm_clr_id,
+                                        'aw_clr_name' => $color->pm_clr_name,
+                                        'aw_clr_addt_name' => $color->pm_clr_addt_name,
+                                        'aw_clr_code' => $color->pm_clr_code
+                                    ])->all());
                                 }else{
                                     $rollMonthYear = date('ym');
                                     $maxUniqueNumber = (int)(FabricColorRoll::query()
@@ -328,17 +416,17 @@ class FabricInitialInventoryController extends Controller
                                         'roll_no_unique' => $maxUniqueNumber,
                                         'created_by' => $createdBy,
                                         'art_id' => $color->art_id,
-                                        'inspection_result_id' => $inspection_result[$gateIn->receiver_unit_id][$color->pm_clr_id][$color->art_id],
-                                        'aw_clr_id' => $color->aw_clr_id,
-                                        'aw_clr_name' => $color->aw_clr_name,
-                                        'aw_clr_addt_name' => $color->aw_clr_addt_name,
-                                        'aw_clr_code' => $color->aw_clr_code,
+                                        'inspection_result_id' => $inspection_result[$gateIn->receiver_unit_id][$color->pm_clr_id.'_'.$color->art_id],
+                                        'aw_clr_id' => $color->pm_clr_id,
+                                        'aw_clr_name' => $color->pm_clr_name,
+                                        'aw_clr_addt_name' => $color->pm_clr_addt_name,
+                                        'aw_clr_code' => $color->pm_clr_code,
                                     ])->all();
                                     $roll = FabricColorRoll::create($rollData);
                                 }
                                 if($roll)
                                 {
-                                    $supplier_rolls[] = $roll->sup_roll_no;
+                                    $supplier_rolls[$color->id][] = $roll->sup_roll_no.'_'.$roll->inv_yds;
                                 }
                             }
                         }
@@ -360,7 +448,7 @@ class FabricInitialInventoryController extends Controller
                 {
                     InspectionResult::where('gi_id',$gateIn->id)->whereNotIn('id',call_user_func_array('array_merge', array_values(array_map('array_values', $inspection_result))))->delete();
                 }
-                $gateIn->update(['package' => $request->package,'pkg_uom_id' => $request->pkg_uom_id,'packing_status' => $request->type == 2 ? 1 : 2]);
+                $gateIn->update(['package' => $request->package,'pkg_uom_id' => $request->pkg_uom_id,'packing_status' => ($request->type == 2 ? 1 : 2),'color_source' => $request->color_source]);
                 DB::commit();
                 $data['status']  = 'success';
                 $data['message'] = $request->type == 2 ? 'Color rolls data drafted' : 'Color rolls data saved';
@@ -430,5 +518,28 @@ class FabricInitialInventoryController extends Controller
         $filename .= $rolls_data->first()->package;
         $filename .= '.xlsx';
         return Excel::download(new HeadCut($rolls_data), $filename);
+    }
+
+    public function packingDraft(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            // check bin
+            $checkBin = DB::table('mbm_store_inventory.st_inventory')
+                ->where('gate_in_id', $request->id)
+                ->exists();
+            if($checkBin){
+                $data['message'] = 'This challan already bin';
+                return $data;
+            }
+            DB::table('mbm_store_inventory.gate_in')
+                ->where('id', $request->id)
+                ->update(['packing_status'=>1]);
+            $data['type'] = 'success';
+            $data['message'] = 'Successfully updated';
+        } catch (Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
     }
 }

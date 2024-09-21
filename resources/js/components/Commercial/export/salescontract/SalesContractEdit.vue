@@ -42,10 +42,57 @@
                         <th class="border-right-none">Contract Issue Date</th>
                         <td>{{ resultData.sales.contract_issue_date }}</td>
                     </tr>
+                    <tr  v-if="parseInt(resultData.sales.lsa_status) === 1">
+                        <th class="border-right-none">Apparel Issue Date</th>
+                        <td><input type="date" class="form-control" v-model="inputField.apparel_issue_date"  /></td>
+                        <th class="border-right-none">HS Code</th>
+                        <td colspan="3">
+                            <v-select multiple
+                                class="select-data"
+                                v-model="inputField.hs_codes"
+                                :options="data.hs_codes"
+                                label="hs_code"
+                                :reduce="(hs) => hs.id"
+                                placeholder="Select Please..."
+                            ></v-select>
+                        </td>
+                        <td></td>
+                    </tr>
                 </table>
             </div>
         </div>
 
+        <div class="panel panel-info">
+            <div class="panel-heading">
+                <b>Amend Information</b>
+            </div>
+            <div class="panel-body">
+                <div class="row">
+                    <div class="col-md-12">
+                        <table class="table table-sm table-bordered" style="width:100%;">
+                            <thead>
+                                <tr class="text-center">
+                                    <th>Amend No</th>
+                                    <th>Amend Date</th>
+                                    <th>Amend Value</th>
+                                    <th>Amend Apparel Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template v-if="Object.values(inputField.amends).length > 0">
+                                    <tr class="text-center" v-for="(amend,i) in Object.values(inputField.amends)" :key="i">
+                                        <td>{{ amend.amend_no }}</td>
+                                        <td>{{ amend.elc_amend_date }}</td>
+                                        <td>{{ amend.lsa_value ? amend.lsa_value : amend.contract_value  }}</td>
+                                        <td><input type="date" class="form-control" v-model="amend.amend_apparel_date"  /></td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
         <div class="panel panel-info">
             <div class="panel-heading">
                 <b>Bank Information</b>
@@ -95,7 +142,7 @@
                             <label for="buyer_bank_branch_id">Buyer Bank Branch</label>
                         </div>
                     </div>
-                    <div class="col-4" v-if="parseInt(data.sales.lsa_status) === 1">
+                    <div class="col-4" v-if="parseInt(resultData.sales.lsa_status) === 1">
                         <div class="form-group has-required has-float-label">
                             <v-select
                                 class="select-data"
@@ -110,7 +157,7 @@
                             <label for="buyer_apparel_bank_id">Apparel Buyer Bank</label>
                         </div>
                     </div>
-                       <div class="col-4" v-if="parseInt(data.sales.lsa_status) === 1">
+                       <div class="col-4" v-if="parseInt(resultData.sales.lsa_status) === 1">
                         <div class="form-group has-float-label">
                             <v-select
                                 class="select-data"
@@ -252,6 +299,9 @@ export default {
                 currency: null,
                 buyer_apparel_bank_id:null,
                 buyer_apparel_bank_branch_id:null,
+                apparel_issue_date:null,
+                amends:[],
+                hs_codes:[]
             },
             lc_bank_branch_id:[],
             buyer_bank_branch_id:[],
@@ -292,6 +342,9 @@ export default {
 
         this.inputField.ud_no = this.resultData.sales.ud_no;
         this.inputField.ud_date = this.resultData.sales.ud_date;
+        this.inputField.apparel_issue_date = this.resultData.sales.apparel_issue_date;
+        this.inputField.hs_codes = this.resultData.sales.hs_code ? JSON.parse(this.resultData.sales.hs_code) : [];
+        this.inputField.amends = this.resultData.amend;
     },
     created() {
         this.resultData = this.data;

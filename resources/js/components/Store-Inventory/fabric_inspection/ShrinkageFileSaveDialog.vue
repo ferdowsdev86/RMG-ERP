@@ -10,7 +10,7 @@
                 <div class="modal-body">
                     <div class="row">
                         <div class="col-10">
-                            <input type="text" class="form-control" v-model="file_name">
+                            <input type="text" class="form-control" v-model="file_name" placeholder="file name with no comma, slash or special character">
                         </div>
                         <div class="col-2">
                             <button type="button" class="btn btn-primary" @click="$parent.saveShadeShrinkageFile(file_name)" :disabled="attributes.disabledSaveBtn">Save</button>
@@ -30,6 +30,13 @@
         data() {
             return {
                 file_name: null
+            }
+        },
+        watch: {
+            file_name() {
+                let regex = /([A-Za-z0-9]+(-[A-Za-z0-9]+)+)/i;
+                // /[^a-zA-Z0-9]/g
+                this.file_name = this.file_name.replace(/([A-Za-z0-9]+(-[A-Za-z0-9]+)+)/g, '');
             }
         }
     }

@@ -157,12 +157,12 @@
             </div>
             <!-- End :: Import Due Summary Report -->
             <!-- Start :: Import Due Summary Report -->
-            <div v-if="fields.report_type === 'import_payment_monitoring'">
+            <div v-else-if="fields.report_type === 'import_payment_monitoring'">
                 <ImportPaymentMonitoring  :item="getData.data" :fields="fields" />
             </div>
             <!-- End :: Import Due Summary Report -->
             <!-- Start :: Import Export Performance Report -->
-            <div v-if="fields.report_type === 'import_export_performance'">
+            <div v-else-if="fields.report_type === 'import_export_performance'">
                 <ImportExportPerformance  :item="getData.data" :fields="fields" />
             </div>
             <!-- End :: Import Export Performance Report -->

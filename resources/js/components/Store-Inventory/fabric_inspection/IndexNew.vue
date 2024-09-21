@@ -446,7 +446,8 @@ export default {
                     isVisible: true,
                     isFilter: true,
                     orderable: true,
-                    textAlign: 'center'
+                    textAlign: 'center',
+                    width: '150px',
                 },
                 {
                     title: "Total Roll",
@@ -775,7 +776,7 @@ export default {
         },
         inspectionAction(item) {
             // console.log(item);
-            let url = `${window.location.origin}/store_inventory/inspection/shade-shrinkages/create?unit_id=${item.receiver_unit_id}&challan_id[0][gi_id]=${item.gate_in_id}&article_id[0]=${item.art_id}&color_id[0]=${item.aw_clr_id}`;
+            let url = `${window.location.origin}/store_inventory/inspection/shade-shrinkages/create?unit_id=${item.unit_id}&challan_id[0][gi_id]=${item.gate_in_id}&article_id[0]=${item.art_id}&color_id[0]=${item.aw_clr_id}`;
 
             window.open(url, '_blank');
             // this.fabricInspectionModal = true;

@@ -197,7 +197,7 @@ export default {
             modalType:'Add',
             modalTitle:'',
             selectedOrderID:'',
-            fields: {sizes:[]},
+            fields: {sizes:[],bulk_consumption:''},
             dataUrl: "/store_inventory/cad-bulk-consumption-data",
             columns: [
                 {
@@ -227,7 +227,7 @@ export default {
                     orderable: true,
                     textAlign: 'center',
                     width: '100px',
-                    render: row => this.unit_list[row.unit_id].hr_unit_short_name
+                    render: row => row.unit_id ? this.unit_list[row.unit_id]?.hr_unit_short_name : null
                 },
                 {
                     title: "Prod Unit",
@@ -239,7 +239,7 @@ export default {
                     orderable: true,
                     textAlign: 'center',
                     width: '100px',
-                    render: row => this.unit_list[row.prod_unit].hr_unit_short_name
+                    render: row => row.prod_unit ? this.unit_list[row.prod_unit]?.hr_unit_short_name : null
                 },
                 {
                     title: "Buyer",
@@ -327,9 +327,9 @@ export default {
                     orderable: true,
                     textAlign: 'center',
                     width: '90px',
-                    render: row => row?.color_bulk_consumption.length > 0 ? row.color_bulk_consumption.map(item => parseFloat(item.pivot.bulk_consumption))
-  .filter(consumption => consumption > 0)
-  .reduce((acc, value, _, array) => parseFloat(acc) + parseFloat(value) / array.length, 0) : null
+//                     render: row => row?.bulk_consumption.length > 0 ? row.color_bulk_consumption.map(item => parseFloat(item.pivot.bulk_consumption))
+//   .filter(consumption => consumption > 0)
+//   .reduce((acc, value, _, array) => parseFloat(acc) + parseFloat(value) / array.length, 0) : null
                 },
                 {
                     title: "Status",
@@ -388,7 +388,16 @@ export default {
             const total = this.fields.colors.filter(item => parseFloat(item.bulk_consumption) > 0).length;
             if(total > 0)
             {
-                return (this.fields.colors.reduce((total,item) => parseFloat(total)+parseFloat(item.bulk_consumption||0),0)/total).toFixed(4);
+                let total_clr_qty = 0, total_fab_qty = 0;
+                this.fields.colors.filter(item => parseFloat(item.bulk_consumption) > 0).forEach(color => {
+                    let clr_qty = parseInt(color.sizes.reduce((total,{size_order_qty}) => parseInt(total) + parseInt(size_order_qty||0),0));
+                    total_clr_qty += parseInt(clr_qty);
+                    total_fab_qty += parseInt(Math.round(parseInt(clr_qty) * parseFloat(color.bulk_consumption||0)));
+                });
+                console.log(total_clr_qty,total_fab_qty);
+
+                this.fields.bulk_consumption = parseInt(total_fab_qty) > 0 && parseInt(total_clr_qty) > 0 ? (parseInt(total_fab_qty)/parseInt(total_clr_qty)).toFixed(3) : 0;
+                return this.fields.bulk_consumption;
             }
             return 0;
         }
@@ -399,11 +408,12 @@ export default {
         {
             this.dialog = true;
             this.loader = true;
+            this.btnDisable = this.btnLoader = false;
             await axios
                 .get(`/store_inventory/cad-bulk-consumption-order-data/${order.order_id}`)
                 .then((response) => {
                     this.index = index;
-                    this.fields = {...order,cost_cons:response.data.cost_cons,colors:response.data.colors,booking_width:response.data.booking_width,total_po:response.data.total_po};
+                    this.fields = {...order,bulk_consumption:order.bulk_consumption,cost_cons:response.data.cost_cons,colors:response.data.colors,booking_width:response.data.booking_width,total_po:response.data.total_po};
                     delete this.fields.actions;
 
                     this.loader = false;
@@ -422,12 +432,12 @@ export default {
                 $.notify('Please enter consumption','error');
             }else{
                 await axios
-                .post(`/store_inventory/cad-bulk-consumption-update`,{order_id:this.fields.order_id,colors:this.fields.colors.map(item => ({clr_id:item.clr_id,bulk_consumption:item.bulk_consumption}))})
+                .post(`/store_inventory/cad-bulk-consumption-update`,{order_id:this.fields.order_id,bulk_consumption:this.fields.bulk_consumption,colors:this.fields.colors.map(item => ({clr_id:item.clr_id,bulk_consumption:item.bulk_consumption}))})
                 .then((response) => {
+                    this.btnDisable = this.btnLoader = false;
                     $.notify(response.data.message,response.data.status);
                     if(response.data.status === 'success')
                     {
-                        this.btnDisable = this.btnLoader = false;
                         this.$refs.inside.getListData();
                         this.dialog  = false;
                     }

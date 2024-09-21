@@ -107,7 +107,7 @@ class RequisitionsController extends Controller
                         ])->merge([
                             'requisition_id' => $requisition->id,
                             'unit_consumption' => $value['pi_consumption'],
-                            'garment_qty' => $request->order['order_qty'],
+                            'garment_qty' => $value['order_qty']??$request->order['order_qty'],
                             // 'available_qty' => $avaQty,
                             'stock_id' => $value['id'],
                             'created_by' => auth()->user()->id
@@ -127,7 +127,7 @@ class RequisitionsController extends Controller
                     }
                 }
             }
-            
+            // dd($details);
             if($totalReqQty > 0){
                 StoreInventoryRequisition::where('id', $requisition->id)->update(['requisition_qty'=>$totalReqQty]);
             }

@@ -27,7 +27,7 @@
                     </div>
                     <div class="col-sm-4 pl-0 pb-0" v-if="base_result.colorList && base_result.colorList.length > 0">
                         <div class="form-group has-float-label has-required">
-                            <v-select v-model="search.colors" multiple @input="onChangeSearch()" :options="base_result.colorList" id="clr_id" placeholder="Search Color ...">
+                            <v-select v-model="search.colors" multiple @input="onChangeSearch()" :options="base_result.colorList" label="label" :reduce="(clr) =>clr.value" id="clr_id" placeholder="Search Color ...">
                                 <template slot="no-options">
                                     Type to search color ...
                                 </template>
@@ -46,49 +46,114 @@
                             <b><i style="font-size: 18px;margin-right: 5px;background:#ececec;" class="fa" @click="summary_expand = !summary_expand" :class="summary_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i> Summary</b>
                         </div>
                         <div class="col text-right pa-7">
-                            <a target="_blank" :href="excelDownloadUrl" v-if="result.rolls.length > 0" type="button" class="btn btn-sm btn-outline-primary"> <i class="fa fa-file-excel-o"></i> Excel</a>
+                            <a target="_blank" @click="excelDownloadUrl" v-if="result.rolls.length > 0" type="button" class="btn btn-sm btn-outline-primary"> <i class="fa fa-file-excel-o"></i>Generate Excel</a>
                         </div>
                     </div>
                 </div>
                 <div v-if="summary_expand" class="panel-body">
                     <div class="row">
-                        <div class="col-7">
-                            <h6>Order Allocation</h6>
-                            <table class="table table-bordered table-sm" id="app-table" >
-                                <thead>
-                                    <tr>
-                                        <th>Style</th>
-                                        <th>Order</th>
-                                        <th>Garment Qty</th>
-                                        <th>Consumption</th>
-                                        <th>Total Yds</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr v-for="sum in base_result.orderData">
-                                        <td>{{ sum.stl_no }}</td>
-                                        <td>{{ sum.order_code }}</td>
-                                        <td>{{ sum.qty }}</td>
-                                        <td>{{ sum.consumption }}</td>
-                                        <td>{{ Math.round(sum.qty*sum.consumption) }}</td>
-                                        
-                                    </tr>
-                                </tbody>
-                            </table>
-                            <hr>
+                        <div class="col-7 p-1">
+                            <div class="panel border-1 p-1 m-0 mb-1">
+                                <div class="panel-heading p-1"><b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="pi_expand = !pi_expand" :class="pi_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>PI Info</b></div>
+                                <div class="panel-body p-0" v-if="pi_expand">
+                                    <table class="table table-bordered table-sm mb-0" id="app-table" >
+                                        <tr class="table-info">
+                                            <th>PI</th>
+                                            <th>Style</th>
+                                            <th>Order</th>
+                                            <th>Color</th>
+                                            <th>Gmt Qty</th>
+                                            <th>Cons.</th>
+                                            <th>PI Yds</th>
+                                        </tr>
+                                        <tr v-for="(pi, k) in pi_info">
+                                            <td>{{ pi.pi_no }}</td>
+                                            <td>{{ pi.stl_no }}</td>
+                                            <td>{{ pi.order_no }}</td>
+                                            <td>
+                                                {{ pi.clr_name }} ({{ pi.addt_clr_name }})
+                                            </td>
+                                            <td>{{ pi.garments_qty }}</td>
+                                            <td>{{ pi.consumption }}</td>
+                                            <td>{{ pi.pi_qty }}</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="panel border-1 p-1 m-0 mb-1">
+                                <div class="panel-heading p-1"><b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="ord_expand = !ord_expand" :class="ord_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>Order Allocation</b></div>
+                                <div class="panel-body p-0" v-if="ord_expand">
+                                    <table class="table table-bordered table-sm mb-0" id="app-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Style</th>
+                                                <th>Order</th>
+                                                <th>Garment Qty</th>
+                                                <th>Consumption</th>
+                                                <th>Total Yds</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="sum_ord in base_result.orderData">
+                                                <td>{{ sum_ord.stl_no }}</td>
+                                                <td>{{ sum_ord.order_code }}</td>
+                                                <td>{{ sum_ord.qty }}</td>
+                                                <td>{{ sum_ord.consumption }}</td>
+                                                <td>{{ Math.round(sum_ord.qty*sum_ord.consumption) }}</td>
+                                                
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="panel border-1 p-1 m-0 mb-1">
+                                <div class="panel-heading p-1"><b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="ord_clr_expand = !ord_clr_expand" :class="ord_clr_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>Order Color Allocation</b></div>
+                                <div class="panel-body p-0" v-if="ord_clr_expand">
+                                    <table class="table table-bordered table-sm mb-0" id="app-table" >
+                                        <thead>
+                                            <tr>
+                                                <th>Style</th>
+                                                <th>Order</th>
+                                                <th>Group Qty</th>
+                                                <th>Color Name</th>
+                                                <th>Color Qty</th>
+                                                <th>Cons.</th>
+                                                <th>Total Yds</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template v-for="sum_clr in order_clr_info">
+                                                <tr>
+                                                    <td class="vertical-align" :rowspan="sum_clr.clr_count">{{ sum_clr.stl_no }}</td>
+                                                    <td class="vertical-align" :rowspan="sum_clr.clr_count">
+                                                        <a v-if="attributes.order_extend_status" @click="onClickOrderInclude(sum_clr.order_id)">{{ sum_clr.order_code }}</a>
+                                                        <p v-else>{{ sum_clr.order_code }}</p>
+                                                        
+                                                    </td>
+                                                    <td class="vertical-align" :rowspan="sum_clr.clr_count">{{ sum_clr.order_qty }}</td>
+                                                </tr>
+                                                <tr v-for="clr in sum_clr.clr_data">
+                                                    <td>{{ clr.clr_name }}</td>
+                                                    <td>{{ clr.clr_qty }}</td>
+                                                    <td>{{ clr.consumption }}</td>
+                                                    <td>{{ Math.round(clr.clr_qty*clr.consumption) }}</td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            
                             <table class="table table-bordered table-sm" id="app-table" >
                                 <tr>
                                     <th>Challan No</th>
-                                    <td>: 
-                                        <span v-for="challan in challans">{{ challan.challan_no }},</span>
+                                    <td><span v-for="challan in challans">{{ challan.challan_no }},</span>
                                     </td>
                                     <th>Invoice No</th>
-                                    <td>: 
-                                        <span v-for="challan in challans">{{ challan.inv_no }},</span>
+                                    <td><span v-for="challan in challans">{{ challan.inv_no }},</span>
                                     </td>
                                     <th>Package</th>
-                                    <td>: 
-                                        <span v-for="challan in challans">{{ challan.package }},</span>
+                                    <td><span v-for="challan in challans">{{ challan.package }},</span>
                                     </td>
                                 </tr>
                                 
@@ -162,8 +227,11 @@
                         <div class="col">
                             Details
                         </div>
-                        <div class="col text-center" v-if="roll_ids.length > 0">
-                            <b>Selected Rolls: {{ roll_ids.length }}, Total selected yds: {{ total_selected_yds }}</b>
+                        <div class="col text-center">
+                            <b class="text-success">Total Rolls: {{ result.rolls.length }}, Total yds: {{ total_filter_yds }}</b>
+                        </div>
+                        <div class="col text-center" >
+                            <b class="text-red">Selected Rolls: {{ roll_ids.length }}, Total selected yds: {{ total_selected_yds }}</b>
                         </div>
                         <div class="col text-right pa-7">
                             <button v-if="roll_ids.length > 0" type="button" class="btn btn-sm btn-outline-success" @click="approvedUpdate"> <i class="fa fa-check"></i> Approved</button>
@@ -179,7 +247,10 @@
                                         <th class="capitalize cursor-pointer text-center" width="50">
                                             <input type="checkbox" id="check_all" v-model="isCheckAll" style="width:20px; height: 20px;" @click="checkAll($event)">
                                         </th>
-                                        <th class="vertical-align" width="80">Sup Roll</th>
+                                        <th class="vertical-align" width="80">
+                                            Sup&nbsp;Roll
+                                            <!-- <i @click="toggleFilterModal('sup_roll')" class="las la-filter f-16"></i> -->
+                                        </th>
                                         <th class="vertical-align" width="120">
                                             <v-select v-model="search.rolls" @input="onChangeSearch()" multiple :options="result.rollList" :reduce="item=>item" id="factory_rolls" placeholder="Roll"></v-select>
                                         </th>
@@ -195,10 +266,14 @@
                                         <th class="vertical-align" width="50">Yds</th>
                                         <!-- <th class="vertical-align" width="80">C/Width</th> -->
                                         <th class="vertical-align" width="100">
-                                            <v-select v-model="search.widths" @input="onChangeSearch()" multiple :options="result.widthList" :reduce="item=>item" id="widths" placeholder="Width"></v-select>
+                                            <v-select v-model="search.widths" multiple @input="onChangeSearch()" :options="result.widthList" label="label" :reduce="(wid) =>wid.value" id="widths" placeholder="A/Width"></v-select>
                                         </th>
+                                        
                                         <th class="vertical-align" width="80">B/Width</th>
-                                        <th class="vertical-align" width="150">Color</th>
+                                        <!-- <th class="vertical-align" width="150">Color</th> -->
+                                        <th class="vertical-align" width="180">
+                                            <v-select v-model="search.child_colors" multiple @input="onChangeSearch()" :options="result.colorList" label="label" :reduce="(clr) =>clr.value" id="child_clr_id" placeholder="Search Color ..."></v-select>
+                                        </th>
                                         <th class="vertical-align" width="80">Article</th>
                                         <th class="vertical-align" width="100">
                                             <v-select v-model="search.groups" @input="onChangeSearch()" multiple :options="result.groupList" :reduce="item=>item" id="groups" placeholder="Group"></v-select>
@@ -218,19 +293,19 @@
                                             <td class="text-center">
                                                 <input v-if="roll.is_bin === 'No'" type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.roll_no" @change="onChangeRoll($event, roll)" style="width:20px; height: 20px;">
                                             </td>
-                                            <td>{{ roll.sup_roll_no }}</td>
-                                            <td>{{ roll.roll_no }}</td>
-                                            <td>{{ roll.order_no }}</td>
-                                            <td>{{ roll.shrinkage_group }}</td>
-                                            <td>{{ roll.shade }}</td>
-                                            <td>{{ roll.act_yds }}</td>
-                                            <td>{{ roll.act_width }}</td>
-                                            <td>{{ roll.inv_width }}</td>
-                                            <td>{{ roll.color_name }}</td>
-                                            <td>{{ roll.art_name }}</td>
-                                            <td>{{ roll.group_name }}</td>
-                                            <td>{{ roll.is_bin }}</td>
-                                            <td>{{ roll.remarks }}</td>
+                                            <td class="text-center">{{ roll.sup_roll_no }}</td>
+                                            <td class="text-center">{{ roll.roll_no }}</td>
+                                            <td class="text-center">{{ roll.order_no }}</td>
+                                            <td class="text-center">{{ roll.shrinkage_group }}</td>
+                                            <td class="text-center">{{ roll.shade }}</td>
+                                            <td class="text-center">{{ roll.act_yds }}</td>
+                                            <td class="text-center">{{ roll.act_width }}</td>
+                                            <td class="text-center">{{ roll.inv_width }}</td>
+                                            <td class="text-center">{{ roll.color_name }}</td>
+                                            <td class="text-center">{{ roll.art_name }}</td>
+                                            <td class="text-center">{{ roll.group_name }}</td>
+                                            <td class="text-center">{{ roll.is_bin }}</td>
+                                            <td class="text-center">{{ roll.remarks }}</td>
                                             
                                         </tr>
                                     </template>
@@ -247,37 +322,47 @@
                     <div class="panel panel-info border-panel">
                         <div class="panel-body">
                             <div class='row'>
-                                <div class="col-md-3 pr-0">
+                                <div class="col-md-2 pr-0">
                                     <div class="form-group has-float-label">
-                                        <v-select v-model="fields.order_id" :options="base_result.orderData" label="order_code" :reduce="order=>order.order_id" placeholder="Select Order" id="order_name"> </v-select>
+                                        <v-select v-model="fields.order_id" :options="base_result.orderData" label="order_code" :reduce="order=>order.order_id" @input="onChangeOrd" placeholder="Select Order" id="order_name" append-to-body> </v-select>
                                         <label for="order_name">Order </label>
+                                    </div>
+                                </div>
+                                <div class="col-sm-3 pr-0">
+                                    <div class="form-group has-float-label">
+                                        <v-select v-model="fields.clr_id" :options="order_clr_list" label="clr_name" :reduce="(clr) =>clr.clr_id" id="filter-clr-id" placeholder="Select Color ..." append-to-body>
+                                            <template slot="no-options">
+                                                Type to search color ...
+                                            </template>
+                                        </v-select>
+                                        <label for="filter-clr-id">Color </label>
                                     </div>
                                 </div>
                                 <div class="col-sm-1 pr-0">
                                     <div class="form-group has-float-label mb-0">
-                                        <input type="text" class="form-control" id="group_name" placeholder="Group" v-model="fields.group">
+                                        <input type="text" class="form-control" id="group_name" placeholder="Group" v-model="fields.group" autocomplete="off">
                                         <label for="group_name"> Group</label>
                                     </div>
                                 </div>
                                 <div class="col-sm-2 pr-0">
                                     <div class="form-group has-float-label mb-0">
-                                        <input type="text" class="form-control" id="shrinkage_name" placeholder="Shrinkage" v-model="fields.shrinkage_group">
+                                        <input type="text" class="form-control" id="shrinkage_name" placeholder="Shrinkage" v-model="fields.shrinkage_group" autocomplete="off">
                                         <label for="shrinkage_name"> Shrinkage</label>
                                     </div>
                                 </div>
                                 <div class="col-sm-1 pr-0">
                                     <div class="form-group has-float-label mb-0">
-                                        <input type="text" class="form-control" id="shade_name" placeholder="Shade" v-model="fields.shade">
+                                        <input type="text" class="form-control" id="shade_name" placeholder="Shade" v-model="fields.shade" autocomplete="off">
                                         <label for="shade_name"> Shade</label>
                                     </div>
                                 </div>
-                                <div class="col-sm-3 pr-0">
+                                <div class="col-sm-2 pr-0">
                                     <div class="form-group has-float-label mb-0">
                                         <input type="text" class="form-control" id="remarks_name" placeholder="Remarks" v-model="fields.remarks">
                                         <label for="remarks_name"> Remarks</label>
                                     </div>
                                 </div>
-                                <div class='col-sm-2 pr0'>
+                                <div class='col-sm-1 pr0'>
                                     <div class="submit-invoice invoice-save-btn pull-right">
                                         <button type="button" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Update</button>
                                     </div>
@@ -297,6 +382,115 @@
                 <h4 v-else class="text-center text-red">Please Type Challan/Invoice No </h4>
             </div>
         </div>
+        <!-- order modal -->
+        <div class="modal fade apps-modal" id="bucket-details" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content" style="height:170px;width: 400px;left: 25%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 50px;">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                    <div class="content-area pt-4 pl-4 pb-0">
+                        <h4 class="font-weight-bold text-center text-capitalize">Choose Order </h4>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-body">
+                            <div class="form-group has-float-label has-required">
+                                <v-select v-model="set_bucket.order" :filterable="false" :options="set_bucket.order_list" label="order_code" :reduce="(order) =>order" id="bucket_order_id" @search="onOrderSearch" placeholder="Search order No. ...">
+                                </v-select>
+                                <label for="bucket_order_id">Order No.</label>
+                            </div>
+                            
+                            <hr>
+                            <button type="button" class="btn btn-primary btn-sm" @click="onClickSetBucket"><i class="fa fa-save"></i> okay</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <!-- <table>
+          <thead>
+            <tr>
+              <th>
+                ORDER ID
+                <span
+                  class="filter-icon"
+                  @click="toggleFilterModal('orderId', $event)"
+                >
+                  🔽
+                </span>
+              </th>
+              <th>
+                CUSTOMERID
+                <span
+                  class="filter-icon"
+                  @click="toggleFilterModal('customerId', $event)"
+                >
+                  🔽
+                </span>
+              </th>
+              <th>
+                FREIGHT
+                <span
+                  class="filter-icon"
+                  @click="toggleFilterModal('freight', $event)"
+                >
+                  🔽
+                </span>
+              </th>
+              <th>
+                ORDERDATE
+                <span
+                  class="filter-icon"
+                  @click="toggleFilterModal('orderDate', $event)"
+                >
+                  🔽
+                </span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            
+          </tbody>
+        </table> -->
+
+        <!-- Filter Modal -->
+        <div v-if="showFilterModal" class="filter-modal" :style="{ top: modalPosition.top + 'px', left: modalPosition.left + 'px' }">
+          <div class="filter-modal-content">
+            <b class="text-center">
+              Clear Filter
+            </b>
+
+            <!-- Search Bar -->
+            <!-- <div class="search-container">
+              <input
+                type="text"
+                v-model="searchTerm"
+                placeholder="Search"
+                class="search-input"
+              />
+            </div> -->
+
+            <!-- Select All Option -->
+            <div class="custom-control custom-checkbox filter-option select-all">
+                <input type="checkbox" class="custom-control-input" id="filterCheckAll" v-model="selectAll" @change="toggleSelectAll()">
+                <label class="custom-control-label" for="filterCheckAll">Select All</label>
+            </div>
+
+            <!-- Filter Options -->
+            <div class="filter-options">
+                <div v-for="(option, index) in items" :key="index" class="custom-control custom-checkbox filter-option">
+                    <input type="checkbox" class="custom-control-input" :id="'filterCheck'+index" v-model="selectedItems" :value="option" @change="toggleSelectAll()">
+                    <label class="custom-control-label" :for="'filterCheck'+index">{{ option }}</label>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="filter-action-buttons">
+              <button class="ok-btn" @click="applyFilter">OK</button>
+              <button class="cancel-btn" @click="toggleFilterModal">Cancel</button>
+            </div>
+          </div>
+        </div>
     </div>
     
 </template>
@@ -310,18 +504,44 @@
         components: { Pagination },
         data() {
             return {
+                showFilterModal: false, // Show/Hide Filter Modal
+              filterColumn: "", // Current filter column
+              searchTerm: "", // Search term for the filter
+              selectAll: false, // Select all checkbox
+              selectedItems: [], // Selected filter items
+              modalPosition: { top: 0, left: 0 }, // Modal position
+              items: [
+                { orderId: "10248", customerId: "VINET", freight: 32.38, orderDate: "7/4/1996" },
+                { orderId: "10249", customerId: "TOMSP", freight: 11.61, orderDate: "7/5/1996" },
+                { orderId: "10250", customerId: "HANAR", freight: 65.83, orderDate: "7/8/1996" },
+                { orderId: "10251", customerId: "VICTE", freight: 41.34, orderDate: "7/8/1996" },
+                { orderId: "10252", customerId: "SUPRD", freight: 51.3, orderDate: "7/9/1996" },
+                { orderId: "10253", customerId: "HANAR", freight: 58.17, orderDate: "7/10/1996" }
+              ],
+
+
+
                 showPerPage: [10, 20, 30, 50, 100, "All"],
                 url: window.location.origin,
                 dataUrl: window.location.origin + "/store_inventory/transfer-inventory-data",
                 itemLoading: false,
+                pi_expand: false,
+                ord_expand: false,
+                ord_clr_expand: false,
                 summary_expand: false,
                 filter_expand: false,
                 isCheckAll: false,
                 resultFlag: false,
+                set_bucket:{
+                    master_order_id: '',
+                    order_list: [],
+                    order: {},
+                },
                 challans:[],
                 fields: {
                     unit_id:null,
                     order_id: null,
+                    clr_id: null,
                     shrinkage_group: null,
                     shade: null,
                     group: null,
@@ -329,6 +549,7 @@
                 },
                 search: {
                     colors: null,
+                    child_colors: null,
                     orders: null,
                     rolls: null,
                     approved: null,
@@ -338,6 +559,9 @@
                     shrinkages: null,
                     remarks: null,
                 },
+                pi_info:[],
+                order_clr_list:[],
+                order_clr_info:[],
                 rolls: [],
                 roll_ids: [],
                 styleFromPi: [],
@@ -369,33 +593,89 @@
             this.fields.unit_id = this.attributes.unit_id;
         },
         computed: {
+            /*filteredOptions() {
+              let options = [];
+
+              if (this.filterColumn === "orderId") {
+                options = [...new Set(this.items.map(item => item.orderId))];
+              } else if (this.filterColumn === "customerId") {
+                options = [...new Set(this.items.map(item => item.customerId))];
+              } else if (this.filterColumn === "freight") {
+                options = [...new Set(this.items.map(item => item.freight))];
+              } else if (this.filterColumn === "orderDate") {
+                options = [...new Set(this.items.map(item => item.orderDate))];
+              }
+
+              const searchQuery = this.searchTerm.toLowerCase();
+              return options.filter(option => option.toString().toLowerCase().includes(searchQuery));
+            },*/
+            
             total_selected_yds() {
                 return this.base_result.rolls.reduce((yds, val) => {
                     if (this.roll_ids.includes(val.roll_no)) {
                         yds += parseFloat(val.act_yds);
                     }
                     return yds;
-                }, 0);
+                }, 0).toFixed(2);
+
             },
+            total_filter_yds() {
+                // if (typeof this.result.rolls !== 'undefined' && this.result.rolls.length > 0) {
+                //     return this.result.rolls.reduce((yds, val) => {
+                //         if (val.is_bin === 'No') {
+                //             yds += parseFloat(val.act_yds) || 0;  // Ensure act_yds is a number
+                //         }
+                //         return yds; // Always return yds
+                //     }, 0).toFixed(2);
+                // } else {
+                //     return '0.00';
+                // }
+                if (typeof this.result.rolls !== 'undefined' && this.result.rolls.length > 0) {
+                    return this.result.rolls.reduce((yds, val) => {
+                        yds += parseFloat(val.act_yds) || 0;  // Ensure act_yds is a number
+                        return yds; // Always return yds
+                    }, 0).toFixed(2);
+                } else {
+                    return '0.00';
+                }
+            },
+            total_filter_count() {
+                return this.result?.rolls?.filter(val => val.is_bin === 'No').length || '0';
+            },
+        },
+        methods: {
             excelDownloadUrl() {
+                $('.app-loader').show();
                 let rolls = [];
                 $.each(this.result.rolls, function(index, val){
                     rolls.push(val.roll_no);
                 });
                 if(rolls.length > 0){
                     let param = $.param({
-                            fields: this.fields,
+                            // unit: this.fields.unit_id,
                             rolls: rolls,
-                            order_data: JSON.stringify(this.result.orderData)
+                            // order_data: JSON.stringify(this.result.orderData),
+                            order_clr_info: this.result.order_clr_info
                         });
 
-                    return `challan-roll-excel?${param}`;
+                        console.log({
+                            // unit: this.fields.unit_id,
+                            rolls: rolls,
+                            order_clr_info: this.order_clr_info})
+                    http.post(`/store_inventory/challan-roll-excel`, {
+                            // unit: this.fields.unit_id,
+                            rolls: rolls,
+                            order_clr_info: this.order_clr_info
+                        })
+                        .then(res => {
+                            $('.app-loader').hide();
+                        });
+
+                    // return `challan-roll-excel?${param}`;
                 }
 
                 return false
-            }
-        },
-        methods: {
+            },
             onChallanSearch(search, loading) {
                 if(this.fields.unit_id == null){
                     $.notify('Unit can not be null', 'error');
@@ -426,6 +706,11 @@
                 // this.fields.challan_no = this.challan.challan_no;
             },
             async getAllRolls() {
+                if(this.challans.length == 0){
+                    $.notify('No challan selected, please make sure it', 'error');
+                    return;
+                }
+                this.resultFlag = false;
                 this.itemLoading = true;
                 this.disableGetRollBtn = true;
                 // this.base_result = [];
@@ -440,20 +725,26 @@
                             this.disableGetRollBtn = false;
                             this.base_result = response.data.values;
                             this.shrinkage_sheet = response.data.shrinkage_sheet;
+                            this.pi_info = response.data.pi_info;
+                            this.order_clr_info = response.data.order_clr_info;
                             this.result = JSON.parse(JSON.stringify(this.base_result));
                             this.onChangeSearch();
                             this.itemLoading = false;
                         }else{
                             $.notify(response.data.message, response.data.type);
                         }
+                        $('.app-loader').hide();
                     })
                     .finally(error => {
                         this.disableGetRollBtn = false;
+                        $('.app-loader').hide();
                     })
             },
             async onChangeSearch(){
                 let flag = 0;
                 if(this.search.colors != null){
+                    flag = 1;
+                }else if(this.search.child_colors != null){
                     flag = 1;
                 }else if(this.search.approved != null){
                     flag = 1;
@@ -493,9 +784,8 @@
                             this.checkStatus();
                             this.result.shrinkageWiseRoll = response.data.values.shrinkageWiseRoll;
                             this.result.roll_summary = response.data.values.roll_summary;
-                            if(this.search.colors == null || this.search.colors.length == 0){
-                                this.result.colorList = response.data.values.colorList
-                            }
+                            this.result.colorList = response.data.values.colorList;
+
                             if(this.search.orders == null || this.search.orders.length == 0){
                                 this.result.orderList = response.data.values.orderList
                             }
@@ -531,74 +821,74 @@
                 }
                 
             },
-            async save() {
-                this.disableSaveBtn = true;
-                let checkedRoll = this.rolls.filter(r => r.checked)
-                let data = Object.assign({}, { rolls: checkedRoll }, this.fields);
-                await http.post('store_inventory/roll-update', data)
-                .then(response => {
-                    this.disableSaveBtn = false;
-                    if (response.data.message) {
-                        $.notify(response.data.message, 'success');
-                    }
-                    if (response.data.rolls.length == 0) {
-                        this.getAllRolls();
-                    } else {
-                        let rolls = response.data.rolls;
-
-                        rolls.map(roll => {
-                            let index = this.rolls.findIndex(r => r.roll_no == roll.roll_no)
-                            if (index != -1) {
-                                this.rolls[index] = roll;
-                            }
-                        })
-                    }
-                })
-                .finally(error => {
-                    this.disableSaveBtn = false;
-                })
-            },
             async approvedUpdate(){
-                $('.app-loader').show();
-                let data = {
-                    selected_roll_ids: this.roll_ids,
-                    rolls: this.base_result.rolls,
-                    fields: this.fields,
-                    order_data: this.base_result.orderData
-                };
-                await http.post('store_inventory/challan-roll-approved', data)
+                let concent = confirm("Are you sure you want to approve the order roll?");
+                if (concent) {
+                    $('.app-loader').show();
+                    let data = {
+                        selected_roll_ids: this.roll_ids,
+                        rolls: this.base_result.rolls,
+                        fields: this.fields,
+                        order_clr_data: this.order_clr_info
+                    };
+                    await http.post('store_inventory/challan-roll-approved', data)
                     .then(response => {
                         $('.app-loader').hide();
                         $.notify(response.data.message, response.data.type);
                         if(response.data.type == 'success'){
                             this.rolls = [];
+                            
                             this.getAllRolls();
                         }
                     })
                     .finally(error => {
                         $('.app-loader').hide(); 
                     })
+                }
             },
             async formSubmit(){
-                $('.app-loader').show();
-                let data = {
-                    selected_roll_ids: this.roll_ids,
-                    rolls: this.base_result.rolls,
-                    fields: this.fields,
-                    order_data: this.base_result.orderData
-                };
-                await http.post('store_inventory/challan-roll-update', data)
+                if(this.fields.order_id != null && this.fields.clr_id == null){
+                    $.notify('Order Color can not be null!', 'error');
+                    return;
+                }
+                let concent = confirm("Are you sure you want to update?");
+                if (concent) {
+                    $('.app-loader').show();
+                    let data = {
+                        selected_roll_ids: this.roll_ids,
+                        rolls: this.base_result.rolls,
+                        fields: this.fields,
+                        order_data: this.base_result.orderData
+                    };
+                    await http.post('store_inventory/challan-roll-update', data)
                     .then(response => {
                         $('.app-loader').hide();
                         $.notify(response.data.message, response.data.type);
                         if(response.data.type == 'success'){
                             this.rolls = [];
+                            this.resetFilter();
                             this.getAllRolls();
                         }
                     })
                     .finally(error => {
                         $('.app-loader').hide(); 
                     })
+                }
+            },
+            onChangeOrd(){
+                this.order_clr_list = [];
+                if(this.fields.order_id != null){
+                    let ordId = this.fields.order_id;
+                    this.order_clr_list = this.order_clr_info[ordId].clr_info;
+                }
+            },
+            resetFilter(){
+                this.fields.order_id = null;
+                this.fields.clr_id = null;
+                this.fields.shrinkage_group = null;
+                this.fields.shade = null;
+                this.fields.group = null;
+                this.fields.remarks = null;
             },
             async excelDownload(){
                 $('.app-loader').show();
@@ -662,8 +952,96 @@
             },
             checkStatus(){
                 this.isCheckAll = this.result.rolls.every(item => item.checked);
-            }
+            },
+            onClickOrderInclude(ordId){
+                this.set_bucket = {
+                    master_order_id: ordId,
+                    order_list: [],
+                    order: null
+                };
+                $('#bucket-details').modal('show');
+            },
+            async onClickSetBucket(){
+                if(this.set_bucket.order == null || this.set_bucket.master_order_id == null){
+                    $.notify('Order can not be null!', 'error');
+                    return;
+                }
+                let concent = confirm("Are you sure you want to update?");
+                if (concent) {
+                    // $('.app-loader').show();
+                    await http.post('merch/order-ref-include', this.set_bucket)
+                    .then(response => {
+                        $('.app-loader').hide();
+                        $.notify(response.data.message, response.data.type);
+                        if(response.data.type == 'success'){
+                            this.set_bucket = {
+                                master_order_id: null,
+                                order_list: [],
+                                order: null
+                            };
+                            $('#bucket-details').modal('hide');
+                            this.getAllRolls();
+                        }
+                    })
+                    .finally(error => {
+                        $('.app-loader').hide(); 
+                    })
+                }
+            },
+            onOrderSearch(search, loading) { 
+                if (search.length) {
+                    clearTimeout(this.delayTimeout);
+                    this.delayTimeout = setTimeout(() => {
+                        loading(true);
+                        this.set_bucket.order_list = [];
 
+                        axios.get(`/merch/search/buyer-order-info-list?search_text=${search}&b_id=${this.challans[0].b_id}`)
+                            .then((response) => {
+                                // console.log(response);
+                                this.set_bucket.order_list = response.data;
+                            })
+                            .catch((error) => {
+                                console.log(error);
+                            })
+                            .finally(() => {
+                                loading(false);
+                            });
+                    }, 1000);
+                }
+            },
+            toggleFilterModal(column = "", event = null) {
+              this.showFilterModal = !this.showFilterModal;
+
+              if (this.showFilterModal) {
+                this.filterColumn = column;
+
+                if (event) {
+                  // Get the position of the filter icon and adjust modal
+                  const rect = event.target.getBoundingClientRect();
+                  const modalOffsetX = 10; // Optional: Adjust modal horizontal position
+                  const modalOffsetY = 20; // Optional: Adjust modal vertical position
+                  
+                  this.modalPosition = {
+                    top: (rect.bottom + modalOffsetY + window.scrollY) - 15, // Accurate vertical positioning
+                    left: (rect.left + modalOffsetX + window.scrollX) - 150  // Accurate horizontal positioning
+                  };
+                }
+              } else {
+                this.filterColumn = "";
+                this.searchTerm = "";
+                this.selectedItems = [];
+              }
+            },
+            toggleSelectAll() {
+              if (this.selectAll) {
+                this.selectedItems = this.items;
+              } else {
+                this.selectedItems = [];
+              }
+            },
+            applyFilter() {
+              this.showFilterModal = false;
+            },
         },
     };
 </script>
@@ -673,7 +1051,7 @@
         margin-top: 5px;
     }
     .fixed_making{
-        height: calc(48vh);
+        height: calc(60vh);
         overflow: auto;
     }
     .form-group {
@@ -709,5 +1087,99 @@
     }
     .pa-7{
         padding: 7px !important;
+    }
+    .v-select-list {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+    .v-select-list {
+        z-index: 9999;
+    }
+
+    /* General modal styling */
+    .filter-modal {
+      position: absolute;
+      background-color: white;
+      border: 1px solid #ccc;
+      padding: 20px;
+      width: 250px;
+      box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+      z-index: 1000;
+      border-radius: 4px;
+    }
+
+    .filter-modal-content {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .search-container {
+      margin-bottom: 10px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 6px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    .clear-filter {
+      font-size: 14px;
+      color: #007bff;
+      background: none;
+      border: none;
+      text-align: left;
+      cursor: pointer;
+      padding: 0;
+      margin-bottom: 15px;
+    }
+
+    .clear-filter:hover {
+      text-decoration: underline;
+    }
+
+    .filter-option {
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+    }
+
+    .filter-option input {
+      margin-right: 10px;
+    }
+
+    .select-all {
+      margin-bottom: 10px;
+    }
+
+    .filter-action-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 15px;
+    }
+
+    .ok-btn, .cancel-btn {
+      background-color: #007bff;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .ok-btn:hover, .cancel-btn:hover {
+      background-color: #0056b3;
+    }
+
+    .cancel-btn {
+      background-color: #6c757d;
+    }
+
+    .cancel-btn:hover {
+      background-color: #5a6268;
+    }
+    .filter-option label{
+        margin-bottom: 0px;
     }
 </style>

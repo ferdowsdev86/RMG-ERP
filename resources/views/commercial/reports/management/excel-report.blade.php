@@ -1003,7 +1003,7 @@
 <table class="table table-bordered">
     <tbody>
         <tr>
-            <td colspan="18" style="margin:4px 10px; font-weight: bold; text-align: center;font-size:15px;"><b>{{  'Monthly Receivable As Per Plan'}}</b></td>
+            <td colspan="20" style="margin:4px 10px; font-weight: bold; text-align: center;font-size:15px;"><b>{{  'Monthly Receivable As Per Plan'}}</b></td>
         </tr>
         <tr>
             <td style="text-align:center;border: 1px solid #000;"><b>UNIT</b></td>
@@ -1023,6 +1023,8 @@
             <td style="text-align:center;border: 1px solid #000;"><b>EXPECTED DATE</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>BL DATE</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>RDT</b></td>
+            <td style="text-align:center;border: 1px solid #000;"><b>INVOICE NO.</b></td>
+            <td style="text-align:center;border: 1px solid #000;"><b>BUYER AGEING</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>STATUS</b></td>
         </tr>
 
@@ -1047,6 +1049,8 @@
                 <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->expected_dt }}</td>
                 <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->bl_date }}</td>
                 <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->rdt }}</td>
+                <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->invoice_no }}</td>
+                <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->buyer_ageing }}</td>
                 <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->status }}</td>
             @endforeach
             <tr class="bg-primary text-white">
@@ -1054,7 +1058,7 @@
                 <th style="border: 1px solid #000;text-align: center;"><b>{{$data['total_qty']}}</b></th>
                 <th style="border: 1px solid #000;text-align: right;"></th>
                 <th style="border: 1px solid #000;text-align: right;"><b>{{$data['total_value']}}</b></th>
-                <th colspan="6" style="border: 1px solid #000;text-align: right;"></th>
+                <th colspan="8" style="border: 1px solid #000;text-align: right;"></th>
             </tr>
 
         @endif

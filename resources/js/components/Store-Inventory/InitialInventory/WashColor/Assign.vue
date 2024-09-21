@@ -53,87 +53,101 @@
                 <div v-if="summary_expand" class="panel-body">
                     <div class="row">
                         <div class="col-7">
-                            <h6>Color Allocation</h6>
-                            <table class="table table-bordered table-sm" id="app-table" >
-                                <thead>
-                                    <tr>
-                                        <th>Color</th>
-                                        <th>Color Qty</th>
-                                        <th>Order</th>
-                                        <th>Garment Qty</th>
-                                        <th>Consumption</th>
-                                        <th>PI</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr v-for="sum in po_color_allocation">
-                                        <td>{{ sum.clr_name }}</td>
-                                        <td>{{ sum.qty }}</td>
-                                        <td>{{ sum.order_code }}</td>
-                                        <td>{{ sum.order_qty }}</td>
-                                        <td>{{ sum.consumption }}</td>
-                                        <td>{{ sum.po_id }}</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                            <hr>
-                            <table class="table table-bordered table-sm" id="app-table" >
-                                <thead>
-                                    <tr>
-                                        <th>Color</th>
-                                        <th>Rolls</th>
-                                        <th>Yds</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr v-for="sum in result.roll_summary">
-                                        <td>{{ sum.clr_code }}</td>
-                                        <td>{{ sum.total_roll }}</td>
-                                        <td>{{ sum.total_yds }}</td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                            <div class="panel border-1 p-1 m-0 mb-1">
+                                <div class="panel-heading p-1"><b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="pi_expand = !pi_expand" :class="pi_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>PI Info</b></div>
+                                <div class="panel-body p-0" v-if="pi_expand">
+                                    <table class="table table-bordered table-sm mb-0" id="app-table" >
+                                        <tr class="table-info">
+                                            <th>PI</th>
+                                            <th>Style</th>
+                                            <th>Order</th>
+                                            <th>Color</th>
+                                            <th>Gmt Qty</th>
+                                            <th>Cons.</th>
+                                            <th>PI Yds</th>
+                                        </tr>
+                                        <tr v-for="(pi, k) in pi_info">
+                                            <td>{{ pi.pi_no }}</td>
+                                            <td>{{ pi.stl_no }}</td>
+                                            <td>{{ pi.order_no }}</td>
+                                            <td>
+                                                {{ pi.clr_name }} ({{ pi.addt_clr_name }})
+                                            </td>
+                                            <td>{{ pi.garments_qty }}</td>
+                                            <td>{{ pi.consumption }}</td>
+                                            <td>{{ pi.pi_qty }}</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="panel border-1 p-1 m-0 mb-1">
+                                <div class="panel-heading p-1"><b>Color Allocation</b></div>
+                                <div class="panel-body p-0">
+                                    <table class="table table-bordered table-sm mb-0" id="app-table" >
+                                        <thead>
+                                            <tr class="table-info">
+                                                <th>Color</th>
+                                                <th>Color Qty</th>
+                                                <th>Order</th>
+                                                <th>Garment Qty</th>
+                                                <th>Consumption</th>
+                                                <th>PI</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="sum in po_color_allocation">
+                                                <td>{{ sum.clr_name }}</td>
+                                                <td>{{ sum.qty }}</td>
+                                                <td>{{ sum.order_code }}</td>
+                                                <td>{{ sum.order_qty }}</td>
+                                                <td>{{ sum.consumption }}</td>
+                                                <td>{{ sum.po_id }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            
                         </div>
                         <div class="col-5">
                             <table class="table table-bordered table-sm" id="app-table" >
                                 <tr>
                                     <th>Challan No</th>
-                                    <td>: 
+                                    <td>
                                         <span v-for="challan in challans">{{ challan.challan_no }},</span>
                                     </td>
                                     <th>Invoice No</th>
-                                    <td>: 
+                                    <td>
                                         <span v-for="challan in challans">{{ challan.inv_no }},</span>
                                     </td>
                                     <th>Package</th>
-                                    <td>: 
+                                    <td>
                                         <span v-for="challan in challans">{{ challan.package }},</span>
                                     </td>
                                 </tr>
                                 
                             </table>
-                            <hr>
-                            <h6>PI Info</h6>
-                            <table class="table table-bordered table-sm" id="app-table" >
-                                <tr>
-                                    <th>PI</th>
-                                    <th>Style</th>
-                                    <th>Order</th>
-                                    <th>Color</th>
-                                    <th>PI Qty</th>
-                                </tr>
-                                <tr v-for="(pi, k) in pi_info">
-                                    <td>{{ pi.pi_no }}</td>
-                                    <td>{{ pi.stl_no }}</td>
-                                    <td>{{ pi.order_no }}</td>
-                                    <td>
-                                        {{ pi.clr_name }}
-                                        <br>
-                                        {{ pi.addt_clr_name }}
-                                    </td>
-                                    <td>{{ pi.pi_qty }}</td>
-                                </tr>
-                            </table>
+                            <div class="panel border-1 p-1 m-0 mb-1">
+                                <div class="panel-heading p-1"><b>Wash Color Summary</b></div>
+                                <div class="panel-body p-0">
+                                    <table class="table table-bordered table-sm mb-0" id="app-table" >
+                                        <thead>
+                                            <tr class="table-success">
+                                                <th>Color</th>
+                                                <th>Rolls</th>
+                                                <th>Yds</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="sum in result.roll_summary">
+                                                <td>{{ sum.clr_code }}</td>
+                                                <td>{{ sum.total_roll }}</td>
+                                                <td>{{ sum.total_yds }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -189,7 +203,7 @@
                                         <tr :class="roll.order_id == 'Yes'?'table-success':''">
                                             <td class="text-center">
                                                  <!--  -->
-                                                <input v-if="roll.order_id === ''" type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.roll_no" @change="onChangeRoll($event, roll)" style="width:20px; height: 20px;">
+                                                <input v-if="roll.order_id == null" type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.roll_no" @change="onChangeRoll($event, roll)" style="width:20px; height: 20px;">
                                             </td>
                                             <td>{{ roll.sup_roll_no }}</td>
                                             <td>{{ roll.roll_no }}</td>
@@ -216,7 +230,7 @@
                             <div class='row'>
                                 <div class="col-md-3 pr-0">
                                     <div class="form-group has-float-label">
-                                        <v-select v-model="fields.clr_id" :options="base_result.colorData" label="clr_name" :reduce="clr=>clr.clr_id" placeholder="Select Color" id="color_name"> </v-select>
+                                        <v-select v-model="fields.clr_id" :options="base_result.colorData" label="clr_name" :reduce="clr=>clr.clr_id" placeholder="Select Color" id="color_name" append-to-body> </v-select>
                                         <label for="clr_name">Color </label>
                                     </div>
                                 </div>
@@ -280,6 +294,7 @@
             return {
                 url: window.location.origin,
                 itemLoading: false,
+                pi_expand: false,
                 summary_expand: false,
                 filter_expand: false,
                 isCheckAll: false,
@@ -377,6 +392,7 @@
                 // this.fields.challan_no = this.challan.challan_no;
             },
             async getAllRolls() {
+                this.resultFlag = false;
                 this.itemLoading = true;
                 this.disableGetRollBtn = true;
                 // this.base_result = [];
@@ -385,7 +401,7 @@
                         params: {'challans':this.challans, 'unit_id': this.fields.unit_id}
                     })
                     .then(response => {
-                        console.log(response.data)
+                        // console.log(response.data)
                         this.resultFlag = true;
                         if(response.data.type === 'success'){
                             this.disableGetRollBtn = false;
@@ -597,5 +613,12 @@
     }
     .pa-7{
         padding: 7px !important;
+    }
+    .v-select-list {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+    .v-select-list {
+        z-index: 9999;
     }
 </style>

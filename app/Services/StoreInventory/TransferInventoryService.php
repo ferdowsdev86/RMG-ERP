@@ -39,18 +39,18 @@ class TransferInventoryService
     {
         $myUnitPermissions = auth()->user()->unit_permissions();
 
-        $units = unit_by_id()->toArray();
+        $units = Unit::get()->keyBy('hr_unit_id')->toArray();
 
         $query = DB::table('mbm_store_inventory.transfer_challans as c')
                 ->select("c.id", "c.challan_no as transfered_challan", "sg.challan_no", DB::raw("DATE_FORMAT(c.challan_date,'%d-%b-%y %h:%i%p') AS challan_date"), "c.total_rolls", "c.total_roll_qty",
                 "sg.gate_in_code as source_gate_in", "sg.gate_in_code as destination_gate_in",
                 "c.from_unit_id as source_unit_id", "c.to_unit_id as destination_unit_id",
                 )
-                ->join('mbm_store_inventory.gate_in as sg', 'c.gi_id', 'sg.id')
+                ->join('mbm_store_inventory.gate_in as sg', 'c.gi_id', 'sg.id');
                 // ->join('mbm_store_inventory.gate_in as dg', 'dg.id', 'c.new_gi_id')
-                ->where(function ($q) use ($myUnitPermissions) {
-                    return $q->whereIn('c.from_unit_id', $myUnitPermissions);
-                });
+                // ->where(function ($q) use ($myUnitPermissions) {
+                //     return $q->whereIn('c.from_unit_id', $myUnitPermissions);
+                // });
 
         if ($request->has('search') && $request->search != '') {
             $query->where('c.challan_no', 'LIKE', '%'.$request->search.'%');
@@ -138,9 +138,9 @@ class TransferInventoryService
                         ->leftJoin('mbm_store_inventory.gate_in_details as gid','f.gi_details_id','gid.id')
                         ->where('f.gi_id',$request->gi_id)
                         ->whereIn('f.id',$request->rolls)
-                        ->selectRaw("f.*,c.pm_clr_name,c.pm_clr_addt_name,c.pm_clr_id,c.pm_clr_code, c.aw_clr_id,c.aw_clr_name,
-                        c.aw_clr_addt_name, c.aw_clr_code,gid.mr_cat_item_id,g.receiver_unit_id,inv.bin_id,c.art_id as article_id,CONCAT_WS('_',c.pm_clr_id,c.art_id) as color_article,
-                        CONCAT(CONCAT(CONCAT(CONCAT(f.order_id,'_',c.aw_clr_id),'_',gid.mr_cat_item_id),'_',f.art_id),'_',g.receiver_unit_id) AS stock_key")
+                        ->selectRaw("f.*,c.pm_clr_name,c.pm_clr_addt_name,c.pm_clr_id,c.pm_clr_code, f.aw_clr_id,f.aw_clr_name,
+                        f.aw_clr_addt_name, f.aw_clr_code,gid.mr_cat_item_id,g.receiver_unit_id,inv.bin_id,c.art_id as article_id,CONCAT_WS('_',c.pm_clr_id,c.art_id) as color_article,
+                        CONCAT(CONCAT(CONCAT(CONCAT(f.order_id,'_',f.aw_clr_id),'_',gid.mr_cat_item_id),'_',f.art_id),'_',g.receiver_unit_id) AS stock_key")
                         ->orderBy('f.id','asc')
                         ->get();
 
@@ -322,7 +322,7 @@ class TransferInventoryService
         $serial = 1;
         return $query->selectRaw("f.id,f.roll_no,f.sup_roll_no,o.order_code, o.order_id, s.stl_no, s.stl_id, po.po_no,f.wash_shrinkage_status,f.fp_status,f.inv_yds,
                     CASE WHEN c.pm_clr_addt_name IS NOT NULL THEN CONCAT(c.pm_clr_name, ' (', c.pm_clr_addt_name, ')') ELSE c.pm_clr_name END as clr_name,
-                    CASE WHEN c.aw_clr_addt_name IS NOT NULL THEN CONCAT(c.aw_clr_name, ' (', c.aw_clr_addt_name, ')') ELSE c.aw_clr_name END as after_clr_group_name,
+                    CASE WHEN f.aw_clr_addt_name IS NOT NULL THEN CONCAT(f.aw_clr_name, ' (', f.aw_clr_addt_name, ')') ELSE f.aw_clr_name END as after_clr_group_name,
                      c.pm_clr_id as clr_id,inv.bin_id")
                     ->orderBy('f.id','asc')
                     ->get()->map(function($row) use (&$serial) {

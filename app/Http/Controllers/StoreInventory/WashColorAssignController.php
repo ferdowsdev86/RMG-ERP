@@ -4,6 +4,7 @@ namespace App\Http\Controllers\StoreInventory;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Packages\QueryExtra\QueryExtra;
 use DB;
 
 class WashColorAssignController extends Controller
@@ -112,7 +113,7 @@ class WashColorAssignController extends Controller
                 return $q->sum('qty')??0;
             });
             // dd($orderRefWiseQty);
-            $orderKeyList = collect($orderInfo)->keyBy('order_id');
+            $orderKeyList = collect($orderInfo)->keyBy('order_id', true);
             $refOrd = [];
             foreach ($orderRef as $key => $refOrder) {
                 $metaData = (array)json_decode($refOrder->meta_data);
@@ -128,7 +129,7 @@ class WashColorAssignController extends Controller
             if(count($refOrd) > 0){
                 $orderInfo = array_merge($orderInfo, $refOrd);
                 $ordIds = collect($orderInfo)->pluck('order_id')->values();
-                $orderKeyList = collect($orderInfo)->keyBy('order_id');
+                $orderKeyList = collect($orderInfo)->keyBy('order_id', true);
             }
             $getColor = material_color_by_id();
             $piIds = collect($orderInfo)->pluck('pi_id')->unique()->values();
@@ -137,9 +138,11 @@ class WashColorAssignController extends Controller
                     'p.id as pi_id', 
                     'p.pi_no', 
                     'pd.order_id', 
-                    'pd.consumption',
+                    // 'pd.consumption',
                     'pd.mr_cat_item_id as item_id',
                     DB::raw('COALESCE(psd.clr_id, pd.clr_id) as clr_id'), 
+                    DB::raw('COALESCE(psd.garment_qty, pd.garments_qty) as garments_qty'),
+                    DB::raw('COALESCE(psd.pi_unit_consumption, pd.consumption) as consumption'),
                     DB::raw('COALESCE(psd.pi_qty, pd.pi_qty) as pi_qty'),
                     DB::raw("CONCAT(p.id, '-', pd.order_id, '-', pd.mr_cat_item_id, '-', COALESCE(psd.clr_id, pd.clr_id)) as pi_key")
                 )
@@ -177,14 +180,16 @@ class WashColorAssignController extends Controller
                 ->groupBy('p.mr_order_entry_order_id', 'p.clr_id')
                 ->get()
                 ->groupBy('mr_order_entry_order_id');
+
             $piKeyBy = collect($piInfo)->pluck('pi_no', 'pi_id');
             // dd($piKeyBy);
             $poColorData = [];
-            // dd($orderInfo, $getOrder);
+            $orderGroupList = collect($orderKeyList)->groupBy('order_id', true);
+            // dd($getPO, $orderGroupList, $orderInfo, $getOrder);
             foreach ($getOrder as $key => $ord) {
                 $po = $getPO[$ord->order_id]??'';
                 if($po == ''){
-                    $po = $orderKeyList[$ord->order_id]??[];
+                    $po = $orderGroupList[$ord->order_id]??[];
                 }
 
                 foreach ($po as $item) {
@@ -195,7 +200,7 @@ class WashColorAssignController extends Controller
                         'order_qty' => $ord->order_qty,
                         'po_no' => $item->po_no??'',
                         'clr_id' => $item->clr_id,
-                        'delivery_date' => $item->delivery_date,
+                        'delivery_date' => $item->delivery_date??null,
                         'qty' => $item->clr_qty??$item->qty,
                         'consumption' => $orderKeyList[$ord->order_id]->consumption??0,
                         'clr_name' => $getColor[$item->clr_id]->clr_name??null,
@@ -217,7 +222,6 @@ class WashColorAssignController extends Controller
                 ->orderBy('fcr.roll_no', 'ASC')
                 ->get();
             
-            
             // Retrieve order IDs and related data
             $getOrdIds = $rolls->pluck('order_id')->unique();
             $getArticle = article_by_id();
@@ -232,7 +236,7 @@ class WashColorAssignController extends Controller
                 })->all();
                 return $p;
             })->all();
-            
+            // dd($rolls);
             $rolls = $rolls->map(function ($roll) use ($getOrder, $getArticle, $b_id, $poColorDataKey, $gate_info) {
                 $roll->sup_id = $gate_info[$roll->gate_in_id]?$gate_info[$roll->gate_in_id]['sup_id']:null;
                 $roll->b_id = $b_id;
@@ -256,18 +260,20 @@ class WashColorAssignController extends Controller
                 $roll->cutable_width_filter = $roll->cutable_width ?? '(Blank)';
                 
                 $order = $poColorDataKey[$roll->order_id]??'';
+
                 $roll->clr_code = $roll->aw_clr_name;
                 $roll->garment_qty = $order->order_qty ?? 0;
                 $roll->clr_qty = $roll->garment_qty;
                 $roll->clr_id = $roll->aw_clr_id;
                 if ($order != '' && isset($order->color[$roll->aw_clr_name])) {
-                    $po = $order->color[$roll->aw_clr_id];
+                    // $po = $order->color[$roll->aw_clr_name]??'';
                     $roll->clr_qty = $order->color[$roll->aw_clr_name] ?? $roll->garment_qty;
                 }
                 
                 $roll->checked = false;
                 return $roll;
             });
+            
             // dd(collect($rolls)->groupBy('aw_clr_id'));
             $rollSummary = collect($rolls)->groupBy('aw_clr_id')->map(function($q){
                 $p = (object)[];
@@ -296,8 +302,9 @@ class WashColorAssignController extends Controller
 
             $data['po_color_allocation'] = collect($poColorData)->groupBy('clr_name', true)->map(function($q){
                 $p = (object)[];
+                $addtClr = $q->first()['addt_clr_name'] != null?' ('.$q->first()['addt_clr_name'].')':null;
                 $p->qty = $q->sum('qty')??0;
-                $p->clr_name = $q->first()['clr_name'];
+                $p->clr_name = $q->first()['clr_name'].$addtClr;
                 $p->order_code = implode($q->pluck('order_code')->unique()->toArray());
                 $p->order_qty = $q->first()['order_qty'];
                 $p->consumption = $q->first()['consumption'];
@@ -366,7 +373,7 @@ class WashColorAssignController extends Controller
                 return $q;
             });
 
-            $result['rolls'] = $rolls;
+            $result['rolls'] = $rolls->values()->all();
             $result['colorList'] = collect($result['rolls'])->pluck('color_filter')->unique()->values()->toArray();
             $result['actWidthList'] = collect($result['rolls'])->pluck('act_width_filter')->unique()->values()->toArray();
             $result['invWidthList'] = collect($result['rolls'])->pluck('inv_width_filter')->unique()->values()->toArray();

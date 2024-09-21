@@ -45,7 +45,8 @@
                                                     <td>{{ data.colors }}</td>
                                                     <td>{{ data.articles }}</td>
                                                     <td>{{ data.created_by }}</td>
-                                                    <td>
+                                                    <td style="width: 220px;">
+                                                        <a :href="getOpenLink(data)" target="_blank" class="btn btn-sm btn-info text-white"><i class="las la-book-open"></i> Open</a>
                                                         <a :href="downloadableLink + data.hash + '.xslx'" target="_blank" class="btn btn-sm btn-primary text-white"><i class="las la-cloud-download-alt"></i> Download</a>
                                                     </td>
                                                 </tr>
@@ -97,6 +98,7 @@
                 modalVisible: false,
                 search: null,
                 downloadableLink: null,
+                openLink: null,
                 page: 1,
             }
         },
@@ -107,8 +109,12 @@
             this.links = this.attributes.data.links;
 
             this.downloadableLink = window.location.href + '/download/';
+            this.openLink = window.location.href;
         },
         methods: {
+            getOpenLink(data) {
+                return this.openLink + '/create?' + $.param({'unit_id': data.unit_id, 'challan_id': data._challans, 'color_id': data._colors, 'article_id': data._articles})
+            },
             async paginate(page) {
                 await http.get(`${window.location.href}?page=${page}`)
                             .then(res => {

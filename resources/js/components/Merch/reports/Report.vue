@@ -1977,8 +1977,7 @@
                                             <i class="las la-print"></i>
                                         </button>
                                         <a
-                                            :href="urldata+'&show_details='+showOrderPODetails"
-                                            target="_blank"
+                                            @click="orderPoDetailsExcel"
                                             class="btn btn-sm btn-info hidden-print"
                                             id="excel"
                                             data-toggle="tooltip"
@@ -5224,7 +5223,38 @@ export default {
         rightClickMenu(id){
             console.log('h')
         },
+        orderPoDetailsExcel() {
+            var location = 'data:application/vnd.ms-excel;base64,';
+            var excelTemplate = '<html>' +
+                '<head>' +
+                '<meta http-equiv="content-type" content="text/plain; charset=UTF-8"/>' +
+                '</head>' +
+                '<body>' +
+                document.getElementById("report-section").innerHTML +
+                '</body>' +
+                '</html>';
 
+            // Convert to Base64 with UTF-8 encoding
+            function utf8ToBase64(str) {
+                return window.btoa(unescape(encodeURIComponent(str)));
+            }
+
+            var base64ExcelTemplate = utf8ToBase64(excelTemplate);
+
+            // Create a download link
+            var downloadLink = document.createElement("a");
+            downloadLink.href = location + base64ExcelTemplate;
+            downloadLink.download = "order_po_details.xls"; // Set the file name
+
+            // Append the link to the document body (required for Firefox)
+            document.body.appendChild(downloadLink);
+
+            // Trigger the download
+            downloadLink.click();
+
+            // Remove the link after triggering the download
+            document.body.removeChild(downloadLink);
+        },
         reportPreview() {
             $("html, body").animate(
                 {

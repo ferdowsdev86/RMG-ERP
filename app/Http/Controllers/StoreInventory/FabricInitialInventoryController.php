@@ -327,25 +327,36 @@ class FabricInitialInventoryController extends Controller
             $color_keys = [];
             $supplier_rolls = [];
             $createdBy = auth()->user()->id;
-            $inspection_result_data = collect($request->colors)->pluck('art_id','clr_id')->toArray();
+            // dd(collect($request->colors)->pluck('clr_id'));
+            $inspection_result_data = collect($request->colors)->map(function($clr) {
+
+                return (Object)[
+                    'gkey' => $clr['clr_id'] .'_'. $clr['art_id'],
+                    'clr_id' => $clr['clr_id'],
+                    'art_id' => $clr['art_id'],
+                ];
+            })->groupBy('gkey')->map(function($q){return $q->first();});
+
+            // dd($inspection_result_data);
             $inspection_result = [];
-            foreach ($inspection_result_data as $clr_id => $art_id) {
+            foreach ($inspection_result_data as $value) {
                 $inspectionData = InspectionResult::updateOrCreate(['gi_id' => $request->gi_id,
                     'unit_id' => $gateIn->receiver_unit_id,
-                    'clr_id' => $clr_id,
-                    'art_id' => $art_id],[
+                    'clr_id' => $value->clr_id,
+                    'art_id' => $value->art_id],[
                     'gi_id' => $request->gi_id,
                     'unit_id' => $gateIn->receiver_unit_id,
-                    'clr_id' => $clr_id,
-                    'art_id' => $art_id,
+                    'clr_id' => $value->clr_id,
+                    'art_id' => $value->art_id,
                     'created_by' => $createdBy,
                     'updated_by' => $createdBy,
                 ]);
                 if($inspectionData)
                 {
-                    $inspection_result[$inspectionData->unit_id][$clr_id][$art_id] = $inspectionData->id;
+                    $inspection_result[$inspectionData->unit_id][$value->clr_id.'_'.$value->art_id] = $inspectionData->id;
                 }
             }
+            // dd($inspection_result);
 
             foreach ($request->colors as $key => $value) {
                 $color = FabricColor::updateOrCreate(['id' => $value['id']],[
@@ -376,6 +387,7 @@ class FabricInitialInventoryController extends Controller
                     $chunk = collect($value['rolls'])->chunk(50);
                     foreach ($chunk as $n) {
                         foreach (collect($n)->toArray() as $rollInfo) {
+                            
                             if(!in_array($rollInfo['sup_roll_no'].'_'.$rollInfo['inv_yds'],$supplier_rolls[$color->id]))
                             {
                                 if(isset($rollInfo['id']) && !empty($rollInfo['id']))
@@ -404,7 +416,7 @@ class FabricInitialInventoryController extends Controller
                                         'roll_no_unique' => $maxUniqueNumber,
                                         'created_by' => $createdBy,
                                         'art_id' => $color->art_id,
-                                        'inspection_result_id' => $inspection_result[$gateIn->receiver_unit_id][$color->pm_clr_id][$color->art_id],
+                                        'inspection_result_id' => $inspection_result[$gateIn->receiver_unit_id][$color->pm_clr_id.'_'.$color->art_id],
                                         'aw_clr_id' => $color->pm_clr_id,
                                         'aw_clr_name' => $color->pm_clr_name,
                                         'aw_clr_addt_name' => $color->pm_clr_addt_name,

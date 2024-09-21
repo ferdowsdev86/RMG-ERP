@@ -90,7 +90,7 @@
                                                     </th>
                                                     
                                                     <th scope="col" rowspan="2" class="text-center fixed-column" style="min-width: 148px; max-width: 148px; background-color: #0db5c8;position: sticky;left: 60px;z-index: 1;top: 0;">
-                                                        <v-select v-model="filter.roll" :options="filters.rolls" label="label" :reduce="(sheet) => sheet.value" id="roll_list" placeholder="Select a roll">
+                                                        <v-select v-model="filter.roll" :options="filters.rolls" label="label" :reduce="(sheet) => sheet.value" id="roll_list" placeholder="Select a roll" autocomplete="off">
                                                             <template v-slot:option="option">
                                                                 <i class="las la-toilet-paper"></i>
                                                                 {{ option.label }}
@@ -111,7 +111,7 @@
                                                         <div>
                                                             <v-select id="after-clr-id_bulk" name="after-clr-id_bulk"  v-model="blukColor"
                                                             :options="Object.values(attributes.color)" label="label"
-                                                            :reduce="(clr) => clr.value" placeholder="After Color" @input="changeBulkColor"></v-select>
+                                                            :reduce="(clr) => clr.value" placeholder="After Color" @input="changeBulkColor" autocomplete="off"></v-select>
                                                         </div>
                                                         <div class="custom-control custom-checkbox d-inline">
                                                             <input type="checkbox" class="custom-control-input bg-success" id="checkall" v-model="checkAll" @click="checkAllForBulkColorAssign">
@@ -121,7 +121,7 @@
                                                     <th scope="col" rowspan="2" class="text-center fixed-column" style="min-width: 200px;max-width: 200px; position: relative; background-color: #0cb1c4;position: sticky;top: 0;z-index: 0;">
                                                         <div>
                                                             <v-select id="article-id_bulk" name="article-id_bulk" v-model="blukArticle" :options="Object.values(attributes.articles)" label="label" :style="{ width: '100%' }" 
-                                                            :reduce="(art) => art.value" placeholder="Article" @input="changeBulkArticle"></v-select>
+                                                            :reduce="(art) => art.value" placeholder="Article" @input="changeBulkArticle" autocomplete="off"></v-select>
                                                         </div>
                                                         <div class="custom-control custom-checkbox d-inline">
                                                             <input type="checkbox" class="custom-control-input bg-success" id="checkall-article" v-model="checkAllArticle" @click="checkAllForBulkArticleAssign">
@@ -134,7 +134,7 @@
                                                     </th>
                                                     <th scope="col" rowspan="2" class="text-center" style="min-width: 150px;max-width: 150px;background-color: #0cb1c4;">
                                                         <span class="text-white">Shrinkage Group</span>
-                                                        <v-select v-model="filter.shrinkage_group" :options="Object.values(filters.shrinkage_group)" label="label" :reduce="(sheet) => sheet.value" id="shrinkage_group_list" placeholder="Select a shrinkage group"></v-select>
+                                                        <v-select v-model="filter.shrinkage_group" :options="Object.values(filters.shrinkage_group)" label="label" :reduce="(sheet) => sheet.value" id="shrinkage_group_list" placeholder="Select a shrinkage group" autocomplete="off"></v-select>
                                                         <!-- <input v-model="filter_shrinkage_group" type="text" name="filter"
                                                             id="filter_shrinkage_group" class="form-control" autocomplete="off"
                                                             placeholder="Shrinkage" :readonly="Object.keys(inspection_data).length == 0"
@@ -142,7 +142,7 @@
                                                     </th>
                                                     <th scope="col" rowspan="2" class="text-center" style="min-width: 150px;max-width: 150px; background-color: #0cb1c4;">
                                                         <span class="text-white">Shade</span>
-                                                        <v-select v-model="filter.shade" :options="filters.shade" label="label" :reduce="(sheet) => sheet.value" id="shade_list" placeholder="Select a shade"></v-select>
+                                                        <v-select v-model="filter.shade" :options="filters.shade" label="label" :reduce="(sheet) => sheet.value" id="shade_list" placeholder="Select a shade" autocomplete="off"></v-select>
                                                         <!-- <input v-model="filter_shade" type="text" name="filter" id="filter_shade" class="form-control" autocomplete="off" placeholder="Shade"
                                                             :readonly="Object.keys(inspection_data).length == 0"
                                                             style="background: aliceblue;margin-left: auto; margin-right: auto; " /> -->
@@ -191,7 +191,7 @@
                                                                 class="form-control text-center bg-white"
                                                                 placeholder="Before Wash Length"
                                                                 v-model="common_before_wash_length[wash_index - 1]"
-                                                                >
+                                                                autocomplete="off">
                                                         </th>
                                                         <th scope="col" class="text-center" :key="m+'_2'"
                                                             :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
@@ -218,7 +218,7 @@
                                                                 :name="'common-before-wash-width'"
                                                                 class="form-control text-center bg-white"
                                                                 placeholder="Before Wash Width"
-                                                                v-model="common_before_wash_width[wash_index - 1]">
+                                                                v-model="common_before_wash_width[wash_index - 1]" autocomplete="off">
                                                         </th>
                                                         <th scope="col" class="text-center" :key="m+'_6'"
                                                             :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"

@@ -2124,6 +2124,9 @@ class ReportBuilderController extends Controller
         ->when(isset($input['ilc_id']) && !empty($input['ilc_id']),function($q) use ($input){
             $q->whereIn('btb.id',$input['ilc_id']);
         })
+        ->when(isset($input['unit']) && !empty($input['unit']),function($q) use ($input){
+            $q->where('f.hr_unit', $input['unit']);
+        })
         ->select('btb.id','u.hr_unit_short_name as unit','f.file_no','btb.lc_number as ilc_number','btb.total_amend_amount as lc_value',
         'sup.sup_name as supplier_name','bnk.short_code as bank','btb.lc_period as applicant_payment_term_at_bank',
         'btb.supplier_period as supplier_payment_term','btb.from_date_id','btb.lc_currency as currency','btb.lc_status as status','btb.lc_type_id',
@@ -3167,6 +3170,9 @@ class ReportBuilderController extends Controller
             ->when(isset($input['erp_buyers']) && count($input['erp_buyers']) > 0,function($q) use ($input){
                 $q->whereIn('e.buyer_id',$input['erp_buyers']);
             })
+            ->when(isset($input['unit']) && !empty($input['unit']),function($q) use ($input){
+                $q->where('f.hr_unit', $input['unit']);
+            })
             ->when(isset($input['bank']) && !empty($input['bank']),function($q) use ($input){
                 $q->whereRaw("COALESCE(s.lc_open_bank_id,elc.lean_bank_id) IN (?)",$input['bank']);
             });
@@ -3249,13 +3255,16 @@ class ReportBuilderController extends Controller
                 $q->whereIn('e.invoice_no',preg_split("/,|:| |;/", $input['export_invoices']));
             })
             ->when(isset($input['file_no']) && count($input['file_no']) > 0,function($q) use ($input){
-                $q->whereIn('f.file_no',$input['file_no']);
+                $q->whereIn('f.file_no', $input['file_no']);
             })
             ->when(isset($input['erp_buyers']) && count($input['erp_buyers']) > 0,function($q) use ($input){
-                $q->whereIn('e.buyer_id',$input['erp_buyers']);
+                $q->whereIn('e.buyer_id', $input['erp_buyers']);
+            })
+            ->when(isset($input['unit']) && !empty($input['unit']),function($q) use ($input){
+                $q->where('f.hr_unit', $input['unit']);
             })
             ->when(isset($input['bank']) && !empty($input['bank']),function($q) use ($input){
-                $q->whereRaw("COALESCE(s.lc_open_bank_id,elc.lean_bank_id) IN (?)",$input['bank']);
+                $q->whereRaw("COALESCE(s.lc_open_bank_id,elc.lean_bank_id) IN (?)", $input['bank']);
             });
             if(isset($input['export_search_dates']) && count($input['export_search_dates']) > 0)
             {

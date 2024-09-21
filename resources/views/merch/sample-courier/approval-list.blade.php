@@ -16,7 +16,22 @@ label.custom-input-label{
 }
 input::placeholder {
     -size: 13px;
-}    
+}
+.bg-aliceblue{
+    background: aliceblue;
+}
+.fs-14{
+    font-size: 14px;
+}
+.fade2 {
+    transform: scale(0.9);
+    opacity: 0;
+    transition: all .2s linear;
+}
+.fade2.show {
+    opacity: 1;
+    transform: scale(1);
+}
 </style>
 @endpush
 <div class="main-content">
@@ -46,7 +61,7 @@ input::placeholder {
                         <select class="form-control" name="spid" id="spid">
                             <option value="">Select</option>
                             @foreach($units as $unit)
-                            <option value="{{ $unit['hr_unit_id'] }}" @if($spid == $unit['hr_unit_id']) selected @endif>{{ $unit['hr_unit_short_name'] }}</option>
+                            <option value="{{ $unit['hr_unit_id'] }}" @if($spid == $unit['hr_unit_id']) selected @endif>{{ $unit['hr_unit_name'] }}</option>
                             @endforeach
                         </select>
                         <label class="custom-input-label">Shipper</label>
@@ -149,8 +164,27 @@ input::placeholder {
     </div>
 </div>
 
-<div class="modal right fade" id="courier_document_details_view" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="right_modal_navbar">
-    <div class="modal-dialog modal-lg right-modal-width" role="document">
+<div class="modal fade2" id="courier_document_details_view" tabindex="-1" role="dialog" aria-labelledby="courier_document_details_viewLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+        <div class="modal-header py-2 bg-lightblue align-items-center">
+            <h3 class="modal-title font-weight-bold" id="courier_document_details_viewLabel">
+                <i class="fa fa-eye"></i> Courier Document View
+            </h3>
+            <i class="fa fa-times-circle text-danger close fa-2x cursor-pointer opacity-1" data-dismiss="modal" aria-label="Close"></i>
+            <!-- <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button> -->
+      </div>
+      <div class="modal-body">
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- <div class="modal right fade" id="" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="right_modal_navbar">
+    <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 40% !important;">
         <div class="modal-content">
             <div class="modal-header fixed-head align-items-center justify-content-start">
                 <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
@@ -163,7 +197,7 @@ input::placeholder {
             </div>
         </div>
     </div>
-</div>
+</div> -->
 
 <div class="modal right fade" id="exampleModalCenter2024" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="right_modal_navbar">
   <div class="modal-dialog modal-lg" role="document">
@@ -344,10 +378,10 @@ $(document).on("click", ".courier-document-view", function(){
             var order_details = $.parseJSON(rsp.order_json_data);
             var total_qty = 0;
             var order_codes = 
-                "<tr class='text-center bg-secondary'>\
-                    <td>Order Code</td>\
-                    <td>Style</td>\
-                    <td>Order Qty</td>\
+                "<tr class='text-center bg-aliceblue'>\
+                    <th class='py-1' width='150'>Order Code</th>\
+                    <th class='py-1'>Style</th>\
+                    <th class='py-1' width='100'>Order Qty</th>\
                 </tr>";
             $(order_details).each(function(){
                 //"[{"order_id":"11722","order_code":"24WISAN071","stl_no":"CSJ50 (WSCE-2358)","order_qty":"20"}]"
@@ -369,26 +403,38 @@ $(document).on("click", ".courier-document-view", function(){
             </tr>';
 
             var cont = 
-            '<div class="form-group row mb-0">\
-                <label class="col-lg-2 col-2 font-weight-bold">Unit</label>\
-                <div class="col-lg-4 col-4">'+ rsp.shipper +'</div>\
-                <label class="col-lg-2 col-2 font-weight-bold">Buyer</label>\
-                <div class="col-lg-4 col-4">'+ rsp.buyer +'</div>\
+            '<div class="form-group row">\
+                <div class="col-lg-12">\
+                    <table class="table table-bordered mb-0">\
+                        <tr>\
+                            <td class="font-weight-bold bg-aliceblue" width="150">Shipper</td>\
+                            <td>'+ rsp.shipper +'</td>\
+                        </tr>\
+                        <tr>\
+                            <td class="font-weight-bold bg-aliceblue" width="150">Buyer</td>\
+                            <td>'+ rsp.buyer +'</td>\
+                        </tr>\
+                        <tr>\
+                            <td class="font-weight-bold bg-aliceblue" width="150">Courier</td>\
+                            <td>'+ rsp.courier +'</td>\
+                        </tr>\
+                        <tr>\
+                            <td class="font-weight-bold bg-aliceblue" width="150">Destination</td>\
+                            <td>'+ rsp.country +'</td>\
+                        </tr>\
+                        <tr>\
+                            <td class="font-weight-bold bg-aliceblue" width="150">Way Bill Number</td>\
+                            <td>'+ (rsp.way_bill_number ?? '-') +'</td>\
+                        </tr>\
+                        <tr>\
+                            <td class="font-weight-bold bg-aliceblue">Buyer Address</td>\
+                            <td>'+ rsp.address +'</td>\
+                        </tr>\
+                    </table>\
+                </div>\
             </div>\
             <div class="form-group row mb-0">\
-                <label class="col-lg-2 col-2 font-weight-bold">Courier</label>\
-                <div class="col-lg-4 col-4">'+ rsp.courier +'</div>\
-                <label class="col-lg-2 col-2 font-weight-bold">Destination</label>\
-                <div class="col-lg-4 col-4">'+ rsp.country +'</div>\
-            </div>\
-            <div class="form-group row mb-0">\
-                <label class="col-lg-2 col-2 font-weight-bold">Way Bill Number</label>\
-                <div class="col-lg-4 col-4">'+ (rsp.way_bill_number ?? '-') +'</div>\
-                <label class="col-lg-2 col-2 font-weight-bold">Buyer Address</label>\
-                <div class="col-lg-4 col-4">'+ rsp.address +'</div>\
-            </div>\
-            <div class="form-group row mb-0">\
-                <div class="col-lg-12"><table class="table table-bordered">'+order_codes+'</table></div>\
+                <div class="col-lg-12"><table class="table table-bordered fs-14">'+order_codes+'</table></div>\
             </div>';
 
             $("#courier_document_details_view").modal('show');
@@ -406,6 +452,14 @@ $(document).on("click", ".search-terms", function(){
     var ccid = $("#ccid").val();
     var wbno = $("#wbno").val();
     window.location = "{{ url('accounting/courier-document-approval') }}?spid="+spid+"&rcid="+rcid+"&ccid="+ccid+"&wbno="+wbno;
+});
+
+function afterModalTransition(e) {
+  e.setAttribute("style", "display: none !important;");
+}
+
+$('#courier_document_details_view').on('hide.bs.modal', function (e) {
+	setTimeout( () => afterModalTransition(this), 200);
 });
 </script>
 @endpush

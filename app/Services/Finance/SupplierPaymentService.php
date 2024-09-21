@@ -11,6 +11,7 @@ use App\Models\PmsModels\Accounts\BankAccount;
 use App\Models\PmsModels\Accounts\BillAdjustment;
 use App\Models\PmsModels\Accounts\ChequeBookPage;
 use App\Models\PmsModels\Accounts\ChequeRegister;
+use App\Models\PmsModels\Accounts\EntryItem;
 
 class SupplierPaymentService
 {
@@ -168,7 +169,7 @@ class SupplierPaymentService
                         'chart_of_account_id' => $debit_account,
                         'debit' => $request->sub_total_amount,
                         'credit' => 0,
-                        'narration' => 'Supplier Payment :: Advance Debit',
+                        'narration' => 'Supplier Payment :: '. $supplier->name,
                         'type' => 'advance-payment',
                         'source' => null
                     ];
@@ -181,7 +182,7 @@ class SupplierPaymentService
                         'chart_of_account_id' => $debit_account,
                         'debit' => $request->sub_total_amount,
                         'credit' => 0,
-                        'narration' => 'Supplier Payment :: Payable Debit',
+                        'narration' => 'Supplier Payment :: '. $supplier->name,
                         'type' => 'supplier-payment',
                         'source' => null
                     ];
@@ -198,7 +199,7 @@ class SupplierPaymentService
                                 'chart_of_account_id' => $cash_account,
                                 'debit' => 0,
                                 'credit' => $request->cash_amount,
-                                'narration' => 'Supplier Payment :: Cash Credit',
+                                'narration' => 'Supplier Payment :: '. $supplier->name,
                                 'type' => 'supplier-payment',
                                 'source' => null
                         ];
@@ -207,7 +208,7 @@ class SupplierPaymentService
                             'chart_of_account_id' => $bank_account,
                             'debit' => 0,
                             'credit' => $request->cheque_amount,
-                            'narration' => 'Supplier Payment :: Bank Credit',
+                            'narration' => 'Supplier Payment :: '. $supplier->name,
                             'type' => 'supplier-payment',
                             'source' => null
                         ];
@@ -220,13 +221,13 @@ class SupplierPaymentService
                     }
                 }else{
                     $items[] = [
-                            'cost_centre_id' => $cost_center_id,
-                            'chart_of_account_id' => $credit_account,
-                            'debit' => 0,
-                            'credit' => $request->sub_total_amount,
-                            'narration' => 'Supplier Payment ::  '.($request->payment_type == 'Cheque' ? 'Bank' : 'Cash').' Credit',
-                            'type' => 'supplier-payment',
-                            'source' => null
+                        'cost_centre_id' => $cost_center_id,
+                        'chart_of_account_id' => $credit_account,
+                        'debit' => 0,
+                        'credit' => $request->sub_total_amount,
+                        'narration' => 'Supplier Payment ('. $supplier->name .') :: '.($request->payment_type == 'Cheque' ? 'Bank' : 'Cash').' Credit',
+                        'type' => 'supplier-payment',
+                        'source' => null
                     ];
                 }
                 $json_data->details[] = ['key'=> 'PAID AMOUNT','value'=> ($request->sub_total_amount + $request->vat_amount + $request->tax_amount)];
@@ -264,7 +265,7 @@ class SupplierPaymentService
                                 'chart_of_account_id' => $debit_account,
                                 'debit' => $request->vat_amount+$request->tax_amount,
                                 'credit' => 0,
-                                'narration' => 'Supplier Payment :: Payable Debit',
+                                'narration' => 'Supplier Payment (Tax) :: '. $supplier->name,
                                 'type' => 'supplier-payment',
                                 'source' => null
                             ];
@@ -274,7 +275,7 @@ class SupplierPaymentService
                                     'chart_of_account_id' => $accountDefaultSettings['vat_payable'],
                                     'debit' => 0,
                                     'credit' => $request->vat_amount,
-                                    'narration' => 'Supplier Payment :: Vat Credit',
+                                    'narration' => 'Supplier Payment (VAT) :: '. $supplier->name,
                                     'type' => 'supplier-payment',
                                     'source' => null
                                 ];
@@ -287,7 +288,7 @@ class SupplierPaymentService
                                     'chart_of_account_id' => $accountDefaultSettings['tax_payable'],
                                     'debit' => 0,
                                     'credit' => $request->tax_amount,
-                                    'narration' => 'Supplier Payment :: Tax Credit',
+                                    'narration' => 'Supplier Payment (Tax) :: '. $supplier->name,
                                     'type' => 'supplier-payment',
                                     'source' => null
                                 ];
@@ -331,7 +332,16 @@ class SupplierPaymentService
                                 ]);
                                 if($cheque_register)
                                 {
-                                    ChequeBookPage::find($cheque_book_page->id)->update(['entry_id'=>$journal['entry']->id]);
+                                    //ChequeBookPage::find($cheque_book_page->id)->update(['entry_id'=>$journal['entry']->id]);
+
+                                    $cbp = ChequeBookPage::find($cheque_book_page->id);
+                                    $cbp->entry_id = $journal['entry']->id;
+                                    $cbp->save();
+
+                                    @EntryItem::where('chart_of_account_id', $bankAccount->chart_of_account_id)->whereEntryId($journal['entry']->id)->update([
+                                        'narration' => 'Supplier Payment ('. $supplier->name .') :: Cheque Number - '. $cbp->page_number
+                                    ]);
+
                                 }else{
                                     DB::rollBack();
                                     $data['message'] = 'Failed to register cheque book';

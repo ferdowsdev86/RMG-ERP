@@ -380,17 +380,19 @@
                             </div>
                             <div
                                 class="form-group has-float-label select-search-group"
-                                :class="fields.report_type ===
-                                    'dad_transaction' || fields.report_type === 'fcy_transaction'
-                                        ? 'has-required'
-                                        : ''
-                                "
+                                :class="fields.report_type === 'dad_transaction' || fields.report_type === 'fcy_transaction'
+                                        ? 'has-required' : ''"
                                 v-if="fields.report_type === 'dad_transaction' || fields.report_type === 'fcy_transaction' ||
                                 fields.report_type === 'po_wise_ex_fty'
                                  || fields.report_type === 'po_wise_ex_bd'
                                  || fields.report_type === 'sales_contract_monitoring'
                                  || fields.report_type === 'export_prc'
                                  || fields.report_type === 'import_payment_monitoring'
+                                 || fields.report_type === 'import_monitoring'
+                                 || fields.report_type === 'export_history'
+                                 || fields.report_type === 'export_outstanding'
+                                 || fields.report_type === 'export_sms_and_photo_sample_history'
+                                 || fields.report_type === 'export_epp_charge'
                                   "
                             >
                                 <v-select
@@ -1538,6 +1540,7 @@ export default {
         },
         filter() {
             let data = $.param(this.fields);
+            console.log(data);
             let flag = true;
 
             if (this.fields.report_type === "dad_transaction" || this.fields.report_type === 'fcy_transaction') {

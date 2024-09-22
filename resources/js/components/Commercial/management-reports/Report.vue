@@ -1704,69 +1704,332 @@
                                         </tbody>
                                     </table>
                                 </div>
-                                <div class="report-section-fixed">
-                                    <table class="table table-bordered table-sm custom-table rcv-data" style="width:100%;margin:0 !important;">
-                                        <thead>
-                                            <tr>
-                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">SL.</th>
-                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Unit</th>
-                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Buyer</th>
-                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Bank</th>
-                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">File No</th>
-                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">As Unit</th>
-                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Contract No.</th>
-
-                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Order No.</th>
-                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">PO No.</th>
-                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Country</th>
-                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Qty</th>
-                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Price</th>
-                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Value</th>
-                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">PO Ex-Fty Date</th>
-                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Act. Ex-Fty Date</th>
-                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Expected Date</th>
-                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">BL Date</th>
-                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">RDT</th>
-                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Invoice No.</th>
-                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Buyer Ageing</th>
-                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Status</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr v-for="(po,i) in Object.values(resultData.master_data)" :key="i" :style="`background:${po.bg};`">
-                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ i+1 }}</td>
-                                                <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.unit }}</td>
-                                                <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.buyer }}</td>
-                                                <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.bank }}</td>
-                                                <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.file_no }}</td>
-                                                <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.file_unit }}</td>
-                                                <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.contract_no }}</td>
-                                                <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.order_code }}</td>
-                                                <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.po_no }}</td>
-                                                <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.cnt_name }}</td>
-                                                <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.po_qty }}</td>
-                                                <td style="border: 1px solid #dee2e6;text-align:right;font-size:11px;">${{ po.selling_fob }}</td>
-                                                <td style="border: 1px solid #dee2e6;text-align:right;font-size:11px;">${{ parseFloat(po.value).toLocaleString('en-US') }}</td>
-                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;font-size:11px;white-space:nowrap;">{{ po.po_ex_fty }}</td>
-                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;font-size:11px;white-space:nowrap;">{{ po.invoice_ex_fty }}</td>
-                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;font-size:11px;white-space:nowrap;">{{ po.expected_dt }}</td>
-                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;font-size:11px;white-space:nowrap;">{{ po.bl_date }}</td>
-                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;font-size:11px;white-space:nowrap;">{{ po.rdt }}</td>
-                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.invoice_no }}</td>
-                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.buyer_ageing }}</td>
-                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.status }}</td>
-                                            </tr>
-
-                                            <tr class="bg-primary text-white table-footer">
-                                                <th colspan="10" style="text-align:right;"><b>Total</b></th>
-                                                <th style="text-align:center;">{{parseFloat(resultData.total_qty).toLocaleString('en-US')}}</th>
-                                                <th></th>
-                                                <th style="text-align:right;">${{parseFloat(resultData.total_value).toLocaleString('en-US')}}</th>
-                                                <th colspan="8"></th>
-                                            </tr>
-                                        </tbody>
-                                    </table>
+                                <div class="row">
+                                    <div class="col-6">
+                                        <div class="panel border-1 p-1 m-0 mb-1">
+                                            <div class="panel-heading p-1"><b>PO Qty As per Plan: {{ resultData.summary.total_qty }}</b></div>
+                                            <div class="panel-body p-0">
+                                                <table class="table table-bordered table-sm mb-0" id="app-table" >
+                                                    <tr class="table-primary">
+                                                        <th class="text-center">Stage</th>
+                                                        <th class="text-center" colspan="2">Qty</th>
+                                                        <th class="text-center">Value</th>
+                                                        <th class="text-center">%</th>
+                                                    </tr>
+                                                    <tr>
+                                                        <td rowspan="5" class="text-center"><b>PO</b></td>
+                                                        <td class="text-left">
+                                                            Not Yet Ship
+                                                        </td>
+                                                        <td class="text-center text-danger">
+                                                            {{ resultData.summary.po_stage_current_qty }}
+                                                        </td>
+                                                        
+                                                        <td rowspan="5" class="text-center ">
+                                                            ${{ parseFloat(resultData.summary.po_stage_value).toLocaleString('en-US') }}
+                                                        </td>
+                                                        
+                                                        <td rowspan="5" class="text-center">
+                                                            {{ resultData.summary.po_stage_percent }}%
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Short Ship</td>
+                                                        <td class="text-center text-danger">{{ resultData.summary.po_stage_short_qty }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Pre month Ship</td>
+                                                        <td class="text-center">{{ resultData.summary.po_stage_previous_qty }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Next month Ship</td>
+                                                        <td class="text-center">{{ resultData.summary.po_stage_next_qty }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>Total</b></td>
+                                                        <td class="text-center"><b>{{ resultData.summary.po_stage_qty }}</b></td>
+                                                    </tr>
+                                                    
+                                                    <tr>
+                                                        <td colspan="5">&nbsp;</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-center"><b>Invoice</b></td>
+                                                        <td colspan="2">
+                                                            {{ resultData.summary.invoice_stage_qty }}
+                                                            (PO: {{ resultData.summary.invoice_stage_without_excess_qty }} + Excess: {{ resultData.summary.invoice_stage_excess_qty}})
+                                                        </td>
+                                                        <td class="text-center">
+                                                            ${{ parseFloat(resultData.summary.invoice_stage_value).toLocaleString('en-US') }}
+                                                        </td>
+                                                        <td class="text-center">
+                                                            {{ resultData.summary.invoice_stage_percent }}%
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-center"><b>BL</b></td>
+                                                        <td colspan="2">
+                                                            {{ resultData.summary.bl_stage_qty }}
+                                                        </td>
+                                                        <td class="text-center">
+                                                            ${{ parseFloat(resultData.summary.bl_stage_value).toLocaleString('en-US') }}
+                                                        </td>
+                                                        <td class="text-center">
+                                                            {{ resultData.summary.bl_stage_percent }}%
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-center"><b>Received</b></td>
+                                                        <td colspan="2">
+                                                            {{ resultData.summary.received_stage_qty }}
+                                                        </td>
+                                                        <td class="text-center">
+                                                            ${{ parseFloat(resultData.summary.received_stage_value).toLocaleString('en-US') }}
+                                                        </td>
+                                                        <td class="text-center">
+                                                            {{ resultData.summary.received_stage_percent }}%
+                                                        </td>
+                                                    </tr>
+                                                    
+                                                    <tr>
+                                                        <td class="text-center"><b>Confirm</b></td>
+                                                        <td colspan="2"><b>{{ parseInt(resultData.summary.invoice_stage_qty) + parseInt(resultData.summary.bl_stage_qty) + parseInt(resultData.summary.received_stage_qty) }}</b></td>
+                                                        <td class="text-center">
+                                                            <b>${{ parseFloat(resultData.summary.invoice_stage_value + resultData.summary.bl_stage_value + resultData.summary.received_stage_value).toLocaleString('en-US') }}</b>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            
+                                                        </td>
+                                                    </tr>
+                                                    
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="panel border-1 p-1 m-0 mb-1">
+                                            <div class="panel-heading p-1"><b>Received comparison </b></div>
+                                            <div class="panel-body p-0">
+                                                <table class="table table-bordered table-sm mb-0" id="app-table" >
+                                                    <tr class="table-success">
+                                                        <th class="text-center" rowspan="2">Total Received</th>
+                                                        <th class="text-center" colspan="2">Current Month Received</th>
+                                                        <th class="text-center" rowspan="2">Due Received</th>
+                                                        <th class="text-center" rowspan="2">Adv Received</th>
+                                                    </tr>
+                                                    <tr class="table-success">
+                                                        <th class="text-center">As Per Plan</th>
+                                                        <th class="text-center">As Per Invoice</th>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-center">
+                                                            <b>${{ parseFloat(resultData.summary.total_rim_received_value).toLocaleString('en-US') }}</b>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <b>${{ parseFloat(resultData.summary.received_stage_value).toLocaleString('en-US') }}</b>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <b>${{ parseFloat(resultData.summary.current_rim_value).toLocaleString('en-US') }}</b>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <b>${{ parseFloat(resultData.summary.due_rim_value).toLocaleString('en-US') }}</b>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <b>${{ parseFloat(resultData.summary.advance_rim_value).toLocaleString('en-US') }}</b>
+                                                        </td>
+                                                        
+                                                    </tr>
+                                                    
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
                                 </div>
+                                <div v-for="(received_plan, key) in resultData.po_confirm_data" class="panel border-1 ">
+                                    <div class="panel-heading p-1">
+                                        <div class="row">
+                                            <div class="col-3">
+                                                <b>{{ key }} Stage Details</b>
+                                            </div>
+                                            <div class="col-7">
+                                                <!-- <div class="row" style="padding-top:10px">
+                                                    <div v-if="key == 'PO'" class="col p-0 pr-1" v-for="(status, key) in po_status">
+                                                      <div class="custom-control custom-checkbox custom-checkbox-color-check text-center">
+                                                        <input type="checkbox" class="custom-control-input bg-primary unit" :id="'po-status-'+key" v-model="status.value" :value="status.value" @change="unitChange">
+                                                        <label class="custom-control-label" :for="'po-status-'+key"> <p>{{ status.label }}</p></label>
+                                                      </div>
+                                                    </div>
+                                                </div> -->
+                                            </div>
+                                            <div class="col-2">
+                                                <button type="button" class="btn btn-sm btn-outline-success pull-right" @click="onClickExcel('result-section-'+key)"> <i class="fa fa-file-excel-o"></i> {{key}} Excel</button>
+                                            </div>
+                                        </div>
+                                        
+                                    </div>
+                                    <div class="panel-body p-0">
+                                        <div class="report-section-fixed" :id="'result-section-'+key">
+                                            <table class="table table-bordered table-sm custom-table rcv-data table-head" style="width:100%;margin:0 !important;" border="1">
+                                                <thead>
+                                                    <tr>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">SL.</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Unit</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Buyer</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Bank</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">File No</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">As Unit</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Contract No.</th>
+
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Order No.</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">PO No.</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Country</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">PO Qty</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Export Qty</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Short Qty</th>
+                                                        <th v-if="" class="bg-primary text-white text-center sticky-head" style="text-align: center;">Excess Qty</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Price</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Value</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">PO Ex-Fty Date</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Act. Ex-Fty Date</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Expected Date</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">BL Date</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">RDT</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Invoice No.</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Buyer Ageing</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">PO Status</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Status</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr v-for="(po,i) in Object.values(received_plan.data)" :key="i" :style="`background:${po.bg};`" class="table-body">
+                                                        <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ i+1 }}</td>
+                                                        <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.unit }}</td>
+                                                        <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.buyer }}</td>
+                                                        <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.bank }}</td>
+                                                        <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.file_no }}</td>
+                                                        <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.file_unit }}</td>
+                                                        <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.contract_no }}</td>
+                                                        <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.order_code }}</td>
+                                                        <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.po_no }}</td>
+                                                        <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.cnt_name }}</td>
+                                                        <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.qty }}</td>
+                                                        <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.po_qty }}</td>
+                                                        <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ (po.qty - po.po_qty) > 0?(po.qty - po.po_qty):0 }}</td>
+                                                        <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ (po.po_qty - po.qty) > 0?(po.po_qty - po.qty):0 }}</td>
+                                                        <td style="border: 1px solid #dee2e6;text-align:right;font-size:11px;">${{ po.selling_fob }}</td>
+                                                        <td style="border: 1px solid #dee2e6;text-align:right;font-size:11px;">
+                                                            <p v-if="key == 'PO'">
+                                                                ${{ parseFloat(po.po_value).toLocaleString('en-US') }}
+                                                            </p>
+                                                            <p v-else>
+                                                                ${{ parseFloat(po.value).toLocaleString('en-US') }}
+                                                            </p>
+                                                        </td>
+                                                        <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;font-size:11px;white-space:nowrap;">{{ po.po_ex_fty }}</td>
+                                                        <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;font-size:11px;white-space:nowrap;">{{ po.invoice_ex_fty }}</td>
+                                                        <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;font-size:11px;white-space:nowrap;">{{ po.expected_dt }}</td>
+                                                        <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;font-size:11px;white-space:nowrap;">{{ po.bl_date }}</td>
+                                                        <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;font-size:11px;white-space:nowrap;">{{ po.rdt }}</td>
+                                                        <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.invoice_no }}</td>
+                                                        <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.buyer_ageing }}</td>
+                                                        <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">
+                                                            <span class="text-center capitalize">{{ po.po_month_status }}</span>
+                                                            <span v-if="(po.qty - po.po_qty) > 0">Short</span>
+                                                            <span v-else-if="(po.po_qty - po.qty) > 0">Excess</span>
+                                                        </td>
+                                                        <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.status }}</td>
+                                                    </tr>
+
+                                                    <tr class="bg-primary text-white table-footer">
+                                                        <th colspan="10" style="text-align:right;"><b>Total</b></th>
+                                                        <th style="text-align:center;">{{parseFloat(received_plan.total_qty).toLocaleString('en-US')}}</th>
+                                                        <th colspan="2"></th>
+                                                        <th></th>
+                                                        <th></th>
+                                                        <th style="text-align:right;">${{parseFloat(received_plan.total_value).toLocaleString('en-US')}}</th>
+                                                        <th colspan="9"></th>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- <div class="panel border-1 ">
+                                    <div class="panel-heading p-1"><b>Details</b></div>
+                                    <div class="panel-body p-0">
+                                        <div class="report-section-fixed">
+                                            <table class="table table-bordered table-sm custom-table rcv-data" style="width:100%;margin:0 !important;">
+                                                <thead>
+                                                    <tr>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">SL.</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Unit</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Buyer</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Bank</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">File No</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">As Unit</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Contract No.</th>
+
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Order No.</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">PO No.</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Country</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">PO Qty</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Export Qty</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Short Qty</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Excess Qty</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Price</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Value</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">PO Ex-Fty Date</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Act. Ex-Fty Date</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Expected Date</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">BL Date</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">RDT</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Invoice No.</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Buyer Ageing</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Status</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr v-for="(po,i) in Object.values(resultData.master_data)" :key="i" :style="`background:${po.bg};`">
+                                                        <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ i+1 }}</td>
+                                                        <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.unit }}</td>
+                                                        <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.buyer }}</td>
+                                                        <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.bank }}</td>
+                                                        <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.file_no }}</td>
+                                                        <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.file_unit }}</td>
+                                                        <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.contract_no }}</td>
+                                                        <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.order_code }}</td>
+                                                        <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.po_no }}</td>
+                                                        <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.cnt_name }}</td>
+                                                        <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.qty }}</td>
+                                                        <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.po_qty }}</td>
+                                                        <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ (po.qty - po.po_qty) > 0?(po.qty - po.po_qty):0 }}</td>
+                                                        <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ (po.po_qty - po.qty) > 0?(po.po_qty - po.qty):0 }}</td>
+                                                        <td style="border: 1px solid #dee2e6;text-align:right;font-size:11px;">${{ po.selling_fob }}</td>
+                                                        <td style="border: 1px solid #dee2e6;text-align:right;font-size:11px;">${{ parseFloat(po.value).toLocaleString('en-US') }}</td>
+                                                        <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;font-size:11px;white-space:nowrap;">{{ po.po_ex_fty }}</td>
+                                                        <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;font-size:11px;white-space:nowrap;">{{ po.invoice_ex_fty }}</td>
+                                                        <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;font-size:11px;white-space:nowrap;">{{ po.expected_dt }}</td>
+                                                        <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;font-size:11px;white-space:nowrap;">{{ po.bl_date }}</td>
+                                                        <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;font-size:11px;white-space:nowrap;">{{ po.rdt }}</td>
+                                                        <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.invoice_no }}</td>
+                                                        <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.buyer_ageing }}</td>
+                                                        <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.status }}</td>
+                                                    </tr>
+
+                                                    <tr class="bg-primary text-white table-footer">
+                                                        <th colspan="10" style="text-align:right;"><b>Total</b></th>
+                                                        <th style="text-align:center;">{{parseFloat(resultData.total_qty).toLocaleString('en-US')}}</th>
+                                                        <th></th>
+                                                        <th style="text-align:right;">${{parseFloat(resultData.total_value).toLocaleString('en-US')}}</th>
+                                                        <th colspan="8"></th>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div> -->
+                                
                             </div>
                         </div>
                     </div>
@@ -2203,6 +2466,13 @@ export default {
             MonthlyReceivedDetails: false,
             resultData: [],
             getData: [],
+            po_status:[
+                {label: 'All', value: 'all', checked: true},
+                {label: 'Not Yet Ship', value: 'current', checked: true},
+                {label: 'Short Ship', value: 'short'},
+                {label: 'Pre month Ship', value: 'previous', checked: true},
+                {label: 'Next month Ship', value: 'next', checked: true},
+            ],
             numeric_columns:['ship_qty','ship_value','po_qty','po_value','excess_short','excess_short_value','actual_fob','discount_fob','pkg','qty','gross_weight','net_weight','cbm','value','ram','insurance_charge','fc_amount','cd_amount','fcy_amount','fcc_charge','ex_rate'],
             center_columns:['file_no','buyer','invoice_no','ex_fty','bl_date','production_unit','bank','invoice_date','exp_date','shipping_mode','ex_factory_date','vessel_sail','staffing_date','eta_bd','etd_bd','examine_date','assessment_date','bl_date','etd_hub','eta_dest','cus_noting','vessel_berth','ship_bill_date','fcr_date','courier_date','doc_sub_to_buyer','payment_sub_date','bl_surrender_date','bank_sub_date','rdt','payment_due_date'],
             sort: {
@@ -2466,6 +2736,46 @@ export default {
             var duration = moment.duration(now.diff(end));
             var days = duration.asDays();
             return parseInt(days);
+        },
+        onClickExcel(sectionId){
+            // var myBlob =  new Blob( [$("#"+sectionId).html()] , {type:'application/vnd.ms-excel'});
+            // var url = window.URL.createObjectURL(myBlob);
+            // var a = document.createElement("a");
+            // document.body.appendChild(a);
+            // a.href = url;
+            // a.download = sectionId+".xls";
+            // a.click();
+            // setTimeout(function() {window.URL.revokeObjectURL(url);},0);
+            var location = 'data:application/vnd.ms-excel;base64,';
+            var excelTemplate = '<html>' +
+                '<head>' +
+                '<meta http-equiv="content-type" content="text/plain; charset=UTF-8"/>' +
+                '</head>' +
+                '<body>' +
+                document.getElementById(sectionId).innerHTML +
+                '</body>' +
+                '</html>';
+
+            // Convert to Base64 with UTF-8 encoding
+            function utf8ToBase64(str) {
+                return window.btoa(unescape(encodeURIComponent(str)));
+            }
+
+            var base64ExcelTemplate = utf8ToBase64(excelTemplate);
+
+            // Create a download link
+            var downloadLink = document.createElement("a");
+            downloadLink.href = location + base64ExcelTemplate;
+            downloadLink.download = sectionId+".xls"; // Set the file name
+
+            // Append the link to the document body (required for Firefox)
+            document.body.appendChild(downloadLink);
+
+            // Trigger the download
+            downloadLink.click();
+
+            // Remove the link after triggering the download
+            document.body.removeChild(downloadLink);
         }
     },
     mounted() {
@@ -2476,12 +2786,7 @@ export default {
 };
 </script>
 <style scoped>
-/* table,
-th,
-tr,
-td {
-    border: 1px solid black;
-} */
+
 .empty-cell {
     border: none;
     background: white;

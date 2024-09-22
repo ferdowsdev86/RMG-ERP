@@ -55,9 +55,9 @@ class SalesContractController extends Controller
         if($request->b_id == null){
             return '';
         }
-        
+
         $list = 1;
-        
+
         if($request->b_id == 68){
             $queryList = SalesContract::where("hr_unit_id", $request->unit_id)
             ->where("mr_buyer_b_id", $request->b_id)
@@ -78,7 +78,7 @@ class SalesContractController extends Controller
                 $replaces = ['LEV',$unitName, date('Y'), '/'];
             }
             $repNo = str_replace($replaces, '', $maxLcNo);
-            
+
             if(is_numeric($repNo)){
                 $order = (int)$repNo;
             }else{
@@ -132,7 +132,16 @@ class SalesContractController extends Controller
             ->leftJoin("mr_brand AS mb", "mb.br_id", "=", "m.mr_brand_br_id")
             ->leftJoin("mr_season AS ms", "ms.se_id", "=", "m.mr_season_se_id")
             ->where("m.mr_buyer_b_id", $request->buyer_id)
-            // ->where('m.unit_id', $request->unit_id)
+            ->where('m.unit_id', $request->unit_id)
+            ->when(isset($request->lsa_status) && in_array($request->lsa_status,[1,2]),function($q) use ($request){
+                if($request->lsa_status == 1)
+                {
+                    $lsa_status = 'LSA';
+                }elseif ($request->lsa_status == 2) {
+                    $lsa_status = 'NON LSA';
+                }
+                $q->where('m.lsa_status',$lsa_status);
+            })
             ->where("m.sales_contract_status", "!=", 1)
             ->where("m.order_qty", ">", 0)
             ->orderBy("m.order_delivery_date", "ASC");
@@ -165,7 +174,7 @@ class SalesContractController extends Controller
             ->get()
             ->keyBy("order_id");
         $users = DB::table("users")->pluck('name','id');
-        
+
 
         $orderList = collect($orderList)->map(function ($q) use ($fabric_info,$users) {
             $q->fabric_sup_id = isset(
@@ -194,14 +203,14 @@ class SalesContractController extends Controller
                 $order_type = 'Combine';
             }else if ($q->order_type ==4){
                 $order_type = 'Chemical';
-            
+
             }else if ($q->order_type ==5){
                 $order_type = 'SMS';
             }else{
                 $order_type = 'Not Defined';
             }
             $q->order_type_text = $order_type;
-            
+
             return $q;
         })->unique('order_code');
 
@@ -213,7 +222,7 @@ class SalesContractController extends Controller
     # Order list
     public function getOrderListForAmendment(Request $request)
     {
-        // dd($request->all());
+
         $list = "";
         $amendmentId = $request->amendment_id;
         $contract_id = $request->contract_id;
@@ -235,7 +244,7 @@ class SalesContractController extends Controller
         $amendOderList = collect($amendOderInfo)
             ->pluck("mr_order_entry_order_id")->unique()
             ->toArray();
-        
+
 
         $contractOderInfo = DB::table("cm_sales_contract_order")
             ->where("cm_sales_contract_id", $contract_id)
@@ -292,10 +301,20 @@ class SalesContractController extends Controller
                     "m.mr_season_se_id"
                 )
                 ->where("m.mr_buyer_b_id", $request->buyer_id)
+                ->where("m.unit_id", $request->unit_id)
                 // ->whereNotIn('m.order_id', DB::table('cm_sales_contract_order')
                 // ->whereNotIn('cm_sales_contract_amend_id',[$amendmentId ])->pluck('mr_order_entry_order_id'))
                 ->where("m.sales_contract_status", "!=", 1)
                 ->where("m.order_qty", ">", 0)
+                ->when(isset($request->lsa_status) && in_array($request->lsa_status,[1,2]),function($q) use ($request){
+                    if($request->lsa_status == 1)
+                    {
+                        $lsa_status = 'LSA';
+                    }elseif ($request->lsa_status == 2) {
+                        $lsa_status= 'NON LSA';
+                    }
+                    $q->where('m.lsa_status',$lsa_status);
+                })
                 ->orderBy("m.order_delivery_date", "ASC");
             // if ($request->buyer_id != 68 && $request->buyer_id != 44) {
             //     $query->where("m.unit_id", $request->unit_id);
@@ -346,8 +365,10 @@ class SalesContractController extends Controller
                     "m.mr_season_se_id"
                 )
                 ->where("m.mr_buyer_b_id", $request->buyer_id)
+                ->where("m.unit_id", $request->unit_id)
                 ->where("m.order_qty", ">", 0)
                 ->whereIn("m.order_id", $amendOderList)
+
                 ->orderBy("m.order_delivery_date", "ASC");
             // if ($request->buyer_id != 68 && $request->buyer_id != 44) {
             //     $amendmentOrderQuery->where("m.unit_id", $request->unit_id);
@@ -383,7 +404,7 @@ class SalesContractController extends Controller
                 ->get()
                 ->keyBy("order_id");
 
-            
+
             $orderList = collect($orderInfo)->map(function ($q) use (
                 $amendOderInfo,
                 $fabric_info,$users
@@ -428,7 +449,7 @@ class SalesContractController extends Controller
                     $order_type = 'Combine';
                 }else if ($q->order_type ==4){
                     $order_type = 'Chemical';
-                
+
                 }else if ($q->order_type ==5){
                     $order_type = 'SMS';
                 }else{
@@ -487,9 +508,18 @@ class SalesContractController extends Controller
                     "m.mr_season_se_id"
                 )
                 ->where("m.mr_buyer_b_id", $request->buyer_id)
-                // ->where('m.unit_id', $request->unit_id)
+                ->where('m.unit_id', $request->unit_id)
                 ->where("m.sales_contract_status", "!=", 1)
                 ->where("m.order_qty", ">", 0)
+                ->when(isset($request->lsa_status) && in_array($request->lsa_status,[1,2]),function($q) use ($request){
+                    if($request->lsa_status == 1)
+                    {
+                        $lsa_status = 'LSA';
+                    }elseif ($request->lsa_status == 2) {
+                        $lsa_status= 'NON LSA';
+                    }
+                    $q->where('m.lsa_status',$lsa_status);
+                })
                 ->orderBy("m.order_delivery_date", "ASC");
             // if ($request->buyer_id != 68 && $request->buyer_id != 44) {
             //     $query->where("m.unit_id", $request->unit_id);
@@ -542,6 +572,7 @@ class SalesContractController extends Controller
                     "m.mr_season_se_id"
                 )
                 ->where("m.mr_buyer_b_id", $request->buyer_id)
+                ->where("m.unit_id", $request->unit_id)
                 ->where("m.order_qty", ">", 0)
                 ->whereIn("m.order_id", $amendOderList)
                 ->orderBy("m.order_delivery_date", "ASC");
@@ -615,7 +646,7 @@ class SalesContractController extends Controller
                     $order_type = 'Combine';
                 }else if ($q->order_type ==4){
                     $order_type = 'Chemical';
-                
+
                 }else if ($q->order_type ==5){
                     $order_type = 'SMS';
                 }else{
@@ -734,10 +765,10 @@ class SalesContractController extends Controller
                 $order_type = 'FOC';
             }else if ($q->order_type ==3){
                 $order_type = 'Combine';
-            
+
             }else if ($q->order_type ==4){
                 $order_type = 'Chemical';
-            
+
             }else if ($q->order_type ==5){
                 $order_type = 'SMS';
             }else{
@@ -974,7 +1005,7 @@ class SalesContractController extends Controller
                     $order_type = 'Combine';
                 }else if ($q->order_type ==4){
                     $order_type = 'Chemical';
-                
+
                 }else if ($q->order_type ==5){
                     $order_type = 'SMS';
                 }else{
@@ -1159,7 +1190,7 @@ class SalesContractController extends Controller
                     $order_type = 'Combine';
                 }else if ($q->order_type ==4){
                     $order_type = 'Chemical';
-                
+
                 }else if ($q->order_type ==5){
                     $order_type = 'SMS';
                 }else{
@@ -1179,7 +1210,7 @@ class SalesContractController extends Controller
         return $list;
     }
 
-    
+
     public function salesStore(Request $request)
     {
         $validator = Validator::make($request->all(), [
@@ -1189,7 +1220,7 @@ class SalesContractController extends Controller
             "exlc_contract_no" => "required|max:45",
             "contract_value" => "required",
             "elc_date" => "required",
-        ]);  
+        ]);
 
         if ($validator->fails()) {
             foreach ($validator->errors()->all() as $message) {
@@ -1281,7 +1312,7 @@ class SalesContractController extends Controller
                             }
                         }
                     }
-                    
+
                     $get_po = DB::table("mr_purchase_order")
                                 ->whereIn(
                                     "mr_order_entry_order_id",
@@ -1302,12 +1333,12 @@ class SalesContractController extends Controller
                                 )
                                 ->get()
                                 ->groupBy("mr_order_entry_order_id", true);
-                    $insert = [];   
+                    $insert = [];
                     $updateOrd = [];
-                    $lsa_value = 0;      
+                    $lsa_value = 0;
                     if (!empty($request->order_id)) {
                         for ($i = 0; $i < sizeof($request->order_id); $i++) {
-                            
+
                             $po_info = $get_po[$request->order_id[$i]]??[];
                             $po_info = json_encode($po_info);
                             $dValue = [
@@ -1341,7 +1372,7 @@ class SalesContractController extends Controller
                                         : 0,
                                 "cm_sales_contract_amend_id" => $last_id,
                                 "order_type" => $request->orderType[$i],
-                                
+
                             ];
                             if ($request->buyer == 68) {
                                 $dValue['destination'] = $request->destination[$i] != null
@@ -1360,12 +1391,12 @@ class SalesContractController extends Controller
                                     $contractValue = (float)($contractFob * $dValue['order_qty']);
                                     $lsa_value += $contractValue;
                                 }
-                                
+
                             }else{
                                 $dValue['order_fob'] = $request->fob[$i] != null ? $request->fob[$i] : 0;
-                                
-                            }                            
-                            $insert[] = $dValue;                           
+
+                            }
+                            $insert[] = $dValue;
                             $ord = [
                                 'sales_contract_status' => 1,
                                 'sales_contract_id' => $last_sales_id
@@ -1373,18 +1404,18 @@ class SalesContractController extends Controller
                             $updateOrd[] = [
                                 'data' => $ord,
                                 'keyval' => $request->order_id[$i]
-                            ]; 
-                            
+                            ];
+
                         }
                     }
 
                     if($lsa_status == 1){
                         SalesContractAmend::where('id', $last_id)->update(['lsa_value' => number_format($lsa_value,2,'.','')]);
                     }
-                    
+
                     if(count($insert)>0){
                         $chunkIns = collect($insert)->chunk(100);
-                        foreach ($chunkIns as $key => $n) {        
+                        foreach ($chunkIns as $key => $n) {
                             DB::table('cm_sales_contract_order')->insertOrIgnore(collect($n)->toArray());
                         }
                     }
@@ -1398,7 +1429,7 @@ class SalesContractController extends Controller
                             ->bulkup($ordUp);
                         }
                     }
-                    
+
                     $this->logFileWrite(
                         "Commercial Sales Contract Saved",
                         $last_sales_id
@@ -1425,7 +1456,7 @@ class SalesContractController extends Controller
     # Contract Sales list
     public function salesContractList()
     {
-       
+
         $buyer = Buyer::pluck("b_name", "b_id");
         $bank = Bank::pluck("bank_name", "id");
         $country = Country::pluck("cnt_name", "cnt_id");
@@ -1460,9 +1491,9 @@ class SalesContractController extends Controller
             $contract_edit_amend = auth()->user()->can("Contract Edit Amend");
             $btb_list = auth()->user()->can("BTB List");
             $export_list = auth()->user()->can("Export List");
-            
 
-        
+
+
             $data = DB::table("cm_sales_contract AS co")
                 ->select(
                     "co.*",
@@ -1544,11 +1575,11 @@ class SalesContractController extends Controller
                 return 0;
 
             })
-            ->addColumn('contract_issue_date', function ($data)use($getSales) {                
+            ->addColumn('contract_issue_date', function ($data)use($getSales) {
                 return date('d-m-Y', strtotime($data->contract_issue_date));
 
             })
-            ->addColumn('btb_value', function ($data)use($getSales,$cm_pi_all) {  
+            ->addColumn('btb_value', function ($data)use($getSales,$cm_pi_all) {
 
                // $cm_pi = collect($cm_pi_all)->where('contract_id',$data->id)->all();
 
@@ -1556,11 +1587,11 @@ class SalesContractController extends Controller
 
                 if(!empty($cm_pi))
                 {
-                   
+
 
                 $ref_pi_id = collect($cm_pi)->whereNotNull('ref_pi_id')->pluck('ref_pi_id')->all();
                 $btb_pi = collect($cm_pi)->map(function($q){
-                   
+
                     $q->pi_value = $q->revision_status == 1 ?  $q->pi_revision_value :  $q->total_pi_value;//pi value only for showing
                     $q->total_pi_value = $q->ref_pi_id ? number_format($q->pi_value - $q->ref_pi_value,2,'.','') : $q->pi_value;
                     return $q;
@@ -1576,16 +1607,16 @@ class SalesContractController extends Controller
                         return number_format(collect($q)->sum('total_pi_value'),2,'.','');
                     });
                 }
-          
+
                 return $contract_btb_value[$data->id];
                }
                else
                {
                 return '';
                }
-          
+
             })
-            ->addColumn('percentage', function ($data)use($getSales,$cm_pi_all) {   
+            ->addColumn('percentage', function ($data)use($getSales,$cm_pi_all) {
                 //$cm_pi = collect($cm_pi_all)->where('contract_id',$data->id)->all();
                 $cm_pi = $cm_pi_all[$data->id]??[];
                 if(!empty($cm_pi))
@@ -1607,7 +1638,7 @@ class SalesContractController extends Controller
                         return number_format(collect($q)->sum('total_pi_value'),2,'.','');
                     });
                 }
-             
+
                 $btb_value = $contract_btb_value[$data->id];
                 $sc_value = collect($getSales[$data->id])->sortByDesc('id')->pluck('contract_value')->first()??0;
                 return  $sc_value > 0 ? number_format(($btb_value/$sc_value) * 100,2,'.','') : 0;
@@ -1616,11 +1647,11 @@ class SalesContractController extends Controller
                {
                 return '';
                }
-               
+
 
             })
             ->addColumn("buyer_status", function ($data) use($getSales) {
-                
+
                 $salesCont = $getSales[$data->id]??'';
                 if($salesCont != ''){
                     $lock_status = collect($getSales[$data->id])
@@ -1638,7 +1669,7 @@ class SalesContractController extends Controller
                 }else if($lock_status == 4){
                     return '<span class="label custom-label-warning">Approval Process</span>';
                 }
-                
+
             })
             ->addColumn("action", function ($data) use(
             $approve_and_Send_to_commercial,
@@ -1658,7 +1689,7 @@ class SalesContractController extends Controller
 
                 if (
                     $data->buyer_status != 1 && $approve_and_Send_to_commercial
-                  
+
                 ) {
                     $return .= "<a onClick='sendToCommercial($data->id)' class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Approve and Send to Commercial\">
 											<center><i class=\"ace-icon fa fa-check-circle text-success\"></i></center>
@@ -1773,17 +1804,17 @@ class SalesContractController extends Controller
     }
 
     public function getDataNew(Request $request)
-    {   
+    {
         $getSales = SalesContractAmend::orderBy('id', 'desc')->get()->groupBy('cm_sales_contract_id', true);
         $btbValues = DB::table('cm_pi_master')
         ->select(
             'contract_id',
             DB::raw('SUM(
-                CASE 
-                    WHEN ref_pi_id IS NOT NULL THEN 
-                        (CASE WHEN revision_status = 1 THEN pi_revision_value ELSE total_pi_value END) - ref_pi_value 
-                    ELSE 
-                        (CASE WHEN revision_status = 1 THEN pi_revision_value ELSE total_pi_value END) 
+                CASE
+                    WHEN ref_pi_id IS NOT NULL THEN
+                        (CASE WHEN revision_status = 1 THEN pi_revision_value ELSE total_pi_value END) - ref_pi_value
+                    ELSE
+                        (CASE WHEN revision_status = 1 THEN pi_revision_value ELSE total_pi_value END)
                 END
             ) AS btb_value')
         )
@@ -1803,7 +1834,7 @@ class SalesContractController extends Controller
         $contractQtySubquery = DB::table('cm_sales_contract_amend')
         ->select('cm_sales_contract_id', DB::raw('MAX(contract_qty) as contract_qty'))
         ->groupBy('cm_sales_contract_id')->pluck('contract_qty','cm_sales_contract_id');
-        
+
         $contractValueSubquery = DB::table('cm_sales_contract_amend')
         ->select('cm_sales_contract_id', DB::raw('MAX(contract_value) as contract_value'))
         ->groupBy('cm_sales_contract_id')->pluck('contract_value','cm_sales_contract_id');
@@ -1812,19 +1843,19 @@ class SalesContractController extends Controller
         ->select(
             'co.*',
             DB::raw("(
-                SELECT MAX(amend_no) 
-                FROM cm_sales_contract_amend 
+                SELECT MAX(amend_no)
+                FROM cm_sales_contract_amend
                 WHERE cm_sales_contract_id = co.id
             ) AS latest_amend_no"),
             DB::raw("(
-                SELECT MAX(elc_amend_date) 
-                FROM cm_sales_contract_amend 
+                SELECT MAX(elc_amend_date)
+                FROM cm_sales_contract_amend
                 WHERE cm_sales_contract_id = co.id
             ) AS amend_date"),
             DB::raw("(
-                SELECT lock_status 
-                FROM cm_sales_contract_amend 
-                WHERE cm_sales_contract_id = co.id 
+                SELECT lock_status
+                FROM cm_sales_contract_amend
+                WHERE cm_sales_contract_id = co.id
                 ORDER BY id DESC LIMIT 1
             ) AS lock_status"),
         )
@@ -1854,7 +1885,7 @@ class SalesContractController extends Controller
             }
         })
         ->when($request->filled('filter'), function ($q) use ($request, $buyerList, $files, $contractQtySubquery, $contractValueSubquery) {
-            $filter = json_decode($request->filter, true);                
+            $filter = json_decode($request->filter, true);
             if ($filter) {
                 foreach ($filter as $name => $value) {
                     $value = trim($value);
@@ -1896,7 +1927,7 @@ class SalesContractController extends Controller
                         }
                     }
                 }
-            }                
+            }
         });
 
         if ($request->export == 'excel') {
@@ -1910,7 +1941,7 @@ class SalesContractController extends Controller
             $btb_value = $btbValueMap[$item->id] ?? 0;
             $contract_value = $contractValueSubquery[$item->id] ?? 0;
             $percentage = ((int)$contract_value > 0) ? number_format(((float)$btb_value / (float)$contract_value) * 100, 2, '.', '') : 0;
-    
+
             $item->btb_value = $btb_value;
             $item->percentage = $percentage;
             $item->buyer = $buyerList[$item->mr_buyer_b_id] ?? '';
@@ -1918,7 +1949,7 @@ class SalesContractController extends Controller
             $item->file = $files[$item->file_no_id] ?? '';
             $item->contract_qty = $contractQtySubquery[$item->id] ?? '';
             $item->contract_value = $contractValueSubquery[$item->id] ?? '';
-    
+
             return $item;
         });
 
@@ -1964,7 +1995,7 @@ class SalesContractController extends Controller
                 'Status' => $status,
             ];
         });
-        
+
         $explodedPath = explode('/', $exportedFilePath);
         $fileName = end($explodedPath);
         return response()->json(['download' => config('app.url') . '/' . $fileName]);
@@ -1998,7 +2029,7 @@ class SalesContractController extends Controller
         ->where("cm_sales_contract_id", $id)
         ->get()
         ->groupBy("cm_sales_contract_amend_id");
-       
+
 
         $amendData = collect($amend)->map(function ($q, $k) use ($sales_order) {
             $q->details = $sales_order[$q->id] ?? [];
@@ -2076,7 +2107,7 @@ class SalesContractController extends Controller
             ->get()
             ->keyBy("id");
 
-         
+
         // $last_amend_id = SalesContractAmend::where('cm_sales_contract_id', $id)
         //     ->value(DB::raw('max(id)'));
         // dd($amend);
@@ -2104,7 +2135,7 @@ class SalesContractController extends Controller
         $valeus["subject_type"] = "sales_contract";
         $fileName = MrFile::files($valeus);
         $sales_order = collect($sales_order)->map(function ($q) {
-            
+
             $q = collect($q)->map(function($p){
                 if($p->order_type == 1){
                     $order_type = 'Bulk';
@@ -2117,12 +2148,12 @@ class SalesContractController extends Controller
                 }
 
                 $p->order_type_text = $order_type;
-                
+
                 return $p;
             });
 
             return $q;
-            
+
         });
         $amendData = collect($amend)->map(function ($q, $k) use ($sales_order) {
             $q->details = $sales_order[$q->id] ?? [];
@@ -2230,10 +2261,10 @@ class SalesContractController extends Controller
                             // dd($cm_sales_contract_oreder_info,$cm_sales_contract_oreder_id);
                     $cm_sales_contract_oreder_id_keys = collect($cm_sales_contract_oreder_id)->keys();
 
-                    $deleted_order_id = array_diff( 
+                    $deleted_order_id = array_diff(
                         $cm_sales_contract_oreder_id_keys->toArray(),
                         $request->order_id
-                        
+
                     );
                     $deleted_order_id = array_values($deleted_order_id);
                     if(!empty($deleted_order_id)){
@@ -2247,14 +2278,14 @@ class SalesContractController extends Controller
                         }
 
                     }
-                        
+
                     if (isset($request->total_amend_qty)) {
                         $contract_qty = $request->total_amend_qty;
                         $contract_value = $request->total_amend_value;
                     }
                     if (isset($request->is_amend) && $request->is_amend == 1) {
                         $previous_amend_no = $amend_info['amend_no'];
-                       
+
                         $amend = new SalesContractAmend();
 
                         $amend->amend_no = $previous_amend_no + 1;
@@ -2272,12 +2303,12 @@ class SalesContractController extends Controller
                         $amend->save();
                         $last_id = $amend->id;
 
-                        $insert = [];   
-                        $updateOrd = [];  
+                        $insert = [];
+                        $updateOrd = [];
                         $lsa_value = 0;
                         if (!empty($request->order_id)) {
                             for ( $i = 0; $i < sizeof($request->order_id); $i++) {
-                                
+
                                 $po_info = $get_po[$request->order_id[$i]]??[];
                                 $po_info = json_encode($po_info);
                                 $dValue = [
@@ -2311,7 +2342,7 @@ class SalesContractController extends Controller
                                             : 0,
                                     "cm_sales_contract_amend_id" => $last_id,
                                     "order_type" => $request->orderType[$i],
-                                    
+
                                 ];
                                 if ($request->buyer == 68) {
                                     $dValue['destination'] = $request->destination[$i] != null
@@ -2332,10 +2363,10 @@ class SalesContractController extends Controller
                                     }
                                 }else{
                                     $dValue['order_fob'] = $request->fob[$i] != null ? $request->fob[$i] : 0;
-                                    
+
                                 }
 
-                                $insert[] = $dValue;                           
+                                $insert[] = $dValue;
                                 $ord = [
                                     'sales_contract_status' => 1,
                                     'sales_contract_id' => $request->con_id
@@ -2345,10 +2376,10 @@ class SalesContractController extends Controller
                                     'keyval' => $request->order_id[$i]
                                 ];
 
-                                
+
                             }
 
-                            
+
                         }
                         SalesContractAmend::where([
                             "id" => $request->amendment_id,
@@ -2358,7 +2389,7 @@ class SalesContractController extends Controller
 
                         if(count($insert)>0){
                             $chunkIns = collect($insert)->chunk(100);
-                            foreach ($chunkIns as $key => $n) {        
+                            foreach ($chunkIns as $key => $n) {
                                 DB::table('cm_sales_contract_order')->insertOrIgnore(collect($n)->toArray());
                             }
                         }
@@ -2439,14 +2470,14 @@ class SalesContractController extends Controller
                             }
                         }
 
-                        
+
                         $deleted_id_sales_order = array_diff(
                             $cm_sales_contract_oreder_id->toArray(),
                             $request->sales_order_id
                         );
                         SalesContractOrder::destroy($deleted_id_sales_order);
-                        $insert = [];   
-                        $update = [];   
+                        $insert = [];
+                        $update = [];
                         $updateOrd = [];
                         $lsa_value = 0;
                         if (!empty($request->order_id)) {
@@ -2487,7 +2518,7 @@ class SalesContractController extends Controller
                                                 : 0,
                                         "cm_sales_contract_amend_id" => $request->amendment_id,
                                         "order_type" => $request->orderType[$i],
-                                        
+
                                     ];
                                     if ($request->buyer == 68) {
                                         $dValue['destination'] = $request->destination[$i] != null
@@ -2508,18 +2539,18 @@ class SalesContractController extends Controller
                                         }
                                     }else{
                                         $dValue['order_fob'] = $request->fob[$i] != null ? $request->fob[$i] : 0;
-                                        
+
                                     }
                                     $salesId = $request->sales_order_id[$i];
                                     if($salesId != null && in_array($salesId, $request->sales_order_id)){
-                                       
+
                                         $update[] = [
                                             'data' => $dValue,
                                             'keyval' => $salesId
                                         ];
                                     }else{
                                         // insert
-                                        $insert[] = $dValue;  
+                                        $insert[] = $dValue;
                                     }
                                     $ord = [
                                         'sales_contract_status' => 1,
@@ -2534,11 +2565,11 @@ class SalesContractController extends Controller
                                 //insert
                                 if(count($insert)>0){
                                     $chunkIns = collect($insert)->chunk(100);
-                                    foreach ($chunkIns as $key => $n) {        
+                                    foreach ($chunkIns as $key => $n) {
                                         DB::table('cm_sales_contract_order')->insertOrIgnore(collect($n)->toArray());
                                     }
                                 }
-                                
+
                                 // update
                                 if(count($update) > 0){
                                     $chunkUp = array_chunk($update, 100);
@@ -2560,7 +2591,7 @@ class SalesContractController extends Controller
                                         ->bulkup($ordUp);
                                     }
                                 }
-                        
+
 
                                 toastr()->success("Amendment Updated");
                             } else {
@@ -2851,7 +2882,7 @@ class SalesContractController extends Controller
             $total_value = $sales->total_value;
             // dd($amend->toArray());
             $lastPopAmend = $amend->toArray();
-        
+
             array_pop($lastPopAmend);
 
             $secondLastAmend_contract_qty =
@@ -2933,7 +2964,7 @@ class SalesContractController extends Controller
     }
 
     public function download_report_pdf(int $id,Request $request)
-    {   
+    {
         $type = $request['type'];
         $sales = SalesContract::with("mr_buyer","mr_unit","approver", "buyer_contact")
             ->where("id", $id)
@@ -3023,7 +3054,7 @@ class SalesContractController extends Controller
                 })
                 ->filter()
                 ->all();
-            
+
 
             $sales_order = collect($sales_order)
                 ->groupBy("po_no", true)
@@ -3040,7 +3071,7 @@ class SalesContractController extends Controller
             $sales->total_qty = collect($sales_order)->sum("total_po_qty");
             $sales->total_value = collect($sales_order)->sum("contract_value");
 
-            
+
         }
         elseif($sales->mr_buyer_b_id == 51)
         {
@@ -3051,14 +3082,14 @@ class SalesContractController extends Controller
             ->where("cm_sales_contract_amend_id", $last_amend_id)
             ->where("order_type",'!=', 2)
             ->get();
-            
+
             $amend_info = DB::table("cm_sales_contract_amend")
             ->where("id", $last_amend_id)
             ->first();
             $colorList = material_color_by_id();
            // $item['clr_id'] != null ? $colorList[$item['clr_id']]:''
             $po_list = array_column($sales_order_info->toArray(), "po_info");
-          
+
             $po_info = [];
             foreach ($po_list as $key => $po) {
 
@@ -3069,33 +3100,33 @@ class SalesContractController extends Controller
                     toastr()->error('PO Not Found for Some Order!');
                     return back();
                 }
-                
-                if (count($po_info) > 0 ) 
+
+                if (count($po_info) > 0 )
                 {
                    $po_info[] =  collect($po_info)->merge(array_values($p)[0]);
-                } 
+                }
                 else
                 {
-                    $po_info[] =  collect($po_info)->merge(array_values($p)[0]); 
-                }                
+                    $po_info[] =  collect($po_info)->merge(array_values($p)[0]);
+                }
             }
 
-         
-            
+
+
             $sales_order_info = collect($sales_order_info)->map(function ($q) {
                 $p = (array) json_decode($q->po_info);
-               
+
                 $r = array_values($p);
 
                 if(isset($r)){
                     $s = $r;
                     $q->po_ids = collect($s)
                         ->pluck("po_id")
-                        ->toArray();   
+                        ->toArray();
                     return $q;
                 }
 
-               
+
             });
             $sales_order = collect($po_info)
                 ->map(function ($q) use ($sales_order_info) {
@@ -3104,7 +3135,7 @@ class SalesContractController extends Controller
                     {
                     foreach ($sales_order_info as $ord) {
                         if (in_array($q['po_id'], $ord->po_ids)) {
-                            $p = collect($q)->merge($ord);  
+                            $p = collect($q)->merge($ord);
                             return $p;
                         }
                     }
@@ -3129,9 +3160,9 @@ class SalesContractController extends Controller
 
             $sales->total_qty = collect($sales_order)->sum("total_po_qty");
             $sales->total_value = collect($sales_order)->sum("contract_value");
-        
+
         }
-        elseif ($sales->mr_buyer_b_id == 44) 
+        elseif ($sales->mr_buyer_b_id == 44)
         {
             $sales_order_info = DB::table("cm_sales_contract_order as co")
             ->select(["co.*"])
@@ -3144,7 +3175,7 @@ class SalesContractController extends Controller
             $amend_info = DB::table("cm_sales_contract_amend")
             ->where("id",$last_amend_id)
             ->first();
-            
+
             $colorList = material_color_by_id();
             $po_list = array_column($sales_order_info->toArray(), "po_info");
             $po_info = [];
@@ -3153,26 +3184,26 @@ class SalesContractController extends Controller
 
             $getType = '';
 
-            foreach ($po_list as $key => $po) 
+            foreach ($po_list as $key => $po)
              {
                 $p = (array) json_decode($po);
 
                  foreach($p as $pm)
-                { 
+                {
                 $getType = gettype($pm);
                 $poData[] =  $pm;
                 }
-                
+
                 if(!isset(array_values($p)[0])){
                     toastr()->error('PO Not Found for Some Order!');
                     return back();
                 }
-               
-            } 
+
+            }
 
             $sales_order_info = collect($sales_order_info)->map(function ($q) use ($getType)
             {
-                
+
                 $p = (array) json_decode($q->po_info);
 
                 if($getType!='object')
@@ -3194,10 +3225,10 @@ class SalesContractController extends Controller
                      return $q;
                      }
                 }
-            
+
             });
 
-           
+
             $sales_order = collect($poData)
                 ->map(function ($q) use ($sales_order_info) {
                     $p = (object) [];
@@ -3208,7 +3239,7 @@ class SalesContractController extends Controller
                     {
                         foreach($q as $po_info)
                         {
-                                if (in_array($po_info->po_id, $ord->po_ids)) 
+                                if (in_array($po_info->po_id, $ord->po_ids))
                                 {
                                     $p = collect($po_info)->merge($ord);
                                     return $p;
@@ -3220,7 +3251,7 @@ class SalesContractController extends Controller
                 {
                     foreach ($sales_order_info as $ord)
                     {
-                       if (in_array($q->po_id, $ord->po_ids)) 
+                       if (in_array($q->po_id, $ord->po_ids))
                        {
                            $p = collect($q)->merge($ord);
                            return $p;
@@ -3254,22 +3285,22 @@ class SalesContractController extends Controller
                 {
                 $p["contract_fob"] = isset($q->first()['po_fob']) ? $q->first()['po_fob'] : $p["contract_fob"];
                 }
-            
+
                 $p["contract_value"] = $p["total_po_qty"] * $p["contract_fob"];
                 return $p;
             })
             ->sortBy("id");
             $sales->amndment_no = $amend_info->amend_no;
             $sales->amndment_date = $amend_info->elc_amend_date;
-            
-            
+
+
 
             $sales->total_qty = collect($sales_order)->sum("total_po_qty");
             $sales->total_value = collect($sales_order)->sum("contract_value");
 
 
         }
-        elseif ($sales->mr_buyer_b_id == 134) 
+        elseif ($sales->mr_buyer_b_id == 134)
         {
             $sales_order_info = DB::table("cm_sales_contract_order as co")
             ->select(["co.*"])
@@ -3282,19 +3313,19 @@ class SalesContractController extends Controller
             $amend_info = DB::table("cm_sales_contract_amend")
             ->where("id",$last_amend_id)
             ->first();
-            
+
             $colorList = material_color_by_id();
             $po_list = array_column($sales_order_info->toArray(), "po_info");
-           
+
             $po_info = [];
             $poData = [];
 
-            foreach ($po_list as $key => $po) 
+            foreach ($po_list as $key => $po)
              {
                 $p = (array) json_decode($po);
 
                  foreach($p as $pm)
-                { 
+                {
                 $poData[] =  $pm;
                 }
 
@@ -3302,10 +3333,10 @@ class SalesContractController extends Controller
                     toastr()->error('PO Not Found for Some Order!');
                     return back();
                 }
-               
-             } 
-           
-            $sales_order_info = collect($sales_order_info)->map(function ($q) 
+
+             }
+
+            $sales_order_info = collect($sales_order_info)->map(function ($q)
             {
                 $item_description_info = DB::table("mr_order_bom_costing_booking")
                 ->select('item_description')
@@ -3326,16 +3357,16 @@ class SalesContractController extends Controller
                  $q->po_ids = collect($s)->pluck("po_id")->toArray();
                  return $q;
                  }
-            
+
             });
-        
+
             $sales_order = collect($poData)
                 ->map(function ($q) use ($sales_order_info) {
                     $p = (object) [];
-                   
+
                     foreach ($sales_order_info as $ord)
                      {
-                        if (in_array($q->po_id, $ord->po_ids)) 
+                        if (in_array($q->po_id, $ord->po_ids))
                         {
                             $p = collect($q)->merge($ord);
                             return $p;
@@ -3344,7 +3375,7 @@ class SalesContractController extends Controller
                 })
                 ->filter()
                 ->all();
-               
+
 
             $sales_order = collect($sales_order)->map(function($q)
             {
@@ -3364,7 +3395,7 @@ class SalesContractController extends Controller
                 return $p;
             })
             ->sortBy("id");
-            
+
             $sales->amndment_no = $amend_info->amend_no;
             $sales->amndment_date = $amend_info->elc_amend_date;
 
@@ -3405,7 +3436,7 @@ class SalesContractController extends Controller
                 ->where("co.order_type","<>",'2')
                 ->get();
 
-              
+
 
                $amend_info = DB::table("cm_sales_contract_amend")
                ->where("id",$last_amend_id)
@@ -3415,15 +3446,15 @@ class SalesContractController extends Controller
                // $po_info = [];
                 $poData = [];
 
-                foreach ($sales_order as $key => $order) 
+                foreach ($sales_order as $key => $order)
                 {
                  $po_info = (array) json_decode($order->po_info);
 
-               
+
 
                     if(!empty($po_info)){
                         foreach($po_info as $po){
-                        
+
                            if(gettype($po)!='object')
                            {
                             foreach(array_values($po) as $po_merge)
@@ -3452,9 +3483,9 @@ class SalesContractController extends Controller
                         'order_exfactory_date' => $order->order_delivery_date,
                         'entry_status' => null
                     );
-                   
+
                     $poData[] = collect($custom_po_info)->merge($order);
-                 
+
                     }
                 };
 
@@ -3466,7 +3497,7 @@ class SalesContractController extends Controller
                 $p = (object) [];
                 $p = $q->first();
                 $p["total_po_qty"] = $q->sum("po_qty");
-             
+
                 $p["contract_value"] =
                     $p["total_po_qty"] * $p["contract_fob"];
                 return $p;
@@ -3491,7 +3522,7 @@ class SalesContractController extends Controller
                 ->where("co.cm_sales_contract_amend_id", $last_amend_id)
                 ->where("co.order_type",'!=', 2)
                 ->get();
-            
+
         } else {
             $sales_order = DB::table("cm_sales_contract_order AS co")
                 ->select(["co.*"])
@@ -3502,7 +3533,7 @@ class SalesContractController extends Controller
                 ->where("order_type",'!=', 2)
                 ->get();
         }
-        
+
         if ($sales->mr_buyer->b_id == 49 && count($amend) > 1) {
             foreach ($amend as $key => $element) {
                 if ($element["amend_no"] == 0) {
@@ -3579,7 +3610,7 @@ class SalesContractController extends Controller
             $sales->mr_unit->hr_unit_name,
             $amendment_condition_levis,
         ];
-        
+
         $sales->buyer_terms_conditions_one = $sales->mr_buyer
             ->terms_conditions_one
             ? str_replace(
@@ -3608,8 +3639,8 @@ class SalesContractController extends Controller
         if ($sales->mr_buyer->b_id == 47) {
             $pdf = PDF::loadView("merch.salescontract.report-pdf-hm",compact("sales", "sales_order"));
             return $pdf->stream("sales-contract-" . $sales->lc_contract_no . ".pdf");
-        } 
-        elseif ($sales->mr_buyer->b_id == 134) 
+        }
+        elseif ($sales->mr_buyer->b_id == 134)
         {
             $pdf = PDF::loadView("merch.salescontract.report-pdf-idkids",compact("sales", "sales_order"));
             $pdf->output();
@@ -3618,12 +3649,12 @@ class SalesContractController extends Controller
             $canvas->page_text(520,800,"Page {PAGE_NUM} of {PAGE_COUNT}",null,10,[0, 0, 0]);
             return $pdf->stream( "sales-contract-" . $sales->lc_contract_no . ".pdf");
         }
-        
+
         elseif ($sales->mr_buyer->b_id == 68) {
-            
+
             if(isset($sales->lsa_status) && $sales->lsa_status == 1){
                 $byr = DB::table('mr_buyer')->select('b_id', 'b_name', 'b_shortname', 'b_address', 'terms_conditions_one', 'terms_conditions_two', 'terms_conditions_three')->where('b_shortname', 'ARAL')->first();
-                
+
                 if($byr != null){
                     $sales->mr_buyer->terms_conditions_one = $byr->terms_conditions_one;
                     $sales->mr_buyer->terms_conditions_two = $byr->terms_conditions_two;
@@ -3673,11 +3704,11 @@ class SalesContractController extends Controller
                         $sales->mr_buyer->terms_conditions_three
                     )
                     : "";
-                
+
             }
             if(isset($type) &&  $type == 'lsa_sales_contract'){
                 $product_type = DB::table('mr_product_type')->pluck('prd_type_name', 'prd_type_id');
-                
+
                 $pdf = PDF::loadView("merch.salescontract.report-pdf-levis-lsa",compact("sales", "sales_order", 'product_type'));
                 // return view("merch.salescontract.report-pdf-levis-lsa",compact("sales", "sales_order"));
             }else{
@@ -3690,40 +3721,40 @@ class SalesContractController extends Controller
             $canvas->page_text( 520, 800, "Page {PAGE_NUM} of {PAGE_COUNT}",null,10,[0, 0, 0]);
             return $pdf->stream("sales-contract-" . $sales->lc_contract_no . ".pdf");
 
-        } 
+        }
         elseif ($sales->mr_buyer->b_id == 49)
          {
             $pdf = PDF::loadView( "merch.salescontract.report-pdf-gstar",compact("sales", "sales_order") );
             return $pdf->stream("sales-contract-" . $sales->lc_contract_no . ".pdf");
-        } 
-       
-        elseif ($sales->mr_buyer->b_id == 44 && $type == 'comm_sales_contract') 
+        }
+
+        elseif ($sales->mr_buyer->b_id == 44 && $type == 'comm_sales_contract')
         {
             $pdf = PDF::loadView("merch.salescontract.report-pdf-jcp-comm",compact("sales", "sales_order"));
             return $pdf->stream("sales-contract-" . $sales->lc_contract_no . ".pdf");
-        } 
+        }
         elseif ($sales->mr_buyer->b_id == 44)
          {
             $pdf = PDF::loadView("merch.salescontract.report-pdf-jcp",compact("sales", "sales_order"));
             return $pdf->stream("sales-contract-" . $sales->lc_contract_no . ".pdf");
-        } 
-         elseif ($sales->mr_buyer->b_id == 51) 
+        }
+         elseif ($sales->mr_buyer->b_id == 51)
          {
             $pdf = PDF::loadView("merch.salescontract.report-pdf-ovs",compact("sales", "sales_order"));
             return $pdf->stream("sales-contract-" . $sales->lc_contract_no . ".pdf" );
         }
         elseif ($sales->mr_buyer->b_id == 170 && $type == 'comm_sales_contract')
-        {   
+        {
             $colorList = collect(material_color_by_id())->pluck('clr_name','clr_id');
             $pdf = PDF::loadView("merch.salescontract.report-pdf-piazza-comm",compact("sales", "sales_order", "colorList"));
             return $pdf->stream("sales-contract-" . $sales->lc_contract_no . ".pdf");
-        } 
-        elseif ($sales->mr_buyer->b_id == 170) 
-        {   
+        }
+        elseif ($sales->mr_buyer->b_id == 170)
+        {
             $colorList = collect(material_color_by_id())->pluck('clr_name','clr_id');
             $pdf = PDF::loadView("merch.salescontract.report-pdf-piazza",compact("sales", "sales_order", "colorList"));
             return $pdf->stream("sales-contract-" . $sales->lc_contract_no . ".pdf" );
-        }  
+        }
         else
          {
             $pdf = PDF::loadView("merch.salescontract.report-pdf",compact("sales", "sales_order") );
@@ -3853,7 +3884,7 @@ class SalesContractController extends Controller
             $sales->total_qty = collect($sales_order)->sum("total_po_qty");
             $sales->total_value = collect($sales_order)->sum("contract_value");
 
-            
+
         }
         elseif($sales->mr_buyer_b_id == 51)
         {
@@ -3868,7 +3899,7 @@ class SalesContractController extends Controller
             $amend_info = DB::table("cm_sales_contract_amend")
             ->where("id", $last_amend_id)
             ->first();
-         
+
             $colorList = material_color_by_id();
            // $item['clr_id'] != null ? $colorList[$item['clr_id']]:''
             $po_list = array_column($sales_order_info->toArray(), "po_info");
@@ -3902,7 +3933,7 @@ class SalesContractController extends Controller
                     foreach ($sales_order_info as $ord) {
                         if (in_array($q->po_id, $ord->po_ids)) {
                             $p = collect($q)->merge($ord);
-                        
+
                             return $p;
                         }
                     }
@@ -3915,7 +3946,7 @@ class SalesContractController extends Controller
             $order_delivery_date = collect($sales_order)
                 ->pluck("order_exfactory_date")
                 ->values();
-            
+
 
             $latest_date_of_shipment = date(
                 "Y-m-d",
@@ -3943,9 +3974,9 @@ class SalesContractController extends Controller
 
             $sales->total_qty = collect($sales_order)->sum("total_po_qty");
             $sales->total_value = collect($sales_order)->sum("contract_value");
-        
+
         }
-        elseif ($sales->mr_buyer_b_id == 44) 
+        elseif ($sales->mr_buyer_b_id == 44)
         {
             $sales_order_info = DB::table("cm_sales_contract_order as co")
             ->select(["co.*"])
@@ -3958,7 +3989,7 @@ class SalesContractController extends Controller
             $amend_info = DB::table("cm_sales_contract_amend")
             ->where("id",$last_amend_id)
             ->first();
-            
+
             $colorList = material_color_by_id();
             $po_list = array_column($sales_order_info->toArray(), "po_info");
             $po_info = [];
@@ -3985,12 +4016,12 @@ class SalesContractController extends Controller
             //     }
             // }
 
-            foreach ($po_list as $key => $po) 
+            foreach ($po_list as $key => $po)
              {
                 $p = (array) json_decode($po);
 
                  foreach($p as $pm)
-                { 
+                {
                 $poData[] =  $pm;
                 }
 
@@ -3998,10 +4029,10 @@ class SalesContractController extends Controller
                     toastr()->error('PO Not Found for Some Order!');
                     return back();
                 }
-               
-             } 
-           
-            // $sales_order_info = collect($sales_order_info)->map(function ($q) 
+
+             }
+
+            // $sales_order_info = collect($sales_order_info)->map(function ($q)
             // {
             //     $p = (array) json_decode($q->po_info);
             //     $r = array_values($p);
@@ -4012,12 +4043,12 @@ class SalesContractController extends Controller
             //             ->toArray();
             //         return $q;
             //     }
-            
+
             // });
 
-            $sales_order_info = collect($sales_order_info)->map(function ($q) 
+            $sales_order_info = collect($sales_order_info)->map(function ($q)
             {
-                
+
                 $p = (array) json_decode($q->po_info);
                 $r = array_values($p);
                 if(!empty($r))
@@ -4026,9 +4057,9 @@ class SalesContractController extends Controller
                  $q->po_ids = collect($s)->pluck("po_id")->toArray();
                  return $q;
                  }
-            
+
             });
-           
+
             // $sales_order = collect($pData)
             //     ->map(function ($q) use ($sales_order_info) {
             //         $p = (object) [];
@@ -4044,10 +4075,10 @@ class SalesContractController extends Controller
             $sales_order = collect($poData)
                 ->map(function ($q) use ($sales_order_info) {
                     $p = (object) [];
-                   
+
                     foreach ($sales_order_info as $ord)
                      {
-                        if (in_array($q->po_id, $ord->po_ids)) 
+                        if (in_array($q->po_id, $ord->po_ids))
                         {
                             $p = collect($q)->merge($ord);
                             return $p;
@@ -4061,7 +4092,7 @@ class SalesContractController extends Controller
                 ->pluck("po_ex_fty")
                 ->values()
                 ->toArray();
-                
+
             $latest_date_of_shipment = date("d-M-y",strTotime(max($order_delivery_date)));
             $expiry_date_of_shipment = date("d-M-y",strtotime("+30 days", strTotime($latest_date_of_shipment)));
 
@@ -4086,22 +4117,22 @@ class SalesContractController extends Controller
                 {
                 $p["contract_fob"] = isset($q->first()['po_fob']) ? $q->first()['po_fob'] : $p["contract_fob"];
                 }
-            
+
                 $p["contract_value"] = $p["total_po_qty"] * $p["contract_fob"];
                 return $p;
             })
             ->sortBy("id");
             $sales->amndment_no = $amend_info->amend_no;
             $sales->amndment_date = $amend_info->elc_amend_date;
-            
-            
+
+
 
             $sales->total_qty = collect($sales_order)->sum("total_po_qty");
             $sales->total_value = collect($sales_order)->sum("contract_value");
 
 
         }
-        elseif ($sales->mr_buyer_b_id == 134) 
+        elseif ($sales->mr_buyer_b_id == 134)
         {
             $sales_order_info = DB::table("cm_sales_contract_order as co")
             ->select(["co.*"])
@@ -4114,19 +4145,19 @@ class SalesContractController extends Controller
             $amend_info = DB::table("cm_sales_contract_amend")
             ->where("id",$last_amend_id)
             ->first();
-            
+
             $colorList = material_color_by_id();
             $po_list = array_column($sales_order_info->toArray(), "po_info");
-           
+
             $po_info = [];
             $poData = [];
 
-            foreach ($po_list as $key => $po) 
+            foreach ($po_list as $key => $po)
              {
                 $p = (array) json_decode($po);
 
                  foreach($p as $pm)
-                { 
+                {
                 $poData[] =  $pm;
                 }
 
@@ -4134,10 +4165,10 @@ class SalesContractController extends Controller
                     toastr()->error('PO Not Found for Some Order!');
                     return back();
                 }
-               
-             } 
-           
-            $sales_order_info = collect($sales_order_info)->map(function ($q) 
+
+             }
+
+            $sales_order_info = collect($sales_order_info)->map(function ($q)
             {
                 $item_description_info = DB::table("mr_order_bom_costing_booking")
                 ->select('item_description')
@@ -4158,16 +4189,16 @@ class SalesContractController extends Controller
                  $q->po_ids = collect($s)->pluck("po_id")->toArray();
                  return $q;
                  }
-            
+
             });
-        
+
             $sales_order = collect($poData)
                 ->map(function ($q) use ($sales_order_info) {
                     $p = (object) [];
-                   
+
                     foreach ($sales_order_info as $ord)
                      {
-                        if (in_array($q->po_id, $ord->po_ids)) 
+                        if (in_array($q->po_id, $ord->po_ids))
                         {
                             $p = collect($q)->merge($ord);
                             return $p;
@@ -4176,12 +4207,12 @@ class SalesContractController extends Controller
                 })
                 ->filter()
                 ->all();
-               
+
 
             $order_delivery_date = collect($sales_order)
                 ->pluck("po_ex_fty")
                 ->values()->toArray();
-                
+
             $latest_date_of_shipment = $order_delivery_date ?date("d-M-y",strTotime(min($order_delivery_date))):'';
             $expiry_date_of_shipment = $order_delivery_date ?date("d-M-y",strTotime(max($order_delivery_date))):'';
 
@@ -4203,7 +4234,7 @@ class SalesContractController extends Controller
                 return $p;
             })
             ->sortBy("id");
-            
+
             $sales->amndment_no = $amend_info->amend_no;
             $sales->amndment_date = $amend_info->elc_amend_date;
 
@@ -4285,7 +4316,7 @@ class SalesContractController extends Controller
                 ->where("co.order_type","<>",'2')
                 ->get();
 
-              
+
 
                $amend_info = DB::table("cm_sales_contract_amend")
                ->where("id",$last_amend_id)
@@ -4295,15 +4326,15 @@ class SalesContractController extends Controller
                // $po_info = [];
                 $poData = [];
 
-                foreach ($sales_order as $key => $order) 
+                foreach ($sales_order as $key => $order)
                 {
                  $po_info = (array) json_decode($order->po_info);
 
-               
+
 
                     if(!empty($po_info)){
                         foreach($po_info as $po){
-                        
+
                            if(gettype($po)!='object')
                            {
                             foreach(array_values($po) as $po_merge)
@@ -4332,9 +4363,9 @@ class SalesContractController extends Controller
                         'order_exfactory_date' => $order->order_delivery_date,
                         'entry_status' => null
                     );
-                   
+
                     $poData[] = collect($custom_po_info)->merge($order);
-                 
+
                     }
                 };
 
@@ -4346,7 +4377,7 @@ class SalesContractController extends Controller
                 $p = (object) [];
                 $p = $q->first();
                 $p["total_po_qty"] = $q->sum("po_qty");
-             
+
                 $p["contract_value"] =
                     $p["total_po_qty"] * $p["contract_fob"];
                 return $p;
@@ -4379,7 +4410,7 @@ class SalesContractController extends Controller
                 ->where("order_type",'!=', 2)
                 ->get();
         }
-        
+
         if ($sales->mr_buyer_b_id == 47) {
             $sales->shipment_date = date(
                 "d/M/Y",
@@ -4396,10 +4427,10 @@ class SalesContractController extends Controller
                 strtotime($latest_date_of_shipment)
             );
             $sales->last_order_delivery_date = $expiry_date_of_shipment;
-          
+
         }
         elseif ($sales->mr_buyer_b_id == 49) {
-            
+
             $sales->last_order_delivery_date =
                 collect($sales_order)->count() > 0
                     ? date(
@@ -4565,8 +4596,8 @@ class SalesContractController extends Controller
         if ($sales->mr_buyer->b_id == 47) {
             $pdf = PDF::loadView("merch.salescontract.report-pdf-hm",compact("sales", "sales_order"));
             return $pdf->stream("sales-contract-" . $sales->lc_contract_no . ".pdf");
-        } 
-        elseif ($sales->mr_buyer->b_id == 134) 
+        }
+        elseif ($sales->mr_buyer->b_id == 134)
         {
             $pdf = PDF::loadView("merch.salescontract.report-pdf-idkids",compact("sales", "sales_order"));
             $pdf->output();
@@ -4575,7 +4606,7 @@ class SalesContractController extends Controller
             $canvas->page_text(520,800,"Page {PAGE_NUM} of {PAGE_COUNT}",null,10,[0, 0, 0]);
             return $pdf->stream( "sales-contract-" . $sales->lc_contract_no . ".pdf");
         }
-        
+
         elseif ($sales->mr_buyer->b_id == 68) {
             $pdf = PDF::loadView("merch.salescontract.report-pdf-levis",compact("sales", "sales_order"));
             $pdf->output();
@@ -4584,29 +4615,29 @@ class SalesContractController extends Controller
             $canvas->page_text( 520, 800, "Page {PAGE_NUM} of {PAGE_COUNT}",null,10,[0, 0, 0]);
             return $pdf->stream("sales-contract-" . $sales->lc_contract_no . ".pdf");
 
-        } 
+        }
         elseif ($sales->mr_buyer->b_id == 49)
          {
             // dd($sales,$sales_order);
             $pdf = PDF::loadView( "merch.salescontract.report-pdf-gstar",compact("sales", "sales_order") );
             return $pdf->stream("sales-contract-" . $sales->lc_contract_no . ".pdf");
-        } 
-       
-        elseif ($sales->mr_buyer->b_id == 44 && $type == 'comm_sales_contract') 
+        }
+
+        elseif ($sales->mr_buyer->b_id == 44 && $type == 'comm_sales_contract')
         {
             $pdf = PDF::loadView("merch.salescontract.report-pdf-jcp-comm",compact("sales", "sales_order"));
             return $pdf->stream("sales-contract-" . $sales->lc_contract_no . ".pdf");
-        } 
+        }
         elseif ($sales->mr_buyer->b_id == 44)
          {
             $pdf = PDF::loadView("merch.salescontract.report-pdf-jcp",compact("sales", "sales_order"));
             return $pdf->stream("sales-contract-" . $sales->lc_contract_no . ".pdf");
-        } 
-         elseif ($sales->mr_buyer->b_id == 51) 
+        }
+         elseif ($sales->mr_buyer->b_id == 51)
          {
             $pdf = PDF::loadView("merch.salescontract.report-pdf-ovs",compact("sales", "sales_order"));
             return $pdf->stream("sales-contract-" . $sales->lc_contract_no . ".pdf" );
-        } 
+        }
         else
          {
             $pdf = PDF::loadView("merch.salescontract.report-pdf",compact("sales", "sales_order") );
@@ -4634,7 +4665,7 @@ class SalesContractController extends Controller
         $last_amend_id = collect($amend)->last()->id;
         $sales->last_amend_no = collect($amend)->last()->amend_no ?? "";
         $sales->last_amend_date = collect($amend)->last()->elc_amend_date ?? "";
-        
+
         $sales->total_qty = collect($amend)->last()["contract_qty"] ?? 0;
         $sales->total_value = collect($amend)->last()["contract_value"] ?? 0;
 
@@ -4684,7 +4715,7 @@ class SalesContractController extends Controller
             : "";
 
         if ($sales->mr_buyer_b_id == 47) {
-        
+
             $sales_order_info = DB::table("cm_sales_contract_order AS co")
                 ->select(["co.*"])
 
@@ -4700,7 +4731,7 @@ class SalesContractController extends Controller
                 $p = (array)json_decode($po);
                 if(!isset(array_values($p)[0])){
                     toastr()->error('PO Not Found for Some Order!');
-                    
+
                     return back();
                 }
                 if(count($po_info) > 0){
@@ -4777,9 +4808,9 @@ class SalesContractController extends Controller
                     return $p;
                 })
                 ->sortBy("id");
-               
+
             //  $sales->total_qty = collect($sales_order)->sum('total_po_qty') ?? 0;
-            //  $sales->total_value = collect($sales_order)->sum('contract_value') ?? 0;    
+            //  $sales->total_value = collect($sales_order)->sum('contract_value') ?? 0;
 
             $second_last_sales_order_info = DB::table(
                 "cm_sales_contract_order AS co"
@@ -4927,7 +4958,7 @@ class SalesContractController extends Controller
         }
     }
 
-    
+
 
     public function amendment_report_pdf_download($sales_id, $amendment_id)
     {
@@ -5413,7 +5444,7 @@ class SalesContractController extends Controller
                 )
                     ->get()
                     ->keyBy("id");
-                
+
                 $last_amend_info = collect($amend)->last();
                 if($last_amend_info["amend_no"] == 0){
 
@@ -5432,7 +5463,7 @@ class SalesContractController extends Controller
                         ->where("id", $id)
                         ->first();
 
-                    
+
 
                     $sales->total_qty = $last_amend_info["contract_qty"];
                     $sales->total_value = $last_amend_info["contract_value"];
@@ -5557,7 +5588,7 @@ class SalesContractController extends Controller
                         $sales->total_value = collect($sales_order)->sum(
                             "contract_value"
                         );
-                    } 
+                    }
                     elseif ($sales->mr_buyer_b_id == 49) {
                         $sales_order = DB::table(
                             "cm_sales_contract_order AS co"
@@ -5611,7 +5642,7 @@ class SalesContractController extends Controller
                         $sales->total_value = collect($sales_order)->sum(
                             "contract_value"
                         );
-                    } 
+                    }
                     elseif ($sales->mr_buyer_b_id == 68) {
                         $sales_order = DB::table(
                             "cm_sales_contract_order AS co"
@@ -5793,9 +5824,9 @@ class SalesContractController extends Controller
                         $lastAmend_contract_value =
                             collect($lastPopAmend)->sum("contract_value") ?? 0;
                         $qty_difference = $total_qty - $lastAmend_contract_qty;
-                        
+
                         $value_difference = $total_value - $lastAmend_contract_value;
-                       
+
                         if ($sales->last_amend_no != 0) {
                             if ($qty_difference >= 0) {
                                 $amendment_condition_levis =
@@ -5810,9 +5841,9 @@ class SalesContractController extends Controller
                             }
                         }
 
-                      
+
                     }
-                 
+
 
                     // $replace_key = ['{LC_CONTRACT_NO}','{CURRENCY_NAME}','{CURRENCY_CODE}','{CONTRACT_VALUE}','{CONTRACT_DATE}','{EXPIRY_DATE}','{SHIPMENT_DATE}','{UNIT_NAME}'];
                     $replace_key = [
@@ -5948,7 +5979,7 @@ class SalesContractController extends Controller
                     $users = User::permission(
                         "Sales Contract Approval Notification"
                     )->get();
-                    
+
                     if (!$users->isEmpty()) {
                         foreach ($users as $user) {
                             $user->notify(
@@ -6058,7 +6089,7 @@ class SalesContractController extends Controller
     //     $data["type"] = "error";
     //     DB::beginTransaction();
     //     try {
-            
+
     //         $amend = SalesContractAmend::find($last_amend_id);
     //         $sales_id = $amend['cm_sales_contract_id'];
     //         $sales = SalesContract::with("mr_buyer", "mr_unit")->find($sales_id);
@@ -6072,7 +6103,7 @@ class SalesContractController extends Controller
     //                 "buyer_status" => 1
     //             ]);
     //         }
-            
+
     //         DB::commit();
     //         $data["btn_link"] = url("merch/sales_contract/amendment/" .$sales_id);
     //         $data["subject"] =
@@ -6096,8 +6127,8 @@ class SalesContractController extends Controller
     //         }
     //         $data["type"] = "success";
     //         $data["message"] = "Amendment Sent to Commercial Successfully";
-                
-            
+
+
     //     } catch (\Throwable $th) {
     //         DB::rollBack();
     //         $data["message"] = $th->getMessage();
@@ -6106,12 +6137,12 @@ class SalesContractController extends Controller
     // }
     public function lockLastAmendment($last_amend_id)
     {
-          
+
 
         $data["type"] = "error";
         DB::beginTransaction();
         try {
-            
+
             $buyer_permission = auth()->user()->buyer_permissions();
             $getProcess = SalesContractAmend::getProcess();
             $amend = SalesContractAmend::find($last_amend_id);
@@ -6136,7 +6167,7 @@ class SalesContractController extends Controller
                     'created_by' => auth()->user()->id,
                     'created_at' => date('Y-m-d H:i:s')
                 ];
-               
+
                 $data = $approval;
                 $data['notifiable_type'] = 'sales_contract_amend';
                 $data['mail_subject'] = 'Sales contract '.$sales->lc_contract_no.' Approval Notification - Amendment No '.$amend['amend_no'];
@@ -6151,7 +6182,7 @@ class SalesContractController extends Controller
                 if(!$users->isEmpty())
                 {
                     foreach ($users as $user) {
-                        $buyer = explode(",", $user->buyer_permissions); 
+                        $buyer = explode(",", $user->buyer_permissions);
                         if(in_array($sales['mr_buyer_b_id'], $buyer)){
                             array_push($notified_users,$user->id);
                             $data['btn_link'] = url('verify-order-costing-approval-url?email='.$user->email.'&&_token='.base64_encode('sales_contract_amendment'));
@@ -6168,7 +6199,7 @@ class SalesContractController extends Controller
                     "lock_status" => 1,
                     "sent_by" => Auth::user()->id
                 ]);
-                
+
                 if($amend['amend_no'] ==0 || $sales['buyer_status'] != 1){
                     $sales->update([
                         "buyer_status" => 1
@@ -6177,19 +6208,19 @@ class SalesContractController extends Controller
 
             }
 
-        
+
 
             Cache::forget('typewise_approval_count');
             DB::commit();
             $data["type"] = "success";
             $data["message"] = "Sent Approval";
-                
-            
+
+
         } catch (\Throwable $th) {
             DB::rollBack();
             $data["message"] = $th->getMessage();
         }
         return response()->json($data);
-        
+
     }
 }

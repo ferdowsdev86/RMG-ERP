@@ -774,13 +774,13 @@ class RollUpdateController extends Controller
             $result['orderData'] = collect($orderInfo)->keyBy('order_id')->values()->toArray();
             $result['orderList'] = collect($rolls)->pluck('order_filter')->unique()->values()->toArray();
             
-            // $result['widthList'] = collect($rolls)->pluck('width_filter')->unique()->values()->toArray();
-            $result['widthList'] = collect($rolls)->groupBy('width_filter', true)->map(function($clr, $ck){
-                $c = (object)[];
-                $c->label = $ck;
-                $c->value = $ck;
-                return $c;
-            })->values();
+            $result['widthList'] = collect($rolls)->pluck('width_filter')->unique()->values()->toArray();
+            // $result['widthList'] = collect($rolls)->groupBy('width_filter', true)->map(function($clr, $ck){
+            //     $c = (object)[];
+            //     $c->label = $ck;
+            //     $c->value = $ck;
+            //     return $c;
+            // })->values();
             $result['remarksList'] = collect($rolls)->pluck('remarks_filter')->unique()->values()->toArray();
             $result['approvalList'] = collect($rolls)->pluck('is_bin')->unique()->values()->toArray();
             $result['rollList'] = collect($rolls)->pluck('roll_no')->unique()->values()->toArray();
@@ -898,13 +898,13 @@ class RollUpdateController extends Controller
 
             $result['rolls'] = $rolls->values()->all();
             $result['shadeList'] = collect($result['rolls'])->sortBy('shade_filter')->pluck('shade_filter')->unique()->values()->toArray()??[];
-            // $result['widthList'] = collect($result['rolls'])->pluck('width_filter')->unique()->values()->toArray()??[];
-            $result['widthList'] = collect($result['rolls'])->groupBy('width_filter', true)->map(function($clr, $ck){
-                $c = (object)[];
-                $c->label = $ck;
-                $c->value = $ck;
-                return $c;
-            })->values();
+            $result['widthList'] = collect($result['rolls'])->pluck('width_filter')->unique()->values()->toArray()??[];
+            // $result['widthList'] = collect($result['rolls'])->groupBy('width_filter', true)->map(function($clr, $ck){
+            //     $c = (object)[];
+            //     $c->label = $ck;
+            //     $c->value = $ck;
+            //     return $c;
+            // })->values();
             $result['groupList'] = collect($result['rolls'])->pluck('group_filter')->unique()->values()->toArray()??[];
             $result['shrinkageList'] = collect($result['rolls'])->sortBy('shrinkage_filter')->pluck('shrinkage_filter')->unique()->values()->toArray()??[];
             $result['orderData'] = collect($request->order_list);

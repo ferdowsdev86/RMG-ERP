@@ -249,24 +249,46 @@
                                         </th>
                                         <th class="vertical-align" width="80">
                                             Sup&nbsp;Roll
-                                            <!-- <i @click="toggleFilterModal('sup_roll')" class="las la-filter f-16"></i> -->
                                         </th>
                                         <th class="vertical-align" width="120">
-                                            <v-select v-model="search.rolls" @input="onChangeSearch()" multiple :options="result.rollList" :reduce="item=>item" id="factory_rolls" placeholder="Roll"></v-select>
+                                            <!-- <v-select v-model="search.rolls" @input="onChangeSearch()" multiple :options="result.rollList" :reduce="item=>item" id="factory_rolls" placeholder="Roll"></v-select> -->
+                                            <b :class="search.rolls != null && search.rolls.length > 0?'text-success':'text-default'">
+                                                Roll
+                                                <i @click="toggleFilterModal('rolls', result.rollList, $event)" class="las la-filter f-16"></i>
+                                            </b>
                                         </th>
                                         <th class="vertical-align" width="120">
-                                            <v-select v-model="search.orders" @input="onChangeSearch()" multiple :options="result.orderList" :reduce="item=>item" id="orders" placeholder="Order"></v-select>
+                                            <!-- <v-select v-model="search.orders" @input="onChangeSearch()" multiple :options="result.orderList" :reduce="item=>item" id="orders" placeholder="Order"></v-select> -->
+                                            <b :class="search.orders != null && search.orders.length > 0?'text-success':'text-default'">
+                                                Order
+                                                <i @click="toggleFilterModal('orders', result.orderList, $event)" class="las la-filter f-16"></i>
+                                            </b>
                                         </th>
                                         <th class="vertical-align" width="100">
-                                            <v-select v-model="search.shrinkages" @input="onChangeSearch()" multiple :options="result.shrinkageList" :reduce="item=>item" id="shrinkages" placeholder="Shrinkage"></v-select>
+                                            <!-- <v-select v-model="search.shrinkages" @input="onChangeSearch()" multiple :options="result.shrinkageList" :reduce="item=>item" id="shrinkages" placeholder="Shrinkage"></v-select> -->
+                                            
+                                            <b :class="search.shrinkages != null && search.shrinkages.length > 0?'text-success':'text-default'">
+                                                Shrinkage
+                                                <i @click="toggleFilterModal('shrinkages', result.shrinkageList, $event)" class="las la-filter f-16"></i>
+                                            </b>
                                         </th>
                                         <th class="vertical-align" width="100">
-                                            <v-select v-model="search.shades" @input="onChangeSearch()" multiple :options="result.shadeList" :reduce="item=>item" id="shades" placeholder="Shade"></v-select>
+                                            <!-- <v-select v-model="search.shades" @input="onChangeSearch()" multiple :options="result.shadeList" :reduce="item=>item" id="shades" placeholder="Shade"></v-select> -->
+                                            
+                                            <b :class="search.shades != null && search.shades.length > 0?'text-success':'text-default'">
+                                                Shade
+                                                <i @click="toggleFilterModal('shades', result.shadeList, $event)" class="las la-filter f-16"></i>
+                                            </b>
                                         </th>
                                         <th class="vertical-align" width="50">Yds</th>
                                         <!-- <th class="vertical-align" width="80">C/Width</th> -->
                                         <th class="vertical-align" width="100">
-                                            <v-select v-model="search.widths" multiple @input="onChangeSearch()" :options="result.widthList" label="label" :reduce="(wid) =>wid.value" id="widths" placeholder="A/Width"></v-select>
+                                            <!-- <v-select v-model="search.widths" multiple @input="onChangeSearch()" :options="result.widthList" label="label" :reduce="(wid) =>wid.value" id="widths" placeholder="A/Width"></v-select> -->
+                                            
+                                            <b :class="search.widths != null && search.widths.length > 0?'text-success':'text-default'">
+                                                A/Width
+                                                <i @click="toggleFilterModal('widths', result.widthList, $event)" class="las la-filter f-16"></i>
+                                            </b>
                                         </th>
                                         
                                         <th class="vertical-align" width="80">B/Width</th>
@@ -276,13 +298,28 @@
                                         </th>
                                         <th class="vertical-align" width="80">Article</th>
                                         <th class="vertical-align" width="100">
-                                            <v-select v-model="search.groups" @input="onChangeSearch()" multiple :options="result.groupList" :reduce="item=>item" id="groups" placeholder="Group"></v-select>
+                                            <!-- <v-select v-model="search.groups" @input="onChangeSearch()" multiple :options="result.groupList" :reduce="item=>item" id="groups" placeholder="Group"></v-select> -->
+                                            
+                                            <b :class="search.groups != null && search.groups.length > 0?'text-success':'text-default'">
+                                                Group
+                                                <i @click="toggleFilterModal('groups', result.groupList, $event)" class="las la-filter f-16"></i>
+                                            </b>
                                         </th>
                                         <th class="vertical-align" width="100">
-                                            <v-select v-model="search.approved" @input="onChangeSearch()" multiple :options="result.approvalList" :reduce="item=>item" id="approved" placeholder="Approved"></v-select>
+                                            <!-- <v-select v-model="search.approved" @input="onChangeSearch()" multiple :options="result.approvalList" :reduce="item=>item" id="approved" placeholder="Approved"></v-select> -->
+                                            
+                                            <b :class="search.approved != null && search.approved.length > 0?'text-success':'text-default'">
+                                                Approved
+                                                <i @click="toggleFilterModal('approved', result.approvalList, $event)" class="las la-filter f-16"></i>
+                                            </b>
                                         </th>
                                         <th class="vertical-align" width="150">
-                                            <v-select v-model="search.remarks" @input="onChangeSearch()" multiple :options="result.remarksList" :reduce="item=>item" id="remarks" placeholder="Remarks"></v-select>
+                                            <!-- <v-select v-model="search.remarks" @input="onChangeSearch()" multiple :options="result.remarksList" :reduce="item=>item" id="remarks" placeholder="Remarks"></v-select> -->
+                                            
+                                            <b :class="search.remarks != null && search.remarks.length > 0?'text-success':'text-default'">
+                                                Remarks
+                                                <i @click="toggleFilterModal('remarks', result.remarksList, $event)" class="las la-filter f-16"></i>
+                                            </b>
                                         </th>
                                     </tr>
                                     
@@ -406,90 +443,44 @@
             </div>
         </div>
 
-        <!-- Table -->
-        <!-- <table>
-          <thead>
-            <tr>
-              <th>
-                ORDER ID
-                <span
-                  class="filter-icon"
-                  @click="toggleFilterModal('orderId', $event)"
-                >
-                  🔽
-                </span>
-              </th>
-              <th>
-                CUSTOMERID
-                <span
-                  class="filter-icon"
-                  @click="toggleFilterModal('customerId', $event)"
-                >
-                  🔽
-                </span>
-              </th>
-              <th>
-                FREIGHT
-                <span
-                  class="filter-icon"
-                  @click="toggleFilterModal('freight', $event)"
-                >
-                  🔽
-                </span>
-              </th>
-              <th>
-                ORDERDATE
-                <span
-                  class="filter-icon"
-                  @click="toggleFilterModal('orderDate', $event)"
-                >
-                  🔽
-                </span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            
-          </tbody>
-        </table> -->
-
         <!-- Filter Modal -->
         <div v-if="showFilterModal" class="filter-modal" :style="{ top: modalPosition.top + 'px', left: modalPosition.left + 'px' }">
-          <div class="filter-modal-content">
-            <b class="text-center">
-              Clear Filter
-            </b>
-
-            <!-- Search Bar -->
-            <!-- <div class="search-container">
-              <input
-                type="text"
-                v-model="searchTerm"
-                placeholder="Search"
-                class="search-input"
-              />
-            </div> -->
-
-            <!-- Select All Option -->
-            <div class="custom-control custom-checkbox filter-option select-all">
-                <input type="checkbox" class="custom-control-input" id="filterCheckAll" v-model="selectAll" @change="toggleSelectAll()">
-                <label class="custom-control-label" for="filterCheckAll">Select All</label>
+            <div v-if="filter_modal.loader">
+                Loading ...
             </div>
+            <div v-else class="filter-modal-content">
+                <b class="text-center text-capitalize"> {{ filter_modal.column }} </b>
 
-            <!-- Filter Options -->
-            <div class="filter-options">
-                <div v-for="(option, index) in items" :key="index" class="custom-control custom-checkbox filter-option">
-                    <input type="checkbox" class="custom-control-input" :id="'filterCheck'+index" v-model="selectedItems" :value="option" @change="toggleSelectAll()">
-                    <label class="custom-control-label" :for="'filterCheck'+index">{{ option }}</label>
+                <!-- Search Bar -->
+                <div class="search-container">
+                  <input
+                    type="text"
+                    v-model="filter_modal.search"
+                    placeholder="Search"
+                    class="search-input"
+                  />
+                </div>
+
+                <!-- Select All Option -->
+                <div class="custom-control custom-checkbox filter-option select-all">
+                    <input type="checkbox" class="custom-control-input" id="filterCheckAll" v-model="filter_modal.select_all" @change="toggleSelectAll($event, 'all')">
+                    <label class="custom-control-label" for="filterCheckAll">Select All</label>
+                </div>
+
+                <!-- Filter Options -->
+                <div class="filter-options" style="height: 170px; overflow: auto;">
+                    <div v-for="(option, index) in filteredOptions" :key="index" class="custom-control custom-checkbox filter-option">
+                        <input type="checkbox" class="custom-control-input" :id="'filterCheck'+index" v-model="option.checked" :value="option" @change="toggleSelectAll($event, 'single', option.item)">
+                        <label class="custom-control-label" :for="'filterCheck'+index">{{ option.item }}</label>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="filter-action-buttons">
+                  <button class="btn btn-sm btn-outline-success ok-btn" @click="applyFilter">&nbsp;<i class="fa fa-check" aria-hidden="true"></i> OK &nbsp;</button>
+                  <button class="btn btn-sm btn-outline-danger cancel-btn" @click="toggleFilterModal"><i class="fa fa-times" aria-hidden="true"></i> Cancel</button>
                 </div>
             </div>
-
-            <!-- Action Buttons -->
-            <div class="filter-action-buttons">
-              <button class="ok-btn" @click="applyFilter">OK</button>
-              <button class="cancel-btn" @click="toggleFilterModal">Cancel</button>
-            </div>
-          </div>
         </div>
     </div>
     
@@ -504,23 +495,16 @@
         components: { Pagination },
         data() {
             return {
+                filter_modal:{
+                    loader: false,
+                    column: '',
+                    search: '',
+                    select_all: false,
+                    items: [],
+                    selected: [],
+                },
+                modalPosition: { top: 0, left: 0 }, // Modal position
                 showFilterModal: false, // Show/Hide Filter Modal
-              filterColumn: "", // Current filter column
-              searchTerm: "", // Search term for the filter
-              selectAll: false, // Select all checkbox
-              selectedItems: [], // Selected filter items
-              modalPosition: { top: 0, left: 0 }, // Modal position
-              items: [
-                { orderId: "10248", customerId: "VINET", freight: 32.38, orderDate: "7/4/1996" },
-                { orderId: "10249", customerId: "TOMSP", freight: 11.61, orderDate: "7/5/1996" },
-                { orderId: "10250", customerId: "HANAR", freight: 65.83, orderDate: "7/8/1996" },
-                { orderId: "10251", customerId: "VICTE", freight: 41.34, orderDate: "7/8/1996" },
-                { orderId: "10252", customerId: "SUPRD", freight: 51.3, orderDate: "7/9/1996" },
-                { orderId: "10253", customerId: "HANAR", freight: 58.17, orderDate: "7/10/1996" }
-              ],
-
-
-
                 showPerPage: [10, 20, 30, 50, 100, "All"],
                 url: window.location.origin,
                 dataUrl: window.location.origin + "/store_inventory/transfer-inventory-data",
@@ -593,22 +577,22 @@
             this.fields.unit_id = this.attributes.unit_id;
         },
         computed: {
-            /*filteredOptions() {
+            filteredOptions() {
               let options = [];
 
-              if (this.filterColumn === "orderId") {
-                options = [...new Set(this.items.map(item => item.orderId))];
-              } else if (this.filterColumn === "customerId") {
-                options = [...new Set(this.items.map(item => item.customerId))];
-              } else if (this.filterColumn === "freight") {
-                options = [...new Set(this.items.map(item => item.freight))];
-              } else if (this.filterColumn === "orderDate") {
-                options = [...new Set(this.items.map(item => item.orderDate))];
-              }
+              // if (this.filterColumn === "orderId") {
+              //   options = [...new Set(this.items.map(item => item.orderId))];
+              // } else if (this.filterColumn === "customerId") {
+              //   options = [...new Set(this.items.map(item => item.customerId))];
+              // } else if (this.filterColumn === "freight") {
+              //   options = [...new Set(this.items.map(item => item.freight))];
+              // } else if (this.filterColumn === "orderDate") {
+              //   options = [...new Set(this.items.map(item => item.orderDate))];
+              // }
 
-              const searchQuery = this.searchTerm.toLowerCase();
-              return options.filter(option => option.toString().toLowerCase().includes(searchQuery));
-            },*/
+              const searchQuery = this.filter_modal.search.toLowerCase();
+              return this.filter_modal.items.filter(option => option.item.toString().toLowerCase().includes(searchQuery));
+            },
             
             total_selected_yds() {
                 return this.base_result.rolls.reduce((yds, val) => {
@@ -1009,39 +993,111 @@
                     }, 1000);
                 }
             },
-            toggleFilterModal(column = "", event = null) {
-              this.showFilterModal = !this.showFilterModal;
+            toggleFilterModal(column = "", itemData = [], event = null) {
+                this.showFilterModal = !this.showFilterModal;
 
-              if (this.showFilterModal) {
-                this.filterColumn = column;
+                if (this.showFilterModal) {
+                    // Prepare filter modal and set initial loader state
+                    this.filter_modal = {
+                        ...this.filter_modal,
+                        loader: true,
+                        column: column,
+                    };
 
-                if (event) {
-                  // Get the position of the filter icon and adjust modal
-                  const rect = event.target.getBoundingClientRect();
-                  const modalOffsetX = 10; // Optional: Adjust modal horizontal position
-                  const modalOffsetY = 20; // Optional: Adjust modal vertical position
-                  
-                  this.modalPosition = {
-                    top: (rect.bottom + modalOffsetY + window.scrollY) - 15, // Accurate vertical positioning
-                    left: (rect.left + modalOffsetX + window.scrollX) - 150  // Accurate horizontal positioning
-                  };
+                    // Default to empty array if the column is not found in search
+                    const search_column = Array.isArray(this.search[column]) ? this.search[column] : [];
+
+                    // Check if itemData is a valid array, map values accordingly
+                    const itemList = Array.isArray(itemData) 
+                        ? itemData.map(val => ({
+                            item: val,
+                            checked: search_column.includes(val),
+                        }))
+                        : [];
+
+                    // Set selected items and items list in the modal
+                    this.filter_modal = {
+                        ...this.filter_modal,
+                        selected: search_column,
+                        items: itemList,
+                    };
+
+                    // Adjust modal position based on the filter icon's position if event is passed
+                    if (event) {
+                        const rect = event.target.getBoundingClientRect();
+                        const modalOffsetX = 10; // Adjust horizontal position
+                        const modalOffsetY = 20; // Adjust vertical position
+
+                        this.modalPosition = {
+                            top: rect.bottom + modalOffsetY + window.scrollY - 10,  // Accurate Y position
+                            left: rect.left + modalOffsetX + window.scrollX - 160,  // Accurate X position
+                        };
+                    }
+                } else {
+                    // Reset modal state when closing
+                    this.resetFilterModal();
                 }
-              } else {
-                this.filterColumn = "";
-                this.searchTerm = "";
-                this.selectedItems = [];
-              }
+
+                // Ensure loader is turned off after the modal has loaded
+                this.filter_modal.loader = false;
             },
-            toggleSelectAll() {
-              if (this.selectAll) {
-                this.selectedItems = this.items;
-              } else {
-                this.selectedItems = [];
-              }
+
+
+            toggleSelectAll(event, category, value = null) {
+                if(category == 'single'){
+                    if (event.target.checked) {
+                        this.filter_modal.selected.push(value);
+                    }else{
+                        const index = this.filter_modal.selected.indexOf(value);
+                        if (index !== -1) {
+                            this.filter_modal.selected.splice(index, 1); // Remove unchecked item from this.rolls
+                        }
+                    }
+                }else{
+                    if (event.target.checked) {
+                        // User is checking all items
+                        this.filter_modal.select_all = true;
+                        this.filteredOptions.forEach((item) => {
+                            if (!item.checked) {
+                                item.checked = true;
+                                if (!this.filter_modal.selected.includes(item.item)) {
+                                    this.filter_modal.selected.push(item.item);
+                                }
+                            }
+                        });
+                    } else {
+                        // User is unchecking all items
+                        this.filter_modal.select_all = false;
+                        this.filteredOptions.forEach((item) => {
+                            if (item.checked) {
+                                item.checked = false;
+                                const index = this.filter_modal.selected.indexOf(item.item);
+                                if (index !== -1) {
+                                    this.filter_modal.selected.splice(index, 1); // Remove unchecked item from this.rolls
+                                }
+                            }
+                        });
+                    }
+                }
             },
             applyFilter() {
-              this.showFilterModal = false;
+                let selectedItem = Array.isArray(this.filter_modal.selected) ? this.filter_modal.selected : [];
+                let column = this.filter_modal.column;
+                this.search[column] = selectedItem;
+                this.onChangeSearch();
+                this.showFilterModal = false;
+                this.resetFilterModal();
             },
+            resetFilterModal(){
+                this.filter_modal = {
+                    loader: false,
+                    column: '',
+                    search: '',
+                    select_all: false,
+                    items: [],
+                    selected: [],
+                };
+            }
         },
     };
 </script>
@@ -1124,21 +1180,6 @@
       border-radius: 4px;
     }
 
-    .clear-filter {
-      font-size: 14px;
-      color: #007bff;
-      background: none;
-      border: none;
-      text-align: left;
-      cursor: pointer;
-      padding: 0;
-      margin-bottom: 15px;
-    }
-
-    .clear-filter:hover {
-      text-decoration: underline;
-    }
-
     .filter-option {
       margin-bottom: 10px;
       display: flex;
@@ -1159,26 +1200,6 @@
       margin-top: 15px;
     }
 
-    .ok-btn, .cancel-btn {
-      background-color: #007bff;
-      color: white;
-      border: none;
-      padding: 6px 12px;
-      border-radius: 4px;
-      cursor: pointer;
-    }
-
-    .ok-btn:hover, .cancel-btn:hover {
-      background-color: #0056b3;
-    }
-
-    .cancel-btn {
-      background-color: #6c757d;
-    }
-
-    .cancel-btn:hover {
-      background-color: #5a6268;
-    }
     .filter-option label{
         margin-bottom: 0px;
     }

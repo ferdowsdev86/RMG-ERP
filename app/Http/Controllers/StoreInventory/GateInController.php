@@ -620,8 +620,8 @@ class GateInController extends Controller
                         $inspectionData = InspectionResult::create([
                             'gi_id' => $gate_in_id,
                             'unit_id' => auth()->user()->unit_permissions()[0]??1,
-                            'clr_id' => $value['clr_id'],
-                            'art_id' => $value['art_id'],
+                            'clr_id' => $value->clr_id,
+                            'art_id' => $value->art_id,
                             'created_by' => $createdBy
                         ]);
                         if($inspectionData)

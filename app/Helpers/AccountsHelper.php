@@ -87,7 +87,7 @@ function getUnitCostCentres($ledger = false, $unit_id = 0,$with_common='no'){
     $costCentres = ($unit_id > 0 ? '' : '<option selected value="" data-company-id="">Choose Cost Center</option>');
     if(!$units->isEmpty()){
         foreach($units as $key => $unit){
-            $costCentres .= '<optgroup label="['.$unit->hr_unit_name.'">';
+            $costCentres .= '<optgroup label="['.$unit->hr_unit_name.']">';
             foreach($unit->cost_centers as $key => $costCentre){
                 if($with_common == 'no')
                 {
@@ -104,10 +104,11 @@ function getUnitCostCentres($ledger = false, $unit_id = 0,$with_common='no'){
                         $costCentres .= '<option value="'.$costCentre->id.'" data-account_group_id="'.$costCentre->account_group_id.'"  data-company-id="'.$costCentre->company_id.'">&nbsp;&nbsp;['.$costCentre->code.'] '.$costCentre->name.'</option>';
                     }
                 }
-
             }
+            
             $costCentres .= '</optgroup>';
         }
+
     }
 
     return $costCentres;

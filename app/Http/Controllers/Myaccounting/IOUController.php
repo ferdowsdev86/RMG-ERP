@@ -31,6 +31,83 @@ class IOUController extends BaseController
         ini_set('zlib.output_compression', 1);
     }
 
+    public function iou_payment_monitoring(){
+        $data['title'] = 'IOU Payment Monitoring List';
+        $data['departments'] = department_by_id();
+        $data['units'] = unit_by_id();
+        $data['users'] = User::permission(['Bill Approval Settlement','Bill Approval Finance'])->get();
+        return view('accounting.backend.pages.iou.payment-monitoring',$data);
+    }
+
+    public function payment_monitoring_datatable(Request $request){
+        if($request->ajax()){
+            if (!empty($request->iou_no)) {
+                $this->model->setIOUCode($request->iou_no);
+            }
+            if (!empty($request->unit_id)) {
+                $this->model->setUnitID($request->unit_id);
+            }
+            if (!empty($request->department_id)) {
+                $this->model->setDepartmentID($request->department_id);
+            }
+            if (!empty($request->iou_from_date)) {
+                $this->model->setFromDate($request->iou_from_date);
+            }
+            if (!empty($request->iou_to_date)) {
+                $this->model->setToDate($request->iou_to_date);
+            }
+            if (!empty($request->paid_from_date)) {
+                $this->model->setPaidFromDate($request->paid_from_date);
+            }
+            if (!empty($request->paid_to_date)) {
+                $this->model->setPaidToDate($request->paid_to_date);
+            }
+            if (!empty($request->user_id) && count(collect($request->user_id)->filter()->all()) > 0) {
+                $this->model->setUserID($request->user_id);
+            }
+            if (!empty($request->paidby) && count(collect($request->paidby)->filter()->all()) > 0) {
+                $this->model->setPaidBy($request->paidby);
+            }
+            $this->set_datatable_default_properties($request);//set datatable default properties
+            $list = $this->model->getDatatableListFinance();//get table data
+            $data = [];
+            $no = $request->input('start');
+            $total_amount = $paid_amount = $payable_amount = $adjusted_amount = $due_amount = 0;
+            foreach ($list as $value) {
+                $total_amount += $value->total_amount;
+                $paid_amount += $value->paid_amount;
+                $payable_amount += $value->total_amount - $value->paid_amount;
+                $adjusted_amount += $value->total_rcvd_amount;
+                $due_amount += $value->total_amount - $value->total_rcvd_amount;
+                $no++;
+                $row = [];
+                $row[] = $no;
+                $row[] = $value->hr_unit_short_name;
+                $row[] = '<a class="view_item font-weight-bold" href="javascript:void(0);" data-code="'.$value->iou_code.'" data-id="'.$value->id.'">'.$value->iou_code.'</a>';
+                $row[] = number_format($value->total_amount,2,'.',',');
+                $row[] = number_format($value->paid_amount,2,'.',',');
+                $row[] = number_format($value->total_amount - $value->paid_amount,2,'.',',');
+                $row[] = number_format($value->total_rcvd_amount,2,'.',',');
+                $row[] = $value->paid_status > 0 ? number_format($value->total_amount - $value->total_rcvd_amount,2,'.',',') : '0.00';
+                $data[] = $row;
+            }
+
+            $row1 = [];
+            $row1[] = '';
+            $row1[] = '';
+            $row1[] = '<label class="font-weight-bold">Total</label>';
+            $row1[] = "<label class='font-weight-bold'>". number_format($total_amount,2,'.',',') ."</label>";
+            $row1[] = "<label class='font-weight-bold'>". number_format($paid_amount,2,'.',',') ."</label>";
+            $row1[] = "<label class='font-weight-bold'>". number_format($payable_amount ,2,'.',',') ."</label>";
+            $row1[] = "<label class='font-weight-bold'>". number_format($adjusted_amount,2,'.',',') ."</label>";
+            $row1[] = "<label class='font-weight-bold'>". number_format($due_amount,2,'.',',') ."</label>";
+            $data[] = $row1;
+            
+            return $this->datatable_draw($request->input('draw'),$this->model->count_all_finance(),
+            $this->model->count_filtered_finance(), $data);
+        }
+    }
+
     public function index()
     {
         $data['title'] = 'IOU List';

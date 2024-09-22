@@ -1316,6 +1316,7 @@ class RollUpdateController extends Controller
         $query = DB::table('mbm_store_inventory.fabric_color_rolls AS f')
             ->select(
                 'f.*',
+                // 'f.inv_yds * 0.9144 as inv_mtr',
                 'o.order_code',
                 'f.order_id',
                 'g.inv_no',
@@ -1603,13 +1604,15 @@ class RollUpdateController extends Controller
         // $orderFromDB = DB::table('mr_order_entry')->select('order_id', 'order_delivery_date')->whereIN('order_id', $orderIdList)->get()->keyBy('order_id')->toArray();
         // dd($orderFromDB);
         $clrs = $data['inspection_data']->pluck('aw_clr_id')->unique()->values()->toArray();
+        $data['clr_name'] = implode(', ', $data['inspection_data']->pluck('aw_clr_addt_name')->unique()->values()->toArray());
         // dd($request->all());
         $poData = [];
         $order_clr_info = $request->order_clr_info;
         $seasons = [];
+        $data['pc9_color'] = [];
         // dd($orderIdList);
-        collect($orderIdList)->map(function($orderId) use ($order_clr_info, $clrs, &$poData, &$seasons) {
-            collect($clrs)->map(function ($clr) use ($order_clr_info, $orderId, &$poData, &$seasons) {
+        collect($orderIdList)->map(function($orderId) use ($order_clr_info, $clrs, &$poData, &$seasons, &$data) {
+            collect($clrs)->map(function ($clr) use ($order_clr_info, $orderId, &$poData, &$seasons, &$data) {
                 $clrInfo = collect($order_clr_info[$orderId]['clr_data'])->keyBy('clr_id');
                 if (isset($order_clr_info[$orderId]['se_id'])) {
                     $seasons[] = $order_clr_info[$orderId]['se_id'];
@@ -1617,6 +1620,7 @@ class RollUpdateController extends Controller
                 
                 if (isset($clrInfo[$clr])) {
                     if (isset($order_clr_info[$orderId])) {
+                        $data['pc9_color'][] = $clrInfo[$clr]['color'] ?? $clrInfo[$clr]['clr_name'];
                         $poData[] = [
                             'order_code' => $order_clr_info[$orderId]['order_code'],
                             'clr_name' => $clrInfo[$clr]['color'] ?? $clrInfo[$clr]['clr_name'],
@@ -1637,6 +1641,9 @@ class RollUpdateController extends Controller
             });
             
         });
+        
+        $data['pc9_color'] = count($data['pc9_color']) > 0 ? implode(', ', $data['pc9_color']) : '';
+        // dd($poData);
 
         $data['season'] = null;
         if (isset($seasons[0])) {

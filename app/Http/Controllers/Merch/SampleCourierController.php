@@ -640,21 +640,17 @@ class SampleCourierController extends Controller{
         $data['reset'] = '';
 
         $qry = DB::table('mr_common_approval as mca')
-        ->leftJoin('mr_sample_courier as msc', 'msc.id', 'mca.subject_id')
-        ->leftJoin('hr_unit as unit', 'unit.hr_unit_id', 'msc.shipper_id')
-        ->leftJoin('mr_buyer as buyer', 'buyer.b_id', 'msc.receiver_id')
-        ->leftJoin('mr_order_entry as moe', 'moe.order_id', 'msc.order_details')
-        ->leftJoin('mr_style as mst', 'mst.stl_id', 'moe.mr_style_stl_id')
+        ->join('mr_sample_courier as msc', 'msc.id', 'mca.subject_id')
+        ->join('hr_unit as unit', 'unit.hr_unit_id', 'msc.shipper_id')
+        ->join('mr_buyer as buyer', 'buyer.b_id', 'msc.receiver_id')
+        ->join('mr_country as mc', 'mc.cnt_id', 'msc.destination_id')
+        ->join('mbmcomm.setup_shipping_company_name as scsn', 'scsn.id', 'msc.courier_company_id')
         ->leftJoin('buyer_addresses as ba', 'ba.id', 'msc.destination_id')
-        ->leftJoin('mr_country as mc', 'mc.cnt_id', 'msc.destination_id')
-        ->leftJoin('mbmcomm.setup_shipping_company_name as scsn', 'scsn.id', 'msc.courier_company_id')
         ->select(
             'msc.*',
             'mca.id as mca_id',
-            'unit.hr_unit_short_name as shipper',
-            'buyer.b_shortname as buyer',
-            'moe.order_code',
-            'mst.stl_no',
+            'unit.hr_unit_name as shipper',
+            'buyer.b_name as buyer',
             'ba.address',
             'mc.cnt_name as country',
             'mca.comment',
@@ -687,7 +683,7 @@ class SampleCourierController extends Controller{
             $qry = $qry->where('msc.way_bill_number', $wbno);
         }
 
-        $data['qry'] = $qry->get();
+        $data['qry'] = $qry->latest()->get();
         return view('merch.sample-courier.approval-list', $data);
     }
 
@@ -1211,19 +1207,15 @@ class SampleCourierController extends Controller{
         $data['buyers'] = buyer_by_id();
         $data['title'] = 'Courier Document List';
         $qry = DB::table('mr_sample_courier as msc')
-        ->leftJoin('hr_unit as unit', 'unit.hr_unit_id', 'msc.shipper_id')
-        ->leftJoin('mr_buyer as buyer', 'buyer.b_id', 'msc.receiver_id')
-        ->leftJoin('mr_order_entry as moe', 'moe.order_id', 'msc.order_details')
-        ->leftJoin('mr_style as mst', 'mst.stl_id', 'moe.mr_style_stl_id')
+        ->join('hr_unit as unit', 'unit.hr_unit_id', 'msc.shipper_id')
+        ->join('mr_buyer as buyer', 'buyer.b_id', 'msc.receiver_id')
+        ->join('mr_country as mc', 'mc.cnt_id', 'msc.destination_id')
+        ->join('mbmcomm.setup_shipping_company_name as scsn', 'scsn.id', 'msc.courier_company_id')
         ->leftJoin('buyer_addresses as ba', 'ba.id', 'msc.destination_id')
-        ->leftJoin('mr_country as mc', 'mc.cnt_id', 'msc.destination_id')
-        ->leftJoin('mbmcomm.setup_shipping_company_name as scsn', 'scsn.id', 'msc.courier_company_id')
         ->select(
             'msc.*',
-            'unit.hr_unit_short_name as shipper',
-            'buyer.b_shortname as buyer',
-            'moe.order_code',
-            'mst.stl_no',
+            'unit.hr_unit_name as shipper',
+            'buyer.b_name as buyer',
             'ba.address',
             'mc.cnt_name as country',
             'scsn.short_name as courier'
@@ -1249,7 +1241,7 @@ class SampleCourierController extends Controller{
             $qry = $qry->where('msc.way_bill_number', $wbno);
         }
 
-        $data['qry'] = $qry->get();
+        $data['qry'] = $qry->latest()->get();
 
         $data['units']  = unit_by_id()->values();
         $data['buyers'] = buyer_by_id()->values();
@@ -1526,16 +1518,12 @@ class SampleCourierController extends Controller{
         ->leftJoin('hr_unit as unit', 'unit.hr_unit_id', 'msc.shipper_id')
         ->leftJoin('mr_buyer as buyer', 'buyer.b_id', 'msc.receiver_id')
         ->leftJoin('buyer_addresses as ba', 'ba.mr_buyer_id', 'msc.receiver_id')
-        //->leftJoin('mr_order_entry as moe', 'moe.order_id', 'msc.order_details')
-        //->leftJoin('mr_style as mst', 'mst.stl_id', 'moe.mr_style_stl_id')
         ->leftJoin('mr_country as mc', 'mc.cnt_id', 'msc.destination_id')
         ->leftJoin('mbmcomm.setup_shipping_company_name as scsn', 'scsn.id', 'msc.courier_company_id')
         ->select(
             'msc.*',
-            'unit.hr_unit_short_name as shipper',
-            'buyer.b_shortname as buyer',
-            //'moe.order_code',
-            //'mst.stl_no',
+            'unit.hr_unit_name as shipper',
+            'buyer.b_name as buyer',
             'ba.address',
             'mc.cnt_name as country',
             'scsn.short_name as courier'

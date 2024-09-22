@@ -50,7 +50,7 @@ class InitialInventoryController extends Controller
     {
         if (!auth()->user()->hasAnyRole(['Super Admin', 'Developer'])) {
             $message = "You don't have permission to Access this page.";
-            
+
             return response()->view('error-page', compact('message'))->setStatusCode(400);
         }
         $data['supplier'] = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
@@ -101,6 +101,7 @@ class InitialInventoryController extends Controller
                     )
                     ->leftJoin('mbmcomm.import_master AS im', 'im.id', 'gi.import_master_id')
                     ->where('gi.status', '>', 0)
+                    ->where('gi.mr_cat_id','<>', 1)
                     ->when($request->filled('search'), function ($q) use ($request) {
                         $q->where(function ($q) use ($request) {
                             $q->where('gi.gate_in_code', 'like', "%{$request->search}%")
@@ -137,9 +138,9 @@ class InitialInventoryController extends Controller
                         }
                     })
                     ->orderBy('gi.id', 'DESC');
-            
+
         $gateInIds = $query->pluck('gate_in_id');
-        
+
         $rollCounts = DB::table('mbm_store_inventory.st_inspection_fabric as f')
                             ->select('g.id', DB::raw('COUNT(f.id) as roll_count'))
                             ->leftJoin('mbm_store_inventory.st_inspection_master as m', 'm.id', 'f.inspection_id')
@@ -199,11 +200,11 @@ class InitialInventoryController extends Controller
 
                 return $item;
             });
-           
+
         });
 
         $data = $paginator->extract_paginated_response($data->toArray());
-        
+
         return JsonResource::collection($data);
     }
 
@@ -289,7 +290,7 @@ class InitialInventoryController extends Controller
     //     // });
 
     //     // return $query;
-            
+
     //     $filename = 'Initial-Inventory-List.xlsx';
     //         $uom = collect(uom_by_id())->pluck('measurement_short_name', 'id');
     //         $supplier = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
@@ -1319,7 +1320,7 @@ class InitialInventoryController extends Controller
 
                 $pi_data = collect($pi_data);
             }
-            
+
             $gate_in_data->pi_data = $pi_data;
             $existing_rolls = null;
             $piDetailsId = array_unique($pi_data->pluck('cm_pi_details_id')->toArray());
@@ -1342,7 +1343,7 @@ class InitialInventoryController extends Controller
                 } else if (isset($piData->order_unit) && !is_null($piData->order_unit) && isset($units[$piData->order_unit])) {
                     $unit = $units[$piData->order_unit]['hr_unit_short_name'];
                 }
-                
+
                 return (object)[
                     'mr_cat_item_id' => $piData->mr_cat_item_id,
                     'item_name' => $piData->item_name,
@@ -1379,7 +1380,7 @@ class InitialInventoryController extends Controller
             $gate_in_data->pi_or_color_wise = null;
             $gate_in_data->package_type = $gate_in_data->package_status ? ($gate_in_data->package_status == 1 ? 'auto' : 'manual' ) : 'auto';
             $gate_in_data->send_status = $gate_in_data->send_status ? ($gate_in_data->send_status == 1 ? 'inspection' : 'inventory') : 'inspection';
-            
+
             foreach ($order_list as $key => $order) {
                 $item_color_article_data->map(function ($x) use ($order, $key, &$order_list) {
                     if ($x->order_id == $order['order_id']) {
@@ -1388,7 +1389,7 @@ class InitialInventoryController extends Controller
                     }
                 });
             }
-            
+
             $gate_in_data->order_list = $order_list;
 
             $data['uoms'] = uom_by_id();
@@ -2776,7 +2777,7 @@ class InitialInventoryController extends Controller
             if (!$pi_size_details->isEmpty()) {
                 $pi_size_details = collect($pi_size_details)->groupBy('cm_pi_details_id', true);
             }
-            
+
             $zipper_details = DB::table('cm_pi_zipper_details as zd')
                 ->leftJoin('mr_tape_color as t', 'zd.tape_id', 't.id')
                 ->leftJoin('mr_purchase_order as mpo', 'zd.po_id', '=', 'mpo.po_id')
@@ -2790,7 +2791,7 @@ class InitialInventoryController extends Controller
                 )
                 ->whereIn('zd.cm_pi_details_id', $pi->pluck('cm_pi_details_id'))
                 ->get();
-                
+
             collect($zipper_details)->map(function ($q) use ($getColor) {
                 $q->clr_name = isset($getColor[$q->clr_id]->clr_name) ? $getColor[$q->clr_id]->clr_name : '';
                 $q->clr_name .=  isset($getColor[$q->clr_id]->clr_addt_name) ? ' ' . $getColor[$q->clr_id]->clr_addt_name : '';
@@ -3186,7 +3187,7 @@ class InitialInventoryController extends Controller
                     $fabricRoll->inv_yds = $roll['inv_yds'];
                     $fabricRoll->inv_mtr = $roll['inv_mtr'];
                     $fabricRoll->lot_no = $roll['lot_no'];
-                    
+
                     $fabricRoll->save();
                 });
             });
@@ -3202,7 +3203,7 @@ class InitialInventoryController extends Controller
             DB::rollback();
 
             $data['message'] = $e->getMessage();
-        
+
             return response()->json($data, 400);
         }
     }
@@ -3330,7 +3331,7 @@ class InitialInventoryController extends Controller
 
             if ($rollWithoutInvYds->count() > 0) {
                 throw new UserDisplayableException("Actual width missing! Please make sure you do input actual yds on every roll before saving. Thank you!");
-            } 
+            }
 
             $inspection_master = InspectionMaster::updateOrCreate(['gi_id' => $inputs->id], [
                 'gi_id' => $inputs->id,
@@ -3504,7 +3505,7 @@ class InitialInventoryController extends Controller
             $orderIds = array_unique($rolls_data->pluck('order_id')->toArray());
 
             $orders = DB::table('mr_order_entry as o')->select('o.order_id', 'o.order_code')->whereIn('order_id', $orderIds)->get()->keyBy('order_id');
-            
+
             $pos = po_by_id();
             $articles = article_by_id();
 
@@ -3539,7 +3540,7 @@ class InitialInventoryController extends Controller
                         $roll->po = isset($pos[$r->po_id]) ? $pos[$r->po_id]['po_no'] : '-';
                         $roll->article = isset($articles[$r->art_id]) ? $articles[$r->art_id]->art_name : '-';
                         $roll->grp_key = $r->order_id . '-' . $color->clr_id . '-' . $r->art_id;
-                        
+
                         return $roll;
                     })->values();
                     $color->total_inv_qty = 0;

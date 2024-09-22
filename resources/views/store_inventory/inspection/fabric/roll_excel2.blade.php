@@ -109,7 +109,10 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
         </tr>
         <tr>
             <td><b>PC9/Style:</b></td>
-            <td colspan="6">{{ $export['imploded_stls'] }}</td>
+            <td colspan="6">
+                {{-- {{ $export['imploded_stls'] }} --}}
+                {{ $export['pc9_color'] }}
+            </td>
             <td colspan="2"><b>Wash Detail:</b></td>
             <td>--</td>
             <td></td>
@@ -140,7 +143,10 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
         @endif
         <tr>
             <td><b>Color:</b></td>
-            <td colspan="3">{{ $export['imploded_crls'] }}</td>
+            <td colspan="3">
+                {{-- {{ $export['imploded_crls'] }} --}}
+                {{ $export['clr_name'] }}
+            </td>
             <td></td>
             <td style="background-color: #ffd966;"><b>Season:</b></td>
             <td style="background-color: #ffd966;">{{ $export['season'] }}</td>
@@ -181,7 +187,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td style="text-align: center; border: 1px solid black; width: 150px;">{{ $row->challan_no ?? '' }}</td>
             <td style="text-align: center; border: 1px solid black;">{{ $row->sup_roll_no ?? '' }}</td>
             <td style="text-align: center; border: 1px solid black;">{{ $row->order_code ?? '' }}</td>
-            <td style="text-align: center; border: 1px solid black;"></td>
+            <td style="text-align: center; border: 1px solid black;">{{ $row->inv_mtr }}</td>
             <td style="text-align: center; border: 1px solid black;">{{ $row->inv_yds }}</td>
             <td style="text-align: center; border: 1px solid black;">{{ $row->lot_no }}</td>
             <td style="text-align: center; border: 1px solid black;">{{ $row->shade }}</td>

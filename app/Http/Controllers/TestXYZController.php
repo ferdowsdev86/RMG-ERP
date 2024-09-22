@@ -66,7 +66,7 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        // return $this->rollUpdate();
+        return $this->export();
 
         // return $this->_convertPlanSMV2NewStyle2();
         // $d = $this->attSyn->mbmLineDeviceSyn();
@@ -8740,6 +8740,440 @@ class TestXYZController extends Controller
             }
         }
         dd($piDetailsUpdate);
+    }
+
+    public function export($value='')
+    {
+        $unit_id = null;
+        $buyer_ids = [];
+        $from_date = date('Y-09-01');
+        $to_date = date('Y-09-t');
+
+        $banks = DB::table('bank')->pluck('short_code','id')->toArray();
+        $files = DB::table('cm_file')->select('file_no','id','hr_unit')->get()->keyBy('id');
+        $units = DB::table('hr_unit')->pluck('hr_unit_short_name','hr_unit_id')->toArray();
+
+        $master_data = DB::table('mr_purchase_order as x')
+        ->leftJoin('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
+        ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id','mb.b_id')
+        ->leftJoin('mr_country as des', 'x.po_delivery_country','des.cnt_id')
+        ->leftJoin('mbmcomm.export_child_po_info as epo','x.po_id','epo.mr_purchase_order_id')
+        ->leftJoin('mbmcomm.export_master as e','epo.export_master_id','e.id')
+        ->leftJoin('mbmcomm.cm_bank_advice_child as a','e.id','a.export_master_id')
+        ->selectRaw("x.po_id,o.unit_id,mb.b_id,x.po_delivery_country as cnt_id,e.dad_status,e.invoice_no,epo.value,e.bl_date,a.rdt,e.ex_factory_date,epo.inv_qty,epo.unit_price,
+        (CASE WHEN mb.b_shortname = 'LEVIS' THEN 'LVI'
+            WHEN mb.b_shortname = 'H&M' THEN 'HNM'
+            WHEN mb.b_shortname = 'G-STAR' THEN 'GST'
+            WHEN mb.b_shortname = 'TOPTEN' THEN 'TEN'
+            WHEN mb.b_shortname = 'SANMAR' THEN 'SMR'
+            WHEN mb.b_shortname = 'JAAGO' THEN 'JGO'
+            WHEN mb.b_shortname = 'Next' THEN 'NXT'
+            WHEN mb.b_shortname = 'L&F' THEN 'LNF'
+            WHEN mb.b_shortname = 'K&F' THEN 'KNF'
+            ELSE mb.b_shortname END) as buyer,o.order_code,x.po_no,x.po_qty,x.selling_fob,x.po_id,o.order_id,
+            REPLACE(FORMAT(x.po_qty * x.selling_fob,2),',','') as value,des.cnt_name,x.po_ex_fty,
+            (CASE WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name IN ('Turkey','Pakistan','Brazil','BRASIL','Egypt','Lebanon','Monaco','China','Algeria',
+            'United Arab Emirates', 'Saudi Arabia','Guam','Libya','Singapore','Vietnam', 'Qatar', 'Iraq') THEN 90
+            WHEN mb.b_shortname = 'H&M' AND des.cnt_name IN ('Chile', 'Taiwan', 'India', 'Philippines', 'Serbia', 'Peru', 'Korea', 'Canada') THEN 63
+            WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN 0
+            ELSE mb.ageing END) as buyer_ageing,
+            (CASE
+                WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN x.po_ex_fty
+                WHEN mb.b_shortname = 'LEVIS' AND (
+                des.cnt_name = 'Turkey'
+                OR des.cnt_name = 'Pakistan'
+                OR des.cnt_name = 'Brazil'
+                OR des.cnt_name = 'BRASIL'
+                OR des.cnt_name = 'Egypt'
+                OR des.cnt_name = 'Lebanon'
+                OR des.cnt_name = 'Monaco'
+                OR des.cnt_name = 'China'
+                OR des.cnt_name = 'Algeria'
+                OR des.cnt_name = 'United Arab Emirates'
+                OR des.cnt_name = 'Saudi Arabia'
+                OR des.cnt_name = 'Guam'
+                OR des.cnt_name = 'Libya'
+                OR des.cnt_name = 'Singapore'
+                OR des.cnt_name = 'Vietnam'
+                OR des.cnt_name = 'Qatar'
+                OR des.cnt_name = 'Iraq') THEN DATE_ADD(x.po_ex_fty,INTERVAL (10 + 90) DAY)
+                WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name <> 'India' THEN DATE_ADD(x.po_ex_fty, INTERVAL (10 + mb.ageing) DAY)
+                WHEN mb.b_shortname = 'H&M' AND (des.cnt_name = 'Chile'
+                OR des.cnt_name = 'Taiwan'
+                OR des.cnt_name = 'India'
+                OR des.cnt_name = 'Philippines'
+                OR des.cnt_name = 'Serbia'
+                OR des.cnt_name = 'Peru'
+                OR des.cnt_name = 'Korea'
+                OR des.cnt_name = 'Canada'
+                ) THEN LAST_DAY(DATE_ADD(x.po_ex_fty,INTERVAL (10 + 63) DAY))
+                ELSE DATE_ADD(x.po_ex_fty, INTERVAL (10 + mb.ageing) DAY) END) as expected_dt,
+            (CASE
+                WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN e.ex_factory_date
+                WHEN mb.b_shortname = 'LEVIS' AND (
+                des.cnt_name = 'Turkey'
+                OR des.cnt_name = 'Pakistan'
+                OR des.cnt_name = 'Brazil'
+                OR des.cnt_name = 'BRASIL'
+                OR des.cnt_name = 'Egypt'
+                OR des.cnt_name = 'Lebanon'
+                OR des.cnt_name = 'Monaco'
+                OR des.cnt_name = 'China'
+                OR des.cnt_name = 'Algeria'
+                OR des.cnt_name = 'United Arab Emirates'
+                OR des.cnt_name = 'Saudi Arabia'
+                OR des.cnt_name = 'Guam'
+                OR des.cnt_name = 'Libya'
+                OR des.cnt_name = 'Singapore'
+                OR des.cnt_name = 'Vietnam'
+                OR des.cnt_name = 'Qatar'
+                OR des.cnt_name = 'Iraq') THEN DATE_ADD(e.ex_factory_date,INTERVAL (10 + 90) DAY)
+                WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name <> 'India' THEN DATE_ADD(e.ex_factory_date, INTERVAL (10 + mb.ageing) DAY)
+                WHEN mb.b_shortname = 'H&M' AND (des.cnt_name = 'Chile'
+                OR des.cnt_name = 'Taiwan'
+                OR des.cnt_name = 'India'
+                OR des.cnt_name = 'Philippines'
+                OR des.cnt_name = 'Serbia'
+                OR des.cnt_name = 'Peru'
+                OR des.cnt_name = 'Korea'
+                OR des.cnt_name = 'Canada'
+                ) THEN LAST_DAY(DATE_ADD(e.ex_factory_date,INTERVAL (10 + 63) DAY))
+                ELSE DATE_ADD(e.ex_factory_date, INTERVAL (10 + mb.ageing) DAY) END) as invoice_expected_dt,
+            (CASE
+                WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN e.bl_date
+                WHEN mb.b_shortname = 'LEVIS' AND (
+                des.cnt_name = 'Turkey'
+                OR des.cnt_name = 'Pakistan'
+                OR des.cnt_name = 'Brazil'
+                OR des.cnt_name = 'BRASIL'
+                OR des.cnt_name = 'Egypt'
+                OR des.cnt_name = 'Lebanon'
+                OR des.cnt_name = 'Monaco'
+                OR des.cnt_name = 'China'
+                OR des.cnt_name = 'Algeria'
+                OR des.cnt_name = 'United Arab Emirates'
+                OR des.cnt_name = 'Saudi Arabia'
+                OR des.cnt_name = 'Guam'
+                OR des.cnt_name = 'Libya'
+                OR des.cnt_name = 'Singapore'
+                OR des.cnt_name = 'Vietnam'
+                OR des.cnt_name = 'Qatar'
+                OR des.cnt_name = 'Iraq') THEN DATE_ADD(e.bl_date,INTERVAL 90 DAY)
+                WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name <> 'India' THEN DATE_ADD(e.bl_date, INTERVAL (mb.ageing) DAY)
+                WHEN mb.b_shortname = 'H&M' AND (des.cnt_name = 'Chile'
+                OR des.cnt_name = 'Taiwan'
+                OR des.cnt_name = 'India'
+                OR des.cnt_name = 'Philippines'
+                OR des.cnt_name = 'Serbia'
+                OR des.cnt_name = 'Peru'
+                OR des.cnt_name = 'Korea'
+                OR des.cnt_name = 'Canada'
+                ) THEN LAST_DAY(DATE_ADD(e.bl_date,INTERVAL 63 DAY))
+                ELSE DATE_ADD(e.bl_date, INTERVAL (mb.ageing) DAY) END) as bl_expected_dt
+                ")
+        ->whereRaw("(CASE
+            WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN x.po_ex_fty
+            WHEN mb.b_shortname = 'LEVIS' AND (
+            des.cnt_name = 'Turkey'
+            OR des.cnt_name = 'Pakistan'
+            OR des.cnt_name = 'Brazil'
+            OR des.cnt_name = 'BRASIL'
+            OR des.cnt_name = 'Egypt'
+            OR des.cnt_name = 'Lebanon'
+            OR des.cnt_name = 'Monaco'
+            OR des.cnt_name = 'China'
+            OR des.cnt_name = 'Algeria'
+            OR des.cnt_name = 'United Arab Emirates'
+            OR des.cnt_name = 'Saudi Arabia'
+            OR des.cnt_name = 'Guam'
+            OR des.cnt_name = 'Libya'
+            OR des.cnt_name = 'Singapore'
+            OR des.cnt_name = 'Vietnam'
+            OR des.cnt_name = 'Qatar'
+            OR des.cnt_name = 'Iraq') THEN DATE_ADD(x.po_ex_fty,INTERVAL (10 + 90) DAY)
+            WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name <> 'India' THEN DATE_ADD(x.po_ex_fty, INTERVAL (10 + mb.ageing) DAY)
+
+            WHEN mb.b_shortname = 'H&M' AND (des.cnt_name = 'Chile'
+            OR des.cnt_name = 'Taiwan'
+            OR des.cnt_name = 'India'
+            OR des.cnt_name = 'Philippines'
+            OR des.cnt_name = 'Serbia'
+            OR des.cnt_name = 'Peru'
+            OR des.cnt_name = 'Korea'
+            OR des.cnt_name = 'Canada'
+            ) THEN LAST_DAY(DATE_ADD(x.po_ex_fty,INTERVAL (10 + 63) DAY))
+            ELSE DATE_ADD(x.po_ex_fty, INTERVAL (10 + mb.ageing) DAY) END) BETWEEN ? AND ?",[$from_date,$to_date])
+        ->when($unit_id != '',function($q) use ($unit_id){
+            $q->where('o.unit_id',$unit_id);
+        })
+        ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
+            $q->whereIn('o.mr_buyer_b_id',$buyer_ids);
+        })
+        ->orderBy('x.po_ex_fty','asc')
+        ->get();
+        
+        $orderIds = collect($master_data)->pluck('order_id')->unique()->all();
+
+        $order_sales_contracts = DB::table('cm_sales_contract_order as o')
+        ->join('cm_sales_contract_amend as a','o.cm_sales_contract_amend_id','a.id')
+        ->join('cm_sales_contract as s','o.cm_sales_contract_id','s.id')
+        ->selectRaw("o.mr_order_entry_order_id as order_id,s.file_no_id as file_id,s.lc_open_bank_id as bank_id,s.lc_contract_no")
+        ->whereIn('o.mr_order_entry_order_id',$orderIds)
+        ->orderByDesc('o.id')
+        ->get()->groupBy('order_id')->toArray();
+
+        $data['master_data'] = collect($master_data)->groupBy('po_id')->map(function($q) use ($banks,$files,$order_sales_contracts,$units){
+
+            $po = $q->first();
+            $contract_no = isset($order_sales_contracts[$po->order_id]) ? $order_sales_contracts[$po->order_id][0]->lc_contract_no : null;
+            $file_id = isset($order_sales_contracts[$po->order_id]) ? $order_sales_contracts[$po->order_id][0]->file_id : null;
+            $file_unit_id = $file_id && isset($files[$file_id]) ? $files[$file_id]->hr_unit : null;
+            $bank_id = isset($order_sales_contracts[$po->order_id]) ? $order_sales_contracts[$po->order_id][0]->bank_id : null;
+            $po_data = (Object)[];
+            $po_data->po_id = $po->po_id;
+            $po_data->unit_id = $po->unit_id;
+            $po_data->b_id = $po->b_id;
+            $po_data->cnt_id = $po->cnt_id;
+            $po_data->buyer = $po->buyer;
+            $po_data->order_code = $po->order_code;
+            $po_data->po_no = $po->po_no;
+            $po_data->order_id = $po->order_id;
+            $po_data->cnt_name = $po->cnt_name;
+            $po_data->po_ex_fty = $po->po_ex_fty;
+            $po_data->buyer_ageing = $po->buyer_ageing;
+
+            $po_data->file_no = $file_id ? ($files[$file_id]->file_no ?? null) : null;
+            $po_data->bank = $bank_id && isset($banks[$bank_id]) ? $banks[$bank_id] : null;
+            $po_data->unit = $units[$po_data->unit_id] ?? null;
+            $po_data->contract_no = $contract_no;
+            $po_data->file_unit = $file_unit_id ?  ($units[$file_unit_id] ?? null) : null;
+
+            $po_data->selling_fob = $po->unit_price ?? $po->selling_fob;
+            $po_data->qty = $po->po_qty; // po qty
+            $po_data->po_qty = $po->inv_qty ?? 0; // export qty
+            $po_data->check_qty = $po->po_qty - $po_data->po_qty;
+            $po_data->short_qty = 0;
+            $po_data->excess_qty = 0;
+            if($po_data->check_qty > 0){
+                $po_data->short_qty = $po_data->check_qty;
+            }else{
+                $po_data->excess_qty = abs($po_data->check_qty);
+            }
+            // $po_data->excess_qty = ($po->inv_qty - $po->po_qty);
+            // $po_data->short_qty = ($po->po_qty - $po->inv_qty);
+
+            $po_data->expected_dt = $po->expected_dt;
+            $po_data->invoice_ex_fty = $po->ex_factory_date;
+            $po_data->bl_date = $po->bl_date;
+            $po_data->rdt = $po->rdt;
+            $po_data->bl_expected_dt = $po->bl_expected_dt;
+            $po_data->invoice_expected_dt = $po->invoice_expected_dt;
+            if($po_data->rdt)
+            {
+                $po_data->status = 'Received';
+                $po_data->sorting_no = 4;
+                $po_data->bg = '#e5ffe5';
+            }else{
+                $po_data->status = 'Receivable';
+                $po_data->sorting_no = 1;
+                $po_data->bg = '#fff';
+            }
+            $max_inv_qty = $q->max('inv_qty');
+            if(count($q) > 1)
+            {
+                $invoice = collect($q)->where('inv_qty','>',0)->sortByDesc('inv_qty')->first() ?? null;
+                if($invoice)
+                {
+                    $po_data->selling_fob = $invoice->unit_price;
+                    $po_data->po_qty = $q->sum('inv_qty');
+                    $po_data->expected_dt = $invoice->expected_dt;
+                    $po_data->invoice_ex_fty = $invoice->ex_factory_date;
+                    $po_data->bl_date = $invoice->bl_date;
+                    $po_data->rdt = $invoice->rdt;
+                }
+                $dad_invoice = collect($q)->where('dad_status',1)->count();
+                if($dad_invoice == count($q))
+                {
+                    $po_data->status = 'Received';
+                    $po_data->sorting_no = 4;
+                    $po_data->bg = '#e5ffe5';
+                }else{
+                    $po_data->status = 'Partial Received';
+                    $po_data->sorting_no = 3;
+                    $po_data->bg = '#fffde5';
+                }
+                $po_data->invoice_no = implode(', ',$q->pluck('invoice_no')->all());
+            }else{
+                $po_data->invoice_no = $po->invoice_no;
+            }
+            $po_data->value = number_format($po_data->selling_fob * $po_data->po_qty,2,'.','');
+
+            return $po_data;
+        })->sortBy('sorting_no')->values();
+        $getat = $data['master_data']->whereBetween('invoice_expected_dt', [$from_date,$to_date]);
+        $d = [];
+        foreach ($getat as $att) {
+            $d[] = array(
+                'PO NO' => $att->po_no,
+                'PO Id' => $att->po_id,
+                'PO Qty' => $att->qty,
+                'Inv Qty' => $att->po_qty,
+                'check Qty' => $att->check_qty,
+                'Short Qty' => $att->short_qty,
+                'Excess Qty' => $att->excess_qty,
+                'invoice_expected_dt' => $att->invoice_expected_dt,
+            );
+        }
+
+        $received_data = DB::table('mr_purchase_order as x')
+        ->leftJoin('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
+        ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id','mb.b_id')
+        ->leftJoin('mr_country as des', 'x.po_delivery_country','des.cnt_id')
+        ->leftJoin('mbmcomm.export_child_po_info as epo','x.po_id','epo.mr_purchase_order_id')
+        ->leftJoin('mbmcomm.export_master as e','epo.export_master_id','e.id')
+        ->leftJoin('mbmcomm.cm_bank_advice_child as a','e.id','a.export_master_id')
+        ->selectRaw("e.id as export_id, x.po_id,o.unit_id,mb.b_id,x.po_delivery_country as cnt_id,e.dad_status,e.invoice_no,epo.value,e.bl_date,a.rdt, a.rim_value,e.ex_factory_date,epo.inv_qty,epo.unit_price,
+        (CASE WHEN mb.b_shortname = 'LEVIS' THEN 'LVI'
+            WHEN mb.b_shortname = 'H&M' THEN 'HNM'
+            WHEN mb.b_shortname = 'G-STAR' THEN 'GST'
+            WHEN mb.b_shortname = 'TOPTEN' THEN 'TEN'
+            WHEN mb.b_shortname = 'SANMAR' THEN 'SMR'
+            WHEN mb.b_shortname = 'JAAGO' THEN 'JGO'
+            WHEN mb.b_shortname = 'Next' THEN 'NXT'
+            WHEN mb.b_shortname = 'L&F' THEN 'LNF'
+            WHEN mb.b_shortname = 'K&F' THEN 'KNF'
+            ELSE mb.b_shortname END) as buyer,o.order_code,x.po_no,x.po_qty,x.selling_fob,x.po_id,o.order_id,
+            REPLACE(FORMAT(x.po_qty * x.selling_fob,2),',','') as value,des.cnt_name,x.po_ex_fty,
+            (CASE WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name IN ('Turkey','Pakistan','Brazil','BRASIL','Egypt','Lebanon','Monaco','China','Algeria',
+            'United Arab Emirates', 'Saudi Arabia','Guam','Libya','Singapore','Vietnam', 'Qatar', 'Iraq') THEN 90
+            WHEN mb.b_shortname = 'H&M' AND des.cnt_name IN ('Chile', 'Taiwan', 'India', 'Philippines', 'Serbia', 'Peru', 'Korea', 'Canada') THEN 63
+            WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN 0
+            ELSE mb.ageing END) as buyer_ageing,
+            (CASE
+                WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN x.po_ex_fty
+                WHEN mb.b_shortname = 'LEVIS' AND (
+                des.cnt_name = 'Turkey'
+                OR des.cnt_name = 'Pakistan'
+                OR des.cnt_name = 'Brazil'
+                OR des.cnt_name = 'BRASIL'
+                OR des.cnt_name = 'Egypt'
+                OR des.cnt_name = 'Lebanon'
+                OR des.cnt_name = 'Monaco'
+                OR des.cnt_name = 'China'
+                OR des.cnt_name = 'Algeria'
+                OR des.cnt_name = 'United Arab Emirates'
+                OR des.cnt_name = 'Saudi Arabia'
+                OR des.cnt_name = 'Guam'
+                OR des.cnt_name = 'Libya'
+                OR des.cnt_name = 'Singapore'
+                OR des.cnt_name = 'Vietnam'
+                OR des.cnt_name = 'Qatar'
+                OR des.cnt_name = 'Iraq') THEN DATE_ADD(x.po_ex_fty,INTERVAL (10 + 90) DAY)
+                WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name <> 'India' THEN DATE_ADD(x.po_ex_fty, INTERVAL (10 + mb.ageing) DAY)
+                WHEN mb.b_shortname = 'H&M' AND (des.cnt_name = 'Chile'
+                OR des.cnt_name = 'Taiwan'
+                OR des.cnt_name = 'India'
+                OR des.cnt_name = 'Philippines'
+                OR des.cnt_name = 'Serbia'
+                OR des.cnt_name = 'Peru'
+                OR des.cnt_name = 'Korea'
+                OR des.cnt_name = 'Canada'
+                ) THEN LAST_DAY(DATE_ADD(x.po_ex_fty,INTERVAL (10 + 63) DAY))
+                ELSE DATE_ADD(x.po_ex_fty, INTERVAL (10 + mb.ageing) DAY) END) as expected_dt,
+            (CASE
+                WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN e.ex_factory_date
+                WHEN mb.b_shortname = 'LEVIS' AND (
+                des.cnt_name = 'Turkey'
+                OR des.cnt_name = 'Pakistan'
+                OR des.cnt_name = 'Brazil'
+                OR des.cnt_name = 'BRASIL'
+                OR des.cnt_name = 'Egypt'
+                OR des.cnt_name = 'Lebanon'
+                OR des.cnt_name = 'Monaco'
+                OR des.cnt_name = 'China'
+                OR des.cnt_name = 'Algeria'
+                OR des.cnt_name = 'United Arab Emirates'
+                OR des.cnt_name = 'Saudi Arabia'
+                OR des.cnt_name = 'Guam'
+                OR des.cnt_name = 'Libya'
+                OR des.cnt_name = 'Singapore'
+                OR des.cnt_name = 'Vietnam'
+                OR des.cnt_name = 'Qatar'
+                OR des.cnt_name = 'Iraq') THEN DATE_ADD(e.ex_factory_date,INTERVAL (10 + 90) DAY)
+                WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name <> 'India' THEN DATE_ADD(e.ex_factory_date, INTERVAL (10 + mb.ageing) DAY)
+                WHEN mb.b_shortname = 'H&M' AND (des.cnt_name = 'Chile'
+                OR des.cnt_name = 'Taiwan'
+                OR des.cnt_name = 'India'
+                OR des.cnt_name = 'Philippines'
+                OR des.cnt_name = 'Serbia'
+                OR des.cnt_name = 'Peru'
+                OR des.cnt_name = 'Korea'
+                OR des.cnt_name = 'Canada'
+                ) THEN LAST_DAY(DATE_ADD(e.ex_factory_date,INTERVAL (10 + 63) DAY))
+                ELSE DATE_ADD(e.ex_factory_date, INTERVAL (10 + mb.ageing) DAY) END) as invoice_expected_dt,
+            (CASE
+                WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN e.bl_date
+                WHEN mb.b_shortname = 'LEVIS' AND (
+                des.cnt_name = 'Turkey'
+                OR des.cnt_name = 'Pakistan'
+                OR des.cnt_name = 'Brazil'
+                OR des.cnt_name = 'BRASIL'
+                OR des.cnt_name = 'Egypt'
+                OR des.cnt_name = 'Lebanon'
+                OR des.cnt_name = 'Monaco'
+                OR des.cnt_name = 'China'
+                OR des.cnt_name = 'Algeria'
+                OR des.cnt_name = 'United Arab Emirates'
+                OR des.cnt_name = 'Saudi Arabia'
+                OR des.cnt_name = 'Guam'
+                OR des.cnt_name = 'Libya'
+                OR des.cnt_name = 'Singapore'
+                OR des.cnt_name = 'Vietnam'
+                OR des.cnt_name = 'Qatar'
+                OR des.cnt_name = 'Iraq') THEN DATE_ADD(e.bl_date,INTERVAL 90 DAY)
+                WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name <> 'India' THEN DATE_ADD(e.bl_date, INTERVAL (mb.ageing) DAY)
+                WHEN mb.b_shortname = 'H&M' AND (des.cnt_name = 'Chile'
+                OR des.cnt_name = 'Taiwan'
+                OR des.cnt_name = 'India'
+                OR des.cnt_name = 'Philippines'
+                OR des.cnt_name = 'Serbia'
+                OR des.cnt_name = 'Peru'
+                OR des.cnt_name = 'Korea'
+                OR des.cnt_name = 'Canada'
+                ) THEN LAST_DAY(DATE_ADD(e.bl_date,INTERVAL 63 DAY))
+                ELSE DATE_ADD(e.bl_date, INTERVAL (mb.ageing) DAY) END) as bl_expected_dt
+                ")
+        ->whereRaw("a.rdt BETWEEN ? AND ?",[$from_date,$to_date])
+        ->when($unit_id != '',function($q) use ($unit_id){
+            $q->where('o.unit_id',$unit_id);
+        })
+        ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
+            $q->whereIn('o.mr_buyer_b_id',$buyer_ids);
+        })
+        // ->groupBy('e.id')
+        ->orderBy('x.po_ex_fty','asc')
+        ->get();
+        $d = [];
+        foreach ($received_data as $att) {
+            $d[] = array(
+                'Invoice NO' => $att->invoice_no,
+                'export_id' => $att->export_id,
+                'PO NO' => $att->po_no,
+                'PO Id' => $att->po_id,
+                'PO Qty' => $att->po_qty,
+                'Inv Qty' => $att->inv_qty,
+                'invoice expected dt' => $att->invoice_expected_dt,
+                'po expected date' => $att->expected_dt,
+                'rdt' => $att->rdt,
+                'rim value' => $att->rim_value,
+            );
+        }
+       
+
+        // return $d;
+        return (new FastExcel(collect($d)))->download('missing.xlsx');
+
+        dd($data['master_data']->whereBetween('invoice_expected_dt', [$from_date,$to_date])->sum('excess_qty'), $data['master_data']->whereBetween('invoice_expected_dt', [$from_date,$to_date])->sum('short_qty'));
     }
 } 
 

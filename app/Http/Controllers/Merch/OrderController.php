@@ -3061,6 +3061,7 @@ class OrderController extends Controller
                 "unit_change_status" => $unitChangeStatus,
                 "changed_unit_id" => $order["prod_unit"],
                 "order_type" => $order["order_type"]??1,
+                "unit_id" => $order["unit_id"],
                 "prod_unit" => $order["prod_unit"],
                 "lsa_status" => $order["lsa_status"] ?? "",
                 "product_no" => $order["product_no"]??null,

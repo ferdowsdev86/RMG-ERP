@@ -808,7 +808,7 @@
                                     <tr><td colspan="6" style="text-transform:uppercase;text-align: center;"><b>Total U.S. Dollars {{item.total_invoice_value_in_words}}</b></td></tr>
                                 </tbody>
                             </table>
-                            <table class="table table-bordered custom-table c-table" width="100%" style="margin-top:20px !important;" v-if="parseInt(item.packing_data_length) > 0 && parseInt(item.gender) > 1">
+                            <table class="table table-bordered custom-table c-table" width="100%" style="margin-top:20px !important;" v-if="parseInt(item.packing_data_length) > 0">
                                 <tbody>
                                     <tr>
                                         <td style="text-align:center;"><b>STYLE</b></td>

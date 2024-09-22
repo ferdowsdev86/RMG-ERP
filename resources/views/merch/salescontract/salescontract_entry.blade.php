@@ -96,7 +96,7 @@
                                 </div>
 
                                 <div class="row" id="lev_info">
-                                    
+
                                 </div>
 
 
@@ -175,7 +175,7 @@
                             </div>
                         </div>
 
-                        
+
 
                          <div class="row">
                           <div class="col-md-12 table-responsive"  style="margin-top: 20px;">
@@ -200,7 +200,7 @@
                                 <i class="fa fa-save"></i> Submit
                             </button>
 
-                            
+
                         </div>
 
                     </form>
@@ -215,7 +215,7 @@
     <!--New Modal Start -->
 
     <div class="modal right fade" id="right_modal_lg-group" tabindex="-1" role="dialog" aria-labelledby="right_modal_lg-group">
-        <div class="modal-dialog modal-lg right-modal-width" role="document" > 
+        <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:100% !important;">
           <div class="modal-content">
             <div class="modal-header">
               <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
@@ -258,26 +258,26 @@
                 <div class="form-group has-float-label select-search-group">
                     <button type="button" class="btn btn-primary" id="generateFilter"><i class="fa fa-search"></i> Generate</button>
                 </div>
-            
+
               <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                 <span aria-hidden="true">&times;</span>
               </button>
             </div>
             <div class="modal-body">
               <div class="modal-content-result content-result" id="body_result_section">
-                  
+
               </div>
             </div>
             <div class="modal-footer">
               <div class="inner_buttons">
-                
-                
-      
+
+
+
                 <button class=" btn btn-sm btn-outline-success confirm-disbursed" id="modal_data" type="submit" tabindex="0">
                  <i class="las la-check"></i> Done
                 </button>
                 <a class=" prev_btn btn btn-outline-danger btn-sm" data-toggle="tooltip" data-dismiss="modal"><i class="las la-times"></i> Cancel </a>
-               
+
               </div>
             </div>
           </div>
@@ -399,20 +399,21 @@
                     alert("Destination / Additional Cost Empty!");
                     e.stopPropagation();
                 }
-                
+
             }else{
                 var common_destination = '';
                 var common_cost = 0;
             }
 
             var unit  = $("#unit").val();
+            var lsa_status  = $("#lsa_status_select").val();
             $("#body_result_section").html(loaderContent)
             if(b_id != '' && unit!=''){
                 // Action Element list
                 $.ajax({
                     url : "{{ url('merch/sales_contract/getorderlist') }}",
                     type: 'get',
-                    data: {buyer_id:b_id,unit_id:unit},
+                    data: {buyer_id:b_id,unit_id:unit,lsa_status:lsa_status},
                     success: function(data)
                     {
                         if(data!=""){
@@ -431,7 +432,7 @@
                 $("#order_list_des").html("");
             }
 
-            
+
         });
 
         $("#generateFilter").on("click", function(e){
@@ -472,9 +473,9 @@
                 console.log('hello')
                 $.notify('To date or From date empty', 'error');
             }
-            
 
-            
+
+
         });
 
         $('#buyer').on("change",function(){
@@ -503,7 +504,7 @@
                                             <label for="lsa_status_select" >LSA Status</label>\
                                         </div>\
                                     </div>';
-            
+
             $("#lev_info").html(lev_info);
             }
         });
@@ -618,8 +619,8 @@
                               <input type="text"  name="total_value" readonly="readonly" id="total_value">\
                             </th>';
             }
-            
-            
+
+
             $("#table_head").html(table_head);
             $("#table_foot").html(table_foot);
 
@@ -630,7 +631,7 @@
                     //count number of order
                     order_num++;
                     var id= $(this).val();
-                    
+
                     // console.log($(this).parent().parent().find('tr').html());
                     var item_name= $(this).next().text();
                     var qty= $(this).next().next('.qty').val();
@@ -643,7 +644,7 @@
                     var order_code= $(this).next().next().next().next().next().next('.ord_code').val();
                     var style_id= $(this).next().next().next().next().next().next().next('.ord_style_id').val();
                     var style_gmt_desc= $(this).next().next().next().next().next().next().next().next('.ord_style_gmt_desc').val();
-                   
+
                     var ord_fabric_sup_id= $(this).next().next().next().next().next().next().next().next().next('.ord_fabric_sup_id').val();
                     var ord_fabric_sup_name= $(this).next().next().next().next().next().next().next().next().next().next('.ord_fabric_sup_name').val();
                     var ord_fabric_art_id= $(this).next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_art_id').val();
@@ -722,24 +723,24 @@
                             </tr>';
 
                     }
-                    
+
                     if(ord_type != 2){
                         sum_qty += parseInt(qty);
                         sum_value += parseFloat(cvalue);
                     }
 
-                    
+
                 }
             });
 
-            
+
 
             // Set Values
             $("#order_list_des").html(data);
             $("#total_qty").val(sum_qty);
-            
+
             sum_value = parseFloat(sum_value).toFixed(4);
-            
+
             $("#total_value").val(sum_value);
 
             if(contractText == "In House"){
@@ -894,7 +895,7 @@
                     }
                 });
             }
-            
+
             if(date_array.length>0){
                 date_array.sort();
                 date_array.reverse();
@@ -988,7 +989,7 @@
                     }
                     $("#exlc_contract_no").val(exlc_contract);
                     $("#exlc_contract_no").prop('readonly',true);
-                    
+
                 },
                 error: function()
                 {
@@ -1004,7 +1005,7 @@
             $("#exlc_contract_no").prop('readonly',true);
         }
         // Action Element list
-        
+
 
     });
 </script>

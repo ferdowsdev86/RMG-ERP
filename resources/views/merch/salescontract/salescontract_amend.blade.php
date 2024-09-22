@@ -43,7 +43,7 @@
 
 .table-scroll thead th {
   background-color: #fff; /* [1] */
-  
+
 
   position: -webkit-sticky;
   position: sticky;
@@ -89,10 +89,10 @@
                     @if($sales->mr_buyer_b_id == 68 && $sales->lsa_status == 1)
                     <a class="btn btn-sm btn-success mr-3" data-toggle="tooltip" data-placement="top" title="Download LSA Contract Report" target="_blank" href="{{ url('/merch/sales_contract/report_pdf_download/'.$sales->id.'?type=lsa_sales_contract') }}"><i class="las la-file-medical"></i></a>
                     @endif
-                    
+
                     <a class="btn btn-sm btn-danger mr-3" data-toggle="tooltip" data-placement="top" title="Download Merch Contract Report" target="_blank" href="{{ url('merch/sales_contract/report_pdf_download',$sales->id) }}"><i class="las la-file-pdf"></i></a>
                   @endif
-                  
+
                   <a class="btn btn-sm btn-primary" href="{{ url('merch/sales_contract/sales_contract_list') }}"><i class="las la-list"></i></a>
               </li>
             </ul><!-- /.breadcrumb -->
@@ -139,10 +139,12 @@
                                         @php
                                           $groupType = $sales->lsa_status == 1?'LSA':'Non LSA';
                                         @endphp
-                                        <input type="hidden" name="lsa_status" value="{{ $sales->lsa_status }}">
+                                        <input type="hidden" name="lsa_status" id="contract_lsa_status" value="{{ $sales->lsa_status }}">
                                         <input type="text" id="group_type" class=" form-control" value="{{$groupType}}" readonly />
                                         <label for="group_type" > LSA Status </label>
                                       </div>
+                                      @else
+                                      <input type="hidden" name="lsa_status" id="contract_lsa_status" value="">
                                       @endif
 
                                       <div class="row" id="lev_info"></div>
@@ -186,13 +188,13 @@
                                           <label for="elc_date" > Contract Issue Date: </label>
                                       </div> --}}
 
-                                     
+
 
                                     <div class="form-group has-float-label has-required">
                                           <input type="date" name="close_date"  value="{{$sales->close_date}}" placeholder="yyyy-mm-dd" id="close_date_id" class=" form-control datepicker" required/>
                                           <label for="close_date_id" > Contract Expiry Date: </label>
                                     </div>
-                                      
+
                                       <div class="form-group has-float-label has-required">
                                           <input type="date" name="elc_amend_date" id="elc_amend_date" placeholder="Enter" class=" form-control" value="{{date('d-m-Y')}}" />
                                           <label for="elc_amend_date" > Contract Amend Date: </label>
@@ -308,29 +310,29 @@
                               </div>
                             </div>
                           </div> --}}
-                
+
                           <div class="row">
                             <div class="col-md-12 table-responsive"  style="margin-top: 20px;">
                               <table  class="table  table-bordered" >
                                 <tfoot id="table_foot">
 
                                 </tfoot>
-                                
-                                
+
+
                               </table>
                             </div>
                           </div>
                           <div class="row">
                             <div class="col-md-12 table-responsive"  >
                               <table  class="table  table-bordered" >
-                               
+
                                 <thead id="table_head">
 
                                 </thead>
 
                                 <tbody id="order_list_des">
                                 </tbody>
-                                
+
                               </table>
                             </div>
                           </div>
@@ -352,17 +354,17 @@
                                         <i data-v-9685e0de="" aria-hidden="true" class="fa fa-lock" style="font-size:16px !important; "></i>
                                         @else
                                         <i data-v-9685e0de="" aria-hidden="true" class="fa fa-unlock" style="color:green !important; font-size:16px !important;"></i>
-                                        @endif 
+                                        @endif
                                       Amend No: <span style="font-weight: 600">{{ $info['amend_no']}}</span>
                                       </a>
                                     </li>
                                     @endforeach
-                                    
+
                                   </ul>
 
                                 </div>
 
-                                  
+
                                 <hr>
                                 @php
                                 $amendDataValue = array_values($amendData->toArray());
@@ -376,9 +378,9 @@
                                       <div id="tab_{{$order['amend_no']}}" class="tab-pane{{ $key1 == array_key_last($amendDataValue) ? ' in active' : '' }}">
                                         <div class="col-sm-12 table-responsive p-0 table-scroll" id="table-scroll">
                                           <table class="table table-bordered table-striped main-table" id="main-table">
-                                            <?php 
+                                            <?php
                                             $amend_qty=0; $amend_order_val=0;
-                                            
+
                                              ?>
                                             </thead>
                                             <thead>
@@ -401,7 +403,7 @@
                                                       <tr>
                                                   </thead>
                                               <tbody id="">
-                                                
+
                                                       @foreach($order['details'] as $key2 => $data)
                                                         <tr class="edit_rows" id="{{$data->mr_order_entry_order_id}}">
                                                           <td class="text-center" width="10%">{{$data->order_no??''}}</td>
@@ -418,7 +420,7 @@
                                                           <td class="text-center" width="10%">{{$data->order_qty??0}}</td>
                                                           <td class="text-center" width="10%">{{$order_value=$data->contract_fob*$data->order_qty}}</td>
                                                           <td class="text-center" width="10%">{{$data->order_type_text}}</td>
-                                                          <td class="text-center" width="10%"> 
+                                                          <td class="text-center" width="10%">
                                                             @if ($data->po_info == '[]')
                                                             <a data-toggle="tooltip" data-placement="top" title="" data-original-title="PO Not Entry"><i class="las la-exclamation-triangle text-yellow f-25"></i></a>
                                                             @else
@@ -430,10 +432,10 @@
                                                         <?php
                                                         if($data->order_type != 2){
                                                           $amend_qty+=$data->order_qty;
-                                                          $amend_order_val+=$order_value; 
-                                                        } 
+                                                          $amend_order_val+=$order_value;
+                                                        }
 
-                                                        
+
                                                         ?>
                                                       @endforeach
                                                   </tbody>
@@ -445,7 +447,7 @@
                                                     <th class="text-left" colspan="3" >{{$amend_qty}}</th>
                                                     <th width="20%" class="text-right" colspan="2" ><b>Total Value:</b></th>
                                                     <th class="text-left" width="20%" colspan="3">
-                                                      {{ $amend_order_val }} 
+                                                      {{ $amend_order_val }}
                                                       @if($sales->mr_buyer_b_id == 68 && $sales->lsa_status == 1)
                                                       / For LSA Value: {{ $sales->lsa_value }}
                                                       @endif
@@ -527,7 +529,7 @@
 
 
 <div class="modal right fade" id="right_modal_lg-group" tabindex="-1" role="dialog" aria-labelledby="right_modal_lg-group">
-  <div class="modal-dialog modal-lg right-modal-width" role="document" >
+  <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:100% !important;">
     <div class="modal-content">
       <div class="modal-header">
         <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
@@ -615,8 +617,8 @@
               </div>
               <hr>
               <div class="submit-invoice invoice-save-btn text-center">
-                <button type="button" onclick="$('.unlock-modal').modal('hide');" class="btn btn-outline-danger mr-3"> <i class="lar la-times-circle"></i> Cancel</button> 
-                <button type="button" onclick="lockAmendment()" class="btn btn-outline-success"> <i class="las la-check-circle"></i> Yes</button> 
+                <button type="button" onclick="$('.unlock-modal').modal('hide');" class="btn btn-outline-danger mr-3"> <i class="lar la-times-circle"></i> Cancel</button>
+                <button type="button" onclick="lockAmendment()" class="btn btn-outline-success"> <i class="las la-check-circle"></i> Yes</button>
               </div>
 
             </form>
@@ -642,7 +644,7 @@ function sendToCommercial()
     keyboard: false,
         backdrop: 'static',
   });
-  
+
 }
 
 function lockAmendment()
@@ -655,14 +657,14 @@ function lockAmendment()
         success: function(response){
 
             if(response.type == 'success')
-            {            
+            {
               $('#amend_id').val('');
               $('.unlock-modal').modal('hide');
               window.location.reload();
               $.notify(response.message,response.type);
-              
+
             }
-            
+
         }
     });
   }
@@ -789,7 +791,7 @@ function check_all() {
                       rowCreatedBy.indexOf(createdBy) > -1 &&
                       rowOrderType.indexOf(orderType) > -1;
                     }
-                   
+
                 }else{
                     var rowCreatedBy = $(this).find("td:eq(7)").text().toLowerCase();
                     var matches = rowOrder.indexOf(order) > -1 &&
@@ -895,6 +897,8 @@ function check_all() {
 
         var selected_option= $("#c_number_by option:selected").text();
         var unit  = $("#unit").val();
+        var lsa_status = $('#contract_lsa_status').val();
+
         if($('#is_amend').prop('checked') && b_id == 68){
                 var common_destination= $("#common_destination").val();
                 var common_additional_cost= $("#common_additional_cost").val();
@@ -904,10 +908,10 @@ function check_all() {
                     e.stopPropagation();
                 }
 
-            }else{
-                var common_destination = '';
-                var common_cost = 0;
-            }
+        }else{
+            var common_destination = '';
+            var common_cost = 0;
+        }
 
         if($('#is_amend').prop('checked')){
             $("#order_list_des").html("");
@@ -922,7 +926,8 @@ function check_all() {
                       unit_id:unit,
                       is_amend:is_amend,
                       amendment_id:amendment_id,
-                      contract_id:sales_contract_id
+                      contract_id:sales_contract_id,
+                      lsa_status:lsa_status
                     },
                     success: function(data)
                     {
@@ -961,7 +966,8 @@ function check_all() {
                       unit_id:unit,
                       is_amend:is_amend,
                       amendment_id:amendment_id,
-                      contract_id:sales_contract_id
+                      contract_id:sales_contract_id,
+                      lsa_status:lsa_status
                     },
                     success: function(data)
                     {

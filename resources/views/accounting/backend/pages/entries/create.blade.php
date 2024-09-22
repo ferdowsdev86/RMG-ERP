@@ -17,7 +17,7 @@
         padding: 10px 3px 10px 3px !important;
     }
 
-    .with-po{
+    .with-po, .d-none{
         display: none;
     }
 </style>
@@ -186,15 +186,16 @@
                                 <table class="table">
                                     <thead>
                                         <tr>
-                                            <th style="width: 25%">Cost Centre</th>
-                                            <th style="width: 35%">Ledger</th>
-                                            <th style="width: 15%">Debit</th>
-                                            <th style="width: 15%">Credit</th>
+                                            <th width="300">Cost Centre</th>
+                                            <th width="300">Sub Cost Centre</th>
+                                            <th>Ledger</th>
+                                            <th width="200">Debit</th>
+                                            <th width="200">Credit</th>
                                             {{--
                                             <th style="width: 10%">Narration</th>
                                             <th style="width: 10%">Balance</th>
                                             --}}
-                                            <th style="width: 5%">Actions</th>
+                                            <th width="30">Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody class="entries">
@@ -202,7 +203,7 @@
                                     </tbody>
                                     <tfoot>
                                         <tr>
-                                            <td colspan="2">
+                                            <td colspan="3">
                                                 <h5><strong>Total</strong></h5>
                                             </td>
                                             <td style="font-weight: bold;padding-right: 28px !important" class="text-right total-debit"></td>
@@ -216,7 +217,7 @@
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td colspan="2">
+                                            <td colspan="3">
                                                 <h5><strong>Difference</strong></h5>
                                             </td>
                                             <td style="font-weight: bold;padding-right: 28px !important" class="text-right debit-difference"></td>
@@ -270,24 +271,28 @@
     add();
     add();
     function add() {
-        $('.entries').append(`<tr>
-                                <td>
-                                   <select name="cost_centre_id[]" class="form-control cost_centre_id select2">{!! $costCentres !!}</select>
-                                </td>
-                                <td>
-                                    <select name="chart_of_account_id[]" class="form-control chart_of_account_id select2" onchange="Entries()">{!! $chartOfAccountsOptions !!}</select>
-                                </td>
-                                <td>
-                                    <input type="number" min="0" step="any" name="debit[]" class="form-control debit text-right" onchange="debitChanged($(this))" onkeyup="debitChanged($(this))">
-                                </td>
-                                <td>
-                                    <input type="number" min="0" step="any" name="credit[]" class="form-control credit text-right" onchange="creditChanged($(this))" onkeyup="creditChanged($(this))">
-                                </td>
+        $('.entries').append(
+            `<tr>
+                <td>
+                    <select name="cost_centre_id[]" class="form-control cost_centre_id select2">{!! $costCentres !!}</select>
+                </td>
+                <td>
+                    <select name="sub_cost_center_id[]" class="form-control sub_cost_center_id"></select>
+                </td>
+                <td>
+                    <select name="chart_of_account_id[]" class="form-control chart_of_account_id select2" onchange="Entries()">{!! $chartOfAccountsOptions !!}</select>
+                </td>
+                <td>
+                    <input type="number" min="0" step="any" name="debit[]" class="form-control debit text-right" onchange="debitChanged($(this))" onkeyup="debitChanged($(this))">
+                </td>
+                <td>
+                    <input type="number" min="0" step="any" name="credit[]" class="form-control credit text-right" onchange="creditChanged($(this))" onkeyup="creditChanged($(this))">
+                </td>
 
-                                <td class="text-center">
-                                    <a onclick="remove($(this))" class="action-buttons"><i class="text-danger la la-trash" style="transform: scale(2, 2)"></i></a>
-                                </td>
-                            </tr>`);
+                <td class="text-center">
+                    <a onclick="remove($(this))" class="action-buttons"><i class="text-danger la la-trash" style="transform: scale(2, 2)"></i></a>
+                </td>
+            </tr>`);
         Entries();
     }
 
@@ -297,8 +302,7 @@
     }
 
     function Entries() {
-        $('.cost_centre_id').select2();
-        $('.chart_of_account_id').select2();
+        $('.cost_centre_id, .chart_of_account_id').select2();
 
         $.each($('.entries').find('tr'), function(index, tr) {
             $(this).find('.closing-balance').html($(this).find('.chart_of_account_id :selected').attr('data-closing-balance'));
@@ -306,6 +310,17 @@
 
         calculation();
     }
+
+    $(document).on("change", ".cost_centre_id", function(){
+        var val = $("option:selected", this).text();
+        var idn = $(this).parents('tr').find('.sub_cost_center_id');        
+        var str2 = "COMMON";
+        if(val.indexOf(str2) != -1){
+            idn.html('<option value="">Select</option>{!! $subCostCentres !!}');
+        } else {
+            idn.html('');
+        }
+    });
 
     function debitChanged(element) {
         var debit = (element.val() != ""  ? parseFloat(element.val()) : parseFloat(0));

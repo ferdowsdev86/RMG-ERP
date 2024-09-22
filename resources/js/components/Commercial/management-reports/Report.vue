@@ -1705,7 +1705,7 @@
                                     </table>
                                 </div>
                                 <div class="row">
-                                    <div class="col-5">
+                                    <div class="col-6">
                                         <div class="panel border-1 p-1 m-0 mb-1">
                                             <div class="panel-heading p-1"><b>PO Qty As per Plan: {{ resultData.summary.total_qty }}</b></div>
                                             <div class="panel-body p-0">
@@ -1749,31 +1749,7 @@
                                                         <td><b>Total</b></td>
                                                         <td class="text-center"><b>{{ resultData.summary.po_stage_qty }}</b></td>
                                                     </tr>
-                                                    <!-- <tr>
-                                                        <td rowspan="5" class="text-center">PO</td>
-                                                        <td>
-                                                            {{ resultData.summary.po_stage_qty }}
-                                                            <br>
-                                                            Current Shipment: 
-                                                                 {{ resultData.summary.po_stage_current_qty }}
-                                                            <br>
-                                                            Current Short Shipment: 
-                                                                 {{ resultData.summary.po_stage_short_qty }}
-                                                            <br>
-                                                            Previous Month Shipment: 
-                                                                 {{ resultData.summary.po_stage_previous_qty }}
-                                                            <br>
-                                                            Next Month Shipment: 
-                                                                 {{ resultData.summary.po_stage_next_qty }}
-                                                        </td>
-                                                        <td rowspan="5" class="text-center">
-                                                            ${{ parseFloat(resultData.summary.po_stage_value).toLocaleString('en-US') }}
-                                                        </td>
-                                                        
-                                                        <td rowspan="5" class="text-center">
-                                                            {{ resultData.summary.po_stage_percent }}%
-                                                        </td>
-                                                    </tr> -->
+                                                    
                                                     <tr>
                                                         <td colspan="5">&nbsp;</td>
                                                     </tr>
@@ -1830,15 +1806,20 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="col-5">
+                                    <div class="col-6">
                                         <div class="panel border-1 p-1 m-0 mb-1">
                                             <div class="panel-heading p-1"><b>Received comparison </b></div>
                                             <div class="panel-body p-0">
                                                 <table class="table table-bordered table-sm mb-0" id="app-table" >
                                                     <tr class="table-success">
-                                                        <th class="text-center">Total Received</th>
-                                                        <th class="text-center">Current Month Received</th>
-                                                        <th class="text-center">Due/Adv Received</th>
+                                                        <th class="text-center" rowspan="2">Total Received</th>
+                                                        <th class="text-center" colspan="2">Current Month Received</th>
+                                                        <th class="text-center" rowspan="2">Due Received</th>
+                                                        <th class="text-center" rowspan="2">Adv Received</th>
+                                                    </tr>
+                                                    <tr class="table-success">
+                                                        <th class="text-center">As Per Plan</th>
+                                                        <th class="text-center">As Per Invoice</th>
                                                     </tr>
                                                     <tr>
                                                         <td class="text-center">
@@ -1848,15 +1829,22 @@
                                                             <b>${{ parseFloat(resultData.summary.received_stage_value).toLocaleString('en-US') }}</b>
                                                         </td>
                                                         <td class="text-center">
-                                                            <b>${{ parseFloat(resultData.summary.total_rim_received_value - resultData.summary.received_stage_value).toLocaleString('en-US') }}</b>
+                                                            <b>${{ parseFloat(resultData.summary.current_rim_value).toLocaleString('en-US') }}</b>
                                                         </td>
+                                                        <td class="text-center">
+                                                            <b>${{ parseFloat(resultData.summary.due_rim_value).toLocaleString('en-US') }}</b>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <b>${{ parseFloat(resultData.summary.advance_rim_value).toLocaleString('en-US') }}</b>
+                                                        </td>
+                                                        
                                                     </tr>
                                                     
                                                 </table>
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="col-2"></div>
+                                    
                                 </div>
                                 <div v-for="(received_plan, key) in resultData.po_confirm_data" class="panel border-1 ">
                                     <div class="panel-heading p-1">
@@ -1865,24 +1853,24 @@
                                                 <b>{{ key }} Stage Details</b>
                                             </div>
                                             <div class="col-7">
-                                                <div class="row" style="padding-top:10px">
+                                                <!-- <div class="row" style="padding-top:10px">
                                                     <div v-if="key == 'PO'" class="col p-0 pr-1" v-for="(status, key) in po_status">
                                                       <div class="custom-control custom-checkbox custom-checkbox-color-check text-center">
                                                         <input type="checkbox" class="custom-control-input bg-primary unit" :id="'po-status-'+key" v-model="status.value" :value="status.value" @change="unitChange">
                                                         <label class="custom-control-label" :for="'po-status-'+key"> <p>{{ status.label }}</p></label>
                                                       </div>
                                                     </div>
-                                                </div>
+                                                </div> -->
                                             </div>
                                             <div class="col-2">
-                                                <button type="button" class="btn btn-sm btn-outline-success" @click="onClickExcel('result-section-'+key)"> <i class="fa fa-file-excel-o"></i> {{key}} Excel</button>
+                                                <button type="button" class="btn btn-sm btn-outline-success pull-right" @click="onClickExcel('result-section-'+key)"> <i class="fa fa-file-excel-o"></i> {{key}} Excel</button>
                                             </div>
                                         </div>
                                         
                                     </div>
                                     <div class="panel-body p-0">
                                         <div class="report-section-fixed" :id="'result-section-'+key">
-                                            <table class="table table-bordered table-sm custom-table rcv-data" style="width:100%;margin:0 !important;" border='1px'>
+                                            <table class="table table-bordered table-sm custom-table rcv-data table-head" style="width:100%;margin:0 !important;" border="1">
                                                 <thead>
                                                     <tr>
                                                         <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">SL.</th>
@@ -1914,7 +1902,7 @@
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    <tr v-for="(po,i) in Object.values(received_plan.data)" :key="i" :style="`background:${po.bg};`">
+                                                    <tr v-for="(po,i) in Object.values(received_plan.data)" :key="i" :style="`background:${po.bg};`" class="table-body">
                                                         <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ i+1 }}</td>
                                                         <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.unit }}</td>
                                                         <td style="border: 1px solid #dee2e6;text-align: center;font-size:11px;">{{ po.buyer }}</td>
@@ -1960,7 +1948,7 @@
                                                         <th></th>
                                                         <th></th>
                                                         <th style="text-align:right;">${{parseFloat(received_plan.total_value).toLocaleString('en-US')}}</th>
-                                                        <th colspan="8"></th>
+                                                        <th colspan="9"></th>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -2750,14 +2738,44 @@ export default {
             return parseInt(days);
         },
         onClickExcel(sectionId){
-            var myBlob =  new Blob( [$("#"+sectionId).html()] , {type:'application/vnd.ms-excel'});
-            var url = window.URL.createObjectURL(myBlob);
-            var a = document.createElement("a");
-            document.body.appendChild(a);
-            a.href = url;
-            a.download = sectionId+".xls";
-            a.click();
-            setTimeout(function() {window.URL.revokeObjectURL(url);},0);
+            // var myBlob =  new Blob( [$("#"+sectionId).html()] , {type:'application/vnd.ms-excel'});
+            // var url = window.URL.createObjectURL(myBlob);
+            // var a = document.createElement("a");
+            // document.body.appendChild(a);
+            // a.href = url;
+            // a.download = sectionId+".xls";
+            // a.click();
+            // setTimeout(function() {window.URL.revokeObjectURL(url);},0);
+            var location = 'data:application/vnd.ms-excel;base64,';
+            var excelTemplate = '<html>' +
+                '<head>' +
+                '<meta http-equiv="content-type" content="text/plain; charset=UTF-8"/>' +
+                '</head>' +
+                '<body>' +
+                document.getElementById(sectionId).innerHTML +
+                '</body>' +
+                '</html>';
+
+            // Convert to Base64 with UTF-8 encoding
+            function utf8ToBase64(str) {
+                return window.btoa(unescape(encodeURIComponent(str)));
+            }
+
+            var base64ExcelTemplate = utf8ToBase64(excelTemplate);
+
+            // Create a download link
+            var downloadLink = document.createElement("a");
+            downloadLink.href = location + base64ExcelTemplate;
+            downloadLink.download = sectionId+".xls"; // Set the file name
+
+            // Append the link to the document body (required for Firefox)
+            document.body.appendChild(downloadLink);
+
+            // Trigger the download
+            downloadLink.click();
+
+            // Remove the link after triggering the download
+            document.body.removeChild(downloadLink);
         }
     },
     mounted() {
@@ -2768,12 +2786,7 @@ export default {
 };
 </script>
 <style scoped>
-/* table,
-th,
-tr,
-td {
-    border: 1px solid black;
-} */
+
 .empty-cell {
     border: none;
     background: white;

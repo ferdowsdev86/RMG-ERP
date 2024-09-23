@@ -101,7 +101,10 @@ class TransferInventoryService
 
     public function show(int $id)
     {
-        $challan = DB::table('mbm_store_inventory.transfer_challans')->where('id',$id)->first();
+        $challan = DB::table('mbm_store_inventory.transfer_challans as c')
+        ->join('mbm_store_inventory.gate_in as g','c.gi_id','g.id')
+        ->selectRaw("c.*,g.challan_no as store_challan_no")
+        ->where('c.id',$id)->first();
         $challan->challan_date = date('d-M-y h:iA',strtotime($challan->challan_date));
         $challan->rolls  = collect(DB::table('mbm_store_inventory.transfer_challan_rolls as tcr')
                         ->join('mbm_store_inventory.fabric_color_rolls as fcr','tcr.fcr_id','fcr.id')
@@ -178,7 +181,7 @@ class TransferInventoryService
                                     ->first();
 
                     if($order_stock) {
-                        if($order_stock->qty < $stock_order->qty) {
+                        if(number_format($order_stock->qty,2,'.','') < number_format($stock_order->qty,2,'.','')) {
                             $data['message'] = "Order $order_stock->order_code transfer qty ($stock_order->qty Yds) can't be greter than stock qty ($order_stock->qty Yds)";
                             DB::rollBack();
                             return $data;
@@ -246,7 +249,7 @@ class TransferInventoryService
                 }
                 if(!isset($inspection_result_list[$value->unit_id][$value->clr_id][$value->art_id]))
                 {
-                    $inspection_result_list[$value->unit_id][$value->clr_id][$value->art_id] = $inspection_results->id;
+                    $inspection_result_list[$value->unit_id][$value->clr_id.'_'.$value->art_id] = $inspection_results->id;
                 }
             }
 
@@ -264,7 +267,7 @@ class TransferInventoryService
                         'declaration_weight' => null,'physical_weight' => null,'weight' => null,'weight_remarks' => null,
                         'fab_weight' => null,'weight_record_date' => null,'avg_shrinkage_length' => null,
                         'avg_shrinkage_width' => null,'binable' => 0,'remarks' => null,'wash_shrinkage_status' => 0,'gi_details_id' => null,
-                        'inspection_result_id' => $inspection_result_list[$request->to_unit_id][$roll->pm_clr_id][$roll->article_id]
+                        'inspection_result_id' => $inspection_result_list[$request->to_unit_id][$roll->pm_clr_id.'_'.$roll->article_id]
                     ]);
                     if($rollUpdate)
                     {
@@ -273,15 +276,13 @@ class TransferInventoryService
                 }
             }else{
 
-                foreach ($rolls as $key => $roll) {
-                    $rollUpdate = FabricColorRoll::whereIn('id',$request->rolls)->update(['unit_id' => $request->to_unit_id,'inspection_result_id' => $inspection_result_list[$request->to_unit_id][$roll->pm_clr_id][$roll->article_id]]);
-                    if($rollUpdate)
-                    {
-                        $roll_counter++;
-                    }
+                $rollUpdate = FabricColorRoll::whereIn('id',$request->rolls)->update([
+                    'unit_id' => $request->to_unit_id,'inspection_result_id' => $inspection_result_list[$request->to_unit_id][$roll->pm_clr_id.'_'.$roll->art_id]]);
+                if($rollUpdate)
+                {
+                    $roll_counter = count($request->rolls);
                 }
             }
-
             if($challan && ($roll_counter == count($request->rolls)))
             {
                 InspectionResult::whereDoesntHave('rolls')->delete();

@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Log;
 use App\Services\Finance\LTLService;
 use App\Services\Finance\FinanceService;
 use App\Models\Production\DailyProduction;
+use App\Models\StoreInventory\FabricColor;
 use App\Exceptions\UserDisplayableException;
 use App\Models\PmsModels\Accounts\BankAccount;
 use App\Models\StoreInventory\InspectionResult;
@@ -96,8 +97,149 @@ class TestABCController extends Controller
         // return $this->_ltlCurrentMonthProvisionJournal();
         // return $this->_migrateInspectionResult();
         // return $this->_newInspectionResultIdToStInspectionFabricTable();
+
+        // return $this->_y();
+        // return $this->_shrinkageGroupRefresh();
+    }
+
+    private function _shrinkageGroupRefresh()
+    {
+        $shrinkageGroup = DB::table("mbm_store_inventory.st_shrinkage_group")
+        ->select('unit_id', 'buyer_id', 'group', 'min_length_percentage', 'adjust_length_percentage', 'max_length_percentage', 'min_width_percentage', 'adjust_width_percentage', 'max_width_percentage')
+        ->get()->groupBy(['unit_id', 'buyer_id']);
+        dd($shrinkageGroup);
+
+        $rolls = DB::table("mbm_store_inventory.fabric_color_rolls AS f")
+            ->select('g.id as gi_id', 'f.unit_id', 'g.shrinkage_sheet', 'f.roll_no', 'g.mr_buyer_b_id as buyer_id', 'f.avg_shrinkage_length', 'f.avg_shrinkage_width')
+            ->leftJoin('mbm_store_inventory.gate_in AS g', 'g.id', 'f.gi_id')->get()->groupBy(['unit_id', 'buyer_id']);
+
+        dd($rolls);
+
+        $rolls->map(function ($unitRolls) use ($shrinkageGroup) {
+            $unitRolls->map(function ($roll) use ($shrinkageGroup) {
+                dd($shrinkageGroup[$roll->unit_id]);
+            });
+        });
     }
     
+    private function _x () {
+        DB::beginTransaction();
+        try {
+            $rolls = collect(DB::select("SELECT
+                        f.id,
+                        g.id as gi_id,
+                        COALESCE(f.art_id, 0) as art_id,
+                        -- Handles NULL art_id
+                        f.clr_group_id as pm_clr_id,
+                        f.clr_group_name as pm_clr_name,
+                        c.clr_addt_name as pm_clr_addt_name,
+                        f.clr_group_code as pm_clr_code,
+                        f.inv_yds,
+                        f.inv_mtr,
+                        CONCAT_WS('_',g.id,f.clr_group_id,'0') as gca
+                    FROM
+                        mbm_store_inventory.st_inspection_fabric f
+                    LEFT JOIN mbm_store_inventory.st_inspection_master m ON
+                        m.id = f.inspection_id
+                    LEFT JOIN mbm_store_inventory.gate_in g ON
+                        g.id = m.gi_id
+                    LEFT JOIN cuttingedgedb.mr_material_color c ON
+                        c.clr_id = f.clr_group_id
+                    WHERE
+                        g.challan_no IN ('40591')"))->groupBy('gca');
+
+                    $userID = 399;
+                    $counter = 0;
+                            
+                        foreach(collect($rolls)->values()->all() as $key => $value) {
+                            // dd($value);
+                            $total_yds = collect($value)->sum('inv_yds');
+                            $cdata =  $value->first();
+                            $clr = collect($value->first())->except(['id','gca','inv_yds','inv_mtr','pm_clr_code'])->merge([
+                                'pm_clr_code' => $key,
+                                // 'aw_clr_id' => $cdata->pm_clr_id,
+                                // 'aw_clr_name' => $cdata->pm_clr_name,
+                                // 'aw_clr_addt_name' => $cdata->pm_clr_addt_name,
+                                // 'aw_clr_code' => $key,
+                                'total_roll' => count($value),
+                                'total_inv_yds' => $total_yds,
+                                'total_inv_mtr' => number_format($total_yds * 0.9144,2,'.',''),
+                                'created_by' => $userID
+                            ])->all();
+                            // dd($clr);
+                            $clr_data = FabricColor::updateOrCreate(['gi_id' => $cdata->gi_id,'pm_clr_id' => $cdata->pm_clr_id,'art_id'=>$cdata->art_id],$clr);
+                            $updated = DB::table('mbm_store_inventory.st_inspection_fabric')->whereIn('id',collect($value)->pluck('id')->all())->update(['fc_id' => $clr_data->id]);
+                            // dd($updated);
+                            if($clr_data && $updated)
+                            {
+                                $counter++;
+                            }
+
+                        }
+
+            DB::commit();
+        } catch (Exception $exception) {
+            DB::rollBack();
+            dd($exception->getMessage());
+        }
+                        dd($counter);
+    }
+
+    private function _y () {  // stuffing inspection result
+        DB::beginTransaction();
+        try {
+            $rolls = collect(DB::select("SELECT
+	f.id,
+	g.id as gi_id,
+	COALESCE(f.art_id, 0) as art_id,
+	f.clr_group_id as clr_id,
+	f.receiver_unit_id as unit_id,
+	CONCAT_WS('_',f.receiver_unit_id, g.id,f.clr_group_id,COALESCE(f.art_id, 0)) as gca
+FROM
+	mbm_store_inventory.st_inspection_fabric as f	
+LEFT JOIN mbm_store_inventory.st_inspection_master m ON
+	m.id = f.inspection_id
+LEFT JOIN mbm_store_inventory.gate_in as g ON
+	g.id = m.gi_id 
+WHERE
+	g.challan_no IN ('40591')"))->groupBy('gca');
+                                        $userID = 399;
+                                        $counter = 0;
+
+                                        // dd($rolls);
+                            
+                        foreach(collect($rolls)->values()->all() as $key => $value) {
+                            // dd($value);
+                            $cdata =  $value->first();
+                            $clr = collect($value->first())->except(['id','gca'])->merge([
+                                // 'pm_clr_code' => $key,
+                                // 'aw_clr_id' => $cdata->pm_clr_id,
+                                // 'aw_clr_name' => $cdata->pm_clr_name,
+                                // 'aw_clr_addt_name' => $cdata->pm_clr_addt_name,
+                                // 'aw_clr_code' => $key,
+                                // 'total_roll' => count($value),
+                                // 'total_inv_yds' => $total_yds,
+                                // 'total_inv_mtr' => number_format($total_yds * 0.9144,2,'.',''),
+                                'created_by' => $userID
+                            ])->all();
+                            $clr_data = InspectionResult::updateOrCreate(['unit_id'=> $cdata->unit_id,'gi_id' => $cdata->gi_id,'clr_id' => $cdata->clr_id,'art_id'=>$cdata->art_id],$clr);
+                            // dump($clr_data);
+                            $updated = DB::table('mbm_store_inventory.st_inspection_fabric')->whereIn('id',collect($value)->pluck('id')->all())->update(['inspection_result_id' => $clr_data->id]);
+                            if($clr_data && $updated)
+                            {
+                                $counter++;
+                            }
+
+                        }
+
+            DB::commit();
+        } catch (Exception $exception) {
+            DB::rollBack();
+            dd($exception->getMessage());
+        }
+                        dd($counter);
+    }
+
     /**
      * http://localhost:8000/alpha-check
      * 

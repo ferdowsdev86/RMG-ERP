@@ -1722,7 +1722,7 @@
                                                             Not Yet Ship
                                                         </td>
                                                         <td class="text-center text-danger">
-                                                            <a @click="onClickReceiveDetails('po_stage_current_data')">{{ resultData.summary.po_stage_current_qty }}</a>
+                                                            <a @click="onClickReceiveDetails('po_stage_current_data', 'Not Yet Ship')">{{ resultData.summary.po_stage_current_qty }}</a>
                                                         </td>
                                                         
                                                         <td rowspan="5" class="text-center ">
@@ -1736,21 +1736,26 @@
                                                     <tr>
                                                         <td>Short Ship</td>
                                                         <td class="text-center text-danger">
-                                                            
-                                                            <a @click="onClickReceiveDetails('po_short_data')">{{ resultData.summary.po_stage_short_qty }}</a>
+                                                            <a @click="onClickReceiveDetails('po_short_data', 'Short Ship')">{{ resultData.summary.po_stage_short_qty }}</a>
                                                         </td>
                                                     </tr>
                                                     <tr>
                                                         <td>Pre month Ship</td>
-                                                        <td class="text-center">{{ resultData.summary.po_stage_previous_qty }}</td>
+                                                        <td class="text-center">
+                                                            <a @click="onClickReceiveDetails('po_stage_previous_data', 'Previous month Ship')">{{ resultData.summary.po_stage_previous_qty }}</a>
+                                                        </td>
                                                     </tr>
                                                     <tr>
                                                         <td>Next month Ship</td>
-                                                        <td class="text-center">{{ resultData.summary.po_stage_next_qty }}</td>
+                                                        <td class="text-center">
+                                                            <a @click="onClickReceiveDetails('po_stage_next_data', 'Next month Ship')">{{ resultData.summary.po_stage_next_qty }}</a>
+                                                        </td>
                                                     </tr>
                                                     <tr>
                                                         <td><b>Total</b></td>
-                                                        <td class="text-center"><b>{{ resultData.summary.po_stage_qty }}</b></td>
+                                                        <td class="text-center"><b>
+                                                            <a @click="onClickReceiveDetails('po_stage_total', 'PO Stage Total')">{{ resultData.summary.po_stage_qty }}</a>
+                                                        </b></td>
                                                     </tr>
                                                     
                                                     <tr>
@@ -2105,7 +2110,7 @@
                                                                 <td style="text-align: center;font-size:11px;">{{ po.file_unit }}</td>
                                                                 <td style="text-align: center;font-size:11px;">{{ po.contract_no }}</td>
                                                                 <td style="text-align: center;font-size:11px;">
-                                                                    <a data-toggle="tooltip" data-placement="top" title="Order Details" data-original-title="" @click="orderHistory(po)">
+                                                                    <a class="text-success" data-toggle="tooltip" data-placement="top" title="Order Details" data-original-title="" @click="orderHistory(po)">
                                                                         {{ po.order_code }}
                                                                     </a>
                                                                 </td>
@@ -2926,20 +2931,31 @@ export default {
             // Remove the link after triggering the download
             document.body.removeChild(downloadLink);
         },
-        onClickReceiveDetails(category){
+        onClickReceiveDetails(category, title){
             // console.log(category)
             $("#viewModal").modal('show');
             this.viewInfo.loader = true;
+            this.viewInfo.title = title;
             if(category == 'po_stage_current_data'){
                 this.viewInfo.category = 'po_value';
-                this.viewInfo.title = 'Not Yet Ship';
                 this.viewInfo.total_qty = this.resultData.summary.po_stage_current_qty;
             }else if(category == 'po_short_data'){
                 this.viewInfo.category = 'po_value';
-                this.viewInfo.title = 'Short Ship';
                 this.viewInfo.total_qty = this.resultData.summary.po_stage_short_qty;
+            }else if(category == 'po_stage_previous_data'){
+                this.viewInfo.category = 'po_value';
+                this.viewInfo.total_qty = this.resultData.summary.po_stage_previous_qty;
+            }else if(category == 'po_stage_next_data'){
+                this.viewInfo.category = 'po_value';
+                this.viewInfo.total_qty = this.resultData.summary.po_stage_next_qty;
             }
-            this.viewInfo.data = this.resultData.details_data[category];
+            if(category == 'po_stage_total'){
+                this.viewInfo.category = 'po_value';
+                this.viewInfo.total_qty = this.resultData.summary.po_stage_qty;
+                this.viewInfo.data = this.resultData.po_confirm_data.PO.data;
+            }else{
+                this.viewInfo.data = this.resultData.details_data[category];
+            }
             this.viewInfo.loader = false;
         },
         orderHistory(data){

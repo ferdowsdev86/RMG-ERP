@@ -280,7 +280,7 @@ class StyleQueryController extends Controller
         $data['type'] = 'error';
         try {
             $style = DB::table('mr_style')
-                ->select('mr_brand_br_id', 'gmt_id', 'prd_type_id', 'gender', 'stl_img_link', 'mr_season_se_id')
+                ->select('mr_brand_br_id', 'gmt_id', 'prd_type_id', 'gender', 'stl_img_link', 'mr_season_se_id', 'stl_no')
                 ->where('stl_id', $request->stl_id)
                 ->first();
             if(file_exists( public_path().$style->stl_img_link)){

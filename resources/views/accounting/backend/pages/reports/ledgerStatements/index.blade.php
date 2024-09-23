@@ -62,8 +62,9 @@
                         </div>
                         <div class="col-md-3">
                             <div class="form-group" id="chart_of_account_custom_search">
-                                <select name="chart_of_account_id" id="chart_of_account_id" class="form-control picker-false selectpicker"  data-live-search="true">
+                                <select name="chart_of_account_id" id="chart_of_account_id" class="form-control picker-false selectpicker get-coa-id"  data-live-search="true">
                                     {!! chartOfAccountsOptions([], $chart_of_account_id, 0, getAllGroupAndLedgers()) !!}
+                                    {{-- json_encode(getAllGroupAndLedgers2()) --}}
                                 </select>
                                 <label for="chart_of_account_id" class="custom-input-label"><strong>Ledger Account</strong></label>
                             </div>
@@ -132,8 +133,6 @@
 <script type="text/javascript">
 $(document).ready(function(){
     $('body').addClass('sidebar-main');
-    console.log('{{ $chart_of_account_id }}');
-    console.log(<?=json_encode(getAllGroupAndLedgers());?>);
 });
 
 $(document).on("change", "#cost_center_id", function(){

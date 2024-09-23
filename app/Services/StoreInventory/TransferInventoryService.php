@@ -181,7 +181,7 @@ class TransferInventoryService
                                     ->first();
 
                     if($order_stock) {
-                        if($order_stock->qty < $stock_order->qty) {
+                        if(number_format($order_stock->qty,2,'.','') < number_format($stock_order->qty,2,'.','')) {
                             $data['message'] = "Order $order_stock->order_code transfer qty ($stock_order->qty Yds) can't be greter than stock qty ($order_stock->qty Yds)";
                             DB::rollBack();
                             return $data;
@@ -276,15 +276,13 @@ class TransferInventoryService
                 }
             }else{
 
-                foreach ($rolls as $key => $roll) {
-                    $rollUpdate = FabricColorRoll::whereIn('id',$request->rolls)->update(['unit_id' => $request->to_unit_id,'inspection_result_id' => $inspection_result_list[$request->to_unit_id][$roll->pm_clr_id.'_'.$roll->article_id]]);
-                    if($rollUpdate)
-                    {
-                        $roll_counter++;
-                    }
+                $rollUpdate = FabricColorRoll::whereIn('id',$request->rolls)->update([
+                    'unit_id' => $request->to_unit_id,'inspection_result_id' => $inspection_result_list[$request->to_unit_id][$roll->pm_clr_id.'_'.$roll->art_id]]);
+                if($rollUpdate)
+                {
+                    $roll_counter = count($request->rolls);
                 }
             }
-
             if($challan && ($roll_counter == count($request->rolls)))
             {
                 InspectionResult::whereDoesntHave('rolls')->delete();

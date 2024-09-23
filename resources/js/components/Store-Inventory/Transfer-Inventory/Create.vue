@@ -359,7 +359,7 @@ export default {
             let inv_yds = 0;
             let checkedRolls = this.roll_list.filter(x => x.checked);
 
-            inv_yds = checkedRolls.reduce((a, b) => a + parseFloat(b.inv_yds), 0);
+            inv_yds = parseFloat(checkedRolls.reduce((a, b) => a + parseFloat(b.inv_yds), 0)).toFixed(2);
 
             return inv_yds;
         },

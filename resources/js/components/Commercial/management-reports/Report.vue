@@ -1463,22 +1463,22 @@
                                                 <td style="border: 1px solid #dee2e6;">{{ po.invno }}</td>
                                                 <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.invdt }}</td>
                                                 <td style="border: 1px solid #dee2e6;">{{ po.mbm_order }}</td>
-                                                <td style="border: 1px solid #dee2e6;">{{ po.br4 ? po.br4 : po.febric_code }}</td>
-                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.vsl_sail }}</td>
+                                                <td style="border: 1px solid #dee2e6;">{{ po.po_no }}</td>
+                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.bl_date }}</td>
                                                 <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.expected_dt }}</td>
                                                 <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;" :class="parseInt(po.overdue_days) > 15 ? 'text-danger' : ''">{{ po.overdue_days }}</td>
                                                 <td class="text-right" style="border: 1px solid #dee2e6;text-align: right;">${{ parseFloat(po.po_value).toLocaleString('en-US') }}</td>
                                             </tr>
 
-                                            <tr class="bg-primary text-white">
+                                            <tr class="bg-primary text-white ft1">
                                                 <th colspan="11" class="text-right" style="border: 1px solid #dee2e6;text-align: right;"><b>Total PO Value</b></th>
                                                 <th class="text-right" style="border: 1px solid #dee2e6;text-align: right;">${{parseFloat(resultData.po_value).toLocaleString('en-US')}}</th>
                                             </tr>
-                                            <tr class="bg-primary text-white">
+                                            <tr class="bg-primary text-white ft2">
                                                 <th colspan="11" class="text-right" style="border: 1px solid #dee2e6;text-align: right;"><b>Total Invoice Value</b></th>
                                                 <th class="text-right" style="border: 1px solid #dee2e6;text-align: right;">${{parseFloat(resultData.invoice_value).toLocaleString('en-US')}}</th>
                                             </tr>
-                                            <tr class="bg-primary text-white">
+                                            <tr class="bg-primary text-white ft3">
                                                 <th colspan="11" class="text-right" style="border: 1px solid #dee2e6;text-align: right;"><b>Total Difference</b></th>
                                                 <th class="text-right" style="border: 1px solid #dee2e6;text-align: right;">${{parseFloat(resultData.diff_value).toLocaleString('en-US')}}</th>
                                             </tr>
@@ -1726,11 +1726,11 @@
                                                         <td class="text-center text-danger">
                                                             <a @click="onClickReceiveDetails('po_stage_current_data', 'Not Yet Ship')">{{ resultData.summary.po_stage_current_qty }}</a>
                                                         </td>
-                                                        
+
                                                         <td rowspan="5" class="text-center ">
                                                             ${{ parseFloat(resultData.summary.po_stage_value).toLocaleString('en-US') }}
                                                         </td>
-                                                        
+
                                                         <td rowspan="5" class="text-center">
                                                             {{ resultData.summary.po_stage_percent }}%
                                                         </td>
@@ -1758,8 +1758,10 @@
                                                         <td class="text-center"><b>
                                                             <a @click="onClickReceiveDetails('po_stage_total', 'PO Stage Total')">{{ resultData.summary.po_stage_qty }}</a>
                                                         </b></td>
+
                                                     </tr> -->
                                                     
+
                                                     <tr>
                                                         <td colspan="4"><b>Confirm</b></td>
                                                     </tr>
@@ -1800,13 +1802,14 @@
                                                             {{ resultData.summary.received_stage_percent }}%
                                                         </td> -->
                                                     </tr>
-                                                    
+
                                                     <tr>
                                                         <td class="text-center"><b>Confirm</b></td>
                                                         <td colspan="2"><b>{{ parseInt(resultData.summary.invoice_stage_qty) + parseInt(resultData.summary.bl_stage_qty) + parseInt(resultData.summary.received_stage_qty) }}</b></td>
                                                         <td class="text-center">
                                                             <b>${{ parseFloat(resultData.summary.invoice_stage_value + resultData.summary.bl_stage_value + resultData.summary.received_stage_value).toLocaleString('en-US') }}</b>
                                                         </td>
+
                                                         <!-- <td class="text-center">
                                                             
                                                         </td> -->
@@ -1872,7 +1875,7 @@
                                                         <td class="text-center">
                                                             <b>${{ parseFloat(resultData.summary.advance_rim_value).toLocaleString('en-US') }}</b>
                                                         </td>
-                                                        
+
                                                     </tr>
                                                     
                                                 </table> -->
@@ -1933,7 +1936,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                    
+
                                 </div>
                                 <div v-for="(received_plan, key) in resultData.po_confirm_data" class="panel border-1 ">
                                     <div class="panel-heading p-1">
@@ -1955,7 +1958,7 @@
                                                 <button type="button" class="btn btn-sm btn-outline-success pull-right" @click="onClickExcel('result-section-'+key)"> <i class="fa fa-file-excel-o"></i> {{key}} Excel</button>
                                             </div>
                                         </div>
-                                        
+
                                     </div>
                                     <div class="panel-body p-0">
                                         <div class="report-section-fixed" :id="'result-section-'+key">
@@ -2253,7 +2256,7 @@
                                         </div>
                                     </div>
                                 </div> -->
-                                
+
                             </div>
                         </div>
                     </div>
@@ -2263,14 +2266,14 @@
                     aria-labelledby="viewModal" aria-hidden="true" data-backdrop="false">
                     <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:90%;">
                         <div class="modal-content">
-                            
+
                             <div class="modal-header">
                                 <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top"
                                     title="" data-original-title="Back to Report">
                                     <i class="las la-chevron-left"></i>
                                 </a>
                                 <h5 class="modal-title right-modal-title text-center" id="modal-title-right">{{ viewInfo.title }} - Details </h5>
-                                &nbsp; &nbsp; 
+                                &nbsp; &nbsp;
                                 <button type="button" class="btn btn-sm btn-outline-success pull-right" @click="onClickExcel('as_per_receive_details')"> <i class="fa fa-file-excel-o"></i> Excel</button>
                                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                     <span aria-hidden="true">&times;</span>
@@ -2416,7 +2419,7 @@
                                                     <div class="submit-invoice invoice-save-btn pull-left p-2">
                                                         <button type="button" class="btn btn-outline-danger" @click="onClickClose"> <i class="fa fa-times"></i> Close &nbsp; </button>
                                                     </div>
-                                                    
+
                                                 </div>
                                             </div> -->
                                         </div>
@@ -3371,4 +3374,26 @@ export default {
 }
 .rcv-data th,
 .rcv-data td{font-size:10px !important;white-space: nowrap;}
+
+.ft3{
+    position: sticky;
+    bottom: 0;
+    z-index: 999;
+    color: #ffffff;
+    background: #099fb0;
+}
+.ft2{
+    position: sticky;
+    bottom: 25px;
+    z-index: 999;
+    color: #ffffff;
+    background: #099fb0;
+}
+.ft1{
+    position: sticky;
+    bottom: 50px;
+    z-index: 999;
+    color: #ffffff;
+    background: #099fb0;
+}
 </style>

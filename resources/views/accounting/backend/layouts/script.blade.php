@@ -541,9 +541,10 @@ $(document).on("keyup", ".bs-searchbox>input[type=search]", function(){
 
 $(document).on("click", ".bootstrap-select ul.dropdown-menu li", function(){
     var id = $(this).attr('rid');
-    $(this).parents('.bootstrap-select').find('.selectpicker option').each(function(){
+    var vid = $(this).find('.dropdown-item').attr('aria-posinset');
+    $(this).parents('.bootstrap-select').find('.selectpicker option[value]').each(function(i){
         $(this).prop("selected", false);
-        if($(this).val() == id){
+        if($(this).val() == id || vid == (i + 1)){
             $(this).prop("selected", true).change();
         }
     });

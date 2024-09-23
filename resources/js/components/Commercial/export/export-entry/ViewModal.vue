@@ -4,7 +4,7 @@
                 <div class="modal-content">
                     <div class="modal-header">
                         <div class="row">
-                            <div class="col-md-5 text-left d-flex">
+                            <div class="col-md-4 text-left d-flex">
                                 <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
                                     <i class="las la-chevron-left"></i>
                                 </a>
@@ -19,7 +19,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-md-4 text-right" style="display: flex;justify-content: end;align-items: center;">
+                            <div class="col-md-5 text-right" style="display: flex;justify-content: end;align-items: center;">
                                 <label class="switch mr-2" v-if="[171,49].includes(parseInt(item.mr_buyer_b_id))">
                                     <input type="checkbox" :checked="hide_section" @click="hide_section = !hide_section">
                                     <div class="slider round"></div>
@@ -2386,7 +2386,7 @@
                                         <td width="25%" colspan="3" style="text-align:left;border-top:0px;border-right:0px;text-transform:uppercase;padding:5px;"><b>Country of Origin : Bangladesh</b></td>
                                         <td width="25%" colspan="3" style="text-align:left;border-top:0px;border-right:0px;text-transform:uppercase;padding:5px;"><b>Port of Loading : {{ item.port_of_loading }}</b></td>
                                         <td colspan="2"  style="text-align:left;border-top:0px;border-right:0px;text-transform:uppercase;padding:5px;"><b>Shipment Mode : {{ item.shipping_mode_name }}</b></td>
-                                        <td colspan="3" style="text-align:left;border-top:0px;text-transform:uppercase;padding:5px;"><b>Inco Term : {{ item.incoterm }}</b></td>
+                                        <td colspan="3" style="text-align:left;border-top:0px;text-transform:uppercase;padding:5px;"><b>Inco Term : {{ customText ? 'EXW' : item.incoterm }}</b></td>
                                     </tr>
                                     <tr>
                                         <td colspan="3" style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;"><b>Final Destination : {{ item.destination }}</b></td>
@@ -2404,7 +2404,7 @@
                                         <td width="8%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Carton Qty</b></td>
                                         <td width="7%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Quantity <br>(Pcs)</b></td>
                                         <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Unit Price <br> Fob/Pc </b></td>
-                                        <td width="15%" colspan="2" style="text-align:center;border-top:0px;text-transform:uppercase;width:150px !important;"><b>Amount Fob {{ item.currency_name }} </b></td>
+                                        <td width="15%" colspan="2" style="text-align:center;border-top:0px;text-transform:uppercase;width:150px !important;"><b v-if="customText">Amount {{ item.currency_name }}</b><b v-else>Amount Fob {{ item.currency_name }} </b></td>
                                     </tr>
                                     <tr v-for="(po,i) in item.po_info" :key="i">
                                         <td style="text-align:center;" class="pt-6">{{ po.po_no }}{{ po.sl_no ? ('-'+po.sl_no) : '' }}</td>

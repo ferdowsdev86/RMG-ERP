@@ -134,7 +134,7 @@
                 </div>
 
 
-                <div class="col-md-2 pb-0" v-if="(['monthly_payable_monitoring','monthly_receivable_monitoring','overdue_monitoring']).includes(fields.report_type)">
+                <div class="col-md-2 pb-0" v-if="(['monthly_payable_monitoring','monthly_receivable_monitoring']).includes(fields.report_type)">
                     <div class="form-group has-float-label select-search-group">
                         <v-select
                             v-model="fields.month"
@@ -142,6 +142,12 @@
                             placeholder="Choose Month..."
                         ></v-select>
                         <label for="buyer"> Month </label>
+                    </div>
+                </div>
+                <div class="col-md-1" v-if="fields.report_type === 'overdue_monitoring'">
+                    <div class="form-group has-float-label">
+                        <input type="date" v-model="fields.to_date" id="to_Date">
+                        <label for="to_Date">To Expected Date</label>
                     </div>
                 </div>
                 <div class="col-md-1" v-if="fields.report_type === 'receivable_vs_shipped'">
@@ -402,6 +408,11 @@ export default {
                 this.fields.to_date   = this.attributes.to_date;
             }
 
+            if(this.fields.report_type === 'overdue_monitoring')
+            {
+                this.fields.to_date   = this.attributes.current_date;
+            }
+
             setTimeout(() => {
                 this.fields.month = this.attributes.current_month;
                 this.filter();
@@ -528,6 +539,11 @@ export default {
             this.fields.date_type = this.attributes.input.date_type ? this.attributes.input.date_type : 1;
             this.fields.from_date = this.attributes.input.from_date ? this.attributes.input.from_date : this.attributes.from_date;
             this.fields.to_date   = this.attributes.input.to_date ? this.attributes.input.to_date : this.attributes.to_date;
+        }
+
+        if(this.fields.report_type === 'overdue_monitoring')
+        {
+            this.fields.to_date   = this.attributes.input.to_date ? this.attributes.input.to_date : this.attributes.current_date;
         }
     },
 };

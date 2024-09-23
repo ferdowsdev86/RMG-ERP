@@ -94,13 +94,19 @@
                                                 <table class="table table-bordered table-hover table-sm" border="1" style="width:100%;">
                                                     <thead>
                                                         <tr>
-                                                            <th class="sticky-head bg-primary text-white" style="text-align: center;">Sl</th>
-                                                            <th class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Code</th>
-                                                            <th class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Ledger</th>
-                                                            <th class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Opening Balance</th>
-                                                            <th class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Debit</th>
-                                                            <th class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Credit</th>
-                                                            <th class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Closing Balance</th>
+                                                            <th rowspan="2" class="sticky-head bg-primary text-white" style="text-align: center;">Sl</th>
+                                                            <th rowspan="2" class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Code</th>
+                                                            <th rowspan="2" class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Ledger</th>
+                                                            <th colspan="2" class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Opening Balance</th>
+                                                            <th rowspan="2" class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Debit</th>
+                                                            <th rowspan="2" class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Credit</th>
+                                                            <th colspan="2" class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Closing Balance</th>
+                                                        </tr>
+                                                        <tr>
+                                                            <th class="sticky-head p-top-30 bg-primary text-white text-center">Debit</th>
+                                                            <th class="sticky-head p-top-30 bg-primary text-white text-center">Credit</th>
+                                                            <th class="sticky-head p-top-30 bg-primary text-white text-center">Debit</th>
+                                                            <th class="sticky-head p-top-30 bg-primary text-white text-center">Credit</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
@@ -110,10 +116,12 @@
                                                                     <td style="text-align: center;">{{(i * 100) + (j+1)}}</td>
                                                                     <td style="text-align: center;white-space: nowrap;">{{ data.code }}</td>
                                                                     <td style="text-align: left;white-space: nowrap;">{{ data.name }}</td>
-                                                                    <td style="text-align: right;white-space: nowrap;">{{ data.opening_balance }}</td>
+                                                                    <td style="text-align: right;white-space: nowrap;">{{ data.opening_balance > 0 ? data.opening_balance : 0 }}</td>
+                                                                    <td style="text-align: right;white-space: nowrap;">{{ data.opening_balance < 0 ? -data.opening_balance : 0 }}</td>
                                                                     <td style="text-align: right;white-space: nowrap;">{{ data.debit }}</td>
                                                                     <td style="text-align: right;white-space: nowrap;">{{ data.credit }}</td>
-                                                                    <td style="text-align: right;white-space: nowrap;">{{ data.closing_balance }}</td>
+                                                                    <td style="text-align: right;white-space: nowrap;">{{ data.closing_balance > 0 ? data.closing_balance : 0 }}</td>
+                                                                    <td style="text-align: right;white-space: nowrap;">{{ data.closing_balance < 0 ? -data.closing_balance : 0 }}</td>
                                                                 </tr>
                                                             </template>
                                                         </template>
@@ -122,9 +130,15 @@
                                                         <tr>
                                                             <th class="sticky-head2 bg-primary text-white" colspan="3" style="text-align: right;font-weight: bold;">Total</th>
                                                             <th class="sticky-head2 bg-primary text-white" style="text-align: right;font-weight: bold;">{{ numberFormat(totalOpeningBalance) }}</th>
+                                                            <th class="sticky-head2 bg-primary text-white" style="text-align: right;font-weight: bold;">{{ numberFormat(-totalCreditOpeningBalance) }}</th>
                                                             <th class="sticky-head2 bg-primary text-white" style="text-align: right;font-weight: bold;">{{ numberFormat(totalDebit) }}</th>
                                                             <th class="sticky-head2 bg-primary text-white" style="text-align: right;font-weight: bold;">{{ numberFormat(totalCredit) }}</th>
-                                                            <th class="sticky-head2 bg-primary text-white" style="text-align: right;font-weight: bold;">{{ numberFormat(totalClosingBalance) }}</th>
+                                                            <th class="sticky-head2 bg-primary text-white" style="text-align: right;font-weight: bold;">
+                                                                {{ numberFormat(totalOpeningBalance + totalDebit - totalCredit) }}
+                                                            </th>
+                                                            <th class="sticky-head2 bg-primary text-white" style="text-align: right;font-weight: bold;">
+                                                                {{ numberFormat(-totalCreditOpeningBalance - totalDebit + totalCredit) }}
+                                                            </th>
                                                         </tr>
                                                     </tfoot>
                                                 </table>
@@ -183,7 +197,10 @@ export default {
             }),100) : [];
         },
         totalOpeningBalance() {
-            return this.reportData.flatMap(chunk => chunk).length > 0 ? this.reportData.flatMap(chunk => chunk).reduce((sum, account) => parseFloat(sum) + parseFloat(account.opening_balance||0), 0) : 0;
+            return this.reportData.flatMap(chunk => chunk).length > 0 ? this.reportData.flatMap(chunk => chunk).reduce((sum, account) => parseFloat(sum) + (account.opening_balance > 0 ? parseFloat(account.opening_balance||0) : 0), 0) : 0;
+        },
+        totalCreditOpeningBalance(){
+            return this.reportData.flatMap(chunk => chunk).length > 0 ? this.reportData.flatMap(chunk => chunk).reduce((sum, account) => parseFloat(sum) + (account.opening_balance < 0 ? parseFloat(account.opening_balance||0) : 0), 0) : 0;
         },
         totalDebit() {
             return this.reportData.flatMap(chunk => chunk).length > 0 ? this.reportData.flatMap(chunk => chunk).reduce((sum, account) => parseFloat(sum) + parseFloat(account.debit||0), 0) : 0;
@@ -192,7 +209,10 @@ export default {
             return this.reportData.flatMap(chunk => chunk).length > 0 ? this.reportData.flatMap(chunk => chunk).reduce((sum, account) => parseFloat(sum) + parseFloat(account.credit||0), 0) : 0;
         },
         totalClosingBalance() {
-            return this.reportData.flatMap(chunk => chunk).length > 0 ? this.reportData.flatMap(chunk => chunk).reduce((sum, account) => parseFloat(sum) + parseFloat(account.closing_balance||0), 0) : 0;
+            return this.reportData.flatMap(chunk => chunk).length > 0 ? this.reportData.flatMap(chunk => chunk).reduce((sum, account) => parseFloat(sum) + (account.closing_balance > 0 ? parseFloat(account.closing_balance||0) : 0), 0) : 0;
+        },
+        totalCreditClosingBalance() {
+            return this.reportData.flatMap(chunk => chunk).length > 0 ? this.reportData.flatMap(chunk => chunk).reduce((sum, account) => parseFloat(sum) + (account.closing_balance < 0 ? parseFloat(account.closing_balance||0) : 0), 0) : 0;
         }
     },
     methods: {
@@ -332,6 +352,10 @@ export default {
     bottom:0;
     background: #fff;
 }
-
-
+th, td{
+    vertical-align: middle !important;
+}
+.p-top-30{
+    top: 30px !important;
+}
 </style>

@@ -74,11 +74,11 @@ class ExportDeliveryAddressController extends Controller
             return $data;
         }
 
-        if(DB::table('mbmcomm.cm_export_delivery_address')->where([['country_id',$request->country_id],['port_id',$request->port_id]])->whereNull('deleted_at')->exists())
-        {
-            $data["message"] = "This record already used!";
-            return $data;
-        }
+        // if(DB::table('mbmcomm.cm_export_delivery_address')->where([['country_id',$request->country_id],['port_id',$request->port_id]])->whereNull('deleted_at')->exists())
+        // {
+        //     $data["message"] = "This record already used!";
+        //     return $data;
+        // }
 
         DB::beginTransaction();
         try {
@@ -91,7 +91,7 @@ class ExportDeliveryAddressController extends Controller
             $data['status'] = true;
             $data['message'] = 'Data Saved Successfully';
             $data["value"] = ExportDeliveryAddress::with(['country','port'])->findOrFail($exportDeliveryAddress->id);
-          
+
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
@@ -153,7 +153,7 @@ class ExportDeliveryAddressController extends Controller
                 return $data;
             }
         }
-        
+
         DB::beginTransaction();
         try {
             $declaration = ExportDeliveryAddress::find($id);
@@ -194,7 +194,7 @@ class ExportDeliveryAddressController extends Controller
         }
     }
 
-  
+
     public function invoiceCount(Request $request)
     {
         $data["type"] = "error";
@@ -232,7 +232,7 @@ class ExportDeliveryAddressController extends Controller
         $exportDeliveryAddress->created_by = auth()->user()->id;
         $exportDeliveryAddress->created_at = date('Y-m-d H:i:s');
         $exportDeliveryAddress->save();
-        
+
        //update
         $exportDeliveryAddressUpdated = ExportDeliveryAddress::find($request->id);
         $exportDeliveryAddressUpdated->updated_status = 0;
@@ -255,6 +255,6 @@ class ExportDeliveryAddressController extends Controller
             $data["message"] = $e->getMessage();
         }
         return response($data);
-   
+
     }
 }

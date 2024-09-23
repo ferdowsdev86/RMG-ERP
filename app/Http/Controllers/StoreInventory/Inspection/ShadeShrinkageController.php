@@ -641,8 +641,10 @@ class ShadeShrinkageController extends Controller
                 $q->wash_data = $child->values();
             }
 
-            $q->length_1 = $q->wash_data->first()->length_1;
-            $q->width_1 = $q->wash_data->first()->width_1;
+            $_x = collect($q->wash_data->first());
+            
+            $q->length_1 = $_x['length_1'];
+            $q->width_1 = $_x['width_1'];
             
 
             // $q->article = $ordWiseInfo[$q->order_id]->art_name??0;

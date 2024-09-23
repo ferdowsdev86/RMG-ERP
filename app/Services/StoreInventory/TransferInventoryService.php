@@ -246,7 +246,7 @@ class TransferInventoryService
                 }
                 if(!isset($inspection_result_list[$value->unit_id][$value->clr_id][$value->art_id]))
                 {
-                    $inspection_result_list[$value->unit_id][$value->clr_id][$value->art_id] = $inspection_results->id;
+                    $inspection_result_list[$value->unit_id][$value->clr_id.'_'.$value->art_id] = $inspection_results->id;
                 }
             }
 
@@ -264,7 +264,7 @@ class TransferInventoryService
                         'declaration_weight' => null,'physical_weight' => null,'weight' => null,'weight_remarks' => null,
                         'fab_weight' => null,'weight_record_date' => null,'avg_shrinkage_length' => null,
                         'avg_shrinkage_width' => null,'binable' => 0,'remarks' => null,'wash_shrinkage_status' => 0,'gi_details_id' => null,
-                        'inspection_result_id' => $inspection_result_list[$request->to_unit_id][$roll->pm_clr_id][$roll->article_id]
+                        'inspection_result_id' => $inspection_result_list[$request->to_unit_id][$roll->pm_clr_id.'_'.$roll->article_id]
                     ]);
                     if($rollUpdate)
                     {
@@ -274,7 +274,7 @@ class TransferInventoryService
             }else{
 
                 foreach ($rolls as $key => $roll) {
-                    $rollUpdate = FabricColorRoll::whereIn('id',$request->rolls)->update(['unit_id' => $request->to_unit_id,'inspection_result_id' => $inspection_result_list[$request->to_unit_id][$roll->pm_clr_id][$roll->article_id]]);
+                    $rollUpdate = FabricColorRoll::whereIn('id',$request->rolls)->update(['unit_id' => $request->to_unit_id,'inspection_result_id' => $inspection_result_list[$request->to_unit_id][$roll->pm_clr_id.'_'.$roll->article_id]]);
                     if($rollUpdate)
                     {
                         $roll_counter++;

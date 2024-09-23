@@ -152,7 +152,7 @@
                             <tbody>
                                 <template v-if="item.rolls.length > 0">
                                     <template v-for="(rollList,i) in item.rolls">
-                                        <tr v-for="(roll,j) in rollList" :key="i+'_'+j">
+                                        <tr v-for="(roll,j) in Object.values(rollList)" :key="i+'_'+j">
                                             <td class="text-center">{{(i * 50) + (j+1)}}</td>
                                             <td class="text-center">{{roll.roll_no}}</td>
                                             <td class="text-center">{{roll.sup_roll_no}}</td>

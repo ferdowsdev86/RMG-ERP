@@ -3907,6 +3907,22 @@ class ManagementReportBuilderController extends Controller
             }else{
                 $po_data->invoice_no = $po->invoice_no;
             }
+            if((float)$po_data->rim_value > 0){
+                $po_data->receivable_status = 'received'; 
+            }else{
+                $po_data->receivable_status = 'not_receive';
+            }
+            if($po_data->rdt != null && $po_data->rdt != ''){
+                $receiveMon = $po_data->rdt;
+            }else if($po_data->bl_expected_dt != null && $po_data->bl_expected_dt != ''){
+                $receiveMon = $po_data->bl_expected_dt;
+            }else if($po_data->invoice_expected_dt != null && $po_data->invoice_expected_dt != ''){
+                $receiveMon = $po_data->invoice_expected_dt;
+            }else{
+                $receiveMon = $po_data->expected_dt??$po_data->po_ex_fty;
+            }
+            $po_data->receive_month_sl = strtotime(date('Y-m', strtotime($receiveMon)));
+            $po_data->receive_month = date('Y-M', strtotime($receiveMon));
             $po_data->value = number_format($po_data->selling_fob * $po_data->po_qty,2,'.',''); // export value
             $po_data->po_value = number_format($po_data->selling_fob * $po_data->qty,2,'.','');
             $po_data->table_sl = 1;
@@ -4017,8 +4033,50 @@ class ManagementReportBuilderController extends Controller
         
         $poDataValue = ($remainingPoValue+$shortValue)??0;
         $preMonPoData = collect($remainingPoData)->where('po_month_status', 'previous');
+        $preMonGroupSummary = collect($preMonPoData)->groupBy('receivable_status', true)
+            ->map(function($q, $sk){
+                $p = (object)[];
+                $p->data = collect($q)->sortBy('receive_month_sl')->groupBy('receive_month', true)
+                    ->map(function($m, $mk)use($sk){
+                        if(in_array($sk, ['received'])){
+                            return [
+                                'month' => $mk,
+                                'amount' => round($m->unique('invoice_no')->sum('rim_value'),2)??0,
+                            ];
+                        }else{
+                            return [
+                                'month' => $mk,
+                                'amount' => round($m->sum('po_value'), 2)??0,
+                            ];
+                        }
+                    })->values();
+                $p->count = count($p->data)??1;
+                return $p;
+            });
+        
         $preMonthExportedQty = $preMonPoData->sum('qty');
         $nextMonPoData = collect($remainingPoData)->where('po_month_status', 'next');
+        $nextMonGroupSummary = collect($nextMonPoData)->groupBy('receivable_status', true)
+            ->map(function($q, $sk){
+                $p = (object)[];
+                $p->data = collect($q)->sortBy('receive_month_sl')->groupBy('receive_month', true)
+                    ->map(function($m, $mk)use($sk){
+                        if(in_array($sk, ['received'])){
+                            return [
+                                'month' => $mk,
+                                'amount' => round($m->unique('invoice_no')->sum('rim_value'),2)??0,
+                            ];
+                        }else{
+                            return [
+                                'month' => $mk,
+                                'amount' => round($m->sum('po_value'), 2)??0,
+                            ];
+                        }
+                    })->values();
+                $p->count = count($p->data)+1??1;
+                return $p;
+            });
+        
         $nextMonthExportedQty = $nextMonPoData->sum('qty');
         $currentMonPoData = collect($remainingPoData)->where('po_month_status', 'current');
         $currentMonthExportedQty = $currentMonPoData->sum('qty');
@@ -4061,7 +4119,7 @@ class ManagementReportBuilderController extends Controller
             'total_value' => $poDataValue,
         ];
         $data['po_confirm_data']['Confirm'] = [
-            'data' => collect($exportPo)->sortBy('table_sl'),
+            'data' => collect($exportPo)->sortBy('invoice_no'),
             'total_qty' => $exportQty,
             'total_value' => $exportValue,
         ];
@@ -4072,7 +4130,9 @@ class ManagementReportBuilderController extends Controller
             'po_short_data' => $shortData,
             'po_stage_current_data' => $currentMonPoData,
             'po_stage_previous_data' => $preMonPoData,
+            'po_stage_previous_summary' => $preMonGroupSummary,
             'po_stage_next_data' => $nextMonPoData,
+            'po_stage_next_summary' => $nextMonGroupSummary,
             
             'invoice_stage_data' => $invCurrentData,
 

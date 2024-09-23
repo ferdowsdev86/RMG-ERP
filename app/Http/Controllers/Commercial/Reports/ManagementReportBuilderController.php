@@ -3649,7 +3649,8 @@ class ManagementReportBuilderController extends Controller
             ->leftJoin('mbmcomm.export_child_po_info as epo','x.po_id','epo.mr_purchase_order_id')
             ->leftJoin('mbmcomm.export_master as e','epo.export_master_id','e.id')
             ->leftJoin('mbmcomm.cm_bank_advice_child as a','e.id','a.export_master_id')
-            ->selectRaw("e.id as export_id, x.po_id,o.unit_id, o.mr_style_stl_id as stl_id, o.order_qty,mb.b_id,x.po_delivery_country as cnt_id,e.dad_status,e.invoice_no,epo.value,e.bl_date,a.rdt, a.rim_value,e.ex_factory_date,epo.inv_qty,epo.unit_price,
+            ->selectRaw("e.id as export_id, x.po_id,o.unit_id, o.mr_style_stl_id as stl_id, o.order_qty,mb.b_id,x.po_delivery_country as cnt_id,e.dad_status,e.invoice_no,epo.value,e.bl_date,a.rdt, a.rim_value, e.total_invoice_value as invoice_value, e.total_invoice_qty,e.ex_factory_date,epo.inv_qty,epo.unit_price,
+            (CASE WHEN epo.inv_qty IS NOT NULL THEN epo.inv_qty ELSE x.po_qty END) as exp_qty,
             (CASE WHEN mb.b_shortname = 'LEVIS' THEN 'LVI'
                 WHEN mb.b_shortname = 'H&M' THEN 'HNM'
                 WHEN mb.b_shortname = 'G-STAR' THEN 'GST'
@@ -3798,9 +3799,32 @@ class ManagementReportBuilderController extends Controller
             ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
                 $q->whereIn('o.mr_buyer_b_id',$buyer_ids);
             })
+            ->where('epo.export_master_id', '!=', 0)
+            ->whereIn('o.order_type', [1,3])
             ->orderBy('x.po_ex_fty','asc')
             ->get();
 
+        $erp_overdue_po = DB::table('mbmcomm.export_master as e')
+            ->join('cm_file as f', 'e.file_id', '=', 'f.id')
+            ->join('hr_unit as h', 'f.hr_unit', '=', 'h.hr_unit_id')
+            ->join('mr_buyer', 'e.buyer_id', '=', 'mr_buyer.b_id')
+            ->leftJoin('mr_country as des', 'e.country_id', '=', 'des.cnt_id')
+            ->whereNotNull('e.bl_date')
+            ->where('e.dad_status',2)
+            ->whereIn('e.lc_type',[1,2])
+            ->whereRaw("(CASE WHEN mr_buyer.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN DATE_ADD(e.bl_date,INTERVAL 7 DAY)
+            WHEN mr_buyer.b_shortname = 'LEVIS' AND des.cnt_name IN ('Turkey','Pakistan','Brazil','BRASIL','Egypt','Lebanon','Monaco','China','Algeria',
+            'United Arab Emirates', 'Saudi Arabia','Guam','Libya','Singapore','Vietnam', 'Qatar', 'Iraq') THEN DATE_ADD(e.bl_date,INTERVAL 97 DAY)
+            WHEN mr_buyer.b_shortname = 'H&M' AND  des.cnt_name IN  ('Chile','Taiwan','India','Philippines','Serbia','Peru','Korea','Canada') THEN LAST_DAY(DATE_ADD(e.bl_date,INTERVAL 70 DAY))
+            ELSE DATE_ADD(e.bl_date, INTERVAL (7+mr_buyer.ageing) DAY) END) BETWEEN ? AND ?",['2023-01-01',date('Y-m-d')])
+            ->when($unit_id != '',function($q) use ($unit_id){
+                $q->where('h.hr_unit_id',$unit_id);
+            })
+            ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
+                $q->whereIn('e.buyer_id',$buyer_ids);
+            })
+            ->sum('e.total_invoice_value');
+        
         // dd(collect($master_data)->where('b_id', 68));
         
         // dd($master_data->where('po_no','2100088150')->groupBy('po_id'));
@@ -3866,6 +3890,7 @@ class ManagementReportBuilderController extends Controller
             $po_data->bl_date = $po->bl_date;
             $po_data->rdt = $po->rdt;
             $po_data->rim_value = $po->rim_value;
+            $po_data->invoice_value = $po->invoice_value;
             $po_data->bl_expected_dt = $po->bl_expected_dt;
             $po_data->invoice_expected_dt = $po->invoice_expected_dt;
             if($po_data->rdt)
@@ -4080,9 +4105,10 @@ class ManagementReportBuilderController extends Controller
         $nextMonthExportedQty = $nextMonPoData->sum('qty');
         $currentMonPoData = collect($remainingPoData)->where('po_month_status', 'current');
         $currentMonthExportedQty = $currentMonPoData->sum('qty');
-        
-        // export 
+        $currentMonthExportedValue = $currentMonPoData->sum('po_value');
+
         $exportQty = $exportPo->sum('po_qty');
+        
         $exportValue = $exportPo->sum('value');
         // $invoiceS,tageQty = $exportQty - $excessQty;
         $invCurrentData = collect($exportPo)->whereNotBetween('bl_expected_dt', [$from_date,$to_date]);
@@ -4102,7 +4128,6 @@ class ManagementReportBuilderController extends Controller
         $rdtStageQty = $rdtPo->sum('po_qty');
         // $rdtStageValue = $rdtPo->sum('value');
         $rdtStageValue = $rdtPo->unique('invoice_no')->sum('rim_value');
-        // dd($poQty, $poStageQty, $invoiceStageQty, $blStageQty, $rdtStageQty);
         // 
         $rdtInvNo = $rdtPo->pluck('invoice_no')->unique();
         $totalRimValue = $received_data->unique('invoice_no')->sum('rim_value');
@@ -4112,17 +4137,63 @@ class ManagementReportBuilderController extends Controller
         $dueRimValue = $recRimNotCurrentData->where('bl_expected_dt', '<', $from_date)->sum('rim_value')??0;
         $advanceRimValue = $recRimNotCurrentData->where('bl_expected_dt', '>', $to_date)->sum('rim_value')??0;
         
+        // $invoiceBlStageData = array_marge($invCurrentData->toArray(), $blCurrentData->toArray());
+        $invoiceBlStageData = count($blCurrentData) > 0 
+            ? array_merge($invCurrentData->toArray(), $blCurrentData->toArray()) 
+            : $invCurrentData->toArray();
+        // dd($invoiceBlStageData);
+        // invoice wise group
+        $exportCurrExpectedData = $rdtPo->groupBy('invoice_no');
+
+        // dd(collect($master_data)->whereBetween('invoice_expected_dt', [$from_date, $to_date])->sum('po_qty'));
+        // dd($exportCurrExpectedData, collect($master_data)->whereBetween('invoice_expected_dt', [$from_date, $to_date])->unique('po_id')->sum('exp_qty'));
+        $totalInvBlCount = count($invoiceBlStageData);
+        $exportReceiveData = [];
+        foreach ($exportCurrExpectedData as $key => $inv) {
+            $poInformationData = $inv->first();
+            $poDetails = [];
+            foreach ($inv as $invkey => $po) {
+                $contract_no = isset($order_sales_contracts[$po->order_id]) ? $order_sales_contracts[$po->order_id][0]->lc_contract_no : null;
+                $file_id = isset($order_sales_contracts[$po->order_id]) ? $order_sales_contracts[$po->order_id][0]->file_id : null;
+                $file_unit_id = $file_id && isset($files[$file_id]) ? $files[$file_id]->hr_unit : null;
+                $bank_id = isset($order_sales_contracts[$po->order_id]) ? $order_sales_contracts[$po->order_id][0]->bank_id : null;
+                $po_data = (Object)[];
+                $po_data = $poInformationData;
+                
+                $po_data->file_no = $file_id ? ($files[$file_id]->file_no ?? null) : null;
+                $po_data->bank = $bank_id && isset($banks[$bank_id]) ? $banks[$bank_id] : null;
+                $po_data->unit = $units[$po_data->unit_id] ?? null;
+                $po_data->contract_no = $contract_no;
+                $po_data->file_unit = $file_unit_id ?  ($units[$file_unit_id] ?? null) : null;
+                $po_data->selling_fob = $po->unit_price ?? $po->selling_fob;
+                $po_data->qty = $po->po_qty; // po qty
+                $po_data->po_qty = $po->inv_qty ?? 0; // export qty
+                $po_data->actual_po_qty = $po_data->qty;
+                $po_data->serial = $totalInvBlCount++;
+                $poDetails[] = $po_data;
+            }
+            
+            $exportReceiveData[$key]['po_data'] = $poDetails;
+            $exportReceiveData[$key]['invoice_no'] = $po->invoice_no;
+            $exportReceiveData[$key]['value'] = $po->rim_value;
+            $exportReceiveData[$key]['qty'] = $po->total_invoice_qty??0;
+            $exportReceiveData[$key]['no_of_item'] = count($poDetails)??1;
+        }
+
         $totalValue = collect($data['master_data'])->sum('value')??0;
+        $exportReceiveInvValue = collect($exportReceiveData)->sum('value')??0;
+        $exportReceiveInvQty = collect($exportReceiveData)->sum('qty')??0;
+        // dd(count($exportReceiveData), $exportReceiveInvValue);
         $data['po_confirm_data']['PO'] = [
-            'data' => collect($poData)->sortBy('table_sl'),
-            'total_qty' => $poDataQty,
-            'total_value' => $poDataValue,
+            'data' => collect($currentMonPoData)->sortBy('table_sl'),
+            'total_qty' => $currentMonthExportedQty,
+            'total_value' => round($currentMonthExportedValue, 2),
         ];
-        $data['po_confirm_data']['Confirm'] = [
-            'data' => collect($exportPo)->sortBy('invoice_no'),
-            'total_qty' => $exportQty,
-            'total_value' => $exportValue,
-        ];
+        // $data['po_confirm_data']['Confirm'] = [
+        //     'data' => collect($exportPo)->sortBy('invoice_no'),
+        //     'total_qty' => $exportQty,
+        //     'total_value' => $exportValue,
+        // ];
         $data['details_data'] = [
             // 'total_value' => round($totalValue),
             // 'total_rim_received_value' => round($totalRimValue, 2),
@@ -4139,6 +4210,8 @@ class ManagementReportBuilderController extends Controller
             'bl_stage_data' => $blCurrentData,
             
             'received_stage_data' => $rdtPo,
+            'invoice_bl_stage_data' => $invoiceBlStageData,
+            'received_rim_stage_data' => $exportReceiveData,
         ];
         $data['summary'] = [
             'total_value' => round($totalValue),
@@ -4147,6 +4220,7 @@ class ManagementReportBuilderController extends Controller
             'po_stage_qty' => round($poStageQty),
             'po_stage_short_qty' => round($shortQty),
             'po_stage_current_qty' => round($currentMonthExportedQty),
+            'po_stage_current_value' => round($currentMonthExportedValue, 2),
             'po_stage_previous_qty' => round($preMonthExportedQty),
             'po_stage_next_qty' => round($nextMonthExportedQty),
             'po_stage_short_value' => round($shortValue,2),
@@ -4163,6 +4237,12 @@ class ManagementReportBuilderController extends Controller
             'received_stage_qty' => round($rdtStageQty),
             'received_stage_value' => round($rdtStageValue, 2),
             'received_stage_percent' => ($rdtStageQty > 0 && $poQty > 0)?round(($rdtStageQty/$poQty)*100, 2):0,
+
+            'invoice_bl_qty' => round(collect($invoiceBlStageData)->sum('po_qty')??0),
+            'invoice_bl_value' => round(collect($invoiceBlStageData)->sum('value')??0,2),
+            'export_receive_value' => round($exportReceiveInvValue,2),
+            'export_receive_qty' => round($exportReceiveInvValue),
+            'overdue_value' => round($erp_overdue_po),
 
             'current_rim_value' => round($currentRimValue, 2),
             'due_rim_value' => round($dueRimValue, 2),

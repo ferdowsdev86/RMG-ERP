@@ -61,8 +61,10 @@ class LedgerStatementController extends Controller
                 for($i = 0; $i < count($hr_unit_id); $i++){
                     $unit_ids .= $hr_unit_id[$i].',';
                     $cost_centres[] = DB::table('pms.cost_centres')->where('hr_unit_id', $hr_unit_id[$i])->where('name', $cost_center)->first()->id;
-                }    
+                }
             }
+
+            $hr_unit_id = $hr_unit_id == ['all'] ? Unit::pluck('hr_unit_id') : $hr_unit_id;
 
             $fiscalYear = FiscalYear::where('start', '<=', $from)->where('end', '>=', $to)->orderBy('id', 'desc')->first();            
             $all = getAllGroupAndLedgers();

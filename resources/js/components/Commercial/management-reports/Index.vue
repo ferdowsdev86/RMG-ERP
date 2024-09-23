@@ -195,7 +195,7 @@
                     </div>
                 </div>
                 <div :class="GenrtBtnClass">
-                    <div class="form-group text-center pull-right mt-2">
+                    <div class="form-group text-center pull-right mt-0">
                         <button
                             type="button"
                             class="btn btn-primary"

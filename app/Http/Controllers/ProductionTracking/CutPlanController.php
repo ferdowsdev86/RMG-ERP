@@ -1658,6 +1658,7 @@ class CutPlanController extends Controller
                 $p->id = $po_data->id;
                 $p->po_id = $po_data->po_id;
                 $p->po_no = $po_data->po_no;
+                $p->ref_po_no = $po_data->ref_po_no??null;
                 $p->delivery_dt = $po_data->delivery_dt != null && $po_data->delivery_dt != ''?date('y-m-d', strtotime($po_data->delivery_dt)):'';
                 $p->country = $po_data->country;
                 $p->sizes = collect($q)->map(function($s){

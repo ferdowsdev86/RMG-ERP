@@ -276,15 +276,13 @@ class TransferInventoryService
                 }
             }else{
 
-                foreach ($rolls as $key => $roll) {
-                    $rollUpdate = FabricColorRoll::whereIn('id',$request->rolls)->update(['unit_id' => $request->to_unit_id,'inspection_result_id' => $inspection_result_list[$request->to_unit_id][$roll->pm_clr_id.'_'.$roll->article_id]]);
-                    if($rollUpdate)
-                    {
-                        $roll_counter++;
-                    }
+                $rollUpdate = FabricColorRoll::whereIn('id',$request->rolls)->update([
+                    'unit_id' => $request->to_unit_id,'inspection_result_id' => $inspection_result_list[$request->to_unit_id][$roll->pm_clr_id.'_'.$roll->art_id]]);
+                if($rollUpdate)
+                {
+                    $roll_counter = count($request->rolls);
                 }
             }
-
             if($challan && ($roll_counter == count($request->rolls)))
             {
                 InspectionResult::whereDoesntHave('rolls')->delete();

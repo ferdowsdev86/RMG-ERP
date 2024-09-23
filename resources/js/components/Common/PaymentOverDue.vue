@@ -301,9 +301,9 @@ export default {
         {
             if(type === 1)
             {
-                this.buyerDetails = b_data.invoices;
+                this.buyerDetails = b_data.invoices.sort((a, b) => b.overdue_days - a.overdue_days);
             }else{
-                this.buyerDetails = b_data.flatMap(item => item.invoices);
+                this.buyerDetails = b_data.flatMap(item => item.invoices).sort((a, b) => b.overdue_days - a.overdue_days);
             }
             this.detailsModal = true;
         },

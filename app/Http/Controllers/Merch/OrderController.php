@@ -3061,6 +3061,7 @@ class OrderController extends Controller
                 "unit_change_status" => $unitChangeStatus,
                 "changed_unit_id" => $order["prod_unit"],
                 "order_type" => $order["order_type"]??1,
+                "unit_id" => $order["unit_id"],
                 "prod_unit" => $order["prod_unit"],
                 "lsa_status" => $order["lsa_status"] ?? "",
                 "product_no" => $order["product_no"]??null,
@@ -3364,5 +3365,48 @@ class OrderController extends Controller
             $data["message"] = $bug;
         }
         return $data;
+    }
+
+    public function ordRefInc(Request $request)
+    {
+        $result['type'] = 'error';
+        try {
+            $order = $request->order;
+            if(!isset($order->order_id)){
+                $result['message'] = 'Choose Order Not Found!';
+                return $result;
+            }
+            if($request->master_order_id == $order->order_id){
+                $result['message'] = 'Choose Order and selected order are same!';
+                return $result;
+            }
+            $meta = [
+                'order_id' => $order['order_id'],
+                'order_code' => $order['order_code'],
+                'stl_no' => $order['stl_no'],
+                'stl_id' => $order['mr_style_stl_id'],
+                'qty' => $order['order_qty'],
+            ];
+            // check this order
+            $check = DB::table('mr_order_ref_liability')
+                ->where('order_id', $order['order_id'])
+                ->exists();
+            if(!$check){
+                $result['message'] = 'This order already assign!';
+                return $result;
+            } 
+            $insertLiability = [
+                'order_id' => $order['order_id'],
+                'qty' => $order['order_qty'],
+                'master_order_id' => $request->master_order_id,
+                'meta_data' => json_encode($meta)
+            ];
+            DB::table('mr_order_ref_liability')->insert($insertLiability);
+            $result['message'] = 'Successfully assign';
+            $result['type'] = 'success';
+        } catch (\Exception $e) {
+            $result['message'] = $e->getMessage();
+        }
+        return response()->json($result);
     }
 }

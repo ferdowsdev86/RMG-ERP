@@ -307,24 +307,28 @@
                           <td colspan="1" rowspan="1"
                             style=" font-size:11px; border-right:1px solid black; background:#fff; text-align:center;">
                             {{ item.total_carton ?? '' }} CTNS</td>
-                            
+
                             <td colspan="5" rowspan="1"
                                 style="font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:left;">
-                                <span v-if="item.buyer_id == '49'" v-for="(fd, fd_key) in item.fabric_description" :key="fd_key">
-                                    <p>
-                                        <span v-if="item.garment_description[fd_key]">
-                                            {{ item.garment_description[fd_key] }} - {{ fd }}
-                                        </span>
-                                        <span v-else>
-                                            {{ 'Fabric Only: ' + fd }}
-                                        </span>
-                                    </p>
-                                </span>
-                                <span v-else>
+                                <template v-if="parseInt(item.buyer_id) === 49">
+                                    <span v-for="(fd, fd_key) in item.fabric_description" :key="fd_key">
+                                        <p>
+                                            <span v-if="item.garment_description[fd_key]">
+                                                {{ item.garment_description[fd_key] }} - {{ fd }}
+                                            </span>
+                                            <span v-else>
+                                                {{ 'Fabric Only: ' + fd }}
+                                            </span>
+                                        </p>
+                                    </span>
+                                </template>
+                                <template v-else>
                                   <span v-for="(gd, gd_key) in item.garment_description" :key="gd_key">
                                     <p>{{ gd }}</p>
                                   </span>
-                                </span>
+                                </template>
+
+
                             </td>
                           <td colspan="1" rowspan="1"
                             style=" font-size:11px; border-right:1px solid black; background:#fff; text-align:center;">
@@ -379,7 +383,7 @@
                           </td>
                           <td colspan="2" rowspan="1"
                             style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">
-                            {{ po.material }}
+                            {{ parseInt(item.buyer_id) === 68 ? po.remarks : po.material }}
                           </td>
                           <td colspan="1" rowspan="1"
                             style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">

@@ -1003,65 +1003,87 @@
 <table class="table table-bordered">
     <tbody>
         <tr>
-            <td colspan="20" style="margin:4px 10px; font-weight: bold; text-align: center;font-size:15px;"><b>{{  'Monthly Receivable As Per Plan'}}</b></td>
+            <td colspan="24" style="margin:4px 10px; font-weight: bold; text-align: center;font-size:15px;"><b>{{  'Monthly Receivable As Per Plan'}}</b></td>
         </tr>
-        <tr>
-            <td style="text-align:center;border: 1px solid #000;"><b>UNIT</b></td>
-            <td style="text-align:center;border: 1px solid #000;"><b>BUYER</b></td>
-            <td style="text-align:center;border: 1px solid #000;"><b>BANK</b></td>
-            <td style="text-align:center;border: 1px solid #000;"><b>FILE NO</b></td>
-            <td style="text-align:center;border: 1px solid #000;"><b>AS UNIT</b></td>
-            <td style="text-align:center;border: 1px solid #000;"><b>CONTRACT NO</b></td>
-            <td style="text-align:center;border: 1px solid #000;"><b>ORDER NO</b></td>
-            <td style="text-align:center;border: 1px solid #000;"><b>PO NO</b></td>
-            <td style="text-align:center;border: 1px solid #000;"><b>COUNTRY</b></td>
-            <td style="text-align:center;border: 1px solid #000;"><b>QTY</b></td>
-            <td style="text-align:center;border: 1px solid #000;"><b>PRICE</b></td>
-            <td style="text-align:center;border: 1px solid #000;"><b>VALUE</b></td>
-            <td style="text-align:center;border: 1px solid #000;"><b>PO EX-FTY DATE</b></td>
-            <td style="text-align:center;border: 1px solid #000;"><b>ACT. EX-FTY DATE</b></td>
-            <td style="text-align:center;border: 1px solid #000;"><b>EXPECTED DATE</b></td>
-            <td style="text-align:center;border: 1px solid #000;"><b>BL DATE</b></td>
-            <td style="text-align:center;border: 1px solid #000;"><b>RDT</b></td>
-            <td style="text-align:center;border: 1px solid #000;"><b>INVOICE NO.</b></td>
-            <td style="text-align:center;border: 1px solid #000;"><b>BUYER AGEING</b></td>
-            <td style="text-align:center;border: 1px solid #000;"><b>STATUS</b></td>
-        </tr>
-
-
-        @if (count($data['master_data']) > 0)
-            @foreach ($data['master_data'] as $i => $po)
-            <tr style="background: {{$po->bg}};">
-                <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->unit }}</td>
-                <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->buyer }}</td>
-                <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->bank }}</td>
-                <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->file_no }}</td>
-                <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->file_unit }}</td>
-                <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->contract_no }}</td>
-                <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->order_code }}</td>
-                <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->po_no }}</td>
-                <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->cnt_name }}</td>
-                <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->po_qty }}</td>
-                <td style="border: 1px solid #000;text-align:right;background: {{$po->bg}};">{{ $po->selling_fob }}</td>
-                <td style="border: 1px solid #000;text-align:right;background: {{$po->bg}};">{{ $po->value }}</td>
-                <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->po_ex_fty }}</td>
-                <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->invoice_ex_fty }}</td>
-                <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->expected_dt }}</td>
-                <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->bl_date }}</td>
-                <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->rdt }}</td>
-                <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->invoice_no }}</td>
-                <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->buyer_ageing }}</td>
-                <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->status }}</td>
-            @endforeach
-            <tr class="bg-primary text-white">
-                <th colspan="9" style="border: 1px solid #000;text-align: right;"><b>Total</b></th>
-                <th style="border: 1px solid #000;text-align: center;"><b>{{$data['total_qty']}}</b></th>
-                <th style="border: 1px solid #000;text-align: right;"></th>
-                <th style="border: 1px solid #000;text-align: right;"><b>{{$data['total_value']}}</b></th>
-                <th colspan="8" style="border: 1px solid #000;text-align: right;"></th>
+        @foreach($data['po_confirm_data'] as $key => $mData)
+            <tr>
+                <td colspan="24" style="margin:4px 10px; font-weight: bold; text-align: left;font-size:13px;"><b>{{  $key }} Stage Details</b></td>
             </tr>
+            <tr>
+                <td style="text-align:center;border: 1px solid #000;"><b>UNIT</b></td>
+                <td style="text-align:center;border: 1px solid #000;"><b>BUYER</b></td>
+                <td style="text-align:center;border: 1px solid #000;"><b>BANK</b></td>
+                <td style="text-align:center;border: 1px solid #000;"><b>FILE NO</b></td>
+                <td style="text-align:center;border: 1px solid #000;"><b>AS UNIT</b></td>
+                <td style="text-align:center;border: 1px solid #000;"><b>CONTRACT NO</b></td>
+                <td style="text-align:center;border: 1px solid #000;"><b>ORDER NO</b></td>
+                <td style="text-align:center;border: 1px solid #000;"><b>PO NO</b></td>
+                <td style="text-align:center;border: 1px solid #000;"><b>COUNTRY</b></td>
+                <td style="text-align:center;border: 1px solid #000;"><b>PO QTY</b></td>
+                <td style="text-align:center;border: 1px solid #000;"><b>Inv QTY</b></td>
+                <td style="text-align:center;border: 1px solid #000;"><b>Short Qty</b></td>
+                <td style="text-align:center;border: 1px solid #000;"><b>Excess  Qty</b></td>
+                <td style="text-align:center;border: 1px solid #000;"><b>PRICE</b></td>
+                <td style="text-align:center;border: 1px solid #000;"><b>VALUE</b></td>
+                <td style="text-align:center;border: 1px solid #000;"><b>PO EX-FTY DATE</b></td>
+                <td style="text-align:center;border: 1px solid #000;"><b>ACT. EX-FTY DATE</b></td>
+                <td style="text-align:center;border: 1px solid #000;"><b>EXPECTED DATE</b></td>
+                <td style="text-align:center;border: 1px solid #000;"><b>BL DATE</b></td>
+                <td style="text-align:center;border: 1px solid #000;"><b>RDT</b></td>
+                <td style="text-align:center;border: 1px solid #000;"><b>INVOICE NO.</b></td>
+                <td style="text-align:center;border: 1px solid #000;"><b>BUYER AGEING</b></td>
+                <td style="text-align:center;border: 1px solid #000;"><b>PO STATUS</b></td>
+                <td style="text-align:center;border: 1px solid #000;"><b>STATUS</b></td>
+            </tr>
+            @if (count($mData) > 0)
+                @foreach ($mData['data'] as $i => $po)
+                <tr style="background: {{$po->bg}};">
+                    <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->unit }}</td>
+                    <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->buyer }}</td>
+                    <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->bank }}</td>
+                    <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->file_no }}</td>
+                    <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->file_unit }}</td>
+                    <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->contract_no }}</td>
+                    <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->order_code }}</td>
+                    <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->po_no }}</td>
+                    <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->cnt_name }}</td>
+                    <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->actual_po_qty }}</td>
+                    <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->po_qty }}</td>
+                    <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">
+                        {{ ($po->actual_po_qty - $po->po_qty) > 0?($po->actual_po_qty - $po->po_qty):0 }}
+                    </td>
+                    <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">
+                        {{ ($po->po_qty - $po->actual_po_qty) > 0?($po->po_qty - $po->actual_po_qty):0 }}
+                    </td>
+                    <td style="border: 1px solid #000;text-align:right;background: {{$po->bg}};">{{ $po->selling_fob }}</td>
+                    <td style="border: 1px solid #000;text-align:right;background: {{$po->bg}};">{{ $po->value }}</td>
+                    <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->po_ex_fty }}</td>
+                    <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->invoice_ex_fty }}</td>
+                    <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->expected_dt }}</td>
+                    <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->bl_date }}</td>
+                    <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->rdt }}</td>
+                    <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->invoice_no }}</td>
+                    <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->buyer_ageing }}</td>
+                    <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">
+                        {{ $po->po_month_status }}
+                        @if(($po->actual_po_qty - $po->po_qty) > 0)
+                            Short
+                        @elseif(($po->po_qty - $po->actual_po_qty) > 0)
+                            Excess
+                        @endif
+                    </td>
+                    <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->status }}</td>
+                @endforeach
+                <tr class="bg-primary text-white">
+                    <th colspan="9" style="border: 1px solid #000;text-align: right;"><b>Total</b></th>
+                    <th style="border: 1px solid #000;text-align: center;"><b>{{$mData['total_qty']}}</b></th>
+                    <th colspan="4" style="border: 1px solid #000;text-align: right;"></th>
+                    <th style="border: 1px solid #000;text-align: right;"><b>{{$mData['total_value']}}</b></th>
+                    <th colspan="8" style="border: 1px solid #000;text-align: right;"></th>
+                </tr>
 
-        @endif
+            @endif
+        @endforeach
     </tbody>
 </table>
 @elseif ($input['report_type'] == 'receivable_vs_shipped')

@@ -59,17 +59,17 @@
 </table>
 <table class="table table-responsive table-bordered  " id="orderListTable" style= "width:100%;">
     <thead>
-        
+
       <th width="30%" class="">
-        <div class="custom-control custom-checkbox custom-checkbox-color-check">
+
+      <div class="custom-control custom-checkbox custom-checkbox-color-check">
             {{-- <input type="checkbox" class="custom-control-input bg-success" id="select_all" onchange="check_all()"> --}}
             <input type="checkbox" class="custom-control-input bg-success" id="checkAll" onchange="check_all()">
             <label class="custom-control-label" for="checkAll">Check All</label>
-        </div>
-         Order No 
+        </div>   Order No
       </th>
-      <th width="10%" class="">Style</th>
-      <th width="10%" class="">
+      <th width="10%" class="">Style</        th>
+      <th width ="10%" class="">
         Brand
       </th>
       <th width=10%" class="">
@@ -89,15 +89,16 @@
     </thead>
     <tbody id="order_info">
 
-      
 
-      @foreach ($orderList as $value) 
+
+      @foreach ($orderList as $value)
 
       <tr class="add">
+
               <td>
-                <input name="selected_item[]" type="checkbox" value="{{$value->order_id}}" class="ace col-sm-2 checkbox-input select_data" @if(in_array($value->order_id,$amendOderList)) checked @endif>
-                <span class="lbl">&nbsp;&nbsp;{{$value->order_code}}</span>
-                <input type="hidden" class="qty" value="{{$value->order_qty}}">
+
+              <input name="selected_item[]" type="checkbox" value="{{$value->order_id}}" class="ace col-sm-2 checkbox-input select_data" @if(in_array($value->order_id,$amendOderList)) checked @endif>  <span class="lbl">&nbsp;&nbsp;{{$value->order_code}}</span>
+                <input                 type="hidden" class="qty" value="{{$value->order_qty}}">
                 <input type="hidden" class="destination" value="{{!empty($value->destination)?$value->destination:$common_destination}}">
                 <input type="hidden" class="additional_cost" value="{{$value->additional_cost}}">
                 <input type="hidden" class="fob" value=" {{$value->agent_fob}} ">
@@ -113,10 +114,10 @@
                 <input type="hidden" class="ord_fabric_art_name" value=" {{$value->fabric_art_name}} ">
                 <input type="hidden" class="ord_type" value=" {{$value->order_type}} ">
                 <input type="hidden" class="order_type_text" value=" {{$value->order_type_text}} ">
-                
+
               </td>
               <td>
-                <span class="lbl"> {{$value->style_no}} </span>
+                <span class="lbl" style="white-sp                e_no}} </span>
               </td>
               <td>
                 <span class="lbl"> {{$value->br_name}} </span>

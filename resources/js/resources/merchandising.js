@@ -80,3 +80,6 @@ Vue.component('debit-note', require('./../components/Merch/DebitNote/Index.vue')
 
 // order reconciliation
 Vue.component('order-reconciliation', require('./../components/Merch/reconciliation/Index.vue').default);
+
+//courier sample document
+Vue.component('sample-courier-document', require('./../components/Merch/SampleCourier/DocumentList.vue').default);

@@ -38,6 +38,11 @@ class EntryItem extends Model
         return $this->belongsTo(CostCentre::class);
     }
 
+    public function subCostCenter()
+    {
+        return $this->belongsTo(CostCentre::class);
+    }
+
     public function chartOfAccount()
     {
         return $this->belongsTo(ChartOfAccount::class);

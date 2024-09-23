@@ -54,7 +54,7 @@ class FabricInitialInventoryController extends Controller
         $data['supplier'] = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
         $data['uom'] = collect(uom_by_id())->pluck('measurement_short_name', 'id');
 
-
+        $data['packing_draft_status'] = auth()->user()->can('Packing Draft');
         return view('store_inventory/fabric_initial_inventory', compact('data'));
     }
 
@@ -518,5 +518,28 @@ class FabricInitialInventoryController extends Controller
         $filename .= $rolls_data->first()->package;
         $filename .= '.xlsx';
         return Excel::download(new HeadCut($rolls_data), $filename);
+    }
+
+    public function packingDraft(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            // check bin
+            $checkBin = DB::table('mbm_store_inventory.st_inventory')
+                ->where('gate_in_id', $request->id)
+                ->exists();
+            if($checkBin){
+                $data['message'] = 'This challan already bin';
+                return $data;
+            }
+            DB::table('mbm_store_inventory.gate_in')
+                ->where('id', $request->id)
+                ->update(['packing_status'=>1]);
+            $data['type'] = 'success';
+            $data['message'] = 'Successfully updated';
+        } catch (Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
     }
 }

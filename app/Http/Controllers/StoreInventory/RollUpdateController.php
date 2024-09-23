@@ -708,13 +708,19 @@ class RollUpdateController extends Controller
                     $roll->order_filter = '(Blank)';
                 }
                 $addColorName = $roll->aw_clr_addt_name != null?' ('.$roll->aw_clr_addt_name.')':null;
+                $roll->group_name = ($roll->group_name == '' || $roll->group_name == null)?null:$roll->group_name;
                 $roll->group_filter = $roll->group_name ?? '(Blank)';
+                $roll->shade = ($roll->shade == '' || $roll->shade == null)?null:$roll->shade;
                 $roll->shade_filter = $roll->shade ?? '(Blank)';
+                $roll->shrinkage_group = ($roll->shrinkage_group == '' || $roll->shrinkage_group == null)?null:$roll->shrinkage_group;
                 $roll->shrinkage_filter = $roll->shrinkage_group ?? '(Blank)';
-                $roll->cutable_witdh_filter = $roll->cutable_witdh ?? '(Blank)';
+                
+                $roll->remarks = ($roll->remarks == '' || $roll->remarks == null)?null:$roll->remarks;
                 $roll->remarks_filter = $roll->remarks ?? '(Blank)';
+                $roll->aw_clr_name = ($roll->aw_clr_name == '' || $roll->aw_clr_name == null)?null:$roll->aw_clr_name;
                 $roll->color_filter = $roll->aw_clr_name ?? '(Blank)';
                 $roll->full_color = $roll->color_filter.$addColorName;
+                $roll->act_width = ($roll->act_width == '' || $roll->act_width == null)?null:$roll->act_width;
                 $roll->width_filter = $roll->act_width ?? '(Blank)';
                 
                 $order = $orderPoData->get($roll->order_id, '');
@@ -774,7 +780,7 @@ class RollUpdateController extends Controller
             $result['orderData'] = collect($orderInfo)->keyBy('order_id')->values()->toArray();
             $result['orderList'] = collect($rolls)->pluck('order_filter')->unique()->values()->toArray();
             
-            $result['widthList'] = collect($rolls)->pluck('width_filter')->unique()->values()->toArray();
+            $result['widthList'] = collect($rolls)->sortBy('width_filter')->pluck('width_filter')->unique()->values()->toArray();
             // $result['widthList'] = collect($rolls)->groupBy('width_filter', true)->map(function($clr, $ck){
             //     $c = (object)[];
             //     $c->label = $ck;
@@ -898,7 +904,7 @@ class RollUpdateController extends Controller
 
             $result['rolls'] = $rolls->values()->all();
             $result['shadeList'] = collect($result['rolls'])->sortBy('shade_filter')->pluck('shade_filter')->unique()->values()->toArray()??[];
-            $result['widthList'] = collect($result['rolls'])->pluck('width_filter')->unique()->values()->toArray()??[];
+            $result['widthList'] = collect($result['rolls'])->sortBy('width_filter')->pluck('width_filter')->unique()->values()->toArray()??[];
             // $result['widthList'] = collect($result['rolls'])->groupBy('width_filter', true)->map(function($clr, $ck){
             //     $c = (object)[];
             //     $c->label = $ck;

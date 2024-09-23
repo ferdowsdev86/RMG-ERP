@@ -144,7 +144,9 @@
                                                 <template v-if="po_expand">
                                                     <tr  v-for="(pitem,i) in Object.values(item.po_sizes)" :key="i+'_extra'">
                                                         <td class="text-center" style="background:#ffd68b;">{{ i+1 }}</td>
-                                                        <td  style="background:#ffd68b;">{{ pitem.po_no }}</td>
+                                                        <td  style="background:#ffd68b;">
+                                                            {{ pitem.ref_po_no != null?pitem.ref_po_no:pitem.po_no }}
+                                                        </td>
                                                         <td v-for="(size,j) in pitem.sizes" :key="i+'_'+j" class="text-center" style="background:#ffebc7;">
                                                         {{size.size_extra_qty}}
                                                         </td>

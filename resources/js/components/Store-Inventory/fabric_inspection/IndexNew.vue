@@ -58,7 +58,7 @@
                             <button type="button" class="btn btn-primary btn-sm ml-2 text-white" v-if="checkedOrds.length > 0"><i class="las la-clipboard-list btn text-green"></i> Shade Shrinkage</button>
                         </div> -->
                         <div class="col-sm-12 col-md-6">
-                            <a href="javascript:void(0)" class="btn btn-primary btn-sm ml-2 text-white" @click="groupShadeSirinkage ? disableGrpShadeShrinkage() : eableGrpShadeShrinkage()"><i class="las la-layer-group"></i> {{ groupShadeSirinkage ? 'Back Group Shade Shrinkage' : 'Group Shade Shrinkage' }} </a>
+                            <!-- <a href="javascript:void(0)" class="btn btn-primary btn-sm ml-2 text-white" @click="groupShadeSirinkage ? disableGrpShadeShrinkage() : eableGrpShadeShrinkage()"><i class="las la-layer-group"></i> {{ groupShadeSirinkage ? 'Back Group Shade Shrinkage' : 'Group Shade Shrinkage' }} </a> -->
                             <div class="form-group has-search" style="width: 300px; float: right; position: relative;">
                                 <span class="fa fa-search form-control-feedback" style="position: absolute; top: 12px; right: 12px;"></span>
                                 <input type="search" class="form-control border-primary search-input filter-input" @input.prevent="search($event.target.value)"

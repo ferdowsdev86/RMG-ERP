@@ -101,7 +101,10 @@ class TransferInventoryService
 
     public function show(int $id)
     {
-        $challan = DB::table('mbm_store_inventory.transfer_challans')->where('id',$id)->first();
+        $challan = DB::table('mbm_store_inventory.transfer_challans as c')
+        ->join('mbm_store_inventory.gate_in as g','c.gi_id','g.id')
+        ->selectRaw("c.*,g.challan_no as store_challan_no")
+        ->where('c.id',$id)->first();
         $challan->challan_date = date('d-M-y h:iA',strtotime($challan->challan_date));
         $challan->rolls  = collect(DB::table('mbm_store_inventory.transfer_challan_rolls as tcr')
                         ->join('mbm_store_inventory.fabric_color_rolls as fcr','tcr.fcr_id','fcr.id')

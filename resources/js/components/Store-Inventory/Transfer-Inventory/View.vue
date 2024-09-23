@@ -96,7 +96,11 @@
                             <tr>
                                 <td style="font-weight: 800;">
                                     Challan No :
-                                    {{ item.gate_in_challan }}
+                                    {{ item.challan_no }}
+                                </td>
+                                <td style="font-weight: 800;">
+                                    Transferred Challan No :
+                                    {{ item.store_challan_no }}
                                 </td>
                                 <td>
                                     Driver Name :

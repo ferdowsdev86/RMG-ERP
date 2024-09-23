@@ -3923,16 +3923,19 @@ class ManagementReportBuilderController extends Controller
             $po_data->short_value = 0;
             $po_data->excess_qty = 0;
             $po_data->excess_value = 0;
+            $po_data->ship_status = 'regular';
+            $po_data->actual_po_qty = $po_data->qty;
             if($po_data->check_qty > 0){
                 $po_data->short_qty = $po_data->check_qty;
                 $po_data->short_value = number_format($po_data->short_qty*$po_data->selling_fob,2,'.','');
-                $po_data->actual_po_qty = $po_data->qty;
+                // $po_data->ship_status = 'short';
                 // $po_data->qty = $po_data->check_qty;
                 $po_data->table_sl = 0;
             }else{
                 $po_data->excess_qty = abs($po_data->check_qty);
                 $po_data->excess_value = number_format($po_data->excess_qty*$po_data->selling_fob,2,'.','');
                 $po_data->table_sl = 0;
+                // $po_data->ship_status = 'excess';
             }
             
 
@@ -3996,42 +3999,43 @@ class ManagementReportBuilderController extends Controller
         $shortQty = $exportPo->where('check_qty', '>', 0)->sum('short_qty');
         $shortValue = $exportPo->where('check_qty', '>', 0)->sum('short_value');
         $shortData = $exportPo->where('check_qty', '>', 0);
-        $shortData = collect($shortData)->map(function($q){
+        $shortReplaceData = collect($shortData)->map(function($q){
             $q->qty = $q->short_qty;
+            $q->ship_status = 'short';
             return $q;
         });
-        // dd($shortData);
         // po stage
         $poStageQty = ($shortQty + $remainingPoQty);
         $poStageValue = ($remainingPoValue + $shortValue);
-        if(count($shortData) > 0 && count($remainingPoData) > 0){
-            $poData = array_merge($remainingPoData->toArray(), $shortData->toArray());
-        }else if(count($shortData) > 0){
-            $poData = $shortData;
-        }else{
-            $poData = $remainingPoData;
-        }
+        
+        $poData = count($shortReplaceData) > 0 
+            ? array_merge($remainingPoData->toArray(), $shortReplaceData->toArray()) 
+            : $remainingPoData->toArray();
         $poDataQty = collect($poData)->sum('qty')??0;
         
         $poDataValue = ($remainingPoValue+$shortValue)??0;
-        $preMonthExportedQty = collect($remainingPoData)->where('po_month_status', 'previous')->sum('qty');
-        $nextMonthExportedQty = collect($remainingPoData)->where('po_month_status', 'next')->sum('qty');
-        $currentMonthExportedQty = collect($remainingPoData)->where('po_month_status', 'current')->sum('qty');
+        $preMonPoData = collect($remainingPoData)->where('po_month_status', 'previous');
+        $preMonthExportedQty = $preMonPoData->sum('qty');
+        $nextMonPoData = collect($remainingPoData)->where('po_month_status', 'next');
+        $nextMonthExportedQty = $nextMonPoData->sum('qty');
+        $currentMonPoData = collect($remainingPoData)->where('po_month_status', 'current');
+        $currentMonthExportedQty = $currentMonPoData->sum('qty');
         
         // export 
         $exportQty = $exportPo->sum('po_qty');
         $exportValue = $exportPo->sum('value');
         // $invoiceS,tageQty = $exportQty - $excessQty;
-        
-        $noBlQty = collect($exportPo)->whereNotBetween('bl_expected_dt', [$from_date,$to_date])->sum('po_qty')??0;
-        $noBlValue = collect($exportPo)->whereNotBetween('bl_expected_dt', [$from_date,$to_date])->sum('value')??0;
+        $invCurrentData = collect($exportPo)->whereNotBetween('bl_expected_dt', [$from_date,$to_date]);
+        $noBlQty = $invCurrentData->sum('po_qty')??0;
+        $noBlValue = $invCurrentData->sum('value')??0;
         $invoiceStageQty = $noBlQty - $excessQty;
         // bl
         $blPo = collect($exportPo)->whereBetween('bl_expected_dt', [$from_date,$to_date]);
         $blQty = $blPo->sum('po_qty');
 
-        $blStageQty = collect($blPo)->whereNotBetween('rdt', [$from_date,$to_date])->sum('po_qty')??0;
-        $blStageValue = collect($blPo)->whereNotBetween('rdt', [$from_date,$to_date])->sum('value')??0;
+        $blCurrentData = collect($blPo)->whereNotBetween('rdt', [$from_date,$to_date]);
+        $blStageQty = $blCurrentData->sum('po_qty')??0;
+        $blStageValue = $blCurrentData->sum('value')??0;
         // rdt
         $rdtPo = collect($blPo)->whereBetween('rdt', [$from_date,$to_date]);
         // dd($rdtPo);
@@ -4059,7 +4063,21 @@ class ManagementReportBuilderController extends Controller
             'total_qty' => $exportQty,
             'total_value' => $exportValue,
         ];
+        $data['details_data'] = [
+            // 'total_value' => round($totalValue),
+            // 'total_rim_received_value' => round($totalRimValue, 2),
+            // 'total_qty' => round($poQty),
+            'po_short_data' => $shortData,
+            'po_stage_current_data' => $currentMonPoData,
+            'po_stage_previous_data' => $preMonPoData,
+            'po_stage_next_data' => $nextMonPoData,
+            
+            'invoice_stage_data' => $invCurrentData,
 
+            'bl_stage_data' => $blCurrentData,
+            
+            'received_stage_data' => $rdtPo,
+        ];
         $data['summary'] = [
             'total_value' => round($totalValue),
             'total_rim_received_value' => round($totalRimValue, 2),
@@ -4072,7 +4090,6 @@ class ManagementReportBuilderController extends Controller
             'po_stage_short_value' => round($shortValue,2),
             'po_stage_value' => round($poStageValue, 2),
             'po_stage_percent' => ($poStageQty > 0 && $poQty > 0)?round(($poStageQty/$poQty)*100, 2):0,
-            'po_short_data' => $shortData,
             'invoice_stage_qty' => round($noBlQty),
             'invoice_stage_without_excess_qty' => round($invoiceStageQty),
             'invoice_stage_excess_qty' => round($excessQty),
@@ -4089,7 +4106,7 @@ class ManagementReportBuilderController extends Controller
             'due_rim_value' => round($dueRimValue, 2),
             'advance_rim_value' => round($advanceRimValue, 2),
         ];
-        // dd($data['summary'], $data['master_data']);
+        // dd($data['details_data']); 
         $data['total_qty']   = collect($data['master_data'])->sum('po_qty');
         $data['total_value'] = number_format(collect($data['master_data'])->sum('value'),2,'.','');
         $data['run_time']   = date('l, M d Y').' '.date('h:i A');

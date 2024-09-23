@@ -1047,13 +1047,13 @@
                     <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->order_code }}</td>
                     <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->po_no }}</td>
                     <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->cnt_name }}</td>
-                    <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->qty }}</td>
+                    <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->actual_po_qty }}</td>
                     <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->po_qty }}</td>
                     <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">
-                        {{ ($po->qty - $po->po_qty) > 0?($po->qty - $po->po_qty):0 }}
+                        {{ ($po->actual_po_qty - $po->po_qty) > 0?($po->actual_po_qty - $po->po_qty):0 }}
                     </td>
                     <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">
-                        {{ ($po->po_qty - $po->qty) > 0?($po->po_qty - $po->qty):0 }}
+                        {{ ($po->po_qty - $po->actual_po_qty) > 0?($po->po_qty - $po->actual_po_qty):0 }}
                     </td>
                     <td style="border: 1px solid #000;text-align:right;background: {{$po->bg}};">{{ $po->selling_fob }}</td>
                     <td style="border: 1px solid #000;text-align:right;background: {{$po->bg}};">{{ $po->value }}</td>
@@ -1066,9 +1066,9 @@
                     <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">{{ $po->buyer_ageing }}</td>
                     <td style="border: 1px solid #000;text-align: center;background: {{$po->bg}};">
                         {{ $po->po_month_status }}
-                        @if(($po->qty - $po->po_qty) > 0)
+                        @if(($po->actual_po_qty - $po->po_qty) > 0)
                             Short
-                        @elseif(($po->po_qty - $po->qty) > 0)
+                        @elseif(($po->po_qty - $po->actual_po_qty) > 0)
                             Excess
                         @endif
                     </td>

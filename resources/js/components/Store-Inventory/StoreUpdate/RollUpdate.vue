@@ -264,7 +264,7 @@
                                                 <i @click="toggleFilterModal('orders', result.orderList, $event)" class="las la-filter f-16"></i>
                                             </b>
                                         </th>
-                                        <th class="vertical-align" width="100">
+                                        <th class="vertical-align" width="110">
                                             <!-- <v-select v-model="search.shrinkages" @input="onChangeSearch()" multiple :options="result.shrinkageList" :reduce="item=>item" id="shrinkages" placeholder="Shrinkage"></v-select> -->
                                             
                                             <b :class="search.shrinkages != null && search.shrinkages.length > 0?'text-success':'text-default'">
@@ -281,6 +281,7 @@
                                             </b>
                                         </th>
                                         <th class="vertical-align" width="50">Yds</th>
+                                        <th class="vertical-align" width="80">B/Width</th>
                                         <!-- <th class="vertical-align" width="80">C/Width</th> -->
                                         <th class="vertical-align" width="100">
                                             <!-- <v-select v-model="search.widths" multiple @input="onChangeSearch()" :options="result.widthList" label="label" :reduce="(wid) =>wid.value" id="widths" placeholder="A/Width"></v-select> -->
@@ -290,8 +291,6 @@
                                                 <i @click="toggleFilterModal('widths', result.widthList, $event)" class="las la-filter f-16"></i>
                                             </b>
                                         </th>
-                                        
-                                        <th class="vertical-align" width="80">B/Width</th>
                                         <!-- <th class="vertical-align" width="150">Color</th> -->
                                         <th class="vertical-align" width="180">
                                             <v-select v-model="search.child_colors" multiple @input="onChangeSearch()" :options="result.colorList" label="label" :reduce="(clr) =>clr.value" id="child_clr_id" placeholder="Search Color ..."></v-select>
@@ -336,8 +335,8 @@
                                             <td class="text-center">{{ roll.shrinkage_group }}</td>
                                             <td class="text-center">{{ roll.shade }}</td>
                                             <td class="text-center">{{ roll.act_yds }}</td>
-                                            <td class="text-center">{{ roll.act_width }}</td>
                                             <td class="text-center">{{ roll.inv_width }}</td>
+                                            <td class="text-center">{{ roll.act_width }}</td>
                                             <td class="text-center">{{ roll.color_name }}</td>
                                             <td class="text-center">{{ roll.art_name }}</td>
                                             <td class="text-center">{{ roll.group_name }}</td>
@@ -449,7 +448,7 @@
                 Loading ...
             </div>
             <div v-else class="filter-modal-content">
-                <b class="text-center text-capitalize"> {{ filter_modal.column }} </b>
+                <b class="text-center text-capitalize"> {{ filter_modal.column == 'widths'?'Actual Width':filter_modal.column }} </b>
 
                 <!-- Search Bar -->
                 <div class="search-container">

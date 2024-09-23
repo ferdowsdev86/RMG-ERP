@@ -640,6 +640,11 @@ class ShadeShrinkageController extends Controller
             } else {
                 $q->wash_data = $child->values();
             }
+
+            $_x = collect($q->wash_data->first());
+            
+            $q->length_1 = $_x['length_1'];
+            $q->width_1 = $_x['width_1'];
             
 
             // $q->article = $ordWiseInfo[$q->order_id]->art_name??0;
@@ -685,37 +690,88 @@ class ShadeShrinkageController extends Controller
         // dd($data['inspection_data']);
         $length_1 = [];
         $width_1 = [];
-        $data['filters'] = [
-            'rolls' => $data['inspection_data']->pluck('roll_no')->unique()->map(function ($x) {
-                return [
-                    'label' => $x,
-                    'value' => $x
-                ];
-            })->filter()->toArray(),
-            'shrinkage_group' => $data['inspection_data']->pluck('shrinkage_group')->unique()->map(function ($x) {
-                return [
-                    'label' => $x,
-                    'value' => $x
-                ];
-            })->filter()->toArray(),
-            'shade' => $data['inspection_data']->pluck('shade')->unique()->map(function ($x) {
-                return [
-                    'label' => $x,
-                    'value' => $x
-                ];
-            })->filter()->toArray(),
-            'aw_clr_addt_name' => $data['inspection_data']->pluck('aw_clr_addt_name')->unique()->map(function ($x) {
-                return [
-                    'label' => $x,
-                    'value' => $x
-                ];
-            })->filter()->toArray(),
-            'art_name' => $data['inspection_data']->pluck('art_name')->unique()->map(function ($x) {
-                return [
-                    'label' => $x,
-                    'value' => $x
-                ];
-            })->toArray(),
+        $forFilter = $data['inspection_data'];
+
+        $_washs = [];
+        $forFilter->map(function ($roll) use (&$_washs) {
+            // dd($roll['wash_data']);
+            return collect($roll->wash_data)->map(function ($r) use (&$_washs) {
+                $_washs[] = $r;
+            });
+        });
+
+        // $data['filters']['rolls'] = [
+        //     'value' => '',
+        //     'label' => 'Select a roll'
+        // ];
+        // $data['filters']['shrinkage_group'] = [
+        //     'value' => '',
+        //     'label' => 'Select a shrinkage group'
+        // ];
+        // $data['filters']['shade'] = [
+        //     'value' => '',
+        //     'label' => 'Select a shade'
+        // ];
+        // $data['filters']['aw_clr_addt_name'] = [
+        //     'value' => '',
+        //     'label' => 'Select a color'
+        // ];
+        // $data['filters']['art_name'] = [
+        //     'value' => '',
+        //     'label' => 'Select an article'
+        // ];
+        // $data['filters']['length_1'] = [
+        //     'value' => '',
+        //     'label' => 'Select a length'
+        // ];
+        // $data['filters']['width_1'] = [
+        //     'value' => '',
+        //     'label' => 'Select a width'
+        // ];
+
+        
+        $data['filters']['rolls'] = $forFilter->pluck('roll_no')->unique()->map(function ($x) {
+            return [
+                'label' => $x,
+                'value' => $x
+            ];
+        })->filter()->toArray();
+        $data['filters']['shrinkage_group'] = $forFilter->pluck('shrinkage_group')->unique()->map(function ($x) {
+            return [
+                'label' => is_null($x) ? '(blank)' : $x,
+                'value' => is_null($x) ? '' : $x
+            ];
+        })->filter()->toArray();
+        $data['filters']['shade'] = $forFilter->pluck('shade')->unique()->map(function ($x) {
+            return [
+                'label' => is_null($x) ? '(blank)' : $x,
+                'value' => is_null($x) ? '' : $x
+            ];
+        })->filter()->toArray();
+        $data['filters']['aw_clr_addt_name'] = $forFilter->pluck('aw_clr_addt_name')->unique()->map(function ($x) {
+            return [
+                'label' => is_null($x) ? '(blank)' : $x,
+                'value' => is_null($x) ? '' : $x
+            ];
+        })->filter()->toArray();
+        $data['filters']['art_name'] = $forFilter->pluck('art_name')->unique()->map(function ($x) {
+            return [
+                'label' => is_null($x) ? '(blank)' : $x,
+                'value' => is_null($x) ? '' : $x
+            ];
+        })->toArray();
+        $data['filters']['length_1'] = collect($_washs)->pluck('length_1')->unique()->map(function ($x) {
+            return [
+                'label' => is_null($x) ? '(blank)' : $x,
+                'value' => is_null($x) ? '' : $x
+            ];
+        })->toArray();
+        $data['filters']['width_1'] = collect($_washs)->pluck('width_1')->unique()->map(function ($x) {
+            return [
+                'label' => is_null($x) ? '(blank)' : $x,
+                'value' => is_null($x) ? '' : $x
+            ];
+        })->toArray();
             // 'length_1' => $data['inspection_data']->map(function ($roll) use ($length_1) {
             //     return $roll->wash_data->map(function ($ws)  use ($length_1) {  
             //         if ($ws->length_1) {
@@ -730,12 +786,14 @@ class ShadeShrinkageController extends Controller
             //         }
             //     });
             // }),
-        ];
+        // ];
+
         $data['filters']['rolls'] = array_values($data['filters']['rolls']);
         $data['filters']['shrinkage_group'] = array_values($data['filters']['shrinkage_group']);
         $data['filters']['shade'] = array_values($data['filters']['shade']);
         $data['filters']['aw_clr_addt_name'] = array_values($data['filters']['aw_clr_addt_name']);
         $data['filters']['art_name'] = array_values($data['filters']['art_name']);
+        // dd($data['filters']);
         // dd($data['filters']['length_1']);
         // $data['filters']['length_1'] = array_values($data['filters']['length_1']);
         // $data['filters']['width_1'] = array_values($data['filters']['width_1']);

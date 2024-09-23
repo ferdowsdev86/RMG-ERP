@@ -24,6 +24,7 @@
                                         <template v-if="data.length > 0">
                                             <thead>
                                                 <tr>
+                                                    <th>Unit</th>
                                                     <th>Roll No.</th>
                                                     <th>Challan No.</th>
                                                     <th>Gate IN</th>
@@ -37,6 +38,7 @@
                                             </thead>
                                             <tbody>
                                                 <tr v-for="(d, k) in data" :key="k">
+                                                    <td>{{ d.unit }}</td>
                                                     <td><span style="cursor: pointer;" @click="copyContent('roll_no', d)">{{ d.roll_no }}</span></td>
                                                     <td><span style="cursor: pointer;" @click="copyContent('challan_no', d)">{{ d.challan_no }}</span></td>
                                                     <td><span style="cursor: pointer;" @click="copyContent('gate_in_code', d)">{{ d.gate_in_code }}</span></td>

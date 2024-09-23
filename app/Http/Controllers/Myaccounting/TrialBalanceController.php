@@ -52,7 +52,13 @@ class TrialBalanceController extends Controller
 
         // Fetch transactions within the period
         $transactions = DB::table('pms.chart_of_accounts as coa')
-            ->select('coa.id', 'coa.name', 'coa.code')
+            ->select(
+                'coa.id', 
+                'coa.name', 
+                'coa.code',
+                DB::raw("SUM(case when ei.debit_credit = 'D' then ei.amount else 0 end) as debit"),
+                DB::raw("SUM(case when ei.debit_credit = 'C' then ei.amount else 0 end) as credit")
+            )
             ->leftJoin('pms.entry_items as ei', 'coa.id', 'ei.chart_of_account_id')
             ->leftJoin('pms.entries as e','ei.entry_id', 'e.id')
             ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', 'cc.id')
@@ -60,8 +66,6 @@ class TrialBalanceController extends Controller
             ->when(!empty($unit_id) && $unit_id != -1,function($q) use ($unit_id){
                 $q->where('cc.hr_unit_id',$unit_id);
             })
-            ->selectRaw('SUM(IF(ei.debit_credit = "D", ei.amount, 0)) as debit')
-            ->selectRaw('SUM(IF(ei.debit_credit = "C", ei.amount, 0)) as credit')
             ->groupBy('coa.id', 'coa.name', 'coa.code')
             ->get()
             ->keyBy('id');

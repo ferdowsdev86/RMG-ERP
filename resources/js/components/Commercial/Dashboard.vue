@@ -1,24 +1,34 @@
 <template>
-    <div class="content">
-        <button type="button" id="xys" @click="xyz()">Click</button>
-        <input type="text" v-if="flag" />
+    <div>
+        <div class="panel">
+            <div class="panel-body">
+                <div class="d-flex flex-wrap justify-content-start">
+                    <POShipmentDateFailed />
+                    <PaymentOverDue />
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
 <script>
+import POShipmentDateFailed from "../Common/POShipmentDateFailed.vue";
+import PaymentOverDue from "../Common/PaymentOverDue.vue";
 export default {
-    name: "Dashboard",
+    name: "CommercialDashboard",
+    components: {
+        POShipmentDateFailed,
+        PaymentOverDue
+    },
     data() {
         return {
-            flag:false
+
         };
     },
 
     computed: {},
     methods: {
-        xyz(){
-            this.flag = true;
-        }
+
 
     },
     mounted() {

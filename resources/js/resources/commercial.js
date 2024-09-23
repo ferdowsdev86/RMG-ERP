@@ -1,6 +1,6 @@
 window.Vue = require('vue');
 
-Vue.component('aminul', require('./../components/Commercial/Dashboard.vue').default);
+Vue.component('commercial-dashboard', require('./../components/Commercial/Dashboard.vue').default);
 Vue.component('bank-type', require('./../components/Commercial/Setup/BankType.vue').default);
 Vue.component('btb-from-date', require('./../components/Commercial/Setup/BtbFromDate.vue').default);
 Vue.component('cash-incentive-country', require('./../components/Commercial/Setup/CashIncentiveCountry.vue').default);

@@ -1500,8 +1500,8 @@
                 }
 
             },
-            filterShrinkageGroup(type){
-                if(this.inspection_data.length > 0 && this.inspection_data[0].b_id == '68' && this.inspection_data[0].shrinkage_sheet == '1'){
+            filterShrinkageGroup(type) {
+                if(this.inspection_data.length > 0 && this.inspection_data[0].b_id == '68' && this.shrinkage_sheet == '1'){
                     this.shrinkage_group = Object.values(this.shrinkage_group_data).filter(stage => stage.buyer_id == "68");
                 }else{
                     this.shrinkage_group = Object.values(this.shrinkage_group_data).filter(stage => stage.buyer_id == "0");

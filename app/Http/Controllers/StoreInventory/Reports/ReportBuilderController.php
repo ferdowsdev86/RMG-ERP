@@ -170,12 +170,12 @@ class ReportBuilderController extends Controller
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
                 return response()->json($result);
-            
+
             } elseif ($input['report_type'] == 'erp_stock') {
                 $data = $this->erpStock($input);
                 $result['input'] = $input;
                 $result['data'] = $data;
-                return response()->json($result);    
+                return response()->json($result);
 
             } elseif ($input['report_type'] == 'erp_received') {
                 $data = $this->erp_received_report($input);
@@ -281,16 +281,16 @@ class ReportBuilderController extends Controller
     }
 
     public function erpStock($input)
-    {   
-        $styles = style_by_id();  
+    {
+        $styles = style_by_id();
         $query = DB::table("mbm_store_inventory.st_stocks as s")
                         ->select(
                             "hu.hr_unit_short_name as unit","o.mr_style_stl_id",
-                            "s.item_id", "i.item_name", "i.item_code", "i.mcat_id", "o.order_code as order", "c.clr_name as color", 
-                            "a.art_name as article", "by.b_shortname as buyer", "s.garment_qty", "s.thread_brand", 
+                            "s.item_id", "i.item_name", "i.item_code", "i.mcat_id", "o.order_code as order", "c.clr_name as color",
+                            "a.art_name as article", "by.b_shortname as buyer", "s.garment_qty", "s.thread_brand",
                             "u.measurement_short_name as uom", "s.item_type", "s.acc_type", "s.issued_stock",
-                            's.order_id', 's.item_id', DB::raw('SUM(receive_qty) as receive_qty'), DB::raw('SUM(receive_stock) as receive_stock'), 
-                            DB::raw('SUM(qty) as inventory_qty'), DB::raw('SUM(stock) as stock_qty'), 
+                            's.order_id', 's.item_id', DB::raw('SUM(receive_qty) as receive_qty'), DB::raw('SUM(receive_stock) as receive_stock'),
+                            DB::raw('SUM(qty) as inventory_qty'), DB::raw('SUM(stock) as stock_qty'),
                             DB::raw('SUM(leftover_qty) as leftover_stock'),
                             DB::raw('SUM(issued_qty) as issue_qty'),
                             DB::raw('MAX(approved_consumption) as issue_consumption'),)
@@ -323,7 +323,7 @@ class ReportBuilderController extends Controller
             $styleId = $item->mr_style_stl_id;
             $item->style = isset($styles[$styleId]) ? $styles[$styleId]['stl_no'] : null;
             return $item;
-        });                
+        });
         return $query;
     }
 
@@ -874,7 +874,7 @@ class ReportBuilderController extends Controller
                 $total_point = number_format(($total_defect_points * 3600) / ($total_inspected_yds * $total_avg_width),2,'.','');
 
                 $defect_points = DB::table('mbm_store_inventory.st_defect_point')
-                ->select('id','name')->where('status',1)->orderBy('id','asc')->get();
+                ->select('id','name')->where('status',1)->orderBy('serial','asc')->get();
 
                 $fabric_defects = collect(DB::table('mbm_store_inventory.fabric_four_point_defects')
                                         ->selectRaw('id, gi_id, fcr_id, defect_point_id, first_point,
@@ -976,7 +976,7 @@ class ReportBuilderController extends Controller
             }
 
             $defect_points = DB::table('mbm_store_inventory.st_defect_point')
-                            ->select('id','name')->where('status',1)->orderBy('id','asc')->get();
+                            ->select('id','name')->where('status',1)->orderBy('serial','asc')->get();
 
             $fabric_defects = collect(DB::table('mbm_store_inventory.fabric_four_point_defects')
                             ->selectRaw('id, gi_id, fcr_id, defect_point_id, first_point,
@@ -1584,7 +1584,7 @@ class ReportBuilderController extends Controller
                     ->leftJoin('mr_order_entry as o','o.order_id','sif.order_id')
                     ->leftJoin('mr_material_color as c','sif.aw_clr_id','c.clr_id')
                     // ->whereIn('gi.receiver_unit_id', auth()->user()->unit_permissions())
-                    
+
                     ->when(isset($input['unit_id']), function ($q) use ($input) {
                         $q->where('sif.unit_id', $input['unit_id']);
                     })

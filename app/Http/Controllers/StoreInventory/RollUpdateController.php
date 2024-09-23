@@ -1616,6 +1616,7 @@ class RollUpdateController extends Controller
         $order_clr_info = $request->order_clr_info;
         $seasons = [];
         $data['pc9_color'] = [];
+        $data['orders'] = [];
         // dd($orderIdList);
         collect($orderIdList)->map(function($orderId) use ($order_clr_info, $clrs, &$poData, &$seasons, &$data) {
             collect($clrs)->map(function ($clr) use ($order_clr_info, $orderId, &$poData, &$seasons, &$data) {
@@ -1644,9 +1645,13 @@ class RollUpdateController extends Controller
                         'ex_fty_date' => $order_clr_info[$orderId]['order_delivery_date'] ?? null,
                     ];
                 }
+
+                $data['orders'][] = $order_clr_info[$orderId]['order_code'];
             });
             
         });
+
+        $data['orders'] = implode(', ', null_clean_array(array_unique($data['orders'])));
         
         $data['pc9_color'] = count($data['pc9_color']) > 0 ? implode(', ', $data['pc9_color']) : '';
         // dd($poData);

@@ -9,6 +9,9 @@ Route::group(['prefix' => 'merchandising', 'namespace' => 'Merch'], function () 
     Route::get('/', 'DashboardController@index')->middleware(['permission:Manage Dashboard']);
     // Route::get('/', 'DashboardController@barChart');
 });
+Route::get('dashboard/po-shipment-date-failed','Merch\DashboardController@poShipmentDateFailedList');
+Route::get('dashboard/buyer-payment-overdue','Merch\DashboardController@buyerPaymentOverdue');
+
 Route::group(['prefix' => 'dashboard', 'namespace' => 'Merch'], function () {
     Route::get('unit-wise-summary', 'DashboardController@unit_wise_summary_data');
     Route::get('shipped-target-achieved', 'DashboardController@shipped_target_achieved');
@@ -1218,7 +1221,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
 });
 
 //courier document module start
-Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {    
+Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::get('sample-courier/new-order', 'SampleCourierController@new_order');
     Route::post('sample-courier/order-create', 'SampleCourierController@order_create');
     Route::resource('sample-courier', 'SampleCourierController');

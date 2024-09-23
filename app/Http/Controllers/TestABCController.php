@@ -99,6 +99,27 @@ class TestABCController extends Controller
         // return $this->_newInspectionResultIdToStInspectionFabricTable();
 
         // return $this->_y();
+        // return $this->_shrinkageGroupRefresh();
+    }
+
+    private function _shrinkageGroupRefresh()
+    {
+        $shrinkageGroup = DB::table("mbm_store_inventory.st_shrinkage_group")
+        ->select('unit_id', 'buyer_id', 'group', 'min_length_percentage', 'adjust_length_percentage', 'max_length_percentage', 'min_width_percentage', 'adjust_width_percentage', 'max_width_percentage')
+        ->get()->groupBy(['unit_id', 'buyer_id']);
+        dd($shrinkageGroup);
+
+        $rolls = DB::table("mbm_store_inventory.fabric_color_rolls AS f")
+            ->select('g.id as gi_id', 'f.unit_id', 'g.shrinkage_sheet', 'f.roll_no', 'g.mr_buyer_b_id as buyer_id', 'f.avg_shrinkage_length', 'f.avg_shrinkage_width')
+            ->leftJoin('mbm_store_inventory.gate_in AS g', 'g.id', 'f.gi_id')->get()->groupBy(['unit_id', 'buyer_id']);
+
+        dd($rolls);
+
+        $rolls->map(function ($unitRolls) use ($shrinkageGroup) {
+            $unitRolls->map(function ($roll) use ($shrinkageGroup) {
+                dd($shrinkageGroup[$roll->unit_id]);
+            });
+        });
     }
     
     private function _x () {

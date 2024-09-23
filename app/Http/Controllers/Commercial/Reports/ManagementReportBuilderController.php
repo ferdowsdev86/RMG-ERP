@@ -3519,7 +3519,7 @@ class ManagementReportBuilderController extends Controller
             ->leftJoin('mbmcomm.export_child_po_info as epo','x.po_id','epo.mr_purchase_order_id')
             ->leftJoin('mbmcomm.export_master as e','epo.export_master_id','e.id')
             ->leftJoin('mbmcomm.cm_bank_advice_child as a','e.id','a.export_master_id')
-            ->selectRaw("e.id as export_id, x.po_id,o.unit_id,mb.b_id,x.po_delivery_country as cnt_id,e.dad_status,e.invoice_no,e.invoice_date,epo.value,e.bl_date,a.rdt, a.rim_value,e.ex_factory_date,epo.inv_qty,epo.unit_price,
+            ->selectRaw("e.id as export_id, x.po_id,o.unit_id, o.mr_style_stl_id as stl_id, o.order_qty,mb.b_id,x.po_delivery_country as cnt_id,e.dad_status,e.invoice_no,e.invoice_date,epo.value,e.bl_date,a.rdt, a.rim_value,e.ex_factory_date,epo.inv_qty,epo.unit_price,
             (CASE WHEN mb.b_shortname = 'LEVIS' THEN 'LVI'
                 WHEN mb.b_shortname = 'H&M' THEN 'HNM'
                 WHEN mb.b_shortname = 'G-STAR' THEN 'GST'
@@ -3649,7 +3649,7 @@ class ManagementReportBuilderController extends Controller
             ->leftJoin('mbmcomm.export_child_po_info as epo','x.po_id','epo.mr_purchase_order_id')
             ->leftJoin('mbmcomm.export_master as e','epo.export_master_id','e.id')
             ->leftJoin('mbmcomm.cm_bank_advice_child as a','e.id','a.export_master_id')
-            ->selectRaw("e.id as export_id, x.po_id,o.unit_id,mb.b_id,x.po_delivery_country as cnt_id,e.dad_status,e.invoice_no,epo.value,e.bl_date,a.rdt, a.rim_value,e.ex_factory_date,epo.inv_qty,epo.unit_price,
+            ->selectRaw("e.id as export_id, x.po_id,o.unit_id, o.mr_style_stl_id as stl_id, o.order_qty,mb.b_id,x.po_delivery_country as cnt_id,e.dad_status,e.invoice_no,epo.value,e.bl_date,a.rdt, a.rim_value,e.ex_factory_date,epo.inv_qty,epo.unit_price,
             (CASE WHEN mb.b_shortname = 'LEVIS' THEN 'LVI'
                 WHEN mb.b_shortname = 'H&M' THEN 'HNM'
                 WHEN mb.b_shortname = 'G-STAR' THEN 'GST'
@@ -3836,10 +3836,12 @@ class ManagementReportBuilderController extends Controller
             $po_data = (Object)[];
             $po_data->po_id = $po->po_id;
             $po_data->unit_id = $po->unit_id;
+            $po_data->stl_id = $po->stl_id;
             $po_data->b_id = $po->b_id;
             $po_data->cnt_id = $po->cnt_id;
             $po_data->buyer = $po->buyer;
             $po_data->order_code = $po->order_code;
+            $po_data->order_qty = $po->order_qty;
             $po_data->po_no = $po->po_no;
             $po_data->order_id = $po->order_id;
             $po_data->cnt_name = $po->cnt_name;

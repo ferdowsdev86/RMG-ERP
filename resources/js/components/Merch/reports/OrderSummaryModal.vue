@@ -38,7 +38,7 @@
                                         <th class="border-right py-1 fwn"> {{ item.buyer_name??item.buyer }}</th>
 
                                         <td  class="border-0 py-1 table-active font-weight-bold">Order </td>
-                                        <th class="border-right py-1 fwn"> {{ item.order_no }}</th>
+                                        <th class="border-right py-1 fwn"> {{ item.order_no??item.order_code }}</th>
                                     </tr>
                                     <tr class="border">
                                         <td  class="border-0 py-1 table-active font-weight-bold">Brand </td>
@@ -302,6 +302,7 @@
                         this.item.product_type = response.data.value.product_type;
                         this.item.season = response.data.value.season;
                         this.item.stl_img_link = response.data.value.stl_img_link;
+                        this.item.stl_no = response.data.value.stl_no;
                     }
                 })
                 .catch((error) => {

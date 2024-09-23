@@ -49,7 +49,8 @@
                 <table class="table table-bordered">
                     <tbody>
                         <tr>
-                            <td style="width: 15%"><strong>Cost Centre</strong></td>
+                            <td style="width: 15%"><strong>Cost Center</strong></td>
+                            <td style="width: 15%"><strong>Sub Cost Center</strong></td>
                             <td style="width: 15%"><strong>Group</strong></td>
                             <td style="width: 20%"><strong>Ledger</strong></td>
                             <td style="width: 10%"><strong>Currency</strong></td>
@@ -64,6 +65,7 @@
                         @foreach($entry->items as $key => $item)
                         <tr>
                             <td>{{ $item->costCentre ? '['.$item->costCentre->code.'] '.$item->costCentre->name : '' }}</td>
+                            <td>{{ $item->subCostCenter ? '['.$item->subCostCenter->code.'] '.$item->subCostCenter->name : '' }}</td>
                             <td>{{ $item->chartOfAccount ? '['.$item->chartOfAccount->accountGroup->code.'] '.$item->chartOfAccount->accountGroup->name : '' }}</td>
                             <td>
                                 @if($entry->show_json_data == 1)
@@ -103,7 +105,7 @@
                     @endphp
                     <tfoot>
                         <tr>
-                            <td colspan="4">
+                            <td colspan="5">
                                 <h5><strong>Total</strong></h5>
                             </td>
                             @if(!$same)
@@ -123,7 +125,7 @@
                         </tr>
                         @if($d_deference > 0 || $c_deference > 0)
                         <tr>
-                            <td colspan="4">
+                            <td colspan="5">
                                 <h5><strong>Difference</strong></h5>
                             </td>
                             @if(!$same)

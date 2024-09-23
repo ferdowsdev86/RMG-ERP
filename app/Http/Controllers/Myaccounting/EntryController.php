@@ -341,7 +341,8 @@ class EntryController extends Controller
                 'tags' => Tag::all(),
                 'fiscalYear' => getActiveFiscalYear($company->id),
                 'currencyTypes' => CurrencyType::with(['currencies'])->get(),
-                'costCentres' => getUnitCostCentres(true, $unit->hr_unit_id),
+                'costCentres' => getUnitCostCentres(false, $unit->hr_unit_id, 'yes'),
+                'subCostCentres' => getUnitCostCentres(true, $unit->hr_unit_id),
                 'chartOfAccountsOptions' => chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers()),
                 'purchaseOrders' => $purchaseOrders,
                 'suppliers' => Suppliers::whereHas('relQuotations.relPurchaseOrder', function($query) use($purchaseOrders){
@@ -429,6 +430,7 @@ class EntryController extends Controller
                 foreach($request->chart_of_account_id as $key => $chart_of_account_id){
                     array_push($items, [
                         'cost_centre_id' => $request->cost_centre_id[$key],
+                        'sub_cost_center_id' => $request->sub_cost_center_id[$key],
                         'chart_of_account_id' => $request->chart_of_account_id[$key],
                         'debit' => $request->debit[$key],
                         'credit' => $request->credit[$key],
@@ -567,6 +569,7 @@ class EntryController extends Controller
             'fiscalYear',
             'items.chartOfAccount.accountGroup',
             'items.costCentre.company',
+            'items.subCostCenter.company',
         ])->findOrFail($id);
 
         $systemCurrency = systemCurrency();

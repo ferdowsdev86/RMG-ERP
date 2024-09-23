@@ -309,9 +309,10 @@ class ExportDocumentController extends Controller
         }
         return response()->json($data);
     }
-    
+
     public function billOfLading(Request $request, $id)
     {
+
         $data['type'] = 'error';
         try {
             $data['export'] = DB::table('mbmcomm.export_master as a')
@@ -394,7 +395,7 @@ class ExportDocumentController extends Controller
                 )
                 ->where('a.id', $id)
                 ->first();
-            
+
             $data['export']->custom_code = DB::table('mr_port')->where('port_name', $data['export']->port_of_loading)->first()->custom_code ?? null;
             $notify_party = DB::table('mr_buyer_notify_parties as a')
                 ->leftJoin('mr_buyer as b', 'a.mr_buyer_id', '=', 'b.b_id')
@@ -699,7 +700,7 @@ class ExportDocumentController extends Controller
             $data['export']->container_sl = implode(',', array_column($export_child_container->all(), 'container_sl'));
 
 
-            $garment_description =  implode(', ', array_column($export_po->toArray(), 'garment_description'));
+            $garment_description =  implode(', ', collect($export_po)->pluck('garment_description')->unique()->all());
             $data['export']->garment_description = $garment_description;
 
             $total_carton = 0;

@@ -812,7 +812,6 @@ class BankAdviceController extends Controller
                 if($total_amount > $invoice_receivable_amount)
                 {
                     $gain = number_format($total_amount - $invoice_receivable_amount,2,'.','');
-
                     $total_amount += $gain;
                 }elseif($total_amount < $invoice_receivable_amount){
                     $loss = number_format($invoice_receivable_amount - $total_amount ,2,'.','');
@@ -834,9 +833,9 @@ class BankAdviceController extends Controller
                 array_push($item_data, [
                     'cost_centre_id' => $costCenterId,
                     'chart_of_account_id' => $default_coa['currency_gain_loss_account'],
-                    'debit' => $loss > 0 ? $loss : 0,
-                    'credit' => $gain > 0 ? $gain : 0,
-                    'narration' => ($gain > 0 ? 'Gain' : 'Loss').' :: BDT '.($loss ?? $gain),
+                    'debit' => $gain > 0 ? $gain : 0,
+                    'credit' => $loss > 0 ? $loss : 0,
+                    'narration' => ($gain > 0 ? 'Gain' : 'Loss').' :: BDT '.($gain > 0 ? $gain : $loss),
                     'type' => 'mbmcomm.cm_bank_advice_child',
                     'source' => $journalInfo['details_id']
                 ]);
@@ -851,6 +850,14 @@ class BankAdviceController extends Controller
                 'subject_id' => $mId,
                 'subject_type' => 'mbmcomm.cm_bank_advice_master',
             ];
+            $debitSum = number_format(collect($item_data)->sum('debit'), 2, '.', '');
+            $creditSum = number_format(collect($item_data)->sum('credit'), 2, '.', '');
+
+            if ($debitSum != $creditSum) {
+                $data['type'] = 'error';
+                $data['message'] = 'Journal debit and credit balance mismatch';
+                return $data;
+            }
 
             $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($value['rdt'])), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, ($costCenter ? $costCenter->company_id : 0), $json_data);
             $buyer_ledger = (object)[

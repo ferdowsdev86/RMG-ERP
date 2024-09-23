@@ -1520,7 +1520,7 @@ class RollUpdateController extends Controller
                 return $value->shrinkage_string;
             });
         } else {
-            $data['shrinkageGroupData'] = [];
+            $data['shrinkageGroupData'] = collect([]);
         }
 
         $_ss = [];

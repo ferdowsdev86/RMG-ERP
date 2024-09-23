@@ -2,8 +2,64 @@
     <div>
         <div class="panel">
             <div class="panel-body">
+                <div class="d-flex flex-wrap justify-content-start">
+                    <POShipmentDateFailed />
+                    <PaymentOverDue />
+                    <div class="card border flex-grow-1 m-2" style="min-width: 300px;">
+                        <div class="card-header bg-primary" style="position: relative;">
+                            <h5 class="font-weight-bold text-white">Orders BOM Monitoring (PCD To Next 1 Month)</h5>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-bordered table-sm" style="width: 100%;">
+                                <thead>
+                                    <tr>
+                                        <th class="text-center"><b>Unit</b></th>
+                                        <th class="text-center"><b>Total Orders</b></th>
+                                        <th class="text-center"><b>BOM complete Orders</b></th>
+                                        <th class="text-center"><b>BOM Incomplete Orders</b></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template v-if="loadingTwo">
+                                        <tr><td colspan="4" class="text-center"><i class="fa fa-spinner fa-spin fa-3x fa-fw text-primary"></i></td></tr>
+                                    </template>
+                                    <template v-else>
+                                        <template v-if="unit_bom_orders.length > 0">
+                                            <tr v-for="(unit,i) in unit_bom_orders" :key="i">
+                                                <td class="text-center">{{ unit.unit_name }}</td>
+                                                <td class="text-center text-primary font-weight-bold" >
+                                                    <a class="text-primary" style="cursor:pointer;" @click="showOrderList(unit,'all')">{{ Object.keys(unit.total_order_ids).length }}</a>
+                                                </td>
+                                                <td class="text-center text-success font-weight-bold">
+                                                    <a class="text-success" style="cursor:pointer;"  @click="showOrderList(unit,'complete')">{{ unit.complete_order_ids.length }}</a>
+                                                </td>
+                                                <td class="text-center text-danger font-weight-bold">
+                                                    <a class="text-danger" style="cursor:pointer;" @click="showOrderList(unit,'incomplete')">{{ unit.incomplete_order_ids.length }}</a>
 
-                <div class="row">
+                                                </td>
+                                            </tr>
+                                        </template>
+                                        <template v-else>
+                                            <tr><td class="text-center" colspan="4"><b>No Data Found</b></td></tr>
+                                        </template>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="card border flex-grow-1 m-2" style="min-width: 300px;">
+                        <div class="card-header bg-primary">
+                            <h5 class="font-weight-bold text-white">Stock Report</h5>
+                        </div>
+                        <div class="card-body" style="align-items: center;display: flex;justify-content: center;">
+                            <a href="store_inventory/gate-in-to-inventory" class="btn btn-outline-success font-weight-bold" style="width:70%;">
+                            <img src="assets/img/stock-report.png" alt="Stock Report" style="width:60px;margin-right:10px;">
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- <div class="row">
                     <div class="col-md-12">
                         <table class="table table-bordered table-sm">
                             <thead>
@@ -99,7 +155,7 @@
                            <img src="assets/img/stock-report.png" alt="Stock Report" style="width:60px;margin-right:10px;"> Stock Report
                         </a>
                     </div>
-                </div>
+                </div> -->
             </div>
         </div>
         <BomOrderList
@@ -137,6 +193,8 @@ import OrderDetailsModal from "./OrderDetailsModal.vue";
 import ReceivableShippedModal from "./ReceivableShippedModal.vue";
 import DailyProductionModal from "./DailyProductionModal.vue";
 import BomOrderList from "../../Common/BomOrderList.vue";
+import POShipmentDateFailed from "../../Common/POShipmentDateFailed.vue";
+import PaymentOverDue from "../../Common/PaymentOverDue.vue";
 export default {
     name: "MerchDashboard",
     components: {
@@ -144,7 +202,9 @@ export default {
         OrderDetailsModal,
         ReceivableShippedModal,
         DailyProductionModal,
-        BomOrderList
+        BomOrderList,
+        POShipmentDateFailed,
+        PaymentOverDue
     },
     data() {
         return {

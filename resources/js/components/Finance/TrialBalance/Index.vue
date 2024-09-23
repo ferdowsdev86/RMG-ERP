@@ -110,10 +110,10 @@
                                                                     <td style="text-align: center;">{{(i * 100) + (j+1)}}</td>
                                                                     <td style="text-align: center;white-space: nowrap;">{{ data.code }}</td>
                                                                     <td style="text-align: left;white-space: nowrap;">{{ data.name }}</td>
-                                                                    <td style="text-align: right;white-space: nowrap;">{{ numberFormat(data.opening_balance) }}</td>
-                                                                    <td style="text-align: right;white-space: nowrap;">{{ numberFormat(data.debit) }}</td>
-                                                                    <td style="text-align: right;white-space: nowrap;">{{ numberFormat(data.credit) }}</td>
-                                                                    <td style="text-align: right;white-space: nowrap;">{{ numberFormat(data.closing_balance) }}</td>
+                                                                    <td style="text-align: right;white-space: nowrap;">{{ data.opening_balance }}</td>
+                                                                    <td style="text-align: right;white-space: nowrap;">{{ data.debit }}</td>
+                                                                    <td style="text-align: right;white-space: nowrap;">{{ data.credit }}</td>
+                                                                    <td style="text-align: right;white-space: nowrap;">{{ data.closing_balance }}</td>
                                                                 </tr>
                                                             </template>
                                                         </template>

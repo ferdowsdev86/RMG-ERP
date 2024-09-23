@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers\Merch;
 
-use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
-use App\Models\Merch\OrderEntry;
-use App\Models\Merch\OrderTNA;
-use App\Models\Merch\OrderTNAction;
-use App\Http\Controllers\Merch\Carbon;
 use DB, ACL;
+use DateTime;
+use Illuminate\Http\Request;
+use App\Models\Merch\OrderTNA;
+use App\Models\Merch\OrderEntry;
+use App\Models\Merch\OrderTNAction;
+use App\Http\Controllers\Controller;
+use App\Http\Controllers\Merch\Carbon;
 
 
 class DashboardController extends Controller
@@ -1018,6 +1019,126 @@ class DashboardController extends Controller
 
         $data = $order[0];
         // dd($data);
+        return response()->json($data);
+    }
+
+
+    public function poShipmentDateFailedList()
+    {
+        $currentMonthStart            = new DateTime('first day of this month');
+        $threeMonthsAgoStart          = new DateTime('first day of -3 months');
+        $currentMonthStartFormatted   = date('Y-m-d', strtotime(date('Y-m-d') . ' -1 day'));
+        $threeMonthsAgoStartFormatted = $threeMonthsAgoStart->format('Y-m-d');
+
+        $po_list = collect(DB::table('mr_purchase_order as po')
+        ->join('mr_order_entry as o', 'po.mr_order_entry_order_id', 'o.order_id') // Corrected table name
+        ->join('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+        ->join('mr_buyer as b', 'o.mr_buyer_b_id', 'b.b_id')
+        ->join('hr_unit as u', 'o.unit_id', 'u.hr_unit_id')
+        ->join('mr_country as c', 'po.po_delivery_country', 'c.cnt_id')
+        ->join('mr_material_color as cl', 'po.clr_id', 'cl.clr_id')
+        ->join('mr_brand as br', 'o.mr_brand_br_id', 'br.br_id')
+        ->select(
+            'u.hr_unit_short_name as unit',
+            'o.order_code',
+            's.stl_no',
+            'b.b_shortname as b_name','b.b_id',
+            'po.po_id',
+            'po.po_no',
+            'po.po_qty',
+            'po.selling_fob','po.po_ex_fty','br.br_name','o.lsa_status',
+            'c.cnt_name',
+            DB::raw("(CASE WHEN cl.clr_addt_name IS NOT NULL THEN CONCAT(CONCAT(cl.clr_name, ' (',cl.clr_addt_name),')') ELSE cl.clr_name END) as clr_name")
+        )
+        ->where([['po.export_status', 3],['po.po_qty','>',0]])
+        ->whereBetween('po.po_ex_fty', [$threeMonthsAgoStartFormatted, $currentMonthStartFormatted])
+        ->get())->groupBy('b_id')->map(function($q){
+            return (Object)[
+                'b_name' => $q->first()->b_name,
+                'po_list' => collect($q)->sortBy('po_ex_fty')->map(function($q){
+                    $q->selling_fob = $q->lsa_status == 'LSA' ? number_format(($q->selling_fob - ($q->selling_fob*0.03)),2,'.','') : number_format($q->selling_fob,2,'.','');
+                    $q->value = number_format($q->selling_fob * $q->po_qty,2,'.','');
+                    return $q;
+                })->values()
+            ];
+        })->values();
+        return response()->json($po_list);
+    }
+
+    public function buyerPaymentOverdue()
+    {
+        $to_date = date('Y-m-d');
+        $erp_overdue_po = DB::table('mbmcomm.export_child_po_info as epo')
+                    ->join('mr_purchase_order as po','epo.mr_purchase_order_id','po.po_id')
+                    ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
+                    ->join('mr_style as st','o.mr_style_stl_id','st.stl_id')
+                    ->join('mbmcomm.export_master as e','epo.export_master_id','e.id')
+                    ->join('cm_file as f', 'e.file_id', '=', 'f.id')
+                    ->join('hr_unit as h', 'f.hr_unit', '=', 'h.hr_unit_id')
+                    ->join('mr_buyer', 'e.buyer_id', '=', 'mr_buyer.b_id')
+                    ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
+                    ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
+                    ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
+                    ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
+                    ->leftJoin('mr_country as des', 'e.country_id', '=', 'des.cnt_id')
+
+                    ->select( 'f.file_no as fno','h.hr_unit_short_name as unit_name','e.id','e.invoice_no as invno',
+                    'e.invoice_date as invdt','mr_buyer.b_shortname as buyer','mr_buyer.b_id',
+                    DB::raw("(CASE WHEN COALESCE(b.short_code,leanb.short_code)='DBL' THEN 'DBM' WHEN COALESCE(b.short_code,leanb.short_code)='HSBC' THEN 'HBC' ELSE COALESCE(b.short_code,leanb.short_code) END) as bnk"),
+                    DB::raw("(REPLACE(FORMAT(e.total_invoice_value,2),',','')) as value"),'e.ex_factory_date as exp_fty_date','e.bl_date as bl_date',
+                    'e.bank_sub_date as bsd','po.po_no','epo.unit_price',
+                    'epo.inv_qty as qty','epo.value as po_value','o.order_code','st.stl_no','des.cnt_name',
+                    DB::raw("(CASE
+                    WHEN mr_buyer.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN e.bl_date
+                    WHEN mr_buyer.b_shortname = 'LEVIS' AND des.cnt_name IN ('Turkey','Pakistan','Brazil','BRASIL','Egypt','Lebanon','Monaco','China','Algeria',
+                    'United Arab Emirates', 'Saudi Arabia','Guam','Libya','Singapore','Vietnam', 'Qatar', 'Iraq') THEN DATE_ADD(e.bl_date,INTERVAL 90 DAY)
+                    WHEN mr_buyer.b_shortname = 'H&M' AND  des.cnt_name IN  ('Chile','Taiwan','India','Philippines','Serbia','Peru','Korea','Canada') THEN LAST_DAY(DATE_ADD(e.bl_date,INTERVAL 63 DAY))
+                    ELSE DATE_ADD(e.bl_date, INTERVAL (mr_buyer.ageing) DAY) END) as expected_dt"),
+
+                    )
+                    ->whereNotNull('e.bl_date')
+                    ->where('e.dad_status',2)
+                    ->whereIn('e.lc_type',[1,2])
+                    ->whereRaw("(CASE WHEN mr_buyer.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN DATE_ADD(e.bl_date,INTERVAL 3 DAY)
+                    WHEN mr_buyer.b_shortname = 'LEVIS' AND des.cnt_name IN ('Turkey','Pakistan','Brazil','BRASIL','Egypt','Lebanon','Monaco','China','Algeria',
+                    'United Arab Emirates', 'Saudi Arabia','Guam','Libya','Singapore','Vietnam', 'Qatar', 'Iraq') THEN DATE_ADD(e.bl_date,INTERVAL 93 DAY)
+                    WHEN mr_buyer.b_shortname = 'H&M' AND  des.cnt_name IN  ('Chile','Taiwan','India','Philippines','Serbia','Peru','Korea','Canada') THEN LAST_DAY(DATE_ADD(e.bl_date,INTERVAL 66 DAY))
+                    ELSE DATE_ADD(e.bl_date, INTERVAL (3+mr_buyer.ageing) DAY) END) BETWEEN ? AND ?",['2023-01-01',$to_date])
+                    ->get();
+        $data = $erp_overdue_po->groupBy('b_id')->map(function($q){
+            $bdata = $q->first();
+            $buyer = (Object)[];
+            $buyer->b_name = $bdata->buyer;
+            $buyer->invoices = $q->groupBy('invno')->map(function($i){
+                $invData = $i->first();
+                $invoice = (Object)[];
+                $invoice->fno = $invData->fno;
+                $invoice->unit_name= $invData->unit_name;
+                $invoice->id = $invData->id;
+                $invoice->invno = $invData->invno;
+                $invoice->invdt = $invData->invdt;
+                $invoice->b_name = $invData->buyer;
+                $invoice->bnk = $invData->bnk;
+                $invoice->value = $invData->value;
+                $invoice->exp_fty_date = $invData->exp_fty_date;
+                $invoice->bl_date = $invData->bl_date;
+                $invoice->bsd = $invData->bsd;
+                $invoice->cnt_name = $invData->cnt_name;
+                $invoice->expected_dt = $invData->expected_dt;
+                $invoice->po_list = $i->map(function($p){
+                    return collect($p)->only(['po_no','unit_price','qty','po_value','order_code','stl_no'])->all();
+                })->values()->all();
+                $startDate = $invoice->expected_dt;
+                $endDate = date('Y-m-d');
+                $date1 = new DateTime($startDate);
+                $date2 = new DateTime($endDate);
+                $invoice->overdue_days  = $date2->diff($date1)->format('%a');
+                return $invoice;
+
+            })->values()->all();
+            $buyer->total_value = number_format(collect($buyer->invoices)->sum('value'),2,'.','');
+            return $buyer;
+        })->values()->all();
         return response()->json($data);
     }
 }

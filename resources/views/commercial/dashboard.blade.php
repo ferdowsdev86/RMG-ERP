@@ -1,20 +1,27 @@
 @extends('commercial.layout')
 @section('title', 'Commercial Dashboard')
 @section('main-content')
-<div class="row">
-    <div class="col-lg-12">
-        <div class="panel iq-card-block iq-card-stretch iq-card-height">
-          <div class="panel-heading d-flex justify-content-between">
-            
-            <h4 class="card-title text-primary ">Commercial Dashboard </h4>
-      
-          </div>
-          <div class="panel-body">
-            <aminul></aminul>
-          </div>
+<div class="main-content">
+    <div class="main-content-inner">
+        <div class="col-sm-12">
+            <div class="breadcrumbs ace-save-state" id="breadcrumbs">
+                <ul class="breadcrumb">
+                    <li>
+                        <i class="ace-icon fa fa-home home-icon"></i>
+                        <a href="#">Commercial</a>
+                    </li>
+
+                    <li class="active">Dashboard</li>
+                </ul><!-- /.breadcrumb -->
+
+            </div>
+
+            <div class="panel panel-success h-min-400">
+                <div class="panel-body">
+                        <commercial-dashboard />
+                </div>
+            </div>
         </div>
-        
     </div>
 </div>
-
 @endsection

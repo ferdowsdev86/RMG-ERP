@@ -1051,17 +1051,18 @@ class DashboardController extends Controller
             DB::raw("(CASE WHEN cl.clr_addt_name IS NOT NULL THEN CONCAT(CONCAT(cl.clr_name, ' (',cl.clr_addt_name),')') ELSE cl.clr_name END) as clr_name")
         )
         ->where([['po.export_status', 3],['po.po_qty','>',0]])
-        ->whereBetween('po.po_ex_fty', [$threeMonthsAgoStartFormatted, $currentMonthStartFormatted])
+        ->whereRaw("DATE_ADD(po.po_ex_fty,INTERVAL 7 DAY) BETWEEN ? AND ?", [$threeMonthsAgoStartFormatted, $currentMonthStartFormatted])
         ->get())->groupBy('b_id')->map(function($q){
             return (Object)[
                 'b_name' => $q->first()->b_name,
+                'total_po' => count($q),
                 'po_list' => collect($q)->sortBy('po_ex_fty')->map(function($q){
                     $q->selling_fob = $q->lsa_status == 'LSA' ? number_format(($q->selling_fob - ($q->selling_fob*0.03)),2,'.','') : number_format($q->selling_fob,2,'.','');
                     $q->value = number_format($q->selling_fob * $q->po_qty,2,'.','');
                     return $q;
                 })->values()
             ];
-        })->values();
+        })->sortByDesc('total_po')->values();
         return response()->json($po_list);
     }
 
@@ -1138,7 +1139,7 @@ class DashboardController extends Controller
             })->values()->all();
             $buyer->total_value = number_format(collect($buyer->invoices)->sum('value'),2,'.','');
             return $buyer;
-        })->values()->all();
+        })->sortByDesc('total_value')->values()->all();
         return response()->json($data);
     }
 }

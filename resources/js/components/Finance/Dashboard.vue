@@ -4,7 +4,7 @@
             <div class="panel-body">
                 <div class="d-flex flex-wrap justify-content-start">
                     <POShipmentDateFailed />
-                    <PaymentOverDue />
+                    <!-- <PaymentOverDue /> -->
                 </div>
             </div>
         </div>
@@ -13,12 +13,12 @@
 
 <script>
 import POShipmentDateFailed from "../Common/POShipmentDateFailed.vue";
-import PaymentOverDue from "../Common/PaymentOverDue.vue";
+// import PaymentOverDue from "../Common/PaymentOverDue.vue";
 export default {
     name: "FinanceDashboard",
     components: {
-        POShipmentDateFailed,
-        PaymentOverDue
+        POShipmentDateFailed
+        // PaymentOverDue
     },
     data() {
         return {

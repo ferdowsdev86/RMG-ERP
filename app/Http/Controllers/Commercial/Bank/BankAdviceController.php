@@ -812,7 +812,6 @@ class BankAdviceController extends Controller
                 if($total_amount > $invoice_receivable_amount)
                 {
                     $gain = number_format($total_amount - $invoice_receivable_amount,2,'.','');
-
                     $total_amount += $gain;
                 }elseif($total_amount < $invoice_receivable_amount){
                     $loss = number_format($invoice_receivable_amount - $total_amount ,2,'.','');

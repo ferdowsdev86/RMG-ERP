@@ -1705,16 +1705,16 @@
                                     </table>
                                 </div>
                                 <div class="row">
-                                    <div class="col-6">
+                                    <div class="col-5 pr-0">
                                         <div class="panel border-1 p-1 m-0 mb-1">
-                                            <div class="panel-heading p-1">
-                                                <b>As per PO Plan</b>
+                                            <div class="panel-heading p-1 text-center">
+                                                <b class="">PO & Invoice Details</b>
                                             </div>
                                             <div class="panel-body p-0">
                                                 <table class="table table-bordered table-sm mb-0" id="app-table" >
                                                     <tr class="table-primary">
-                                                        <th class="text-center">Stage</th>
-                                                        <th class="text-center" colspan="2">Qty</th>
+                                                        <th class="text-center" colspan="2">Stage</th>
+                                                        <th class="text-center">Qty</th>
                                                         <th class="text-center">Value</th>
                                                         <!-- <th class="text-center">%</th> -->
                                                     </tr>
@@ -1761,52 +1761,47 @@
 
                                                     </tr> -->
                                                     
-
                                                     <tr>
-                                                        <td colspan="4"><b>Confirm</b></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td class="text-center"><b>Invoice</b></td>
-                                                        <td colspan="2">
+                                                        <td class="text-center" rowspan="4"><b>Confirm</b></td>
+                                                        <td class="text-center">Invoice</td>
+                                                        <td>
                                                             {{ resultData.summary.invoice_stage_qty }}
-                                                            (PO: {{ resultData.summary.invoice_stage_without_excess_qty }} + Excess: {{ resultData.summary.invoice_stage_excess_qty}}), Short: {{ resultData.summary.po_stage_short_qty }}
+                                                            <br>
+                                                            <span style="font-size:11px;">(PO: {{ resultData.summary.invoice_stage_without_excess_qty }} + Excess: {{ resultData.summary.invoice_stage_excess_qty}},&nbsp;Short:&nbsp;{{ resultData.summary.po_stage_short_qty }})</span>
                                                         </td>
-                                                        <td class="text-center">
+                                                        <td class="text-left">
                                                             ${{ parseFloat(resultData.summary.invoice_stage_value).toLocaleString('en-US') }}
                                                         </td>
-                                                        <!-- <td class="text-center">
-                                                            {{ resultData.summary.invoice_stage_percent }}%
-                                                        </td> -->
                                                     </tr>
                                                     <tr>
-                                                        <td class="text-center"><b>BL</b></td>
-                                                        <td colspan="2">
+                                                        <td class="text-center">BL</td>
+                                                        <td>
                                                             {{ resultData.summary.bl_stage_qty }}
                                                         </td>
-                                                        <td class="text-center">
+                                                        <td class="text-left">
                                                             ${{ parseFloat(resultData.summary.bl_stage_value).toLocaleString('en-US') }}
                                                         </td>
-                                                        <!-- <td class="text-center">
-                                                            {{ resultData.summary.bl_stage_percent }}%
-                                                        </td> -->
+                                                        
                                                     </tr>
                                                     <tr>
-                                                        <td class="text-center"><b>Received</b></td>
-                                                        <td colspan="2">
+                                                        <td class="text-center">Received</td>
+                                                        <td>
                                                             {{ resultData.summary.received_stage_qty }}
                                                         </td>
-                                                        <td class="text-center">
+                                                        <td class="text-left">
                                                             ${{ parseFloat(resultData.summary.received_stage_value).toLocaleString('en-US') }}
                                                         </td>
-                                                        <!-- <td class="text-center">
-                                                            {{ resultData.summary.received_stage_percent }}%
-                                                        </td> -->
+                                                        
                                                     </tr>
 
                                                     <tr>
-                                                        <td class="text-center"><b>Confirm</b></td>
-                                                        <td colspan="2"><b>{{ parseInt(resultData.summary.invoice_stage_qty) + parseInt(resultData.summary.bl_stage_qty) + parseInt(resultData.summary.received_stage_qty) }}</b></td>
-                                                        <td class="text-center">
+                                                        <td class="text-center"><b>Total</b></td>
+                                                        <td>
+                                                            <b>{{ parseInt(resultData.summary.invoice_stage_qty) + parseInt(resultData.summary.bl_stage_qty) + parseInt(resultData.summary.received_stage_qty) }}</b>
+                                                            &nbsp; &nbsp; 
+                                                            <a @click="onClickBankDetails(['invoice', 'bl', 'received'], 'PO & Invoice Details', 'po')" class="btn btn-success btn-xs">Bank Details</a>
+                                                        </td>
+                                                        <td class="text-left">
                                                             <b>${{ parseFloat(resultData.summary.invoice_stage_value + resultData.summary.bl_stage_value + resultData.summary.received_stage_value).toLocaleString('en-US') }}</b>
                                                         </td>
 
@@ -1814,124 +1809,99 @@
                                                             
                                                         </td> -->
                                                     </tr>
-                                                    <tr>
-                                                        <td colspan="4">&nbsp;</td>
-                                                    </tr>
+                                                    
                                                     <tr>
                                                         <td class="text-center"><b>PO</b></td>
                                                         <td class="text-left">
-                                                            Not Yet Ship
+                                                            Not&nbsp;Yet&nbsp;Ship
                                                         </td>
-                                                        <td class="text-center text-danger">
+                                                        <td class="text-left text-danger">
                                                             <a @click="onClickReceiveDetails('po_stage_current_data', 'Not Yet Ship')">{{ resultData.summary.po_stage_current_qty }}</a>
                                                         </td>
                                                         
-                                                        <td class="text-center ">
+                                                        <td class="text-left ">
                                                             ${{ parseFloat(resultData.summary.po_stage_current_value).toLocaleString('en-US') }}
                                                         </td>
                                                         
-                                                        <!-- <td class="text-center">
-                                                            {{ resultData.summary.po_stage_percent }}%
-                                                        </td> -->
+                                                        
                                                     </tr>
                                                 </table>
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="col-6">
-                                        <div class="panel border-1 p-1 m-0 mb-1">
-                                            <div class="panel-heading p-1"><b>Received comparison </b></div>
+                                    <div class="col-3 pr-0">
+                                        <div class="panel border-1 p-1 m-0 mb-1 text-center">
+                                            <div class="panel-heading p-1"><b class="">Receivable Details </b></div>
                                             <div class="panel-body p-0">
-                                                <!-- <table class="table table-bordered table-sm mb-0" id="app-table" >
-                                                    <tr class="table-success">
-                                                        <th class="text-center" rowspan="2">Total Received</th>
-                                                        <th class="text-center" colspan="4">Current Month Received</th>
-                                                    </tr>
-                                                    <tr class="table-success">
-                                                        <th class="text-center">
-                                                            As Per PO
-                                                            <br>
-                                                            ${{ parseFloat(resultData.summary.received_stage_value).toLocaleString('en-US') }}
-                                                        </th>
-                                                        <th class="text-center">
-                                                            As Per Invoice
-                                                            <br>
-                                                            ${{ parseFloat(resultData.summary.current_rim_value).toLocaleString('en-US') }}
-                                                        </th>
-                                                        <th class="text-center">Due Received</th>
-                                                        <th class="text-center">Adv Received</th>
-                                                    </tr>
-                                                    <tr>
-                                                        <td class="text-center">
-                                                            <b>${{ parseFloat(resultData.summary.total_rim_received_value).toLocaleString('en-US') }}</b>
-                                                        </td>
-                                                        <td colspan="2" class="text-center">
-                                                            <b>${{ parseFloat(resultData.summary.received_stage_value + resultData.summary.current_rim_value).toLocaleString('en-US') }}</b>
-                                                        </td>
-                                                        
-                                                        <td class="text-center">
-                                                            <b>${{ parseFloat(resultData.summary.due_rim_value).toLocaleString('en-US') }}</b>
-                                                        </td>
-                                                        <td class="text-center">
-                                                            <b>${{ parseFloat(resultData.summary.advance_rim_value).toLocaleString('en-US') }}</b>
-                                                        </td>
-
-                                                    </tr>
-                                                    
-                                                </table> -->
+                                                
                                                 <table class="table table-bordered table-sm mb-0" id="app-table" >
                                                     <tr class="table-success">
-                                                        <th class="text-center">Total Received</th>
-                                                        <th class="text-center">Current Month Received</th>
-                                                        <th class="text-center">Due Received</th>
-                                                        <th class="text-center">Adv Received</th>
+                                                        <th class="text-left">Stage</th>
+                                                        <th class="text-left">Value</th>
                                                     </tr>
                                                     
                                                     <tr>
-                                                        <td class="text-center">
-                                                            <b>${{ parseFloat(resultData.summary.total_rim_received_value).toLocaleString('en-US') }}</b>
+                                                        <td class="text-left" > Received</td>
+                                                        <td class="text-left">${{ parseFloat(resultData.summary.total_rim_received_value).toLocaleString('en-US') }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-left" > Receivable (Confirm)</td>
+                                                        <td class="text-left">${{ parseFloat(resultData.summary.invoice_bl_value).toLocaleString('en-US') }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-left" >Receivable (Not&nbsp;Yet&nbsp;Ship)</td>
+                                                        <td class="text-left">${{ parseFloat(resultData.summary.po_stage_current_value).toLocaleString('en-US') }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-left" >Overdue</td>
+                                                        <td class="text-left text-primary" @click="showOverDueDetails" style="cursor:pointer">
+                                                            ${{ parseFloat(resultData.summary.overdue_value).toLocaleString('en-US') }}
                                                         </td>
-                                                        <td class="text-center">
-                                                            <b>${{ parseFloat(resultData.summary.received_stage_value + resultData.summary.current_rim_value).toLocaleString('en-US') }}</b>
-                                                        </td>
-                                                        
-                                                        <td class="text-center">
-                                                            <b>${{ parseFloat(resultData.summary.due_rim_value).toLocaleString('en-US') }}</b>
-                                                        </td>
-                                                        <td class="text-center">
-                                                            <b>${{ parseFloat(resultData.summary.advance_rim_value).toLocaleString('en-US') }}</b>
-                                                        </td>
-                                                        
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-left" ><b>Grant Total</b></td>
+                                                        <td class="text-left"><b>${{ parseFloat(resultData.summary.total_rim_received_value + resultData.summary.invoice_bl_value + resultData.summary.po_stage_current_value + resultData.summary.overdue_value).toLocaleString('en-US') }}</b></td>
                                                     </tr>
                                                     
                                                 </table>
                                             </div>
                                         </div>
                                         
-                                        <div class="panel border-1 p-1 m-0 mb-1 pt-1">
-                                            <!-- <div class="panel-heading p-1"><b>Total Received </b></div> -->
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="panel border-1 p-1 m-0 mb-1 text-center">
+                                            <div class="panel-heading p-1"><b class="">Received Details </b></div>
                                             <div class="panel-body p-0">
                                                 <table class="table table-bordered table-sm mb-0" id="app-table" >
+                                                    <tr class="table-success">
+                                                        <th class="text-left">Stage</th>
+                                                        <th class="text-left">Value</th>
+                                                    </tr>
+                                                    
                                                     <tr>
-                                                        <th class="text-left table-active" > Received</th>
-                                                        <td class="text-center">${{ parseFloat(resultData.summary.total_rim_received_value).toLocaleString('en-US') }}</td>
+                                                        <td class="text-left" > 
+                                                            Received
+                                                            <br>
+                                                            <span class="font-size: 11px;">
+                                                                (Base of current month receivable invoice)
+                                                            </span>
+                                                        </td>
+                                                        <td class="text-left">${{ parseFloat(resultData.summary.received_stage_value + resultData.summary.current_rim_value).toLocaleString('en-US') }}</td>
                                                     </tr>
                                                     <tr>
-                                                        <th class="text-left table-active" > Receivable</th>
-                                                        <td class="text-center">${{ parseFloat(resultData.summary.invoice_bl_value).toLocaleString('en-US') }}</td>
+                                                        <td class="text-left" > Due Received (overdue)</td>
+                                                        <td class="text-left">${{ parseFloat(resultData.summary.due_rim_value).toLocaleString('en-US') }}</td>
                                                     </tr>
                                                     <tr>
-                                                        <th class="text-left table-active" >Not Yet Ship</th>
-                                                        <td class="text-center">${{ parseFloat(resultData.summary.po_stage_current_value).toLocaleString('en-US') }}</td>
+                                                        <td class="text-left" >Advance Received</td>
+                                                        <td class="text-left">${{ parseFloat(resultData.summary.advance_rim_value).toLocaleString('en-US') }}</td>
                                                     </tr>
+                                                    
                                                     <tr>
-                                                        <th class="text-left table-active" >Overdue</th>
-                                                        <td class="text-center">${{ parseFloat(resultData.summary.overdue_value).toLocaleString('en-US') }}</td>
+                                                        <td class="text-left" ><b>Grant Total</b></td>
+                                                        <td class="text-left"><b>${{ parseFloat(resultData.summary.received_stage_value + resultData.summary.current_rim_value + resultData.summary.due_rim_value + resultData.summary.advance_rim_value).toLocaleString('en-US') }}</b></td>
                                                     </tr>
-                                                    <tr>
-                                                        <th class="text-left table-info" >Total Receivable</th>
-                                                        <td class="text-center"><b>${{ parseFloat(resultData.summary.total_rim_received_value + resultData.summary.invoice_bl_value + resultData.summary.po_stage_current_value + resultData.summary.overdue_value).toLocaleString('en-US') }}</b></td>
-                                                    </tr>
+                                                    
                                                 </table>
                                             </div>
                                         </div>
@@ -1955,7 +1925,7 @@
                                                 </div> -->
                                             </div>
                                             <div class="col-2">
-                                                <button type="button" class="btn btn-sm btn-outline-success pull-right" @click="onClickExcel('result-section-'+key)"> <i class="fa fa-file-excel-o"></i> {{key}} Excel</button>
+                                                <button type="button" class="btn btn-xs btn-outline-success pull-right" @click="onClickExcel('result-section-'+key)"> <i class="fa fa-file-excel-o"></i> {{key}} Excel</button>
                                             </div>
                                         </div>
 
@@ -1989,7 +1959,7 @@
                                                         <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">RDT</th>
                                                         <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Invoice No.</th>
                                                         <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Buyer Ageing</th>
-                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">PO Status</th>
+                                                        <!-- <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">PO Status</th> -->
                                                         <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Status</th>
                                                     </tr>
                                                 </thead>
@@ -2025,11 +1995,11 @@
                                                         <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.rdt }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po.invoice_no }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po.buyer_ageing }}</td>
-                                                        <td class="text-center" style="text-align: center;font-size:11px;">
+                                                        <!-- <td class="text-center" style="text-align: center;font-size:11px;">
                                                             <span class="text-center capitalize">{{ po.po_month_status }}</span>
                                                             <span v-if="(po.actual_po_qty - po.po_qty) > 0">Short</span>
                                                             <span v-else-if="(po.po_qty - po.actual_po_qty) > 0">Excess</span>
-                                                        </td>
+                                                        </td> -->
                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po.status }}</td>
                                                     </tr>
 
@@ -2040,7 +2010,7 @@
                                                         <th></th>
                                                         <th></th>
                                                         <th style="text-align:right;">${{parseFloat(received_plan.total_value).toLocaleString('en-US')}}</th>
-                                                        <th colspan="9"></th>
+                                                        <th colspan="8"></th>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -2057,7 +2027,7 @@
                                                 
                                             </div>
                                             <div class="col-2">
-                                                <button type="button" class="btn btn-sm btn-outline-success pull-right" @click="onClickExcel('result-section-Confirm')"> <i class="fa fa-file-excel-o"></i> Confirm Excel</button>
+                                                <button type="button" class="btn btn-xs btn-outline-success pull-right" @click="onClickExcel('result-section-Confirm')"> <i class="fa fa-file-excel-o"></i> Confirm Excel</button>
                                             </div>
                                         </div>
                                         
@@ -2091,7 +2061,7 @@
                                                         <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">RDT</th>
                                                         <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Invoice No.</th>
                                                         <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Buyer Ageing</th>
-                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">PO Status</th>
+                                                        <!-- <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">PO Status</th> -->
                                                         <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Status</th>
                                                     </tr>
                                                 </thead>
@@ -2122,12 +2092,14 @@
                                                         <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.rdt }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po.invoice_no }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po.buyer_ageing }}</td>
-                                                        <td class="text-center" style="text-align: center;font-size:11px;">
+                                                        <!-- <td class="text-center" style="text-align: center;font-size:11px;">
                                                             <span class="text-center capitalize">{{ po.po_month_status }}</span>
                                                             <span v-if="(po.actual_po_qty - po.po_qty) > 0">Short</span>
                                                             <span v-else-if="(po.po_qty - po.actual_po_qty) > 0">Excess</span>
+                                                        </td> -->
+                                                        <td class="text-center" style="text-align: center;font-size:11px;">
+                                                            {{ po.stage_status }}
                                                         </td>
-                                                        <td class="text-center" style="text-align: center;font-size:11px;">{{ po.status }}</td>
                                                     </tr>
                                                     <template v-for="(inv, invk) in Object.values(resultData.details_data.received_rim_stage_data)">
                                                         <tr v-for="(po, i) in inv.po_data">
@@ -2160,12 +2132,12 @@
                                                                 {{ po.invoice_no }}
                                                             </td>
                                                             <td class="text-center" style="text-align: center;font-size:11px;">{{ po.buyer_ageing }}</td>
-                                                            <td class="text-center" style="text-align: center;font-size:11px;">
+                                                            <!-- <td class="text-center" style="text-align: center;font-size:11px;">
                                                                 <span class="text-center capitalize">{{ po.po_month_status }}</span>
                                                                 <span v-if="(po.actual_po_qty - po.po_qty) > 0">Short</span>
                                                                 <span v-else-if="(po.po_qty - po.actual_po_qty) > 0">Excess</span>
-                                                            </td>
-                                                            <td class="text-center" style="text-align: center;font-size:11px;">{{ po.status }}</td>
+                                                            </td> -->
+                                                            <td class="text-center" style="text-align: center;font-size:11px;">Received</td>
                                                         </tr>
                                                     </template>
                                                     <tr class="bg-primary text-white table-footer">
@@ -2175,7 +2147,7 @@
                                                         <th colspan="2"></th>
                                                         <th></th>
                                                         <th style="text-align:right;">${{parseFloat(resultData.summary.invoice_bl_value + resultData.summary.export_receive_value).toLocaleString('en-US')}}</th>
-                                                        <th colspan="9"></th>
+                                                        <th colspan="8"></th>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -2264,7 +2236,7 @@
                 <!-- on click details modal -->
                 <div class="modal right fade" id="viewModal" tabindex="-1" role="dialog"
                     aria-labelledby="viewModal" aria-hidden="true" data-backdrop="false">
-                    <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:90%;">
+                    <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:94% !important;">
                         <div class="modal-content">
 
                             <div class="modal-header">
@@ -2281,7 +2253,7 @@
                             </div>
                             <div class="modal-body" id="printId">
                                 <div class="row1">
-                                    <div class="col pt-0">
+                                    <div class="col p-0">
                                         <div v-if="viewInfo.loader">
                                             <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
                                         </div>
@@ -2321,33 +2293,33 @@
                                                 </div>
                                                 <table class="table table-striped table-bordered" border="1">
                                                     <thead class="">
-                                                        <tr class="table-success text-black">
-                                                            <th class="text-center sticky-head" style="text-align: center;">SL.</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">Unit</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">Buyer</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">Bank</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">File No</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">As Unit</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">Contract No.</th>
+                                                        <tr class="table-success text-black sticky-head-with-bg">
+                                                            <th class="text-center" style="text-align: center;">SL.</th>
+                                                            <th class="text-center" style="text-align: center;">Unit</th>
+                                                            <th class="text-center" style="text-align: center;">Buyer</th>
+                                                            <th class="text-center" style="text-align: center;">Bank</th>
+                                                            <th class="text-center" style="text-align: center;">File No</th>
+                                                            <th class="text-center" style="text-align: center;">As Unit</th>
+                                                            <th class="text-center" style="text-align: center;">Contract No.</th>
 
-                                                            <th class="text-center sticky-head" style="text-align: center;">Order No.</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">PO No.</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">Country</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">PO Qty</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">Export Qty</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">Short Qty</th>
-                                                            <th v-if="" class="text-center sticky-head" style="text-align: center;">Excess Qty</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">Price</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">Value</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">PO Ex-Fty Date</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">Act. Ex-Fty Date</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">Expected Date</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">BL Date</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">RDT</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">Invoice No.</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">Buyer Ageing</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">PO Status</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">Status</th>
+                                                            <th class="text-center" style="text-align: center;">Order No.</th>
+                                                            <th class="text-center" style="text-align: center;">PO No.</th>
+                                                            <th class="text-center" style="text-align: center;">Country</th>
+                                                            <th class="text-center" style="text-align: center;">PO Qty</th>
+                                                            <th class="text-center" style="text-align: center;">Export Qty</th>
+                                                            <th class="text-center" style="text-align: center;">Short Qty</th>
+                                                            <th v-if="" class="text-center" style="text-align: center;">Excess Qty</th>
+                                                            <th class="text-center" style="text-align: center;">Price</th>
+                                                            <th class="text-center" style="text-align: center;">Value</th>
+                                                            <th class="text-center" style="text-align: center;">PO Ex-Fty Date</th>
+                                                            <th class="text-center" style="text-align: center;">Act.&nbsp;Ex&nbsp;Fty Date</th>
+                                                            <th class="text-center" style="text-align: center;">Expected Date</th>
+                                                            <th class="text-center" style="text-align: center;">BL Date</th>
+                                                            <th class="text-center" style="text-align: center;">RDT</th>
+                                                            <th class="text-center" style="text-align: center;">Invoice No.</th>
+                                                            <th class="text-center" style="text-align: center;">Buyer Ageing</th>
+                                                            <!-- <th class="text-center" style="text-align: center;">PO Status</th> -->
+                                                            <!-- <th class="text-center" style="text-align: center;">Status</th> -->
                                                         </tr>
                                                     </thead>
                                                     <tbody>
@@ -2391,12 +2363,12 @@
                                                                 <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.rdt }}</td>
                                                                 <td class="text-center" style="text-align: center;font-size:11px;">{{ po.invoice_no }}</td>
                                                                 <td class="text-center" style="text-align: center;font-size:11px;">{{ po.buyer_ageing }}</td>
-                                                                <td class="text-center" style="text-align: center;font-size:11px;">
+                                                                <!-- <td class="text-center" style="text-align: center;font-size:11px;">
                                                                     <span class="text-center capitalize">{{ po.po_month_status }}</span>
                                                                     <span v-if="(po.actual_po_qty - po.po_qty) > 0">Short</span>
                                                                     <span v-else-if="(po.po_qty - po.actual_po_qty) > 0">Excess</span>
-                                                                </td>
-                                                                <td class="text-center" style="text-align: center;font-size:11px;">{{ po.status }}</td>
+                                                                </td> -->
+                                                                <!-- <td class="text-center" style="text-align: center;font-size:11px;">{{ po.status }}</td> -->
                                                             </tr>
 
                                                             <tr class="table-footer" style="background:#fff">
@@ -2408,7 +2380,7 @@
                                                                 <th v-if="viewInfo.title == 'Short Ship'" style="text-align:center;">{{ viewInfo.total_qty }}</th>
                                                                 <th></th>
                                                                 <th style="text-align:right;"></th>
-                                                                <th colspan="9"></th>
+                                                                <th colspan="8"></th>
                                                             </tr>
                                                         </template>
                                                     </tbody>
@@ -2429,6 +2401,233 @@
                         </div>
                     </div>
                 </div>
+                <!-- Start:: PO Details Modal-->
+                <div id="right_modal_item" v-if="detailsModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
+                    <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 940% !important;">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <div class="row w-100">
+                                    <div class="col-md-8">
+                                        <a style="float:left;" data-toggle="tooltip" data-dismiss="modal" data-placement="top"
+                                            title="" data-original-title="Back" class="view prev_btn"
+                                            @click="detailsModal=false;"><i class="las la-chevron-left"></i></a>
+                                        <h5 style="float:left;" id="modal-title-right" class="modal-title right-modal-title text-center">Invoice List</h5>
+                                    </div>
+                                    <div class="col-md-4 text-right">
+                                        <button type="button" class="btn btn-sm btn-success hidden-print"
+                                            @click="excelDownload()" data-toggle="tooltip" data-placement="top" title="Download Details"
+                                            data-original-title="Excel Download" style="font-size: 14px">
+                                            <i class="fa fa-file-excel-o"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-body">
+                                <div class="col-md-12">
+                                    <div class="row" style="display: grid; grid-template-columns: repeat(9, 1fr);">
+                                        <div class="col pb-2">
+                                            <div class="form-group mb-0 has-float-label">
+                                                <input type="text" v-model="search.b_name" class="form-control">
+                                                <label>Buyer</label>
+                                            </div>
+                                        </div>
+                                        <div class="col pb-2">
+                                            <div class="form-group mb-0 has-float-label">
+                                                <input type="text" v-model="search.bnk" class="form-control">
+                                                <label>Bank</label>
+                                            </div>
+                                        </div>
+                                        <div class="col pb-2">
+                                            <div class="form-group mb-0 has-float-label">
+                                                <input type="text" v-model="search.fno" class="form-control">
+                                                <label>File</label>
+                                            </div>
+                                        </div>
+                                        <div class="col pb-2">
+                                            <div class="form-group mb-0 has-float-label">
+                                                <input type="text" v-model="search.invno" class="form-control">
+                                                <label>Invoice No.</label>
+                                            </div>
+                                        </div>
+                                        <div class="col pb-2">
+                                            <div class="form-group mb-0 has-float-label">
+                                                <input type="text" v-model="search.cnt_name" class="form-control">
+                                                <label>Country</label>
+                                            </div>
+                                        </div>
+                                        <div class="col pb-2">
+                                            <div class="form-group mb-0 has-float-label">
+                                                <input type="date" v-model="search.bl_from_date" class="form-control">
+                                                <label>BL From Date</label>
+                                            </div>
+                                        </div>
+                                        <div class="col pb-2">
+                                            <div class="form-group mb-0 has-float-label">
+                                                <input type="date" v-model="search.bl_to_date" class="form-control">
+                                                <label>BL TO Date</label>
+                                            </div>
+                                        </div>
+                                        <div class="col pb-2">
+                                            <div class="form-group mb-0 has-float-label">
+                                                <input type="date" v-model="search.expected_from_date" class="form-control">
+                                                <label>Expected From Date</label>
+                                            </div>
+                                        </div>
+                                        <div class="col pb-2">
+                                            <div class="form-group mb-0 has-float-label">
+                                                <input type="date" v-model="search.expected_to_date" class="form-control">
+                                                <label>Expected TO Date</label>
+                                            </div>
+                                        </div>
+                                        <div class="col pb-2">
+                                            <div class="form-group mb-0 has-float-label">
+                                                <input type="text" v-model="search.stl_no" class="form-control">
+                                                <label>Style</label>
+                                            </div>
+                                        </div>
+                                        <div class="col pb-2">
+                                            <div class="form-group mb-0 has-float-label">
+                                                <input type="text" v-model="search.order_code" class="form-control">
+                                                <label>Order No.</label>
+                                            </div>
+                                        </div>
+                                        <div class="col pb-2">
+                                            <div class="form-group mb-0 has-float-label">
+                                                <input type="text" v-model="search.po_no" class="form-control">
+                                                <label>PO No.</label>
+                                            </div>
+                                        </div>
+                                        <div class="col pb-2">
+                                            <div class="form-group mb-0 has-float-label text-right">
+                                                <button type="button" class="btn btn-sm btn-outline-danger" title="Reset All" @click="resetAll"><i class="fa fa-refresh"></i></button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12 p-0" id="printArea">
+                                    <div class="panel">
+                                        <div class="panel-body pt-0" id="report-section" style="height:80vh;overflow:scroll;">
+                                            <table class="table table-bordered table-sm w-100" border="1" id="dataTable">
+                                                <thead class="bg-primary">
+                                                    <tr class="sticky-head-with-bg">
+                                                        <th class="text-center font-weight-bold">SL</th>
+                                                        <th class="text-center font-weight-bold">Unit</th>
+                                                        <th class="text-center font-weight-bold">Buyer</th>
+                                                        <th class="text-center font-weight-bold">Bank</th>
+                                                        <th class="text-center font-weight-bold">File</th>
+                                                        <th class="text-center font-weight-bold">Invoice No.</th>
+                                                        <th class="text-center font-weight-bold">Invoice Date</th>
+                                                        <th class="text-center font-weight-bold">Country</th>
+                                                        <th class="text-center font-weight-bold">BL Date</th>
+                                                        <th class="text-center font-weight-bold">Expected Rcv. Date</th>
+                                                        <th class="text-center font-weight-bold">Overdue Days</th>
+                                                        <th class="text-center font-weight-bold">Style</th>
+                                                        <th class="text-center font-weight-bold">Order</th>
+                                                        <th class="text-center font-weight-bold">PO NO.</th>
+                                                        <th class="text-center font-weight-bold">Qty</th>
+                                                        <th class="text-center font-weight-bold">Price ($)</th>
+                                                        <th class="text-center font-weight-bold">Value ($)</th>
+                                                        <th class="text-center font-weight-bold">Total Value ($)</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr class="sticky-head3">
+                                                        <td colspan="17" style="text-align: right;"><b>Total</b></td>
+                                                        <td class="text-right"><b>{{ totalValue }}</b></td>
+                                                    </tr>
+                                                    <template v-if="invoiceList.length > 0">
+                                                        <template v-for="(invoice,i) in invoiceList">
+                                                            <tr v-for="(po,j) in invoice.po_list" :key="i+'_'+j">
+                                                                <td v-if="j===0" :rowspan="invoice.po_list.length" class="text-center">{{i+1}}</td>
+                                                                <td v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.unit_name}}</td>
+                                                                <td v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.b_name}}</td>
+                                                                <td v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.bnk}}</td>
+                                                                <td v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.fno}}</td>
+                                                                <td v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.invno}}</td>
+                                                                <td v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.invdt}}</td>
+                                                                <td v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.cnt_name}}</td>
+                                                                <td v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.bl_date}}</td>
+                                                                <td v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.expected_dt}}</td>
+                                                                <td v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center" :class="parseInt(invoice.overdue_days) > 15 ? 'text-danger' : ''">{{invoice.overdue_days}}</td>
+                                                                <td class="text-center">{{po.stl_no}}</td>
+                                                                <td class="text-center">{{po.order_code}}</td>
+                                                                <td class="text-center">{{po.po_no}}</td>
+                                                                <td class="text-center">{{po.qty}}</td>
+                                                                <td class="text-right">{{po.unit_price}}</td>
+                                                                <td class="text-right">{{po.po_value}}</td>
+                                                                <td v-if="j===0" :rowspan="invoice.po_list.length" class="text-right">{{invoice.value}}</td>
+                                                            </tr>
+                                                        </template>
+
+                                                    </template>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- End:: overdue Details Modal-->
+                <!-- start:: summary modal -->
+                <div class="modal fade apps-modal apps-data-modal" id="bankSummaryModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+                    <div class="modal-dialog modal-dialog-centered" role="document">
+                        <div class="modal-content" style="height:auto;left:0%;width: 80%; border-radius: 10px;min-height: 100px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                            <div class="content-area p-4">
+                                <h4 class="font-weight-bold text-center"> {{ bank_details.title }}</h4>
+                                <hr>
+                                <div class="item_section row">
+                                    <div class='col quick-bom-table table-custom-scrollbar' id="po-list-section" style="height:500px;">
+                                        <table class="table table-bordered table-hover table-fixed modal-table" id="itemList">
+                                            <tr class="bg-primary sticky-head-with-bg">
+                                                <!-- <th>Stage</th> -->
+                                                <th width="20px">Unit</th>
+                                                <th>Bank</th>
+                                                <th v-for="col in bank_details.columns" class="text-capitalize">{{ col }}</th>
+                                                <th>Total</th>
+                                            </tr>
+                                            <template v-for="(unit_data, uk) in bank_details.data">
+                                                <tr v-for="(bank_data, ubk) in unit_data.data">
+                                                    <td v-if="ubk === 0" :rowspan="unit_data.count" class="vertical-align"> {{ bank_data.unit }} </td>
+                                                    <td> {{ bank_data.bank }} </td>
+                                                    <td v-for="col in bank_details.columns">
+                                                        {{ bank_data.data[col]?parseFloat(bank_data.data[col]).toFixed(2):0 }} 
+                                                    </td>
+                                                    <td>
+                                                        {{ parseFloat(bank_data.total_value).toFixed(2) }}
+                                                    </td>
+                                                </tr>
+                                                <tr class="table-active">
+                                                    <td><b>Sub&nbsp;Total</b></td>
+                                                    <td></td>
+                                                    <td v-for="unit_col in bank_details.columns">
+                                                        <b>{{ unit_data.summary[unit_col]?parseFloat(unit_data.summary[unit_col]).toFixed(2):0}}</b>
+                                                    </td>
+                                                    
+                                                    <td><b>{{ parseFloat(unit_data.total).toFixed(2) }}</b></td>
+                                                </tr>
+                                            </template>
+                                            <tr class="table-success">
+                                                <td><b>Grand&nbsp;Total</b></td>
+                                                <td></td>
+                                                <td v-for="t_col in bank_details.columns">
+                                                    <b>{{ bank_details.summary[t_col]?parseFloat(bank_details.summary[t_col]).toFixed(2):0}}</b>
+                                                </td>
+                                                <td>
+                                                    <b>{{ bank_details.total_value }}</b>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div> 
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- end:: summary modal -->
             </div>
             <!-- End ::  Monthly Receivable As Per Plan Report -->
 
@@ -2864,6 +3063,22 @@ export default {
             MonthlyReceivedDetails: false,
             resultData: [],
             getData: [],
+            buyerDetails:[],
+            detailsModal:false,
+            search:{
+                b_name:'',
+                bnk:'',
+                fno:'',
+                invno:'',
+                cnt_name:'',
+                bl_from_date:'',
+                bl_to_date:'',
+                expected_from_date:'',
+                expected_to_date:'',
+                stl_no:'',
+                order_code:'',
+                po_no:'',
+            },
             viewInfo: {
                 loader: false,
                 category: 'po_value',
@@ -2871,6 +3086,13 @@ export default {
                 title: '',
                 summary: null,
                 data: []
+            },
+            bank_details: {
+                'title': null,
+                'columns': [],
+                'data': [],
+                'summary': null,
+                'total_value' : 0
             },
             po_status:[
                 {label: 'All', value: 'all', checked: true},
@@ -2946,6 +3168,54 @@ export default {
         },
         reportName() {
             return this.fields.report_type.replace(/(?:_)/g, " ");
+        },
+        invoiceList()
+        {
+            let invoiceData = JSON.parse(JSON.stringify(this.buyerDetails));
+            if(invoiceData.length > 0)
+            {
+                if(this.search.b_name || this.search.stl_no || this.search.order_code ||
+                    this.search.po_no || this.search.cnt_name || this.search.bnk || this.search.fno || this.search.invno ||
+                    this.search.bl_from_date || this.search.bl_to_date || this.search.expected_from_date || this.search.expected_to_date
+                )
+                {
+                    return  Object.values(invoiceData).filter(invoice => {
+                        const matchesFields = (
+                        (!this.search.b_name || invoice.b_name.includes(this.search.b_name)) &&
+                        (!this.search.bnk || invoice.bnk.includes(this.search.bnk)) &&
+                        (!this.search.fno || invoice.fno.includes(this.search.fno)) &&
+                        (!this.search.invno || invoice.invno.includes(this.search.invno)) &&
+                        (!this.search.cnt_name || invoice.cnt_name.includes(this.search.cnt_name)) &&
+                        (!this.search.bl_from_date || new Date(invoice.bl_date) >= new Date(this.search.bl_from_date)) &&
+                        (!this.search.bl_to_date || new Date(invoice.bl_date) <= new Date(this.search.bl_to_date)) &&
+                        (!this.search.expected_from_date || new Date(invoice.expected_dt) >= new Date(this.search.expected_from_date)) &&
+                        (!this.search.expected_to_date || new Date(invoice.expected_dt) <= new Date(this.search.expected_to_date))
+                        );
+
+                        if (!matchesFields) {
+                            return false;
+                        }
+                        if(this.search.po_no || this.search.stl_no || this.search.order_code)
+                        {
+                            invoice.po_list =  Object.values(invoice.po_list).filter(po => (
+                                (!this.search.po_no || po.po_no.includes(this.search.po_no)) &&
+                                (!this.search.stl_no || po.stl_no.includes(this.search.stl_no)) &&
+                                (!this.search.order_code || po.order_code.includes(this.search.order_code))
+                            ));
+                            return invoice.po_list.length > 0;
+                        }
+                        return true;
+                    });
+                }else{
+                    return Object.values(invoiceData);
+                }
+            }
+            return [];
+        },
+
+        totalValue()
+        {
+            return this.invoiceList.length > 0 ? this.numberFormat(this.invoiceList.reduce((total,{value}) => parseFloat(total) + parseFloat(value||0),0)) : 0;
         },
     },
 
@@ -3213,12 +3483,63 @@ export default {
             }
             this.viewInfo.loader = false;
         },
+        showOverDueDetails()
+        {
+            this.buyerDetails = this.resultData.details_data.overdue_data.flatMap(item => item.invoices).sort((a, b) => b.overdue_days - a.overdue_days);
+            
+            this.detailsModal = true;
+        },
+        resetAll(){
+            this.search={
+                b_name:'',
+                bnk:'',
+                fno:'',
+                invno:'',
+                cnt_name:'',
+                bl_from_date:'',
+                bl_to_date:'',
+                expected_from_date:'',
+                expected_to_date:'',
+                stl_no:'',
+                order_code:'',
+                po_no:'',
+            };
+        },
+        numberFormat(value)
+        {
+            return new Intl.NumberFormat('en-IN').format(value);
+        },
         orderHistory(data){
             data.activeTab = 'production_count';
             data.stl_flag = 0;
             this.invoice_data = data;
             this.orderSummaryFlag = true;
         },
+        excelDownload() {
+            var myBlob =  new Blob( [$("#printArea").html()] , {type:'application/vnd.ms-excel'});
+            var url = window.URL.createObjectURL(myBlob);
+            var a = document.createElement("a");
+            document.body.appendChild(a);
+            a.href = url;
+            a.download = "payment-overdue-report.xls";
+            a.click();
+            setTimeout(function() {window.URL.revokeObjectURL(url);},0);
+        },
+        onClickBankDetails(types, title, category){
+            this.bank_details.title = title;
+            this.bank_details.columns = types;
+            if(category == 'po'){
+                this.bank_details.data = this.resultData.po_stage_bank;
+                this.bank_details.summary = {
+                    'invoice': parseFloat(this.resultData.summary.invoice_stage_value).toFixed(2),
+                    'bl': parseFloat(this.resultData.summary.bl_stage_value).toFixed(2),
+                    'received': parseFloat(this.resultData.summary.received_stage_value).toFixed(2),
+                }
+                this.bank_details.total_value = parseFloat(this.resultData.summary.invoice_stage_value + this.resultData.summary.bl_stage_value + this.resultData.summary.received_stage_value).toFixed(2);
+            }
+            $("#bankSummaryModal").modal('show');
+            // console.log(types);
+        }
     },
     mounted() {
         this.loader = true;
@@ -3280,6 +3601,11 @@ export default {
     position: sticky;
     top: 50px;
     background: white;
+}
+.sticky-head-with-bg {
+    position: sticky;
+    top: 0;
+    background: #089bab;
 }
 .sticky-footer {
     position: sticky;

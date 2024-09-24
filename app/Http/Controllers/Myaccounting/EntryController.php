@@ -578,8 +578,7 @@ class EntryController extends Controller
         $data = [
             'title' => $entry->entryType->name.' Voucher #'.$entry->code,
             'entry' => $entry,
-            'logo' => asset($entry->items[0]->costCentre->unit->hr_unit_logo),
-            'address' => $entry->items[0]->costCentre->unit->hr_unit_address,
+            'unit_code' => $entry->items[0]->costCentre->unit->hr_unit_short_name,
             'currency' => $entry->exchangeRate->currency->code,
             'systemCurrency' => $systemCurrency,
             'same' => ($entry->exchangeRate->currency_id == $systemCurrency->id ? true : false),

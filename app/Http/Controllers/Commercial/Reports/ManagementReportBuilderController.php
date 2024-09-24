@@ -3894,7 +3894,7 @@ class ManagementReportBuilderController extends Controller
         $remainingPoValue = $remainingPoData->sum('po_value')??0;
 
         $exportPo = collect($data['master_data'])->whereBetween('invoice_expected_dt', [$from_date,$to_date]);
-
+        // dd($exportPo);
         $excessQty = $exportPo->where('check_qty', '<', 0)->sum('excess_qty');
         $shortQty = $exportPo->where('check_qty', '>', 0)->sum('short_qty');
         $shortValue = $exportPo->where('check_qty', '>', 0)->sum('short_value');
@@ -3969,7 +3969,9 @@ class ManagementReportBuilderController extends Controller
         
         $exportValue = $exportPo->sum('value');
         // $invoiceS,tageQty = $exportQty - $excessQty;
-        $invCurrentData = collect($exportPo)->whereNotBetween('bl_expected_dt', [$from_date,$to_date]);
+        $invCurrentData = collect($exportPo)->whereNull('bl_expected_dt');
+        
+        // $invCurrentData = collect($exportPo)->whereNotBetween('bl_expected_dt', [$from_date,$to_date]);
         $noBlQty = $invCurrentData->sum('po_qty')??0;
         $noBlValue = $invCurrentData->sum('value')??0;
         $invoiceStageQty = $noBlQty - $excessQty;
@@ -3977,7 +3979,9 @@ class ManagementReportBuilderController extends Controller
         $blPo = collect($exportPo)->whereBetween('bl_expected_dt', [$from_date,$to_date]);
         $blQty = $blPo->sum('po_qty');
 
-        $blCurrentData = collect($blPo)->whereNotBetween('rdt', [$from_date,$to_date]);
+        $blCurrentData = collect($blPo)->whereNull('rdt');
+        // $blCurrentData = collect($blPo)->whereNotBetween('rdt', [$from_date,$to_date]);
+        
         $blStageQty = $blCurrentData->sum('po_qty')??0;
         $blStageValue = $blCurrentData->sum('value')??0;
         // rdt
@@ -4047,6 +4051,7 @@ class ManagementReportBuilderController extends Controller
                 'stage_status' => 'Received',
                 'value' => $poInformationData->rim_value,
                 'unit' => $poInformationData->unit,
+                'file_unit' => $poInformationData->file_unit,
                 'bank' => $poInformationData->bank,
                 'qty' => collect($poDetails)->sum('po_qty')??0,
             ];
@@ -4058,10 +4063,10 @@ class ManagementReportBuilderController extends Controller
         $totalOverDueValue = collect($erp_overdue_po)->unique('id')->sum('value')??0;
 
         // dd($invCurrentData, $blCurrentData, $exportSummary);
-        $invoiceUnit = collect($invCurrentData)->pluck('unit_id')->unique();
+        $invoiceUnit = collect($invCurrentData)->pluck('file_unit')->unique();
         $invoiceBank = collect($invCurrentData)->pluck('bank')->unique();
-        
-        $invoiceBankSummary = collect($invCurrentData)->groupBy('unit_id', true)
+        // dd($invoiceUnit);
+        $invoiceBankSummary = collect($invCurrentData)->groupBy('file_unit', true)
             ->map(function($u){
                 $inv = (object)[];
                 $inv->data = collect($u)->groupBy('bank', true)
@@ -4084,10 +4089,10 @@ class ManagementReportBuilderController extends Controller
                     if($bankData != ''){
                         $unitBankData[] = [
                             'stage' => 'invoice',
-                            'unit' => $units[$unit],
+                            'unit' => $unit,
                             'bank' => $bank,
                             'value' => $bankData['value'],
-                            'key' => $units[$unit].'-'.$bank
+                            'key' => $unit.'-'.$bank
                         ];
                     }
                     
@@ -4095,9 +4100,9 @@ class ManagementReportBuilderController extends Controller
                 
             }
         }
-        $blUnit = collect($blCurrentData)->pluck('unit_id')->unique();
+        $blUnit = collect($blCurrentData)->pluck('file_unit')->unique();
         $blBank = collect($blCurrentData)->pluck('bank')->unique();
-        $blBankSummary = collect($blCurrentData)->groupBy('unit_id', true)
+        $blBankSummary = collect($blCurrentData)->groupBy('file_unit', true)
             ->map(function($u){
                 $bl = (object)[];
                 $bl->data = collect($u)->groupBy('bank', true)
@@ -4119,10 +4124,10 @@ class ManagementReportBuilderController extends Controller
                     if($bankData != ''){
                         $unitBankData[] = [
                             'stage' => 'bl',
-                            'unit' => $units[$unit],
+                            'unit' => $unit,
                             'bank' => $bank,
                             'value' => $bankData['value'],
-                            'key' => $units[$unit].'-'.$bank
+                            'key' => $unit.'-'.$bank
                         ];
                     }
                     
@@ -4130,10 +4135,10 @@ class ManagementReportBuilderController extends Controller
                 
             }
         }
-
-        $receiveUnit = collect($exportSummary)->pluck('unit')->unique();
+        
+        $receiveUnit = collect($exportSummary)->pluck('file_unit')->unique();
         $receiveBank = collect($exportSummary)->pluck('bank')->unique();
-        $receivedBankSummary = collect($exportSummary)->groupBy('unit', true)
+        $receivedBankSummary = collect($exportSummary)->groupBy('file_unit', true)
             ->map(function($u){
                 $received = (object)[];
                 $received->data = collect($u)->groupBy('bank', true)

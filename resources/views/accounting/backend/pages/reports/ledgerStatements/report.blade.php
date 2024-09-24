@@ -53,20 +53,11 @@
         @php
             $total_debit = 0;
             $total_credit = 0;
-            $closing_balance = 0; //@$opening_balance['balance'];                
+            $closing_balance = 0; //@$opening_balance['balance']; 
+            $unit_taken = 0; 
         @endphp
-        <tr>
-            <td colspan="9">
-            @foreach($units as $unit_name)
-                @if($unit_ids[$i] == $unit_name->hr_unit_id)
-                    <h4 class="py-2 font-weight-bold">
-                        {{ $unit_name->hr_unit_name }}
-                    </h4>
-                @endif
-            @endforeach
-            </td>
-        </tr>    
-    @foreach($entries as $key => $entry)        
+    @foreach($entries as $key => $entry)
+    
     @if($entry->items[0]->costCentre->hr_unit_id == $unit_ids[$i])
     @php
         $debit = 0;
@@ -89,7 +80,21 @@
         $total_credit += ($credit > 0 ? $credit*$exchangeRate : 0);
 
         $closing_balance = ($closing_balance+(($debit > 0 ? $debit*$exchangeRate : 0)-($credit > 0 ? $credit*$exchangeRate : 0)));
+        
     @endphp
+
+    @foreach($units as $unit_name)
+        @if($entry->items[0]->costCentre->hr_unit_id == $unit_name->hr_unit_id && !$unit_taken)
+    <tr class="bg-aliceblue">
+        <td colspan="9">
+            <h4 class="py-2 font-weight-bold">
+                {{ $unit_name->hr_unit_name }}
+            </h4>
+        </td>
+    </tr>
+        @php $unit_taken = 1; @endphp
+        @endif
+    @endforeach
     <tr>
         <td>{{ $entry->date }}</td>
         <td>{{ $item->costCentre->name }}<br>[{{ $item->costCentre->code }}]</td>
@@ -117,6 +122,7 @@
     </tr>
     @endif        
     @endforeach
+    @if($unit_taken)
     @php 
     $global_balance += $closing_balance; 
     $grand_debit += $total_debit > 0 ? $total_debit : 0;
@@ -128,7 +134,8 @@
         <td class="text-right"><strong>{{ $total_credit > 0 ? systemMoneyFormat($total_credit) : '' }}</strong></td>
         <td class="text-right"><strong>{{ systemMoneyFormat($closing_balance) }}</strong></td>
     </tr>
-    @endfor
+    @endif
+    @endfor    
     @endif
     
     <tr>
@@ -144,7 +151,11 @@
         <td></td>
     </tr>
 </table>
-
+<style>
+.bg-aliceblue{
+    background: aliceblue;
+}
+</style>
 <script type="text/javascript">
     console.log("{{ $pdf_link }}");
     $("#ledger_report_pdf").attr("href", "<?=$pdf_link;?>");

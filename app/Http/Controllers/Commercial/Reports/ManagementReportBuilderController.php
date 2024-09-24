@@ -3692,6 +3692,7 @@ class ManagementReportBuilderController extends Controller
             $po_data->bl_date = $po->bl_date;
             $po_data->rdt = $po->rdt;
             $po_data->rim_value = $po->rim_value;
+            $po_data->total_invoice_qty = $po->total_invoice_qty;
             $po_data->invoice_value = $po->invoice_value;
             $po_data->bl_expected_dt = $po->bl_expected_dt;
             $po_data->invoice_expected_dt = $po->invoice_expected_dt;
@@ -3944,49 +3945,39 @@ class ManagementReportBuilderController extends Controller
         $invoiceBlStageData = count($blCurrentData) > 0 
             ? array_merge($invCurrentData->toArray(), $blCurrentData->toArray()) 
             : $invCurrentData->toArray();
-        // dd($invoiceBlStageData);
+        // dd($noBlQty, $blStageQty, collect($invoiceBlStageData)->sum('po_qty'));
         // invoice wise group
         $exportCurrExpectedData = $rdtPo->groupBy('invoice_no');
-
-        // dd(collect($master_data)->whereBetween('invoice_expected_dt', [$from_date, $to_date])->sum('po_qty'));
-        // dd($exportCurrExpectedData, collect($master_data)->whereBetween('invoice_expected_dt', [$from_date, $to_date])->unique('po_id')->sum('exp_qty'));
+        /*$ex = collect($exportCurrExpectedData)->map(function($q){
+            return $q->sum('po_qty');
+        })->sum();
+        dd($ex, collect($rdtPo)->sum('po_qty'));*/
+        // dd($exportCurrExpectedData);
         $totalInvBlCount = count($invoiceBlStageData);
         $exportReceiveData = [];
         foreach ($exportCurrExpectedData as $key => $inv) {
-            $poInformationData = $inv->first();
+            $poInformationData = collect($inv)->first();
             $poDetails = [];
             foreach ($inv as $invkey => $po) {
-                $contract_no = isset($order_sales_contracts[$po->order_id]) ? $order_sales_contracts[$po->order_id][0]->lc_contract_no : null;
-                $file_id = isset($order_sales_contracts[$po->order_id]) ? $order_sales_contracts[$po->order_id][0]->file_id : null;
-                $file_unit_id = $file_id && isset($files[$file_id]) ? $files[$file_id]->hr_unit : null;
-                $bank_id = isset($order_sales_contracts[$po->order_id]) ? $order_sales_contracts[$po->order_id][0]->bank_id : null;
-                $po_data = (Object)[];
-                $po_data = $poInformationData;
-                
-                $po_data->file_no = $file_id ? ($files[$file_id]->file_no ?? null) : null;
-                $po_data->bank = $bank_id && isset($banks[$bank_id]) ? $banks[$bank_id] : null;
-                $po_data->unit = $units[$po_data->unit_id] ?? null;
-                $po_data->contract_no = $contract_no;
-                $po_data->file_unit = $file_unit_id ?  ($units[$file_unit_id] ?? null) : null;
-                $po_data->selling_fob = $po->unit_price ?? $po->selling_fob;
-                $po_data->qty = $po->po_qty; // po qty
-                $po_data->po_qty = $po->inv_qty ?? 0; // export qty
-                $po_data->actual_po_qty = $po_data->qty;
-                $po_data->serial = $totalInvBlCount++;
-                $poDetails[] = $po_data;
+                // dump($po);
+                // $po_data = (Object)[];
+                // $po_data = clone $poInformationData;
+                $po_data['serial'] = $totalInvBlCount++;
+                $poDetails[] = $po;
             }
-            
+            // dd($poDetails, collect($poDetails)->sum('po_qty'));
             $exportReceiveData[$key]['po_data'] = $poDetails;
             $exportReceiveData[$key]['invoice_no'] = $po->invoice_no;
             $exportReceiveData[$key]['value'] = $po->rim_value;
-            $exportReceiveData[$key]['qty'] = $po->total_invoice_qty??0;
+            // $exportReceiveData[$key]['qty'] = $po->total_invoice_qty??0;
+            $exportReceiveData[$key]['qty'] = collect($poDetails)->sum('po_qty')??0;
             $exportReceiveData[$key]['no_of_item'] = count($poDetails)??1;
         }
 
         $totalValue = collect($data['master_data'])->sum('value')??0;
         $exportReceiveInvValue = collect($exportReceiveData)->sum('value')??0;
         $exportReceiveInvQty = collect($exportReceiveData)->sum('qty')??0;
-        // dd(count($exportReceiveData), $exportReceiveInvValue);
+        
         $data['po_confirm_data']['PO'] = [
             'data' => collect($currentMonPoData)->sortBy('table_sl'),
             'total_qty' => $currentMonthExportedQty,
@@ -3997,6 +3988,7 @@ class ManagementReportBuilderController extends Controller
         //     'total_qty' => $exportQty,
         //     'total_value' => $exportValue,
         // ];
+        // dd(round(collect($invoiceBlStageData)->sum('po_qty')??0) + $exportReceiveInvQty);
         $data['details_data'] = [
             // 'total_value' => round($totalValue),
             // 'total_rim_received_value' => round($totalRimValue, 2),
@@ -4044,7 +4036,7 @@ class ManagementReportBuilderController extends Controller
             'invoice_bl_qty' => round(collect($invoiceBlStageData)->sum('po_qty')??0),
             'invoice_bl_value' => round(collect($invoiceBlStageData)->sum('value')??0,2),
             'export_receive_value' => round($exportReceiveInvValue,2),
-            'export_receive_qty' => round($exportReceiveInvValue),
+            'export_receive_qty' => round($exportReceiveInvQty),
             'overdue_value' => round($erp_overdue_po),
 
             'current_rim_value' => round($currentRimValue, 2),

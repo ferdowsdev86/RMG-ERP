@@ -3223,7 +3223,7 @@ class ManagementReportBuilderController extends Controller
             $q->overdue_days  = $date2->diff($date1)->format('%a');
             return $q;
         })->sortByDesc('overdue_days')->values();
-        $data['po_value'] = number_format(collect($overdue_po)->sum('po_value'),2,'.','');
+        $data['po_value'] = collect($overdue_po)->sum('po_value');
         $data['invoice_value'] = number_format(array_sum(collect($overdue_po)->groupBy('invno')->map(function($q){
             return collect($q)->first()->value;
         })->values()->all()),2,'.','');
@@ -3606,11 +3606,34 @@ class ManagementReportBuilderController extends Controller
             ->orderBy('x.po_ex_fty','asc')
             ->get();
 
-        $erp_overdue_po = DB::table('mbmcomm.export_master as e')
+        $erp_overdue_po = DB::table('mbmcomm.export_child_po_info as epo')
+            ->join('mr_purchase_order as po','epo.mr_purchase_order_id','po.po_id')
+            ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
+            ->join('mr_style as st','o.mr_style_stl_id','st.stl_id')
+            ->join('mbmcomm.export_master as e','epo.export_master_id','e.id')
             ->join('cm_file as f', 'e.file_id', '=', 'f.id')
             ->join('hr_unit as h', 'f.hr_unit', '=', 'h.hr_unit_id')
             ->join('mr_buyer', 'e.buyer_id', '=', 'mr_buyer.b_id')
+            ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
+            ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
+            ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
+            ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
             ->leftJoin('mr_country as des', 'e.country_id', '=', 'des.cnt_id')
+
+            ->select( 'f.file_no as fno','h.hr_unit_short_name as unit_name','e.id','e.invoice_no as invno',
+            'e.invoice_date as invdt','mr_buyer.b_shortname as buyer','mr_buyer.b_id',
+            DB::raw("(CASE WHEN COALESCE(b.short_code,leanb.short_code)='DBL' THEN 'DBM' WHEN COALESCE(b.short_code,leanb.short_code)='HSBC' THEN 'HBC' ELSE COALESCE(b.short_code,leanb.short_code) END) as bnk"),
+            DB::raw("(REPLACE(FORMAT(e.total_invoice_value,2),',','')) as value"),'e.ex_factory_date as exp_fty_date','e.bl_date as bl_date',
+            'e.bank_sub_date as bsd','po.po_no','epo.unit_price',
+            'epo.inv_qty as qty','epo.value as po_value','o.order_code','st.stl_no','des.cnt_name',
+            DB::raw("(CASE
+            WHEN mr_buyer.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN e.bl_date
+            WHEN mr_buyer.b_shortname = 'LEVIS' AND des.cnt_name IN ('Turkey','Pakistan','Brazil','BRASIL','Egypt','Lebanon','Monaco','China','Algeria',
+            'United Arab Emirates', 'Saudi Arabia','Guam','Libya','Singapore','Vietnam', 'Qatar', 'Iraq') THEN DATE_ADD(e.bl_date,INTERVAL 90 DAY)
+            WHEN mr_buyer.b_shortname = 'H&M' AND  des.cnt_name IN  ('Chile','Taiwan','India','Philippines','Serbia','Peru','Korea','Canada') THEN LAST_DAY(DATE_ADD(e.bl_date,INTERVAL 63 DAY))
+            ELSE DATE_ADD(e.bl_date, INTERVAL (mr_buyer.ageing) DAY) END) as expected_dt"),
+
+            )
             ->whereNotNull('e.bl_date')
             ->where('e.dad_status',2)
             ->whereIn('e.lc_type',[1,2])
@@ -3625,11 +3648,42 @@ class ManagementReportBuilderController extends Controller
             ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
                 $q->whereIn('e.buyer_id',$buyer_ids);
             })
-            ->sum('e.total_invoice_value');
+            ->get();
         
-        // dd(collect($master_data)->where('b_id', 68));
+        $overDueData = $erp_overdue_po->groupBy('b_id')->map(function($q){
+            $bdata = $q->first();
+            $buyer = (Object)[];
+            $buyer->b_name = $bdata->buyer;
+            $buyer->invoices = $q->groupBy('invno')->map(function($i){
+                $invData = $i->first();
+                $invoice = (Object)[];
+                $invoice->fno = $invData->fno;
+                $invoice->unit_name= $invData->unit_name;
+                $invoice->id = $invData->id;
+                $invoice->invno = $invData->invno;
+                $invoice->invdt = $invData->invdt;
+                $invoice->b_name = $invData->buyer;
+                $invoice->bnk = $invData->bnk;
+                $invoice->value = $invData->value;
+                $invoice->exp_fty_date = $invData->exp_fty_date;
+                $invoice->bl_date = $invData->bl_date;
+                $invoice->bsd = $invData->bsd;
+                $invoice->cnt_name = $invData->cnt_name;
+                $invoice->expected_dt = $invData->expected_dt;
+                $invoice->po_list = $i->map(function($p){
+                    return collect($p)->only(['po_no','unit_price','qty','po_value','order_code','stl_no'])->all();
+                })->values()->all();
+                $startDate = $invoice->expected_dt;
+                $endDate = date('Y-m-d');
+                $date1 = new DateTime($startDate);
+                $date2 = new DateTime($endDate);
+                $invoice->overdue_days  = $date2->diff($date1)->format('%a');
+                return $invoice;
 
-        // dd($master_data->where('po_no','2100088150')->groupBy('po_id'));
+            })->values()->all();
+            $buyer->total_value = number_format(collect($buyer->invoices)->sum('value'),2,'.','');
+            return $buyer;
+        })->sortByDesc('total_value')->values()->all();
 
         // $poIds = collect($master_data)->pluck('po_id')->unique()->all();
         $orderIds = collect($master_data)->pluck('order_id')->unique()->all();
@@ -3977,7 +4031,7 @@ class ManagementReportBuilderController extends Controller
         $totalValue = collect($data['master_data'])->sum('value')??0;
         $exportReceiveInvValue = collect($exportReceiveData)->sum('value')??0;
         $exportReceiveInvQty = collect($exportReceiveData)->sum('qty')??0;
-        
+        $totalOverDueValue = collect($erp_overdue_po)->unique('id')->sum('value')??0;
         $data['po_confirm_data']['PO'] = [
             'data' => collect($currentMonPoData)->sortBy('table_sl'),
             'total_qty' => $currentMonthExportedQty,
@@ -4007,6 +4061,7 @@ class ManagementReportBuilderController extends Controller
             'received_stage_data' => $rdtPo,
             'invoice_bl_stage_data' => $invoiceBlStageData,
             'received_rim_stage_data' => $exportReceiveData,
+            'overdue_data' => $overDueData,
         ];
         $data['summary'] = [
             'total_value' => round($totalValue),
@@ -4037,7 +4092,7 @@ class ManagementReportBuilderController extends Controller
             'invoice_bl_value' => round(collect($invoiceBlStageData)->sum('value')??0,2),
             'export_receive_value' => round($exportReceiveInvValue,2),
             'export_receive_qty' => round($exportReceiveInvQty),
-            'overdue_value' => round($erp_overdue_po),
+            'overdue_value' => round($totalOverDueValue, 2),
 
             'current_rim_value' => round($currentRimValue, 2),
             'due_rim_value' => round($dueRimValue, 2),

@@ -1850,7 +1850,9 @@
                                                     </tr>
                                                     <tr>
                                                         <td class="text-left" >Overdue</td>
-                                                        <td class="text-left">${{ parseFloat(resultData.summary.overdue_value).toLocaleString('en-US') }}</td>
+                                                        <td class="text-left text-primary" @click="showOverDueDetails" style="cursor:pointer">
+                                                            ${{ parseFloat(resultData.summary.overdue_value).toLocaleString('en-US') }}
+                                                        </td>
                                                     </tr>
                                                     <tr>
                                                         <td class="text-left" ><b>Grant Total</b></td>
@@ -1919,7 +1921,7 @@
                                                 </div> -->
                                             </div>
                                             <div class="col-2">
-                                                <button type="button" class="btn btn-sm btn-outline-success pull-right" @click="onClickExcel('result-section-'+key)"> <i class="fa fa-file-excel-o"></i> {{key}} Excel</button>
+                                                <button type="button" class="btn btn-xs btn-outline-success pull-right" @click="onClickExcel('result-section-'+key)"> <i class="fa fa-file-excel-o"></i> {{key}} Excel</button>
                                             </div>
                                         </div>
 
@@ -2021,7 +2023,7 @@
                                                 
                                             </div>
                                             <div class="col-2">
-                                                <button type="button" class="btn btn-sm btn-outline-success pull-right" @click="onClickExcel('result-section-Confirm')"> <i class="fa fa-file-excel-o"></i> Confirm Excel</button>
+                                                <button type="button" class="btn btn-xs btn-outline-success pull-right" @click="onClickExcel('result-section-Confirm')"> <i class="fa fa-file-excel-o"></i> Confirm Excel</button>
                                             </div>
                                         </div>
                                         
@@ -2228,7 +2230,7 @@
                 <!-- on click details modal -->
                 <div class="modal right fade" id="viewModal" tabindex="-1" role="dialog"
                     aria-labelledby="viewModal" aria-hidden="true" data-backdrop="false">
-                    <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:90%;">
+                    <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:94% !important;">
                         <div class="modal-content">
 
                             <div class="modal-header">
@@ -2245,7 +2247,7 @@
                             </div>
                             <div class="modal-body" id="printId">
                                 <div class="row1">
-                                    <div class="col pt-0">
+                                    <div class="col p-0">
                                         <div v-if="viewInfo.loader">
                                             <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
                                         </div>
@@ -2285,33 +2287,33 @@
                                                 </div>
                                                 <table class="table table-striped table-bordered" border="1">
                                                     <thead class="">
-                                                        <tr class="table-success text-black">
-                                                            <th class="text-center sticky-head" style="text-align: center;">SL.</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">Unit</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">Buyer</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">Bank</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">File No</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">As Unit</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">Contract No.</th>
+                                                        <tr class="table-success text-black sticky-head-with-bg">
+                                                            <th class="text-center" style="text-align: center;">SL.</th>
+                                                            <th class="text-center" style="text-align: center;">Unit</th>
+                                                            <th class="text-center" style="text-align: center;">Buyer</th>
+                                                            <th class="text-center" style="text-align: center;">Bank</th>
+                                                            <th class="text-center" style="text-align: center;">File No</th>
+                                                            <th class="text-center" style="text-align: center;">As Unit</th>
+                                                            <th class="text-center" style="text-align: center;">Contract No.</th>
 
-                                                            <th class="text-center sticky-head" style="text-align: center;">Order No.</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">PO No.</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">Country</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">PO Qty</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">Export Qty</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">Short Qty</th>
-                                                            <th v-if="" class="text-center sticky-head" style="text-align: center;">Excess Qty</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">Price</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">Value</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">PO Ex-Fty Date</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">Act. Ex-Fty Date</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">Expected Date</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">BL Date</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">RDT</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">Invoice No.</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">Buyer Ageing</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">PO Status</th>
-                                                            <th class="text-center sticky-head" style="text-align: center;">Status</th>
+                                                            <th class="text-center" style="text-align: center;">Order No.</th>
+                                                            <th class="text-center" style="text-align: center;">PO No.</th>
+                                                            <th class="text-center" style="text-align: center;">Country</th>
+                                                            <th class="text-center" style="text-align: center;">PO Qty</th>
+                                                            <th class="text-center" style="text-align: center;">Export Qty</th>
+                                                            <th class="text-center" style="text-align: center;">Short Qty</th>
+                                                            <th v-if="" class="text-center" style="text-align: center;">Excess Qty</th>
+                                                            <th class="text-center" style="text-align: center;">Price</th>
+                                                            <th class="text-center" style="text-align: center;">Value</th>
+                                                            <th class="text-center" style="text-align: center;">PO Ex-Fty Date</th>
+                                                            <th class="text-center" style="text-align: center;">Act.&nbsp;Ex&nbsp;Fty Date</th>
+                                                            <th class="text-center" style="text-align: center;">Expected Date</th>
+                                                            <th class="text-center" style="text-align: center;">BL Date</th>
+                                                            <th class="text-center" style="text-align: center;">RDT</th>
+                                                            <th class="text-center" style="text-align: center;">Invoice No.</th>
+                                                            <th class="text-center" style="text-align: center;">Buyer Ageing</th>
+                                                            <th class="text-center" style="text-align: center;">PO Status</th>
+                                                            <th class="text-center" style="text-align: center;">Status</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
@@ -2393,6 +2395,175 @@
                         </div>
                     </div>
                 </div>
+                <!-- Start:: PO Details Modal-->
+                <div id="right_modal_item" v-if="detailsModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
+                    <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 940% !important;">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <div class="row w-100">
+                                    <div class="col-md-8">
+                                        <a style="float:left;" data-toggle="tooltip" data-dismiss="modal" data-placement="top"
+                                            title="" data-original-title="Back" class="view prev_btn"
+                                            @click="detailsModal=false;"><i class="las la-chevron-left"></i></a>
+                                        <h5 style="float:left;" id="modal-title-right" class="modal-title right-modal-title text-center">Invoice List</h5>
+                                    </div>
+                                    <div class="col-md-4 text-right">
+                                        <button type="button" class="btn btn-sm btn-success hidden-print"
+                                            @click="excelDownload()" data-toggle="tooltip" data-placement="top" title="Download Details"
+                                            data-original-title="Excel Download" style="font-size: 14px">
+                                            <i class="fa fa-file-excel-o"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-body">
+                                <div class="col-md-12">
+                                    <div class="row" style="display: grid; grid-template-columns: repeat(9, 1fr);">
+                                        <div class="col pb-2">
+                                            <div class="form-group mb-0 has-float-label">
+                                                <input type="text" v-model="search.b_name" class="form-control">
+                                                <label>Buyer</label>
+                                            </div>
+                                        </div>
+                                        <div class="col pb-2">
+                                            <div class="form-group mb-0 has-float-label">
+                                                <input type="text" v-model="search.bnk" class="form-control">
+                                                <label>Bank</label>
+                                            </div>
+                                        </div>
+                                        <div class="col pb-2">
+                                            <div class="form-group mb-0 has-float-label">
+                                                <input type="text" v-model="search.fno" class="form-control">
+                                                <label>File</label>
+                                            </div>
+                                        </div>
+                                        <div class="col pb-2">
+                                            <div class="form-group mb-0 has-float-label">
+                                                <input type="text" v-model="search.invno" class="form-control">
+                                                <label>Invoice No.</label>
+                                            </div>
+                                        </div>
+                                        <div class="col pb-2">
+                                            <div class="form-group mb-0 has-float-label">
+                                                <input type="text" v-model="search.cnt_name" class="form-control">
+                                                <label>Country</label>
+                                            </div>
+                                        </div>
+                                        <div class="col pb-2">
+                                            <div class="form-group mb-0 has-float-label">
+                                                <input type="date" v-model="search.bl_from_date" class="form-control">
+                                                <label>BL From Date</label>
+                                            </div>
+                                        </div>
+                                        <div class="col pb-2">
+                                            <div class="form-group mb-0 has-float-label">
+                                                <input type="date" v-model="search.bl_to_date" class="form-control">
+                                                <label>BL TO Date</label>
+                                            </div>
+                                        </div>
+                                        <div class="col pb-2">
+                                            <div class="form-group mb-0 has-float-label">
+                                                <input type="date" v-model="search.expected_from_date" class="form-control">
+                                                <label>Expected From Date</label>
+                                            </div>
+                                        </div>
+                                        <div class="col pb-2">
+                                            <div class="form-group mb-0 has-float-label">
+                                                <input type="date" v-model="search.expected_to_date" class="form-control">
+                                                <label>Expected TO Date</label>
+                                            </div>
+                                        </div>
+                                        <div class="col pb-2">
+                                            <div class="form-group mb-0 has-float-label">
+                                                <input type="text" v-model="search.stl_no" class="form-control">
+                                                <label>Style</label>
+                                            </div>
+                                        </div>
+                                        <div class="col pb-2">
+                                            <div class="form-group mb-0 has-float-label">
+                                                <input type="text" v-model="search.order_code" class="form-control">
+                                                <label>Order No.</label>
+                                            </div>
+                                        </div>
+                                        <div class="col pb-2">
+                                            <div class="form-group mb-0 has-float-label">
+                                                <input type="text" v-model="search.po_no" class="form-control">
+                                                <label>PO No.</label>
+                                            </div>
+                                        </div>
+                                        <div class="col pb-2">
+                                            <div class="form-group mb-0 has-float-label text-right">
+                                                <button type="button" class="btn btn-sm btn-outline-danger" title="Reset All" @click="resetAll"><i class="fa fa-refresh"></i></button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12 p-0" id="printArea">
+                                    <div class="panel">
+                                        <div class="panel-body pt-0" id="report-section" style="height:80vh;overflow:scroll;">
+                                            <table class="table table-bordered table-sm w-100" border="1" id="dataTable">
+                                                <thead class="bg-primary">
+                                                    <tr class="sticky-head-with-bg">
+                                                        <th class="text-center font-weight-bold">SL</th>
+                                                        <th class="text-center font-weight-bold">Unit</th>
+                                                        <th class="text-center font-weight-bold">Buyer</th>
+                                                        <th class="text-center font-weight-bold">Bank</th>
+                                                        <th class="text-center font-weight-bold">File</th>
+                                                        <th class="text-center font-weight-bold">Invoice No.</th>
+                                                        <th class="text-center font-weight-bold">Invoice Date</th>
+                                                        <th class="text-center font-weight-bold">Country</th>
+                                                        <th class="text-center font-weight-bold">BL Date</th>
+                                                        <th class="text-center font-weight-bold">Expected Rcv. Date</th>
+                                                        <th class="text-center font-weight-bold">Overdue Days</th>
+                                                        <th class="text-center font-weight-bold">Style</th>
+                                                        <th class="text-center font-weight-bold">Order</th>
+                                                        <th class="text-center font-weight-bold">PO NO.</th>
+                                                        <th class="text-center font-weight-bold">Qty</th>
+                                                        <th class="text-center font-weight-bold">Price ($)</th>
+                                                        <th class="text-center font-weight-bold">Value ($)</th>
+                                                        <th class="text-center font-weight-bold">Total Value ($)</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr class="sticky-head3">
+                                                        <td colspan="17" style="text-align: right;"><b>Total</b></td>
+                                                        <td class="text-right"><b>{{ totalValue }}</b></td>
+                                                    </tr>
+                                                    <template v-if="invoiceList.length > 0">
+                                                        <template v-for="(invoice,i) in invoiceList">
+                                                            <tr v-for="(po,j) in invoice.po_list" :key="i+'_'+j">
+                                                                <td v-if="j===0" :rowspan="invoice.po_list.length" class="text-center">{{i+1}}</td>
+                                                                <td v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.unit_name}}</td>
+                                                                <td v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.b_name}}</td>
+                                                                <td v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.bnk}}</td>
+                                                                <td v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.fno}}</td>
+                                                                <td v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.invno}}</td>
+                                                                <td v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.invdt}}</td>
+                                                                <td v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.cnt_name}}</td>
+                                                                <td v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.bl_date}}</td>
+                                                                <td v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.expected_dt}}</td>
+                                                                <td v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center" :class="parseInt(invoice.overdue_days) > 15 ? 'text-danger' : ''">{{invoice.overdue_days}}</td>
+                                                                <td class="text-center">{{po.stl_no}}</td>
+                                                                <td class="text-center">{{po.order_code}}</td>
+                                                                <td class="text-center">{{po.po_no}}</td>
+                                                                <td class="text-center">{{po.qty}}</td>
+                                                                <td class="text-right">{{po.unit_price}}</td>
+                                                                <td class="text-right">{{po.po_value}}</td>
+                                                                <td v-if="j===0" :rowspan="invoice.po_list.length" class="text-right">{{invoice.value}}</td>
+                                                            </tr>
+                                                        </template>
+
+                                                    </template>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- End:: overdue Details Modal-->
             </div>
             <!-- End ::  Monthly Receivable As Per Plan Report -->
 
@@ -2828,6 +2999,22 @@ export default {
             MonthlyReceivedDetails: false,
             resultData: [],
             getData: [],
+            buyerDetails:[],
+            detailsModal:false,
+            search:{
+                b_name:'',
+                bnk:'',
+                fno:'',
+                invno:'',
+                cnt_name:'',
+                bl_from_date:'',
+                bl_to_date:'',
+                expected_from_date:'',
+                expected_to_date:'',
+                stl_no:'',
+                order_code:'',
+                po_no:'',
+            },
             viewInfo: {
                 loader: false,
                 category: 'po_value',
@@ -2910,6 +3097,54 @@ export default {
         },
         reportName() {
             return this.fields.report_type.replace(/(?:_)/g, " ");
+        },
+        invoiceList()
+        {
+            let invoiceData = JSON.parse(JSON.stringify(this.buyerDetails));
+            if(invoiceData.length > 0)
+            {
+                if(this.search.b_name || this.search.stl_no || this.search.order_code ||
+                    this.search.po_no || this.search.cnt_name || this.search.bnk || this.search.fno || this.search.invno ||
+                    this.search.bl_from_date || this.search.bl_to_date || this.search.expected_from_date || this.search.expected_to_date
+                )
+                {
+                    return  Object.values(invoiceData).filter(invoice => {
+                        const matchesFields = (
+                        (!this.search.b_name || invoice.b_name.includes(this.search.b_name)) &&
+                        (!this.search.bnk || invoice.bnk.includes(this.search.bnk)) &&
+                        (!this.search.fno || invoice.fno.includes(this.search.fno)) &&
+                        (!this.search.invno || invoice.invno.includes(this.search.invno)) &&
+                        (!this.search.cnt_name || invoice.cnt_name.includes(this.search.cnt_name)) &&
+                        (!this.search.bl_from_date || new Date(invoice.bl_date) >= new Date(this.search.bl_from_date)) &&
+                        (!this.search.bl_to_date || new Date(invoice.bl_date) <= new Date(this.search.bl_to_date)) &&
+                        (!this.search.expected_from_date || new Date(invoice.expected_dt) >= new Date(this.search.expected_from_date)) &&
+                        (!this.search.expected_to_date || new Date(invoice.expected_dt) <= new Date(this.search.expected_to_date))
+                        );
+
+                        if (!matchesFields) {
+                            return false;
+                        }
+                        if(this.search.po_no || this.search.stl_no || this.search.order_code)
+                        {
+                            invoice.po_list =  Object.values(invoice.po_list).filter(po => (
+                                (!this.search.po_no || po.po_no.includes(this.search.po_no)) &&
+                                (!this.search.stl_no || po.stl_no.includes(this.search.stl_no)) &&
+                                (!this.search.order_code || po.order_code.includes(this.search.order_code))
+                            ));
+                            return invoice.po_list.length > 0;
+                        }
+                        return true;
+                    });
+                }else{
+                    return Object.values(invoiceData);
+                }
+            }
+            return [];
+        },
+
+        totalValue()
+        {
+            return this.invoiceList.length > 0 ? this.numberFormat(this.invoiceList.reduce((total,{value}) => parseFloat(total) + parseFloat(value||0),0)) : 0;
         },
     },
 
@@ -3177,11 +3412,47 @@ export default {
             }
             this.viewInfo.loader = false;
         },
+        showOverDueDetails()
+        {
+            this.buyerDetails = this.resultData.details_data.overdue_data.flatMap(item => item.invoices).sort((a, b) => b.overdue_days - a.overdue_days);
+            
+            this.detailsModal = true;
+        },
+        resetAll(){
+            this.search={
+                b_name:'',
+                bnk:'',
+                fno:'',
+                invno:'',
+                cnt_name:'',
+                bl_from_date:'',
+                bl_to_date:'',
+                expected_from_date:'',
+                expected_to_date:'',
+                stl_no:'',
+                order_code:'',
+                po_no:'',
+            };
+        },
+        numberFormat(value)
+        {
+            return new Intl.NumberFormat('en-IN').format(value);
+        },
         orderHistory(data){
             data.activeTab = 'production_count';
             data.stl_flag = 0;
             this.invoice_data = data;
             this.orderSummaryFlag = true;
+        },
+        excelDownload() {
+            var myBlob =  new Blob( [$("#printArea").html()] , {type:'application/vnd.ms-excel'});
+            var url = window.URL.createObjectURL(myBlob);
+            var a = document.createElement("a");
+            document.body.appendChild(a);
+            a.href = url;
+            a.download = "payment-overdue-report.xls";
+            a.click();
+            setTimeout(function() {window.URL.revokeObjectURL(url);},0);
         },
     },
     mounted() {
@@ -3244,6 +3515,11 @@ export default {
     position: sticky;
     top: 50px;
     background: white;
+}
+.sticky-head-with-bg {
+    position: sticky;
+    top: 0;
+    background: #089bab;
 }
 .sticky-footer {
     position: sticky;

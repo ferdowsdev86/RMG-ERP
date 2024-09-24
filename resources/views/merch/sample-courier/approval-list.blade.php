@@ -20,6 +20,12 @@ input::placeholder {
 .bg-aliceblue{
     background: aliceblue;
 }
+.bg-lightblue{
+    background: lightblue;
+}
+.opacity-1{
+    opacity: 1;
+}
 .fs-14{
     font-size: 14px;
 }
@@ -79,7 +85,9 @@ input::placeholder {
                         <select class="form-control" name="ccid" id="ccid">
                             <option value="">Select</option>
                             @foreach($couriers as $courier)
-                            <option value="{{ $courier->id }}" @if($ccid == $courier->id) selected @endif)>{{ $courier->courier_service_name }}</option>
+                            <option value="{{ $courier->id }}" @if($ccid == $courier->id) selected @endif)>
+                                {{ $courier->courier_code }}
+                            </option>
                             @endforeach
                         </select>
                         <label class="custom-input-label">Courier Company</label>
@@ -172,32 +180,11 @@ input::placeholder {
                 <i class="fa fa-eye"></i> Courier Document View
             </h3>
             <i class="fa fa-times-circle text-danger close fa-2x cursor-pointer opacity-1" data-dismiss="modal" aria-label="Close"></i>
-            <!-- <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                <span aria-hidden="true">&times;</span>
-            </button> -->
       </div>
-      <div class="modal-body">
-        
-      </div>
+      <div class="modal-body"></div>
     </div>
   </div>
 </div>
-
-<!-- <div class="modal right fade" id="" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="right_modal_navbar">
-    <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 40% !important;">
-        <div class="modal-content">
-            <div class="modal-header fixed-head align-items-center justify-content-start">
-                <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
-                    <i class="las la-chevron-left"></i>
-                </a>
-                <h5 class="modal-title ml-2"> Courier Document View </h5>
-            </div>
-            <div class="modal-body p-4">
-                
-            </div>
-        </div>
-    </div>
-</div> -->
 
 <div class="modal right fade" id="exampleModalCenter2024" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="right_modal_navbar">
   <div class="modal-dialog modal-lg" role="document">
@@ -221,49 +208,42 @@ input::placeholder {
   </div>
 </div>
 
-<div class="modal right fade" id="sacr-modal-view" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="right_modal_navbar">
-    <div class="modal-dialog modal-lg" role="document">
-        <div class="modal-content">
-            <form method="post" id="<?=uniqid();?>" action="{{ url('merch/sample-courier-approval') }}">
-                <input type="hidden" name="id" id="id">
-                <div class="modal-header">
-                    <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
-                        <i class="las la-chevron-left"></i>
-                    </a>
-                    <h5 class="modal-title ml-3">Courier Document Status</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body pb-0">
-                    <div class="cloned_items"></div>
-                    <div class="form-group row mb-4">
-                        <div class="col-lg-12">
-                            <div class="p-3 border-1">
-                                <label class="mr-3 mb-0">
-                                    <input type="radio" name="status" value="3"> Approve
-                                </label>
-                                <label class="mb-0">
-                                    <input type="radio" name="status" value="2"> Reject
-                                </label>
-                                <label class="custom-input-label">Status</label>    
-                            </div>
-                        </div>
-                    </div>
-                    <div class="form-group row">
-                        <div class="col-lg-12">
-                            <textarea class="form-control" placeholder="Comment" name="comment"></textarea>
-                            <label class="custom-input-label">Comment</label>
-                        </div>
+<div class="modal fade2" id="sacr-modal-view" tabindex="-1" role="dialog" aria-labelledby="sacr-modal-view-label" aria-hidden="true">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+        <form method="post" id="<?=uniqid();?>" action="{{ url('merch/sample-courier-approval') }}">
+            <input type="hidden" name="id" id="id">
+            <div class="modal-header py-2 bg-lightblue align-items-center">
+                <h3 class="modal-title font-weight-bold" id="sacr-modal-view-label">
+                    <i class="fa fa-check-square"></i> Courier Document Approval
+                </h3>
+                <i class="fa fa-times-circle text-danger close fa-2x cursor-pointer opacity-1" data-dismiss="modal" aria-label="Close"></i>
+            </div>
+            <div class="modal-body pb-0">
+                <div class="cloned_items"></div>
+                <div class="form-group row my-4">
+                    <div class="col-lg-12 text-center approval-status">
+                        <label class="btn border-1">
+                            <input type="radio" name="status" value="3" class="d-none"> Approve
+                        </label>
+                        <label class="btn border-1">
+                            <input type="radio" name="status" value="2" class="d-none"> Reject
+                        </label>
                     </div>
                 </div>
-                <div class="modal-footer border-0">
-                    <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
-                    <button class="btn btn-success submit-btn">Confirm</button>
+                <div class="form-group row">
+                    <div class="col-lg-12">
+                        <textarea class="form-control" placeholder="Comment" name="comment"></textarea>
+                        <label class="custom-input-label">Comment</label>
+                    </div>
                 </div>
-            </form>
-        </div>
+            </div>
+            <div class="modal-footer border-0 justify-content-center">
+                <button class="btn btn-success submit-btn px-5">Confirm</button>
+            </div>
+        </form>
     </div>
+  </div>
 </div>
 @endsection
 @push('js')
@@ -280,6 +260,11 @@ $(document).on("change", "#invoice_file", function(e){
     $(this).next('label').html(filename);
 });
 
+$(document).on("click", ".approval-status label", function(){
+    $(".approval-status label").removeClass('bg-success');
+    $(this).addClass('bg-success');
+});
+    
 $(document).on("click", ".sacr-modal-view", function(){
     var id = $(this).attr('rid');
     var cln = $(this).parents('td').find('.clone_content').clone();

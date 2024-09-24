@@ -575,7 +575,7 @@ class SampleCourierController extends Controller{
     }
 
     public function courier_payments($id = null){
-        $data['couriers'] = ShippingCompany::select('id', 'short_name as courier_service_name')->get(); //DB::table('mbmcomm.setup_courier_service_name')->get();
+        $data['couriers'] = $this->get_couriers();
         $data['qry'] = [];
         $data['id'] = $id;
         if($id){
@@ -633,8 +633,8 @@ class SampleCourierController extends Controller{
         $rcid = $data['rcid'] = isset($_GET['rcid']) ? $_GET['rcid'] : '';
         $ccid = $data['ccid'] = isset($_GET['ccid']) ? $_GET['ccid'] : '';
         $wbno = $data['wbno'] = isset($_GET['wbno']) ? $_GET['wbno'] : '';
-
-        $data['couriers'] = ShippingCompany::select('id', 'short_name as courier_service_name')->get(); //DB::table('mbmcomm.setup_courier_service_name')->get();
+        
+        $data['couriers'] = $this->get_couriers();
         $data['units']  = unit_by_id()->values();
         $data['buyers'] = buyer_by_id();
         $data['reset'] = '';
@@ -693,13 +693,7 @@ class SampleCourierController extends Controller{
         $ccid = $data['ccid'] = isset($_GET['ccid']) ? $_GET['ccid'] : '';
         $wbno = $data['wbno'] = isset($_GET['wbno']) ? $_GET['wbno'] : '';
 
-        $data['couriers'] = DB::table('mr_sample_courier as msc')
-        ->join('mbmcomm.setup_shipping_company_name as sscn', 'sscn.id', 'msc.courier_company_id')
-        ->select('sscn.id', 'sscn.short_name as courier_service_name')
-        ->groupBy('msc.courier_company_id')
-        ->get();
-        
-        //ShippingCompany::select('id', 'short_name as courier_service_name')->get(); //DB::table('mbmcomm.setup_courier_service_name')->get();
+        $data['couriers'] = $this->get_couriers();
         $data['units']  = unit_by_id()->values();
         $data['buyers'] = buyer_by_id();
         $data['reset'] = '';
@@ -747,7 +741,7 @@ class SampleCourierController extends Controller{
         $qry = $qry->when(auth()->user()->canany(['Courier Document Finance Bill Submission']),function($q){
             $q->whereIn('msc.shipper_id', auth()->user()->unit_permissions());
         });
-        $data['qry'] = $qry->get();
+        $data['qry'] = $qry->latest()->get();
         return view('merch.sample-courier.document-bill-list', $data);
     }
 
@@ -1185,24 +1179,13 @@ class SampleCourierController extends Controller{
     }
 
     public function index(){
-        // if(!auth()->user()->canany(['Sample Shipment']))
-        // {
-        //     return $this->backWithError('You don\'t have permission to access this page');
-        // }
         $spid = $data['spid'] = isset($_GET['spid']) ? $_GET['spid'] : '';
         $rcid = $data['rcid'] = isset($_GET['rcid']) ? $_GET['rcid'] : '';
         $ccid = $data['ccid'] = isset($_GET['ccid']) ? $_GET['ccid'] : '';
         $wbno = $data['wbno'] = isset($_GET['wbno']) ? $_GET['wbno'] : '';
         $data['reset'] = '';
 
-        $data['couriers'] = DB::table('mbmcomm.setup_shipping_company_name as sscn')
-            ->join('mbmcomm.courier_charges as cc', 'cc.courier_id', 'sscn.id')
-            ->select(
-                'sscn.id',
-                'sscn.short_name as courier_service_name'
-            )
-            ->groupBy('cc.courier_id')
-            ->get();
+        $data['couriers'] = $this->get_couriers();
         $data['units']  = unit_by_id()->values();
         $data['buyers'] = buyer_by_id();
         $data['title'] = 'Courier Document List';
@@ -1245,26 +1228,23 @@ class SampleCourierController extends Controller{
 
         $data['units']  = unit_by_id()->values();
         $data['buyers'] = buyer_by_id()->values();
-        $data['couriers'] = DB::table('mbmcomm.setup_shipping_company_name as sscn')
-            ->join('mbmcomm.courier_charges as cc', 'cc.courier_id', 'sscn.id')
-            ->select(
-                'sscn.id',
-                'sscn.short_name as courier_code'
-            )
-            ->groupBy('cc.courier_id')
-            ->get();
+        $data['couriers'] = $this->get_couriers();
         return view('merch.sample-courier.index', $data);
     }
 
+    public function get_couriers(){
+        return DB::table('mbmcomm.setup_shipping_company_name as sscn')
+        ->join('mbmcomm.courier_charges as cc', 'cc.courier_id', 'sscn.id')
+        ->select(
+            'sscn.id',
+            'sscn.short_name as courier_code'
+        )
+        ->groupBy('cc.courier_id')
+        ->get();
+    }
+
     public function create(){
-        $data['couriers'] = DB::table('mbmcomm.setup_shipping_company_name as sscn')
-            ->join('mbmcomm.courier_charges as cc', 'cc.courier_id', 'sscn.id')
-            ->select(
-                'sscn.id',
-                'sscn.short_name as courier_code'
-            )
-            ->groupBy('cc.courier_id')
-            ->get();
+        $data['couriers'] = $this->get_couriers();
         $data['countries'] = DB::table('mr_country')->get();
         $data['units']  = unit_by_id()->values();
         $data['buyers'] = buyer_by_id();
@@ -1306,15 +1286,7 @@ class SampleCourierController extends Controller{
         $data['buyers'] = buyer_by_id();
         $data['info'] = MrSampleCourier::find($id);
         $data['title'] = 'Courier Document Modify';
-        $data['couriers'] = DB::table('mbmcomm.setup_shipping_company_name as sscn')
-            ->join('mbmcomm.courier_charges as cc', 'cc.courier_id', 'sscn.id')
-            ->select(
-                'sscn.id',
-                'sscn.short_name as courier_code'
-            )
-            ->groupBy('cc.courier_id')
-            ->get();
-
+        $data['couriers'] = $this->get_couriers();
         return view('merch.sample-courier.create', $data);
     }
 

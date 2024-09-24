@@ -20,6 +20,12 @@ input::placeholder {
 .bg-aliceblue{
     background: aliceblue;
 }
+.bg-lightblue{
+    background: lightblue;
+}
+.opacity-1{
+    opacity: 1;
+}
 .fs-14{
     font-size: 14px;
 }
@@ -64,7 +70,7 @@ input::placeholder {
                         <select class="form-control" name="spid" id="spid">
                             <option value="">Select</option>
                             @foreach($units as $unit)
-                            <option value="{{ $unit['hr_unit_id'] }}" @if($spid == $unit['hr_unit_id']) selected @endif>{{ $unit['hr_unit_short_name'] }}</option>
+                            <option value="{{ $unit['hr_unit_id'] }}" @if($spid == $unit['hr_unit_id']) selected @endif>{{ $unit['hr_unit_name'] }}</option>
                             @endforeach
                         </select>
                         <label class="custom-input-label">Shipper</label>
@@ -82,7 +88,7 @@ input::placeholder {
                         <select class="form-control" name="ccid" id="ccid">
                             <option value="">Select</option>
                             @foreach($couriers as $courier)
-                            <option value="{{ $courier->id }}" @if($ccid == $courier->id) selected @endif)>{{ $courier->courier_service_name }}</option>
+                            <option value="{{ $courier->id }}" @if($ccid == $courier->id) selected @endif)>{{ $courier->courier_code }}</option>
                             @endforeach
                         </select>
                         <label class="custom-input-label">Courier Company</label>
@@ -362,11 +368,10 @@ input::placeholder {
                         <select class="form-control picker-false" name="doc_sub_courier_id" id="doc_sub_courier_id"> <!--get_rate(); -->
                             <option value="">Select</option>
                             @foreach($couriers as $courier)
-                            <option value="{{ $courier->id }}">{{ $courier->courier_service_name }}</option>
+                            <option value="{{ $courier->id }}">{{ $courier->courier_code }}</option>
                             @endforeach
                         </select>
                         <label class="custom-input-label">Courier Company</label>
-
                         <!-- <div class="input-group">
                             <select class="form-control border-right-0 picker-false" name="doc_sub_destination_id" onchange="get_rate(); get_way_bills()" id="doc_sub_destination_id">
                                 <option value="">Select</option>

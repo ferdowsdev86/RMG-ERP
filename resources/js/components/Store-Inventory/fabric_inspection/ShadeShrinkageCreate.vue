@@ -81,6 +81,89 @@
                                             
                                         </ul>
                                     </div>
+                                    <div class="row" style="margin-bottom: 10px; border: 1px solid #ccc; border-radius: 5px;">
+                                        <div class="col" style="padding: 7px;">
+                                            <h4 @click="expand_summary = !expand_summary"><i 
+                                                class="las" :class="expand_summary ? 'la-minus-square text-danger' : 'la-plus-square text-success'" style="font-size: 18px; margin-right: 5px; background: #ececec;"></i> Summary</h4>
+                                        </div>
+                                    </div>
+
+                                    <div class="row" v-if="expand_summary">
+                                        <div class="col-5 p-1">
+                                            <table class="table table-bordered">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Order</th>
+                                                        <th>Code</th>
+                                                        <th>Rolls</th>
+                                                        <th>Yds</th>
+                                                        <th>Shrinkage</th>
+                                                        <th>Shade</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr v-for="(x, k) in orderSummary">
+                                                        <td>{{ x.order_code }}</td>
+                                                        <td>
+                                                            <template v-if="x.color_code.length > 0">
+                                                                <template v-for="_x in x.color_code">
+                                                                    {{ _x == null ? '(blank)' : _x }}
+                                                                </template>
+                                                            </template>
+                                                            <template v-else>
+                                                                (blank)
+                                                            </template>
+                                                        </td>
+                                                        <td>{{ x.rolls_count }}</td>
+                                                        <td>{{ x.yds }}</td>
+                                                        <td>
+                                                            <template v-if="x.shrinkages.length > 0">
+                                                                <template v-for="_x in x.shrinkages">
+                                                                    {{ _x == null ? '(blank)' : _x }}
+                                                                </template>
+                                                            </template>
+                                                            <template v-else>
+                                                                (blank)
+                                                            </template>
+                                                        </td>
+                                                        <td>
+                                                            <template v-if="x.shades.length > 0">
+                                                                <template v-for="_x in x.shades">
+                                                                    {{ _x == null ? '(blank)' : _x }}
+                                                                </template>
+                                                            </template>
+                                                            <template v-else>
+                                                                (blank)
+                                                            </template>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <div class="col-2"></div>
+                                        <div class="col-5 p-1">
+                                            <table class="table table-bordered">
+                                                <thead>
+                                                    <tr>
+                                                        <th style="width: 50px;">Sh#</th>
+                                                        <th class="text-center">Length</th>
+                                                        <th class="text-center">Width</th>
+                                                        <th class="text-center">Total Roll</th>
+                                                        <th class="text-center">Total Yds</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr v-for="(x, k) in shrinkageGroupSummary" :key="k">
+                                                        <th>{{ x.group }}</th>
+                                                        <td class="text-center">{{ x.length }}</td>
+                                                        <td class="text-center">{{ x.width }}</td>
+                                                        <td class="text-center">{{ x.total_roll  }}</td>
+                                                        <td class="text-center">{{ x.total_yds }}</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
                                     <form>
                                         <table class="table table-sm table-bordered table-hover roll_table" style="display: grid; overflow: auto;" :style="filteredInspectionData && filteredInspectionData.length > 7 ? 'height: 70vh' : 'auto'">
                                             <thead class="sticky-top">
@@ -754,7 +837,8 @@
                     aw_clr_addt_name: null,
                     art_name: null
                 },
-                colorList: null
+                colorList: null,
+                expand_summary: false,
             };
         },
         mounted(){
@@ -842,6 +926,132 @@
                 })
                 
                 return rolls;
+            },
+
+            orderSummary: function () {
+                let orders = [];
+                let colors = [];
+                let rollCount = [];
+                let yds = [];
+                let shrinkages = [];
+                let shades = [];
+                if (this.filteredInspectionData != undefined) {
+                    this.filteredInspectionData.map((roll) => {
+                        let key = roll.order_code.length == 0 ? '(blank)' : roll.order_code;
+                        if (!orders.includes(key)) {
+                            orders.push(key)
+                        }
+
+                        if (colors[key] != undefined) {
+                            if (!colors[key].includes(roll.aw_clr_name)) {
+                                colors[key].push(roll.aw_clr_name)
+                            }
+
+                            // colors[roll.order_code].push(roll.aw_clr_name)
+                        } else {
+                            colors[key] = [];
+                            colors[key].push(roll.aw_clr_name)
+                        }
+                        
+                        // colors[key] = colors[key] != undefined ? ', ' + roll.aw_clr_name : roll.aw_clr_name;
+
+                        rollCount[key] = rollCount[key] != undefined ? rollCount[key] + 1 : 1;
+
+                        yds[key] = yds[key] != undefined ? yds[key] + parseFloat(roll.inv_yds) : parseFloat(roll.inv_yds);
+
+                        if (shrinkages[key] != undefined) {
+                            if (!shrinkages[key].includes(roll.shrinkage_group)) {
+                                shrinkages[key].push(roll.shrinkage_group)
+                            }
+
+                            // shrinkages[roll.order_code].push(roll.shrinkage_group)
+                        } else {
+                            shrinkages[key] = [];
+                            shrinkages[key].push(roll.shrinkage_group)
+                        }
+
+                        if (shades[key] != undefined) {
+                            if (!shades[key].includes(roll.shade)) {
+                                shades[key].push(roll.shade)
+                            }
+
+                            // shades[roll.order_code].push(roll.shade)
+                        } else {
+                            shades[key] = [];
+                            shades[key].push(roll.shade)
+                        }
+                    });
+
+                    let orderSummary = [];
+                    orders.map(function (ord) {
+                        orderSummary.push({
+                            'order_code': ord,
+                            'color_code': colors[ord],
+                            'rolls_count': rollCount[ord],
+                            'yds': yds[ord].toFixed(2),
+                            'shrinkages': shrinkages[ord],
+                            'shades': shades[ord],
+                        });
+                    });
+
+                    return orderSummary;
+                }
+                
+                return [];
+            },
+            shrinkageGroupSummary: function() {
+                if (this.filteredInspectionData != undefined) {
+                    let buyer = this.filteredInspectionData[0].b_id;
+                    let shrinkageGrps = [];
+                    let shrinkageCounts = [];
+                    let totalYds = [];
+                    this.filteredInspectionData.map((roll) => {
+                        if (!shrinkageGrps.includes(roll.shrinkage_group)) {
+                            shrinkageGrps.push(roll.shrinkage_group)
+                        }
+
+                        shrinkageCounts[roll.shrinkage_group] = shrinkageCounts[roll.shrinkage_group] != undefined ? shrinkageCounts[roll.shrinkage_group] + 1 : 1;
+
+                        totalYds[roll.shrinkage_group] = totalYds[roll.shrinkage_group] != undefined ? totalYds[roll.shrinkage_group] + parseFloat(roll.inv_yds) : parseFloat(roll.inv_yds);
+                    });
+
+                    let x = this.shrinkage_group.filter((ss) => {
+                        
+                        for (let x = 0; x <= shrinkageGrps.length - 1; x++) {
+                            if (shrinkageGrps[x] != null) {
+                                if (ss.group == shrinkageGrps[x] && ss.buyer_id == buyer) {
+                                    return true;
+                                }
+                            }
+
+                            continue;
+                        }
+                    });
+
+                    let ssSummary = [];
+
+                    x.map(function (y) {
+                        ssSummary.push({
+                            'group': y.group,
+                            'length': y.min_length_percentage + ' to ' + y.max_length_percentage,
+                            'width': y.min_width_percentage + ' to ' + y.max_width_percentage,
+                            'total_roll': shrinkageCounts[y.group],
+                            'total_yds': totalYds[y.group]
+                        });
+                    });
+
+                    ssSummary.push({
+                        'group': '(blank)',
+                        'length': '-',
+                        'width': '-',
+                        'total_roll': shrinkageCounts[null],
+                        'total_yds': totalYds[null].toFixed(2)
+                    })
+
+                    return ssSummary;
+                }
+                
+                return [];
             },
 
             filteredInspectionData: function () {

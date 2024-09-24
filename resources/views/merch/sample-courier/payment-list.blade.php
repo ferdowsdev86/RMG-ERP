@@ -45,7 +45,9 @@ input::placeholder {
                             <select class="form-control" name="courier_id" id="courier_id">
                                 <option value="">Select</option>
                                 @foreach($couriers as $courier)
-                                <option value="{{ $courier->id }}" @if($id == $courier->id) selected @endif)>{{ $courier->courier_service_name }}</option>
+                                <option value="{{ $courier->id }}" @if($id == $courier->id) selected @endif)>
+                                    {{ $courier->courier_code }}
+                                </option>
                                 @endforeach
                             </select>
                             <label class="custom-input-label">Courier Company</label>

@@ -196,9 +196,10 @@
                                                         <th scope="col" class="text-center" :key="m+'_2'"
                                                             :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
                                                             style="min-width: 120px;max-width: 120px;position: static;">
-                                                            <input v-model="filter_length_1" type="text" name="filter"
+                                                            <v-select v-model="filter.length_1" :options="Object.values(filters.length_1)" label="label" :reduce="(sheet) => sheet.value" id="length_1" placeholder="Select a length" autocomplete="off"></v-select>
+                                                            <!-- <input v-model="filter_length_1" type="text" name="filter"
                                                             id="filter_length_1" class="form-control" autocomplete="off"
-                                                            placeholder="Length 1" :readonly="Object.keys(inspection_data).length == 0" style="background: aliceblue;" />
+                                                            placeholder="Length 1" :readonly="Object.keys(inspection_data).length == 0" style="background: aliceblue;" /> -->
                                                             <!-- <span class="text-white">Length 1</span> -->
                                                         </th>
                                                         <th scope="col" class="text-center" :key="m+'_3'"
@@ -223,9 +224,10 @@
                                                         <th scope="col" class="text-center" :key="m+'_6'"
                                                             :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
                                                             style="min-width: 120px;max-width: 120px;">
-                                                            <input v-model="filter_width_1" type="text" name="filter"
+                                                            <v-select v-model="filter.width_1" :options="Object.values(filters.width_1)" label="label" :reduce="(sheet) => sheet.value" id="length_1" placeholder="Select a width" autocomplete="off"></v-select>
+                                                            <!-- <input v-model="filter_width_1" type="text" name="filter"
                                                             id="filter_width_1" class="form-control" autocomplete="off"
-                                                            placeholder="Width 1" :readonly="Object.keys(inspection_data).length == 0" style="background: aliceblue;" />
+                                                            placeholder="Width 1" :readonly="Object.keys(inspection_data).length == 0" style="background: aliceblue;" /> -->
                                                             <!-- <span class="text-white">Width 1</span> -->
                                                         </th>
                                                         <th scope="col" class="text-center" :key="m+'_7'"
@@ -742,6 +744,8 @@
                    shade: null,
                    rolls: null,
                    shrinkage_group: null,
+                   length_1: null,
+                   width_1: null,
                 },
                 filter: {
                     roll: null,
@@ -884,24 +888,56 @@
                             );
                     });
                 }
-                if (this.filter != null && this.filter.shrinkage_group && this.filter.shrinkage_group != null && this.filter.shrinkage_group && this.filter.shrinkage_group.trim().length != 0) {
+                if (this.filter != null && this.filter.shrinkage_group != null) {
                     filteredInspection = filteredInspection.filter((value) => {
-                        return value.shrinkage_group
-                            ?.toLowerCase()
-                            .includes(
-                                // this.filter_shrinkage_group.trim().toLowerCase()
-                                this.filter.shrinkage_group.replace(/\s/g, "")
-                            );
+                        if (this.filter.shrinkage_group == '') {
+                            if (value.shrinkage_group == null) {
+                                return true;
+                            }
+                            
+                        } else {
+                            return value.shrinkage_group?.toLowerCase().includes(this.filter.shrinkage_group.replace(/\s/g, ""));
+                        }
+                        
                     });
                 }
                 // console.log(this.filter != null && this.filter.shade && this.filter.shade != null && this.filter.shade.trim().length != 0);
-                if (this.filter != null && this.filter.shade && this.filter.shade != null && this.filter.shade.trim().length != 0) {
+                if (this.filter != null && this.filter.shade != null) {
                     filteredInspection = filteredInspection.filter((value) => {
-                        return value.shade
-                            ?.toLowerCase()
-                            .includes(
-                                this.filter.shade.toLowerCase().replace(/\s/g, "")
-                            );
+                        if (this.filter.shade == '') {
+                            if (value.shade == null) {
+                                return true;
+                            }
+                            
+                        } else {
+                            return value.shade?.toLowerCase().includes(this.filter.shade?.toLowerCase().replace(/\s/g, ""));
+                        }
+                    });
+                }
+                // console.log(this.filter != null && this.filter.shade && this.filter.shade != null && this.filter.shade.trim().length != 0);
+                if (this.filter != null && this.filter.length_1 != null) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        if (this.filter.length_1 == '') {
+                            if (value.length_1 == null) {
+                                return true;
+                            }
+                            
+                        } else {
+                            return value.length_1?.toLowerCase().includes(this.filter.length_1.replace(/\s/g, ""));
+                        }
+                    });
+                }
+                // console.log(this.filter != null && this.filter.shade && this.filter.shade != null && this.filter.shade.trim().length != 0);
+                if (this.filter != null && this.filter.width_1 != null) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        if (this.filter.width_1 == '') {
+                            if (value.width_1 == null) {
+                                return true;
+                            }
+                            
+                        } else {
+                            return value.width_1?.toLowerCase().includes(this.filter.width_1.replace(/\s/g, ""));
+                        }
                     });
                 }
                 // return filteredInspection;

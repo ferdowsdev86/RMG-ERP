@@ -133,12 +133,8 @@
                                                             <th class="sticky-head2 bg-primary text-white" style="text-align: right;font-weight: bold;">{{ numberFormat(-totalCreditOpeningBalance) }}</th>
                                                             <th class="sticky-head2 bg-primary text-white" style="text-align: right;font-weight: bold;">{{ numberFormat(totalDebit) }}</th>
                                                             <th class="sticky-head2 bg-primary text-white" style="text-align: right;font-weight: bold;">{{ numberFormat(totalCredit) }}</th>
-                                                            <th class="sticky-head2 bg-primary text-white" style="text-align: right;font-weight: bold;">
-                                                                {{ numberFormat(totalOpeningBalance + totalDebit - totalCredit) }}
-                                                            </th>
-                                                            <th class="sticky-head2 bg-primary text-white" style="text-align: right;font-weight: bold;">
-                                                                {{ numberFormat(-totalCreditOpeningBalance - totalDebit + totalCredit) }}
-                                                            </th>
+                                                            <th class="sticky-head2 bg-primary text-white" style="text-align: right;font-weight: bold;">{{ numberFormat(totalClosingBalance) }}</th>
+                                                            <th class="sticky-head2 bg-primary text-white" style="text-align: right;font-weight: bold;">{{ numberFormat(totalCreditClosingBalance) }}</th>
                                                         </tr>
                                                     </tfoot>
                                                 </table>

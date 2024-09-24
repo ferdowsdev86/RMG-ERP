@@ -40,7 +40,7 @@ class BankAccountsController extends Controller
             if (request()->ajax()) {
                 return DataTables::of(BankAccount::with([
                         'currency', 'chartOfAccount', 'bankChargesAccount'
-                    ]))
+                    ])->orderByDesc('id'))
                     ->addIndexColumn()
                     ->addColumn('type', function ($bankAccount) {
                         return bankAccountTypes()[$bankAccount->type]['name'];
@@ -129,7 +129,7 @@ class BankAccountsController extends Controller
         $groups = AccountGroup::get();
         $data = [
             'title' => 'New Bank Account',
-            'code' => uniqueCodeWithoutPrefix(2,'pms.bank_accounts','code'),
+            'code' => BankAccount::orderByDesc('id')->first()->code+1,
             'banks' => BankAccount::groupBy('bank_name')->pluck('bank_name')->toArray(),
             'currencyTypes' => CurrencyType::with(['currencies'])->get(),
             'accountDefaultSettings' => accountDefaultSettings(),

@@ -53,7 +53,7 @@
                             <select class="form-control" name="shipper_id" required id="shipper_id">
                                 <option value="">Select</option>
                                 @foreach($units as $unit)
-                                <option value="{{ $unit['hr_unit_id'] }}" @if($info && $info->shipper_id == $unit['hr_unit_id']) selected @endif>{{ $unit['hr_unit_short_name'] }}</option>
+                                <option value="{{ $unit['hr_unit_id'] }}" @if($info && $info->shipper_id == $unit['hr_unit_id']) selected @endif>{{ $unit['hr_unit_name'] }}</option>
                                 @endforeach
                             </select>
                             <label class="custom-input-label">Shipper <span class="text-danger">*</span></label>
@@ -97,7 +97,9 @@
                             <select class="form-control" name="courier_company_id" id="courier_id" required>
                                 <option value="">Select</option>
                                 @foreach($couriers as $courier)
-                                <option value="{{ $courier->id }}" @if($info && $info->courier_company_id == $courier->id) selected @endif>{{ $courier->courier_code }}</option>
+                                <option value="{{ $courier->id }}" @if($info && $info->courier_company_id == $courier->id) selected @endif>
+                                    {{ $courier->courier_code }}
+                                </option>
                                 @endforeach
                             </select>
                             <label class="custom-input-label">Courier Company <span class="text-danger">*</span></label>
@@ -384,7 +386,7 @@ function total_qty_calc(){
 $(document).on("change", "#courier_id", function(){
     var id = $("option:selected", this).val();
     $.ajax({
-        url: "{{ url('get-courier-countries') }}/"+id,
+        url: "{{ url('merch/get-courier-countries') }}/"+id,
         method: "get",
         beforeSend: function(){
             $("#destination_id").html('<option value="">Select</option>');

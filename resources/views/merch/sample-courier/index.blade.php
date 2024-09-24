@@ -78,7 +78,9 @@
                         <select class="form-control" name="ccid" id="ccid">
                             <option value="">Select</option>
                             @foreach($couriers as $courier)
-                            <option value="{{ $courier->id }}" @if($ccid == $courier->id) selected @endif)>{{ $courier->courier_code }}</option>
+                            <option value="{{ $courier->id }}" @if($ccid == $courier->id) selected @endif)>
+                                {{ $courier->courier_code }}
+                            </option>
                             @endforeach
                         </select>
                         <label class="custom-input-label">Courier Company</label>

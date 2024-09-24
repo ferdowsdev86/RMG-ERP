@@ -1796,7 +1796,11 @@
 
                                                     <tr>
                                                         <td class="text-center"><b>Total</b></td>
-                                                        <td><b>{{ parseInt(resultData.summary.invoice_stage_qty) + parseInt(resultData.summary.bl_stage_qty) + parseInt(resultData.summary.received_stage_qty) }}</b></td>
+                                                        <td>
+                                                            <b>{{ parseInt(resultData.summary.invoice_stage_qty) + parseInt(resultData.summary.bl_stage_qty) + parseInt(resultData.summary.received_stage_qty) }}</b>
+                                                            &nbsp; &nbsp; 
+                                                            <a @click="onClickBankDetails(['invoice', 'bl', 'received'], 'PO & Invoice Details', 'po')" class="btn btn-success btn-xs">Bank Details</a>
+                                                        </td>
                                                         <td class="text-left">
                                                             <b>${{ parseFloat(resultData.summary.invoice_stage_value + resultData.summary.bl_stage_value + resultData.summary.received_stage_value).toLocaleString('en-US') }}</b>
                                                         </td>
@@ -1955,7 +1959,7 @@
                                                         <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">RDT</th>
                                                         <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Invoice No.</th>
                                                         <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Buyer Ageing</th>
-                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">PO Status</th>
+                                                        <!-- <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">PO Status</th> -->
                                                         <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Status</th>
                                                     </tr>
                                                 </thead>
@@ -1991,11 +1995,11 @@
                                                         <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.rdt }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po.invoice_no }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po.buyer_ageing }}</td>
-                                                        <td class="text-center" style="text-align: center;font-size:11px;">
+                                                        <!-- <td class="text-center" style="text-align: center;font-size:11px;">
                                                             <span class="text-center capitalize">{{ po.po_month_status }}</span>
                                                             <span v-if="(po.actual_po_qty - po.po_qty) > 0">Short</span>
                                                             <span v-else-if="(po.po_qty - po.actual_po_qty) > 0">Excess</span>
-                                                        </td>
+                                                        </td> -->
                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po.status }}</td>
                                                     </tr>
 
@@ -2006,7 +2010,7 @@
                                                         <th></th>
                                                         <th></th>
                                                         <th style="text-align:right;">${{parseFloat(received_plan.total_value).toLocaleString('en-US')}}</th>
-                                                        <th colspan="9"></th>
+                                                        <th colspan="8"></th>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -2057,7 +2061,7 @@
                                                         <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">RDT</th>
                                                         <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Invoice No.</th>
                                                         <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Buyer Ageing</th>
-                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">PO Status</th>
+                                                        <!-- <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">PO Status</th> -->
                                                         <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Status</th>
                                                     </tr>
                                                 </thead>
@@ -2088,12 +2092,14 @@
                                                         <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.rdt }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po.invoice_no }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po.buyer_ageing }}</td>
-                                                        <td class="text-center" style="text-align: center;font-size:11px;">
+                                                        <!-- <td class="text-center" style="text-align: center;font-size:11px;">
                                                             <span class="text-center capitalize">{{ po.po_month_status }}</span>
                                                             <span v-if="(po.actual_po_qty - po.po_qty) > 0">Short</span>
                                                             <span v-else-if="(po.po_qty - po.actual_po_qty) > 0">Excess</span>
+                                                        </td> -->
+                                                        <td class="text-center" style="text-align: center;font-size:11px;">
+                                                            {{ po.stage_status }}
                                                         </td>
-                                                        <td class="text-center" style="text-align: center;font-size:11px;">{{ po.status }}</td>
                                                     </tr>
                                                     <template v-for="(inv, invk) in Object.values(resultData.details_data.received_rim_stage_data)">
                                                         <tr v-for="(po, i) in inv.po_data">
@@ -2126,12 +2132,12 @@
                                                                 {{ po.invoice_no }}
                                                             </td>
                                                             <td class="text-center" style="text-align: center;font-size:11px;">{{ po.buyer_ageing }}</td>
-                                                            <td class="text-center" style="text-align: center;font-size:11px;">
+                                                            <!-- <td class="text-center" style="text-align: center;font-size:11px;">
                                                                 <span class="text-center capitalize">{{ po.po_month_status }}</span>
                                                                 <span v-if="(po.actual_po_qty - po.po_qty) > 0">Short</span>
                                                                 <span v-else-if="(po.po_qty - po.actual_po_qty) > 0">Excess</span>
-                                                            </td>
-                                                            <td class="text-center" style="text-align: center;font-size:11px;">{{ po.status }}</td>
+                                                            </td> -->
+                                                            <td class="text-center" style="text-align: center;font-size:11px;">Received</td>
                                                         </tr>
                                                     </template>
                                                     <tr class="bg-primary text-white table-footer">
@@ -2141,7 +2147,7 @@
                                                         <th colspan="2"></th>
                                                         <th></th>
                                                         <th style="text-align:right;">${{parseFloat(resultData.summary.invoice_bl_value + resultData.summary.export_receive_value).toLocaleString('en-US')}}</th>
-                                                        <th colspan="9"></th>
+                                                        <th colspan="8"></th>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -2312,8 +2318,8 @@
                                                             <th class="text-center" style="text-align: center;">RDT</th>
                                                             <th class="text-center" style="text-align: center;">Invoice No.</th>
                                                             <th class="text-center" style="text-align: center;">Buyer Ageing</th>
-                                                            <th class="text-center" style="text-align: center;">PO Status</th>
-                                                            <th class="text-center" style="text-align: center;">Status</th>
+                                                            <!-- <th class="text-center" style="text-align: center;">PO Status</th> -->
+                                                            <!-- <th class="text-center" style="text-align: center;">Status</th> -->
                                                         </tr>
                                                     </thead>
                                                     <tbody>
@@ -2357,12 +2363,12 @@
                                                                 <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.rdt }}</td>
                                                                 <td class="text-center" style="text-align: center;font-size:11px;">{{ po.invoice_no }}</td>
                                                                 <td class="text-center" style="text-align: center;font-size:11px;">{{ po.buyer_ageing }}</td>
-                                                                <td class="text-center" style="text-align: center;font-size:11px;">
+                                                                <!-- <td class="text-center" style="text-align: center;font-size:11px;">
                                                                     <span class="text-center capitalize">{{ po.po_month_status }}</span>
                                                                     <span v-if="(po.actual_po_qty - po.po_qty) > 0">Short</span>
                                                                     <span v-else-if="(po.po_qty - po.actual_po_qty) > 0">Excess</span>
-                                                                </td>
-                                                                <td class="text-center" style="text-align: center;font-size:11px;">{{ po.status }}</td>
+                                                                </td> -->
+                                                                <!-- <td class="text-center" style="text-align: center;font-size:11px;">{{ po.status }}</td> -->
                                                             </tr>
 
                                                             <tr class="table-footer" style="background:#fff">
@@ -2374,7 +2380,7 @@
                                                                 <th v-if="viewInfo.title == 'Short Ship'" style="text-align:center;">{{ viewInfo.total_qty }}</th>
                                                                 <th></th>
                                                                 <th style="text-align:right;"></th>
-                                                                <th colspan="9"></th>
+                                                                <th colspan="8"></th>
                                                             </tr>
                                                         </template>
                                                     </tbody>
@@ -2564,6 +2570,64 @@
                     </div>
                 </div>
                 <!-- End:: overdue Details Modal-->
+                <!-- start:: summary modal -->
+                <div class="modal fade apps-modal apps-data-modal" id="bankSummaryModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+                    <div class="modal-dialog modal-dialog-centered" role="document">
+                        <div class="modal-content" style="height:auto;left:0%;width: 80%; border-radius: 10px;min-height: 100px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                            <div class="content-area p-4">
+                                <h4 class="font-weight-bold text-center"> {{ bank_details.title }}</h4>
+                                <hr>
+                                <div class="item_section row">
+                                    <div class='col quick-bom-table table-custom-scrollbar' id="po-list-section" style="height:500px;">
+                                        <table class="table table-bordered table-hover table-fixed modal-table" id="itemList">
+                                            <tr class="bg-primary sticky-head-with-bg">
+                                                <!-- <th>Stage</th> -->
+                                                <th width="20px">Unit</th>
+                                                <th>Bank</th>
+                                                <th v-for="col in bank_details.columns" class="text-capitalize">{{ col }}</th>
+                                                <th>Total</th>
+                                            </tr>
+                                            <template v-for="(unit_data, uk) in bank_details.data">
+                                                <tr v-for="(bank_data, ubk) in unit_data.data">
+                                                    <td v-if="ubk === 0" :rowspan="unit_data.count" class="vertical-align"> {{ bank_data.unit }} </td>
+                                                    <td> {{ bank_data.bank }} </td>
+                                                    <td v-for="col in bank_details.columns">
+                                                        {{ bank_data.data[col]?parseFloat(bank_data.data[col]).toFixed(2):0 }} 
+                                                    </td>
+                                                    <td>
+                                                        {{ parseFloat(bank_data.total_value).toFixed(2) }}
+                                                    </td>
+                                                </tr>
+                                                <tr class="table-active">
+                                                    <td><b>Sub&nbsp;Total</b></td>
+                                                    <td></td>
+                                                    <td v-for="unit_col in bank_details.columns">
+                                                        <b>{{ unit_data.summary[unit_col]?parseFloat(unit_data.summary[unit_col]).toFixed(2):0}}</b>
+                                                    </td>
+                                                    
+                                                    <td><b>{{ parseFloat(unit_data.total).toFixed(2) }}</b></td>
+                                                </tr>
+                                            </template>
+                                            <tr class="table-success">
+                                                <td><b>Grand&nbsp;Total</b></td>
+                                                <td></td>
+                                                <td v-for="t_col in bank_details.columns">
+                                                    <b>{{ bank_details.summary[t_col]?parseFloat(bank_details.summary[t_col]).toFixed(2):0}}</b>
+                                                </td>
+                                                <td>
+                                                    <b>{{ bank_details.total_value }}</b>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div> 
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- end:: summary modal -->
             </div>
             <!-- End ::  Monthly Receivable As Per Plan Report -->
 
@@ -3023,6 +3087,13 @@ export default {
                 summary: null,
                 data: []
             },
+            bank_details: {
+                'title': null,
+                'columns': [],
+                'data': [],
+                'summary': null,
+                'total_value' : 0
+            },
             po_status:[
                 {label: 'All', value: 'all', checked: true},
                 {label: 'Not Yet Ship', value: 'current', checked: true},
@@ -3454,6 +3525,21 @@ export default {
             a.click();
             setTimeout(function() {window.URL.revokeObjectURL(url);},0);
         },
+        onClickBankDetails(types, title, category){
+            this.bank_details.title = title;
+            this.bank_details.columns = types;
+            if(category == 'po'){
+                this.bank_details.data = this.resultData.po_stage_bank;
+                this.bank_details.summary = {
+                    'invoice': parseFloat(this.resultData.summary.invoice_stage_value).toFixed(2),
+                    'bl': parseFloat(this.resultData.summary.bl_stage_value).toFixed(2),
+                    'received': parseFloat(this.resultData.summary.received_stage_value).toFixed(2),
+                }
+                this.bank_details.total_value = parseFloat(this.resultData.summary.invoice_stage_value + this.resultData.summary.bl_stage_value + this.resultData.summary.received_stage_value).toFixed(2);
+            }
+            $("#bankSummaryModal").modal('show');
+            // console.log(types);
+        }
     },
     mounted() {
         this.loader = true;

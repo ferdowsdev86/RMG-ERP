@@ -1708,7 +1708,7 @@
                                     <div class="col-5 pr-0">
                                         <div class="panel border-1 p-1 m-0 mb-1">
                                             <div class="panel-heading p-1 text-center">
-                                                <b class="">PO & Invoice Details</b>
+                                                <b class="">Order, PO & Invoice Details</b>
                                             </div>
                                             <div class="panel-body p-0">
                                                 <table class="table table-bordered table-sm mb-0" id="app-table" >
@@ -1822,8 +1822,19 @@
                                                         <td class="text-left ">
                                                             ${{ parseFloat(resultData.summary.po_stage_current_value).toLocaleString('en-US') }}
                                                         </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-center"><b>Order</b></td>
+                                                        <td class="text-left">
+                                                            Not&nbsp;Yet&nbsp;PO
+                                                        </td>
+                                                        <td class="text-left text-danger">
+                                                            <a @click="onClickReceiveDetails('order_stage_data', 'Not Yet PO')">{{ resultData.summary.order_stage_qty }}</a>
+                                                        </td>
                                                         
-                                                        
+                                                        <td class="text-left ">
+                                                            ${{ parseFloat(resultData.summary.order_stage_value).toLocaleString('en-US') }}
+                                                        </td>
                                                     </tr>
                                                 </table>
                                             </div>
@@ -1853,6 +1864,10 @@
                                                         <td class="text-left">${{ parseFloat(resultData.summary.po_stage_current_value).toLocaleString('en-US') }}</td>
                                                     </tr>
                                                     <tr>
+                                                        <td class="text-left" >Receivable (Not&nbsp;Yet&nbsp;PO)</td>
+                                                        <td class="text-left">${{ parseFloat(resultData.summary.order_stage_value).toLocaleString('en-US') }}</td>
+                                                    </tr>
+                                                    <tr>
                                                         <td class="text-left" >Overdue</td>
                                                         <td class="text-left text-primary" @click="showOverDueDetails" style="cursor:pointer">
                                                             ${{ parseFloat(resultData.summary.overdue_value).toLocaleString('en-US') }}
@@ -1860,7 +1875,7 @@
                                                     </tr>
                                                     <tr>
                                                         <td class="text-left" ><b>Grant Total</b></td>
-                                                        <td class="text-left"><b>${{ parseFloat(resultData.summary.total_rim_received_value + resultData.summary.invoice_bl_value + resultData.summary.po_stage_current_value + resultData.summary.overdue_value).toLocaleString('en-US') }}</b></td>
+                                                        <td class="text-left"><b>${{ parseFloat(resultData.summary.total_rim_received_value + resultData.summary.invoice_bl_value + resultData.summary.po_stage_current_value + resultData.summary.order_stage_value + resultData.summary.overdue_value).toLocaleString('en-US') }}</b></td>
                                                     </tr>
                                                     
                                                 </table>
@@ -1909,10 +1924,11 @@
 
                                 </div>
                                 <div v-for="(received_plan, key) in resultData.po_confirm_data" class="panel border-1 ">
-                                    <div class="panel-heading p-1">
+                                    <div class="panel-heading p-1 pl-2">
                                         <div class="row">
                                             <div class="col-3">
-                                                <b>{{ key }} Stage Details</b>
+                                                <b v-if="key == 'PO'"><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="PO_extend_status = !PO_extend_status" :class="PO_extend_status ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>{{ key }} Stage Details</b>
+                                                <b v-else-if="key == 'order'"><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="order_extend_status = !order_extend_status" :class="order_extend_status ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>{{ key }} Stage Details</b>
                                             </div>
                                             <div class="col-7">
                                                 <!-- <div class="row" style="padding-top:10px">
@@ -1930,8 +1946,8 @@
                                         </div>
 
                                     </div>
-                                    <div class="panel-body p-0">
-                                        <div class="report-section-fixed" :id="'result-section-'+key">
+                                    <div class="panel-body p-0" v-if="key == 'PO'?PO_extend_status:order_extend_status">
+                                        <div :class="Object.values(received_plan.data).length > 8?'report-section-fixed':'min-section-height'" :id="'result-section-'+key">
                                             <table class="table table-bordered table-sm custom-table rcv-data table-head" style="width:100%;margin:0 !important;" border="1">
                                                 <thead>
                                                     <tr>
@@ -1960,7 +1976,7 @@
                                                         <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Invoice No.</th>
                                                         <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Buyer Ageing</th>
                                                         <!-- <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">PO Status</th> -->
-                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Status</th>
+                                                        <!-- <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Status</th> -->
                                                     </tr>
                                                 </thead>
                                                 <tbody>
@@ -2000,7 +2016,7 @@
                                                             <span v-if="(po.actual_po_qty - po.po_qty) > 0">Short</span>
                                                             <span v-else-if="(po.po_qty - po.actual_po_qty) > 0">Excess</span>
                                                         </td> -->
-                                                        <td class="text-center" style="text-align: center;font-size:11px;">{{ po.status }}</td>
+                                                        <!-- <td class="text-center" style="text-align: center;font-size:11px;">{{ po.status }}</td> -->
                                                     </tr>
 
                                                     <tr class="bg-primary text-white table-footer">
@@ -2010,7 +2026,7 @@
                                                         <th></th>
                                                         <th></th>
                                                         <th style="text-align:right;">${{parseFloat(received_plan.total_value).toLocaleString('en-US')}}</th>
-                                                        <th colspan="8"></th>
+                                                        <th colspan="7"></th>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -2018,10 +2034,10 @@
                                     </div>
                                 </div>
                                 <div class="panel border-1 ">
-                                    <div class="panel-heading p-1">
+                                    <div class="panel-heading p-1 pl-2">
                                         <div class="row">
                                             <div class="col-3">
-                                                <b>Confirm Stage Details</b>
+                                                <b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="confirm_extend_status = !confirm_extend_status" :class="confirm_extend_status ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>Confirm Stage Details</b>
                                             </div>
                                             <div class="col-7">
                                                 
@@ -2032,7 +2048,7 @@
                                         </div>
                                         
                                     </div>
-                                    <div class="panel-body p-0">
+                                    <div class="panel-body p-0" v-if="confirm_extend_status">
                                         <div class="report-section-fixed" :id="'result-section-Confirm'">
                                             <table class="table table-bordered table-sm custom-table rcv-data table-head" style="width:100%;margin:0 !important;" border="1">
                                                 <thead>
@@ -2333,9 +2349,10 @@
                                                                 <td style="text-align: center;font-size:11px;">{{ po.file_unit }}</td>
                                                                 <td style="text-align: center;font-size:11px;">{{ po.contract_no }}</td>
                                                                 <td style="text-align: center;font-size:11px;">
-                                                                    <a class="text-success" data-toggle="tooltip" data-placement="top" title="Order Details" data-original-title="" @click="orderHistory(po)">
+                                                                    <a v-if="po.po_no" class="text-success" data-toggle="tooltip" data-placement="top" title="Order Details" data-original-title="" @click="orderHistory(po)">
                                                                         {{ po.order_code }}
                                                                     </a>
+                                                                    <a v-else>{{ po.order_code }}</a>
                                                                 </td>
                                                                 <td style="text-align: center;font-size:11px;">{{ po.po_no }}</td>
                                                                 <td style="text-align: center;font-size:11px;">{{ po.cnt_name }}</td>
@@ -3065,6 +3082,9 @@ export default {
             getData: [],
             buyerDetails:[],
             detailsModal:false,
+            order_extend_status: false,
+            PO_extend_status: false,
+            confirm_extend_status: false,
             search:{
                 b_name:'',
                 bnk:'',
@@ -3462,6 +3482,9 @@ export default {
             if(category == 'po_stage_current_data'){
                 this.viewInfo.category = 'po_value';
                 this.viewInfo.total_qty = this.resultData.summary.po_stage_current_qty;
+            }else if(category == 'order_stage_data'){
+                this.viewInfo.category = 'po_value';
+                this.viewInfo.total_qty = this.resultData.summary.order_stage_qty;
             }else if(category == 'po_short_data'){
                 this.viewInfo.category = 'po_value';
                 this.viewInfo.total_qty = this.resultData.summary.po_stage_short_qty;
@@ -3576,7 +3599,10 @@ export default {
     top: 0;
     max-height: 500px;
 }
-
+.min-section-height{
+    padding-bottom: 10px;
+    overflow: auto;
+}
 #report-section table thead tr th {
     position: sticky;
     top: 0;

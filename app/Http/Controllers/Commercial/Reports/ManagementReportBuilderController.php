@@ -3321,7 +3321,7 @@ class ManagementReportBuilderController extends Controller
             ->leftJoin('mbmcomm.export_child_po_info as epo','x.po_id','epo.mr_purchase_order_id')
             ->leftJoin('mbmcomm.export_master as e','epo.export_master_id','e.id')
             ->leftJoin('mbmcomm.cm_bank_advice_child as a','e.id','a.export_master_id')
-            ->selectRaw("e.id as export_id, x.po_id,o.unit_id, o.mr_style_stl_id as stl_id, o.order_qty,mb.b_id,x.po_delivery_country as cnt_id,e.dad_status,e.invoice_no,e.invoice_date,epo.value,e.bl_date,a.rdt, a.rim_value,e.ex_factory_date,epo.inv_qty,epo.unit_price,
+            ->selectRaw("e.id as export_id, x.po_id,o.unit_id, o.mr_style_stl_id as stl_id, o.order_qty,mb.b_id,x.po_delivery_country as cnt_id,e.dad_status,e.invoice_no,e.invoice_date,epo.value,e.bl_date,a.rdt, a.rim_value, a.bank_id,e.ex_factory_date,epo.inv_qty,epo.unit_price,
             (CASE WHEN mb.b_shortname = 'LEVIS' THEN 'LVI'
                 WHEN mb.b_shortname = 'H&M' THEN 'HNM'
                 WHEN mb.b_shortname = 'G-STAR' THEN 'GST'
@@ -3996,10 +3996,24 @@ class ManagementReportBuilderController extends Controller
         $advanceRimValue = $recRimNotCurrentData->where('bl_expected_dt', '>', $to_date)->sum('rim_value')??0;
         
         // $invoiceBlStageData = array_marge($invCurrentData->toArray(), $blCurrentData->toArray());
+        if(count($invCurrentData) > 0){
+            $invCurrentData = collect($invCurrentData)->map(function($q){
+                $q->stage_status = 'Invoice';
+                return $q;
+            });
+            
+        }
+        if(count($blCurrentData) > 0){
+            $blCurrentData = collect($blCurrentData)->map(function($q){
+                $q->stage_status = 'BL';
+                return $q;
+            });
+            
+        }
         $invoiceBlStageData = count($blCurrentData) > 0 
             ? array_merge($invCurrentData->toArray(), $blCurrentData->toArray()) 
             : $invCurrentData->toArray();
-        // dd($noBlQty, $blStageQty, collect($invoiceBlStageData)->sum('po_qty'));
+        
         // invoice wise group
         $exportCurrExpectedData = $rdtPo->groupBy('invoice_no');
         /*$ex = collect($exportCurrExpectedData)->map(function($q){
@@ -4009,6 +4023,7 @@ class ManagementReportBuilderController extends Controller
         // dd($exportCurrExpectedData);
         $totalInvBlCount = count($invoiceBlStageData);
         $exportReceiveData = [];
+        $exportSummary = [];
         foreach ($exportCurrExpectedData as $key => $inv) {
             $poInformationData = collect($inv)->first();
             $poDetails = [];
@@ -4021,17 +4036,211 @@ class ManagementReportBuilderController extends Controller
             }
             // dd($poDetails, collect($poDetails)->sum('po_qty'));
             $exportReceiveData[$key]['po_data'] = $poDetails;
-            $exportReceiveData[$key]['invoice_no'] = $po->invoice_no;
-            $exportReceiveData[$key]['value'] = $po->rim_value;
+            $exportReceiveData[$key]['invoice_no'] = $poInformationData->invoice_no;
+            $exportReceiveData[$key]['value'] = $poInformationData->rim_value;
+            $exportReceiveData[$key]['unit'] = $poInformationData->unit;
+            $exportReceiveData[$key]['bank'] = $poInformationData->bank;
             // $exportReceiveData[$key]['qty'] = $po->total_invoice_qty??0;
             $exportReceiveData[$key]['qty'] = collect($poDetails)->sum('po_qty')??0;
             $exportReceiveData[$key]['no_of_item'] = count($poDetails)??1;
+            $exportSummary[] = [
+                'stage_status' => 'Received',
+                'value' => $poInformationData->rim_value,
+                'unit' => $poInformationData->unit,
+                'bank' => $poInformationData->bank,
+                'qty' => collect($poDetails)->sum('po_qty')??0,
+            ];
         }
 
         $totalValue = collect($data['master_data'])->sum('value')??0;
         $exportReceiveInvValue = collect($exportReceiveData)->sum('value')??0;
         $exportReceiveInvQty = collect($exportReceiveData)->sum('qty')??0;
         $totalOverDueValue = collect($erp_overdue_po)->unique('id')->sum('value')??0;
+
+        // dd($invCurrentData, $blCurrentData, $exportSummary);
+        $invoiceUnit = collect($invCurrentData)->pluck('unit_id')->unique();
+        $invoiceBank = collect($invCurrentData)->pluck('bank')->unique();
+        
+        $invoiceBankSummary = collect($invCurrentData)->groupBy('unit_id', true)
+            ->map(function($u){
+                $inv = (object)[];
+                $inv->data = collect($u)->groupBy('bank', true)
+                    ->map(function($b, $bk){
+                        return [
+                            'bank' => $bk,
+                            'value' => $b->sum('value')??0
+                        ];
+                    });
+                $inv->total = collect($inv->data)->sum('value');
+                return $inv;
+            });
+        // dd($invoiceBankSummary);
+        $unitBankData = [];
+        foreach ($invoiceUnit as $key => $unit) {
+            foreach ($invoiceBank as $key => $bank) {
+                $unitData = $invoiceBankSummary[$unit]??'';
+                if($unitData != ''){
+                    $bankData = $unitData->data[$bank]??'';
+                    if($bankData != ''){
+                        $unitBankData[] = [
+                            'stage' => 'invoice',
+                            'unit' => $units[$unit],
+                            'bank' => $bank,
+                            'value' => $bankData['value'],
+                            'key' => $units[$unit].'-'.$bank
+                        ];
+                    }
+                    
+                }
+                
+            }
+        }
+        $blUnit = collect($blCurrentData)->pluck('unit_id')->unique();
+        $blBank = collect($blCurrentData)->pluck('bank')->unique();
+        $blBankSummary = collect($blCurrentData)->groupBy('unit_id', true)
+            ->map(function($u){
+                $bl = (object)[];
+                $bl->data = collect($u)->groupBy('bank', true)
+                    ->map(function($b, $bk){
+                        return [
+                            'bank' => $bk,
+                            'value' => $b->sum('value')??0
+                        ];
+                    });
+                $bl->total = collect($bl->data)->sum('value');
+                return $bl;
+            });
+
+        foreach ($blUnit as $key => $unit) {
+            foreach ($blBank as $key => $bank) {
+                $unitData = $blBankSummary[$unit]??'';
+                if($unitData != ''){
+                    $bankData = $unitData->data[$bank]??'';
+                    if($bankData != ''){
+                        $unitBankData[] = [
+                            'stage' => 'bl',
+                            'unit' => $units[$unit],
+                            'bank' => $bank,
+                            'value' => $bankData['value'],
+                            'key' => $units[$unit].'-'.$bank
+                        ];
+                    }
+                    
+                }
+                
+            }
+        }
+
+        $receiveUnit = collect($exportSummary)->pluck('unit')->unique();
+        $receiveBank = collect($exportSummary)->pluck('bank')->unique();
+        $receivedBankSummary = collect($exportSummary)->groupBy('unit', true)
+            ->map(function($u){
+                $received = (object)[];
+                $received->data = collect($u)->groupBy('bank', true)
+                    ->map(function($b, $bk){
+                        return [
+                            'bank' => $bk,
+                            'value' => $b->sum('value')??0
+                        ];
+                    });
+                $received->total = collect($received->data)->sum('value');
+                return $received;
+            });
+        // dd($receiveUnit, $receiveBank, $receivedBankSummary);
+        foreach ($receiveUnit as $key => $unit) {
+            foreach ($receiveBank as $key => $bank) {
+                $unitData = $receivedBankSummary[$unit]??'';
+                if($unitData != ''){
+                    $bankData = $unitData->data[$bank]??'';
+                    if($bankData != ''){
+                        $unitBankData[] = [
+                            'stage' => 'received',
+                            'unit' => $unit,
+                            'bank' => $bank,
+                            'value' => $bankData['value'],
+                            'key' => $unit.'-'.$bank
+                        ];
+                    }
+                    
+                }
+                
+            }
+        }
+        // dd($unitBankData);
+        $unitBankData = collect($unitBankData)->groupBy('unit', true)
+            ->map(function($u, $uk){
+                $unitData = (object)[];
+                $unitData->name = $uk;
+                // dd($u);
+                $unitData->data = collect($u)->groupBy('key', true)
+                    ->map(function($unit_bank, $uk){
+                        $stageData = collect($unit_bank)->groupBy('stage', true)
+                                    ->map(function($s){
+                                        return $s->sum('value')??0;
+                                    });
+                        return [
+                            'unit' => collect($unit_bank)->first()['unit'],
+                            'bank' => collect($unit_bank)->first()['bank'],
+                            'data' => $stageData,
+                            'total_value' => $stageData->sum()??0
+                        ];
+                    })->values();
+                // dd($u);
+                $unitData->summary = collect($u)->groupBy('stage', true)
+                    ->map(function($q){
+                        return $q->sum('value')??0;
+                    });
+                // dd($unitData->summary);
+                $unitData->total = $unitData->data->sum('total_value')??0;
+                $unitData->count = $unitData->data->count()??1;
+                return $unitData;
+            });
+        // dd($unitBankData);
+        /*$unitBankData = collect($unitBankData)->groupBy('key', true)
+            ->map(function($unit_bank, $uk){
+                $stageData = collect($unit_bank)->groupBy('stage', true)
+                            ->map(function($s){
+                                return $s->sum('value')??0;
+                            });
+                return [
+                    'unit' => collect($unit_bank)->first()['unit'],
+                    'bank' => collect($unit_bank)->first()['bank'],
+                    'data' => $stageData,
+                ];
+            })->sortBy('unit');*/
+        // dd($unitBankData);
+        $data['po_stage_bank'] = $unitBankData;
+        /*$poBankSummary = collect($currentMonPoData)->groupBy('unit_id', true)
+            ->map(function($u){
+                $po = (object)[];
+                $po->data = collect($u)->groupBy('bank', true)
+                    ->map(function($b, $bk){
+                        return [
+                            'bank' => $bk,
+                            'value' => $b->sum('value')??0
+                        ];
+                    });
+                $po->total = collect($po->data)->sum('value');
+                return $po;
+            });*/
+        // $dueBankSummary = collect($recRimNotCurrentData->where('bl_expected_dt', '<', $from_date))->groupBy('unit', true)
+        //     ->map(function($u){
+        //         $received = (object)[];
+        //         $received->data = collect($u)->groupBy('bank', true)
+        //             ->map(function($b){
+        //                 return $b->sum('value')??0;
+        //             });
+        //         $received->total = collect($received->data)->sum();
+        //         return $received;
+        //     });
+        // dd($received_data);
+        $data['unit_bank_summary'] = [
+            'invoice' => $invoiceBankSummary,
+            'bl' => $blBankSummary,
+            'po_received' => $receivedBankSummary,
+            // 'po' => $poBankSummary,
+        ];
+        
         $data['po_confirm_data']['PO'] = [
             'data' => collect($currentMonPoData)->sortBy('table_sl'),
             'total_qty' => $currentMonthExportedQty,

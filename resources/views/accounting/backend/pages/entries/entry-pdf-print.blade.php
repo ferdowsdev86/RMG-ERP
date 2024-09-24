@@ -11,6 +11,7 @@
                 header: page-header;
                 footer: page-footer;
                 /*background: url('assets/idcard/letterhead/{{ getUnitCode(isset($entry->purchaseOrder->purchase_order_id) ? $entry->purchaseOrder->purchase_order_id : 0) }}.png') no-repeat 0 0;*/
+                background: url('assets/idcard/letterhead/{{ $unit_code }}.png') no-repeat 0 0;
                 background-image-resize: 6;
             }
 
@@ -98,10 +99,6 @@
 
     <body>
         <htmlpageheader name="page-header">
-            <div class="row">
-                <div class="col-lg-6"><img src="{{ $logo }}" width="100"></div>
-                <div class="col-lg-6 text-right">{{ $address }}</div>
-            </div>
             <div class="row mb-3 print-header">
                 <div class="col-md-12" style="width: 100%;float:left;padding-top: 135px">
                     <h2><strong>{{ $title }}</strong></h2>

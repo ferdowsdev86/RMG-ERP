@@ -117,7 +117,7 @@
 
               </td>
               <td>
-                <span class="lbl" style="white-sp                e_no}} </span>
+                <span class="lbl"> {{$value->style_no}} </span>
               </td>
               <td>
                 <span class="lbl"> {{$value->br_name}} </span>

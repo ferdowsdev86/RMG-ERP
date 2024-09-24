@@ -1705,16 +1705,16 @@
                                     </table>
                                 </div>
                                 <div class="row">
-                                    <div class="col-6">
+                                    <div class="col-5 pr-0">
                                         <div class="panel border-1 p-1 m-0 mb-1">
-                                            <div class="panel-heading p-1">
-                                                <b>As per PO Plan</b>
+                                            <div class="panel-heading p-1 text-center">
+                                                <b class="">PO & Invoice Details</b>
                                             </div>
                                             <div class="panel-body p-0">
                                                 <table class="table table-bordered table-sm mb-0" id="app-table" >
                                                     <tr class="table-primary">
-                                                        <th class="text-center">Stage</th>
-                                                        <th class="text-center" colspan="2">Qty</th>
+                                                        <th class="text-center" colspan="2">Stage</th>
+                                                        <th class="text-center">Qty</th>
                                                         <th class="text-center">Value</th>
                                                         <!-- <th class="text-center">%</th> -->
                                                     </tr>
@@ -1761,52 +1761,43 @@
 
                                                     </tr> -->
                                                     
-
                                                     <tr>
-                                                        <td colspan="4"><b>Confirm</b></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td class="text-center"><b>Invoice</b></td>
-                                                        <td colspan="2">
+                                                        <td class="text-center" rowspan="4"><b>Confirm</b></td>
+                                                        <td class="text-center">Invoice</td>
+                                                        <td>
                                                             {{ resultData.summary.invoice_stage_qty }}
-                                                            (PO: {{ resultData.summary.invoice_stage_without_excess_qty }} + Excess: {{ resultData.summary.invoice_stage_excess_qty}}), Short: {{ resultData.summary.po_stage_short_qty }}
+                                                            <br>
+                                                            <span style="font-size:11px;">(PO: {{ resultData.summary.invoice_stage_without_excess_qty }} + Excess: {{ resultData.summary.invoice_stage_excess_qty}},&nbsp;Short:&nbsp;{{ resultData.summary.po_stage_short_qty }})</span>
                                                         </td>
-                                                        <td class="text-center">
+                                                        <td class="text-left">
                                                             ${{ parseFloat(resultData.summary.invoice_stage_value).toLocaleString('en-US') }}
                                                         </td>
-                                                        <!-- <td class="text-center">
-                                                            {{ resultData.summary.invoice_stage_percent }}%
-                                                        </td> -->
                                                     </tr>
                                                     <tr>
-                                                        <td class="text-center"><b>BL</b></td>
-                                                        <td colspan="2">
+                                                        <td class="text-center">BL</td>
+                                                        <td>
                                                             {{ resultData.summary.bl_stage_qty }}
                                                         </td>
-                                                        <td class="text-center">
+                                                        <td class="text-left">
                                                             ${{ parseFloat(resultData.summary.bl_stage_value).toLocaleString('en-US') }}
                                                         </td>
-                                                        <!-- <td class="text-center">
-                                                            {{ resultData.summary.bl_stage_percent }}%
-                                                        </td> -->
+                                                        
                                                     </tr>
                                                     <tr>
-                                                        <td class="text-center"><b>Received</b></td>
-                                                        <td colspan="2">
+                                                        <td class="text-center">Received</td>
+                                                        <td>
                                                             {{ resultData.summary.received_stage_qty }}
                                                         </td>
-                                                        <td class="text-center">
+                                                        <td class="text-left">
                                                             ${{ parseFloat(resultData.summary.received_stage_value).toLocaleString('en-US') }}
                                                         </td>
-                                                        <!-- <td class="text-center">
-                                                            {{ resultData.summary.received_stage_percent }}%
-                                                        </td> -->
+                                                        
                                                     </tr>
 
                                                     <tr>
-                                                        <td class="text-center"><b>Confirm</b></td>
-                                                        <td colspan="2"><b>{{ parseInt(resultData.summary.invoice_stage_qty) + parseInt(resultData.summary.bl_stage_qty) + parseInt(resultData.summary.received_stage_qty) }}</b></td>
-                                                        <td class="text-center">
+                                                        <td class="text-center"><b>Total</b></td>
+                                                        <td><b>{{ parseInt(resultData.summary.invoice_stage_qty) + parseInt(resultData.summary.bl_stage_qty) + parseInt(resultData.summary.received_stage_qty) }}</b></td>
+                                                        <td class="text-left">
                                                             <b>${{ parseFloat(resultData.summary.invoice_stage_value + resultData.summary.bl_stage_value + resultData.summary.received_stage_value).toLocaleString('en-US') }}</b>
                                                         </td>
 
@@ -1814,124 +1805,97 @@
                                                             
                                                         </td> -->
                                                     </tr>
-                                                    <tr>
-                                                        <td colspan="4">&nbsp;</td>
-                                                    </tr>
+                                                    
                                                     <tr>
                                                         <td class="text-center"><b>PO</b></td>
                                                         <td class="text-left">
-                                                            Not Yet Ship
+                                                            Not&nbsp;Yet&nbsp;Ship
                                                         </td>
-                                                        <td class="text-center text-danger">
+                                                        <td class="text-left text-danger">
                                                             <a @click="onClickReceiveDetails('po_stage_current_data', 'Not Yet Ship')">{{ resultData.summary.po_stage_current_qty }}</a>
                                                         </td>
                                                         
-                                                        <td class="text-center ">
+                                                        <td class="text-left ">
                                                             ${{ parseFloat(resultData.summary.po_stage_current_value).toLocaleString('en-US') }}
                                                         </td>
                                                         
-                                                        <!-- <td class="text-center">
-                                                            {{ resultData.summary.po_stage_percent }}%
-                                                        </td> -->
+                                                        
                                                     </tr>
                                                 </table>
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="col-6">
-                                        <div class="panel border-1 p-1 m-0 mb-1">
-                                            <div class="panel-heading p-1"><b>Received comparison </b></div>
+                                    <div class="col-3 pr-0">
+                                        <div class="panel border-1 p-1 m-0 mb-1 text-center">
+                                            <div class="panel-heading p-1"><b class="">Receivable Details </b></div>
                                             <div class="panel-body p-0">
-                                                <!-- <table class="table table-bordered table-sm mb-0" id="app-table" >
-                                                    <tr class="table-success">
-                                                        <th class="text-center" rowspan="2">Total Received</th>
-                                                        <th class="text-center" colspan="4">Current Month Received</th>
-                                                    </tr>
-                                                    <tr class="table-success">
-                                                        <th class="text-center">
-                                                            As Per PO
-                                                            <br>
-                                                            ${{ parseFloat(resultData.summary.received_stage_value).toLocaleString('en-US') }}
-                                                        </th>
-                                                        <th class="text-center">
-                                                            As Per Invoice
-                                                            <br>
-                                                            ${{ parseFloat(resultData.summary.current_rim_value).toLocaleString('en-US') }}
-                                                        </th>
-                                                        <th class="text-center">Due Received</th>
-                                                        <th class="text-center">Adv Received</th>
-                                                    </tr>
-                                                    <tr>
-                                                        <td class="text-center">
-                                                            <b>${{ parseFloat(resultData.summary.total_rim_received_value).toLocaleString('en-US') }}</b>
-                                                        </td>
-                                                        <td colspan="2" class="text-center">
-                                                            <b>${{ parseFloat(resultData.summary.received_stage_value + resultData.summary.current_rim_value).toLocaleString('en-US') }}</b>
-                                                        </td>
-                                                        
-                                                        <td class="text-center">
-                                                            <b>${{ parseFloat(resultData.summary.due_rim_value).toLocaleString('en-US') }}</b>
-                                                        </td>
-                                                        <td class="text-center">
-                                                            <b>${{ parseFloat(resultData.summary.advance_rim_value).toLocaleString('en-US') }}</b>
-                                                        </td>
-
-                                                    </tr>
-                                                    
-                                                </table> -->
+                                                
                                                 <table class="table table-bordered table-sm mb-0" id="app-table" >
                                                     <tr class="table-success">
-                                                        <th class="text-center">Total Received</th>
-                                                        <th class="text-center">Current Month Received</th>
-                                                        <th class="text-center">Due Received</th>
-                                                        <th class="text-center">Adv Received</th>
+                                                        <th class="text-left">Stage</th>
+                                                        <th class="text-left">Value</th>
                                                     </tr>
                                                     
                                                     <tr>
-                                                        <td class="text-center">
-                                                            <b>${{ parseFloat(resultData.summary.total_rim_received_value).toLocaleString('en-US') }}</b>
-                                                        </td>
-                                                        <td class="text-center">
-                                                            <b>${{ parseFloat(resultData.summary.received_stage_value + resultData.summary.current_rim_value).toLocaleString('en-US') }}</b>
-                                                        </td>
-                                                        
-                                                        <td class="text-center">
-                                                            <b>${{ parseFloat(resultData.summary.due_rim_value).toLocaleString('en-US') }}</b>
-                                                        </td>
-                                                        <td class="text-center">
-                                                            <b>${{ parseFloat(resultData.summary.advance_rim_value).toLocaleString('en-US') }}</b>
-                                                        </td>
-                                                        
+                                                        <td class="text-left" > Received</td>
+                                                        <td class="text-left">${{ parseFloat(resultData.summary.total_rim_received_value).toLocaleString('en-US') }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-left" > Receivable (Confirm)</td>
+                                                        <td class="text-left">${{ parseFloat(resultData.summary.invoice_bl_value).toLocaleString('en-US') }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-left" >Receivable (Not&nbsp;Yet&nbsp;Ship)</td>
+                                                        <td class="text-left">${{ parseFloat(resultData.summary.po_stage_current_value).toLocaleString('en-US') }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-left" >Overdue</td>
+                                                        <td class="text-left">${{ parseFloat(resultData.summary.overdue_value).toLocaleString('en-US') }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-left" ><b>Grant Total</b></td>
+                                                        <td class="text-left"><b>${{ parseFloat(resultData.summary.total_rim_received_value + resultData.summary.invoice_bl_value + resultData.summary.po_stage_current_value + resultData.summary.overdue_value).toLocaleString('en-US') }}</b></td>
                                                     </tr>
                                                     
                                                 </table>
                                             </div>
                                         </div>
                                         
-                                        <div class="panel border-1 p-1 m-0 mb-1 pt-1">
-                                            <!-- <div class="panel-heading p-1"><b>Total Received </b></div> -->
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="panel border-1 p-1 m-0 mb-1 text-center">
+                                            <div class="panel-heading p-1"><b class="">Received Details </b></div>
                                             <div class="panel-body p-0">
                                                 <table class="table table-bordered table-sm mb-0" id="app-table" >
+                                                    <tr class="table-success">
+                                                        <th class="text-left">Stage</th>
+                                                        <th class="text-left">Value</th>
+                                                    </tr>
+                                                    
                                                     <tr>
-                                                        <th class="text-left table-active" > Received</th>
-                                                        <td class="text-center">${{ parseFloat(resultData.summary.total_rim_received_value).toLocaleString('en-US') }}</td>
+                                                        <td class="text-left" > 
+                                                            Received
+                                                            <br>
+                                                            <span class="font-size: 11px;">
+                                                                (Base of current month receivable invoice)
+                                                            </span>
+                                                        </td>
+                                                        <td class="text-left">${{ parseFloat(resultData.summary.received_stage_value + resultData.summary.current_rim_value).toLocaleString('en-US') }}</td>
                                                     </tr>
                                                     <tr>
-                                                        <th class="text-left table-active" > Receivable</th>
-                                                        <td class="text-center">${{ parseFloat(resultData.summary.invoice_bl_value).toLocaleString('en-US') }}</td>
+                                                        <td class="text-left" > Due Received (overdue)</td>
+                                                        <td class="text-left">${{ parseFloat(resultData.summary.due_rim_value).toLocaleString('en-US') }}</td>
                                                     </tr>
                                                     <tr>
-                                                        <th class="text-left table-active" >Not Yet Ship</th>
-                                                        <td class="text-center">${{ parseFloat(resultData.summary.po_stage_current_value).toLocaleString('en-US') }}</td>
+                                                        <td class="text-left" >Advance Received</td>
+                                                        <td class="text-left">${{ parseFloat(resultData.summary.advance_rim_value).toLocaleString('en-US') }}</td>
                                                     </tr>
+                                                    
                                                     <tr>
-                                                        <th class="text-left table-active" >Overdue</th>
-                                                        <td class="text-center">${{ parseFloat(resultData.summary.overdue_value).toLocaleString('en-US') }}</td>
+                                                        <td class="text-left" ><b>Grant Total</b></td>
+                                                        <td class="text-left"><b>${{ parseFloat(resultData.summary.received_stage_value + resultData.summary.current_rim_value + resultData.summary.due_rim_value + resultData.summary.advance_rim_value).toLocaleString('en-US') }}</b></td>
                                                     </tr>
-                                                    <tr>
-                                                        <th class="text-left table-info" >Total Receivable</th>
-                                                        <td class="text-center"><b>${{ parseFloat(resultData.summary.total_rim_received_value + resultData.summary.invoice_bl_value + resultData.summary.po_stage_current_value + resultData.summary.overdue_value).toLocaleString('en-US') }}</b></td>
-                                                    </tr>
+                                                    
                                                 </table>
                                             </div>
                                         </div>

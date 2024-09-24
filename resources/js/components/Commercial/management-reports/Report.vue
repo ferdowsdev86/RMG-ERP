@@ -2170,9 +2170,9 @@
                                                     </template>
                                                     <tr class="bg-primary text-white table-footer">
                                                         <th colspan="10" style="text-align:right;"><b>Total</b></th>
+                                                        <th></th>
                                                         <th style="text-align:center;">{{parseFloat(resultData.summary.invoice_bl_qty + resultData.summary.export_receive_qty).toLocaleString('en-US')}}</th>
                                                         <th colspan="2"></th>
-                                                        <th></th>
                                                         <th></th>
                                                         <th style="text-align:right;">${{parseFloat(resultData.summary.invoice_bl_value + resultData.summary.export_receive_value).toLocaleString('en-US')}}</th>
                                                         <th colspan="9"></th>

@@ -83,8 +83,10 @@
                                     </div>
                                     <div class="row" style="margin-bottom: 10px; border: 1px solid #ccc; border-radius: 5px;">
                                         <div class="col" style="padding: 7px;">
-                                            <h4 @click="expand_summary = !expand_summary"><i 
-                                                class="las" :class="expand_summary ? 'la-minus-square text-danger' : 'la-plus-square text-success'" style="font-size: 18px; margin-right: 5px; background: #ececec;"></i> Summary</h4>
+                                            <h4 @click="expand_summary = !expand_summary" style="cursor: pointer;">
+                                                <i class="las" :class="expand_summary ? 'la-minus-square text-danger' : 'la-plus-square text-success'" style="font-size: 18px; margin-right: 5px; background: #ececec;"></i> 
+                                                Summary
+                                            </h4>
                                         </div>
                                     </div>
 
@@ -107,7 +109,7 @@
                                                         <td>
                                                             <template v-if="x.color_code.length > 0">
                                                                 <template v-for="_x in x.color_code">
-                                                                    {{ _x == null ? '(blank)' : _x }}
+                                                                    {{ _x == null ? '(blank), ' : _x + ', ' }}
                                                                 </template>
                                                             </template>
                                                             <template v-else>
@@ -119,7 +121,7 @@
                                                         <td>
                                                             <template v-if="x.shrinkages.length > 0">
                                                                 <template v-for="_x in x.shrinkages">
-                                                                    {{ _x == null ? '(blank)' : _x }}
+                                                                    {{ _x == null ? '(blank), ' : _x + ', ' }}
                                                                 </template>
                                                             </template>
                                                             <template v-else>
@@ -129,7 +131,7 @@
                                                         <td>
                                                             <template v-if="x.shades.length > 0">
                                                                 <template v-for="_x in x.shades">
-                                                                    {{ _x == null ? '(blank)' : _x }}
+                                                                    {{ _x == null ? '(blank), ' : _x + ', ' }}
                                                                 </template>
                                                             </template>
                                                             <template v-else>
@@ -838,7 +840,7 @@
                     art_name: null
                 },
                 colorList: null,
-                expand_summary: false,
+                expand_summary: true,
             };
         },
         mounted(){
@@ -935,8 +937,8 @@
                 let yds = [];
                 let shrinkages = [];
                 let shades = [];
-                if (this.filteredInspectionData != undefined) {
-                    this.filteredInspectionData.map((roll) => {
+                if (this.filteredInspectionDataWithPagination != undefined) {
+                    this.filteredInspectionDataWithPagination.map((roll) => {
                         let key = roll.order_code.length == 0 ? '(blank)' : roll.order_code;
                         if (!orders.includes(key)) {
                             orders.push(key)
@@ -988,7 +990,7 @@
                             'order_code': ord,
                             'color_code': colors[ord],
                             'rolls_count': rollCount[ord],
-                            'yds': yds[ord].toFixed(2),
+                            'yds': yds[ord]?.toFixed(2),
                             'shrinkages': shrinkages[ord],
                             'shades': shades[ord],
                         });
@@ -1000,12 +1002,12 @@
                 return [];
             },
             shrinkageGroupSummary: function() {
-                if (this.filteredInspectionData != undefined) {
-                    let buyer = this.filteredInspectionData[0].b_id;
+                if (this.filteredInspectionDataWithPagination != undefined) {
+                    let buyer = this.filteredInspectionDataWithPagination[0].b_id;
                     let shrinkageGrps = [];
                     let shrinkageCounts = [];
                     let totalYds = [];
-                    this.filteredInspectionData.map((roll) => {
+                    this.filteredInspectionDataWithPagination.map((roll) => {
                         if (!shrinkageGrps.includes(roll.shrinkage_group)) {
                             shrinkageGrps.push(roll.shrinkage_group)
                         }
@@ -1045,7 +1047,7 @@
                         'length': '-',
                         'width': '-',
                         'total_roll': shrinkageCounts[null],
-                        'total_yds': totalYds[null].toFixed(2)
+                        'total_yds': totalYds[null]?.toFixed(2)
                     })
 
                     return ssSummary;
@@ -1155,6 +1157,110 @@
                 this.total_page = inspection_data.length;
                 this.current_page = this.total_page === 1 ? 0 : ((this.total_page - 1) < this.current_page ? 0 : this.current_page);
                 return inspection_data[this.current_page];
+            },
+
+            filteredInspectionDataWithPagination: function () {
+                let filteredInspection = this.inspection_data;
+                
+                // console.log(this.filter.roll)
+                // if (this.filter.roll != null) {
+                //     console.log(this.filter.roll.replace(/\s/g, ""))
+                // }
+                if (this.filter != null && this.filter.roll && this.filter.roll != null && this.filter.roll && this.filter.roll.trim().length != 0) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        return value.roll_no
+                            ?.toLowerCase()
+                            .includes(
+                                this.filter.roll.replace(/\s/g, "")
+                            );
+                    });
+                }
+                if (this.filter_sup_roll_no && this.filter_sup_roll_no.trim().length != 0) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        return value.sup_roll_no
+                            ?.toLowerCase()
+                            .includes(
+                                this.filter_sup_roll_no.trim().toLowerCase()
+                            );
+                    });
+                }
+                if (this.filter_length_1 && this.filter_length_1.trim().length != 0) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        return parseFloat(value.wash_data[0].length_1) === parseFloat(this.filter_length_1);
+                    });
+                }
+                if (this.filter_width_1 && this.filter_width_1.trim().length != 0) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        return parseFloat(value.wash_data[0].width_1) === parseFloat(this.filter_width_1);
+                    });
+                }
+                if (this.filter_inv_yds && this.filter_inv_yds.trim().length != 0) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        return value.inv_yds
+                            ?.toLowerCase()
+                            .includes(
+                                this.filter_inv_yds.trim().toLowerCase()
+                            );
+                    });
+                }
+                if (this.filter != null && this.filter.shrinkage_group != null) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        if (this.filter.shrinkage_group == '') {
+                            if (value.shrinkage_group == null) {
+                                return true;
+                            }
+                            
+                        } else {
+                            return value.shrinkage_group?.toLowerCase().includes(this.filter.shrinkage_group.replace(/\s/g, ""));
+                        }
+                        
+                    });
+                }
+                // console.log(this.filter != null && this.filter.shade && this.filter.shade != null && this.filter.shade.trim().length != 0);
+                if (this.filter != null && this.filter.shade != null) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        if (this.filter.shade == '') {
+                            if (value.shade == null) {
+                                return true;
+                            }
+                            
+                        } else {
+                            return value.shade?.toLowerCase().includes(this.filter.shade?.toLowerCase().replace(/\s/g, ""));
+                        }
+                    });
+                }
+                // console.log(this.filter != null && this.filter.shade && this.filter.shade != null && this.filter.shade.trim().length != 0);
+                if (this.filter != null && this.filter.length_1 != null) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        if (this.filter.length_1 == '') {
+                            if (value.length_1 == null) {
+                                return true;
+                            }
+                            
+                        } else {
+                            return value.length_1?.toLowerCase().includes(this.filter.length_1.replace(/\s/g, ""));
+                        }
+                    });
+                }
+                // console.log(this.filter != null && this.filter.shade && this.filter.shade != null && this.filter.shade.trim().length != 0);
+                if (this.filter != null && this.filter.width_1 != null) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        if (this.filter.width_1 == '') {
+                            if (value.width_1 == null) {
+                                return true;
+                            }
+                            
+                        } else {
+                            return value.width_1?.toLowerCase().includes(this.filter.width_1.replace(/\s/g, ""));
+                        }
+                    });
+                }
+
+                return filteredInspection;
+                // const inspection_data = _.chunk(filteredInspection,30);
+                // this.total_page = inspection_data.length;
+                // this.current_page = this.total_page === 1 ? 0 : ((this.total_page - 1) < this.current_page ? 0 : this.current_page);
+                // return inspection_data[this.current_page];
             },
         },
         methods: {

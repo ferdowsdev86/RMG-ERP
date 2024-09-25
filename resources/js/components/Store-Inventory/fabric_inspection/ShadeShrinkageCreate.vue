@@ -91,7 +91,7 @@
                                     </div>
 
                                     <div class="row" v-if="expand_summary">
-                                        <div class="col-5 p-1">
+                                        <div class="col-6 p-1">
                                             <table class="table table-bordered">
                                                 <thead>
                                                     <tr>
@@ -99,6 +99,7 @@
                                                         <th>Code</th>
                                                         <th>Rolls</th>
                                                         <th>Yds</th>
+                                                        <th>Act Width</th>
                                                         <th>Shrinkage</th>
                                                         <th>Shade</th>
                                                     </tr>
@@ -118,6 +119,16 @@
                                                         </td>
                                                         <td>{{ x.rolls_count }}</td>
                                                         <td>{{ x.yds }}</td>
+                                                        <td>
+                                                            <template v-if="x.act_width.length > 0">
+                                                                <template v-for="_x in x.act_width">
+                                                                    {{ _x == null ? '(blank), ' : _x + ', ' }}
+                                                                </template>
+                                                            </template>
+                                                            <template v-else>
+                                                                (blank)
+                                                            </template>
+                                                        </td>
                                                         <td>
                                                             <template v-if="x.shrinkages.length > 0">
                                                                 <template v-for="_x in x.shrinkages">
@@ -142,7 +153,7 @@
                                                 </tbody>
                                             </table>
                                         </div>
-                                        <div class="col-2"></div>
+                                        <div class="col-1"></div>
                                         <div class="col-5 p-1">
                                             <table class="table table-bordered">
                                                 <thead>
@@ -937,6 +948,7 @@
                 let yds = [];
                 let shrinkages = [];
                 let shades = [];
+                let actWidth = [];
                 if (this.filteredInspectionDataWithPagination != undefined) {
                     this.filteredInspectionDataWithPagination.map((roll) => {
                         let key = roll.order_code.length == 0 ? '(blank)' : roll.order_code;
@@ -960,6 +972,17 @@
                         rollCount[key] = rollCount[key] != undefined ? rollCount[key] + 1 : 1;
 
                         yds[key] = yds[key] != undefined ? yds[key] + parseFloat(roll.inv_yds) : parseFloat(roll.inv_yds);
+
+                        if (actWidth[key] != undefined) {
+                            if (!actWidth[key].includes(roll.act_width)) {
+                                actWidth[key].push(roll.act_width)
+                            }
+
+                            // shrinkages[roll.order_code].push(roll.shrinkage_group)
+                        } else {
+                            actWidth[key] = [];
+                            actWidth[key].push(roll.act_width)
+                        }
 
                         if (shrinkages[key] != undefined) {
                             if (!shrinkages[key].includes(roll.shrinkage_group)) {
@@ -991,6 +1014,7 @@
                             'color_code': colors[ord],
                             'rolls_count': rollCount[ord],
                             'yds': yds[ord]?.toFixed(2),
+                            'act_width': actWidth[ord],
                             'shrinkages': shrinkages[ord],
                             'shades': shades[ord],
                         });

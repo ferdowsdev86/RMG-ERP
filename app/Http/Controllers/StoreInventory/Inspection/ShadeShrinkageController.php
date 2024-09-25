@@ -362,6 +362,7 @@ class ShadeShrinkageController extends Controller
                                             "fcr.inv_width",
                                             "fcr.act_width",
                                             "fcr.inv_yds",
+                                            "fcr.act_yds",
                                             DB::raw("CASE WHEN `fcr`.`inv_mtr` != NULL THEN `fcr`.`inv_yds` ELSE cast(`fcr`.`inv_yds` * 0.9144 as decimal(10,2)) END as inv_mtr"),
                                             "fcr.remarks",
                                             // "fc.pm_clr_id",

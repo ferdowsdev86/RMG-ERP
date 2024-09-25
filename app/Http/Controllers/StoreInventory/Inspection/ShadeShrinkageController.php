@@ -421,38 +421,6 @@ class ShadeShrinkageController extends Controller
         $colorLib = material_color_by_id(); 
         $colorsInRolls = $data['inspection_data']->pluck('aw_clr_id')->unique();
 
-        // $data['color_tab_title'] = [];
-        // $colorsInRolls->map(function ($color) use ($colorLib, &$data) {
-        //     if (isset($colorLib[$color])) {
-        //         // dd($colorLib[$color]->clr_name);
-        //         $data['color_tab_title'][] = [
-        //             'value' => $color,
-        //             'label' => $colorLib[$color]->clr_name . (!is_null($colorLib[$color]->clr_addt_name) && strlen($colorLib[$color]->clr_addt_name) > 0 ? '('. $colorLib[$color]->clr_addt_name .')' : ""),
-        //             'is_active' => false
-        //         ];// . !is_null($colorLib[$color]->clr_addt_name) && strlen($colorLib[$color]->clr_addt_name) > 0 ? '(' . $colorLib[$color]->clr_addt_name . ')' : '';
-        //     }
-        // });
-
-        // $activeKey = 0;
-        // if ($request->has('active_color') && $request->active_color) {
-        //     $activeColor = $request->active_color;
-        //     // dd($activeColor);
-        //     collect($data['color_tab_title'])->map(function ($clr, $k) use ($activeColor, &$activeKey) {
-        //         if ($clr['value'] == $activeColor) {
-        //             $activeKey = $k;
-        //         }
-        //     });
-        // }
-
-        // $data['color_tab_title'][$activeKey]['is_active'] = true;
-        // $activeColor = $data['color_tab_title'][$activeKey]['value'];
-
-        // dd($colorTabTitle);
-        // dd(DB::getQueryLog());
-        // dd($data);
-        // dump($data['inspection_data']);
-        
-
         $directGateInIds = $data['inspection_data']->pluck('d_gate_in_master_id')->unique()->filter(function ($x) {
             return !is_null($x);
         })->toArray();
@@ -523,8 +491,6 @@ class ShadeShrinkageController extends Controller
         }
 
         // merge with pm color
-        // dd($data['inspection_data']->pluck('pm_clr_id')->unique()->toArray());
-        // $colorIds = array_merge($colorIds, $data['inspection_data']->pluck('pm_clr_id')->unique()->toArray());
         $colorIds = array_merge($colorIds, $data['inspection_data']->pluck('aw_clr_id')->unique()->toArray());
         $nullClrKey = array_search(null, $colorIds);
         if ($nullClrKey != false) {
@@ -532,7 +498,7 @@ class ShadeShrinkageController extends Controller
         }
 
         $colorFromCache = material_color_by_id();
-        // dd($colorIds);
+
         $_clr = [];
         foreach($colorIds as $z) {
             $_clr[$z] = $z;
@@ -543,7 +509,6 @@ class ShadeShrinkageController extends Controller
             $clr[] = $c;
         }
         $colorIds = $clr;
-        // dd($colorIds);
 
         $data['color'] = collect($colorIds)->map(function ($clr) use ($colorFromCache) {
             if (isset($colorFromCache[$clr])) {
@@ -555,9 +520,6 @@ class ShadeShrinkageController extends Controller
 
             return false;
         })->filter()->toArray();
-        // dd($data['color']);
-
-        // dd($data['color']);
 
         $supplierIds = $data['inspection_data']->pluck('mr_supplier_id')->unique()->filter(function ($x) {
             return !is_null($x);
@@ -596,13 +558,11 @@ class ShadeShrinkageController extends Controller
             return $data;
         })->pluck('ica');
 
-        // dd($data['inspection_data']->pluck('challan_no'));
         $titleTable['invoice'] = implode(', ', $titleTable['invoice']);
         $titleTable['color'] = implode(', ', $titleTable['color']);
         $titleTable['article'] = implode(', ', $titleTable['article']);
         $data['title_table'] = $titleTable;
         $data['file_settings'] = $fileSettings;
-        // dd($data['file_settings']);
 
         $data['title'] = implode(', ', array_unique($d->toArray()));
 
@@ -750,6 +710,12 @@ class ShadeShrinkageController extends Controller
             ];
         })->filter()->toArray();
         $data['filters']['aw_clr_addt_name'] = $forFilter->pluck('aw_clr_addt_name')->unique()->map(function ($x) {
+            return [
+                'label' => is_null($x) ? '(blank)' : $x,
+                'value' => is_null($x) ? '' : $x
+            ];
+        })->filter()->toArray();
+        $data['filters']['act_width'] = $forFilter->pluck('act_width')->unique()->map(function ($x) {
             return [
                 'label' => is_null($x) ? '(blank)' : $x,
                 'value' => is_null($x) ? '' : $x

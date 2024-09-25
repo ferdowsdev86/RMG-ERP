@@ -225,8 +225,9 @@
                                                         </div><span style="color: white;">| &nbsp; Article |</span> <a @click="unSetCheck('article')" class="text-red">UNSET</a>
                                                     </th>
                                                 
-                                                    <th scope="col" rowspan="2" class="text-center bg-primary" style="min-width: 150px;max-width: 150px;">
-                                                        Actual Width
+                                                    <th scope="col" rowspan="2" class="text-center" style="min-width: 150px;max-width: 150px;background-color: #0cb1c4;">
+                                                        <span class="text-white">Actual Width</span>
+                                                        <v-select v-model="filter.act_width" :options="Object.values(filters.act_width)" label="label" :reduce="(sheet) => sheet.value" id="act_width" placeholder="Select an actual width" autocomplete="off"></v-select>
                                                     </th>
                                                     <th scope="col" rowspan="2" class="text-center" style="min-width: 150px;max-width: 150px;background-color: #0cb1c4;">
                                                         <span class="text-white">Shrinkage Group</span>
@@ -842,13 +843,15 @@
                    shrinkage_group: null,
                    length_1: null,
                    width_1: null,
+                   act_width: null,
                 },
                 filter: {
                     roll: null,
                     shrinkage_group: null,
                     shade: null,
                     aw_clr_addt_name: null,
-                    art_name: null
+                    art_name: null,
+                    act_width: null
                 },
                 colorList: null,
                 expand_summary: true,
@@ -1150,6 +1153,20 @@
                         }
                     });
                 }
+
+                // console.log(this.filter != null && this.filter.shade && this.filter.shade != null && this.filter.shade.trim().length != 0);
+                if (this.filter != null && this.filter.act_width != null) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        if (this.filter.act_width == '') {
+                            if (value.act_width == null) {
+                                return true;
+                            }
+                            
+                        } else {
+                            return value.act_width?.toLowerCase().includes(this.filter.act_width.replace(/\s/g, ""));
+                        }
+                    });
+                }
                 // console.log(this.filter != null && this.filter.shade && this.filter.shade != null && this.filter.shade.trim().length != 0);
                 if (this.filter != null && this.filter.length_1 != null) {
                     filteredInspection = filteredInspection.filter((value) => {
@@ -1250,6 +1267,18 @@
                             
                         } else {
                             return value.shade?.toLowerCase().includes(this.filter.shade?.toLowerCase().replace(/\s/g, ""));
+                        }
+                    });
+                }
+                if (this.filter != null && this.filter.act_width != null) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        if (this.filter.act_width == '') {
+                            if (value.act_width == null) {
+                                return true;
+                            }
+                            
+                        } else {
+                            return value.act_width?.toLowerCase().includes(this.filter.act_width.replace(/\s/g, ""));
                         }
                     });
                 }

@@ -1786,10 +1786,10 @@
                                                     <tr>
                                                         <td class="text-center">Received</td>
                                                         <td>
-                                                            {{ resultData.summary.received_stage_qty }}
+                                                            {{ resultData.summary.export_receive_qty }}
                                                         </td>
                                                         <td class="text-left">
-                                                            ${{ parseFloat(resultData.summary.received_stage_value).toLocaleString('en-US') }}
+                                                            ${{ parseFloat(resultData.summary.export_receive_value).toLocaleString('en-US') }}
                                                         </td>
                                                         
                                                     </tr>
@@ -1797,12 +1797,12 @@
                                                     <tr>
                                                         <td class="text-center"><b>Total</b></td>
                                                         <td>
-                                                            <b>{{ parseInt(resultData.summary.invoice_stage_qty) + parseInt(resultData.summary.bl_stage_qty) + parseInt(resultData.summary.received_stage_qty) }}</b>
+                                                            <b>{{ parseInt(resultData.summary.invoice_stage_qty) + parseInt(resultData.summary.bl_stage_qty) + parseInt(resultData.summary.export_receive_qty) }}</b>
                                                             &nbsp; &nbsp; 
                                                             <a @click="onClickBankDetails(['invoice', 'bl', 'received'], 'PO & Invoice Details', 'po')" class="btn btn-success btn-xs">Bank Details</a>
                                                         </td>
                                                         <td class="text-left">
-                                                            <b>${{ parseFloat(resultData.summary.invoice_stage_value + resultData.summary.bl_stage_value + resultData.summary.received_stage_value).toLocaleString('en-US') }}</b>
+                                                            <b>${{ parseFloat(resultData.summary.invoice_stage_value + resultData.summary.bl_stage_value + resultData.summary.export_receive_value).toLocaleString('en-US') }}</b>
                                                         </td>
 
                                                         <!-- <td class="text-center">
@@ -1941,7 +1941,7 @@
                                                 </div> -->
                                             </div>
                                             <div class="col-2">
-                                                <button type="button" class="btn btn-xs btn-outline-success pull-right" @click="onClickExcel('result-section-'+key)"> <i class="fa fa-file-excel-o"></i> {{key}} Excel</button>
+                                                <button type="button" v-if="key == 'PO'?PO_extend_status:order_extend_status"class="btn btn-xs btn-outline-success pull-right" @click="onClickExcel('result-section-'+key)"> <i class="fa fa-file-excel-o"></i> {{key}} Excel</button>
                                             </div>
                                         </div>
 
@@ -2043,7 +2043,7 @@
                                                 
                                             </div>
                                             <div class="col-2">
-                                                <button type="button" class="btn btn-xs btn-outline-success pull-right" @click="onClickExcel('result-section-Confirm')"> <i class="fa fa-file-excel-o"></i> Confirm Excel</button>
+                                                <button v-if="confirm_extend_status" type="button" class="btn btn-xs btn-outline-success pull-right" @click="onClickExcel('result-section-Confirm')"> <i class="fa fa-file-excel-o"></i> Confirm Excel</button>
                                             </div>
                                         </div>
                                         
@@ -3556,9 +3556,9 @@ export default {
                 this.bank_details.summary = {
                     'invoice': parseFloat(this.resultData.summary.invoice_stage_value).toFixed(2),
                     'bl': parseFloat(this.resultData.summary.bl_stage_value).toFixed(2),
-                    'received': parseFloat(this.resultData.summary.received_stage_value).toFixed(2),
+                    'received': parseFloat(this.resultData.summary.export_receive_value).toFixed(2),
                 }
-                this.bank_details.total_value = parseFloat(this.resultData.summary.invoice_stage_value + this.resultData.summary.bl_stage_value + this.resultData.summary.received_stage_value).toFixed(2);
+                this.bank_details.total_value = parseFloat(this.resultData.summary.invoice_stage_value + this.resultData.summary.bl_stage_value + this.resultData.summary.export_receive_value).toFixed(2);
             }
             $("#bankSummaryModal").modal('show');
             // console.log(types);

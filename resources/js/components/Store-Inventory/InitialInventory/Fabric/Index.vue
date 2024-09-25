@@ -657,7 +657,7 @@
 <script>
 import Pagination from 'vue-pagination-2';
 export default {
-    name: "Initial_inventory_List",
+    name: "Fabric_Initial_inventory_List",
     components: {
         Pagination
     },
@@ -691,7 +691,7 @@ export default {
                         orderable: false
                     },
                     {
-                        title: 'Unit',
+                        title: 'Gate In Unit',
                         type: 'text',
                         key: 'unit',
                         isFilter: false,
@@ -788,14 +788,14 @@ export default {
                     //     orderable: false,
                     //     render: row => row.mr_cat_id == 1 ? this.data.received_by_gate_in_id[row.gate_in_id] : this.data.acc_received_by_gate_in_id[row.gate_in_id]
                     // },
-                    {
-                        title: 'Transfered',
-                        type: 'text',
-                        key: 'transfered',
-                        isFilter: false,
-                        isVisible: true,
-                        orderable: false
-                    },
+                    // {
+                    //     title: 'Transfered',
+                    //     type: 'text',
+                    //     key: 'transfered',
+                    //     isFilter: false,
+                    //     isVisible: true,
+                    //     orderable: false
+                    // },
                     // {
                     //     title: 'Action',
                     //     type: 'action',

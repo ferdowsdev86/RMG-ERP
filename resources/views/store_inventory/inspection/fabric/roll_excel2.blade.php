@@ -162,7 +162,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <th style="text-align: center; background-color: #92cfff; border: 1px solid black; vertical-align: middle;"><b>ERP Roll No</b></th>
             <th style="text-align: center; background-color: #92cfff; border: 1px solid black; vertical-align: middle;"><b>Challan No.</b></th>
             <th style="text-align: center; background-color: #92cfff; border: 1px solid black; vertical-align: middle;"><b>Inv roll no</b></th>
-            {{-- <th style="text-align: center; background-color: #92cfff; border: 1px solid black; vertical-align: middle;"><b>Order</b></th> --}}
+            <th style="text-align: center; background-color: #92cfff; border: 1px solid black; vertical-align: middle;"><b>Order</b></th>
             <th style="text-align: center; background-color: #92cfff; border: 1px solid black; vertical-align: middle;"><b>Mtr</b></th>
             <th style="text-align: center; background-color: #92cfff; border: 1px solid black; vertical-align: middle;"><b>Yds</b></th>
             <th style="text-align: center; background-color: #92cfff; border: 1px solid black; vertical-align: middle;"><b>Lot No.</b></th>
@@ -180,29 +180,29 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
         </tr>
         @foreach ($export['inspection_data'] as $index => $row)
         <tr>
-            <td style="text-align: center; border: 1px solid black; font-size: 18px; font-weight: 500">{{ $row->roll_no ?? '' }}</td>
-            <td style="text-align: center; border: 1px solid black; font-size: 18px; font-weight: 500 width: 150px;">{{ $row->challan_no ?? '' }}</td>
-            <td style="text-align: center; border: 1px solid black; font-size: 18px; font-weight: 500">{{ $row->sup_roll_no ?? '' }}</td>
-            {{-- <td style="text-align: center; border: 1px solid black;">{{ $row->order_code ?? '' }}</td> --}}
-            <td style="text-align: center; border: 1px solid black; font-size: 18px; font-weight: 500">{{ $row->inv_mtr }}</td>
-            <td style="text-align: center; border: 1px solid black; font-size: 18px; font-weight: 500">{{ $row->inv_yds }}</td>
-            <td style="text-align: center; border: 1px solid black; font-size: 18px; font-weight: 500">{{ $row->lot_no }}</td>
-            <td style="text-align: center; border: 1px solid black; font-size: 18px; font-weight: 500">{{ $row->shade }}</td>
-            <td style="text-align: center; border: 1px solid black; font-size: 18px; font-weight: 500">{{ $row->shrinkage_group }}</td>
-            <td style="text-align: center; border: 1px solid black; font-size: 18px; font-weight: 500">{{ $row->inv_width }}</td>
-            <td style="text-align: center; border: 1px solid black; font-size: 18px; font-weight: 500">{{ $row->act_width }}</td>
+            <td style="text-align: center; border: 1px solid black; font-size: 18px; font-weight: 500;">{{ $row->roll_no ?? '' }}</td>
+            <td style="text-align: center; border: 1px solid black; font-size: 18px; font-weight: 500; width: 150px;">{{ $row->challan_no ?? '' }}</td>
+            <td style="text-align: center; border: 1px solid black; font-size: 18px; font-weight: 500;">{{ $row->sup_roll_no ?? '' }}</td>
+            <td style="text-align: center; border: 1px solid black; font-size: 18px; font-weight: 500;">{{ $row->order_code ?? '' }}</td>
+            <td style="text-align: center; border: 1px solid black; font-size: 18px; font-weight: 500;">{{ $row->inv_mtr }}</td>
+            <td style="text-align: center; border: 1px solid black; font-size: 18px; font-weight: 500;">{{ $row->inv_yds }}</td>
+            <td style="text-align: center; border: 1px solid black; font-size: 18px; font-weight: 500;">{{ $row->lot_no }}</td>
+            <td style="text-align: center; border: 1px solid black; font-size: 18px; font-weight: 500;">{{ $row->shade }}</td>
+            <td style="text-align: center; border: 1px solid black; font-size: 18px; font-weight: 500;">{{ $row->shrinkage_group }}</td>
+            <td style="text-align: center; border: 1px solid black; font-size: 18px; font-weight: 500;">{{ $row->inv_width }}</td>
+            <td style="text-align: center; border: 1px solid black; font-size: 18px; font-weight: 500;">{{ $row->act_width }}</td>
             @foreach ($row->wash_data as $w_i=>$wash )
             @php
             $wash=collect($wash);
             @endphp
-            <td style="text-align: center; border: 1px solid black; font-size: 18px; font-weight: 500">{{ $wash['before_wash_length'] }}</td>
-            <td style="text-align: center; border: 1px solid black; font-size: 18px; font-weight: 500">{{ $wash['before_wash_width'] }}</td>
-            <td style="text-align: center; border: 1px solid black; font-size: 18px; font-weight: 500">{{ $wash['avg_length'] }}</td>
-            <td style="text-align: center; border: 1px solid black; font-size: 18px; font-weight: 500">{{ $wash['avg_width'] }}</td>
+            <td style="text-align: center; border: 1px solid black; font-size: 18px; font-weight: 500;">{{ $wash['before_wash_length'] }}</td>
+            <td style="text-align: center; border: 1px solid black; font-size: 18px; font-weight: 500;">{{ $wash['before_wash_width'] }}</td>
+            <td style="text-align: center; border: 1px solid black; font-size: 18px; font-weight: 500;">{{ $wash['avg_length'] }}</td>
+            <td style="text-align: center; border: 1px solid black; font-size: 18px; font-weight: 500;">{{ $wash['avg_width'] }}</td>
             @endforeach
-            <td style="text-align: center; border: 1px solid black; font-size: 18px; font-weight: 500">{{ $row->avg_shrinkage_length }}</td>
-            <td style="text-align: center; border: 1px solid black; font-size: 18px; font-weight: 500">{{ $row->avg_shrinkage_width }}</td>
-            <td style="text-align: center; border: 1px solid black; font-size: 18px; font-weight: 500">{{ $row->remarks }}</td>
+            <td style="text-align: center; border: 1px solid black; font-size: 18px; font-weight: 500;">{{ $row->avg_shrinkage_length }}</td>
+            <td style="text-align: center; border: 1px solid black; font-size: 18px; font-weight: 500;">{{ $row->avg_shrinkage_width }}</td>
+            <td style="text-align: center; border: 1px solid black; font-size: 18px; font-weight: 500;">{{ $row->remarks }}</td>
         </tr>
         @endforeach
     </table>

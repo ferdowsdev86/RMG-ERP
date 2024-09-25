@@ -172,7 +172,6 @@ class BankAdviceController extends Controller
                 }else{
                     $data['message'] = "Failed To Save Data";
                 }
-                dd('ok');
                 DB::commit();
             } catch (\Throwable $th) {
                 DB::rollBack();

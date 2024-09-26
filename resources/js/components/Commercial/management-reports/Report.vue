@@ -2287,7 +2287,7 @@
                                                         <th class="text-center font-weight-bold">Buyer</th>
                                                         <th class="text-center font-weight-bold">Total {{ report_title === 'po_stage_current_data' ? 'PO' : 'Order' }}</th>
                                                         <th class="text-center font-weight-bold">Qty</th>
-                                                        <th class="text-center font-weight-bold">Value</th>
+                                                        <th class="text-center font-weight-bold">Value ($)</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
@@ -2401,8 +2401,8 @@
                                                             <th class="text-center" style="text-align: center;">Export Qty</th>
                                                             <th class="text-center" style="text-align: center;">Short Qty</th>
                                                             <th v-if="" class="text-center" style="text-align: center;">Excess Qty</th>
-                                                            <th class="text-center" style="text-align: center;">Price</th>
-                                                            <th class="text-center" style="text-align: center;">Value</th>
+                                                            <th class="text-center" style="text-align: center;">Price ($)</th>
+                                                            <th class="text-center" style="text-align: center;">Value ($)</th>
                                                             <th class="text-center" style="text-align: center;">PO Ex-Fty Date</th>
                                                             <th class="text-center" style="text-align: center;">Act.&nbsp;Ex&nbsp;Fty Date</th>
                                                             <th class="text-center" style="text-align: center;">Expected Date</th>
@@ -2440,13 +2440,13 @@
                                                                 <td style="text-align: center;font-size:11px;">{{ po.po_qty }}</td>
                                                                 <td style="text-align: center;font-size:11px;">{{ (po.actual_po_qty - po.po_qty) > 0?(po.actual_po_qty - po.po_qty):0 }}</td>
                                                                 <td style="text-align: center;font-size:11px;">{{ (po.po_qty - po.actual_po_qty) > 0?(po.po_qty - po.actual_po_qty):0 }}</td>
-                                                                <td style="text-align:right;font-size:11px;">${{ po.selling_fob }}</td>
+                                                                <td style="text-align:right;font-size:11px;">{{ po.selling_fob }}</td>
                                                                 <td style="text-align:right;font-size:11px;">
                                                                     <p v-if="viewInfo.category == 'po_value'">
-                                                                        ${{ parseFloat(po.po_value).toLocaleString('en-US') }}
+                                                                        {{ parseFloat(po.po_value).toLocaleString('en-US') }}
                                                                     </p>
                                                                     <p v-else>
-                                                                        ${{ parseFloat(po.value).toLocaleString('en-US') }}
+                                                                        {{ parseFloat(po.value).toLocaleString('en-US') }}
                                                                     </p>
                                                                 </td>
                                                                 <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.po_ex_fty }}</td>

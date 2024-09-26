@@ -1760,7 +1760,7 @@
                                                         </b></td>
 
                                                     </tr> -->
-                                                    
+
                                                     <tr>
                                                         <td class="text-center" rowspan="4"><b>Confirm</b></td>
                                                         <td class="text-center">Invoice</td>
@@ -1781,7 +1781,7 @@
                                                         <td class="text-left">
                                                             ${{ parseFloat(resultData.summary.bl_stage_value).toLocaleString('en-US') }}
                                                         </td>
-                                                        
+
                                                     </tr>
                                                     <tr>
                                                         <td class="text-center">Received</td>
@@ -1791,14 +1791,14 @@
                                                         <td class="text-left">
                                                             ${{ parseFloat(resultData.summary.export_receive_value).toLocaleString('en-US') }}
                                                         </td>
-                                                        
+
                                                     </tr>
 
                                                     <tr>
                                                         <td class="text-center"><b>Total</b></td>
                                                         <td>
                                                             <b>{{ parseInt(resultData.summary.invoice_stage_qty) + parseInt(resultData.summary.bl_stage_qty) + parseInt(resultData.summary.export_receive_qty) }}</b>
-                                                            &nbsp; &nbsp; 
+                                                            &nbsp; &nbsp;
                                                             <a @click="onClickBankDetails(['invoice', 'bl', 'received'], 'PO & Invoice Details', 'po')" class="btn btn-success btn-xs">Bank Details</a>
                                                         </td>
                                                         <td class="text-left">
@@ -1806,19 +1806,19 @@
                                                         </td>
 
                                                         <!-- <td class="text-center">
-                                                            
+
                                                         </td> -->
                                                     </tr>
-                                                    
+
                                                     <tr>
                                                         <td class="text-center"><b>PO</b></td>
                                                         <td class="text-left">
                                                             Not&nbsp;Yet&nbsp;Ship
                                                         </td>
                                                         <td class="text-left text-danger">
-                                                            <a @click="onClickReceiveDetails('po_stage_current_data', 'Not Yet Ship')">{{ resultData.summary.po_stage_current_qty }}</a>
+                                                            <a @click="notShippedModalShow('po_stage_current_data')">{{ resultData.summary.po_stage_current_qty }}</a>
                                                         </td>
-                                                        
+
                                                         <td class="text-left ">
                                                             ${{ parseFloat(resultData.summary.po_stage_current_value).toLocaleString('en-US') }}
                                                         </td>
@@ -1829,9 +1829,9 @@
                                                             Not&nbsp;Yet&nbsp;PO
                                                         </td>
                                                         <td class="text-left text-danger">
-                                                            <a @click="onClickReceiveDetails('order_stage_data', 'Not Yet PO')">{{ resultData.summary.order_stage_qty }}</a>
+                                                            <a @click="notShippedModalShow('order_stage_data')">{{ resultData.summary.order_stage_qty }}</a>
                                                         </td>
-                                                        
+
                                                         <td class="text-left ">
                                                             ${{ parseFloat(resultData.summary.order_stage_value).toLocaleString('en-US') }}
                                                         </td>
@@ -1851,13 +1851,13 @@
                                         <div class="panel border-1 p-1 m-0 mb-1 text-center">
                                             <div class="panel-heading p-1"><b class="">Receivable Details </b></div>
                                             <div class="panel-body p-0">
-                                                
+
                                                 <table class="table table-bordered table-sm mb-0" id="app-table" >
                                                     <tr class="table-success">
                                                         <th class="text-left">Stage</th>
                                                         <th class="text-left">Value</th>
                                                     </tr>
-                                                    
+
                                                     <tr>
                                                         <td class="text-left" > Received</td>
                                                         <td class="text-left">${{ parseFloat(resultData.summary.total_rim_received_value).toLocaleString('en-US') }}</td>
@@ -1884,11 +1884,11 @@
                                                         <td class="text-left" ><b>Grant Total</b></td>
                                                         <td class="text-left"><b>${{ parseFloat(resultData.summary.total_rim_received_value + resultData.summary.invoice_bl_value + resultData.summary.po_stage_current_value + resultData.summary.order_stage_value + resultData.summary.overdue_value).toLocaleString('en-US') }}</b></td>
                                                     </tr>
-                                                    
+
                                                 </table>
                                             </div>
                                         </div>
-                                        
+
                                     </div>
                                     <div class="col-4">
                                         <div class="panel border-1 p-1 m-0 mb-1 text-center">
@@ -1899,9 +1899,9 @@
                                                         <th class="text-left">Stage</th>
                                                         <th class="text-left">Value</th>
                                                     </tr>
-                                                    
+
                                                     <tr>
-                                                        <td class="text-left" > 
+                                                        <td class="text-left" >
                                                             Received
                                                             <br>
                                                             <span class="font-size: 11px;">
@@ -1918,12 +1918,12 @@
                                                         <td class="text-left" >Advance Received</td>
                                                         <td class="text-left">${{ parseFloat(resultData.summary.advance_rim_value).toLocaleString('en-US') }}</td>
                                                     </tr>
-                                                    
+
                                                     <tr>
                                                         <td class="text-left" ><b>Grant Total</b></td>
                                                         <td class="text-left"><b>${{ parseFloat(resultData.summary.received_stage_value + resultData.summary.current_rim_value + resultData.summary.due_rim_value + resultData.summary.advance_rim_value).toLocaleString('en-US') }}</b></td>
                                                     </tr>
-                                                    
+
                                                 </table>
                                             </div>
                                         </div>
@@ -2047,13 +2047,13 @@
                                                 <b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="confirm_extend_status = !confirm_extend_status" :class="confirm_extend_status ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>Confirm Stage Details</b>
                                             </div>
                                             <div class="col-7">
-                                                
+
                                             </div>
                                             <div class="col-2">
                                                 <button v-if="confirm_extend_status" type="button" class="btn btn-xs btn-outline-success pull-right" @click="onClickExcel('result-section-Confirm')"> <i class="fa fa-file-excel-o"></i> Confirm Excel</button>
                                             </div>
                                         </div>
-                                        
+
                                     </div>
                                     <div class="panel-body p-0" v-if="confirm_extend_status">
                                         <div class="report-section-fixed" :id="'result-section-Confirm'">
@@ -2256,6 +2256,75 @@
                         </div>
                     </div>
                 </div>
+                 <!-- Start:: Receivable Order & PO Not Shipped Summary Modal -->
+                 <div id="right_modal_item" v-if="notShippedModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
+                    <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 940% !important;">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <div class="row w-100">
+                                    <div class="col-md-8">
+                                        <a style="float:left;" data-toggle="tooltip" data-dismiss="modal" data-placement="top"
+                                            title="" data-original-title="Back" class="view prev_btn"
+                                            @click="notShippedModal=false;"><i class="las la-chevron-left"></i></a>
+                                        <h5 style="float:left;" id="modal-title-right" class="modal-title right-modal-title text-center">{{ report_title === 'po_stage_current_data' ? 'Not Yet Ship' : 'Not Yet PO' }} - Summary </h5>
+                                    </div>
+                                    <div class="col-md-4 text-right">
+                                        <button type="button" class="btn btn-sm btn-success hidden-print"
+                                            @click="excelNotShippedDownload(report_title)" data-toggle="tooltip" data-placement="top" title="Download Details"
+                                            data-original-title="Excel Download" style="font-size: 14px">
+                                            <i class="fa fa-file-excel-o"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-body">
+                                <div class="col-md-12 p-0" id="printArea">
+                                    <div class="panel">
+                                        <div class="panel-body pt-0" id="report-section" style="height:80vh;overflow:scroll;">
+                                            <table class="table table-bordered table-sm w-100" border="1" id="dataTable">
+                                                <thead class="bg-primary">
+                                                    <tr class="sticky-head-with-bg">
+                                                        <th class="text-center font-weight-bold">Buyer</th>
+                                                        <th class="text-center font-weight-bold">Total {{ report_title === 'po_stage_current_data' ? 'PO' : 'Order' }}</th>
+                                                        <th class="text-center font-weight-bold">Qty</th>
+                                                        <th class="text-center font-weight-bold">Value</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+
+                                                    <template v-if="Object.values(shortShippedSummaryData).length > 0">
+
+                                                        <template v-for="(unit,i) in Object.values(shortShippedSummaryData)">
+                                                            <tr style="background: rgb(231, 255, 221);" :key="i" @click="showNotShippedDetails(report_title,unit.unit_id,null)">
+                                                                <td style="text-align:center;font-weight:bold;">{{ unit.unit }}</td>
+                                                                <td style="text-align:center;font-weight:bold;">{{ unit.total }}</td>
+                                                                <td style="text-align:center;font-weight:bold;">{{ unit.qty }}</td>
+                                                                <td style="text-align:right;font-weight:bold;">{{ unit.value }}</td>
+                                                            </tr>
+                                                            <tr v-for="(buyer,j) in unit.buyers" :key="i+'_'+j" @click="showNotShippedDetails(report_title,unit.unit_id,buyer.buyer_id)">
+                                                                <td style="text-align:center;">{{ buyer.buyer }}</td>
+                                                                <td style="text-align:center;">{{ buyer.total }}</td>
+                                                                <td style="text-align:center;">{{ buyer.qty }}</td>
+                                                                <td style="text-align:right;">{{ buyer.value }}</td>
+                                                            </tr>
+                                                        </template>
+                                                        <tr @click="showNotShippedDetails(report_title,null,null)">
+                                                            <td style="text-align:center;"><b>Total</b></td>
+                                                            <td style="text-align:center;"><b>{{Object.values(shortShippedSummaryData).reduce((total,item) => parseFloat(total)+parseFloat(item.total||0),0)}}</b></td>
+                                                            <td style="text-align:center;"><b>{{Object.values(shortShippedSummaryData).reduce((total,item) => parseFloat(total)+parseFloat(item.qty||0),0)}}</b></td>
+                                                            <td style="text-align:right;"><b>{{Object.values(shortShippedSummaryData).reduce((total,item) => parseFloat(total)+parseFloat(item.value||0),0).toFixed(2)}}</b></td>
+                                                        </tr>
+                                                    </template>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- End:: Receivable Order & PO Not Shipped Summary Modal -->
                 <!-- on click details modal -->
                 <div class="modal right fade" id="viewModal" tabindex="-1" role="dialog"
                     aria-labelledby="viewModal" aria-hidden="true" data-backdrop="false">
@@ -2425,6 +2494,7 @@
                         </div>
                     </div>
                 </div>
+
                 <!-- Start:: PO Details Modal-->
                 <div id="right_modal_item" v-if="detailsModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
                     <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 940% !important;">
@@ -2630,7 +2700,7 @@
                                     </div>
                                     <div class="col-2"></div>
                                     <!-- row shipment -->
-                                </div> 
+                                </div>
                                 <div v-else class="item_section row">
                                     <div class='col quick-bom-table table-custom-scrollbar' id="po-list-section" style="height:500px;">
                                         <table class="table table-bordered table-hover table-fixed modal-table" id="itemList">
@@ -2646,7 +2716,7 @@
                                                     <td v-if="ubk === 0" :rowspan="unit_data.count" class="vertical-align"> {{ bank_data.unit }} </td>
                                                     <td> {{ bank_data.bank }} </td>
                                                     <td v-for="col in bank_details.columns">
-                                                        {{ bank_data.data[col]?parseFloat(bank_data.data[col]).toFixed(2):0 }} 
+                                                        {{ bank_data.data[col]?parseFloat(bank_data.data[col]).toFixed(2):0 }}
                                                     </td>
                                                     <td>
                                                         {{ parseFloat(bank_data.total_value).toFixed(2) }}
@@ -2658,7 +2728,7 @@
                                                     <td v-for="unit_col in bank_details.columns">
                                                         <b>{{ unit_data.summary[unit_col]?parseFloat(unit_data.summary[unit_col]).toFixed(2):0}}</b>
                                                     </td>
-                                                    
+
                                                     <td><b>{{ parseFloat(unit_data.total).toFixed(2) }}</b></td>
                                                 </tr>
                                             </template>
@@ -2674,8 +2744,8 @@
                                             </tr>
                                         </table>
                                     </div>
-                                </div> 
-                                
+                                </div>
+
                             </div>
                         </div>
                     </div>
@@ -3171,7 +3241,10 @@ export default {
             sc_data:{},
             received_data:{},
             sc_report_type:'',
-            imp_exp:''
+            imp_exp:'',
+            notShippedModal:false,
+            shortShippedSummaryData:[],
+            report_title:'',
         };
     },
     props: ["attributes", "fields", "availcolumn","static_reports"],
@@ -3278,6 +3351,34 @@ export default {
     },
 
     methods: {
+        notShippedModalShow(title)
+        {
+            this.report_title = title;
+            this.shortShippedSummaryData = this.resultData.details_data[title];
+            this.notShippedModal = true;
+        },
+        showNotShippedDetails(title,unit_id=null,buyer_id = null)
+        {
+            $("#viewModal").modal('show');
+            this.viewInfo.loader = true;
+            this.viewInfo.title = title === 'po_stage_current_data' ? 'Not Yet Ship' : 'Not Yet PO';
+            this.viewInfo.summary = null;
+            this.viewInfo.category = 'po_value';
+            if(unit_id && buyer_id)
+            {
+                this.viewInfo.data = title === 'po_stage_current_data' ?  Object.values(this.resultData.details_data[title][unit_id].buyers[buyer_id].pos) : Object.values(this.resultData.details_data[title][unit_id].buyers[buyer_id].orders);
+
+            }else if(unit_id !== null && buyer_id === null){
+
+                this.viewInfo.data = title === 'po_stage_current_data' ? Object.values(this.resultData.details_data[title][unit_id].buyers).flatMap(buyer => buyer.pos) :  Object.values(this.resultData.details_data[title][unit_id].buyers).flatMap(buyer => buyer.orders);
+            }else{
+                this.viewInfo.data = title === 'po_stage_current_data' ? Object.values(this.resultData.details_data[title]).flatMap(unit =>
+                Object.values(unit.buyers).flatMap(buyer => buyer.pos.map(po => ({...po})))) : Object.values(this.resultData.details_data[title]).flatMap(unit =>
+                Object.values(unit.buyers).flatMap(buyer => buyer.orders.map(order => ({...order}))));
+            }
+            this.viewInfo.total_qty = title === 'po_stage_current_data' ? this.viewInfo.data.reduce((total,{qty}) => parseInt(total)+parseInt(qty||0),0) : this.viewInfo.data.reduce((total,{order_qty}) => parseInt(total)+parseInt(order_qty||0),0);
+            this.viewInfo.loader = false;
+        },
         reportPreview() {
             $("html, body").animate(
                 {
@@ -3547,7 +3648,7 @@ export default {
         showOverDueDetails()
         {
             this.buyerDetails = this.resultData.details_data.overdue_data.flatMap(item => item.invoices).sort((a, b) => b.overdue_days - a.overdue_days);
-            
+
             this.detailsModal = true;
         },
         resetAll(){
@@ -3586,6 +3687,16 @@ export default {
             a.click();
             setTimeout(function() {window.URL.revokeObjectURL(url);},0);
         },
+        excelNotShippedDownload(report_title) {
+            var myBlob =  new Blob( [$("#printArea").html()] , {type:'application/vnd.ms-excel'});
+            var url = window.URL.createObjectURL(myBlob);
+            var a = document.createElement("a");
+            document.body.appendChild(a);
+            a.href = url;
+            a.download = (report_title === 'po_stage_current_data' ? 'not-yet-ship' : 'not-yet-po')+".xls";
+            a.click();
+            setTimeout(function() {window.URL.revokeObjectURL(url);},0);
+        },
         onClickBankDetails(types, title, category){
             this.bank_details.title = title;
             this.bank_details.columns = types;
@@ -3595,7 +3706,7 @@ export default {
                 this.bank_details.total_value = parseFloat(this.resultData.receivable_exfactory_summary.value).toFixed(2);
                 this.bank_details.total_qty = this.resultData.receivable_exfactory_summary.qty;
                 // 6 month shipment plan, receivable
-                
+
             }else{
                 if(category == 'po'){
                     this.bank_details.data = this.resultData.po_stage_bank;
@@ -3607,7 +3718,7 @@ export default {
                     this.bank_details.total_value = parseFloat(this.resultData.summary.invoice_stage_value + this.resultData.summary.bl_stage_value + this.resultData.summary.export_receive_value).toFixed(2);
                 }
             }
-            
+
             $("#bankSummaryModal").modal('show');
             // console.log(types);
         }

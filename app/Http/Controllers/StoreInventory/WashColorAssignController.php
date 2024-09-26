@@ -12,12 +12,14 @@ class WashColorAssignController extends Controller
     public function index()
     {
         $data["unitList"] = DB::table("hr_unit")
-            ->select("hr_unit_id", "hr_unit_short_name")
             ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
             ->whereIn('hr_unit_id', [1,2,3])
             ->get();
+        $data["washUnit"] = DB::table("hr_unit")
+            ->whereIn('hr_unit_id', [8,17])
+            ->get();
         $unitIds = array_column($data["unitList"]->toArray(), 'hr_unit_id');
-        
+
         $data['unit_id'] = '';
         if(in_array(1, $unitIds)){
             $data['unit_id'] = '1';
@@ -28,7 +30,7 @@ class WashColorAssignController extends Controller
         }elseif(in_array(8, $unitIds)){
             $data['unit_id'] = '8';
         }
-        
+
         return view("store_inventory.wash_color.assign", compact('data'));
     }
 
@@ -36,7 +38,7 @@ class WashColorAssignController extends Controller
     {
         $unit_id = $request->unit_id;
         $challans = $request->challans;
-        
+
         $data = [];
         $result = [];
         $data['type'] = 'error';
@@ -62,7 +64,7 @@ class WashColorAssignController extends Controller
                     ];
                 }
             }
-            
+
             $buyers = collect($challanList)->pluck('b_id')->unique();
             if(count($buyers) > 1){
                 $data['message'] = 'There is multiple buyer exists';
@@ -70,13 +72,13 @@ class WashColorAssignController extends Controller
             }
             $b_id = $buyers->first();
             $shrinkage_sheet = collect($challanList)->pluck('shrinkage_sheet')->first();
-            
+
             // Separate direct and consignment gate-ins
             $giInIds = collect($challanList)->pluck('gi_id')->flatten()->unique()->all();
             $dirGateIn = collect($challanList)->where('direct_status', 1)->pluck('gi_id')->flatten()->unique()->all();
             // $consignmentGateIn = collect($challanList)->where('direct_status', 0)->pluck('gi_id')->flatten()->unique()->all();
             $importMasterIds = collect($challanList)->where('direct_status', 0)->pluck('import_master_id')->unique()->all();
-            
+
             $orderInfo = [];
             if (!empty($dirGateIn)) {
                 $dirGateInOrderInfo = DB::table('mbm_store_inventory.direct_gate_in_child as dgic')
@@ -88,7 +90,7 @@ class WashColorAssignController extends Controller
                     ->toArray();
                 $orderInfo = array_merge($orderInfo, $dirGateInOrderInfo);
             }
-            
+
             // Fetch order information for consignment gate-ins
             if (!empty($importMasterIds)) {
                 $consignmentOrderInfo = DB::table('mbmcomm.import_child as ic')
@@ -100,7 +102,7 @@ class WashColorAssignController extends Controller
                     ->toArray();
                 $orderInfo = array_merge($orderInfo, $consignmentOrderInfo);
             }
-            
+
             // Extract order IDs
             $ordIds = collect($orderInfo)->pluck('order_id')->values();
             // get ref
@@ -135,12 +137,12 @@ class WashColorAssignController extends Controller
             $piIds = collect($orderInfo)->pluck('pi_id')->unique()->values();
             $pi = DB::table('cm_pi_master as p')
                 ->select(
-                    'p.id as pi_id', 
-                    'p.pi_no', 
-                    'pd.order_id', 
+                    'p.id as pi_id',
+                    'p.pi_no',
+                    'pd.order_id',
                     // 'pd.consumption',
                     'pd.mr_cat_item_id as item_id',
-                    DB::raw('COALESCE(psd.clr_id, pd.clr_id) as clr_id'), 
+                    DB::raw('COALESCE(psd.clr_id, pd.clr_id) as clr_id'),
                     DB::raw('COALESCE(psd.garment_qty, pd.garments_qty) as garments_qty'),
                     DB::raw('COALESCE(psd.pi_unit_consumption, pd.consumption) as consumption'),
                     DB::raw('COALESCE(psd.pi_qty, pd.pi_qty) as pi_qty'),
@@ -209,19 +211,21 @@ class WashColorAssignController extends Controller
                     ];
                 }
             }
-            
+
             // Remove trailing commas from $giInIds and retrieve rolls
-            
+
             $rolls = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
-                ->select('fcr.id as fab_id', 'fcr.unit_id', 'fcr.gi_id as gate_in_id', 'fcr.gi_details_id', 'fcr.inspection_result_id as inspection_id', 'fcr.sup_roll_no', 'fcr.roll_no', 'fcr.remarks', 'fcr.aw_clr_id', 'fcr.aw_clr_name', 'fcr.aw_clr_addt_name', 'fcr.inv_yds', 'fcr.inv_width', 'fcr.cutable_width', 'fcr.act_width', 'fcr.stl_id', 'fcr.order_id', 'fcr.po_id', 'fcr.art_id', 'fcr.lot_no', 'fcr.group_name',
-                    DB::raw("CONCAT(aw_clr_name, '-', IFNULL (aw_clr_addt_name, '')) as color_name")
+                ->select('fcr.id as fab_id', 'fcr.unit_id', 'fcr.gi_id as gate_in_id', 'fcr.gi_details_id', 'fcr.inspection_result_id as inspection_id',
+                 'fcr.sup_roll_no', 'fcr.roll_no', 'fcr.remarks', 'fcr.aw_clr_id', 'fcr.aw_clr_name', 'fcr.aw_clr_addt_name', 'fcr.inv_yds',
+                 'fcr.inv_width', 'fcr.cutable_width', 'fcr.act_width', 'fcr.stl_id', 'fcr.order_id', 'fcr.po_id', 'fcr.art_id', 'fcr.lot_no', 'fcr.group_name',
+                    DB::raw("CONCAT(aw_clr_name, '-', IFNULL (aw_clr_addt_name, '')) as color_name"),'fcr.wash_challan_id'
                 )
                 ->whereIn('fcr.gi_id', $giInIds)
                 ->where('fcr.unit_id', $request->unit_id)
                 ->groupBy('fcr.roll_no')
                 ->orderBy('fcr.roll_no', 'ASC')
                 ->get();
-            
+
             // Retrieve order IDs and related data
             $getOrdIds = $rolls->pluck('order_id')->unique();
             $getArticle = article_by_id();
@@ -238,6 +242,7 @@ class WashColorAssignController extends Controller
             })->all();
             // dd($rolls);
             $rolls = $rolls->map(function ($roll) use ($getOrder, $getArticle, $b_id, $poColorDataKey, $gate_info) {
+
                 $roll->sup_id = $gate_info[$roll->gate_in_id]?$gate_info[$roll->gate_in_id]['sup_id']:null;
                 $roll->b_id = $b_id;
                 $roll->challan_no = $gate_info[$roll->gate_in_id]?$gate_info[$roll->gate_in_id]['challan_no']:null;;
@@ -258,7 +263,7 @@ class WashColorAssignController extends Controller
                 $roll->act_width_filter = $roll->act_width ?? '(Blank)';
                 $roll->inv_width_filter = $roll->inv_width ?? '(Blank)';
                 $roll->cutable_width_filter = $roll->cutable_width ?? '(Blank)';
-                
+
                 $order = $poColorDataKey[$roll->order_id]??'';
 
                 $roll->clr_code = $roll->aw_clr_name;
@@ -269,19 +274,22 @@ class WashColorAssignController extends Controller
                     // $po = $order->color[$roll->aw_clr_name]??'';
                     $roll->clr_qty = $order->color[$roll->aw_clr_name] ?? $roll->garment_qty;
                 }
-                
+
                 $roll->checked = false;
                 return $roll;
             });
-            
+
             // dd(collect($rolls)->groupBy('aw_clr_id'));
-            $rollSummary = collect($rolls)->groupBy('aw_clr_id')->map(function($q){
+            $rollSummary = collect($rolls)->groupBy('aw_clr_id')->map(function($q,$clr_id){
                 $p = (object)[];
+                $p->clr_id = $clr_id;
                 $p->clr_name = collect($q)->first()->color_name;
                 $p->clr_qty = collect($q)->first()->garment_qty;
-                $p->clr_code = collect($q)->first()->clr_code;
-                $p->total_yds = $q->sum('inv_yds')??0;
+                $p->clr_code = collect($q)->first()->aw_clr_name.(collect($q)->first()->aw_clr_addt_name ? ' ('.collect($q)->first()->aw_clr_addt_name.')' : '');
+                $p->total_yds = number_format($q->sum('inv_yds'),2,'.','')??0;
                 $p->total_roll = $q->count()??0;
+                $p->roll_ids = $q->pluck('fab_id')->all();
+                $p->wash_challan_status = $q->whereNotNull('wash_challan_id')->count() > 0 ? 1 : 2;
                 return $p;
             })->values();
 
@@ -332,7 +340,7 @@ class WashColorAssignController extends Controller
             if(isset($filter['colors']) && $filter['colors'] != null && count($filter['colors']) > 0){
                 $rolls = collect($rolls)->whereIn('color_filter', $filter['colors']);
             }
-            
+
             $result['roll_summary'] = collect($rolls)->groupBy('aw_clr_id')->map(function($q){
                 $p = (object)[];
                 $p->clr_name = collect($q)->first()['color_name'];
@@ -342,7 +350,7 @@ class WashColorAssignController extends Controller
                 $p->total_roll = $q->count()??0;
                 return $p;
             })->values();
-            
+
             if(isset($filter['rolls']) && $filter['rolls'] != null && count($filter['rolls']) > 0){
                 $rolls = collect($rolls)->whereIn('roll_no', $filter['rolls']);
                 $flag = 1;
@@ -363,7 +371,7 @@ class WashColorAssignController extends Controller
                 $rolls = collect($rolls)->whereIn('cutable_width_filter', $filter['cutable_widths']);
                 $flag = 1;
             }
-            
+
             $rolls = collect($rolls)->map(function($q)use($selectedRolls){
                 if(in_array($q['roll_no'], $selectedRolls)){
                     $q['checked'] = true;
@@ -380,8 +388,8 @@ class WashColorAssignController extends Controller
             $result['cutableWidthList'] = collect($result['rolls'])->pluck('cutable_width_filter')->unique()->values()->toArray();
             $result['rollList'] = collect($result['rolls'])->pluck('roll_no')->unique()->values()->toArray();
             $result['supRollList'] = collect($result['rolls'])->pluck('sup_roll_no')->unique()->values()->toArray();
-            
-            
+
+
             $data['type'] = 'success';
             $data['values'] = $result;
             return response()->json($data, 200);
@@ -403,7 +411,7 @@ class WashColorAssignController extends Controller
                 $data['message'] = 'No roll select!';
                 return response()->json($data);
             }
-            
+
             $getFab = DB::table('mbm_store_inventory.fabric_color_rolls')
                 ->whereIn('roll_no', $getRolls)
                 ->where('unit_id', $input['unit_id'])
@@ -412,7 +420,7 @@ class WashColorAssignController extends Controller
             $updateFab = [];
             $getColor = material_color_by_id();
             $clr = $getColor[$input['clr_id']]??'';
-            
+
             if($clr == ''){
                 $data['message'] = 'Selected color not found!, please contract with IT/Data entry';
                 return response()->json($data);
@@ -444,7 +452,7 @@ class WashColorAssignController extends Controller
                     ->bulkup($update);
                 }
             }
-            
+
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Successfully updated!';

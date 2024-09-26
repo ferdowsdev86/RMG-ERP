@@ -2328,7 +2328,7 @@
                 <!-- on click details modal -->
                 <div class="modal right fade" id="viewModal" tabindex="-1" role="dialog"
                     aria-labelledby="viewModal" aria-hidden="true" data-backdrop="false">
-                    <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:94% !important;">
+                    <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:100% !important;">
                         <div class="modal-content">
 
                             <div class="modal-header">
@@ -2383,7 +2383,7 @@
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <table class="table table-striped table-bordered" border="1">
+                                                <table class="table table-striped table-bordered" border="1" id="poTable">
                                                     <thead class="">
                                                         <tr class="table-success text-black sticky-head-with-bg">
                                                             <th class="text-center" style="text-align: center;">SL.</th>
@@ -3906,5 +3906,8 @@ export default {
     z-index: 999;
     color: #ffffff;
     background: #099fb0;
+}
+#poTable th,#poTable td{
+    font-size: 10px !important;
 }
 </style>

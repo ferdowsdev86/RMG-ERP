@@ -3895,7 +3895,7 @@ class ManagementReportBuilderController extends Controller
             // $po_data->short_qty = ($po->po_qty - $po->inv_qty);
 
             $po_data->expected_dt = $po->expected_dt;
-            $po_data->export_status = $po->export_status;
+            $po_data->export_status = $q->where('export_master_id','<>',0)->count() > 0 ? 1 : 2;
             $po_data->invoice_ex_fty = $po->ex_factory_date;
             $po_data->bl_date = $po->bl_date;
             $po_data->rdt = $po->rdt;
@@ -3943,6 +3943,7 @@ class ManagementReportBuilderController extends Controller
             }else{
                 $po_data->invoice_no = $po->invoice_no;
             }
+
             if((float)$po_data->rim_value > 0){
                 $po_data->receivable_status = 'received';
             }else{
@@ -3999,7 +4000,7 @@ class ManagementReportBuilderController extends Controller
 
         $noExportQty = collect($data['master_data'])->whereNull('invoice_ex_fty')->sum('qty')??0;
 
-        $remainingPoData = collect($data['master_data'])->where('export_status', '3')->whereBetween('expected_dt',[$from_date,$to_date]);
+        $remainingPoData = collect($data['master_data'])->where('export_status', 2)->whereBetween('expected_dt',[$from_date,$to_date]);
 
         $remainingPoQty = $remainingPoData->sum('qty')??0;
         $remainingPoValue = $remainingPoData->sum('po_value')??0;

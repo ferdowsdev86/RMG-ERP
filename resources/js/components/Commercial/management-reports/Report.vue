@@ -1836,6 +1836,13 @@
                                                             ${{ parseFloat(resultData.summary.order_stage_value).toLocaleString('en-US') }}
                                                         </td>
                                                     </tr>
+                                                    <tr>
+                                                        <td colspan="2" class="text-center"><b>Grand Total</b></td>
+                                                        <td class="text-left">
+                                                            <a class="cursor-pointer fwb" @click="onClickBankDetails([], 'Shipment Plan', 'exfactory_month')">{{ parseInt(resultData.summary.order_stage_qty) + parseInt(resultData.summary.po_stage_current_qty) + parseInt(resultData.summary.invoice_stage_qty) + parseInt(resultData.summary.bl_stage_qty) + parseInt(resultData.summary.export_receive_qty) }}</a>
+                                                        </td>
+                                                        <td></td>
+                                                    </tr>
                                                 </table>
                                             </div>
                                         </div>
@@ -2595,7 +2602,35 @@
                             <div class="content-area p-4">
                                 <h4 class="font-weight-bold text-center"> {{ bank_details.title }}</h4>
                                 <hr>
-                                <div class="item_section row">
+                                <div v-if="bank_details.category == 'exfactory_month'" class="item_section row">
+                                    <div class="col-2"></div>
+                                    <div class='col-8 quick-bom-table table-custom-scrollbar' id="po-list-section" style="height:500px;">
+                                        <table class="table table-bordered table-hover table-fixed modal-table" id="itemList">
+                                            <tr class="bg-primary sticky-head-with-bg">
+                                                <!-- <th>Stage</th> -->
+                                                <th width="20px">Delivery&nbsp;Month</th>
+                                                <th>Qty</th>
+                                                <th>Value</th>
+                                            </tr>
+                                            <template v-for="(data, uk) in bank_details.data">
+                                                <tr>
+                                                    <td>{{ data.year_month }}</td>
+                                                    <td>{{ data.qty }}</td>
+                                                    <td>{{ parseFloat(data.value).toFixed(2) }}</td>
+                                                </tr>
+                                            </template>
+                                            <tr>
+                                                <td><b>Grand&nbsp;Total</b></td>
+                                                <td><b>{{ bank_details.total_qty }}</b></td>
+                                                <td>
+                                                    <b>{{ bank_details.total_value }}</b>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                    <div class="col-2"></div>
+                                </div> 
+                                <div v-else class="item_section row">
                                     <div class='col quick-bom-table table-custom-scrollbar' id="po-list-section" style="height:500px;">
                                         <table class="table table-bordered table-hover table-fixed modal-table" id="itemList">
                                             <tr class="bg-primary sticky-head-with-bg">
@@ -3108,11 +3143,13 @@ export default {
                 data: []
             },
             bank_details: {
+                'category': null,
                 'title': null,
                 'columns': [],
                 'data': [],
                 'summary': null,
-                'total_value' : 0
+                'total_value' : 0,
+                'total_qty' : 0
             },
             po_status:[
                 {label: 'All', value: 'all', checked: true},
@@ -3551,15 +3588,23 @@ export default {
         onClickBankDetails(types, title, category){
             this.bank_details.title = title;
             this.bank_details.columns = types;
-            if(category == 'po'){
-                this.bank_details.data = this.resultData.po_stage_bank;
-                this.bank_details.summary = {
-                    'invoice': parseFloat(this.resultData.summary.invoice_stage_value).toFixed(2),
-                    'bl': parseFloat(this.resultData.summary.bl_stage_value).toFixed(2),
-                    'received': parseFloat(this.resultData.summary.export_receive_value).toFixed(2),
+            this.bank_details.category = category;
+            if(category == 'exfactory_month'){
+                this.bank_details.data = this.resultData.receivable_exfactory_summary.data;
+                this.bank_details.total_value = parseFloat(this.resultData.receivable_exfactory_summary.value).toFixed(2);
+                this.bank_details.total_qty = this.resultData.receivable_exfactory_summary.qty;
+            }else{
+                if(category == 'po'){
+                    this.bank_details.data = this.resultData.po_stage_bank;
+                    this.bank_details.summary = {
+                        'invoice': parseFloat(this.resultData.summary.invoice_stage_value).toFixed(2),
+                        'bl': parseFloat(this.resultData.summary.bl_stage_value).toFixed(2),
+                        'received': parseFloat(this.resultData.summary.export_receive_value).toFixed(2),
+                    }
+                    this.bank_details.total_value = parseFloat(this.resultData.summary.invoice_stage_value + this.resultData.summary.bl_stage_value + this.resultData.summary.export_receive_value).toFixed(2);
                 }
-                this.bank_details.total_value = parseFloat(this.resultData.summary.invoice_stage_value + this.resultData.summary.bl_stage_value + this.resultData.summary.export_receive_value).toFixed(2);
             }
+            
             $("#bankSummaryModal").modal('show');
             // console.log(types);
         }

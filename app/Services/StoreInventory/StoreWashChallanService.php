@@ -38,7 +38,7 @@ class StoreWashChallanService
     public function dataTable($request)
     {
 
-        $units = unit_by_id()->toArray();
+        $units = Unit::orderBy('hr_unit_name','DESC')->get()->keyBy('hr_unit_id')->toArray();
 
         $query = DB::table('mbm_store_inventory.transfer_challans as c')
         ->join('users as u','c.created_by','u.id')

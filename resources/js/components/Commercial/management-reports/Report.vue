@@ -2629,6 +2629,7 @@
                                         </table>
                                     </div>
                                     <div class="col-2"></div>
+                                    <!-- row shipment -->
                                 </div> 
                                 <div v-else class="item_section row">
                                     <div class='col quick-bom-table table-custom-scrollbar' id="po-list-section" style="height:500px;">
@@ -3593,6 +3594,8 @@ export default {
                 this.bank_details.data = this.resultData.receivable_exfactory_summary.data;
                 this.bank_details.total_value = parseFloat(this.resultData.receivable_exfactory_summary.value).toFixed(2);
                 this.bank_details.total_qty = this.resultData.receivable_exfactory_summary.qty;
+                // 6 month shipment plan, receivable
+                
             }else{
                 if(category == 'po'){
                     this.bank_details.data = this.resultData.po_stage_bank;

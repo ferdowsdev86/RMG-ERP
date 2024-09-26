@@ -3322,6 +3322,7 @@ class ManagementReportBuilderController extends Controller
             ->leftJoin('mbmcomm.export_master as e','epo.export_master_id','e.id')
             ->leftJoin('mbmcomm.cm_bank_advice_child as a','e.id','a.export_master_id')
             ->selectRaw("e.id as export_id, x.po_id,o.unit_id, o.mr_style_stl_id as stl_id, o.order_qty,mb.b_id,x.po_delivery_country as cnt_id,e.dad_status,e.invoice_no,e.invoice_date,epo.value,e.bl_date,a.rdt, a.rim_value, a.bank_id,e.ex_factory_date,epo.inv_qty,epo.unit_price,
+                DATE_FORMAT(x.po_ex_fty, '%Y-%m') as po_ex_month,
             (CASE WHEN mb.b_shortname = 'LEVIS' THEN 'LVI'
                 WHEN mb.b_shortname = 'H&M' THEN 'HNM'
                 WHEN mb.b_shortname = 'G-STAR' THEN 'GST'
@@ -3450,7 +3451,7 @@ class ManagementReportBuilderController extends Controller
             })
             ->orderBy('x.po_ex_fty','asc')
             ->get();
-        $po_exfactory_data = DB::table('mr_purchase_order as x')
+        /*$po_exfactory_data = DB::table('mr_purchase_order as x')
             ->leftJoin('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
             ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id','mb.b_id')
             ->leftJoin('mr_country as des', 'x.po_delivery_country','des.cnt_id')
@@ -3513,7 +3514,8 @@ class ManagementReportBuilderController extends Controller
             // ->where('epo.export_master_id', '!=', 0)
             ->whereIn('o.order_type', [1,3])
             ->orderBy('x.po_ex_fty','asc')
-            ->get();
+            ->get();*/
+        
         /*$po_exData = collect($po_exfactory_data)->map(function($q){
             $q->po_expected_mon = date('Y-m', strtotime($q->expected_dt));
             return $q;
@@ -3525,7 +3527,7 @@ class ManagementReportBuilderController extends Controller
             ];
         });
         dd(collect($po_exData)->sum('po_qty'), collect($po_exData)->sum('value'), $poData);*/
-        $order_exfactory_data = DB::table('mr_order_entry as o')
+        /*$order_exfactory_data = DB::table('mr_order_entry as o')
             ->leftJoin('mr_order_bom_other_costing as boc','o.order_id','boc.mr_order_entry_order_id')
             ->leftJoin('mr_purchase_order as x','o.order_id','x.mr_order_entry_order_id')
             ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id','mb.b_id')
@@ -3551,7 +3553,7 @@ class ManagementReportBuilderController extends Controller
                 $q->whereIn('o.mr_buyer_b_id',$buyer_ids);
             })
             ->whereIn('o.order_type', [1,3])
-            ->get();
+            ->get();*/
         // dd($po_exfactory_data, $order_exfactory_data);
         $master_data = DB::table('mr_purchase_order as x')
             ->leftJoin('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
@@ -3722,6 +3724,7 @@ class ManagementReportBuilderController extends Controller
             ->leftJoin('mr_purchase_order as x','o.order_id','x.mr_order_entry_order_id')
             ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id','mb.b_id')
             ->selectRaw("o.unit_id, u.hr_unit_short_name as unit, o.mr_style_stl_id as stl_id, o.order_qty,o.order_qty as actual_po_qty,mb.b_id,boc.agent_fob as selling_fob,
+                DATE_FORMAT(o.order_delivery_date, '%Y-%m') as po_ex_month,
             (CASE WHEN mb.b_shortname = 'LEVIS' THEN 'LVI'
                 WHEN mb.b_shortname = 'H&M' THEN 'HNM'
                 WHEN mb.b_shortname = 'G-STAR' THEN 'GST'
@@ -4228,7 +4231,35 @@ class ManagementReportBuilderController extends Controller
 
             return $summary;
         });
+
+        // total receivable summary month wise
+        $receivableSummary = array_merge(
+            $this->summaryExfactoryData($order_data, 'actual_po_qty', 'po_value')->toArray() ?? [],
+            $this->summaryExfactoryData(collect($currentMonPoData)->unique('po_id'), 'actual_po_qty', 'po_value')->toArray() ?? [],
+            $this->summaryExfactoryData(collect($invoiceBlStageData)->unique('po_id'), 'actual_po_qty', 'po_value')->toArray() ?? [],
+            $this->summaryExfactoryData(collect($received_data)->unique('po_id'), 'po_qty', 'value')->toArray() ?? []
+        );
+        $receivableExFactoryData = collect($receivableSummary)->sortBy('year_month')->groupBy('year_month', true)
+            ->map(function($q, $ym){
+                return [
+                    'year_month' => $ym,
+                    'qty' => $q->sum('qty'),
+                    'value' => $q->sum('value'),
+                ];
+            });
+        $receivableExFactoryQty = collect($receivableExFactoryData)->sum('qty');
+        $receivableExFactoryValue = collect($receivableExFactoryData)->sum('value');
+        // dd($receivableSummary);
+        $orderExfacSummary = $this->summaryExfactoryData($order_data, 'actual_po_qty', 'po_value')->toArray() ?? [];
+        $poExfacSummary = $this->summaryExfactoryData(collect($currentMonPoData)->unique('po_id'), 'actual_po_qty', 'po_value')->toArray() ?? [];
+        $invBlExfacSummary = $this->summaryExfactoryData(collect($invoiceBlStageData)->unique('po_id'), 'actual_po_qty', 'po_value')->toArray() ?? [];
+        $receiveExfacSummary = $this->summaryExfactoryData(collect($received_data)->unique('po_id'), 'po_qty', 'value')->toArray() ?? [];
         
+        $data['receivable_exfactory_summary'] = [
+            'data' => $receivableExFactoryData,
+            'qty' => $receivableExFactoryQty,
+            'value' => $receivableExFactoryValue,
+        ];
         $data['po_stage_bank'] = $unitBankData;
         $totalOrderQty = collect($order_data)->sum('order_qty')??0;
         $totalOrderValue = collect($order_data)->sum('value')??0;
@@ -4257,7 +4288,7 @@ class ManagementReportBuilderController extends Controller
         //     'total_qty' => $exportQty,
         //     'total_value' => $exportValue,
         // ];
-        // dd(round(collect($invoiceBlStageData)->sum('po_qty')??0) + $exportReceiveInvQty);
+        // dd($order_data, $currentMonPoData, $invoiceBlStageData, $exportReceiveData);
         // dd($order_data, $currentMonPoData);
         
         $data['details_data'] = [
@@ -4348,7 +4379,18 @@ class ManagementReportBuilderController extends Controller
         return $data;
     }
 
-    
+    public function summaryExfactoryData($data, $qty_column, $value_column)
+    {
+        return collect($data)->groupBy('po_ex_month', true)
+            ->map(function($q, $ym)use($qty_column, $value_column){
+                return (object)[
+                    'year_month' => date('Y-M', strtotime($ym.'-01')),
+                    'qty' => $q->sum($qty_column)??0,
+                    'value' => $q->sum($value_column)
+                ];
+            })->values();
+    }
+
     public function summarizeData($data, $groupByField, $sumField) {
         return collect($data)->groupBy($groupByField, true)->map(function($group) use ($sumField) {
             return (object)[

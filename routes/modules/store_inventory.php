@@ -285,6 +285,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('wash-color-roll', 'WashColorAssignController@roll');
     Route::post('wash-color-roll-filter', 'WashColorAssignController@rollFilter');
     Route::post('wash-color-update', 'WashColorAssignController@update');
+    Route::post('fabric-wash-challan-generate', 'WashColorAssignController@update');
 
     Route::resource('roll-update', RollUpdateController::class)->only(['index', 'store']);
 

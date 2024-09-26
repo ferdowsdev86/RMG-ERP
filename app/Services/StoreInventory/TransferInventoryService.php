@@ -37,8 +37,6 @@ class TransferInventoryService
 
     public function dataTable($request)
     {
-        $myUnitPermissions = auth()->user()->unit_permissions();
-
         $units = Unit::get()->keyBy('hr_unit_id')->toArray();
 
         $query = DB::table('mbm_store_inventory.transfer_challans as c')
@@ -46,7 +44,8 @@ class TransferInventoryService
                 "sg.gate_in_code as source_gate_in", "sg.gate_in_code as destination_gate_in",
                 "c.from_unit_id as source_unit_id", "c.to_unit_id as destination_unit_id",
                 )
-                ->join('mbm_store_inventory.gate_in as sg', 'c.gi_id', 'sg.id');
+                ->join('mbm_store_inventory.gate_in as sg', 'c.gi_id', 'sg.id')
+                ->where('c.challan_type',1);
                 // ->join('mbm_store_inventory.gate_in as dg', 'dg.id', 'c.new_gi_id')
                 // ->where(function ($q) use ($myUnitPermissions) {
                 //     return $q->whereIn('c.from_unit_id', $myUnitPermissions);

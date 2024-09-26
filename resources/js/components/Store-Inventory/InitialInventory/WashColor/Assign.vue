@@ -10,7 +10,7 @@
                         </div>
                     </div>
                     <div class="col-sm-5 pr-0 pb-0">
-                        
+
                         <div class="form-group has-float-label has-required">
                             <v-select v-model="challans" :filterable="false" :options="challan_list" label="challan_key"
                                 :reduce="(challan) =>challan" id="challan_id" @search="onChallanSearch" @input="setData()" placeholder="Search challan/invoice No. ..." multiple>
@@ -21,20 +21,70 @@
                             <label for="challan_id">Challan/Invoice No.</label>
                         </div>
                     </div>
-                    
+
                     <div class="col-sm-1 pb-0">
                         <button type="button" class="btn btn-outline-success btn-sm" @click="getAllRolls" :disabled="disableGetRollBtn"><i class="fa fa-search"></i></button>
                     </div>
-                    <!-- <div class="col-sm-4 pl-0 pb-0" v-if="base_result.colorList && base_result.colorList.length > 0">
+                    <div class="col-sm-4 pl-0 pb-0 text-right">
+                        <template v-if="!washChallan">
+                            <button type="button" class="btn btn-outline-primary btn-sm" @click="washChallan = !washChallan"><i class="fa fa-plus-square"></i> Create Wash Challan</button>
+                        </template>
+                        <template v-else>
+                            <button type="button" class="btn btn-outline-success btn-sm" @click="generateWashChallan" :disabled="disableWashChallanBtn">
+                                <i v-if="loaderWashChallanBtn" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-save"></i> Generate Wash Challan
+                            </button>
+                            <button type="button" class="btn btn-outline-danger btn-sm" @click="washChallan = !washChallan" :disabled="disableWashChallanBtn"><i class="fa fa-times-circle"></i> Cancel</button>
+                        </template>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel panel-info border-panel" v-if="washChallan">
+            <div class="panel-body">
+                <div class="row">
+                    <div class="col-md-2 pr-0 pb-0">
                         <div class="form-group has-float-label has-required">
-                            <v-select v-model="search.colors" multiple @input="onChangeSearch()" :options="base_result.colorList" id="clr_id" placeholder="Search Color ...">
-                                <template slot="no-options">
-                                    Type to search color ...
-                                </template>
-                            </v-select>
-                            <label for="clr_id">Color</label>
+                            <v-select v-model="washChallanData.to_unit_id" :options="washUnits" label="hr_unit_short_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose unit..." id="unit"></v-select>
+                            <label for="wash_unit">Wash Unit</label>
                         </div>
-                    </div> -->
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group has-float-label has-required mb-0">
+                            <input type="date" v-model="washChallanData.challan_date"
+                                class="form-control" id="challan_date" />
+                            <label for="challan_date">Challan Date</label>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group has-float-label  mb-0">
+                            <input  type="text" id="transport_name" v-model="washChallanData.transport_name"
+                                class="form-control" />
+                            <label for="transport_name">Transport Name</label>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group has-float-label  mb-0">
+                            <input type="text" id="vehicle_no" v-model="washChallanData.vehicle_no"
+                                class="form-control"  />
+                            <label for="vehicle_no">Vehicle Number</label>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group has-float-label  mb-0">
+                            <input type="text" id="driver_name" v-model="washChallanData.driver_name"
+                                class="form-control"  />
+                            <label for="driver_name">Driver Name</label>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group has-float-label  mb-0">
+                            <input type="text" id="contact" v-model="washChallanData.contact" class="form-control" />
+                            <label for="contact">Contact</label>
+                        </div>
+                    </div>
+
                 </div>
             </div>
         </div>
@@ -107,7 +157,7 @@
                                     </table>
                                 </div>
                             </div>
-                            
+
                         </div>
                         <div class="col-5">
                             <table class="table table-bordered table-sm" id="app-table" >
@@ -125,7 +175,7 @@
                                         <span v-for="challan in challans">{{ challan.package }},</span>
                                     </td>
                                 </tr>
-                                
+
                             </table>
                             <div class="panel border-1 p-1 m-0 mb-1">
                                 <div class="panel-heading p-1"><b>Wash Color Summary</b></div>
@@ -133,13 +183,19 @@
                                     <table class="table table-bordered table-sm mb-0" id="app-table" >
                                         <thead>
                                             <tr class="table-success">
+                                                <th v-if="washChallan">
+                                                    <input type="checkbox" v-model="wash_colors_checkall" @click="selectAllWashColor()" />
+                                                </th>
                                                 <th>Color</th>
                                                 <th>Rolls</th>
                                                 <th>Yds</th>
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <tr v-for="sum in result.roll_summary">
+                                            <tr v-for="(sum,i) in result.roll_summary" :key="i">
+                                                <td class="text-center" v-if="washChallan">
+                                                    <input type="checkbox" :disabled="sum.wash_challan_status === 1 ? true : false" :id="`clr_id_${sum.clr_id}`" :name="`clr_id_${sum.clr_id}`" v-model="wash_colors" @change="selectSingleWashColor()" :value="sum.clr_id" />
+                                                </td>
                                                 <td>{{ sum.clr_code }}</td>
                                                 <td>{{ sum.total_roll }}</td>
                                                 <td>{{ sum.total_yds }}</td>
@@ -166,7 +222,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="panel-body pa-5"> 
+                <div class="panel-body pa-5">
                     <div class="table-container" style="position: relative;">
                         <div class="fixed_making">
                             <table class="table table-bordered table-hover table-fixed table-head table-fiexed-section " id="itemList">
@@ -196,7 +252,7 @@
                                         </th>
                                         <th class="vertical-align" width="80">Article</th>
                                     </tr>
-                                    
+
                                 </thead>
                                 <tbody class="xyz-body">
                                     <template v-if="result.rolls && result.rolls.length > 0" v-for="(roll, r) in result.rolls">
@@ -223,7 +279,7 @@
                                 </tbody>
                             </table>
                         </div>
-                        
+
                     </div>
                     <div class="panel panel-info border-panel">
                         <div class="panel-body">
@@ -267,7 +323,7 @@
                         </div>
                     </div>
                 </div>
-                
+
             </div>
         </div>
         <div v-else class="panel panel-info border-panel">
@@ -278,17 +334,19 @@
                 <h4 v-else class="text-center text-red">Please Type Challan/Invoice No </h4>
             </div>
         </div>
+
+        <WashChallanView v-if="challanView" :id="challanId" @hideModal="challanView = false"  />
     </div>
-    
+
 </template>
 
 <script>
     import { http } from '@/http';
-
+    import WashChallanView from '../../Wash-Challan/View.vue';
     export default {
         name: "WashColorAssign",
         components: {
-            //
+            WashChallanView
         },
         data() {
             return {
@@ -322,7 +380,25 @@
                 po_color_allocation:[],
                 pi_info:[],
                 result:[],
-                checked_qty: 0
+                checked_qty: 0,
+                wash_colors_checkall:false,
+                wash_colors:[],
+                washChallan:false,
+                disableWashChallanBtn:false,
+                loaderWashChallanBtn:false,
+                washChallanData:{
+                    unit_id: null,
+                    to_unit_id: null,
+                    challan_date: null,
+                    transport_name: null,
+                    vehicle_no:null,
+                    driver_name:null,
+                    contact:null,
+                    colors:[]
+                },
+                challanView:false,
+                challanId:null,
+                washUnits:[],
             };
         },
         props:['attributes'],
@@ -332,6 +408,7 @@
 
         created() {
             this.unitList = this.attributes.unitList;
+            this.washUnits = this.attributes.washUnit;
             this.fields.unit_id = this.attributes.unit_id;
         },
         computed: {
@@ -362,6 +439,63 @@
             }
         },
         methods: {
+            selectAllWashColor()
+            {
+                this.wash_colors_checkall = !this.wash_colors_checkall;
+                this.wash_colors = [];
+                if(this.wash_colors_checkall)
+                {
+                    this.wash_colors = this.result.roll_summary.length > 0 ? this.result.roll_summary.filter(item => item.wash_challan_status === 2).map(item => item.clr_id) : [];
+                }
+            },
+            selectSingleWashColor()
+            {
+                this.wash_colors_checkall = this.result.roll_summary.length === this.wash_colors.length ? true : false;
+            },
+            generateWashChallan()
+            {
+                if(confirm("Are you sure to generate fabric wash challan?"))
+                {
+                    if(this.disableWashChallanBtn)
+                    {
+                        return;
+                    }
+                    if(this.wash_colors.length > 0)
+                    {
+                        if (this.washChallanData.to_unit_id == null) {
+                            $.notify("Transfer unit is required!", "error");
+                        } else if (this.washChallanData.challan_date == null) {
+                            $.notify("New challan date is required!", "error");
+                        }else{
+                            this.washChallanData.unit_id = this.fields.unit_id;
+                            this.washChallanData.colors = this.result.roll_summary.filter(item => this.wash_colors.includes(parseInt(item.clr_id)));
+                            this.disableWashChallanBtn = this.loaderWashChallanBtn = true;
+                            axios.post(`/store_inventory/wash-challan`,this.washChallanData)
+                                .then((response) => {
+                                    this.disableWashChallanBtn = this.loaderWashChallanBtn = false;
+                                    $.notify(response.data.message,response.data.status);
+                                    if(response.data.status === 'success')
+                                    {
+                                        this.washChallan = false;
+                                        this.challanView=true;
+                                        this.challanId = response.data.challan_id;
+                                        this.getAllRolls();
+                                    }
+                                })
+                                .catch((error) => {
+                                    console.log(error);
+                                    this.errors = true;
+                                })
+                                .finally(() => {
+                                    loading(false);
+                                });
+                        }
+
+                    }else{
+                        $.notify('Please Select Color','error');
+                    }
+                }
+            },
             onChallanSearch(search, loading) {
                 if(this.fields.unit_id == null){
                     $.notify('Unit can not be null', 'error');
@@ -457,11 +591,11 @@
                             if(this.search.colors == null || this.search.colors.length == 0){
                                 this.result.colorList = response.data.values.colorList
                             }
-                            
+
                             if(this.search.rolls == null || this.search.rolls.length == 0){
                                 this.result.rollList = response.data.values.rollList
                             }
-                            
+
                             if(this.search.cutable_widths == null || this.search.cutable_widths.length == 0){
                                 this.result.cutableWidthList = response.data.values.cutableWidthList
                             }
@@ -471,7 +605,7 @@
                             if(this.search.act_widths == null || this.search.act_widths.length == 0){
                                 this.result.actWidthList = response.data.values.actWidthList
                             }
-                            
+
                         }else{
                             $.notify(response.data.message, response.data.type);
                         }
@@ -481,9 +615,9 @@
                         // this.disableGetRollBtn = false;
                     })
                 }
-                
+
             },
-            
+
             async formSubmit(){
                 $('.app-loader').show();
                 let data = {
@@ -501,7 +635,7 @@
                         }
                     })
                     .finally(error => {
-                        $('.app-loader').hide(); 
+                        $('.app-loader').hide();
                     })
             },
             async excelDownload(){
@@ -519,11 +653,11 @@
                         }
                     })
                     .then(response => {
-                        $('.app-loader').hide(); 
+                        $('.app-loader').hide();
                         console.log(response.data)
                     })
                     .finally(error => {
-                        $('.app-loader').hide(); 
+                        $('.app-loader').hide();
                     })
                 }
             },

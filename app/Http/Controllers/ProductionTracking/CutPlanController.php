@@ -674,7 +674,7 @@ class CutPlanController extends Controller
                     ];
                 });
             })->values()->all();
-
+            
             foreach ($po as $key => $value) {
                 $po_size[$value->po_id] = (Object)[
                     'po_id'=> $value->po_id,
@@ -683,6 +683,8 @@ class CutPlanController extends Controller
                     'ref_po_qty'=> $value->ref_po_qty,
                     'delivery_dt'=> date('d-M-y',strtotime($value->delivery_dt)),
                     'country'=> $value->cnt_name,
+                    // 'fixed' => in_array($key, [0,1])?true:false,
+                    'fixed' => false,
                     'total_qty'=> (int) $value->po_qty,
                     'total_extra_qty'=> (int) $value->po_qty,
                     'sizes' => collect($allSizes)->map(function($q) use ($po_size_list,$value){
@@ -746,7 +748,6 @@ class CutPlanController extends Controller
 
             }
         }
-
 
         // Flatten the sizes arrays and group by size_id, then sum the size_qty
         // $summedSizes = collect($po_size)

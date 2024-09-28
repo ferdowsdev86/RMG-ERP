@@ -3372,11 +3372,12 @@ class OrderController extends Controller
         $result['type'] = 'error';
         try {
             $order = $request->order;
-            if(!isset($order->order_id)){
+            
+            if(!isset($order['order_id'])){
                 $result['message'] = 'Choose Order Not Found!';
                 return $result;
             }
-            if($request->master_order_id == $order->order_id){
+            if($request->master_order_id == $order['order_id']){
                 $result['message'] = 'Choose Order and selected order are same!';
                 return $result;
             }
@@ -3391,7 +3392,7 @@ class OrderController extends Controller
             $check = DB::table('mr_order_ref_liability')
                 ->where('order_id', $order['order_id'])
                 ->exists();
-            if(!$check){
+            if($check){
                 $result['message'] = 'This order already assign!';
                 return $result;
             } 
@@ -3401,6 +3402,7 @@ class OrderController extends Controller
                 'master_order_id' => $request->master_order_id,
                 'meta_data' => json_encode($meta)
             ];
+            
             DB::table('mr_order_ref_liability')->insert($insertLiability);
             $result['message'] = 'Successfully assign';
             $result['type'] = 'success';

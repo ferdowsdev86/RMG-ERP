@@ -113,7 +113,7 @@
                                         <tbody>
                                             <tr>
                                                 <td colspan="2" rowspan="4" style="vertical-align: top;min-width: 200px; padding-top: 0; padding-bottom: 0;text-align: right;">
-                                                    <h4 style="font-weight:bold;margin:0;">{{ resultData.hr_unit_name }}</h4>
+                                                    <h4 style="font-weight:bold;margin:0;font-size: 9pt !important;">{{ resultData.hr_unit_name }}</h4>
                                                     <p style="margin:0;" class="small-text">Fabric Inspection Report | Printed Date: {{ getData.date }} <br> Inspection Date: {{ getData.first_inspection_date }}</p>
                                                 </td>
                                                 <td colspan="2" rowspan="4" style="white-space: nowrap; padding-top: 0; padding-bottom: 0;">&nbsp;</td>
@@ -160,9 +160,10 @@
 
 
                                 </div>
-                                <div class="col-md-12 pt-0 pb-0">
+                                <div class="col-md-12 pt-0 pb-0" style="margin-top: 10px;">
                                     <template v-for="(fabric,i) in resultData.fabric_inspection">
-                                        <table class="table table-bordered table-sm fabric-table pt-0 pb-0" style="width:100%;" :style="(parseInt(resultData.fabric_inspection.length) - 1) !== i ? 'page-break-after: always;' : ''" :key="i">
+                                        <br v-if="i !== 0" :key="`br_${i}`">
+                                        <table class="table table-bordered table-sm fabric-table pt-0 pb-0" style="width:100%;margin:0 !important;" :style="(parseInt(resultData.fabric_inspection.length) - 1) !== i ? 'page-break-after: always;' : ''" :key="i">
                                             <tbody>
                                                 <tr :key="i">
                                                     <template v-for="(roll,r) in fabric">
@@ -396,7 +397,7 @@
                                                         </div>
                                                     </td>
                                                 </tr>
-                                                <tr v-if="fields.unit.includes('2')">
+                                                <tr v-if="['2', '3'].some(unit => fields.unit.includes(unit))">
                                                     <td colspan="5" style="text-align: center;border-left:1px solid white;border-right:1px solid white;border-bottom:1px solid white;">
                                                         <div style="display: flex;justify-content: center;">
                                                             <p style="width:200px;border-top: 1px dashed black;margin: 0 auto;font-weight: bold;margin-top: 50px;">Prepared By</p>
@@ -410,7 +411,6 @@
                                             </tbody>
                                         </table>
                                     </template>
-
                                 </div>
                                 <div class="col-md-12 pt-0 pb-0 hidden-print">
                                     <table class="table table-bordered" style="width: 100%;">

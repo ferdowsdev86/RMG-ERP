@@ -390,9 +390,9 @@
                                                         <th class="text-center sticky-head1" colspan="2"><b>Country</b></th>
                                                     </tr>
                                                 </thead>
-                                                <tbody is="draggable" :list="fields.po_sizes" v-bind:element="'tbody'" :options="{ handle: '.drag-handle' }" v-on:move="rowMoved">
+                                                <tbody is="draggable" :list="fields.po_sizes" v-bind:element="'tbody'" :options="{ handle: '.drag-handle' }" v-on:move="rowMoved" :move="checkMove">
                                                     <template v-if="Object.values(fields.po_sizes).length > 0">
-                                                        <tr v-for="(item,i) in Object.values(fields.po_sizes)" :key="i" class="drag-handle" style="cursor:grabbing;">
+                                                        <tr v-for="(item,i) in Object.values(fields.po_sizes)" :key="i" class="drag-handle" :class="{ 'no-drag': item.fixed }" style="cursor:grabbing;">
                                                             <td colspan="2" class="text-center">{{ i+1 }}</td>
                                                             <td>{{ item.ref_po_no != null?item.ref_po_no:item.po_no }}</td>
                                                             <td v-for="(size,j) in item.sizes" :key="i+'_'+j" class="text-center" :style="parseInt(size.size_qty) === 0 ? 'background:#ffbaba;' : ''">{{ size.size_qty }}</td>
@@ -2641,6 +2641,28 @@ export default {
         rowMoved(change){
             console.log(change);
         },
+        checkMove(evt) {
+            // Check if both dragged and related elements exist
+            const draggedItem = evt.draggedContext?.element;
+            const targetItem = evt.relatedContext?.element;
+
+            // Prevent if draggedItem or targetItem is undefined
+            if (!draggedItem || !targetItem) {
+              return false;
+            }
+
+            // Prevent dragging a fixed row
+            if (draggedItem.fixed) {
+              return false;
+            }
+
+            // Prevent dropping on a fixed row
+            if (targetItem.fixed) {
+              return false;
+            }
+
+            return true; // Allow move for non-fixed rows
+        },
         StatementEntry(data)
         {
 
@@ -3321,5 +3343,9 @@ table.c-table thead th span{
 }
 .back-success{
     background:#bce5ad;
+}
+.no-drag {
+  cursor: not-allowed !important;
+  background-color: #f5f5f5;
 }
 </style>

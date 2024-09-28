@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\StoreInventory\Reports;
 
 use App\User;
+use Exception;
 use Excel, PDF;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -10,13 +11,13 @@ use App\Models\Merch\Supplier;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Models\StoreInventory\GateIn;
+use App\Models\StoreInventory\FabricColor;
 use App\Models\BillTracking\Setup\BillType;
 use App\Exceptions\UserDisplayableException;
 use App\Models\Merch\OrderBomCostingBooking;
 use App\Notifications\Merch\NotifyWithEmail;
-use App\Exports\BillReceive\ReportBuilderExport;
-use App\Models\StoreInventory\FabricColor;
 use App\Models\StoreInventory\InspectionResult;
+use App\Exports\BillReceive\ReportBuilderExport;
 
 class ReportBuilderController extends Controller
 {
@@ -137,6 +138,11 @@ class ReportBuilderController extends Controller
                 return response()->json($result);
             } elseif ($input['report_type'] == 'order_status') {
                 $data = $this->order_status($input);
+                $result['data']     = $data;
+                $result['input']    = $input;
+                return response()->json($result);
+            } elseif ($input['report_type'] == 'challan_monitoring') {
+                $data = $this->challan_monitoring_report($input);
                 $result['data']     = $data;
                 $result['input']    = $input;
                 return response()->json($result);
@@ -272,7 +278,7 @@ class ReportBuilderController extends Controller
 
                 return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
             }
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $result['type'] = 'error';
             $result['message'] = $e->getMessage();
         }
@@ -1368,6 +1374,132 @@ class ReportBuilderController extends Controller
 
             return $data;
     }
+
+    public function challan_monitoring_report($input)
+    {
+        try {
+            if (!isset($input['unit'])) {
+                throw new UserDisplayableException('Please mention at least one unit');
+            }
+    
+            if (!isset($input['challans']) && !isset($input['order_id'])) {
+                throw new UserDisplayableException('Please mention either challan no or order');
+            }
+
+            $query = DB::table('mbm_store_inventory.gate_in as g')
+                ->select('g.challan_no', 'g.inv_no', 'g.package', 'f.roll_no', 'f.order_id', 'f.aw_clr_id', 'f.aw_clr_name', 'f.aw_clr_addt_name', 'f.art_id', 'f.inv_yds', 'f.shade', 'f.shrinkage_group', DB::raw("CONCAT_WS('-', g.id, f.order_id, f.aw_clr_id, f.art_id) as goca"), DB::raw("CONCAT_WS('-', f.order_id, f.aw_clr_id, f.art_id) as oca"))
+                ->leftJoin('mbm_store_inventory.fabric_color_rolls as f', 'f.gi_id', 'g.id');
+                
+            if (isset($input['challans'])) {
+                $query = $query->where('g.id', $input['challans']);
+            }
+    
+            if (isset($input['order_id'])) {
+                $query = $query->where('f.order_id', $input['order_id']);
+            }
+    
+            // if ($input['from_date'] && $input['to_date']) {
+            //     $query = $query->where('f.created_at', [$input['from_date'] && $input['to_date']]);
+            // }
+    
+            $pendingRolls = $query->whereIn('f.unit_id', $input['unit'])->get();
+            
+            // dump("initial: ", $pendingRolls->groupBy('oca'));
+            $rolls = $pendingRolls->pluck('roll_no')->unique()->toArray();
+            $orders = $pendingRolls->pluck('order_id')->unique()->toArray();
+            // dd($rolls);
+    
+            $inv = DB::table("mbm_store_inventory.st_inventory as i")
+                ->select("g.id", "i.roll", "i.clr_id", "i.style_id", "i.buyer_id", "i.order_id", "i.qty", "i.art_id", DB::raw("CONCAT_WS('-', g.id, i.order_id, i.clr_id, i.art_id) as goca"), DB::raw("CONCAT_WS('-', i.order_id, i.clr_id, i.art_id) as oca"), 'i.created_by', 'i.created_at')
+                ->leftJoin('mbm_store_inventory.gate_in as g', 'g.challan_no', 'i.challan_no')
+                ->whereIn('roll', $rolls)->get()->groupBy('oca');
+            // allocation date check
+            // dump('inv: ', $inv);
+    
+            $requisitions = DB::table("mbm_store_inventory.st_requisition as r")
+                ->select('r.order_id', 'd.qty', 'd.clr_id', 'd.art_id', 'r.approve_by', DB::raw("CONCAT_WS('-', r.order_id, d.clr_id, d.art_id) as oca"))
+                ->leftJoin("mbm_store_inventory.st_requisition_details as d", "d.requisition_id", "r.id")
+                // st inv order
+                ->where('r.unit_id', $input['unit'])
+                ->whereIn('r.order_id', $orders)
+                ->get()->groupBy('oca');
+    
+            // dump('req: ', $requisitions);
+        
+            $issues = DB::table("mbm_store_inventory.st_issue as i")
+                ->select("issue_qty as qty", "d.order_id", "d.clr_id", "d.qty", 'i.ref_order_id', DB::raw("CONCAT_WS('-', d.order_id, d.clr_id) as oc"))
+                ->leftJoin('mbm_store_inventory.st_issue_details as d', 'd.issue_id', 'i.id')
+                ->whereIn('d.order_id', $orders)
+                ->whereIn('i.unit_id', $input['unit'])->get()->groupBy('oc');
+    
+            // dd(DB::getQueryLog());
+            // dump('issue: ', $issues);
+            $orders = order_by_id();
+            $articles = article_by_id();
+    
+            $data = [];
+            // dump($pendingRolls->groupBy('oca')->count());
+            // $invOca = $inv->groupBy('oca');
+    
+            $users = [];
+            $pendingRolls->groupBy('oca')->map(function ($pOca) use (&$data, $inv, $requisitions, $issues, $orders, $articles, &$users) {
+                
+                $_data = $pOca->first();
+                // $pOca->first();
+                $_data->total_yds = (float)$pOca->sum('inv_yds');
+                $_data->total_roll_count = $pOca->count();
+                $_data->inventory = isset($inv[$_data->oca]) ? (float)$inv[$_data->oca]->sum('qty') : 0;
+                $_data->inv_created_by = isset($inv[$_data->oca]) ? $inv[$_data->oca]->first()->created_by : 0;
+                $_data->inv_created_at = isset($inv[$_data->oca]) ? $inv[$_data->oca]->first()->created_at : 0;
+                if (!array_search($_data->inv_created_by, $users)) {
+                    $users[] = $_data->inv_created_by;
+                }
+                $_data->req_qty = isset($requisitions[$_data->oca]) ? (float)$requisitions[$_data->oca]->sum('qty') : 0;
+                $approvedBy = isset($requisitions[$_data->oca]) ? $requisitions[$_data->oca]->first()->approve_by : 'no';
+                $_data->cat_approved_by = isset($requisitions[$_data->oca]) ? $requisitions[$_data->oca]->first()->approve_by : '';
+                $_data->cad_approved = $approvedBy ? 'yes' : 'no';
+                $_data->issue_qty = isset($issues[$_data->order_id . '-' . $_data->aw_clr_id]) ? (float)$issues[$_data->order_id . '-' . $_data->aw_clr_id]->first()->qty : 0;
+                $_data->order = isset($orders[$_data->order_id]) ? $orders[$_data->order_id]['order_code'] : '';
+                $_data->ref_order = isset($issues[$_data->order_id . '-' . $_data->aw_clr_id]) && isset($orders[$issues[$_data->order_id . '-' . $_data->aw_clr_id]->first()->ref_order_id]) ? $orders[$issues[$_data->order_id . '-' . $_data->aw_clr_id]->first()->ref_order_id]['order_code'] : '';
+                $_data->article = isset($articles[$_data->art_id]) ? $articles[$_data->art_id]->art_name : '';
+                $_data->inv_percent = $_data->total_yds > 0 ? 100 - (($_data->total_yds - $_data->inventory) / $_data->total_yds) * 100 : 0;
+    
+                $_data->req_percent = $_data->inventory > 0 ? 100 - (($_data->inventory - $_data->req_qty) / $_data->inventory) * 100 : 0;
+    
+                $_data->iss_percent = $_data->req_qty > 0 ? 100 - (($_data->req_qty - $_data->issue_qty) / $_data->req_qty) * 100 : 0;
+    
+                if (!array_search($approvedBy, $users)) {
+                    $users[] = $approvedBy;
+                }
+                unset($_data->roll_no);
+                unset($_data->order_id);
+                unset($_data->aw_clr_id);
+                unset($_data->art_id);
+                unset($_data->inv_yds);
+                unset($_data->oca);
+                unset($_data->goca);
+                unset($_data->shade);
+                unset($_data->shrinkage_group);
+    
+                $data[] = $_data;
+                // dd($issues[$_data->order_id . '-' . $_data->aw_clr_id], $_data);
+            });
+            $users = DB::table('users')->select('name', 'id')->whereIn('id', $users)->get()->keyBy('id');
+    
+            $data = collect($data)->map(function ($_data) use ($users) {
+                $_data->inv_created_by = isset($users[$_data->inv_created_by]) ? $users[$_data->inv_created_by]->name : '';
+                $_data->cat_approved_by = isset($users[$_data->cat_approved_by]) ? $users[$_data->cat_approved_by]->name : '';
+    
+                return $_data;
+            });
+    
+            return $data;
+        } catch (Exception $exception) {
+            return response()->json(['message' => $exception->getMessage(), 'status' => 'error'], 400);
+        }
+        
+    }
+
 
     public function invoice_list(Request $request)
     {

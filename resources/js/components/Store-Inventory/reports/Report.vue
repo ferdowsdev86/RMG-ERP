@@ -550,6 +550,16 @@
                 ></Order_Status_Report>
             </div>
             <!-- End :: Order Status -->
+
+            <!-- Start :: Challan Monitoring -->
+            <div v-else-if="fields.report_type === 'challan_monitoring'">
+                <ChallanMonitoringReport
+                    :data="getData.data"
+                    :fields="fields"
+                ></ChallanMonitoringReport>
+            </div>
+            <!-- End :: Challan Monitoring -->
+
             <!-- Start :: accessories_status -->
             <div v-else-if="fields.report_type === 'accessories_status'">
                 <Accessories_status_Report
@@ -858,6 +868,7 @@
 import moment from "moment";
 import Fabric_inspection_Report from "./Fabric_inspection";
 import Order_Status_Report from "./Order_status";
+import ChallanMonitoringReport from "./ChallanMonitoringReport";
 import Accessories_status_Report from "./Accessories_status_Report";
 import ERPIssueReport from "./ERPIssueReport";
 import ERPReceiveReport from "./ERPReceiveReport";
@@ -873,6 +884,7 @@ export default {
     components: {
         Fabric_inspection_Report,
         Order_Status_Report,
+        ChallanMonitoringReport,
         Accessories_status_Report,
         ERPIssueReport,
         ERPReceiveReport,

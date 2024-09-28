@@ -143,7 +143,7 @@
 
 
 
-                            <div v-if="['order_status'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize has-required">
+                            <div v-if="['order_status', 'challan_monitoring'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize has-required">
                                 <v-select v-model="fields.order_id"
                                     :options="order_list"
                                     :filterable="false"
@@ -484,6 +484,7 @@ export default {
                 { key: "Direct Received", value: "direct_received" },
                 { key: "Initial Inventory", value: "initial_inventory" },
                 { key: "Challan Received", value: "challan_received" },
+                { key: "Challan Monitoring Report", value: "challan_monitoring" },
                 { key: "Updated Roll Details", value: "updated_roll_details" },
                 { key: "ERP Stock", value: "erp_stock" },
             ],

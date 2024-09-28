@@ -208,7 +208,6 @@
                             <div v-if="['four_point_inspection'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize">
                                 <v-select v-model="fields.clr_id"
                                     :options="clrs"
-                                    :filterable="false"
                                     label="label"
                                     @input="getArticle()"
                                     :reduce="(clr) => clr.value"

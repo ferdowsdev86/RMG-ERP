@@ -4299,44 +4299,92 @@ class ManagementReportBuilderController extends Controller
             // 'total_rim_received_value' => round($totalRimValue, 2),
             // 'total_qty' => round($poQty),
             'po_short_data' => $shortData,
-            'order_stage_data' => collect($order_data)->groupBy('unit')->map(function($q,$key){
-                $unit = (Object)[];
-                $unit->unit = $key;
-                $unit->unit_id = collect($q)->first()->unit_id;
-                $unit->buyers = collect($q)->groupBy('buyer')->map(function($b,$bkey){
-                    $buyer = (Object)[];
-                    $buyer->buyer  = $bkey;
-                    $buyer->buyer_id  = collect($b)->first()->b_id;
-                    $buyer->orders = $b;
-                    $buyer->total    = collect($b)->count();
-                    $buyer->qty    = collect($b)->sum('order_qty');
-                    $buyer->value  = number_format(collect($b)->sum('value'),2,'.','');
-                    return $buyer;
-                })->values()->keyBy('buyer_id');
-                $unit->total    = collect($unit->buyers)->sum('total');
-                $unit->qty    = collect($unit->buyers)->sum('qty');
-                $unit->value  = number_format(collect($unit->buyers)->sum('value'),2,'.','');
-                return $unit;
-            })->values()->keyBy('unit_id'),
-            'po_stage_current_data' => collect($currentMonPoData)->groupBy('unit')->map(function($q,$key){
-                $unit = (Object)[];
-                $unit->unit = $key;
-                $unit->unit_id = collect($q)->first()->unit_id;
-                $unit->buyers = collect($q)->groupBy('buyer')->map(function($b,$bkey){
-                    $buyer = (Object)[];
-                    $buyer->buyer  = $bkey;
-                    $buyer->buyer_id  = collect($b)->first()->b_id;
-                    $buyer->pos = $b;
-                    $buyer->total    = collect($b)->count();
-                    $buyer->qty    = collect($b)->sum('qty');
-                    $buyer->value  = number_format(collect($b)->sum('po_value'),2,'.','');
-                    return $buyer;
-                })->values()->keyBy('buyer_id');
-                $unit->total    = collect($unit->buyers)->sum('total');
-                $unit->qty    = collect($unit->buyers)->sum('qty');
-                $unit->value  = number_format(collect($unit->buyers)->sum('value'),2,'.','');
-                return $unit;
-            })->values()->keyBy('unit_id'),
+            'order_stage_data' => collect($order_data)->groupBy('po_ex_month')->map(function($m,$key){
+                $month = (Object)[];
+                $month->month =  date('M-y',strtotime($key));
+                $month->units = collect($m)->groupBy('unit')->map(function($u,$ukey){
+                    $unit = (Object)[];
+                    $unit->unit = $ukey;
+                    $unit->unit_id = collect($u)->first()->unit_id;
+                    $unit->orders  = $u;
+                    $unit->buyers    = collect($u)->groupBy('buyer')->map(function($b,$bkey){
+                        return (Object)['buyer' => $bkey,'qty' => collect($b)->sum('order_qty')];
+                    })->values()->sortBy('qty');
+                    $unit->total    = collect($u)->count();
+                    $unit->qty    = collect($u)->sum('order_qty');
+                    $unit->value  = number_format(collect($u)->sum('value'),2,'.','');
+                    return $unit;
+                })->values()->sortBy('unit_id');
+                $month->total    = collect($month->units)->sum('total');
+                $month->qty    = collect($month->units)->sum('qty');
+                $month->value  = number_format(collect($month->units)->sum('value'),2,'.','');
+                return $month;
+            })->values(),
+            // 'order_stage_data' => collect($order_data)->groupBy('unit')->map(function($q,$key){
+            //     $unit = (Object)[];
+            //     $unit->unit = $key;
+            //     $unit->unit_id = collect($q)->first()->unit_id;
+            //     $unit->buyers = collect($q)->groupBy('buyer')->map(function($b,$bkey){
+            //         $buyer = (Object)[];
+            //         $buyer->buyer  = $bkey;
+            //         $buyer->buyer_id  = collect($b)->first()->b_id;
+            //         $buyer->orders = $b;
+            //         $buyer->month_qty = implode(', ',collect($b)->groupBy('po_ex_month')->map(function($m,$moyr){
+            //             return date('M-y',strtotime($moyr)).' - '.$m->sum('order_qty');
+            //         })->values()->all());
+            //         $buyer->total    = collect($b)->count();
+            //         $buyer->qty    = collect($b)->sum('order_qty');
+            //         $buyer->value  = number_format(collect($b)->sum('value'),2,'.','');
+            //         return $buyer;
+            //     })->values()->keyBy('buyer_id');
+            //     $unit->total    = collect($unit->buyers)->sum('total');
+            //     $unit->qty    = collect($unit->buyers)->sum('qty');
+            //     $unit->value  = number_format(collect($unit->buyers)->sum('value'),2,'.','');
+            //     return $unit;
+            // })->values()->keyBy('unit_id'),
+            'po_stage_current_data' => collect($currentMonPoData)->groupBy('po_ex_month')->map(function($m,$key){
+                $month = (Object)[];
+                $month->month =  date('M-y',strtotime($key));
+                $month->units = collect($m)->groupBy('unit')->map(function($u,$ukey){
+                    $unit = (Object)[];
+                    $unit->unit = $ukey;
+                    $unit->unit_id = collect($u)->first()->unit_id;
+                    $unit->pos  = $u;
+                    $unit->buyers    = collect($u)->groupBy('buyer')->map(function($b,$bkey){
+                        return (Object)['buyer' => $bkey,'qty' => collect($b)->sum('qty')];
+                    })->values()->sortBy('qty');
+                    $unit->total    = collect($u)->count();
+                    $unit->qty    = collect($u)->sum('qty');
+                    $unit->value  = number_format(collect($u)->sum('po_value'),2,'.','');
+                    return $unit;
+                })->values()->sortBy('unit_id');
+                $month->total    = collect($month->units)->sum('total');
+                $month->qty    = collect($month->units)->sum('qty');
+                $month->value  = number_format(collect($month->units)->sum('value'),2,'.','');
+                return $month;
+            })->values(),
+            // 'po_stage_current_data' => collect($currentMonPoData)->groupBy('unit')->map(function($q,$key){
+            //     $unit = (Object)[];
+            //     $unit->unit = $key;
+            //     $unit->unit_id = collect($q)->first()->unit_id;
+            //     $unit->buyers = collect($q)->groupBy('buyer')->map(function($b,$bkey){
+            //         $buyer = (Object)[];
+            //         $buyer->buyer  = $bkey;
+            //         $buyer->buyer_id  = collect($b)->first()->b_id;
+            //         $buyer->pos = $b;
+            //         $buyer->month_qty = implode(', ',collect($b)->groupBy('po_ex_month')->map(function($m,$moyr){
+            //             return date('M-y',strtotime($moyr)).' - '.$m->sum('qty');
+            //         })->values()->all());
+            //         $buyer->total    = collect($b)->count();
+            //         $buyer->qty    = collect($b)->sum('qty');
+            //         $buyer->value  = number_format(collect($b)->sum('po_value'),2,'.','');
+            //         return $buyer;
+            //     })->values()->keyBy('buyer_id');
+            //     $unit->total    = collect($unit->buyers)->sum('total');
+            //     $unit->qty    = collect($unit->buyers)->sum('qty');
+            //     $unit->value  = number_format(collect($unit->buyers)->sum('value'),2,'.','');
+            //     return $unit;
+            // })->values()->keyBy('unit_id'),
             'po_stage_previous_data' => $preMonPoData,
             'po_stage_previous_summary' => $preMonGroupSummary,
             'po_stage_next_data' => $nextMonPoData,

@@ -1947,8 +1947,9 @@ export default {
                     { sl: 34, name: "inco_term" },
                     { sl: 35, name: "vendor_code" },
                     { sl: 36, name: "ex_fty_date" },
-                    { sl: 37, name: "created_by" },
-                    { sl: 38, name: "po_description" },
+                    { sl: 37, name: "seller" },
+                    { sl: 38, name: "created_by" },
+                    { sl: 39, name: "po_description" },
                 ];
                 this.availableColumn = [
                     { sl: 1, name: "unit" },

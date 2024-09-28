@@ -1385,6 +1385,7 @@ class ReportBuilderController extends Controller
             if (!isset($input['challans']) && !isset($input['order_id'])) {
                 throw new UserDisplayableException('Please mention either challan no or order');
             }
+
             $query = DB::table('mbm_store_inventory.gate_in as g')
                 ->select('g.challan_no', 'g.inv_no', 'g.package', 'f.roll_no', 'f.order_id', 'f.aw_clr_id', 'f.aw_clr_name', 'f.aw_clr_addt_name', 'f.art_id', 'f.inv_yds', 'f.shade', 'f.shrinkage_group', DB::raw("CONCAT_WS('-', g.id, f.order_id, f.aw_clr_id, f.art_id) as goca"), DB::raw("CONCAT_WS('-', f.order_id, f.aw_clr_id, f.art_id) as oca"))
                 ->leftJoin('mbm_store_inventory.fabric_color_rolls as f', 'f.gi_id', 'g.id');
@@ -1401,8 +1402,7 @@ class ReportBuilderController extends Controller
             //     $query = $query->where('f.created_at', [$input['from_date'] && $input['to_date']]);
             // }
     
-            $pendingRolls = $query->whereIn('g.unit_id', $input['unit'])->get();
-    
+            $pendingRolls = $query->whereIn('f.unit_id', $input['unit'])->get();
             
             // dump("initial: ", $pendingRolls->groupBy('oca'));
             $rolls = $pendingRolls->pluck('roll_no')->unique()->toArray();
@@ -1426,7 +1426,6 @@ class ReportBuilderController extends Controller
     
             // dump('req: ', $requisitions);
         
-            DB::enableQueryLog();
             $issues = DB::table("mbm_store_inventory.st_issue as i")
                 ->select("issue_qty as qty", "d.order_id", "d.clr_id", "d.qty", 'i.ref_order_id', DB::raw("CONCAT_WS('-', d.order_id, d.clr_id) as oc"))
                 ->leftJoin('mbm_store_inventory.st_issue_details as d', 'd.issue_id', 'i.id')
@@ -1449,25 +1448,25 @@ class ReportBuilderController extends Controller
                 // $pOca->first();
                 $_data->total_yds = (float)$pOca->sum('inv_yds');
                 $_data->total_roll_count = $pOca->count();
-                $_data->inventory = (float)$inv[$_data->oca]->sum('qty');
-                $_data->inv_created_by = $inv[$_data->oca]->first()->created_by;
-                $_data->inv_created_at = $inv[$_data->oca]->first()->created_at;
+                $_data->inventory = isset($inv[$_data->oca]) ? (float)$inv[$_data->oca]->sum('qty') : 0;
+                $_data->inv_created_by = isset($inv[$_data->oca]) ? $inv[$_data->oca]->first()->created_by : 0;
+                $_data->inv_created_at = isset($inv[$_data->oca]) ? $inv[$_data->oca]->first()->created_at : 0;
                 if (!array_search($_data->inv_created_by, $users)) {
                     $users[] = $_data->inv_created_by;
                 }
-                $_data->req_qty = (float)$requisitions[$_data->oca]->sum('qty');
-                $approvedBy = $requisitions[$_data->oca]->first()->approve_by;
-                $_data->cat_approved_by = $requisitions[$_data->oca]->first()->approve_by;
+                $_data->req_qty = isset($requisitions[$_data->oca]) ? (float)$requisitions[$_data->oca]->sum('qty') : 0;
+                $approvedBy = isset($requisitions[$_data->oca]) ? $requisitions[$_data->oca]->first()->approve_by : 'no';
+                $_data->cat_approved_by = isset($requisitions[$_data->oca]) ? $requisitions[$_data->oca]->first()->approve_by : '';
                 $_data->cad_approved = $approvedBy ? 'yes' : 'no';
-                $_data->issue_qty = (float)$issues[$_data->order_id . '-' . $_data->aw_clr_id]->first()->qty;
-                $_data->order = $orders[$_data->order_id]['order_code'];
-                $_data->ref_order = $orders[$issues[$_data->order_id . '-' . $_data->aw_clr_id]->first()->ref_order_id]['order_code'];
-                $_data->article = $articles[$_data->art_id]->art_name;
-                $_data->inv_percent = 100 - (($_data->total_yds - $_data->inventory) / $_data->total_yds) * 100;
+                $_data->issue_qty = isset($issues[$_data->order_id . '-' . $_data->aw_clr_id]) ? (float)$issues[$_data->order_id . '-' . $_data->aw_clr_id]->first()->qty : 0;
+                $_data->order = isset($orders[$_data->order_id]) ? $orders[$_data->order_id]['order_code'] : '';
+                $_data->ref_order = isset($issues[$_data->order_id . '-' . $_data->aw_clr_id]) && isset($orders[$issues[$_data->order_id . '-' . $_data->aw_clr_id]->first()->ref_order_id]) ? $orders[$issues[$_data->order_id . '-' . $_data->aw_clr_id]->first()->ref_order_id]['order_code'] : '';
+                $_data->article = isset($articles[$_data->art_id]) ? $articles[$_data->art_id]->art_name : '';
+                $_data->inv_percent = $_data->total_yds > 0 ? 100 - (($_data->total_yds - $_data->inventory) / $_data->total_yds) * 100 : 0;
     
-                $_data->req_percent = 100 - (($_data->inventory - $_data->req_qty) / $_data->inventory) * 100;
+                $_data->req_percent = $_data->inventory > 0 ? 100 - (($_data->inventory - $_data->req_qty) / $_data->inventory) * 100 : 0;
     
-                $_data->iss_percent = 100 - (($_data->req_qty - $_data->issue_qty) / $_data->req_qty) * 100;
+                $_data->iss_percent = $_data->req_qty > 0 ? 100 - (($_data->req_qty - $_data->issue_qty) / $_data->req_qty) * 100 : 0;
     
                 if (!array_search($approvedBy, $users)) {
                     $users[] = $approvedBy;
@@ -1488,8 +1487,8 @@ class ReportBuilderController extends Controller
             $users = DB::table('users')->select('name', 'id')->whereIn('id', $users)->get()->keyBy('id');
     
             $data = collect($data)->map(function ($_data) use ($users) {
-                $_data->inv_created_by = $users[$_data->inv_created_by]->name;
-                $_data->cat_approved_by = $users[$_data->cat_approved_by]->name;
+                $_data->inv_created_by = isset($users[$_data->inv_created_by]) ? $users[$_data->inv_created_by]->name : '';
+                $_data->cat_approved_by = isset($users[$_data->cat_approved_by]) ? $users[$_data->cat_approved_by]->name : '';
     
                 return $_data;
             });

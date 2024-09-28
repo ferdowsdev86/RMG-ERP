@@ -1201,12 +1201,12 @@ export default {
                     st.st_total_cut_qty = st.st_max_cut_qty;
                     // console.log(st.st_total_cut_qty,st.st_max_cut_qty);
                 }else{
-                    if(parseInt(st.st_total_plies) > parseInt(this.markerData.remaining_plies))
-                    {
-                        $.notify('Marker plies must be less than or equal to remaining marker plies','error');
-                        st.st_total_plies = '';
+                    // if(parseInt(st.st_total_plies) > parseInt(this.markerData.remaining_plies))
+                    // {
+                    //     $.notify('Marker plies must be less than or equal to remaining marker plies','error');
+                    //     st.st_total_plies = '';
 
-                    }else{
+                    // }else{
                         // Object.values(st.sizes).forEach(item => {
                         //     if((item.cut_qty) > 0)
                         //     {
@@ -1328,7 +1328,7 @@ export default {
                             }
 
                         });
-                    }
+                    // }
                 }
             }, 800);
         },
@@ -1471,6 +1471,7 @@ export default {
                                 this.fields.size_category = res.data.size_category;
                                 this.fields.size_colspan = res.data.size_colspan;
                                 this.markerModal = false;
+                                this.refreshStatement();
                             })
                             .catch(err => console.log(err));
                         this.calculateConsumption();
@@ -2777,7 +2778,7 @@ export default {
                             result[sizeIndex] = currentOrderQtySum + parseInt(size.size_qty,10);
                             return result;
                         }, {});
-                    // this.callSummedMarker();
+                    this.callSummedMarker();
                     this.loading = false;
                 })
                 .catch(err => console.log(err));

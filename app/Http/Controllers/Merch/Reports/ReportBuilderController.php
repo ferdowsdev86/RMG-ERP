@@ -3090,9 +3090,9 @@ class ReportBuilderController extends Controller
                     $q->contract_unit = isset($units[$q->contract_unit]) ? $units[$q->contract_unit]['hr_unit_short_name'] : $q->contract_unit;
                     $q->production_unit = isset($units[$q->production_unit]) ? $units[$q->production_unit]['hr_unit_short_name'] : $q->production_unit;
                     if($q->lsa_status == 'LSA'){
-                        $q->seller = 'ARAPL';
+                        $q->seller = 'APPAREL';
                     }else{
-                        $q->seller = $q->production_unit;
+                        $q->seller = $q->contract_unit;
                     }
                     return $q;
                 });

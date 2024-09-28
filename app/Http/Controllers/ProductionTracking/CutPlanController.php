@@ -973,6 +973,7 @@ class CutPlanController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
+            // dd($request->all());
             $statements = collect($request->statements)->whereNull('id');
 
             $counter = 0;
@@ -991,8 +992,14 @@ class CutPlanController extends Controller
 
             $cpMarkerId = collect($request->statements)->pluck('cp_marker_id')->first();
             $usedPlies = CutPlanMarkerStatement::where('cp_marker_id', $cpMarkerId)->sum('st_total_plies')??0;
-            CutPlanMarker::where('id', $cpMarkerId)->update(['used_plies'=> $usedPlies]);
-
+            $cpMarker = CutPlanMarker::findOrFail($cpMarkerId);
+            $updateMarker = [];
+            if($usedPlies > $cpMarker['total_plies']){
+                $updateMarker['total_plies'] = $usedPlies;
+                $updateMarker['total_item_qty'] = $usedPlies * $cpMarker['total_cut_qty'];
+            }
+            $updateMarker['used_plies'] = $usedPlies;
+            $cpMarker->update($updateMarker);
             if($counter > 0)
             {
                 $data['status'] = 'success';

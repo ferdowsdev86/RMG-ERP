@@ -165,11 +165,11 @@
                                         <th>Order</th>
                                         <th>Code</th>
                                         <!-- <th>Garment Qty</th> -->
-                                        <th>Rolls</th>
-                                        <th>Yds</th>
+                                        <!-- <th>Yds</th> -->
                                         <th>Shrinkage</th>
                                         <th>Shade</th>
-                                        <th></th>
+                                        <th>Assign Yds(Rolls)</th>
+                                        <th>Approved Yds(Rolls)</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -177,11 +177,10 @@
                                         <td>{{ sum.order_no }}</td>
                                         <td>{{ sum.clr_code }}</td>
                                         <!-- <td>{{ sum.clr_qty }}</td> -->
-                                        <td>{{ sum.total_roll }}</td>
-                                        <td>{{ sum.total_yds }}</td>
                                         <td>{{ sum.shrinkages }}</td>
                                         <td>{{ sum.shades }}</td>
-                                        <td></td>
+                                        <td>{{ sum.total_yds }} ({{ sum.total_roll }})</td>
+                                        <td>{{ sum.total_approval_yds }} ({{ sum.total_approval_roll }})</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -293,7 +292,7 @@
                                         </th>
                                         <!-- <th class="vertical-align" width="150">Color</th> -->
                                         <th class="vertical-align" width="180">
-                                            <v-select v-model="search.child_colors" multiple @input="onChangeSearch()" :options="result.colorList" label="label" :reduce="(clr) =>clr.value" id="child_clr_id" placeholder="Search Color ..."></v-select>
+                                            <v-select v-model="search.child_colors" multiple @input="onChangeSearch()" :options="result.colorList" label="label" :reduce="(clr) =>clr.value" id="child_clr_id" placeholder="Color"></v-select>
                                         </th>
                                         <th class="vertical-align" width="80">Article</th>
                                         <th class="vertical-align" width="100">
@@ -312,6 +311,8 @@
                                                 <i @click="toggleFilterModal('approved', result.approvalList, $event)" class="las la-filter f-16"></i>
                                             </b>
                                         </th>
+                                        <th class="vertical-align" width="80">A/W&nbsp;Shrin<br> % Length</th>
+                                        <th class="vertical-align" width="80">A/W&nbsp;Shrin<br> % Width</th>
                                         <th class="vertical-align" width="150">
                                             <!-- <v-select v-model="search.remarks" @input="onChangeSearch()" multiple :options="result.remarksList" :reduce="item=>item" id="remarks" placeholder="Remarks"></v-select> -->
                                             
@@ -341,6 +342,8 @@
                                             <td class="text-center">{{ roll.art_name }}</td>
                                             <td class="text-center">{{ roll.group_name }}</td>
                                             <td class="text-center">{{ roll.is_bin }}</td>
+                                            <td class="text-center">{{ roll.avg_shrinkage_length }}</td>
+                                            <td class="text-center">{{ roll.avg_shrinkage_width }}</td>
                                             <td class="text-center">{{ roll.remarks }}</td>
                                             
                                         </tr>

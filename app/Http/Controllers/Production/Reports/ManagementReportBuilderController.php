@@ -142,7 +142,7 @@ class ManagementReportBuilderController extends Controller
             ->leftJoin('daily_productions as dp', 'a.po_id', 'dp.po_id')
             ->whereNotNull('a.po_no')
             ->whereNotNull('a.po_qty')
-            ->where('b.unit_id', $input['unit_id'])
+            ->where('b.prod_unit', $input['unit_id'])
             ->whereBetween('a.po_ex_fty', [$from_date, $to_date])
             ->whereNull('dp.po_id')
             ->when(isset($input['stl_id']), function ($q) use ($input) {

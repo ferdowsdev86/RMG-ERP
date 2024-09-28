@@ -1051,7 +1051,14 @@ class DashboardController extends Controller
             DB::raw("(CASE WHEN cl.clr_addt_name IS NOT NULL THEN CONCAT(CONCAT(cl.clr_name, ' (',cl.clr_addt_name),')') ELSE cl.clr_name END) as clr_name")
         )
         ->where([['po.export_status', 3],['po.po_qty','>',0]])
+        ->whereIn('o.order_type',[1,3,5])
         ->whereRaw("DATE_ADD(po.po_ex_fty,INTERVAL 7 DAY) BETWEEN ? AND ?", [$threeMonthsAgoStartFormatted, $currentMonthStartFormatted])
+        ->whereNotExists(function($query) {
+            $query->select(DB::raw(1))
+                ->from('mbmcomm.export_child_po_info as ecpi')
+                ->whereColumn('ecpi.mr_purchase_order_id', 'po.po_id')
+                ->where('ecpi.export_master_id', '<>',0);
+        })
         ->get())->groupBy('b_id')->map(function($q){
             return (Object)[
                 'b_name' => $q->first()->b_name,

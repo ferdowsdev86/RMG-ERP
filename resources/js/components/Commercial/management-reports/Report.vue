@@ -2267,6 +2267,10 @@
                                             title="" data-original-title="Back" class="view prev_btn"
                                             @click="notShippedModal=false;"><i class="las la-chevron-left"></i></a>
                                         <h5 style="float:left;" id="modal-title-right" class="modal-title right-modal-title text-center">{{ report_title === 'po_stage_current_data' ? 'Not Yet Ship' : 'Not Yet PO' }} - Summary </h5>
+                                        <button type="button" class="btn btn-sm btn-warning ml-3"
+                                            @click="showNotShippedDetails(report_title,null,null)">
+                                            Show Details
+                                        </button>
                                     </div>
                                     <div class="col-md-4 text-right">
                                         <button type="button" class="btn btn-sm btn-success hidden-print"
@@ -2281,9 +2285,10 @@
                                 <div class="col-md-12 p-0" id="printArea">
                                     <div class="panel">
                                         <div class="panel-body pt-0" id="report-section" style="height:80vh;overflow:scroll;">
-                                            <table class="table table-bordered table-sm w-100" border="1" id="dataTable">
+                                            <table class="table table-bordered table-sm" border="1" id="dataTable" style="width: 600px !important;margin:0 auto;">
                                                 <thead class="bg-primary">
                                                     <tr class="sticky-head-with-bg">
+                                                        <th class="text-center font-weight-bold">Unit</th>
                                                         <th class="text-center font-weight-bold">Buyer</th>
                                                         <th class="text-center font-weight-bold">Total {{ report_title === 'po_stage_current_data' ? 'PO' : 'Order' }}</th>
                                                         <th class="text-center font-weight-bold">Qty</th>
@@ -2291,25 +2296,24 @@
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-
                                                     <template v-if="Object.values(shortShippedSummaryData).length > 0">
-
                                                         <template v-for="(unit,i) in Object.values(shortShippedSummaryData)">
-                                                            <tr style="background: rgb(231, 255, 221);" :key="i" @click="showNotShippedDetails(report_title,unit.unit_id,null)">
-                                                                <td style="text-align:center;font-weight:bold;">{{ unit.unit }}</td>
-                                                                <td style="text-align:center;font-weight:bold;">{{ unit.total }}</td>
-                                                                <td style="text-align:center;font-weight:bold;">{{ unit.qty }}</td>
-                                                                <td style="text-align:right;font-weight:bold;">{{ unit.value }}</td>
-                                                            </tr>
-                                                            <tr v-for="(buyer,j) in unit.buyers" :key="i+'_'+j" @click="showNotShippedDetails(report_title,unit.unit_id,buyer.buyer_id)">
+                                                            <tr v-for="(buyer,j) in Object.values(unit.buyers)" :key="i+'_'+j" @click="showNotShippedDetails(report_title,unit.unit_id,buyer.buyer_id)">
+                                                                <td style="text-align:left;vertical-align: top;" v-if="j===0" :rowspan=" Object.values(unit.buyers).length">{{ unit.unit }}</td>
                                                                 <td style="text-align:center;">{{ buyer.buyer }}</td>
                                                                 <td style="text-align:center;">{{ buyer.total }}</td>
                                                                 <td style="text-align:center;">{{ buyer.qty }}</td>
                                                                 <td style="text-align:right;">{{ buyer.value }}</td>
                                                             </tr>
+                                                            <tr :key="i" @click="showNotShippedDetails(report_title,unit.unit_id,null)">
+                                                                <td style="text-align:left;" colspan="2"><b>{{unit.unit}} Total</b></td>
+                                                                <td style="text-align:center;font-weight:bold;">{{ unit.total }}</td>
+                                                                <td style="text-align:center;font-weight:bold;">{{ unit.qty }}</td>
+                                                                <td style="text-align:right;font-weight:bold;">{{ unit.value }}</td>
+                                                            </tr>
                                                         </template>
                                                         <tr @click="showNotShippedDetails(report_title,null,null)">
-                                                            <td style="text-align:center;"><b>Total</b></td>
+                                                            <td style="text-align:left;" colspan="2"><b>Grand Total</b></td>
                                                             <td style="text-align:center;"><b>{{Object.values(shortShippedSummaryData).reduce((total,item) => parseFloat(total)+parseFloat(item.total||0),0)}}</b></td>
                                                             <td style="text-align:center;"><b>{{Object.values(shortShippedSummaryData).reduce((total,item) => parseFloat(total)+parseFloat(item.qty||0),0)}}</b></td>
                                                             <td style="text-align:right;"><b>{{Object.values(shortShippedSummaryData).reduce((total,item) => parseFloat(total)+parseFloat(item.value||0),0).toFixed(2)}}</b></td>

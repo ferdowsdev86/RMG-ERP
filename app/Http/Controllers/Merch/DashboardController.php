@@ -1026,7 +1026,7 @@ class DashboardController extends Controller
     public function poShipmentDateFailedList()
     {
         $currentMonthStart            = new DateTime('first day of this month');
-        $threeMonthsAgoStart          = new DateTime('first day of -3 months');
+        $threeMonthsAgoStart          = new DateTime('first day of -6 months');
         $currentMonthStartFormatted   = date('Y-m-d', strtotime(date('Y-m-d') . ' -1 day'));
         $threeMonthsAgoStartFormatted = $threeMonthsAgoStart->format('Y-m-d');
 

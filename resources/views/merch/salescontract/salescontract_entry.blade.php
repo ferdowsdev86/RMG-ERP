@@ -336,7 +336,7 @@
                     var rowLsaStatus = $(this).find("td:eq(7)").text().toLowerCase();
                     var rowCreatedBy = $(this).find("td:eq(8)").text().toLowerCase();
 
-                    if(lsa_status.length > 0){
+                    if(Array.isArray(lsa_status) && lsa_status.length > 0){
                         var matches = rowOrder.indexOf(order) > -1 &&
                         rowStyle.indexOf(style) > -1 &&
                         rowBrand.indexOf(brand) > -1 &&

@@ -112,10 +112,9 @@
                                     <table class="table table-borderless table-sm mb-0 mt-0 pb-0 pt-0" style="width 100vw;">
                                         <tbody>
                                             <tr>
-                                                <td colspan="2" rowspan="4" style="vertical-align: top;min-width: 200px; padding-top: 0; padding-bottom: 0;">
-                                                    <h4 style="font-weight:bold;margin:0;">{{ resultData.hr_unit_name }}</h4>
-                                                    <p style="margin:0;" class="small-text">Fabric Inspection Report | Printed Date: {{ getData.date }}</p>
-                                                    <p style="margin:0;" class="small-text">Inspection Date: {{ getData.first_inspection_date }}</p>
+                                                <td colspan="2" rowspan="4" style="vertical-align: top;min-width: 200px; padding-top: 0; padding-bottom: 0;text-align: right;">
+                                                    <h4 style="font-weight:bold;margin:0;font-size: 9pt !important;">{{ resultData.hr_unit_name }}</h4>
+                                                    <p style="margin:0;" class="small-text">Fabric Inspection Report | Printed Date: {{ getData.date }} <br> Inspection Date: {{ getData.first_inspection_date }}</p>
                                                 </td>
                                                 <td colspan="2" rowspan="4" style="white-space: nowrap; padding-top: 0; padding-bottom: 0;">&nbsp;</td>
                                                 <td style="font-size: 6.5pt;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Challan No.</b></td>
@@ -128,86 +127,42 @@
                                                 <td style="font-size: 6.5pt;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.total_rolls }} Rolls</td>
                                             </tr>
                                             <tr>
-                                                <td style="font-size: 6.5pt;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Total Yds</b></td>
-                                                <td style="font-size: 6.5pt;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.total_yds }} Yds</td>
-                                                <td style="font-size: 6.5pt;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Sample Roll</b></td>
-                                                <td style="font-size: 6.5pt;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.total_inspected_rolls }} Rolls {{ sampleLength }} Yds</td>
-                                                <td style="font-size: 6.5pt;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Style No.</b></td>
-                                                <td style="font-size: 6.5pt;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ getData.styles }}</td>
-                                                <td style="font-size: 6.5pt;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Defect Point/100sq. yds</b></td>
-                                                <td style="font-size: 6.5pt;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.total_point }}%</td>
-                                            </tr>
-                                            <tr>
+
+                                                <td style="font-size: 6.5pt;white-space: nowrap;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Total Yds</b></td>
+                                                <td style="font-size: 6.5pt;white-space: nowrap;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.total_yds }} Yds</td>
+                                                <td style="font-size: 6.5pt;white-space: nowrap;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Sample Roll</b></td>
+                                                <td style="font-size: 6.5pt;white-space: nowrap;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.total_inspected_rolls }} Rolls {{ sampleLength }} Yds</td>
+                                                <td style="font-size: 6.5pt;white-space: nowrap;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Package Qty</b></td>
+                                                <td style="font-size: 6.5pt;white-space: nowrap;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.package }}</td>
                                                 <template v-if="getData.input.clr_id">
-                                                    <td style="font-size: 6.5pt;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Color Wise Yds </b></td>
-                                                    <td style="font-size: 6.5pt; font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: {{ getData.color_wise_yds }} Yds</td>
-                                                    <td style="font-size: 6.5pt;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Fabric Construction</b></td>
-                                                    <td style="font-size: 6.5pt;" colspan="5"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ getData.construction }}</td>
+                                                    <td style="font-size: 6.5pt;white-space: nowrap;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Color Wise Yds </b></td>
+                                                    <td style="font-size: 6.5pt;white-space: nowrap; font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: {{ getData.color_wise_yds }} Yds</td>
                                                 </template>
                                                 <template v-else>
-                                                    <td style="font-size: 6.5pt;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Fabric Construction</b></td>
-                                                    <td style="font-size: 6.5pt;" colspan="3"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ getData.construction }}</td>
-                                                    <td style="font-size: 6.5pt;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Fabric Content</b></td>
-                                                    <td style="font-size: 6.5pt;" colspan="3"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ getData.composition }}</td>
+                                                    <td colspan="2"></td>
                                                 </template>
-
-
-
                                             </tr>
-                                            <tr  v-if="getData.input.clr_id">
-                                                <td style="font-size: 6.5pt;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Fabric Content</b></td>
-                                                <td style="font-size: 6.5pt;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ getData.composition }}</td>
-
+                                            <tr>
+                                                <td style="font-size: 6.5pt;vertical-align: top;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Article</b></td>
+                                                <td style="font-size: 6.5pt;vertical-align: top;" colspan="3"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.article }}</td>
+                                                <td style="font-size: 6.5pt;vertical-align: top;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Style No.</b></td>
+                                                <td style="font-size: 6.5pt;vertical-align: top;" colspan="3"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.style }}</td>
                                             </tr>
-                                                <!-- <td>
-                                                    <table class="" style="width:100%">
-                                                        <tbody>
-                                                            <tr>
-                                                                <td style="font-size: 10px;"><b style="font-size: 10px; min-width: 150px;">Challan No.</b></td>
-                                                                <td style="font-size: 10px;"><b style="font-size: 10px; min-width: 150px;">: </b>{{ resultData.challan_no }}</td>
-                                                                <td style="font-size: 10px;"><b style="font-size: 10px; min-width: 150px;">Mill</b></td>
-                                                                <td style="font-size: 10px;"><b style="font-size: 10px; min-width: 150px;">: </b>{{ resultData.sup_name }}</td>
-                                                                <td style="font-size: 10px;"><b style="font-size: 10px; min-width: 150px;">Total Rolls</b></td>
-                                                                <td style="font-size: 10px;"><b style="font-size: 10px; min-width: 150px;">: </b>{{ resultData.total_rolls }} Rolls</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <td style="font-size: 10px;"><b style="font-size: 10px; min-width: 150px;">Buyer</b></td>
-                                                                <td style="font-size: 10px;"><b style="font-size: 10px; min-width: 150px;">: </b>{{ resultData.b_shortname }}</td>
-                                                                <td style="font-size: 10px;"><b style="font-size: 10px; min-width: 150px;">Style No.</b></td>
-                                                                <td style="font-size: 10px;"><b style="font-size: 10px; min-width: 150px;">: </b>{{ resultData.stl_no }}</td>
-                                                                <td style="font-size: 10px;"><b style="font-size: 10px; min-width: 150px;">Total Yds</b></td>
-                                                                <td style="font-size: 10px;"><b style="font-size: 10px; min-width: 150px;">: </b>{{ resultData.total_yds }} Yds</td>
-                                                            </tr>
-                                                            <tr>
-
-                                                                <td style="font-size: 10px;"><b style="font-size: 10px; min-width: 150px;">Fabric Construction</b></td>
-                                                                <td style="font-size: 10px;"><b style="font-size: 10px; min-width: 150px;">: </b>{{ resultData.construction }}</td>
-                                                                <td>&nbsp;</td>
-                                                                <td>&nbsp;</td>
-                                                                <td style="font-size: 10px;"><b style="font-size: 10px; min-width: 150px;">Sample Roll</b></td>
-                                                                <td style="font-size: 10px;"><b style="font-size: 10px; min-width: 150px;">: </b>{{ resultData.total_inspected_rolls }} Rolls {{ resultData.total_inspected_yds }} Yds</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <td style="font-size: 10px;"><b style="font-size: 10px; min-width: 150px;">Fabric Content</b></td>
-                                                                <td style="font-size: 10px;"><b style="font-size: 10px; min-width: 150px;">: </b>{{ resultData.stl_description }}</td>
-                                                                <td>&nbsp;</td>
-                                                                <td>&nbsp;</td>
-                                                                <td style="font-size: 10px;"><b style="font-size: 10px; min-width: 150px;">Defect Point/100sq. yds</b></td>
-                                                                <td style="font-size: 10px;"><b style="font-size: 10px; min-width: 150px;">: </b>{{ resultData.total_point }}%</td>
-                                                            </tr>
-                                                        </tbody>
-                                                    </table>
-                                                </td>
-                                            </tr> -->
+                                            <tr>
+                                            <td style="font-size: 6.5pt;vertical-align: top;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Fabric Construction</b></td>
+                                                <td style="font-size: 6.5pt;vertical-align: top;" colspan="3"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ getData.construction }}</td>
+                                                <td style="font-size: 6.5pt;vertical-align: top;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Fabric Content</b></td>
+                                                <td style="font-size: 6.5pt;vertical-align: top;" colspan="3"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ getData.composition }}</td>
+                                            </tr>
                                         </tbody>
                                     </table>
 
 
                                 </div>
-                                <div class="col-md-12 pt-0 pb-0">
-
+                                <div class="col-md-12 pt-0 pb-0" style="margin-top: 10px;">
                                     <template v-for="(fabric,i) in resultData.fabric_inspection">
-                                        <table class="table table-bordered table-sm fabric-table pt-0 pb-0" style="width:100%;" :style="(parseInt(resultData.fabric_inspection.length) - 1) !== i ? 'page-break-after: always;' : ''" :key="i">
+                                        <br v-if="i !== 0" :key="`br_${i}`">
+                                        <table class="table table-bordered table-sm fabric-table pt-0 pb-0" style="width:100%;margin:0 !important;" :style="(parseInt(resultData.fabric_inspection.length) - 1) !== i ? 'page-break-after: always;' : ''" :key="i">
                                             <tbody>
                                                 <tr :key="i">
                                                     <template v-for="(roll,r) in fabric">
@@ -368,7 +323,7 @@
                                                                 <li style="text-align:center; font-size: 6.5pt;"><strong>Defect Point:</strong> {{ numberFormat(summary.defect_point, 2, '.', ',') }}</li>
                                                             </ul>
                                                             <ul style="list-style:none;margin-left: 10px; font-size: 6.5pt;margin-top: 0;margin-bottom: 0;" class="mb-0">
-                                                                <li><strong>Average Cut Width:</strong> {{ summary.avg_cut_width.toFixed(2) }}</li>
+                                                                <li><strong>Average Cut Width:</strong> {{ resultData.total_avg_width.toFixed(2) }}</li>
                                                             </ul>
                                                             <ul style="list-style:none;margin-left: 10px; font-size: 6.5pt;margin-top: 0;margin-bottom: 0;" class="mb-0">
                                                                 <li style="display: flex;align-items: center; font-size: 6.5pt;"><strong>Shipment Point:</strong>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Per 100 sq. yds</li>
@@ -383,97 +338,101 @@
                                                                 <li><b>Action:</b></li>
                                                             </ul>
 
-                                                            <ul style="list-style:none;margin-right:10px;" class="mb-0">
+                                                            <ul style="list-style:none;margin-right:10px;margin-top: 0;margin-bottom: 0;" class="mb-0">
                                                                 <li style="border-bottom:1px solid black;text-align:center; font-size: 6.5pt;">Total Defect Point X 36 X 100 :</li>
                                                                 <li style="text-align:center; font-size: 6.5pt;">Sample Yds X Cuttable Width:</li>
                                                             </ul>
-                                                            <ul style="list-style:none;" class="mb-0">
+                                                            <ul style="list-style:none;margin-top: 0;margin-bottom: 0;" class="mb-0">
                                                                 <li style="border-bottom:1px solid black;text-align:center; font-size: 6.5pt;">{{ resultData.total_defect_points }} X 3600</li>
-                                                                <li style="text-align:center; font-size: 6.5pt;">{{ resultData.total_inspected_yds }} X {{ resultData.total_avg_width }}<i v-if="resultData.total_avg_width">"</i></li>
+                                                                <li style="text-align:center; font-size: 6.5pt;">{{ resultData.total_inspected_yds }} X {{ resultData.total_avg_width.toFixed(2) }}<i v-if="resultData.total_avg_width">"</i></li>
                                                             </ul>
-                                                            <ul style="list-style:none;margin-left: 10px; font-size: 6.5pt;" class="mb-0">
+                                                            <ul style="list-style:none;margin-left: 10px; font-size: 6.5pt;margin-top: 0;margin-bottom: 0;" class="mb-0">
                                                                 <li> = {{ resultData.total_point }}% <span style="margin-left:10px; font-size: 6.5pt;">Average defect point per 100 square yds</span></li>
                                                             </ul>
-                                                            <ul style="list-style:none;margin-left: 10px; font-size: 6.5pt;" class="mb-0">
+                                                            <ul style="list-style:none;margin-left: 10px; font-size: 6.5pt;margin-top: 0;margin-bottom: 0;" class="mb-0">
 
-                                                                <template v-if="results.length > 0">
-                                                                    <li v-if="results.filter(item => item.result === 'Pass').length === results.length">
-                                                                        <span style="width:50px;height:20px;display:flex;justify-content:center;align-items:center;border:2px solid green;color:green; font-size: 6.5pt;">Pass</span>
+
+                                                                    <li>
+                                                                        <span :style="resultData.result === 'Pass' ? 'border:2px solid green;color:green;' : (resultData.result === 'Fail' ? 'border:2px solid red;color:red;' : '')" style="width:40px;height:15px;display:flex;justify-content:center;align-items:center;border:2px solid green;color:green; font-size: 6.5pt;">{{ resultData.result }}</span>
                                                                     </li>
-                                                                    <li v-if="results.filter(item => item.result === 'Fail').length > 0">
-                                                                        <span style="width:50px;height:20px;display:flex;justify-content:center;align-items:center;border:2px solid red;color:red; font-size: 6.5pt;">Fail</span>
-                                                                    </li>
-                                                                </template>
 
                                                             </ul>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td colspan="5" style="text-align: left;border-left:1px solid white;border-right:1px solid white;border-bottom:1px solid white;">
+                                                        <div style="width: 100%;">
+                                                            <div class="form-group mb-0" style="width: 50%;float: left;">
+                                                            <b>Comment: </b><span>{{ resultData.comment }}</span>
+                                                            </div>
+                                                            <div class="form-group mb-0"  style="width: 50%;float: left;">
+                                                                <b>Remarks: </b>
+                                                                <template v-if="!editing">
+                                                                   <div class="row">
+                                                                    <div class="col-md-9 p-0" style="padding-left: 20px;">
+                                                                        <p style="margin-top: 3px;font-size:6.5pt;">
+                                                                            {{ editedRemarks != null && editedRemarks.length > 0 ? editedRemarks : (results.length > 0 ? results[0]?.notes : '' )}}
+                                                                        </p>
+                                                                    </div>
+                                                                    <div class="col-md-3 p-0">
+                                                                        <button type="button" class="btn btn-primary btn-sm ml-2 hidden-print" @click="startEditing" style="height: fit-content;">Edit</button>
+                                                                    </div>
+                                                                   </div>
+                                                                </template>
+                                                                <template v-else>
+                                                                    <div class="row">
+                                                                        <div class="col-md-9 p-0">
+                                                                            <input type="text" v-model="editedRemarks" class="form-control" />
+                                                                        </div>
+                                                                        <div class="col-md-3 p-0">
+                                                                            <button type="button" class="btn btn-success btn-sm ml-2 hidden-print" @click="editComment" style="height: fit-content;" :disabled="updating">{{updating ? 'Saving ...' : 'Save'}}</button>
+                                                                            <button type="button" class="btn btn-secondary btn-sm ml-2 hidden-print" @click="cancelEdit" style="height: fit-content;">Cancel</button>
+                                                                        </div>
+                                                                    </div>
+                                                                </template>
+
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                <tr v-if="['2', '3'].some(unit => fields.unit.includes(unit))">
+                                                    <td colspan="5" style="text-align: center;border-left:1px solid white;border-right:1px solid white;border-bottom:1px solid white;">
+                                                        <div style="display: flex;justify-content: center;">
+                                                            <p style="width:200px;border-top: 1px dashed black;margin: 0 auto;font-weight: bold;margin-top: 50px;">Prepared By</p>
+
+                                                        <p style="width:200px;border-top: 1px dashed black;margin: 0 auto;font-weight: bold;margin-top: 50px;">Fabric Responsible</p>
+
+                                                        <p style="width:200px;border-top: 1px dashed black;margin: 0 auto;font-weight: bold;margin-top: 50px;">Merchandiser</p>
                                                         </div>
                                                     </td>
                                                 </tr>
                                             </tbody>
                                         </table>
                                     </template>
-
                                 </div>
-
-                                <!-- <div class="col-md-12 pt-0 pb-0">
-                                    <table class="table table-borderless footer-table pt-0 pb-0">
-                                        <tbody>
-                                            <tr>
-                                                <td width="10%" style="font-size: 7pt;"><b style="font-size: 7pt;">Action:</b></td>
-                                                <td width="90%">
-                                                    <div style="display:flex;justify-content: space-between;">
-                                                        <ul style="list-style:none;width:225px;margin-right:10px;" class="mb-0">
-                                                            <li style="border-bottom:1px solid black;text-align:center; font-size: 7pt;">Total Defect Point X 36 X 100 :</li>
-                                                            <li style="text-align:center; font-size: 7pt;">Sample Yds X Sample Width:</li>
-                                                        </ul>
-                                                        <ul style="list-style:none;width:125px;" class="mb-0">
-                                                            <li style="border-bottom:1px solid black;text-align:center; font-size: 7pt;">{{ resultData.total_defect_points }} X 3600</li>
-                                                            <li style="text-align:center; font-size: 7pt;">{{ resultData.total_inspected_yds }} X {{ resultData.total_avg_width }}<i v-if="resultData.total_avg_width">"</i></li>
-                                                        </ul>
-                                                        <ul style="list-style:none;padding-top: 10px;margin-left: 10px;width:315px; font-size: 7pt;" class="mb-0">
-                                                            <li> = {{ resultData.total_point }}% <span style="margin-left:10px; font-size: 7pt;">Average defect point per 100 square yds</span></li>
-                                                        </ul>
-                                                        <ul style="list-style:none;width:115px;padding-top: 9px;margin-left: 10px; font-size: 7pt;" class="mb-0">
-                                                            <li style="display: flex;align-items: center; font-size: 7pt;">
-                                                                <template v-if="printResult">
-                                                                    <span v-html="printResult"></span>
-                                                                </template>
-                                                            </li>
-                                                            <li v-if="parseInt(resultData.inspection_result) === 1" >
-                                                                <span style="width:50px;height:20px;display:flex;justify-content:center;align-items:center;border:2px solid green;color:green; font-size: 7pt;">Pass</span>
-                                                            </li>
-                                                            <li v-if="parseInt(resultData.inspection_result) === 2" style="display: flex;align-items: center; font-size: 7pt;">
-                                                                <span style="width:50px;height:20px;display:flex;justify-content:center;align-items:center;border:2px solid red;color:red; font-size: 7pt;">Fail</span>
-                                                            </li>
-                                                        </ul>
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div> -->
-
-                                <div class="col-md-12 pt-0 pb-0">
-                                    <table class="table table-bordered page-break-here" style="width: 100%;" :class="results.length > 0 ? 'hidden-print' : ''">
+                                <div class="col-md-12 pt-0 pb-0 hidden-print">
+                                    <table class="table table-bordered" style="width: 100%;">
                                         <template v-if="results.length > 0">
                                             <thead>
                                                 <tr>
-                                                    <th colspan="3"><h4>Result</h4></th>
-                                                </tr>
-                                                <tr>
                                                     <th colspan="1">Color</th>
                                                     <th colspan="1">Article</th>
+                                                    <th colspan="1">Point</th>
                                                     <th colspan="1">Result</th>
+                                                    <th colspan="1">Action</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 <tr v-for="(result, k) in results" :key="k">
-                                                    <td colspan="1" style="border: 1px solid #ccc;">{{ result.clr_addt_name }} ({{ result.clr_name }})</td>
+                                                    <td colspan="1" style="border: 1px solid #ccc;">{{ result.clr_name }}</td>
                                                     <td colspan="1" style="border: 1px solid #ccc;">{{ result.art_name }}</td>
+                                                    <td colspan="1" style="border: 1px solid #ccc;text-align: center;">{{ result.total_point }}%</td>
+                                                    <td colspan="1" style="border: 1px solid #ccc;text-align: center;">{{ result.result }}</td>
                                                     <td colspan="1" style="border: 1px solid #ccc;" class="py-2">
                                                         <div style="display:flex;justify-content: center;align-items: center;">
 
-                                                            <template v-if="!['Pass','Fail'].includes(result.result)">
+                                                            <template>
                                                                 <div style="display: inline-flex;">
                                                                     <div style="padding: 0 10px;">
                                                                         <input type="radio" :id="`pass_${k}`" :name="`result_${k}`" v-model="results[k].is_passed" value="1" checked />
@@ -499,9 +458,6 @@
                                                                        <i v-if="passChallanLoading && result_index === k" class="fa fa-spinner fa-spin"></i> Generate Result
                                                                     </button>
                                                                 </div>
-                                                            </template>
-                                                            <template v-else>
-                                                                {{ result.result }}
                                                             </template>
                                                         </div>
 
@@ -535,53 +491,7 @@
                                             </tbody>
                                         </template>
                                     </table>
-                                    <table class="table table-borderless footer-table pt-0 pb-0">
-                                        <tbody>
 
-                                            <tr style="align-items: center;">
-                                                <template v-if="results.length > 0">
-                                                    <td width="10%" style="font-size: 6.5pt;"><b style="font-size: 7pt;">Comment:</b></td>
-                                                    <td width="25%" style="font-size: 6.5pt;">
-
-                                                            <span>{{ resultData.comment }}</span>
-                                                        <!-- <template v-if="results.length == 1">
-                                                            <span>{{ results[0].notes }}</span>
-                                                        </template> -->
-                                                    </td>
-                                                </template>
-                                                <template v-else>
-                                                    <td colspan="2"></td>
-                                                </template>
-                                                <template v-if="results.length > 0">
-                                                    <td class="pb-1" width="5%" style="font-size: 7pt;padding-top: 0px;"><b style="font-size: 7pt;">Remarks:</b></td>
-                                                    <td width="60%" style="font-size: 6.5pt;margin-left:15px;">
-                                                        <div class="form-group row mb-0" v-if="!editing">
-                                                            <div class="col-md-9" style="padding-left: 20px;">
-                                                                <p style="margin-top: 3px;font-size:6.5pt;">
-                                                                    {{ editedRemarks != null && editedRemarks.length > 0 ? editedRemarks : results[0].notes ? results[0].notes : ' ' }}
-                                                                </p>
-                                                            </div>
-                                                            <div class="col-md-3">
-                                                                <button type="button" class="btn btn-primary btn-sm ml-2 hidden-print" @click="startEditing" style="height: fit-content;">Edit</button>
-                                                            </div>
-                                                        </div>
-                                                        <div class="form-group row mb-0" v-else>
-                                                            <div class="col-md-9">
-                                                                <input type="text" v-model="editedRemarks" class="form-control" />
-                                                            </div>
-                                                            <div class="col-md-3">
-                                                                <button type="button" class="btn btn-success btn-sm ml-2 hidden-print" @click="editComment" style="height: fit-content;" :disabled="updating">{{updating ? 'Saving ...' : 'Save'}}</button>
-                                                                <button type="button" class="btn btn-secondary btn-sm ml-2 hidden-print" @click="cancelEdit" style="height: fit-content;">Cancel</button>
-                                                            </div>
-                                                        </div>
-                                                    </td>
-                                                </template>
-                                                <template v-else>
-                                                    <td colspan="2"></td>
-                                                </template>
-                                            </tr>
-                                        </tbody>
-                                    </table>
                                 </div>
                             </div>
                         </div>
@@ -639,6 +549,16 @@
                 ></Order_Status_Report>
             </div>
             <!-- End :: Order Status -->
+
+            <!-- Start :: Challan Monitoring -->
+            <div v-else-if="fields.report_type === 'challan_monitoring'">
+                <ChallanMonitoringReport
+                    :data="getData.data"
+                    :fields="fields"
+                ></ChallanMonitoringReport>
+            </div>
+            <!-- End :: Challan Monitoring -->
+
             <!-- Start :: accessories_status -->
             <div v-else-if="fields.report_type === 'accessories_status'">
                 <Accessories_status_Report
@@ -947,6 +867,7 @@
 import moment from "moment";
 import Fabric_inspection_Report from "./Fabric_inspection";
 import Order_Status_Report from "./Order_status";
+import ChallanMonitoringReport from "./ChallanMonitoringReport";
 import Accessories_status_Report from "./Accessories_status_Report";
 import ERPIssueReport from "./ERPIssueReport";
 import ERPReceiveReport from "./ERPReceiveReport";
@@ -962,6 +883,7 @@ export default {
     components: {
         Fabric_inspection_Report,
         Order_Status_Report,
+        ChallanMonitoringReport,
         Accessories_status_Report,
         ERPIssueReport,
         ERPReceiveReport,
@@ -1210,7 +1132,7 @@ export default {
             self.fields.export = "";
             self.reportShow = true;
             self.loader = true;
-
+            self.editedRemarks  = '';
             axios
                 .get("/store_inventory/reports/builder/data", {
                     params: self.fields,
@@ -1225,12 +1147,12 @@ export default {
                             self.summary = response.data.summary;
                             let results = response.data.results;
                             self.results = response.data.results; //response.data.results;
+
                             self.loader = false;
                             self.dataCount = self.dataLimit;
                             // console.log(self.results);
                             if (self.attributes.input.report_type == 'four_point_inspection') {
-                                console.log(self.attributes.input.report_type)
-                                self.editedRemarks = response.data.data.fabric_inspection[0][0].remarks ?? response.data.data.fabric_inspection[0][0].comment;
+                                self.editedRemarks = response.data.results[0].notes;
                             }
 
                             // this.editedRemarks = self.getData && self.getData.data && self.getData.data.fabric_inspection && self.getData.data.fabric_inspection.length > 0 && self.getData.data.fabric_inspection[0].length > 0 && self.getData.data.fabric_inspection[0][0] && self.getData.data.fabric_inspection[0][0].comment ? self.getData.data.fabric_inspection[0][0].comment : ""

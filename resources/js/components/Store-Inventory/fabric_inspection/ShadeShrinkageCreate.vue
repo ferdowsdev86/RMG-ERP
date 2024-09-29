@@ -81,6 +81,102 @@
                                             
                                         </ul>
                                     </div>
+                                    <div class="row" style="margin-bottom: 10px; border: 1px solid #ccc; border-radius: 5px;">
+                                        <div class="col" style="padding: 7px;">
+                                            <h4 @click="expand_summary = !expand_summary" style="cursor: pointer;">
+                                                <i class="las" :class="expand_summary ? 'la-minus-square text-danger' : 'la-plus-square text-success'" style="font-size: 18px; margin-right: 5px; background: #ececec;"></i> 
+                                                Summary
+                                            </h4>
+                                        </div>
+                                    </div>
+
+                                    <div class="row" v-if="expand_summary">
+                                        <div class="col-6 p-1">
+                                            <table class="table table-bordered">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Order</th>
+                                                        <th>Code</th>
+                                                        <th>Rolls</th>
+                                                        <th>Yds</th>
+                                                        <th>Act Width</th>
+                                                        <th>Shrinkage</th>
+                                                        <th>Shade</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr v-for="(x, k) in orderSummary">
+                                                        <td>{{ x.order_code }}</td>
+                                                        <td>
+                                                            <template v-if="x.color_code.length > 0">
+                                                                <template v-for="_x in x.color_code">
+                                                                    {{ _x == null ? '(blank), ' : _x + ', ' }}
+                                                                </template>
+                                                            </template>
+                                                            <template v-else>
+                                                                (blank)
+                                                            </template>
+                                                        </td>
+                                                        <td>{{ x.rolls_count }}</td>
+                                                        <td>{{ x.yds }}</td>
+                                                        <td>
+                                                            <template v-if="x.act_width.length > 0">
+                                                                <template v-for="_x in x.act_width">
+                                                                    {{ _x == null ? '(blank), ' : _x + ', ' }}
+                                                                </template>
+                                                            </template>
+                                                            <template v-else>
+                                                                (blank)
+                                                            </template>
+                                                        </td>
+                                                        <td>
+                                                            <template v-if="x.shrinkages.length > 0">
+                                                                <template v-for="_x in x.shrinkages">
+                                                                    {{ _x == null ? '(blank), ' : _x + ', ' }}
+                                                                </template>
+                                                            </template>
+                                                            <template v-else>
+                                                                (blank)
+                                                            </template>
+                                                        </td>
+                                                        <td>
+                                                            <template v-if="x.shades.length > 0">
+                                                                <template v-for="_x in x.shades">
+                                                                    {{ _x == null ? '(blank), ' : _x + ', ' }}
+                                                                </template>
+                                                            </template>
+                                                            <template v-else>
+                                                                (blank)
+                                                            </template>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <div class="col-1"></div>
+                                        <div class="col-5 p-1">
+                                            <table class="table table-bordered">
+                                                <thead>
+                                                    <tr>
+                                                        <th style="width: 50px;">Sh#</th>
+                                                        <th class="text-center">Length</th>
+                                                        <th class="text-center">Width</th>
+                                                        <th class="text-center">Total Roll</th>
+                                                        <th class="text-center">Total Yds</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr v-for="(x, k) in shrinkageGroupSummary" :key="k">
+                                                        <th>{{ x.group }}</th>
+                                                        <td class="text-center">{{ x.length }}</td>
+                                                        <td class="text-center">{{ x.width }}</td>
+                                                        <td class="text-center">{{ x.total_roll  }}</td>
+                                                        <td class="text-center">{{ x.total_yds }}</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
                                     <form>
                                         <table class="table table-sm table-bordered table-hover roll_table" style="display: grid; overflow: auto;" :style="filteredInspectionData && filteredInspectionData.length > 7 ? 'height: 70vh' : 'auto'">
                                             <thead class="sticky-top">
@@ -129,8 +225,9 @@
                                                         </div><span style="color: white;">| &nbsp; Article |</span> <a @click="unSetCheck('article')" class="text-red">UNSET</a>
                                                     </th>
                                                 
-                                                    <th scope="col" rowspan="2" class="text-center bg-primary" style="min-width: 150px;max-width: 150px;">
-                                                        Actual Width
+                                                    <th scope="col" rowspan="2" class="text-center" style="min-width: 150px;max-width: 150px;background-color: #0cb1c4;">
+                                                        <span class="text-white">Actual Width</span>
+                                                        <v-select v-model="filter.act_width" :options="Object.values(filters.act_width)" label="label" :reduce="(sheet) => sheet.value" id="act_width" placeholder="Select an actual width" autocomplete="off"></v-select>
                                                     </th>
                                                     <th scope="col" rowspan="2" class="text-center" style="min-width: 150px;max-width: 150px;background-color: #0cb1c4;">
                                                         <span class="text-white">Shrinkage Group</span>
@@ -746,15 +843,18 @@
                    shrinkage_group: null,
                    length_1: null,
                    width_1: null,
+                   act_width: null,
                 },
                 filter: {
                     roll: null,
                     shrinkage_group: null,
                     shade: null,
                     aw_clr_addt_name: null,
-                    art_name: null
+                    art_name: null,
+                    act_width: null
                 },
-                colorList: null
+                colorList: null,
+                expand_summary: true,
             };
         },
         mounted(){
@@ -844,6 +944,145 @@
                 return rolls;
             },
 
+            orderSummary: function () {
+                let orders = [];
+                let colors = [];
+                let rollCount = [];
+                let yds = [];
+                let shrinkages = [];
+                let shades = [];
+                let actWidth = [];
+                if (this.filteredInspectionDataWithPagination != undefined) {
+                    this.filteredInspectionDataWithPagination.map((roll) => {
+                        let key = roll.order_code.length == 0 ? '(blank)' : roll.order_code;
+                        if (!orders.includes(key)) {
+                            orders.push(key)
+                        }
+
+                        if (colors[key] != undefined) {
+                            if (!colors[key].includes(roll.aw_clr_name)) {
+                                colors[key].push(roll.aw_clr_name)
+                            }
+
+                            // colors[roll.order_code].push(roll.aw_clr_name)
+                        } else {
+                            colors[key] = [];
+                            colors[key].push(roll.aw_clr_name)
+                        }
+                        
+                        // colors[key] = colors[key] != undefined ? ', ' + roll.aw_clr_name : roll.aw_clr_name;
+
+                        rollCount[key] = rollCount[key] != undefined ? rollCount[key] + 1 : 1;
+
+                        yds[key] = yds[key] != undefined ? yds[key] + parseFloat(roll.inv_yds) : parseFloat(roll.inv_yds);
+
+                        if (actWidth[key] != undefined) {
+                            if (!actWidth[key].includes(roll.act_width)) {
+                                actWidth[key].push(roll.act_width)
+                            }
+
+                            // shrinkages[roll.order_code].push(roll.shrinkage_group)
+                        } else {
+                            actWidth[key] = [];
+                            actWidth[key].push(roll.act_width)
+                        }
+
+                        if (shrinkages[key] != undefined) {
+                            if (!shrinkages[key].includes(roll.shrinkage_group)) {
+                                shrinkages[key].push(roll.shrinkage_group)
+                            }
+
+                            // shrinkages[roll.order_code].push(roll.shrinkage_group)
+                        } else {
+                            shrinkages[key] = [];
+                            shrinkages[key].push(roll.shrinkage_group)
+                        }
+
+                        if (shades[key] != undefined) {
+                            if (!shades[key].includes(roll.shade)) {
+                                shades[key].push(roll.shade)
+                            }
+
+                            // shades[roll.order_code].push(roll.shade)
+                        } else {
+                            shades[key] = [];
+                            shades[key].push(roll.shade)
+                        }
+                    });
+
+                    let orderSummary = [];
+                    orders.map(function (ord) {
+                        orderSummary.push({
+                            'order_code': ord,
+                            'color_code': colors[ord],
+                            'rolls_count': rollCount[ord],
+                            'yds': yds[ord]?.toFixed(2),
+                            'act_width': actWidth[ord],
+                            'shrinkages': shrinkages[ord],
+                            'shades': shades[ord],
+                        });
+                    });
+
+                    return orderSummary;
+                }
+                
+                return [];
+            },
+            shrinkageGroupSummary: function() {
+                if (this.filteredInspectionDataWithPagination != undefined) {
+                    let buyer = this.filteredInspectionDataWithPagination[0].b_id;
+                    let shrinkageGrps = [];
+                    let shrinkageCounts = [];
+                    let totalYds = [];
+                    this.filteredInspectionDataWithPagination.map((roll) => {
+                        if (!shrinkageGrps.includes(roll.shrinkage_group)) {
+                            shrinkageGrps.push(roll.shrinkage_group)
+                        }
+
+                        shrinkageCounts[roll.shrinkage_group] = shrinkageCounts[roll.shrinkage_group] != undefined ? shrinkageCounts[roll.shrinkage_group] + 1 : 1;
+
+                        totalYds[roll.shrinkage_group] = totalYds[roll.shrinkage_group] != undefined ? totalYds[roll.shrinkage_group] + parseFloat(roll.inv_yds) : parseFloat(roll.inv_yds);
+                    });
+
+                    let x = this.shrinkage_group.filter((ss) => {
+                        
+                        for (let x = 0; x <= shrinkageGrps.length - 1; x++) {
+                            if (shrinkageGrps[x] != null) {
+                                if (ss.group == shrinkageGrps[x] && ss.buyer_id == buyer) {
+                                    return true;
+                                }
+                            }
+
+                            continue;
+                        }
+                    });
+
+                    let ssSummary = [];
+
+                    x.map(function (y) {
+                        ssSummary.push({
+                            'group': y.group,
+                            'length': y.min_length_percentage + ' to ' + y.max_length_percentage,
+                            'width': y.min_width_percentage + ' to ' + y.max_width_percentage,
+                            'total_roll': shrinkageCounts[y.group],
+                            'total_yds': totalYds[y.group]
+                        });
+                    });
+
+                    ssSummary.push({
+                        'group': '(blank)',
+                        'length': '-',
+                        'width': '-',
+                        'total_roll': shrinkageCounts[null],
+                        'total_yds': totalYds[null]?.toFixed(2)
+                    })
+
+                    return ssSummary;
+                }
+                
+                return [];
+            },
+
             filteredInspectionData: function () {
                 let filteredInspection = this.inspection_data;
                 
@@ -914,6 +1153,20 @@
                         }
                     });
                 }
+
+                // console.log(this.filter != null && this.filter.shade && this.filter.shade != null && this.filter.shade.trim().length != 0);
+                if (this.filter != null && this.filter.act_width != null) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        if (this.filter.act_width == '') {
+                            if (value.act_width == null) {
+                                return true;
+                            }
+                            
+                        } else {
+                            return value.act_width?.toLowerCase().includes(this.filter.act_width.replace(/\s/g, ""));
+                        }
+                    });
+                }
                 // console.log(this.filter != null && this.filter.shade && this.filter.shade != null && this.filter.shade.trim().length != 0);
                 if (this.filter != null && this.filter.length_1 != null) {
                     filteredInspection = filteredInspection.filter((value) => {
@@ -945,6 +1198,122 @@
                 this.total_page = inspection_data.length;
                 this.current_page = this.total_page === 1 ? 0 : ((this.total_page - 1) < this.current_page ? 0 : this.current_page);
                 return inspection_data[this.current_page];
+            },
+
+            filteredInspectionDataWithPagination: function () {
+                let filteredInspection = this.inspection_data;
+                
+                // console.log(this.filter.roll)
+                // if (this.filter.roll != null) {
+                //     console.log(this.filter.roll.replace(/\s/g, ""))
+                // }
+                if (this.filter != null && this.filter.roll && this.filter.roll != null && this.filter.roll && this.filter.roll.trim().length != 0) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        return value.roll_no
+                            ?.toLowerCase()
+                            .includes(
+                                this.filter.roll.replace(/\s/g, "")
+                            );
+                    });
+                }
+                if (this.filter_sup_roll_no && this.filter_sup_roll_no.trim().length != 0) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        return value.sup_roll_no
+                            ?.toLowerCase()
+                            .includes(
+                                this.filter_sup_roll_no.trim().toLowerCase()
+                            );
+                    });
+                }
+                if (this.filter_length_1 && this.filter_length_1.trim().length != 0) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        return parseFloat(value.wash_data[0].length_1) === parseFloat(this.filter_length_1);
+                    });
+                }
+                if (this.filter_width_1 && this.filter_width_1.trim().length != 0) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        return parseFloat(value.wash_data[0].width_1) === parseFloat(this.filter_width_1);
+                    });
+                }
+                if (this.filter_inv_yds && this.filter_inv_yds.trim().length != 0) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        return value.inv_yds
+                            ?.toLowerCase()
+                            .includes(
+                                this.filter_inv_yds.trim().toLowerCase()
+                            );
+                    });
+                }
+                if (this.filter != null && this.filter.shrinkage_group != null) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        if (this.filter.shrinkage_group == '') {
+                            if (value.shrinkage_group == null) {
+                                return true;
+                            }
+                            
+                        } else {
+                            return value.shrinkage_group?.toLowerCase().includes(this.filter.shrinkage_group.replace(/\s/g, ""));
+                        }
+                        
+                    });
+                }
+                // console.log(this.filter != null && this.filter.shade && this.filter.shade != null && this.filter.shade.trim().length != 0);
+                if (this.filter != null && this.filter.shade != null) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        if (this.filter.shade == '') {
+                            if (value.shade == null) {
+                                return true;
+                            }
+                            
+                        } else {
+                            return value.shade?.toLowerCase().includes(this.filter.shade?.toLowerCase().replace(/\s/g, ""));
+                        }
+                    });
+                }
+                if (this.filter != null && this.filter.act_width != null) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        if (this.filter.act_width == '') {
+                            if (value.act_width == null) {
+                                return true;
+                            }
+                            
+                        } else {
+                            return value.act_width?.toLowerCase().includes(this.filter.act_width.replace(/\s/g, ""));
+                        }
+                    });
+                }
+                // console.log(this.filter != null && this.filter.shade && this.filter.shade != null && this.filter.shade.trim().length != 0);
+                if (this.filter != null && this.filter.length_1 != null) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        if (this.filter.length_1 == '') {
+                            if (value.length_1 == null) {
+                                return true;
+                            }
+                            
+                        } else {
+                            return value.length_1?.toLowerCase().includes(this.filter.length_1.replace(/\s/g, ""));
+                        }
+                    });
+                }
+                // console.log(this.filter != null && this.filter.shade && this.filter.shade != null && this.filter.shade.trim().length != 0);
+                if (this.filter != null && this.filter.width_1 != null) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        if (this.filter.width_1 == '') {
+                            if (value.width_1 == null) {
+                                return true;
+                            }
+                            
+                        } else {
+                            return value.width_1?.toLowerCase().includes(this.filter.width_1.replace(/\s/g, ""));
+                        }
+                    });
+                }
+
+                return filteredInspection;
+                // const inspection_data = _.chunk(filteredInspection,30);
+                // this.total_page = inspection_data.length;
+                // this.current_page = this.total_page === 1 ? 0 : ((this.total_page - 1) < this.current_page ? 0 : this.current_page);
+                // return inspection_data[this.current_page];
             },
         },
         methods: {

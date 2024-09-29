@@ -674,7 +674,7 @@ class CutPlanController extends Controller
                     ];
                 });
             })->values()->all();
-
+            
             foreach ($po as $key => $value) {
                 $po_size[$value->po_id] = (Object)[
                     'po_id'=> $value->po_id,
@@ -683,6 +683,8 @@ class CutPlanController extends Controller
                     'ref_po_qty'=> $value->ref_po_qty,
                     'delivery_dt'=> date('d-M-y',strtotime($value->delivery_dt)),
                     'country'=> $value->cnt_name,
+                    // 'fixed' => in_array($key, [0,1])?true:false,
+                    'fixed' => false,
                     'total_qty'=> (int) $value->po_qty,
                     'total_extra_qty'=> (int) $value->po_qty,
                     'sizes' => collect($allSizes)->map(function($q) use ($po_size_list,$value){
@@ -746,7 +748,6 @@ class CutPlanController extends Controller
 
             }
         }
-
 
         // Flatten the sizes arrays and group by size_id, then sum the size_qty
         // $summedSizes = collect($po_size)
@@ -973,6 +974,7 @@ class CutPlanController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
+            // dd($request->all());
             $statements = collect($request->statements)->whereNull('id');
 
             $counter = 0;
@@ -991,8 +993,14 @@ class CutPlanController extends Controller
 
             $cpMarkerId = collect($request->statements)->pluck('cp_marker_id')->first();
             $usedPlies = CutPlanMarkerStatement::where('cp_marker_id', $cpMarkerId)->sum('st_total_plies')??0;
-            CutPlanMarker::where('id', $cpMarkerId)->update(['used_plies'=> $usedPlies]);
-
+            $cpMarker = CutPlanMarker::findOrFail($cpMarkerId);
+            $updateMarker = [];
+            if($usedPlies > $cpMarker['total_plies']){
+                $updateMarker['total_plies'] = $usedPlies;
+                $updateMarker['total_item_qty'] = $usedPlies * $cpMarker['total_cut_qty'];
+            }
+            $updateMarker['used_plies'] = $usedPlies;
+            $cpMarker->update($updateMarker);
             if($counter > 0)
             {
                 $data['status'] = 'success';

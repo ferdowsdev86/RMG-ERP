@@ -1050,8 +1050,15 @@ class DashboardController extends Controller
             'c.cnt_name',
             DB::raw("(CASE WHEN cl.clr_addt_name IS NOT NULL THEN CONCAT(CONCAT(cl.clr_name, ' (',cl.clr_addt_name),')') ELSE cl.clr_name END) as clr_name")
         )
-        ->where([['po.export_status', 3],['po.po_qty','>',0]])
+        ->where([['po.export_status', 3],['po.po_qty','>',0],['o.sample_courier_document','<>',1]])
+        ->whereIn('o.order_type',[1,3,5])
         ->whereRaw("DATE_ADD(po.po_ex_fty,INTERVAL 7 DAY) BETWEEN ? AND ?", [$threeMonthsAgoStartFormatted, $currentMonthStartFormatted])
+        ->whereNotExists(function($query) {
+            $query->select(DB::raw(1))
+                ->from('mbmcomm.export_child_po_info as ecpi')
+                ->whereColumn('ecpi.mr_purchase_order_id', 'po.po_id')
+                ->where('ecpi.export_master_id', '<>',0);
+        })
         ->get())->groupBy('b_id')->map(function($q){
             return (Object)[
                 'b_name' => $q->first()->b_name,
@@ -1100,11 +1107,11 @@ class DashboardController extends Controller
                     ->whereNotNull('e.bl_date')
                     ->where('e.dad_status',2)
                     ->whereIn('e.lc_type',[1,2])
-                    ->whereRaw("(CASE WHEN mr_buyer.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN DATE_ADD(e.bl_date,INTERVAL 3 DAY)
+                    ->whereRaw("(CASE WHEN mr_buyer.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN DATE_ADD(e.bl_date,INTERVAL 7 DAY)
                     WHEN mr_buyer.b_shortname = 'LEVIS' AND des.cnt_name IN ('Turkey','Pakistan','Brazil','BRASIL','Egypt','Lebanon','Monaco','China','Algeria',
-                    'United Arab Emirates', 'Saudi Arabia','Guam','Libya','Singapore','Vietnam', 'Qatar', 'Iraq') THEN DATE_ADD(e.bl_date,INTERVAL 93 DAY)
-                    WHEN mr_buyer.b_shortname = 'H&M' AND  des.cnt_name IN  ('Chile','Taiwan','India','Philippines','Serbia','Peru','Korea','Canada') THEN LAST_DAY(DATE_ADD(e.bl_date,INTERVAL 66 DAY))
-                    ELSE DATE_ADD(e.bl_date, INTERVAL (3+mr_buyer.ageing) DAY) END) BETWEEN ? AND ?",['2023-01-01',$to_date])
+                    'United Arab Emirates', 'Saudi Arabia','Guam','Libya','Singapore','Vietnam', 'Qatar', 'Iraq') THEN DATE_ADD(e.bl_date,INTERVAL 97 DAY)
+                    WHEN mr_buyer.b_shortname = 'H&M' AND  des.cnt_name IN  ('Chile','Taiwan','India','Philippines','Serbia','Peru','Korea','Canada') THEN LAST_DAY(DATE_ADD(e.bl_date,INTERVAL 70 DAY))
+                    ELSE DATE_ADD(e.bl_date, INTERVAL (7+mr_buyer.ageing) DAY) END) BETWEEN ? AND ?",['2023-01-01',$to_date])
                     ->get();
         $data = $erp_overdue_po->groupBy('b_id')->map(function($q){
             $bdata = $q->first();

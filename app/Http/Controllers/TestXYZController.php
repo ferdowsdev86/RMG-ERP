@@ -66,7 +66,7 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        // return $this->buyerSalaryProcess();
+        return $this->export();
 
         // return $this->_convertPlanSMV2NewStyle2();
         // $d = $this->attSyn->mbmLineDeviceSyn();
@@ -8349,6 +8349,7 @@ class TestXYZController extends Controller
             ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
                 $q->whereIn('o.mr_buyer_b_id',$buyer_ids);
             })
+            ->whereIn('o.order_type', [1,3])
             ->orderBy('x.po_ex_fty','asc')
             ->get();
 
@@ -8540,7 +8541,22 @@ class TestXYZController extends Controller
         $remainingPoValue = $remainingPoData->sum('po_value')??0;
 
         $exportPo = collect($data['master_data'])->whereBetween('invoice_expected_dt', [$from_date,$to_date]);
+        // dd($exportPo, $master_data);
+        $d = [];
 
+        foreach ($exportPo as $att) {
+            // dd($att);
+            $d[] = array(
+                'Invoice NO' => $att->invoice_no,
+                'PO Id' => $att->po_id,
+                'Price' => $att->selling_fob,
+                'PO Qty' => $att->qty,
+                'PO price' => $att->selling_fob,
+                'Inv Qty' => $att->po_qty,
+                'PO Value' => $att->value,
+            );
+        }
+        return (new FastExcel(collect($d)))->download('missing.xlsx');
         $excessQty = $exportPo->where('check_qty', '<', 0)->sum('excess_qty');
         $shortQty = $exportPo->where('check_qty', '>', 0)->sum('short_qty');
         $shortValue = $exportPo->where('check_qty', '>', 0)->sum('short_value');
@@ -8571,10 +8587,11 @@ class TestXYZController extends Controller
         $noBlQty = collect($exportPo)->whereNotBetween('bl_expected_dt', [$from_date,$to_date])->sum('po_qty')??0;
         $noBlValue = collect($exportPo)->whereNotBetween('bl_expected_dt', [$from_date,$to_date])->sum('value')??0;
         $invoiceStageQty = $noBlQty - $excessQty;
+        
         // bl
         $blPo = collect($exportPo)->whereBetween('bl_expected_dt', [$from_date,$to_date]);
         $blQty = $blPo->sum('po_qty');
-
+        dd($master_data);
         $blStageQty = collect($blPo)->whereNotBetween('rdt', [$from_date,$to_date])->sum('po_qty')??0;
         $blStageValue = collect($blPo)->whereNotBetween('rdt', [$from_date,$to_date])->sum('value')??0;
         // rdt

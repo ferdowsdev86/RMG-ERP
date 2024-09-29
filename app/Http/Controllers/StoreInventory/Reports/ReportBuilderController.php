@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\StoreInventory\Reports;
 
 use App\User;
+use Exception;
 use Excel, PDF;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -10,13 +11,13 @@ use App\Models\Merch\Supplier;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Models\StoreInventory\GateIn;
+use App\Models\StoreInventory\FabricColor;
 use App\Models\BillTracking\Setup\BillType;
 use App\Exceptions\UserDisplayableException;
 use App\Models\Merch\OrderBomCostingBooking;
 use App\Notifications\Merch\NotifyWithEmail;
-use App\Exports\BillReceive\ReportBuilderExport;
-use App\Models\StoreInventory\FabricColor;
 use App\Models\StoreInventory\InspectionResult;
+use App\Exports\BillReceive\ReportBuilderExport;
 
 class ReportBuilderController extends Controller
 {
@@ -61,8 +62,9 @@ class ReportBuilderController extends Controller
                 throw new UserDisplayableException('Challan no required!');
             }
 
-            $clrs = DB::table("mbm_store_inventory.fabric_colors")
-                ->select(DB::raw("CASE WHEN pm_clr_addt_name IS NOT NULL THEN CONCAT(pm_clr_name, ' (', pm_clr_addt_name, ')') ELSE pm_clr_name END as label"), "pm_clr_id as value")
+            $clrs = DB::table("mbm_store_inventory.fabric_colors as f")
+            ->join('mr_material_color as c','f.pm_clr_id','c.clr_id')
+                ->select(DB::raw("CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name, ' (', c.clr_addt_name, ')') ELSE c.clr_name END as label"), "pm_clr_id as value")
                 ->where('gi_id', $request->gate_in_id)
                 ->distinct()
                 ->get();
@@ -137,6 +139,11 @@ class ReportBuilderController extends Controller
                 return response()->json($result);
             } elseif ($input['report_type'] == 'order_status') {
                 $data = $this->order_status($input);
+                $result['data']     = $data;
+                $result['input']    = $input;
+                return response()->json($result);
+            } elseif ($input['report_type'] == 'challan_monitoring') {
+                $data = $this->challan_monitoring_report($input);
                 $result['data']     = $data;
                 $result['input']    = $input;
                 return response()->json($result);
@@ -272,7 +279,7 @@ class ReportBuilderController extends Controller
 
                 return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
             }
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $result['type'] = 'error';
             $result['message'] = $e->getMessage();
         }
@@ -741,19 +748,43 @@ class ReportBuilderController extends Controller
         }
         $unit_name = DB::table('hr_unit')->where('hr_unit_id',$unit_id)->value('hr_unit_name');
         $inspection_master = DB::table('mbm_store_inventory.gate_in AS g')
-                                // ->leftJoin('mbm_store_inventory.gate_in AS g', 'm.gi_id', 'g.id')
-                                // ->leftJoin('mbmcomm.import_master AS im', 'g.import_master_id', 'im.id')
                                 ->leftJoin('mr_style AS s', 'g.mr_style_stl_id', 's.stl_id')
                                 ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
                                 ->leftJoin('mr_supplier AS sp', 'g.mr_supplier_id', 'sp.sup_id')
                                 ->leftJoin('uom AS um', 'g.pkg_uom_id', 'um.id')
-                                // ->leftJoin('hr_unit AS h', 'g.unit_id', 'h.hr_unit_id')
                                 ->select('g.id','g.challan_no','g.stl_description','g.construction', 'g.direct_status', 'g.d_gate_in_master_id',
-                                'g.inv_no','s.stl_no','b.b_shortname','sp.sup_name',
-                                'um.measurement_short_name as uom')
-                                ->where([['g.id',$gi_id],['g.mr_cat_id',1]]);
+                                'g.inv_no','s.stl_no','b.b_shortname','sp.sup_name','g.package',
+                                'um.measurement_short_name as uom','g.direct_status','g.import_master_id')
+                                ->where([['g.id',$gi_id],['g.mr_cat_id',1]])
+                                ->first();
+        if($inspection_master)
+        {
+            if($inspection_master->direct_status == 1)
+            {
+                $styles = DB::table('mbm_store_inventory.direct_gate_in_child as dgc')
+                ->join('cm_pi_master as pi','dgc.pi_id','pi.id')
+                ->join('cm_pi_details as pid','pi.id','pid.pi_id')
+                ->join('mr_order_entry as o','pid.order_id','o.order_id')
+                ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
+                ->where('dgc.gate_in_id',$gi_id)
+                ->groupBy('s.stl_id')
+                ->pluck('s.stl_no')
+                ->toArray();
 
-        $inspection_master = $inspection_master->first();
+            }else{
+                $styles = DB::table('mbmcomm.import_child as ic')
+                ->join('cm_pi_master as pi','ic.cm_pi_master_id','pi.id')
+                ->join('cm_pi_details as pid','pi.id','pid.pi_id')
+                ->join('mr_order_entry as o','pid.order_id','o.order_id')
+                ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
+                ->where('ic.import_id',$inspection_master->import_master_id)
+                ->groupBy('s.stl_id')
+                ->pluck('s.stl_no')
+                ->toArray();
+            }
+
+            $inspection_master->style = count($styles) > 0 ? implode(', ',$styles) : '';
+        }
         $inspection_master->unit_id = $unit_id;
         $inspection_master->hr_unit_name = $unit_name;
         $fabric_inspection = DB::table('mbm_store_inventory.fabric_color_rolls as f')
@@ -761,13 +792,15 @@ class ReportBuilderController extends Controller
                                 ->leftJoin('users as u','f.fp_by','u.id')
                                 ->leftJoin('mr_style as st','f.stl_id','st.stl_id')
                                 ->leftJoin('mr_article as art', 'c.art_id', 'art.id')
-                                ->select('st.stl_no', 'art.art_name', 'art.composition', 'art.construction', 'f.id','f.roll_no', 'f.sup_roll_no', 'f.inv_width','f.remarks',
+                                ->select('st.stl_no', 'art.art_name', 'art.composition', 'art.construction', 'f.id','f.roll_no', 'f.sup_roll_no',
+                                 'f.inv_width','f.remarks',
                                 // DB::raw("( f.fabric_width_first + f.fabric_width_middle + fabric_width_last ) / 3 as fabric_width_avg"),
                                 'f.fabric_width as fabric_width_avg',
-                                DB::raw("CASE WHEN f.act_width = '' THEN f.inv_width ELSE f.act_width END as act_width"),
+                                // DB::raw("CASE WHEN f.act_width = '' THEN f.inv_width ELSE f.act_width END as act_width"),
+                                DB::raw("COALESCE(f.act_width,f.inv_width) as act_width"),
                                 // 'f.act_width',
                                 'f.lot_no','f.inv_yds',
-                                DB::raw("COALESCE(f.act_yds,f.inv_yds) as act_yds"),
+                                DB::raw("REPLACE(COALESCE(f.fabric_length,f.inv_yds), '*', '') as act_yds"),
                                 // 'f.act_yds',
                                 'c.pm_clr_id as clr_id', 'c.pm_clr_name as clr_name', 'c.pm_clr_addt_name as clr_addt_name', 'u.name as inspected_by',
                                 'st.stl_no','f.fabric_width_first','f.fabric_width_middle','f.fabric_width_last',
@@ -778,8 +811,10 @@ class ReportBuilderController extends Controller
                                 ->where([['f.gi_id', $gi_id],['f.unit_id',$unit_id]])
                                 ->when($from_date && $to_date,function($q) use ($from_date,$to_date){
                                     $q->whereBetween('f.fp_date',[$from_date,$to_date]);
-                                })
-                                ->when(isset($input['clr_id']), function ($q) use ($input) {
+                                });
+        $inspection_master->total_yds = number_format($fabric_inspection->get()->sum('act_yds'),2,'.','');
+        $inspection_master->total_rolls = $fabric_inspection->get()->count();
+        $fabric_inspection = $fabric_inspection->when(isset($input['clr_id']), function ($q) use ($input) {
                                     $q->where('c.pm_clr_id', $input['clr_id']);
                                 })
                                 ->when(isset($input['art_id']) && $input['art_id'] != '', function ($q) use ($input) {
@@ -787,13 +822,26 @@ class ReportBuilderController extends Controller
                                 });
         if (isset($input['clr_id'])) {
             $colorWiseRollCount = $fabric_inspection->get()->count();
-            $colorWiseYds = collect($fabric_inspection->get())->sum('inv_yds');
+            $colorWiseYds = number_format(collect($fabric_inspection->get())->sum('inv_yds'),2,'.','');
         }
 
         $fabric_inspection = $fabric_inspection->where('f.fp_status', 1)->orderBy('f.fp_date', 'ASC')->get();
-        $inspection_master->total_yds = $fabric_inspection->sum('inv_yds');
-        $inspection_master->total_rolls = count($fabric_inspection);
-        // dd($inspection_master,$fabric_inspection);
+
+        $inspection_master->total_inspected_yds = collect($fabric_inspection)->sum('act_yds');
+        $inspection_master->total_inspected_rolls = collect($fabric_inspection)->count();
+        $total_fab_avg_width = collect($fabric_inspection)->sum('fabric_width_avg');
+        $inspection_master->total_avg_width = $total_fab_avg_width > 0 && $inspection_master->total_inspected_rolls > 0 ? ($total_fab_avg_width/$inspection_master->total_inspected_rolls)  : 0;
+        $inspection_master->total_defect_points = collect($fabric_inspection)->sum('total_point');
+        $total_fab_yds_width = $inspection_master->total_inspected_yds * $inspection_master->total_avg_width;
+
+        $inspection_master->total_point = $total_fab_yds_width > 0 ? number_format(($inspection_master->total_defect_points * 3600) / $total_fab_yds_width,2,'.','') : 0;
+        $defectTolerablePoint = $unit_id == 1 ? 24 : 18;
+        if($inspection_master->total_point > $defectTolerablePoint) { // fail
+            $inspection_master->comment = "As per four point inspection system fail.";
+        } else { // pass
+            $inspection_master->comment = "As per four point inspection system pass.";
+        }
+
 
         if ($fabric_inspection->count() == 0) {
             throw new UserDisplayableException("This color not yet inspected!");
@@ -804,158 +852,51 @@ class ReportBuilderController extends Controller
         $composition = implode(', ', array_unique($fabric_inspection->pluck('composition')->filter(function($item) { return !is_null($item); })->toArray()));
         $construction = implode(', ', array_unique($fabric_inspection->pluck('construction')->filter(function($item) { return !is_null($item); })->toArray()));
 
-        $inspectedColors = array_unique($fabric_inspection->pluck('clr_id')->toArray());
-        $inspectedClrs = [];
-        collect($inspectedColors)->map(function($clrs) use (&$inspectedClrs) {
-            $inspectedClrs[] = $clrs;
-        })->toArray();
-        unset($inspectedColors);
+        $inspectedRolls = collect($fabric_inspection)->groupBy('inspection_result_id');
 
         $resultIds = array_unique($fabric_inspection->pluck('inspection_result_id')->toArray());
-
-        $results = DB::table('mbm_store_inventory.inspection_results as r')
+        $_articles = article_by_id();
+        $results = collect(DB::table('mbm_store_inventory.inspection_results as r')
                         ->select("r.id", "r.clr_id",
-                        // "a.art_name",
                         "r.art_id",
-                        "c.clr_name", "c.clr_code", "c.clr_addt_name",
+                         DB::raw("CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name, ' (', c.clr_addt_name, ')') ELSE c.clr_name END as clr_name"),
                         "r.notes", "r.fp_passed as is_passed", "r.binable",
                         DB::raw("CASE WHEN r.binable = 1 THEN 'binable' ELSE 'non binable' END as binable_status"),
                         DB::raw("CASE WHEN r.fp_passed = '1' THEN 'Pass' WHEN r.fp_passed = '0' THEN 'Fail' ELSE '' END result"))
                         ->join("mr_material_color as c", "c.clr_id", "r.clr_id")
-                        // ->join("mr_article as a", "r.art_id", "a.id")
                         ->whereIn("r.id", $resultIds)
                         ->where('unit_id',$unit_id)
-                        ->get()->toArray();
-                        // ->keyBy("clr_id")->map(function($result) {
-                        //     return collect($result)->toArray();
-                        // })->toArray();
+                        ->orderBy('r.id','asc')
+                        ->get())->map(function($q) use ($_articles,$inspectedRolls,$defectTolerablePoint){
+                            $q->art_name = isset($_articles[$q->art_id]) ? $_articles[$q->art_id]->art_name : 'N/A';
+                            $q->total_inspected_yds = collect($inspectedRolls[$q->id])->sum('act_yds') ?? 0;
+                            $q->total_inspected_rolls = collect($inspectedRolls[$q->id])->count() ?? 0;
+                            $total_fab_avg_width = collect($inspectedRolls[$q->id])->sum('fabric_width_avg') ?? 0;
+                            $q->total_avg_width = $total_fab_avg_width > 0 && $q->total_inspected_rolls > 0 ? ($total_fab_avg_width/$q->total_inspected_rolls)  : 0;
+                            $q->total_defect_points = collect($inspectedRolls[$q->id])->sum('total_point') ?? 0;
+                            $total_fab_yds_width = $q->total_inspected_yds * $q->total_avg_width;
+                            $q->total_point = $total_fab_yds_width > 0 ? number_format(($q->total_defect_points * 3600) / $total_fab_yds_width,2,'.','') : 0;
+                            if($q->total_defect_points > 0)
+                            {
+                                $q->result = empty($q->result) ? ($q->total_point > $defectTolerablePoint ? 'Fail' : 'Pass') : $q->result;
+                            }else{
+                                $q->result = '';
+                            }
 
-        $_articles = article_by_id();
-        $results = collect($results)->map(function ($result) use ($_articles) {
-            if ((int)$result->art_id > 0) {
-                $result->art_name = isset($_articles[$result->art_id]) ? $_articles[$result->art_id]->art_name : 'Not Defined';
-            } else {
-                $result->art_name = 'Not Defined';
-            }
+                            return $q;
+                        })->values();
 
-            return $result;
-        })->toArray();
-                        // dd(DB::getQueryLog());
+        if($results->whereNotNull('result')->count() > 0)
+        {
+            $finalResult = $results->where('result','Pass')->count() == $results->count() ? 'Pass' : 'Fail';
+        }else{
+            $finalResult = $inspection_master->total_point > $defectTolerablePoint ? 'Fail' : 'Pass';
+        }
 
-        $inspectedResultClrs = collect($results)->pluck('clr_id')->toArray();
-
-        $resultsNeeds2BGeneratedByClrs = array_merge(array_diff($inspectedClrs, $inspectedResultClrs), array_diff($inspectedResultClrs, $inspectedClrs));
-
-        unset($inspectedClrs);
-        unset($inspectedResultClrs);
-
-        $_tmp_results = [];
-
-        collect($resultsNeeds2BGeneratedByClrs)->map(function($clr) use ($fabric_inspection, $inspection_master, &$_tmp_results,$gi_id,$unit_id) {
-
-            $clrWiseInspections = $fabric_inspection->where('clr_id', $clr);
-
-            if(!$clrWiseInspections->isEmpty()) {
-                $total_defect_points = collect($clrWiseInspections)->sum('total_point');
-                $total_inspected_yds = collect($clrWiseInspections)->sum('inv_yds');
-                $total_inspected_rolls = collect($clrWiseInspections)->count();
-
-                $tActWidth = collect($clrWiseInspections)->where('act_width', '!=', '')->sum('act_width') ?? 0;
-                if($tActWidth > 0) {
-                    $total_avg_width = number_format((collect($clrWiseInspections)->where('act_width', '!=', '')->sum('act_width')/$total_inspected_rolls),2,'.','');
-                } else {
-                    $total_avg_width = number_format((collect($clrWiseInspections)->where('inv_width', '!=', '')->sum('inv_width')/$total_inspected_rolls),2,'.','');
-                }
-
-                if ((float)$tActWidth == 0 && (float)$total_avg_width == 0) {
-                    throw new UserDisplayableException('Either actual width or supplier width is missing on initial inventory headcut option. Please mention atleast one for further proceed.');
-                }
-
-                $total_point = number_format(($total_defect_points * 3600) / ($total_inspected_yds * $total_avg_width),2,'.','');
-
-                $defect_points = DB::table('mbm_store_inventory.st_defect_point')
-                ->select('id','name')->where('status',1)->orderBy('serial','asc')->get();
-
-                $fabric_defects = collect(DB::table('mbm_store_inventory.fabric_four_point_defects')
-                                        ->selectRaw('id, gi_id, fcr_id, defect_point_id, first_point,
-                                                    second_point, third_point, fourth_point')
-                                        ->whereIn('fcr_id',collect($clrWiseInspections)->pluck('id')->all())
-                                        ->orderBy('id','asc')
-                                        ->get())->groupBy('fcr_id');
-
-                $clrWiseInspections = collect($clrWiseInspections)->map(function($q) use ($defect_points,$fabric_defects) {
-                                            $fabric_defect_points = isset($fabric_defects[$q->id]) ? collect($fabric_defects[$q->id])->groupBy('defect_point_id') : [];
-                                            $q->defect_points = collect($defect_points)->map(function($d) use ($fabric_defect_points){
-                                                $dp = (object)[];
-                                                $fdp = isset($fabric_defect_points[$d->id]) ? collect($fabric_defect_points[$d->id][0])->all() : [];
-                                                $dp->id = $d->id;
-                                                $dp->name = $d->name;
-                                                $dp->first_point = isset($fdp['first_point']) ? $fdp['first_point'] : '';
-                                                $dp->second_point = isset($fdp['second_point']) ? $fdp['second_point'] : '';
-                                                $dp->third_point = isset($fdp['third_point']) ? $fdp['third_point'] : '';
-                                                $dp->fourth_point = isset($fdp['fourth_point']) ? $fdp['fourth_point'] : '';
-                                                return $dp;
-                                            })->values()->all();
-
-                                            return $q;
-                                        })->values()->all();
-
-                $comment = '';
-                $roll_comment = '';
-                $defect_fabric_roll = collect($clrWiseInspections)->where('avg_point', '>', 24)->sortByDesc('avg_point');
-
-                if(count($defect_fabric_roll) > 0) {
-                    $highest_defect_fabric_roll = $defect_fabric_roll->first();
-
-                    if(!empty($highest_defect_fabric_roll)) {
-                        $four_points = [
-                            'first_point' => $highest_defect_fabric_roll->total_first_pt,
-                            'second_point' => $highest_defect_fabric_roll->total_second_pt,
-                            'third_point' => $highest_defect_fabric_roll->total_third_pt,
-                            'fourth_point' =>  $highest_defect_fabric_roll->total_fourth_pt,
-                        ];
-
-                        $highest_point =  array_keys($four_points, max($four_points));
-                        $defect_names  = rtrim(implode(', ',collect($highest_defect_fabric_roll->defect_points)->where($highest_point[0],'<>',0)->pluck('name')->all()),',');
-                        $roll_comment = "Because Roll No. ".$highest_defect_fabric_roll->roll_no." fail for $defect_names defect problem.";
-                    }
-                }
-
-                $resultQuery = DB::table('mbm_store_inventory.inspection_results')
-                                    ->where('gi_id', $gi_id)
-                                    ->where('unit_id', $unit_id)
-                                    ->where('clr_id', $clr);
-
-                $clrs = material_color_by_id();
-
-                $clrName = isset($clrs[$clr]) ? $clrs[$clr]->clr_name : '';
-                $clrAddtName = isset($clrs[$clr]) ? $clrs[$clr]->clr_addt_name : '';
-                $clrCode = isset($clrs[$clr]) ? $clrs[$clr]->clr_code : '';
-
-                $_tmp_results[$clr] = ['clr_id' => $clr, 'clr_name' => $clrName, 'clr_addt_name' => $clrAddtName, 'clr_code' => $clrCode];
-
-                if (!$resultQuery->exists()) {
-                    if($total_point > 18) { // fail
-                        $comment = "As per four point inspection system fail. ".$roll_comment;
-
-                        $_tmp_results[$clr]['notes'] = $comment;
-                        $_tmp_results[$clr]['is_passed'] = 0;
-                        $_tmp_results[$clr]['gi_id'] = $gi_id;
-                        $_tmp_results[$clr]['binable'] = false;
-                    } else { // pass
-                        $comment = "As per four point inspection system pass. ".$roll_comment;
-                        $_tmp_results[$clr]['notes'] = $comment;
-                        $_tmp_results[$clr]['is_passed'] = 1;
-                        $_tmp_results[$clr]['gi_id'] = $gi_id;
-                        $_tmp_results[$clr]['binable'] = false;
-                    }
-                }
-            }
-        });
-
-        $results = array_merge($results, $_tmp_results);
+        $inspection_master->result = $finalResult;
 
         $data['results'] = $results;
+        $inspection_master->article = implode(', ',$results->pluck('art_name')->unique()->all());
 
         $data['summary'] = [];
 
@@ -963,7 +904,7 @@ class ReportBuilderController extends Controller
         if(!$fabric_inspection->isEmpty())
         {
             $total_defect_points = collect($fabric_inspection)->sum('total_point');
-            $total_inspected_yds = collect($fabric_inspection)->sum('inv_yds');
+            $total_inspected_yds = collect($fabric_inspection)->sum('act_yds');
             $total_inspected_rolls = collect($fabric_inspection)->count();
 
             $total_avg_width = number_format((collect($fabric_inspection)
@@ -976,7 +917,7 @@ class ReportBuilderController extends Controller
             }
 
             $defect_points = DB::table('mbm_store_inventory.st_defect_point')
-                            ->select('id','name')->where('status',1)->orderBy('serial','asc')->get();
+                            ->select('id','name')->where('status',1)->where('unit_id','LIKE','%'.$unit_id.'%')->orderBy('serial','asc')->get();
 
             $fabric_defects = collect(DB::table('mbm_store_inventory.fabric_four_point_defects')
                             ->selectRaw('id, gi_id, fcr_id, defect_point_id, first_point,
@@ -1025,7 +966,7 @@ class ReportBuilderController extends Controller
             }
 
             $data['summary']['total_col_grp'] = count($fabric_inspection);
-            $data['summary']['total_yds'] = array_sum(array_column($fabric_inspection, 'inv_yds'));
+            $data['summary']['total_yds'] = array_sum(array_column($fabric_inspection, 'act_yds'));
             $data['summary']['defect_point'] = array_sum(array_column($fabric_inspection, 'total_point'));
             $data['summary']['shipment_point'] = array_sum(array_column($fabric_inspection, 'avg_point')) / count($fabric_inspection);
             $data['summary']['avg_cut_width'] = (array_sum(array_column($fabric_inspection, 'fabric_width_first')) + array_sum(array_column($fabric_inspection, 'fabric_width_middle')) + array_sum(array_column($fabric_inspection, 'fabric_width_last'))) / (3 * count($fabric_inspection));
@@ -1035,12 +976,9 @@ class ReportBuilderController extends Controller
         } else {
             $fabric_inspection = [];
         }
+
         $inspection_master->fabric_inspection = $fabric_inspection;
-        $inspection_master->total_inspected_yds = $total_inspected_yds;
-        $inspection_master->total_inspected_rolls = $total_inspected_rolls;
-        $inspection_master->total_avg_width = $total_avg_width;
-        $inspection_master->total_point = $total_point;
-        $inspection_master->total_defect_points = $total_defect_points;
+
         $data['report'] = $inspection_master;
         $data['first_inspection_date'] = $firstInspectionDate;
         $data['styles'] = $styles;
@@ -1368,6 +1306,132 @@ class ReportBuilderController extends Controller
 
             return $data;
     }
+
+    public function challan_monitoring_report($input)
+    {
+        try {
+            if (!isset($input['unit'])) {
+                throw new UserDisplayableException('Please mention at least one unit');
+            }
+
+            if (!isset($input['challans']) && !isset($input['order_id'])) {
+                throw new UserDisplayableException('Please mention either challan no or order');
+            }
+
+            $query = DB::table('mbm_store_inventory.gate_in as g')
+                ->select('g.challan_no', 'g.inv_no', 'g.package', 'f.roll_no', 'f.order_id', 'f.aw_clr_id', 'f.aw_clr_name', 'f.aw_clr_addt_name', 'f.art_id', 'f.inv_yds', 'f.shade', 'f.shrinkage_group', DB::raw("CONCAT_WS('-', g.id, f.order_id, f.aw_clr_id, f.art_id) as goca"), DB::raw("CONCAT_WS('-', f.order_id, f.aw_clr_id, f.art_id) as oca"))
+                ->leftJoin('mbm_store_inventory.fabric_color_rolls as f', 'f.gi_id', 'g.id');
+
+            if (isset($input['challans'])) {
+                $query = $query->where('g.id', $input['challans']);
+            }
+
+            if (isset($input['order_id'])) {
+                $query = $query->where('f.order_id', $input['order_id']);
+            }
+
+            // if ($input['from_date'] && $input['to_date']) {
+            //     $query = $query->where('f.created_at', [$input['from_date'] && $input['to_date']]);
+            // }
+
+            $pendingRolls = $query->whereIn('f.unit_id', $input['unit'])->get();
+
+            // dump("initial: ", $pendingRolls->groupBy('oca'));
+            $rolls = $pendingRolls->pluck('roll_no')->unique()->toArray();
+            $orders = $pendingRolls->pluck('order_id')->unique()->toArray();
+            // dd($rolls);
+
+            $inv = DB::table("mbm_store_inventory.st_inventory as i")
+                ->select("g.id", "i.roll", "i.clr_id", "i.style_id", "i.buyer_id", "i.order_id", "i.qty", "i.art_id", DB::raw("CONCAT_WS('-', g.id, i.order_id, i.clr_id, i.art_id) as goca"), DB::raw("CONCAT_WS('-', i.order_id, i.clr_id, i.art_id) as oca"), 'i.created_by', 'i.created_at')
+                ->leftJoin('mbm_store_inventory.gate_in as g', 'g.challan_no', 'i.challan_no')
+                ->whereIn('roll', $rolls)->get()->groupBy('oca');
+            // allocation date check
+            // dump('inv: ', $inv);
+
+            $requisitions = DB::table("mbm_store_inventory.st_requisition as r")
+                ->select('r.order_id', 'd.qty', 'd.clr_id', 'd.art_id', 'r.approve_by', DB::raw("CONCAT_WS('-', r.order_id, d.clr_id, d.art_id) as oca"))
+                ->leftJoin("mbm_store_inventory.st_requisition_details as d", "d.requisition_id", "r.id")
+                // st inv order
+                ->where('r.unit_id', $input['unit'])
+                ->whereIn('r.order_id', $orders)
+                ->get()->groupBy('oca');
+
+            // dump('req: ', $requisitions);
+
+            $issues = DB::table("mbm_store_inventory.st_issue as i")
+                ->select("issue_qty as qty", "d.order_id", "d.clr_id", "d.qty", 'i.ref_order_id', DB::raw("CONCAT_WS('-', d.order_id, d.clr_id) as oc"))
+                ->leftJoin('mbm_store_inventory.st_issue_details as d', 'd.issue_id', 'i.id')
+                ->whereIn('d.order_id', $orders)
+                ->whereIn('i.unit_id', $input['unit'])->get()->groupBy('oc');
+
+            // dd(DB::getQueryLog());
+            // dump('issue: ', $issues);
+            $orders = order_by_id();
+            $articles = article_by_id();
+
+            $data = [];
+            // dump($pendingRolls->groupBy('oca')->count());
+            // $invOca = $inv->groupBy('oca');
+
+            $users = [];
+            $pendingRolls->groupBy('oca')->map(function ($pOca) use (&$data, $inv, $requisitions, $issues, $orders, $articles, &$users) {
+
+                $_data = $pOca->first();
+                // $pOca->first();
+                $_data->total_yds = (float)$pOca->sum('inv_yds');
+                $_data->total_roll_count = $pOca->count();
+                $_data->inventory = isset($inv[$_data->oca]) ? (float)$inv[$_data->oca]->sum('qty') : 0;
+                $_data->inv_created_by = isset($inv[$_data->oca]) ? $inv[$_data->oca]->first()->created_by : 0;
+                $_data->inv_created_at = isset($inv[$_data->oca]) ? $inv[$_data->oca]->first()->created_at : 0;
+                if (!array_search($_data->inv_created_by, $users)) {
+                    $users[] = $_data->inv_created_by;
+                }
+                $_data->req_qty = isset($requisitions[$_data->oca]) ? (float)$requisitions[$_data->oca]->sum('qty') : 0;
+                $approvedBy = isset($requisitions[$_data->oca]) ? $requisitions[$_data->oca]->first()->approve_by : 'no';
+                $_data->cat_approved_by = isset($requisitions[$_data->oca]) ? $requisitions[$_data->oca]->first()->approve_by : '';
+                $_data->cad_approved = $approvedBy ? 'yes' : 'no';
+                $_data->issue_qty = isset($issues[$_data->order_id . '-' . $_data->aw_clr_id]) ? (float)$issues[$_data->order_id . '-' . $_data->aw_clr_id]->first()->qty : 0;
+                $_data->order = isset($orders[$_data->order_id]) ? $orders[$_data->order_id]['order_code'] : '';
+                $_data->ref_order = isset($issues[$_data->order_id . '-' . $_data->aw_clr_id]) && isset($orders[$issues[$_data->order_id . '-' . $_data->aw_clr_id]->first()->ref_order_id]) ? $orders[$issues[$_data->order_id . '-' . $_data->aw_clr_id]->first()->ref_order_id]['order_code'] : '';
+                $_data->article = isset($articles[$_data->art_id]) ? $articles[$_data->art_id]->art_name : '';
+                $_data->inv_percent = $_data->total_yds > 0 ? 100 - (($_data->total_yds - $_data->inventory) / $_data->total_yds) * 100 : 0;
+
+                $_data->req_percent = $_data->inventory > 0 ? 100 - (($_data->inventory - $_data->req_qty) / $_data->inventory) * 100 : 0;
+
+                $_data->iss_percent = $_data->req_qty > 0 ? 100 - (($_data->req_qty - $_data->issue_qty) / $_data->req_qty) * 100 : 0;
+
+                if (!array_search($approvedBy, $users)) {
+                    $users[] = $approvedBy;
+                }
+                unset($_data->roll_no);
+                unset($_data->order_id);
+                unset($_data->aw_clr_id);
+                unset($_data->art_id);
+                unset($_data->inv_yds);
+                unset($_data->oca);
+                unset($_data->goca);
+                unset($_data->shade);
+                unset($_data->shrinkage_group);
+
+                $data[] = $_data;
+                // dd($issues[$_data->order_id . '-' . $_data->aw_clr_id], $_data);
+            });
+            $users = DB::table('users')->select('name', 'id')->whereIn('id', $users)->get()->keyBy('id');
+
+            $data = collect($data)->map(function ($_data) use ($users) {
+                $_data->inv_created_by = isset($users[$_data->inv_created_by]) ? $users[$_data->inv_created_by]->name : '';
+                $_data->cat_approved_by = isset($users[$_data->cat_approved_by]) ? $users[$_data->cat_approved_by]->name : '';
+
+                return $_data;
+            });
+
+            return $data;
+        } catch (Exception $exception) {
+            return response()->json(['message' => $exception->getMessage(), 'status' => 'error'], 400);
+        }
+
+    }
+
 
     public function invoice_list(Request $request)
     {

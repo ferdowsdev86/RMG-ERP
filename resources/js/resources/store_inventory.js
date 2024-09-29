@@ -110,5 +110,6 @@ Vue.component("transfer-inventory",require("../components/Store-Inventory/Transf
 Vue.component("wash-color",require("../components/Store-Inventory/InitialInventory/WashColor/Assign.vue").default);
 Vue.component("roll-update",require("../components/Store-Inventory/StoreUpdate/RollUpdate.vue").default);
 Vue.component("fabric-initial-inventory",require("../components/Store-Inventory/InitialInventory/Fabric/Index.vue").default);
-// Vue.component("store-wash-challan",require("../components/Store-Inventory/Wash-Challan/Index.vue").default);
+Vue.component("store-wash-challan",require("../components/Store-Inventory/Wash-Challan/Index.vue").default);
 Vue.component("cad-bulk-consumption",require("../components/Store-Inventory/CadBulkConsumption/Index.vue").default);
+Vue.component("internal-roll-transfer",require("../components/Store-Inventory/RollTransfer/Index.vue").default);

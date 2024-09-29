@@ -2957,6 +2957,7 @@ class ReportBuilderController extends Controller
                     'a.carton_size',
                     'a.mr_order_entry_order_id as order_id',
                     'b.order_delivery_date as order_delivery_date',
+                    'b.lsa_status',
                     'a.po_id',
                     'g.cm',
                     'g.agent_fob as fob',
@@ -3088,6 +3089,11 @@ class ReportBuilderController extends Controller
                     $q->pre_recycled = $q->re_cycle_flag=='1'?'Pre Recycled':'No';
                     $q->contract_unit = isset($units[$q->contract_unit]) ? $units[$q->contract_unit]['hr_unit_short_name'] : $q->contract_unit;
                     $q->production_unit = isset($units[$q->production_unit]) ? $units[$q->production_unit]['hr_unit_short_name'] : $q->production_unit;
+                    if($q->lsa_status == 'LSA'){
+                        $q->seller = 'APPAREL';
+                    }else{
+                        $q->seller = $q->contract_unit;
+                    }
                     return $q;
                 });
 

@@ -44,8 +44,15 @@ class PoShipmentMonitoringEmail implements ShouldQueue
             'c.cnt_name',
             DB::raw("(CASE WHEN cl.clr_addt_name IS NOT NULL THEN CONCAT(CONCAT(cl.clr_name, ' (',cl.clr_addt_name),')') ELSE cl.clr_name END) as clr_name")
         )
-        ->where([['po.export_status', 3],['po.po_qty','>',0]])
+        ->where([['po.export_status', 3],['po.po_qty','>',0],['o.sample_courier_document','<>',1]])
+        ->whereIn('o.order_type',[1,3,5])
         ->whereBetween('po.po_ex_fty', [$threeMonthsAgoStartFormatted, $currentMonthStartFormatted])
+        ->whereNotExists(function($query) {
+            $query->select(DB::raw(1))
+                ->from('mbmcomm.export_child_po_info as ecpi')
+                ->whereColumn('ecpi.mr_purchase_order_id', 'po.po_id')
+                ->where('ecpi.export_master_id', '<>',0);
+        })
         ->get();
         $users = User::with('employee')->permission('PO Shipment Date Failed Email')->get();
         if(!$users->isEmpty())

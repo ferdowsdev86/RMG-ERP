@@ -4245,15 +4245,39 @@ class ManagementReportBuilderController extends Controller
             $this->summaryExfactoryData(collect($invoiceBlStageData)->unique('po_id'), 'po_qty', 'po_value')->toArray() ?? [],
             $this->summaryExfactoryData(collect($received_data), 'inv_qty', 'inv_value')->toArray() ?? []
         );
+        // dd(collect($receivableSummary)->sortBy('month')->all());
+        $receivableExFactoryData = collect($receivableSummary)->groupBy('month')->map(function ($monthData) {
+            return [
+                'month' => $monthData->first()->month,
+                'total' => $monthData->sum('total'),   // Sum of all totals for the month
+                'qty' => $monthData->sum('qty'),       // Sum of all quantities for the month
+                'value' => number_format($monthData->sum('value'),2,'.',''),   // Sum of all values for the month
+                'units' => $monthData->pluck('units')->flatten(1)->groupBy('unit')->map(function ($unitData) {
+                    return [
+                        'unit' => $unitData->first()->unit,
+                        'total' => $unitData->sum('total'),  // Sum of totals per unit
+                        'qty' => $unitData->sum('qty'),      // Sum of quantities per unit
+                        'value' => number_format($unitData->sum('value'),2,'.',''),  // Sum of values per unit
+                        'buyers' => $unitData->pluck('buyers')->flatten(1)->groupBy('buyer')->map(function ($buyerData) {
+                            return [
+                                'buyer' => $buyerData->first()->buyer,
+                                'qty' => $buyerData->sum('qty'),  // Sum of quantities per buyer
+                            ];
+                        })
+                    ];
+                })
+            ];
+        });
 
-        $receivableExFactoryData = collect($receivableSummary)->sortBy('year_month')->groupBy('year_month', true)
-            ->map(function($q, $ym){
-                return [
-                    'year_month' => date('Y-M', strtotime($ym)),
-                    'qty' => $q->sum('qty'),
-                    'value' => $q->sum('value'),
-                ];
-            });
+// dd($receivableExFactoryData);
+//         $receivableExFactoryData = collect($receivableSummary)->sortBy('year_month')->groupBy('year_month', true)
+//             ->map(function($q, $ym){
+//                 return [
+//                     'year_month' => date('Y-M', strtotime($ym)),
+//                     'qty' => $q->sum('qty'),
+//                     'value' => $q->sum('value'),
+//                 ];
+//             });
         $receivableExFactoryQty = collect($receivableExFactoryData)->sum('qty');
         $receivableExFactoryValue = collect($receivableExFactoryData)->sum('value');
         // dd($receivableExFactoryData);
@@ -4468,13 +4492,35 @@ class ManagementReportBuilderController extends Controller
 
     public function summaryExfactoryData($data, $qty_column, $value_column)
     {
-        return collect($data)->groupBy('po_ex_month', true)
-            ->map(function($q, $ym)use($qty_column, $value_column){
-                return (object)[
-                    'year_month' => date('Y-m-d', strtotime($ym.'-01')),
-                    'qty' => $q->sum($qty_column)??0,
-                    'value' => $q->sum($value_column)
-                ];
+        // return collect($data)->groupBy('po_ex_month', true)
+        //     ->map(function($q, $ym)use($qty_column, $value_column){
+        //         return (object)[
+        //             'year_month' => date('Y-m-d', strtotime($ym.'-01')),
+        //             'qty' => $q->sum($qty_column)??0,
+        //             'value' => $q->sum($value_column)
+        //         ];
+        //     })->values();
+
+        return collect($data)->groupBy('po_ex_month')->map(function($m,$key) use($qty_column, $value_column) {
+                $month = (Object)[];
+                $month->month =  date('M-y',strtotime($key));
+                $month->units = collect($m)->groupBy('unit')->map(function($u,$ukey) use($qty_column, $value_column) {
+                    $unit = (Object)[];
+                    $unit->unit = $ukey;
+                    $unit->unit_id = collect($u)->first()->unit_id;
+                    // $unit->orders  = $u;
+                    $unit->buyers    = collect($u)->groupBy('buyer')->map(function($b,$bkey) use($qty_column, $value_column){
+                        return (Object)['buyer' => $bkey,'qty' => collect($b)->sum($qty_column)];
+                    })->values()->sortBy('qty');
+                    $unit->total    = collect($u)->count();
+                    $unit->qty    = collect($u)->sum($qty_column);
+                    $unit->value  = number_format(collect($u)->sum($value_column),2,'.','');
+                    return $unit;
+                })->values()->sortBy('unit_id');
+                $month->total    = collect($month->units)->sum('total');
+                $month->qty    = collect($month->units)->sum('qty');
+                $month->value  = number_format(collect($month->units)->sum('value'),2,'.','');
+                return $month;
             })->values();
     }
 

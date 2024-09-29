@@ -753,7 +753,7 @@ class ReportBuilderController extends Controller
                                 ->leftJoin('mr_supplier AS sp', 'g.mr_supplier_id', 'sp.sup_id')
                                 ->leftJoin('uom AS um', 'g.pkg_uom_id', 'um.id')
                                 ->select('g.id','g.challan_no','g.stl_description','g.construction', 'g.direct_status', 'g.d_gate_in_master_id',
-                                'g.inv_no','s.stl_no','b.b_shortname','sp.sup_name',
+                                'g.inv_no','s.stl_no','b.b_shortname','sp.sup_name','g.package',
                                 'um.measurement_short_name as uom','g.direct_status','g.import_master_id')
                                 ->where([['g.id',$gi_id],['g.mr_cat_id',1]])
                                 ->first();
@@ -811,8 +811,10 @@ class ReportBuilderController extends Controller
                                 ->where([['f.gi_id', $gi_id],['f.unit_id',$unit_id]])
                                 ->when($from_date && $to_date,function($q) use ($from_date,$to_date){
                                     $q->whereBetween('f.fp_date',[$from_date,$to_date]);
-                                })
-                                ->when(isset($input['clr_id']), function ($q) use ($input) {
+                                });
+        $inspection_master->total_yds = number_format($fabric_inspection->get()->sum('act_yds'),2,'.','');
+        $inspection_master->total_rolls = $fabric_inspection->get()->count();
+        $fabric_inspection = $fabric_inspection->when(isset($input['clr_id']), function ($q) use ($input) {
                                     $q->where('c.pm_clr_id', $input['clr_id']);
                                 })
                                 ->when(isset($input['art_id']) && $input['art_id'] != '', function ($q) use ($input) {
@@ -820,12 +822,9 @@ class ReportBuilderController extends Controller
                                 });
         if (isset($input['clr_id'])) {
             $colorWiseRollCount = $fabric_inspection->get()->count();
-            $colorWiseYds = collect($fabric_inspection->get())->sum('inv_yds');
+            $colorWiseYds = number_format(collect($fabric_inspection->get())->sum('inv_yds'),2,'.','');
         }
 
-        $inspection_master->total_yds = number_format($fabric_inspection->get()->sum('act_yds'),2,'.','');
-
-        $inspection_master->total_rolls = $fabric_inspection->get()->count();
         $fabric_inspection = $fabric_inspection->where('f.fp_status', 1)->orderBy('f.fp_date', 'ASC')->get();
 
         $inspection_master->total_inspected_yds = collect($fabric_inspection)->sum('act_yds');
@@ -1314,7 +1313,7 @@ class ReportBuilderController extends Controller
             if (!isset($input['unit'])) {
                 throw new UserDisplayableException('Please mention at least one unit');
             }
-    
+
             if (!isset($input['challans']) && !isset($input['order_id'])) {
                 throw new UserDisplayableException('Please mention either challan no or order');
             }
@@ -1322,33 +1321,33 @@ class ReportBuilderController extends Controller
             $query = DB::table('mbm_store_inventory.gate_in as g')
                 ->select('g.challan_no', 'g.inv_no', 'g.package', 'f.roll_no', 'f.order_id', 'f.aw_clr_id', 'f.aw_clr_name', 'f.aw_clr_addt_name', 'f.art_id', 'f.inv_yds', 'f.shade', 'f.shrinkage_group', DB::raw("CONCAT_WS('-', g.id, f.order_id, f.aw_clr_id, f.art_id) as goca"), DB::raw("CONCAT_WS('-', f.order_id, f.aw_clr_id, f.art_id) as oca"))
                 ->leftJoin('mbm_store_inventory.fabric_color_rolls as f', 'f.gi_id', 'g.id');
-                
+
             if (isset($input['challans'])) {
                 $query = $query->where('g.id', $input['challans']);
             }
-    
+
             if (isset($input['order_id'])) {
                 $query = $query->where('f.order_id', $input['order_id']);
             }
-    
+
             // if ($input['from_date'] && $input['to_date']) {
             //     $query = $query->where('f.created_at', [$input['from_date'] && $input['to_date']]);
             // }
-    
+
             $pendingRolls = $query->whereIn('f.unit_id', $input['unit'])->get();
-            
+
             // dump("initial: ", $pendingRolls->groupBy('oca'));
             $rolls = $pendingRolls->pluck('roll_no')->unique()->toArray();
             $orders = $pendingRolls->pluck('order_id')->unique()->toArray();
             // dd($rolls);
-    
+
             $inv = DB::table("mbm_store_inventory.st_inventory as i")
                 ->select("g.id", "i.roll", "i.clr_id", "i.style_id", "i.buyer_id", "i.order_id", "i.qty", "i.art_id", DB::raw("CONCAT_WS('-', g.id, i.order_id, i.clr_id, i.art_id) as goca"), DB::raw("CONCAT_WS('-', i.order_id, i.clr_id, i.art_id) as oca"), 'i.created_by', 'i.created_at')
                 ->leftJoin('mbm_store_inventory.gate_in as g', 'g.challan_no', 'i.challan_no')
                 ->whereIn('roll', $rolls)->get()->groupBy('oca');
             // allocation date check
             // dump('inv: ', $inv);
-    
+
             $requisitions = DB::table("mbm_store_inventory.st_requisition as r")
                 ->select('r.order_id', 'd.qty', 'd.clr_id', 'd.art_id', 'r.approve_by', DB::raw("CONCAT_WS('-', r.order_id, d.clr_id, d.art_id) as oca"))
                 ->leftJoin("mbm_store_inventory.st_requisition_details as d", "d.requisition_id", "r.id")
@@ -1356,27 +1355,27 @@ class ReportBuilderController extends Controller
                 ->where('r.unit_id', $input['unit'])
                 ->whereIn('r.order_id', $orders)
                 ->get()->groupBy('oca');
-    
+
             // dump('req: ', $requisitions);
-        
+
             $issues = DB::table("mbm_store_inventory.st_issue as i")
                 ->select("issue_qty as qty", "d.order_id", "d.clr_id", "d.qty", 'i.ref_order_id', DB::raw("CONCAT_WS('-', d.order_id, d.clr_id) as oc"))
                 ->leftJoin('mbm_store_inventory.st_issue_details as d', 'd.issue_id', 'i.id')
                 ->whereIn('d.order_id', $orders)
                 ->whereIn('i.unit_id', $input['unit'])->get()->groupBy('oc');
-    
+
             // dd(DB::getQueryLog());
             // dump('issue: ', $issues);
             $orders = order_by_id();
             $articles = article_by_id();
-    
+
             $data = [];
             // dump($pendingRolls->groupBy('oca')->count());
             // $invOca = $inv->groupBy('oca');
-    
+
             $users = [];
             $pendingRolls->groupBy('oca')->map(function ($pOca) use (&$data, $inv, $requisitions, $issues, $orders, $articles, &$users) {
-                
+
                 $_data = $pOca->first();
                 // $pOca->first();
                 $_data->total_yds = (float)$pOca->sum('inv_yds');
@@ -1396,11 +1395,11 @@ class ReportBuilderController extends Controller
                 $_data->ref_order = isset($issues[$_data->order_id . '-' . $_data->aw_clr_id]) && isset($orders[$issues[$_data->order_id . '-' . $_data->aw_clr_id]->first()->ref_order_id]) ? $orders[$issues[$_data->order_id . '-' . $_data->aw_clr_id]->first()->ref_order_id]['order_code'] : '';
                 $_data->article = isset($articles[$_data->art_id]) ? $articles[$_data->art_id]->art_name : '';
                 $_data->inv_percent = $_data->total_yds > 0 ? 100 - (($_data->total_yds - $_data->inventory) / $_data->total_yds) * 100 : 0;
-    
+
                 $_data->req_percent = $_data->inventory > 0 ? 100 - (($_data->inventory - $_data->req_qty) / $_data->inventory) * 100 : 0;
-    
+
                 $_data->iss_percent = $_data->req_qty > 0 ? 100 - (($_data->req_qty - $_data->issue_qty) / $_data->req_qty) * 100 : 0;
-    
+
                 if (!array_search($approvedBy, $users)) {
                     $users[] = $approvedBy;
                 }
@@ -1413,24 +1412,24 @@ class ReportBuilderController extends Controller
                 unset($_data->goca);
                 unset($_data->shade);
                 unset($_data->shrinkage_group);
-    
+
                 $data[] = $_data;
                 // dd($issues[$_data->order_id . '-' . $_data->aw_clr_id], $_data);
             });
             $users = DB::table('users')->select('name', 'id')->whereIn('id', $users)->get()->keyBy('id');
-    
+
             $data = collect($data)->map(function ($_data) use ($users) {
                 $_data->inv_created_by = isset($users[$_data->inv_created_by]) ? $users[$_data->inv_created_by]->name : '';
                 $_data->cat_approved_by = isset($users[$_data->cat_approved_by]) ? $users[$_data->cat_approved_by]->name : '';
-    
+
                 return $_data;
             });
-    
+
             return $data;
         } catch (Exception $exception) {
             return response()->json(['message' => $exception->getMessage(), 'status' => 'error'], 400);
         }
-        
+
     }
 
 

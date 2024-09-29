@@ -813,7 +813,7 @@ class ReportBuilderController extends Controller
                                     $q->whereBetween('f.fp_date',[$from_date,$to_date]);
                                 });
         $inspection_master->total_yds = number_format($fabric_inspection->get()->sum('act_yds'),2,'.','');
-        $inspection_master->total_rolls = $fabric_inspection->get()->count();
+
         $fabric_inspection = $fabric_inspection->when(isset($input['clr_id']), function ($q) use ($input) {
                                     $q->where('c.pm_clr_id', $input['clr_id']);
                                 })
@@ -824,6 +824,7 @@ class ReportBuilderController extends Controller
             $colorWiseRollCount = $fabric_inspection->get()->count();
             $colorWiseYds = number_format(collect($fabric_inspection->get())->sum('inv_yds'),2,'.','');
         }
+        $inspection_master->total_rolls = $fabric_inspection->get()->count();
 
         $fabric_inspection = $fabric_inspection->where('f.fp_status', 1)->orderBy('f.fp_date', 'ASC')->get();
 

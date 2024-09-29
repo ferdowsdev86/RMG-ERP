@@ -1382,13 +1382,15 @@ class ReportBuilderController extends Controller
                 throw new UserDisplayableException('Please mention at least one unit');
             }
     
-            if (!isset($input['challans']) && !isset($input['order_id'])) {
-                throw new UserDisplayableException('Please mention either challan no or order');
-            }
+            // if (!isset($input['challans']) && !isset($input['order_id'])) {
+            //     throw new UserDisplayableException('Please mention either challan no or order');
+            // }
 
+            DB::enableQueryLog();
             $query = DB::table('mbm_store_inventory.gate_in as g')
-                ->select('g.challan_no', 'g.inv_no', 'g.package', 'f.roll_no', 'f.order_id', 'f.aw_clr_id', 'f.aw_clr_name', 'f.aw_clr_addt_name', 'f.art_id', 'f.inv_yds', 'f.shade', 'f.shrinkage_group', DB::raw("CONCAT_WS('-', g.id, f.order_id, f.aw_clr_id, f.art_id) as goca"), DB::raw("CONCAT_WS('-', f.order_id, f.aw_clr_id, f.art_id) as oca"))
-                ->leftJoin('mbm_store_inventory.fabric_color_rolls as f', 'f.gi_id', 'g.id');
+                ->select('f.unit_id', 'g.challan_no', 'g.inv_no', 'g.package', 'f.roll_no', 'f.order_id', 'o.order_code as order', 'f.aw_clr_id', 'f.aw_clr_name', 'f.aw_clr_addt_name', 'f.art_id', 'f.inv_yds', 'f.shade', 'f.shrinkage_group', DB::raw("CONCAT_WS('-', g.id, f.order_id, f.aw_clr_id, f.art_id) as goca"), DB::raw("CONCAT_WS('-', f.order_id, f.aw_clr_id, f.art_id) as oca"))
+                ->leftJoin('mbm_store_inventory.fabric_color_rolls as f', 'f.gi_id', 'g.id')
+                ->leftJoin('mr_order_entry as o', 'o.order_id', 'f.order_id');
                 
             if (isset($input['challans'])) {
                 $query = $query->where('g.id', $input['challans']);
@@ -1398,23 +1400,24 @@ class ReportBuilderController extends Controller
                 $query = $query->where('f.order_id', $input['order_id']);
             }
     
-            // if ($input['from_date'] && $input['to_date']) {
-            //     $query = $query->where('f.created_at', [$input['from_date'] && $input['to_date']]);
-            // }
+            if ($input['from_date'] && $input['to_date']) {
+                $query = $query->whereBetween('g.created_at', [$input['from_date'], $input['to_date']]);
+            }
     
-            $pendingRolls = $query->whereIn('f.unit_id', $input['unit'])->get();
-            
-            // dump("initial: ", $pendingRolls->groupBy('oca'));
+            $pendingRolls = $query->whereIn('f.unit_id', $input['unit'])->orderBy('f.unit_id')->get();
+     
             $rolls = $pendingRolls->pluck('roll_no')->unique()->toArray();
             $orders = $pendingRolls->pluck('order_id')->unique()->toArray();
-            // dd($rolls);
     
             $inv = DB::table("mbm_store_inventory.st_inventory as i")
                 ->select("g.id", "i.roll", "i.clr_id", "i.style_id", "i.buyer_id", "i.order_id", "i.qty", "i.art_id", DB::raw("CONCAT_WS('-', g.id, i.order_id, i.clr_id, i.art_id) as goca"), DB::raw("CONCAT_WS('-', i.order_id, i.clr_id, i.art_id) as oca"), 'i.created_by', 'i.created_at')
-                ->leftJoin('mbm_store_inventory.gate_in as g', 'g.challan_no', 'i.challan_no')
-                ->whereIn('roll', $rolls)->get()->groupBy('oca');
-            // allocation date check
-            // dump('inv: ', $inv);
+                ->leftJoin('mbm_store_inventory.gate_in as g', 'g.challan_no', 'i.challan_no');
+
+            if ($input['inv_from_date'] && $input['inv_to_date']) {
+                $inv = $inv->whereBetween('i.created_at', [$input['inv_from_date'], $input['inv_to_date']]);
+            }
+
+            $inv = $inv->whereIn('roll', $rolls)->get()->groupBy('oca');
     
             $requisitions = DB::table("mbm_store_inventory.st_requisition as r")
                 ->select('r.order_id', 'd.qty', 'd.clr_id', 'd.art_id', 'r.approve_by', DB::raw("CONCAT_WS('-', r.order_id, d.clr_id, d.art_id) as oca"))
@@ -1423,44 +1426,43 @@ class ReportBuilderController extends Controller
                 ->where('r.unit_id', $input['unit'])
                 ->whereIn('r.order_id', $orders)
                 ->get()->groupBy('oca');
-    
-            // dump('req: ', $requisitions);
         
             $issues = DB::table("mbm_store_inventory.st_issue as i")
-                ->select("issue_qty as qty", "d.order_id", "d.clr_id", "d.qty", 'i.ref_order_id', DB::raw("CONCAT_WS('-', d.order_id, d.clr_id) as oc"))
+                ->select("issue_qty as qty", "d.order_id", "d.clr_id", "d.qty", 'o.order_code as ref_order', DB::raw("CONCAT_WS('-', d.order_id, d.clr_id) as oc"))
                 ->leftJoin('mbm_store_inventory.st_issue_details as d', 'd.issue_id', 'i.id')
+                ->leftJoin('mr_order_entry as o', 'o.order_id', 'i.ref_order_id')
                 ->whereIn('d.order_id', $orders)
                 ->whereIn('i.unit_id', $input['unit'])->get()->groupBy('oc');
     
-            // dd(DB::getQueryLog());
-            // dump('issue: ', $issues);
-            $orders = order_by_id();
             $articles = article_by_id();
+            $units = unit_by_id();
+            // dd($units);
     
             $data = [];
-            // dump($pendingRolls->groupBy('oca')->count());
-            // $invOca = $inv->groupBy('oca');
     
             $users = [];
-            $pendingRolls->groupBy('oca')->map(function ($pOca) use (&$data, $inv, $requisitions, $issues, $orders, $articles, &$users) {
+            $pendingRolls->groupBy('oca')->map(function ($pOca) use (&$data, $inv, $requisitions, $issues, $articles, &$users, $units) {
                 
                 $_data = $pOca->first();
                 // $pOca->first();
+                $_data->unit = $units[$_data->unit_id]['hr_unit_short_name'];
                 $_data->total_yds = (float)$pOca->sum('inv_yds');
                 $_data->total_roll_count = $pOca->count();
+                $_data->is_inventory = isset($inv[$_data->oca]);
                 $_data->inventory = isset($inv[$_data->oca]) ? (float)$inv[$_data->oca]->sum('qty') : 0;
                 $_data->inv_created_by = isset($inv[$_data->oca]) ? $inv[$_data->oca]->first()->created_by : 0;
                 $_data->inv_created_at = isset($inv[$_data->oca]) ? $inv[$_data->oca]->first()->created_at : 0;
                 if (!array_search($_data->inv_created_by, $users)) {
                     $users[] = $_data->inv_created_by;
                 }
+                $_data->is_requisition = isset($requisitions[$_data->oca]);
                 $_data->req_qty = isset($requisitions[$_data->oca]) ? (float)$requisitions[$_data->oca]->sum('qty') : 0;
                 $approvedBy = isset($requisitions[$_data->oca]) ? $requisitions[$_data->oca]->first()->approve_by : 'no';
                 $_data->cat_approved_by = isset($requisitions[$_data->oca]) ? $requisitions[$_data->oca]->first()->approve_by : '';
                 $_data->cad_approved = $approvedBy ? 'yes' : 'no';
+                $_data->is_issue = isset($issues[$_data->order_id . '-' . $_data->aw_clr_id]);
                 $_data->issue_qty = isset($issues[$_data->order_id . '-' . $_data->aw_clr_id]) ? (float)$issues[$_data->order_id . '-' . $_data->aw_clr_id]->first()->qty : 0;
-                $_data->order = isset($orders[$_data->order_id]) ? $orders[$_data->order_id]['order_code'] : '';
-                $_data->ref_order = isset($issues[$_data->order_id . '-' . $_data->aw_clr_id]) && isset($orders[$issues[$_data->order_id . '-' . $_data->aw_clr_id]->first()->ref_order_id]) ? $orders[$issues[$_data->order_id . '-' . $_data->aw_clr_id]->first()->ref_order_id]['order_code'] : '';
+                // $_data->ref_order = isset($issues[$_data->order_id . '-' . $_data->aw_clr_id]) && isset($orderFromDb[$issues[$_data->order_id . '-' . $_data->aw_clr_id]->first()->ref_order_id]) ? $orderFromDb[$issues[$_data->order_id . '-' . $_data->aw_clr_id]->first()->ref_order_id]['order_code'] : '';
                 $_data->article = isset($articles[$_data->art_id]) ? $articles[$_data->art_id]->art_name : '';
                 $_data->inv_percent = $_data->total_yds > 0 ? 100 - (($_data->total_yds - $_data->inventory) / $_data->total_yds) * 100 : 0;
     
@@ -1471,8 +1473,9 @@ class ReportBuilderController extends Controller
                 if (!array_search($approvedBy, $users)) {
                     $users[] = $approvedBy;
                 }
+                unset($_data->unit_id);
                 unset($_data->roll_no);
-                unset($_data->order_id);
+                // unset($_data->order_id);
                 unset($_data->aw_clr_id);
                 unset($_data->art_id);
                 unset($_data->inv_yds);
@@ -1484,6 +1487,7 @@ class ReportBuilderController extends Controller
                 $data[] = $_data;
                 // dd($issues[$_data->order_id . '-' . $_data->aw_clr_id], $_data);
             });
+            unset($pendingRolls);
             $users = DB::table('users')->select('name', 'id')->whereIn('id', $users)->get()->keyBy('id');
     
             $data = collect($data)->map(function ($_data) use ($users) {
@@ -1492,6 +1496,29 @@ class ReportBuilderController extends Controller
     
                 return $_data;
             });
+    
+            if (isset($input['type'])) {
+                if ($input['type'] == 'not-inventory') {
+                    $data = $data->filter(function ($_data) {
+                        return $_data->is_inventory == false;
+                    })->values();
+                }
+                if ($input['type'] == 'not-requisition') {
+                    $data = $data->filter(function ($_data) {
+                        return $_data->is_requisition == false;
+                    })->values();
+                }
+                if ($input['type'] == 'not-issue') {
+                    $data = $data->filter(function ($_data) {
+                        return $_data->is_issue == false;
+                    })->values();
+                }
+            }
+
+            // sorting
+            // $fieldsToSortBy = ['unit', 'is_inventory', 'is_requisition', 'is_issue'];
+
+            
     
             return $data;
         } catch (Exception $exception) {

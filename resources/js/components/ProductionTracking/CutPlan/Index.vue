@@ -390,9 +390,9 @@
                                                         <th class="text-center sticky-head1" colspan="2"><b>Country</b></th>
                                                     </tr>
                                                 </thead>
-                                                <tbody is="draggable" :list="fields.po_sizes" v-bind:element="'tbody'" :options="{ handle: '.drag-handle' }" v-on:move="rowMoved">
+                                                <tbody is="draggable" :list="fields.po_sizes" v-bind:element="'tbody'" :options="{ handle: '.drag-handle' }" v-on:move="rowMoved" :move="checkMove">
                                                     <template v-if="Object.values(fields.po_sizes).length > 0">
-                                                        <tr v-for="(item,i) in Object.values(fields.po_sizes)" :key="i" class="drag-handle" style="cursor:grabbing;">
+                                                        <tr v-for="(item,i) in Object.values(fields.po_sizes)" :key="i" class="drag-handle" :class="{ 'no-drag': item.fixed }" style="cursor:grabbing;">
                                                             <td colspan="2" class="text-center">{{ i+1 }}</td>
                                                             <td>{{ item.ref_po_no != null?item.ref_po_no:item.po_no }}</td>
                                                             <td v-for="(size,j) in item.sizes" :key="i+'_'+j" class="text-center" :style="parseInt(size.size_qty) === 0 ? 'background:#ffbaba;' : ''">{{ size.size_qty }}</td>
@@ -1201,12 +1201,12 @@ export default {
                     st.st_total_cut_qty = st.st_max_cut_qty;
                     // console.log(st.st_total_cut_qty,st.st_max_cut_qty);
                 }else{
-                    if(parseInt(st.st_total_plies) > parseInt(this.markerData.remaining_plies))
-                    {
-                        $.notify('Marker plies must be less than or equal to remaining marker plies','error');
-                        st.st_total_plies = '';
+                    // if(parseInt(st.st_total_plies) > parseInt(this.markerData.remaining_plies))
+                    // {
+                    //     $.notify('Marker plies must be less than or equal to remaining marker plies','error');
+                    //     st.st_total_plies = '';
 
-                    }else{
+                    // }else{
                         // Object.values(st.sizes).forEach(item => {
                         //     if((item.cut_qty) > 0)
                         //     {
@@ -1328,7 +1328,7 @@ export default {
                             }
 
                         });
-                    }
+                    // }
                 }
             }, 800);
         },
@@ -1471,6 +1471,7 @@ export default {
                                 this.fields.size_category = res.data.size_category;
                                 this.fields.size_colspan = res.data.size_colspan;
                                 this.markerModal = false;
+                                this.refreshStatement();
                             })
                             .catch(err => console.log(err));
                         this.calculateConsumption();
@@ -2640,6 +2641,28 @@ export default {
         rowMoved(change){
             console.log(change);
         },
+        checkMove(evt) {
+            // Check if both dragged and related elements exist
+            const draggedItem = evt.draggedContext?.element;
+            const targetItem = evt.relatedContext?.element;
+
+            // Prevent if draggedItem or targetItem is undefined
+            if (!draggedItem || !targetItem) {
+              return false;
+            }
+
+            // Prevent dragging a fixed row
+            if (draggedItem.fixed) {
+              return false;
+            }
+
+            // Prevent dropping on a fixed row
+            if (targetItem.fixed) {
+              return false;
+            }
+
+            return true; // Allow move for non-fixed rows
+        },
         StatementEntry(data)
         {
 
@@ -2777,7 +2800,7 @@ export default {
                             result[sizeIndex] = currentOrderQtySum + parseInt(size.size_qty,10);
                             return result;
                         }, {});
-                    // this.callSummedMarker();
+                    this.callSummedMarker();
                     this.loading = false;
                 })
                 .catch(err => console.log(err));
@@ -3320,5 +3343,9 @@ table.c-table thead th span{
 }
 .back-success{
     background:#bce5ad;
+}
+.no-drag {
+  cursor: not-allowed !important;
+  background-color: #f5f5f5;
 }
 </style>

@@ -132,12 +132,11 @@
                                                 <td style="font-size: 6.5pt;white-space: nowrap;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.total_yds }} Yds</td>
                                                 <td style="font-size: 6.5pt;white-space: nowrap;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Sample Roll</b></td>
                                                 <td style="font-size: 6.5pt;white-space: nowrap;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.total_inspected_rolls }} Rolls {{ sampleLength }} Yds</td>
-                                                <td style="font-size: 6.5pt;white-space: nowrap;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Defect Point/100sq. yds</b></td>
-                                                <td style="font-size: 6.5pt;white-space: nowrap;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.total_point }}%</td>
+                                                <td style="font-size: 6.5pt;white-space: nowrap;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Package Qty</b></td>
+                                                <td style="font-size: 6.5pt;white-space: nowrap;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.package }}</td>
                                                 <template v-if="getData.input.clr_id">
                                                     <td style="font-size: 6.5pt;white-space: nowrap;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Color Wise Yds </b></td>
                                                     <td style="font-size: 6.5pt;white-space: nowrap; font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: {{ getData.color_wise_yds }} Yds</td>
-
                                                 </template>
                                                 <template v-else>
                                                     <td colspan="2"></td>

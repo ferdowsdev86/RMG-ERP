@@ -3859,7 +3859,6 @@ class ManagementReportBuilderController extends Controller
 
 
         $data['master_data'] = collect($master_data)->groupBy('po_id')->map(function($q) use ($banks,$files,$order_sales_contracts,$units, $from_date, $to_date){
-
             $po = $q->first();
             $contract_no = isset($order_sales_contracts[$po->order_id]) ? $order_sales_contracts[$po->order_id][0]->lc_contract_no : null;
             $file_id = isset($order_sales_contracts[$po->order_id]) ? $order_sales_contracts[$po->order_id][0]->file_id : null;
@@ -3902,8 +3901,15 @@ class ManagementReportBuilderController extends Controller
             $po_data->rim_value = $po->rim_value;
             $po_data->total_invoice_qty = $po->total_invoice_qty;
             $po_data->invoice_value = $po->invoice_value;
-            $po_data->bl_expected_dt = $po->bl_expected_dt;
-            $po_data->invoice_expected_dt = $po->invoice_expected_dt;
+            if($q->where('export_master_id','<>',0)->count() > 1)
+            {
+                $po_data->bl_expected_dt = collect($q)->whereBetween('bl_expected_dt',[$from_date,$to_date])->first()->bl_expected_dt ?? $po->bl_expected_dt;
+                $po_data->invoice_expected_dt = collect($q)->whereBetween('invoice_expected_dt',[$from_date,$to_date])->first()->invoice_expected_dt ?? $po->invoice_expected_dt;
+            }else{
+                $po_data->bl_expected_dt = $po->bl_expected_dt;
+                $po_data->invoice_expected_dt = $po->invoice_expected_dt;
+            }
+
             if($po_data->rdt)
             {
                 $po_data->status = 'Received';
@@ -4006,7 +4012,7 @@ class ManagementReportBuilderController extends Controller
         $remainingPoValue = $remainingPoData->sum('po_value')??0;
 
         $exportPo = collect($data['master_data'])->whereBetween('invoice_expected_dt', [$from_date,$to_date]);
-        // dd($exportPo);
+        // dd(collect($data['master_data'])->whereIn('po_id', ["32377","31292","32256"]), $exportPo->whereIn('po_id', ["32377","31292","32256"]));
         $excessQty = $exportPo->where('check_qty', '<', 0)->sum('excess_qty');
         $shortQty = $exportPo->where('check_qty', '>', 0)->sum('short_qty');
         $shortValue = $exportPo->where('check_qty', '>', 0)->sum('short_value');

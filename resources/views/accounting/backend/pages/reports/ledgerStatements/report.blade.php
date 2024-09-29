@@ -15,7 +15,7 @@
         <th colspan="3">Ledger</th>
         <th>From</th>
         <th>To</th>
-        <th class="text-right">Opening Balance</th>
+        <th></th>
     </tr>
     <tr>
         <td colspan="3">{{ '['.$account->accountGroup->code.'] '.$account->accountGroup->name }}</td>
@@ -23,10 +23,10 @@
         <td>{{ $from }}</td>
         <td>{{ $to }}</td>
         <td class="text-right">
-            {{ @$currency->symbol }} {{ $global_balance }} {{-- @$opening_balance['balance'] --}}
+            {{-- @$currency->symbol --}} {{-- $global_balance --}} {{-- @$opening_balance['balance'] --}}
         </td>
     </tr>
-    <tr>
+    <tr class="text-center">
         <td style="width: 5%"><strong>Date</strong></td>
         <td style="width: 8%"><strong>Cost Center</strong></td>
         <!-- <td style="width: 8%"><strong>Unit</strong></td> -->
@@ -41,27 +41,23 @@
         <td style="width: 9%" class="text-right"><strong>Credit ({{ @$currency->code }})</strong></td>
         <td style="width: 14%" class="text-right"><strong>Closing Balance ({{ @$currency->code }})</strong></td>
     </tr>
-    
+    <tr>
+        <td style="width: 8%" colspan="6" class="text-right"><strong>Opening Balance</strong></td>
+        <td style="width: 9%" class="text-right"><strong> {{ $global_balance > 0 ? $global_balance : '' }}</strong></td>
+        <td style="width: 9%" class="text-right"><strong> {{ $global_balance < 0 ? -$global_balance : '' }}</strong></td>
+        <td style="width: 14%" class="text-right"><strong></strong></td>
+    </tr>    
     @php $grand_debit = $grand_credit = 0; @endphp
     @if(isset($entries[0]))    
     @for($i = 0; $i < count($unit_ids); $i++)
         @php
             $total_debit = 0;
             $total_credit = 0;
-            $closing_balance = 0; //@$opening_balance['balance'];                
+            $closing_balance = 0; //@$opening_balance['balance']; 
+            $unit_taken = 0; 
         @endphp
-        <tr>
-            <td colspan="9">
-            @foreach($units as $unit_name)
-                @if($unit_ids[$i] == $unit_name->hr_unit_id)
-                    <h4 class="py-2 font-weight-bold">
-                        {{ $unit_name->hr_unit_name }}
-                    </h4>
-                @endif
-            @endforeach
-            </td>
-        </tr>    
-    @foreach($entries as $key => $entry)        
+    @foreach($entries as $key => $entry)
+    
     @if($entry->items[0]->costCentre->hr_unit_id == $unit_ids[$i])
     @php
         $debit = 0;
@@ -84,7 +80,21 @@
         $total_credit += ($credit > 0 ? $credit*$exchangeRate : 0);
 
         $closing_balance = ($closing_balance+(($debit > 0 ? $debit*$exchangeRate : 0)-($credit > 0 ? $credit*$exchangeRate : 0)));
+        
     @endphp
+
+    @foreach($units as $unit_name)
+        @if($entry->items[0]->costCentre->hr_unit_id == $unit_name->hr_unit_id && !$unit_taken)
+    <tr class="bg-aliceblue">
+        <td colspan="9">
+            <h4 class="py-2 font-weight-bold">
+                {{ $unit_name->hr_unit_name }}
+            </h4>
+        </td>
+    </tr>
+        @php $unit_taken = 1; @endphp
+        @endif
+    @endforeach
     <tr>
         <td>{{ $entry->date }}</td>
         <td>{{ $item->costCentre->name }}<br>[{{ $item->costCentre->code }}]</td>
@@ -112,6 +122,7 @@
     </tr>
     @endif        
     @endforeach
+    @if($unit_taken)
     @php 
     $global_balance += $closing_balance; 
     $grand_debit += $total_debit > 0 ? $total_debit : 0;
@@ -123,7 +134,8 @@
         <td class="text-right"><strong>{{ $total_credit > 0 ? systemMoneyFormat($total_credit) : '' }}</strong></td>
         <td class="text-right"><strong>{{ systemMoneyFormat($closing_balance) }}</strong></td>
     </tr>
-    @endfor
+    @endif
+    @endfor    
     @endif
     
     <tr>
@@ -134,12 +146,16 @@
     </tr>
     <tr>
         <td colspan="6" class="text-right"><strong>Closing Balance</strong></td>
+        <td class="text-right"><strong>{{ $global_balance > 0 ? $global_balance : '' }}</strong></td>
+        <td class="text-right"><strong>{{ $global_balance < 0 ? -$global_balance : '' }}</strong></td>
         <td></td>
-        <td></td>
-        <td class="text-right"><strong>{{ systemMoneyFormat($global_balance) }}</strong></td>
     </tr>
 </table>
-
+<style>
+.bg-aliceblue{
+    background: aliceblue;
+}
+</style>
 <script type="text/javascript">
     console.log("{{ $pdf_link }}");
     $("#ledger_report_pdf").attr("href", "<?=$pdf_link;?>");

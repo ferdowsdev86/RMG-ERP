@@ -368,7 +368,7 @@ function getAllGroupAndLedgers($terms = null){
     ];
 }
 
-function getAllGroupAndLedgers2($terms){
+function getAllGroupAndLedgers2($terms = null){
     $master_qry = DB::table('pms.chart_of_accounts as coa')
     ->join('pms.account_groups as ag', 'ag.id', 'coa.account_group_id')
     ->select(
@@ -376,20 +376,33 @@ function getAllGroupAndLedgers2($terms){
         'ag.name',
         'ag.code',
         'ag.parent_id',
-    )
-    ->where("coa.name", "like", "%".$terms."%")
-    ->orWhere("coa.code", "like", "%".$terms)
-    ->groupBy('coa.account_group_id')
-    ->get();
+    );
+
+    if($terms){
+        $master_qry = $master_qry->where(function($q) use ($terms){
+            $q->where("coa.name", "like", "%".$terms."%")
+            ->orWhere("coa.code", "like", "%".$terms);
+        });
+    }
+    
+    $master_qry = $master_qry->groupBy('coa.account_group_id')->get();
 
     $master_data = [];
     foreach($master_qry as $master_ftc){ 
         $coa = DB::table('pms.chart_of_accounts')
-            ->select('id', 'code', 'name')
-            ->where('account_group_id', $master_ftc->id)
-            ->where("name", "like", "%".$terms."%")
-            ->orWhere("code", "like", "%".$terms)
-            ->get()->toArray();
+            ->select(
+                'id', 'code', 'name'
+            );
+
+            if($terms){
+                $coa = $coa->where(function($q) use ($terms, $master_ftc){
+                    $q->where("account_group_id", $master_ftc->id)
+                    ->where("name", "like", "%".$terms."%")
+                    ->orWhere("code", "like", "%".$terms);
+                });
+            }
+            
+        $coa = $coa->get()->toArray();
 
         $mdata = (object) [
             'id' =>  '4.'.$master_ftc->id,

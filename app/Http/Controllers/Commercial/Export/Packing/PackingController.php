@@ -884,28 +884,28 @@ class PackingController extends Controller
                     $export_child_po_info_id = $export_child_po_info_data->id;
                     $update_data = [];
 
-                    if ($po_data->mr_buyer_b_id == '68') {
+                    // if ($po_data->mr_buyer_b_id == '68') {
                         $update_data = [
                             'lock_status' => 1,
                         ];
-                    } else {
-                        $update_data = [
-                            'cbm' => $po_data->cbm ?? null,
-                            'net_weight' => $po_data->net_weight ?? null,
-                            'gross_weight' => $po_data->gross_weight ?? null,
-                            'net_net_weight' => $po_data->net_net_weight ?? null,
-                            'inv_qty' => $total_packing_qty ?? null,
-                            'total_export_qty' => $total_packing_qty ?? null,
-                            'old_inv_qty' => $export_child_po_info_data->inv_qty ?? null,
-                            'value' => $total_packing_qty * $po_data->selling_fob ?? null,
-                            'carton_qty' => $po_data->carton_qty ?? null,
-                            'size' => $po_data->carton_size ?? null,
-                            'po_qty' => $po_data->po_qty ?? null,
-                            'lot_no' => $po_data->lot_no ?? null,
-                            'clr_code' => $po_data->po_type == 'ppk' ? $po_data->remarks : $getColor[$po_data->clr_id],
-                            'lock_status' => 1,
-                        ];
-                    }
+                    // } else {
+                    //     $update_data = [
+                    //         'cbm' => $po_data->cbm ?? null,
+                    //         'net_weight' => $po_data->net_weight ?? null,
+                    //         'gross_weight' => $po_data->gross_weight ?? null,
+                    //         'net_net_weight' => $po_data->net_net_weight ?? null,
+                    //         'inv_qty' => $total_packing_qty ?? null,
+                    //         'total_export_qty' => $total_packing_qty ?? null,
+                    //         'old_inv_qty' => $export_child_po_info_data->inv_qty ?? null,
+                    //         'value' => $total_packing_qty * $po_data->selling_fob ?? null,
+                    //         'carton_qty' => $po_data->carton_qty ?? null,
+                    //         'size' => $po_data->carton_size ?? null,
+                    //         'po_qty' => $po_data->po_qty ?? null,
+                    //         'lot_no' => $po_data->lot_no ?? null,
+                    //         'clr_code' => $po_data->po_type == 'ppk' ? $po_data->remarks : $getColor[$po_data->clr_id],
+                    //         'lock_status' => 1,
+                    //     ];
+                    // }
                     ExportChildPOInfo::findOrFail($export_child_po_info_data->id)->update($update_data);
                     if (isset($export_child_po_info_data->export_master_id) && $export_child_po_info_data->export_master_id != '0') {
                         $found_export_master_id = true;
@@ -963,9 +963,9 @@ class PackingController extends Controller
                     ->whereIn('id', $packing_data->pluck('id'))
                     ->update(['lock_status' => 1, 'export_child_po_info_id' => $export_child_po_info_id,]);
             }
-            if (!empty($export_master_ids)) {
-                ExportService::calculateExportMasterData($export_master_ids);
-            }
+            // if (!empty($export_master_ids)) {
+            //     ExportService::calculateExportMasterData($export_master_ids);
+            // }
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Successfully Sent to Commercial';

@@ -37,8 +37,6 @@ class TransferInventoryService
 
     public function dataTable($request)
     {
-        $myUnitPermissions = auth()->user()->unit_permissions();
-
         $units = Unit::get()->keyBy('hr_unit_id')->toArray();
 
         $query = DB::table('mbm_store_inventory.transfer_challans as c')
@@ -46,7 +44,8 @@ class TransferInventoryService
                 "sg.gate_in_code as source_gate_in", "sg.gate_in_code as destination_gate_in",
                 "c.from_unit_id as source_unit_id", "c.to_unit_id as destination_unit_id",
                 )
-                ->join('mbm_store_inventory.gate_in as sg', 'c.gi_id', 'sg.id');
+                ->join('mbm_store_inventory.gate_in as sg', 'c.gi_id', 'sg.id')
+                ->where('c.challan_type',1);
                 // ->join('mbm_store_inventory.gate_in as dg', 'dg.id', 'c.new_gi_id')
                 // ->where(function ($q) use ($myUnitPermissions) {
                 //     return $q->whereIn('c.from_unit_id', $myUnitPermissions);
@@ -101,7 +100,10 @@ class TransferInventoryService
 
     public function show(int $id)
     {
-        $challan = DB::table('mbm_store_inventory.transfer_challans')->where('id',$id)->first();
+        $challan = DB::table('mbm_store_inventory.transfer_challans as c')
+        ->join('mbm_store_inventory.gate_in as g','c.gi_id','g.id')
+        ->selectRaw("c.*,g.challan_no as store_challan_no,g.direct_status,g.import_master_id")
+        ->where('c.id',$id)->first();
         $challan->challan_date = date('d-M-y h:iA',strtotime($challan->challan_date));
         $challan->rolls  = collect(DB::table('mbm_store_inventory.transfer_challan_rolls as tcr')
                         ->join('mbm_store_inventory.fabric_color_rolls as fcr','tcr.fcr_id','fcr.id')
@@ -112,6 +114,36 @@ class TransferInventoryService
                         o.order_code,s.stl_no,po.po_no,tcr.inv_yds")
                         ->where('tcr.tc_id',$id)
                         ->get())->chunk(50);
+
+            if($challan->direct_status == 1)
+            {
+                $pi_data = DB::table('mbm_store_inventory.direct_gate_in_child as dgc')
+                ->join('cm_pi_master as pi','dgc.pi_id','pi.id')
+                ->join('cm_pi_details as pid','pi.id','pid.pi_id')
+                ->join('mr_order_entry as o','pid.order_id','o.order_id')
+                ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
+                ->where('dgc.gate_in_id',$challan->gi_id)
+                ->select('s.stl_no','o.order_code','pi.pi_no')
+                ->get();
+
+            }else{
+                $pi_data = DB::table('mbmcomm.import_child as ic')
+                ->join('cm_pi_master as pi','ic.cm_pi_master_id','pi.id')
+                ->join('cm_pi_details as pid','pi.id','pid.pi_id')
+                ->join('mr_order_entry as o','pid.order_id','o.order_id')
+                ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
+                ->where('ic.import_id',$challan->import_master_id)
+                ->select('s.stl_no','o.order_code','pi.pi_no')
+                ->get();
+            }
+        $roll_style = collect($challan->rolls)->pluck('stl_no')->unique()->filter();
+        if($roll_style->count() == 0)
+        {
+            $challan->stl_no = count($pi_data) > 0 ? implode(', ',collect($pi_data)->pluck('stl_no')->unique()->filter()->all()) : '';
+        }else{
+            $challan->stl_no = implode(', ',$roll_style->all());
+        }
+        $challan->pi_no  = count($pi_data) > 0 ? implode(', ',collect($pi_data)->pluck('pi_no')->unique()->filter()->all()) : '';
         return $challan;
     }
 
@@ -178,7 +210,7 @@ class TransferInventoryService
                                     ->first();
 
                     if($order_stock) {
-                        if($order_stock->qty < $stock_order->qty) {
+                        if(number_format($order_stock->qty,2,'.','') < number_format($stock_order->qty,2,'.','')) {
                             $data['message'] = "Order $order_stock->order_code transfer qty ($stock_order->qty Yds) can't be greter than stock qty ($order_stock->qty Yds)";
                             DB::rollBack();
                             return $data;
@@ -246,7 +278,7 @@ class TransferInventoryService
                 }
                 if(!isset($inspection_result_list[$value->unit_id][$value->clr_id][$value->art_id]))
                 {
-                    $inspection_result_list[$value->unit_id][$value->clr_id][$value->art_id] = $inspection_results->id;
+                    $inspection_result_list[$value->unit_id][$value->clr_id.'_'.$value->art_id] = $inspection_results->id;
                 }
             }
 
@@ -264,7 +296,7 @@ class TransferInventoryService
                         'declaration_weight' => null,'physical_weight' => null,'weight' => null,'weight_remarks' => null,
                         'fab_weight' => null,'weight_record_date' => null,'avg_shrinkage_length' => null,
                         'avg_shrinkage_width' => null,'binable' => 0,'remarks' => null,'wash_shrinkage_status' => 0,'gi_details_id' => null,
-                        'inspection_result_id' => $inspection_result_list[$request->to_unit_id][$roll->pm_clr_id][$roll->article_id]
+                        'inspection_result_id' => $inspection_result_list[$request->to_unit_id][$roll->pm_clr_id.'_'.$roll->article_id]
                     ]);
                     if($rollUpdate)
                     {
@@ -273,15 +305,13 @@ class TransferInventoryService
                 }
             }else{
 
-                foreach ($rolls as $key => $roll) {
-                    $rollUpdate = FabricColorRoll::whereIn('id',$request->rolls)->update(['unit_id' => $request->to_unit_id,'inspection_result_id' => $inspection_result_list[$request->to_unit_id][$roll->pm_clr_id][$roll->article_id]]);
-                    if($rollUpdate)
-                    {
-                        $roll_counter++;
-                    }
+                $rollUpdate = FabricColorRoll::whereIn('id',$request->rolls)->update([
+                    'unit_id' => $request->to_unit_id,'inspection_result_id' => $inspection_result_list[$request->to_unit_id][$roll->pm_clr_id.'_'.$roll->art_id]]);
+                if($rollUpdate)
+                {
+                    $roll_counter = count($request->rolls);
                 }
             }
-
             if($challan && ($roll_counter == count($request->rolls)))
             {
                 InspectionResult::whereDoesntHave('rolls')->delete();

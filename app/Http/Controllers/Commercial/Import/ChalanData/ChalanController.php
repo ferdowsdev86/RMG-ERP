@@ -927,7 +927,7 @@ class ChalanController extends Controller
                 // 'e.shipping_mode_name',
                 // 'f.short_name AS shipping_company_name',
                 'cf.file_no', 'b.mr_supplier_id','a.port_id', 'a.ship_mode_id','a.ship_company_id',
-                'a.inco_term_id',
+                'a.inco_term_id','a.packing_status','a.color_source',
                 // 'boe.control_bank_sub_date',
                 // 's.sup_name',
                 // 'inc.name as inco_term',

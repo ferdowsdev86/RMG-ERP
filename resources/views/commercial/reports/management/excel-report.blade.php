@@ -626,8 +626,8 @@
                 <td style="border: 1px solid #000;text-align: left;">{{ $po->invno }}</td>
                 <td style="border: 1px solid #000;text-align: center;">{{ $po->invdt }}</td>
                 <td style="border: 1px solid #000;">{{ $po->mbm_order }}</td>
-                <td style="border: 1px solid #000;">{{ $po->br4 ? $po->br4 : $po->febric_code }}</td>
-                <td style="border: 1px solid #000;text-align: center;">{{ $po->vsl_sail }}</td>
+                <td style="border: 1px solid #000;">{{ $po->po_no }}</td>
+                <td style="border: 1px solid #000;text-align: center;">{{ $po->bl_date }}</td>
                 <td style="border: 1px solid #000;text-align: center;">{{ $po->expected_dt }}</td>
                 <td style="border: 1px solid #000;text-align: center;{{$po->overdue_days > 15 ? 'color:red;' : ''}}">{{ $po->overdue_days }}</td>
                 <td style="border: 1px solid #000;text-align: right;">{{ $po->po_value }}</td>

@@ -173,7 +173,9 @@
                                                 </div>
 
                                             </td>
-                                            <td>{{ p.po_no }}</td>
+                                            <td>
+                                                {{ p.ref_po_no != null?p.ref_po_no:p.po_no }}
+                                            </td>
                                             <td v-for="(size,j) in p.sizes" :key="i+'mark_'+j" class="text-center" :style="parseInt(size.qty) > 0 ? 'background:#cde4cd;' : ''">
                                                 <!-- {{ parseInt(size.qty) > 0 ? size.qty : '' }} -->
                                                 <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" :title="size.shade_wise_qty" :data-original-title="size.shade_wise_qty" v-if="parseInt(size.qty) > 0">{{ size.qty }}</a>

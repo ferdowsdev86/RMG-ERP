@@ -549,7 +549,7 @@ class RollUpdateController extends Controller
             // Remove trailing commas from $giInIds and retrieve rolls
             $rolls = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
                 ->select('fcr.id as fab_id', 'fcr.unit_id', 'fcr.gi_id as gate_in_id', 'fcr.gi_details_id', 'fcr.inspection_result_id as inspection_id', 'fcr.sup_roll_no', 'fcr.roll_no', 'fcr.shrinkage_group', 'fcr.shade', 'fcr.remarks', 'fcr.aw_clr_id', 'fcr.aw_clr_name', 'fcr.aw_clr_addt_name', 'fcr.inv_width', 'fcr.inv_yds', 'fcr.stl_id', 'fcr.order_id', 'fcr.po_id', 'fcr.art_id', 'fcr.lot_no', 'fcr.group_name','fcr.act_width',
-                    'fcr.act_yds',
+                    'fcr.act_yds', 'fcr.avg_shrinkage_length', 'fcr.avg_shrinkage_width',
                     DB::raw("CONCAT(aw_clr_name, '-', IFNULL (aw_clr_addt_name, '')) as color_name")
                 )
                 ->whereIn('fcr.gi_id', $giInIds)
@@ -766,11 +766,13 @@ class RollUpdateController extends Controller
                 $p = (object)[];
                 $p->order_no = collect($q)->first()->order_no;
                 $p->clr_qty = collect($q)->first()->garment_qty;
-                $p->clr_code = $q->pluck('clr_code')->unique()->implode(',');
-                $p->shades = $q->sortBy('shade_filter')->pluck('shade_filter')->unique()->implode(',');
-                $p->shrinkages = $q->sortBy('shrinkage_filter')->pluck('shrinkage_filter')->unique()->implode(',');
+                $p->clr_code = $q->pluck('clr_code')->unique()->implode(', ');
+                $p->shades = $q->sortBy('shade_filter')->pluck('shade_filter')->unique()->implode(', ');
+                $p->shrinkages = $q->sortBy('shrinkage_filter')->pluck('shrinkage_filter')->unique()->implode(', ');
                 $p->total_yds = round($q->sum('act_yds'), 2)??0;
                 $p->total_roll = $q->count()??0;
+                $p->total_approval_yds = round($q->where('is_bin', 'Yes')->sum('act_yds'), 2)??0;
+                $p->total_approval_roll = $q->where('is_bin', 'Yes')->count()??0;
                 return $p;
             })->values();
             $result['roll_summary'] = $rollSummary;
@@ -864,6 +866,8 @@ class RollUpdateController extends Controller
                 $p->shrinkages = $q->sortBy('shrinkage_filter')->pluck('shrinkage_filter')->unique()->implode(',');
                 $p->total_yds = round($q->sum('act_yds'), 2)??0;
                 $p->total_roll = $q->count()??0;
+                $p->total_approval_yds = round($q->where('is_bin', 'Yes')->sum('act_yds'), 2)??0;
+                $p->total_approval_roll = $q->where('is_bin', 'Yes')->count()??0;
                 return $p;
             })->values();
             if(isset($filter['approved']) && $filter['approved'] != null && count($filter['approved']) > 0){

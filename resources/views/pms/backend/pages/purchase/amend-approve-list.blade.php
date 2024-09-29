@@ -104,11 +104,8 @@
                                 <th class="bg-primary text-white">Amend Date</th>
                                 <th class="bg-primary text-white">Amount</th>
                                 <th class="bg-primary text-white">Send By</th>
-                                @if(auth()->user()->hasRole('Super Admin'))
                                 <th class="bg-primary text-white">Status</th>
-                                @elseif(!auth()->user()->can('PO Amend Management Approve') && !auth()->user()->can('PO Amend HOD Approve'))
-                                <th class="bg-primary text-white">Status</th>
-                                @endif
+
                             </tr>
                         </thead>
                         <tbody>

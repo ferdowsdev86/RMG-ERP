@@ -157,6 +157,7 @@ class FourPointInspectionController extends Controller
             DB::raw("CASE WHEN m.pm_clr_addt_name IS NOT NULL THEN CONCAT(m.pm_clr_name, ' (', m.pm_clr_addt_name, ')') ELSE m.pm_clr_name END as clr_name"),
             'um.measurement_short_name as uom',
             'f.total_point','f.avg_point','g.challan_no', 'g.mr_buyer_b_id', 'g.mr_supplier_id','g.stl_description','g.construction', 'f.unit_id', 'g.pkg_uom_id',
+            'g.id as gi_id','g.direct_status','g.import_master_id',
             // 'm.width','m.weight',
             'g.inv_no', 'g.mr_style_stl_id', 'f.stl_id', 'o.order_code', 'po.po_no', 'po.remarks' ,
             DB::raw("CASE WHEN f.fp_result = '1' THEN 'Pass'  WHEN f.fp_result = '0' THEN 'Fail' ELSE '' END AS result_label"),
@@ -169,12 +170,38 @@ class FourPointInspectionController extends Controller
             if($inspection_fabrics)
             {
                 // style info
-                if($inspection_fabrics->stl_id != 0 && $inspection_fabrics->stl_id != ''){
-                    $inspection_fabrics->stl_id = $inspection_fabrics->stl_id;
+                // if($inspection_fabrics->stl_id != 0 && $inspection_fabrics->stl_id != ''){
+                //     $inspection_fabrics->stl_id = $inspection_fabrics->stl_id;
+                // }else{
+                //     $inspection_fabrics->stl_id = $inspection_fabrics->mr_style_stl_id;
+                // }
+
+                if($inspection_fabrics->direct_status == 1)
+                {
+                    $pi_data = DB::table('mbm_store_inventory.direct_gate_in_child as dgc')
+                    ->join('cm_pi_master as pi','dgc.pi_id','pi.id')
+                    ->join('cm_pi_details as pid','pi.id','pid.pi_id')
+                    ->join('mr_order_entry as o','pid.order_id','o.order_id')
+                    ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
+                    ->where('dgc.gate_in_id',$inspection_fabrics->gi_id)
+                    ->select('s.stl_no','o.order_code')
+                    ->get();
+
                 }else{
-                    $inspection_fabrics->stl_id = $inspection_fabrics->mr_style_stl_id;
+                    $pi_data = DB::table('mbmcomm.import_child as ic')
+                    ->join('cm_pi_master as pi','ic.cm_pi_master_id','pi.id')
+                    ->join('cm_pi_details as pid','pi.id','pid.pi_id')
+                    ->join('mr_order_entry as o','pid.order_id','o.order_id')
+                    ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
+                    ->where('ic.import_id',$inspection_fabrics->import_master_id)
+                    ->select('s.stl_no','o.order_code')
+                    ->get();
                 }
-                $inspection_fabrics->stl_no = DB::table('mr_style')->where('stl_id', $inspection_fabrics->stl_id)->pluck('stl_no')->first()??'';
+
+                $inspection_fabrics->stl_no = count($pi_data) > 0 ? implode(', ',collect($pi_data)->pluck('stl_no')->unique()->filter()->all()) : '';
+                $inspection_fabrics->order_code = count($pi_data) > 0 ? implode(', ',collect($pi_data)->pluck('order_code')->unique()->filter()->all()) : '';
+
+                // $inspection_fabrics->stl_no = DB::table('mr_style')->where('stl_id', $inspection_fabrics->stl_id)->pluck('stl_no')->first()??'';
 
                 $inspection_fabrics->inspection_date = $inspection_fabrics->fp_date ?? date('Y-m-d');
 
@@ -185,7 +212,8 @@ class FourPointInspectionController extends Controller
 
                 $fabric_defects = !$fabric_defects->isEmpty() ? collect($fabric_defects)->groupBy('defect_point_id')->all() : [];
 
-                $inspection_fabrics->defect_points = collect(DB::table('mbm_store_inventory.st_defect_point')->select('id','name')->where('status',1)->orderBy('serial','asc')->get())
+                $inspection_fabrics->defect_points = collect(DB::table('mbm_store_inventory.st_defect_point')->select('id','name')->where('status',1)
+                ->where('unit_id','LIKE',"%".auth()->user()->employee->as_unit_id."%")->orderBy('serial','asc')->get())
                 ->map(function($q) use ($fabric_defects,$inspection_fabrics){
                     $fd = (object)[];
                     $fd->defect_name = $q->name;

@@ -45,8 +45,6 @@
 
         function loadReport(form, button){
             $('#report_type').val('report');
-            console.log(form.serializeArray());
-
             button.prop('disabled', true).html('<i class="las la-spinner"></i>&nbsp;Please Wait...');
             $('.report-view').html('<h3 class="text-center"><strong>Please Wait...</strong></h3>').show();
             $.ajax({

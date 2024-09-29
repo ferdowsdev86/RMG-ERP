@@ -96,7 +96,11 @@
                             <tr>
                                 <td style="font-weight: 800;">
                                     Challan No :
-                                    {{ item.gate_in_challan }}
+                                    {{ item.challan_no }}
+                                </td>
+                                <td style="font-weight: 800;">
+                                    Transferred Challan No :
+                                    {{ item.store_challan_no }}
                                 </td>
                                 <td>
                                     Driver Name :
@@ -131,6 +135,17 @@
                                     {{ item.vehicle_no }}
                                 </td>
                             </tr>
+                            <tr>
+                                <td>
+                                    PI No. :
+                                    {{ item.pi_no }}
+                                </td>
+
+                                <td colspan="2">
+                                    Style No. :
+                                    {{ item.stl_no }}
+                                </td>
+                            </tr>
                         </table>
                         <table class="table table-sm table-bordered mt-2" style="width:100%;" :border="view_type === 'excel' ? 1 : 0">
                             <thead>
@@ -140,7 +155,6 @@
                                     <th class="text-center">Supplier Roll No.</th>
                                     <th class="text-center">Order</th>
                                     <th class="text-center">Style</th>
-                                    <th class="text-center">PO No.</th>
                                     <th class="text-center">Color</th>
                                     <th class="text-center">Qty (Yds)</th>
                                 </tr>
@@ -148,23 +162,22 @@
                             <tbody>
                                 <template v-if="item.rolls.length > 0">
                                     <template v-for="(rollList,i) in item.rolls">
-                                        <tr v-for="(roll,j) in rollList" :key="i+'_'+j">
+                                        <tr v-for="(roll,j) in Object.values(rollList)" :key="i+'_'+j">
                                             <td class="text-center">{{(i * 50) + (j+1)}}</td>
                                             <td class="text-center">{{roll.roll_no}}</td>
                                             <td class="text-center">{{roll.sup_roll_no}}</td>
                                             <td class="text-center">{{roll.order_code}}</td>
                                             <td class="text-center">{{roll.stl_no}}</td>
-                                            <td class="text-center">{{roll.po_no}}</td>
                                             <td class="text-center">{{roll.clr_name}}</td>
                                             <td class="text-center">{{roll.inv_yds}}</td>
                                         </tr>
                                     </template>
                                     <tr>
-                                        <td colspan="7" style="text-align: right;"><b>Total</b></td>
+                                        <td colspan="6" style="text-align: right;"><b>Total</b></td>
                                         <td style="text-align: center;"><b>{{ item.total_roll_qty }}</b></td>
                                     </tr>
                                 </template>
-                                <template v-else><tr><td colspan="8" class="text-center text-danger font-weight-bold">No Data Available</td></tr></template>
+                                <template v-else><tr><td colspan="7" class="text-center text-danger font-weight-bold">No Data Available</td></tr></template>
 
                             </tbody>
                         </table>

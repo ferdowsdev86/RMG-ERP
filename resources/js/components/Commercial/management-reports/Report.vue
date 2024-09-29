@@ -2677,7 +2677,7 @@
                 <!-- start:: summary modal -->
                 <div class="modal fade apps-modal apps-data-modal" id="bankSummaryModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
                     <div class="modal-dialog modal-dialog-centered" role="document">
-                        <div class="modal-content" style="height:auto;left:0%;width: 80%; border-radius: 10px;min-height: 100px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
+                        <div class="modal-content" style="height:auto;left:0%;width: 100% !important; border-radius: 10px;min-height: 100px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
                             <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
                             <div class="content-area p-4">
                                 <h4 class="font-weight-bold text-center"> {{ bank_details.title }}</h4>
@@ -2709,10 +2709,19 @@
                                     </div>
                                     <div class="col-2"></div> -->
                                     <table class="table table-bordered table-sm" border="1" id="dataTable" style="width: auto;margin:0 auto;">
-                                                <thead class="bg-primary">
-                                                    <tr class="sticky-head-with-bg">
+                                                <thead>
+                                                    <tr>
+                                                        <th class="text-center font-weight-bold" colspan="7" style="background-color: #c6e0f5;border-color: #c6e0f5;">Shipment Plan</th>
+                                                        <th class="text-center font-weight-bold" colspan="5" style="background-color: #c7eed8;border-color: #98dfb6;">Outside Expected</th>
+                                                    </tr>
+                                                    <tr class="bg-primary">
                                                         <th class="text-center font-weight-bold">Month</th>
                                                         <th class="text-center font-weight-bold">Unit</th>
+                                                        <th class="text-center font-weight-bold">Qty</th>
+                                                        <th class="text-center font-weight-bold">Total Qty</th>
+                                                        <th class="text-center font-weight-bold">Value ($)</th>
+                                                        <th class="text-center font-weight-bold">Total Value ($)</th>
+                                                        <th class="text-center font-weight-bold">Buyer (Qty)</th>
                                                         <th class="text-center font-weight-bold">Qty</th>
                                                         <th class="text-center font-weight-bold">Total Qty</th>
                                                         <th class="text-center font-weight-bold">Value ($)</th>
@@ -2724,21 +2733,31 @@
                                                     <template v-if="Object.values(bank_details.data).length > 0">
                                                         <template v-for="(month,i) in Object.values(bank_details.data)">
                                                             <tr v-for="(unit,j) in Object.values(month.units)" :key="i+'_'+j">
-                                                                <td style="text-align:left;vertical-align: top;" v-if="j===0" :rowspan=" Object.values(month.units).length">{{ month.month }}</td>
-                                                                <td style="text-align:center;">{{ unit.unit }}</td>
-                                                                <td style="text-align:right;">{{ unit.qty }}</td>
-                                                                <td style="text-align:right;vertical-align: top;" v-if="j===0" :rowspan=" Object.values(month.units).length"><b>{{ month.qty }}</b></td>
-                                                                <td style="text-align:right;">{{ unit.value }}</td>
-                                                                <td style="text-align:right;vertical-align: top;" v-if="j===0" :rowspan=" Object.values(month.units).length"><b>{{ month.value }}</b></td>
-                                                                <td style="text-align:left;">{{Object.values(unit.buyers).map(item => item.buyer + ' (' + item.qty+')').join(', ')}}</td>
+                                                                <td style="white-space:nowrap;text-align:left;vertical-align: top;" v-if="j===0" :rowspan=" Object.values(month.units).length">{{ month.month }}</td>
+                                                                <td style="white-space:nowrap;text-align:center;">{{ unit.unit }}</td>
+                                                                <td style="white-space:nowrap;text-align:right;">{{ unit.qty }}</td>
+                                                                <td style="white-space:nowrap;text-align:right;vertical-align: top;" v-if="j===0" :rowspan=" Object.values(month.units).length"><b>{{ month.qty }}</b></td>
+                                                                <td style="white-space:nowrap;text-align:right;">{{ unit.value }}</td>
+                                                                <td style="white-space:nowrap;text-align:right;vertical-align: top;" v-if="j===0" :rowspan=" Object.values(month.units).length"><b>{{ month.value }}</b></td>
+                                                                <td style="white-space:nowrap;text-align:left;">{{Object.values(unit.buyers).map(item => item.buyer + ' (' + item.qty+')').join(', ')}}</td>
+                                                                <td style="white-space:nowrap;text-align:right;">{{ unit.out_qty }}</td>
+                                                                <td style="white-space:nowrap;text-align:right;vertical-align: top;" v-if="j===0" :rowspan=" Object.values(month.units).length"><b>{{ month.out_qty }}</b></td>
+                                                                <td style="white-space:nowrap;text-align:right;">{{ unit.out_value }}</td>
+                                                                <td style="white-space:nowrap;text-align:right;vertical-align: top;" v-if="j===0" :rowspan=" Object.values(month.units).length"><b>{{ month.out_value }}</b></td>
+                                                                <td style="white-space:nowrap;text-align:left;">{{Object.values(unit.buyers).filter(item => parseInt(item.out_qty) > 0).map(item => item.buyer + ' (' + item.out_qty+')').join(', ')}}</td>
                                                             </tr>
                                                         </template>
-                                                        <tr>
+                                                        <tr class="bg-primary">
                                                             <td style="text-align:left;" colspan="2"><b>Grand Total</b></td>
                                                             <td></td>
                                                             <td style="text-align:right;"><b>{{Object.values(bank_details.data).reduce((total,item) => parseFloat(total)+parseFloat(item.qty||0),0)}}</b></td>
                                                             <td></td>
                                                             <td style="text-align:right;"><b>{{Object.values(bank_details.data).reduce((total,item) => parseFloat(total)+parseFloat(item.value||0),0).toFixed(2)}}</b></td>
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td style="text-align:right;"><b>{{Object.values(bank_details.data).reduce((total,item) => parseFloat(total)+parseFloat(item.out_qty||0),0)}}</b></td>
+                                                            <td></td>
+                                                            <td style="text-align:right;"><b>{{Object.values(bank_details.data).reduce((total,item) => parseFloat(total)+parseFloat(item.out_value||0),0).toFixed(2)}}</b></td>
                                                             <td></td>
                                                         </tr>
                                                     </template>

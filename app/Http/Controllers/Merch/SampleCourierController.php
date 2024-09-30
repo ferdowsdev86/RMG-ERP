@@ -1600,6 +1600,13 @@ class SampleCourierController extends Controller{
                     DB::table('mr_order_entry')->where('order_id', $e->order_id[$i])->update([
                         'sample_courier_document' => 1
                     ]);
+
+                    $order_check = DB::table('mr_purchase_order')->where('mr_order_entry_order_id', $e->order_id[$i]);
+                    if($order_check->exists()){
+                        $order_check->update([
+                            'sample_courier_document' => 1
+                        ]);
+                    }                    
                 }
             }
             $qry->order_json_data = json_encode($order_codes);

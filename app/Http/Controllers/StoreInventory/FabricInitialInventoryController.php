@@ -124,24 +124,17 @@ class FabricInitialInventoryController extends Controller
 
         $gateInIds = $query->pluck('gate_in_id');
 
-        $rollCounts = DB::table('mbm_store_inventory.st_inspection_fabric as f')
-                            ->select('g.id', DB::raw('COUNT(f.id) as roll_count'))
-                            ->leftJoin('mbm_store_inventory.st_inspection_master as m', 'm.id', 'f.inspection_id')
-                            ->leftJoin('mbm_store_inventory.gate_in as g', 'g.id', 'm.gi_id')
-                            ->whereIn('g.id', $gateInIds->toArray())
-                            ->groupBy('g.id')
-                            ->get()->keyBy('id')->map(function ($count) {
+        $rollCounts = DB::table('mbm_store_inventory.fabric_color_rolls')
+                            ->select('gi_id', DB::raw('COUNT(*) as roll_count'))
+                            ->whereIn('gi_id', $gateInIds->toArray())
+                            ->groupBy('gi_id')
+                            ->get()->keyBy('gi_id')->map(function ($count) {
                                 return collect($count)->toArray();
                             })->toArray();
-            // dd($rollCounts);
+
         $filename = 'Initial-Inventory-List.xlsx';
         $uom = collect(uom_by_id())->pluck('measurement_short_name', 'id');
         $supplier = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
-        $received_by_gate_in_id = DB::table('mbm_store_inventory.st_inspection_fabric as sif')
-                                    ->selectRaw('sim.gi_id, ROUND(SUM(sif.inv_yds), 2) as total_inv_yds')
-                                    ->leftJoin('mbm_store_inventory.st_inspection_master as sim', 'sim.id', '=', 'sif.inspection_id')
-                                    ->groupBy('sim.gi_id')
-                                    ->pluck('total_inv_yds', 'gi_id');
 
         if($request->export == 'excel') {
             $exportedFilePath = (new FastExcel($query->get()))->export($filename, function($row) use ($uom, $supplier, $received_by_gate_in_id) {
@@ -155,7 +148,7 @@ class FabricInitialInventoryController extends Controller
                     'BL No' => $row->transp_doc_no1,
                     'BL Date' => $row->transp_doc_date,
                     'Supplier' => $supplier[$row->mr_supplier_id] ?? "",
-                    'Received Qty' => $received_by_gate_in_id[$row->gate_in_id] ?? "",
+                    // 'Received Qty' => $received_by_gate_in_id[$row->gate_in_id] ?? "",
                 ];
             });
             $explodedPath = explode('/', $exportedFilePath);
@@ -387,7 +380,7 @@ class FabricInitialInventoryController extends Controller
                     $chunk = collect($value['rolls'])->chunk(50);
                     foreach ($chunk as $n) {
                         foreach (collect($n)->toArray() as $rollInfo) {
-                            
+
                             if(!in_array($rollInfo['sup_roll_no'].'_'.$rollInfo['inv_yds'],$supplier_rolls[$color->id]))
                             {
                                 if(isset($rollInfo['id']) && !empty($rollInfo['id']))

@@ -1231,6 +1231,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::get('get-buyer-orders/{id}', 'SampleCourierController@get_buyer_orders');
     Route::get('courier-document-view/{id}', 'SampleCourierController@courier_document_view');
     Route::post('courier-document-bill-submit', 'SampleCourierController@courier_document_bill_submit');
+    Route::get('get-courier-countries/{id}', 'SampleCourierController@get_courier_countries');
 });
 //courier document module end
 

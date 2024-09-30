@@ -47,6 +47,7 @@
                                     <th rowspan="2" style="text-align: center; background-color: #089bab; color: white;">Inv Yds.</th>
                                     <th rowspan="2" style="text-align: center; background-color: #089bab; color: white;">Requisition</th>
                                     <th rowspan="2" style="text-align: center; background-color: #089bab; color: white;">Issue</th>
+                                    <th rowspan="2" style="text-align: center; background-color: #089bab; color: white">Action</th>
                                     <!-- <th rowspan="2" style="text-align: center; background-color: #089bab; color: white;">Gate IN Yds.</th> -->
                                     <!-- <th colspan="4" style="text-align: center; background-color: #089bab; color: white;">Inventory</th> -->
                                     <!-- <th colspan="4" style="text-align: center; background-color: #089bab; color: white;">Requisition</th> -->
@@ -89,6 +90,7 @@
                                         <!-- <td style="text-align: center; ">{{ x.issue_qty.toFixed(2) }}</td>
                                         <td style="text-align: center; ">{{ x.iss_percent.toFixed(2) }}</td> -->
                                         <td style="text-align: center; "><span class="badge" :class="x.iss_badge">{{ x.iss_status }}</span></td>
+                                        <td><button type="button" class="btn btn-sm btn-success" @click="inspectionAction(x)">Shade Shrinkage</button></td>
                                     </tr>
                                 </template>
                                 
@@ -245,6 +247,15 @@
                 if (this.current_page + 1 <= this.total_page) {
                     this.current_page = this.current_page + 1;
                 }
+            },
+
+            inspectionAction(item) {
+                // console.log(item);
+                let url = `${window.location.origin}/store_inventory/inspection/shade-shrinkages/create?unit_id=${item.unit_id}&challan_id[0][gi_id]=${item.gate_in_id}&article_id[0]=${item.art_id}&color_id[0]=${item.aw_clr_id}`;
+
+                window.open(url, '_blank');
+                // this.fabricInspectionModal = true;
+                // this.fabricInspectionData = item;
             },
         },
 

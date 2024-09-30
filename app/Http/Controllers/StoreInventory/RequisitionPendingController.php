@@ -93,11 +93,11 @@ class RequisitionPendingController extends Controller
                 $_data->iss_badge = 'badge-success';
             }
 
-            unset($_data->unit_id);
+            // unset($_data->unit_id);
             unset($_data->roll_no);
             // unset($_data->order_id);
-            unset($_data->aw_clr_id);
-            unset($_data->art_id);
+            // unset($_data->aw_clr_id);
+            // unset($_data->art_id);
             unset($_data->inv_yds);
             unset($_data->oca);
             unset($_data->goca);
@@ -159,6 +159,7 @@ class RequisitionPendingController extends Controller
         return DB::table("mbm_store_inventory.fabric_color_rolls as f")
             ->select(
                 DB::raw("CONCAT_WS('-', f.order_id, f.aw_clr_id, f.art_id) as oca"),
+                "g.id as gate_in_id",
                 "f.unit_id",
                 "g.challan_no",
                 "g.package",

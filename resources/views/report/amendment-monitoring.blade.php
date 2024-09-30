@@ -22,7 +22,7 @@
                 </li>
             </ul>
         </div>
-        <amendment-monitoring :fdt="{{ json_encode($fdt) }}" :tdt="{{ json_encode($tdt) }}" :attributes="{{ json_encode($data) }}" />
+        <amendment-monitoring :fdt="{{ json_encode($fdt) }}" :lc_number="{{ json_encode($lc_number) }}" :tdt="{{ json_encode($tdt) }}" :attributes="{{ json_encode($data) }}" />
     </div>
 </div>
 @endsection

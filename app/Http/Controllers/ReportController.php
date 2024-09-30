@@ -263,11 +263,12 @@ class ReportController extends Controller{
     }
 
     //Import Payment Monitoring
-    public function import_payment_monitoring($from = null, $to = null){
+    public function import_payment_monitoring(Request $e){// $from = null, $to = null){
         $data['data'] = [];
-        $data['fdt'] = $from;
-        $data['tdt'] = $to;
-        if($from & $to){
+        $data['fdt'] = $from = $e->from_date;
+        $data['tdt'] = $to = $e->to_date;
+        $data['lc_number'] = $lc_number = $e->lc_number;
+        if(($from & $to) || $lc_number){
             $qry = DB::table('mbmcomm.cm_bank_acceptance_imp as cbai')
             ->join('mbmcomm.import_master as im', 'cbai.id', 'im.cm_bank_acpt_id')
             ->join('mbmcomm.btb_master as bm', 'bm.id', 'im.btb_master_id')
@@ -284,9 +285,15 @@ class ReportController extends Controller{
                 'file.file_no',
                 'supplier.sup_name',
                 'bm.lc_number',
-            )
-            ->whereBetween('cbai.acceptance_date', [$from, $to]) 
-            ->orderBy('cbai.acceptance_date', 'asc')
+            );
+
+            if($lc_number){
+                $qry = $qry->where('bm.lc_number', $lc_number);
+            } else if($from && $to){
+                $qry = $qry->whereBetween('cbai.acceptance_date', [$from, $to]);
+            }
+            
+            $qry = $qry->orderBy('cbai.acceptance_date', 'asc')
             ->paginate(50);
 
             foreach($qry as $ftc){
@@ -557,11 +564,12 @@ class ReportController extends Controller{
     }
 
     //BTB Amendment Monitoring Report
-    public function amendment_monitoring($from = null, $to = null){
+    public function amendment_monitoring(Request $e){ //$from = null, $to = null, $lc_number = null){
         $data['data'] = [];
-        $data['fdt'] = $from;
-        $data['tdt'] = $to;
-        if($from & $to){
+        $data['fdt'] = $from = $e->from_date;
+        $data['tdt'] = $to = $e->to_date;
+        $data['lc_number'] = $lc_number = $e->lc_number;
+        if(($from & $to) || $lc_number){
             $qry = DB::table('mbmcomm.btb_child as bc')
             ->leftJoin('mbmcomm.btb_master as bm', 'bm.id', 'bc.btb_master_id')
             ->leftJoin('mbmcomm.btb_child_insurance as bci', 'bc.id', 'bci.btb_child_id')
@@ -593,10 +601,16 @@ class ReportController extends Controller{
                 
                 'bci.id as bci_id',
                 'bci.marine_cover_no',
-                DB::raw('SUM(bci.insurance_charge) As insurance_charge'),
-            )
-            ->whereBetween('amend_date', [$from, $to])
-            ->orderBy('amend_date', 'asc')
+                DB::raw('SUM(bci.insurance_charge) As insurance_charge')
+            );
+
+            if($lc_number){
+                $qry = $qry->where('bm.lc_number', $lc_number);
+            } else if($from && $to){
+                $qry = $qry->whereBetween('amend_date', [$from, $to]);
+            }
+            
+            $qry = $qry->orderBy('amend_date', 'asc')
             ->groupBy('bc.id')
             ->paginate(50);
 
@@ -649,15 +663,16 @@ class ReportController extends Controller{
     }
 
     //BTB Consignment Monrining Report
-    public function consignment_monitoring($from = null, $to = null){
+    public function consignment_monitoring(Request $e){ //$from = null, $to = null){
         $data['data'] = "";
         $data['types'] = DB::table('mbmcomm.import_bill_category_types')
             ->selectRaw("id,type_name,imp_bill_cat_id")
             ->where([['provision_status',1],['imp_exp',1], ['type_name', '!=', 'TRANSPORT']])
             ->get();
-        $data['fdt'] = $from;
-        $data['tdt'] = $to;
-        if($from & $to){
+        $data['fdt'] = $from = $e->from_date;
+        $data['tdt'] = $to = $e->to_date;
+        $data['lc_number'] = $lc_number = $e->lc_number;
+        if(($from & $to) || $lc_number){
             $qry = DB::table('mbmcomm.import_master as im')
             ->join('mbmcomm.btb_master as bm', 'bm.id', 'im.btb_master_id')
             ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'ssm.id', 'im.ship_mode_id')
@@ -684,11 +699,17 @@ class ReportController extends Controller{
                 'sscn.short_name as shipping_company_short_name',
                 'currencies.currency_name as currency',
                 'currencies.currency_symbol as symbol'
-            )
-            ->whereBetween('im.transp_doc_date', [$from, $to])
+            );
+
+            if($lc_number){
+                $qry = $qry->where('bm.lc_number', $lc_number);
+            } else if($from && $to){
+                $qry = $qry->whereBetween('im.transp_doc_date', [$from, $to]);
+            }
+            
             //->whereNotNull('im.delivery')
             //->whereNotNull('im.container_unstaff_date')
-            ->orderBy("im.transp_doc_date", "asc")
+            $qry = $qry->orderBy("im.transp_doc_date", "asc")
             ->paginate(150);
             
             $data['data'] = [];

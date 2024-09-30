@@ -12,78 +12,83 @@
                 </div> -->
                 <div class="panel-body">
                     <div class="table-responsive">
-                        <table class="table table-bordered table-sm">
+                        <table class="table table-striped table-bordered table-sm datatable-custom-grid">
                             <thead>
-                                <tr>
-                                    <th colspan="19" style="text-align: center; font-size: 18px; font-weight: 600; border: 1px solid black;">Challan Monitoring Report</th>
-                                </tr>
+                                <!-- <tr>
+                                    <th colspan="19" style="text-align: center; font-size: 18px; font-weight: 600;">Challan Monitoring Report</th>
+                                </tr> -->
                                 <tr class="success">
-                                    <th rowspan="2" style="text-align: center; border: 1px solid black;">SL.</th>
-                                    <th rowspan="2" style="text-align: center; border: 1px solid black;">
-                                        <input type="text" class="form-control" placeholder="unit" v-model="filters.unit">
+                                    <th rowspan="2" style="text-align: center; background-color: #089bab;color: white;">SL.</th>
+                                    <th rowspan="2" style="text-align: center; background-color: #089bab;color: white;">
+                                        <input type="text" class="form-control" placeholder="unit" v-model="filters.unit" style="background-color: white; color: black">
                                         Unit
                                     </th>
-                                    <th rowspan="2" style="text-align: center; border: 1px solid black;">
-                                        <input type="text" class="form-control" placeholder="challan" v-model="filters.challan_no">
+                                    <th rowspan="2" style="text-align: center; background-color: #089bab;color: white;">
+                                        <input type="text" class="form-control" placeholder="challan" v-model="filters.challan_no" style="background-color: white; color: black">
                                         Challan No.
                                     </th>
-                                    <!-- <th rowspan="2" style="text-align: center; border: 1px solid black;">Invoice No.</th> -->
-                                    <th rowspan="2" style="text-align: center; border: 1px solid black;">
-                                        <input type="text" class="form-control" placeholder="package" v-model="filters.package">
+                                    <!-- <th rowspan="2" style="text-align: center; ">Invoice No.</th> -->
+                                    <th rowspan="2" style="text-align: center; background-color: #089bab;color: white;">
+                                        <input type="text" class="form-control" placeholder="package" v-model="filters.package" style="background-color: white; color: black">
                                         Package
                                     </th>
-                                    <th rowspan="2" style="text-align: center; border: 1px solid black;">
-                                        <input type="text" class="form-control" placeholder="order" v-model="filters.order">
+                                    <th rowspan="2" style="text-align: center; background-color: #089bab;color: white;">
+                                        <input type="text" class="form-control" placeholder="order" v-model="filters.order" style="background-color: white; color: black">
                                         Order
                                     </th>
-                                    <th rowspan="2" style="text-align: center; border: 1px solid black;">
-                                        <input type="text" class="form-control" placeholder="color" v-model="filters.aw_clr_name">
+                                    <th rowspan="2" style="text-align: center; background-color: #089bab;color: white;">
+                                        <input type="text" class="form-control" placeholder="color" v-model="filters.aw_clr_name" style="background-color: white; color: black">
                                         Color
                                     </th>
-                                    <th rowspan="2" style="text-align: center; border: 1px solid black;">
-                                        <input type="text" class="form-control" placeholder="article" v-model="filters.article">
+                                    <th rowspan="2" style="text-align: center; background-color: #089bab;color: white;">
+                                        <input type="text" class="form-control" placeholder="article" v-model="filters.article" style="background-color: white; color: black">
                                         Article
                                     </th>
-                                    <th rowspan="2" style="text-align: center; border: 1px solid black;">Gate IN Yds.</th>
-                                    <th colspan="4" style="text-align: center; border: 1px solid black;">Inventory</th>
-                                    <th colspan="4" style="text-align: center; border: 1px solid black;">Requisition</th>
-                                    <th colspan="2" style="text-align: center; border: 1px solid black;">Issue</th>
+                                    <th rowspan="2" style="text-align: center; background-color: #089bab; color: white;">Inv Yds.</th>
+                                    <th rowspan="2" style="text-align: center; background-color: #089bab; color: white;">Requisition</th>
+                                    <th rowspan="2" style="text-align: center; background-color: #089bab; color: white;">Issue</th>
+                                    <!-- <th rowspan="2" style="text-align: center; background-color: #089bab; color: white;">Gate IN Yds.</th> -->
+                                    <!-- <th colspan="4" style="text-align: center; background-color: #089bab; color: white;">Inventory</th> -->
+                                    <!-- <th colspan="4" style="text-align: center; background-color: #089bab; color: white;">Requisition</th> -->
+                                    <!-- <th colspan="2" style="text-align: center; background-color: #089bab; color: white;">Issue</th> -->
                                 </tr>
                                 <tr>
-                                    <th style="text-align: center; border: 1px solid black;">Inv Yds.</th>
-                                    <th style="text-align: center; border: 1px solid black;">Inv (%)</th>
-                                    <th style="text-align: center; border: 1px solid black;">Inv @</th>
-                                    <th style="text-align: center; border: 1px solid black;">Inv By</th>
-                                    <th style="text-align: center; border: 1px solid black;">Req Qty</th>
-                                    <th style="text-align: center; border: 1px solid black;">Req (%)</th>
-                                    <th style="text-align: center; border: 1px solid black;">CAD Approved</th>
-                                    <th style="text-align: center; border: 1px solid black;">CAD Approved By</th>
-                                    <th style="text-align: center; border: 1px solid black;">Iss Qty.</th>
-                                    <th style="text-align: center; border: 1px solid black;">Iss (%)</th>
+                                    <!-- <th style="text-align: center; background-color: #089bab; color: white;">Inv (%)</th> -->
+                                    <!-- <th style="text-align: center; background-color: #089bab; color: white;">Inv @</th> -->
+                                    <!-- <th style="text-align: center; background-color: #089bab; color: white;">Inv By</th> -->
+                                    <!-- <th style="text-align: center; background-color: #089bab; color: white;">Req Qty</th>
+                                    <th style="text-align: center; background-color: #089bab; color: white;">Req (%)</th>
+                                    <th style="text-align: center; background-color: #089bab; color: white;">CAD Approved</th>
+                                    <th style="text-align: center; background-color: #089bab; color: white;">CAD Approved By</th> -->
+                                    <!-- <th style="text-align: center; background-color: #089bab; color: white;">Requisition</th> -->
+                                    <!-- <th style="text-align: center; background-color: #089bab; color: white;">Iss Qty.</th>
+                                    <th style="text-align: center; background-color: #089bab; color: white;">Iss (%)</th> -->
                                 </tr>
                             </thead>
                             <tbody>
                                 <template v-if="resultData && resultData.length > 0">
                                     <tr v-for="(x, k) in resultData" :key="k">
-                                        <td style="text-align: center; border: 1px solid black;">{{ (current_page * per_page) + k + 1 }}</td>
-                                        <td style="text-align: center; border: 1px solid black;">{{ x.unit }}</td>
-                                        <td style="text-align: center; border: 1px solid black;">{{ x.challan_no }}</td>
-                                        <!-- <td style="text-align: center; border: 1px solid black;">{{ x.inv_no??'-' }}</td> -->
-                                        <td style="text-align: center; border: 1px solid black;">{{ x.package }}</td>
-                                        <td style="text-align: center; border: 1px solid black;">{{ x.order }}</td>
-                                        <td style="text-align: center; border: 1px solid black;">{{ x.aw_clr_name }}</td>
-                                        <td style="text-align: center; border: 1px solid black;">{{ x.article }}</td>
-                                        <td style="text-align: center; border: 1px solid black;">{{ x.total_yds.toFixed(2) }}</td>
-                                        <td style="text-align: center; border: 1px solid black;">{{ x.inventory.toFixed(2) }}</td>
-                                        <td style="text-align: center; border: 1px solid black;">{{ x.inv_percent.toFixed(2) }}</td>
-                                        <td style="text-align: center; border: 1px solid black;">{{ x.inv_created_at }}</td>
-                                        <td style="text-align: center; border: 1px solid black;">{{ x.inv_created_by }}</td>
-                                        <td style="text-align: center; border: 1px solid black;">{{ x.req_qty.toFixed(2) }}</td>
-                                        <td style="text-align: center; border: 1px solid black;">{{ x.req_percent.toFixed(2) }}</td>
-                                        <td style="text-align: center; border: 1px solid black;">{{ x.cad_approved }}</td>
-                                        <td style="text-align: center; border: 1px solid black;">{{ x.cat_approved_by }}</td>
-                                        <td style="text-align: center; border: 1px solid black;">{{ x.issue_qty.toFixed(2) }}</td>
-                                        <td style="text-align: center; border: 1px solid black;">{{ x.iss_percent.toFixed(2) }}</td>
+                                        <td style="text-align: center; ">{{ (current_page * per_page) + k + 1 }}</td>
+                                        <td style="text-align: center; ">{{ x.unit }}</td>
+                                        <td style="text-align: center; ">{{ x.challan_no }}</td>
+                                        <!-- <td style="text-align: center; ">{{ x.inv_no??'-' }}</td> -->
+                                        <td style="text-align: center; ">{{ x.package }}</td>
+                                        <td style="text-align: center; ">{{ x.order }}</td>
+                                        <td style="text-align: center; ">{{ x.aw_clr_name }}</td>
+                                        <td style="text-align: center; ">{{ x.article }}</td>
+                                        <!-- <td style="text-align: center; ">{{ x.total_yds.toFixed(2) }}</td> -->
+                                        <td style="text-align: center; ">{{ x.inventory.toFixed(2) }}</td>
+                                        <!-- <td style="text-align: center; ">{{ x.inv_percent.toFixed(2) }}</td> -->
+                                        <!-- <td style="text-align: center; ">{{ x.inv_created_at }}</td> -->
+                                        <!-- <td style="text-align: center; ">{{ x.inv_created_by }}</td> -->
+                                        <!-- <td style="text-align: center; ">{{ x.req_qty.toFixed(2) }}</td>
+                                        <td style="text-align: center; ">{{ x.req_percent.toFixed(2) }}</td>
+                                        <td style="text-align: center; ">{{ x.cad_approved }}</td>
+                                        <td style="text-align: center; ">{{ x.cat_approved_by }}</td> -->
+                                        <td style="text-align: center; "><span class="badge" :class="x.req_badge">{{ x.req_status }}</span></td>
+                                        <!-- <td style="text-align: center; ">{{ x.issue_qty.toFixed(2) }}</td>
+                                        <td style="text-align: center; ">{{ x.iss_percent.toFixed(2) }}</td> -->
+                                        <td style="text-align: center; "><span class="badge" :class="x.iss_badge">{{ x.iss_status }}</span></td>
                                     </tr>
                                 </template>
                                 

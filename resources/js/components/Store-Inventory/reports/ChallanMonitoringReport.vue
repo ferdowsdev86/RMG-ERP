@@ -11,19 +11,6 @@
                                     class="col-sm-3"
                                     style="width: 50%; float: left"
                                 >
-                                    <!-- <button
-                                        type="button"
-                                        class="btn btn-sm btn-primary hidden-print"
-                                        @click="printBtbCirtificate()"
-                                        data-toggle="tooltip"
-                                        data-placement="top"
-                                        title=""
-                                        data-original-title="Print Report"
-                                        style="font-size: 14px"
-                                    >
-                                        <i class="las la-print"></i>
-                                    </button> -->
-
                                     <button type="button" class="btn btn-sm btn-primary" @click="excelDownload"><i class="fa fa-file-excel-o"></i></button>
                                 </div>
                             </div>
@@ -94,13 +81,6 @@
                                             </tr>
                                         </tbody>
                                     </table>
-
-                                    <!-- <ul style="display: inline-flex; list-style-type: none;">
-                                        <li style="cursor: pointer; margin-left: 5px;" @click="prev"><i style="border: 1px solid #ccc;" class="las la-chevron-left"></i></li>
-                                        <li style="cursor: pointer; margin-left: 5px;"><span style="border: 1px solid #ccc; padding: 6px 12px;">{{ current_page + 1 }}</span></li>
-                                        <li style="cursor: pointer;" @click="next"><i style="border: 1px solid #ccc;" class="las la-chevron-right"></i></li>
-                                        <li class="text-center">Display page {{ current_page + 1 }} of {{ total_page }}</li>
-                                    </ul> -->
                                 </div>
                             </div>
                         </div>
@@ -143,6 +123,7 @@ export default {
             const _data = _.chunk(this.data, this.per_page);
             this.total_page = _data.length;
             this.current_page = this.total_page === 1 ? 0 : ((this.total_page - 1) < this.current_page ? 0 : this.current_page);
+            
             return _data[this.current_page];
         } 
     },

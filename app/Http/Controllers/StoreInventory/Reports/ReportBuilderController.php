@@ -1307,6 +1307,50 @@ class ReportBuilderController extends Controller
             return $data;
     }
 
+    private function _initialQuery($input, $options = [])
+    {
+        $query = DB::table('mbm_store_inventory.gate_in as g')
+                ->select('f.unit_id', 'g.challan_no', 'g.inv_no', 'g.package', 'f.roll_no', 'f.order_id', 'o.order_code as order', 'f.aw_clr_id', 'f.aw_clr_name', 'f.aw_clr_addt_name', 'f.art_id', 'f.inv_yds', 'f.shade', 'f.shrinkage_group', DB::raw("CONCAT_WS('-', g.id, f.order_id, f.aw_clr_id, f.art_id) as goca"), DB::raw("CONCAT_WS('-', f.order_id, f.aw_clr_id, f.art_id) as oca"))
+                ->leftJoin('mbm_store_inventory.fabric_color_rolls as f', 'f.gi_id', 'g.id')
+                ->leftJoin('mr_order_entry as o', 'o.order_id', 'f.order_id');
+                
+        if (isset($input['challans'])) {
+            $query = $query->where('g.id', $input['challans']);
+        }
+
+        if (isset($input['order_id'])) {
+            $query = $query->where('f.order_id', $input['order_id']);
+        }
+
+        if ($input['from_date'] && $input['to_date']) {
+            $query = $query->whereBetween('g.created_at', [$input['from_date'], $input['to_date']]);
+        }
+
+        if (count($options) > 0) {
+            if (isset($options['ocas'])) {
+                $query = $query->whereIn(DB::raw("CONCAT_WS('-', f.order_id, f.aw_clr_id, f.art_id)"), $options['ocas']);
+            }
+            // if (isset($options['rolls'])) {
+            //     $query = $query->whereIn('f.roll_no', $options['rolls']);
+            // }
+            // if (isset($options['orders'])) {
+            //     $query = $query->whereIn('f.order_id', $options['orders']);
+            // }
+            // if (isset($options['colors'])) {
+            //     $query = $query->whereIn('f.aw_clr_id', $options['colors']);
+            // }
+            // if (isset($options['articles'])) {
+            //     $query = $query->whereIn('f.art_id', $options['articles']);
+            // }
+        }
+    
+        $pendingRolls = $query->whereIn('f.unit_id', $input['unit'])->orderBy('f.unit_id')->get();
+
+        // dd(DB::getQueryLog());
+
+        return $pendingRolls;
+    }
+
     public function challan_monitoring_report($input)
     {
         try {
@@ -1314,33 +1358,21 @@ class ReportBuilderController extends Controller
                 throw new UserDisplayableException('Please mention at least one unit');
             }
     
-            // if (!isset($input['challans']) && !isset($input['order_id'])) {
-            //     throw new UserDisplayableException('Please mention either challan no or order');
-            // }
+            if (!isset($input['challans']) && !isset($input['order_id']) && (!isset($input['from_date']) && !isset($input['to_date'])) && (!isset($input['inv_from_date']) && !isset($input['inv_to_date']))) {
+                throw new UserDisplayableException('Please mention either challan no or order or challan date or inventory date.');
+            }
 
             DB::enableQueryLog();
-            $query = DB::table('mbm_store_inventory.gate_in as g')
-                ->select('f.unit_id', 'g.challan_no', 'g.inv_no', 'g.package', 'f.roll_no', 'f.order_id', 'o.order_code as order', 'f.aw_clr_id', 'f.aw_clr_name', 'f.aw_clr_addt_name', 'f.art_id', 'f.inv_yds', 'f.shade', 'f.shrinkage_group', DB::raw("CONCAT_WS('-', g.id, f.order_id, f.aw_clr_id, f.art_id) as goca"), DB::raw("CONCAT_WS('-', f.order_id, f.aw_clr_id, f.art_id) as oca"))
-                ->leftJoin('mbm_store_inventory.fabric_color_rolls as f', 'f.gi_id', 'g.id')
-                ->leftJoin('mr_order_entry as o', 'o.order_id', 'f.order_id');
-                
-            if (isset($input['challans'])) {
-                $query = $query->where('g.id', $input['challans']);
-            }
-
-            if (isset($input['order_id'])) {
-                $query = $query->where('f.order_id', $input['order_id']);
-            }
-    
-            if ($input['from_date'] && $input['to_date']) {
-                $query = $query->whereBetween('g.created_at', [$input['from_date'], $input['to_date']]);
-            }
-    
-            $pendingRolls = $query->whereIn('f.unit_id', $input['unit'])->orderBy('f.unit_id')->get();
+            $rolls = [];
+            $orders = [];
+            $pendingRolls = collect([]);
+            if (isset($input['challans']) || isset($input['order_id']) || (isset($input['from_date']) && isset($input['to_date']))) {
+                $pendingRolls = $this->_initialQuery($input);
      
-            $rolls = $pendingRolls->pluck('roll_no')->unique()->toArray();
-            $orders = $pendingRolls->pluck('order_id')->unique()->toArray();
-    
+                $rolls = $pendingRolls->pluck('roll_no')->unique()->toArray();
+                $orders = $pendingRolls->pluck('order_id')->unique()->toArray();
+            }
+            
             $inv = DB::table("mbm_store_inventory.st_inventory as i")
                 ->select("g.id", "i.roll", "i.clr_id", "i.style_id", "i.buyer_id", "i.order_id", "i.qty", "i.art_id", DB::raw("CONCAT_WS('-', g.id, i.order_id, i.clr_id, i.art_id) as goca"), DB::raw("CONCAT_WS('-', i.order_id, i.clr_id, i.art_id) as oca"), 'i.created_by', 'i.created_at')
                 ->leftJoin('mbm_store_inventory.gate_in as g', 'g.challan_no', 'i.challan_no');
@@ -1349,7 +1381,37 @@ class ReportBuilderController extends Controller
                 $inv = $inv->whereBetween('i.created_at', [$input['inv_from_date'], $input['inv_to_date']]);
             }
 
-            $inv = $inv->whereIn('roll', $rolls)->get()->groupBy('oca');
+            if (count($rolls) > 0) {
+                $inv = $inv->whereIn('roll', $rolls);
+            }
+            
+            $inv = $inv->get();
+            // dd(DB::getQueryLog());
+
+            if (count($orders) == 0) {
+                $orders = $inv->pluck('order_id')->unique()->toArray();
+            }
+
+            if ($pendingRolls->count() == 0) {
+                // $rolls = $inv->pluck('roll')->unique()->toArray();
+                
+                // $orders = $inv->pluck('order_id')->unique()->toArray();
+                // $colors = $inv->pluck('aw_clr_id')->unique()->toArray();
+                // $articles = $inv->pluck('art_id')->unique()->toArray();
+                $ocas = $inv->pluck('oca')->unique()->toArray();
+
+                $pendingRolls = $this->_initialQuery($input, [
+                    // 'rolls' => $rolls, 
+                    // 'orders' => $orders, 
+                    // 'colors' => $colors, 
+                    // 'articles' => $articles, 
+                    'ocas' => $ocas
+                ]);
+                
+                // dd($pendingRolls);
+            }
+
+            $inv = $inv->groupBy('oca');
     
             $requisitions = DB::table("mbm_store_inventory.st_requisition as r")
                 ->select('r.order_id', 'd.qty', 'd.clr_id', 'd.art_id', 'r.approve_by', DB::raw("CONCAT_WS('-', r.order_id, d.clr_id, d.art_id) as oca"))
@@ -1389,9 +1451,19 @@ class ReportBuilderController extends Controller
                 }
                 $_data->is_requisition = isset($requisitions[$_data->oca]);
                 $_data->req_qty = isset($requisitions[$_data->oca]) ? (float)$requisitions[$_data->oca]->sum('qty') : 0;
-                $approvedBy = isset($requisitions[$_data->oca]) ? $requisitions[$_data->oca]->first()->approve_by : 'no';
-                $_data->cat_approved_by = isset($requisitions[$_data->oca]) ? $requisitions[$_data->oca]->first()->approve_by : '';
-                $_data->cad_approved = $approvedBy ? 'yes' : 'no';
+                
+                if ((int)$_data->req_qty == 0) {
+                    $_data->cat_approved = '-';
+                    $_data->cat_approved_by = '-';
+                } else {
+                    $approvedBy = isset($requisitions[$_data->oca]) ? $requisitions[$_data->oca]->first()->approve_by : 'no';
+                    $_data->cad_approved = $approvedBy ? 'yes' : 'no';
+                    $_data->cat_approved_by = isset($requisitions[$_data->oca]) ? $requisitions[$_data->oca]->first()->approve_by : '';
+
+                    if (!array_search($approvedBy, $users)) {
+                        $users[] = $approvedBy;
+                    }
+                }
                 $_data->is_issue = isset($issues[$_data->order_id . '-' . $_data->aw_clr_id]);
                 $_data->issue_qty = isset($issues[$_data->order_id . '-' . $_data->aw_clr_id]) ? (float)$issues[$_data->order_id . '-' . $_data->aw_clr_id]->first()->qty : 0;
                 // $_data->ref_order = isset($issues[$_data->order_id . '-' . $_data->aw_clr_id]) && isset($orderFromDb[$issues[$_data->order_id . '-' . $_data->aw_clr_id]->first()->ref_order_id]) ? $orderFromDb[$issues[$_data->order_id . '-' . $_data->aw_clr_id]->first()->ref_order_id]['order_code'] : '';
@@ -1402,9 +1474,7 @@ class ReportBuilderController extends Controller
 
                 $_data->iss_percent = $_data->req_qty > 0 ? 100 - (($_data->req_qty - $_data->issue_qty) / $_data->req_qty) * 100 : 0;
 
-                if (!array_search($approvedBy, $users)) {
-                    $users[] = $approvedBy;
-                }
+                
                 unset($_data->unit_id);
                 unset($_data->roll_no);
                 // unset($_data->order_id);
@@ -1437,12 +1507,12 @@ class ReportBuilderController extends Controller
                 }
                 if ($input['type'] == 'not-requisition') {
                     $data = $data->filter(function ($_data) {
-                        return $_data->is_requisition == false;
+                        return $_data->is_inventory == true && $_data->is_requisition == false;
                     })->values();
                 }
                 if ($input['type'] == 'not-issue') {
                     $data = $data->filter(function ($_data) {
-                        return $_data->is_issue == false;
+                        return $_data->is_inventory == true && $_data->is_requisition == true && $_data->is_issue == false;
                     })->values();
                 }
             }
@@ -1454,7 +1524,6 @@ class ReportBuilderController extends Controller
         } catch (Exception $exception) {
             return response()->json(['message' => $exception->getMessage(), 'status' => 'error'], 400);
         }
-
     }
 
     public function invoice_list(Request $request)

@@ -144,6 +144,7 @@ Route::group(['prefix' => 'commercial/import/local_chalan', 'namespace' => 'Comm
     Route::get('package_roll_list', 'PackingController@package_roll_list');
     Route::post('package_roll_store', 'PackingController@package_roll_store');
     Route::get('supplier-articles/{supplier_id}', 'PackingController@supplierArticles');
+    Route::get('packing-back-to-draft/{id}', 'PackingController@backToDraft');
 });
 Route::group(['prefix' => 'commercial/import/local_chalan', 'namespace' => 'Commercial\Import\ChalanData'], function () {
     Route::resource('carton', 'CartonController');

@@ -160,4 +160,20 @@ class PackingController extends Controller
         return response()->json($articles);
     }
 
+    public function backToDraft($id)
+    {
+        $data['status'] = 'error';
+        try {
+            $result = DB::table('mbmcomm.import_master')->where('id',$id)->update(['packing_status' => 1]);
+            if($result)
+            {
+                $data['status'] = 'success';
+                $data['message'] = 'Successfully back to draft stage';
+            }
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
 }

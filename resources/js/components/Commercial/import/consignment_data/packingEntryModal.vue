@@ -36,6 +36,10 @@
                             <i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-floppy-o" aria-hidden="true"></i>
                             Save
                         </button>
+                        <button type="button" class="btb btn-sm btn-primary" v-if="parseInt(data.packing_status) === 2" @click="updatePackingStatus()">
+                            <i class="fa fa-undo" aria-hidden="true"></i>
+                            Back To Draft
+                        </button>
 
                     </div>
                 </div>
@@ -817,6 +821,21 @@ export default {
 
 
         },
+
+        updatePackingStatus()
+        {
+            axios.get("/commercial/import/local_chalan/packing-back-to-draft/"+this.data.id)
+                .then((response) => {
+                    $.notify(response.data.message,response.data.status);
+                    if(response.data.status === 'success')
+                    {
+                        this.data.packing_status = 1;
+                    }
+                })
+                .catch((err) => {
+                    console.log(err);
+                });
+        }
 
 
     },

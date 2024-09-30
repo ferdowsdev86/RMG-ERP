@@ -412,6 +412,14 @@
                 </span>
             </a>
         </li>
+        {{-- <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'thread-stock-format' ? 'active' : '' }}">
+            <a href="{{ url('/store_inventory/thread-stock-format') }}" class="iq-waves-effect">
+            <i class="las la-list-ol"></i>
+                <span>
+                Thread Stock Excel Format
+                </span>
+            </a>
+        </li> --}}
         <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'gate-in-to-inventory' ? 'active' : '' }}">
             <a href="{{ url('/store_inventory/gate-in-to-inventory') }}" class="iq-waves-effect">
             <i class="las la-list-ol"></i>

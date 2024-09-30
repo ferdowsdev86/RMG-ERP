@@ -66,7 +66,7 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        return $this->export();
+        return $this->cutPlanPosizeSerial();
 
         // return $this->_convertPlanSMV2NewStyle2();
         // $d = $this->attSyn->mbmLineDeviceSyn();
@@ -9076,6 +9076,53 @@ class TestXYZController extends Controller
         return (new FastExcel(collect($d)))->download('missing.xlsx');
 
         dd($data['master_data']->whereBetween('invoice_expected_dt', [$from_date,$to_date])->sum('excess_qty'), $data['master_data']->whereBetween('invoice_expected_dt', [$from_date,$to_date])->sum('short_qty'));
+    }
+
+    public function cutPlanPosizeSerial($value='')
+    {
+        $tb = 'mbm_production.cut_plan_po_size';
+        $getPoSize = DB::table($tb)
+            ->whereNull('serial')
+            ->select('id', 'cpm_id', 'po_id', 'serial')
+            ->get();
+        $getPoSizeGroup = collect($getPoSize)->groupBy('cpm_id')->map(function($q){
+            return collect($q)->groupBy('po_id', true)
+                ->map(function($p){
+                    return $p->sortBy('id');
+                });
+        });
+        $x = [];
+        $poData = $getPoSizeGroup->take(100);
+        // dd($poData);
+        foreach ($poData as $key => $pdata) {
+            $serial = 1;
+            foreach ($pdata as $pkey => $po) {
+                foreach ($po as $vkey => $value) {
+                    $p = [
+                        'serial' => $serial
+                    ];
+                    $x[] =
+                    [
+                        'data' => $p,
+                        'keyval' => $value->id
+                    ];
+                }
+                $serial++;
+            }      
+        }
+        
+        $chunked = array_chunk($x, 100);
+        // dd($x);
+        foreach ($chunked as $key => $update) {
+            if(count($update) > 0){
+                (new QueryExtra)
+                ->table($tb)
+                ->whereKey('id')
+                ->bulkup($update);
+            }
+        }
+        dd(count($getPoSize));
+        
     }
 } 
 

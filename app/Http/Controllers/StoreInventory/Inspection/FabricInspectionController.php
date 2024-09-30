@@ -45,6 +45,42 @@ class FabricInspectionController extends Controller
         $data['articles'] = collect(article_by_id())->pluck('art_name', 'id');
         return view('store_inventory.inspection.fabric.index_new', compact('data'));
     }
+    
+    public function shrinkageGroup()
+    {
+        $data['buyers'] = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+        $data['suppliers'] = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
+        $data['articles'] = collect(article_by_id())->pluck('art_name', 'id');
+        return view('store_inventory.inspection.fabric.shrinkage_group', compact('data'));
+    }
+
+    public function shrinkageGroupData(Request $request)
+    {  
+        $query = DB::table("mbm_store_inventory.st_shrinkage_group")
+            ->select("*")
+            ->when($request->filled('search'), function ($q) use ($request) {
+                $value = $request->search;
+                $q->where('group', 'like', "%{$value}%")
+                ->orWhere('min_length_percentage', 'like', "%{$value}%")
+                ->orWhere('adjust_length_percentage', 'like', "%{$value}%")
+                ->orWhere('min_width_percentage', 'like', "%{$value}%")
+                ->orWhere('adjust_width_percentage', 'like', "%{$value}%")
+                ->orWhere('max_width_percentage', 'like', "%{$value}%")
+                ->orWhere('max_length_percentage', 'like', "%{$value}%");
+            });   
+
+        $perPage = $request->filled('per_page') ? $request->per_page : 20;
+
+        if ($perPage === 'All' && $query->count() > 0) {
+            $perPage = $query->count();
+        } else if ($perPage === 'All' && $query->count() == 0) {
+            $perPage = 1;
+        }
+
+        $results = $query->paginate($perPage);
+
+        return new QueryBuilderBaseDataTableCollection($results);
+    }
 
     public function new()
     {

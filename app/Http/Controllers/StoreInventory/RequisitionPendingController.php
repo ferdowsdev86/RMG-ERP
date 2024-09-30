@@ -40,8 +40,8 @@ class RequisitionPendingController extends Controller
             $_data->unit = $units[$_data->unit_id]['hr_unit_short_name'];
             $_data->total_yds = (float)$pOca->sum('inv_yds');
             $_data->total_roll_count = $pOca->count();
-            $_data->is_inventory = true;
             $_data->inventory = (float)$pOca->sum('remaining_qty');
+            $_data->is_inventory = $_data->inventory > 0;
             $_data->inv_created_by = $_data->created_by;
             $_data->inv_created_at = $_data->created_at;
             if (!array_search($_data->created_by, $users)) {
@@ -69,13 +69,35 @@ class RequisitionPendingController extends Controller
 
             $_data->req_percent = $_data->inventory > 0 ? 100 - (($_data->inventory - $_data->req_qty) / $_data->inventory) * 100 : 0;
 
+            if ((int)$_data->req_percent == 0) {
+                $_data->req_status = 'pending';
+                $_data->req_badge = 'badge-warning';
+            } elseif((int)$_data->req_percent > 0 && (int)$_data->req_percent < 100) {
+                $_data->req_status = 'partial';
+                $_data->req_badge = 'badge-info';
+            } else {
+                $_data->req_status = 'complete';
+                $_data->req_badge = 'badge-success';
+            }
+
             $_data->iss_percent = $_data->req_qty > 0 ? 100 - (($_data->req_qty - $_data->issue_qty) / $_data->req_qty) * 100 : 0;
 
-            unset($_data->unit_id);
+            if ((int)$_data->iss_percent == 0) {
+                $_data->iss_status = 'pending';
+                $_data->iss_badge = 'badge-warning';
+            } elseif((int)$_data->iss_percent > 0 && (int)$_data->iss_percent < 100) {
+                $_data->iss_status = 'partial';
+                $_data->iss_badge = 'badge-info';
+            } else {
+                $_data->iss_status = 'complete';
+                $_data->iss_badge = 'badge-success';
+            }
+
+            // unset($_data->unit_id);
             unset($_data->roll_no);
             // unset($_data->order_id);
-            unset($_data->aw_clr_id);
-            unset($_data->art_id);
+            // unset($_data->aw_clr_id);
+            // unset($_data->art_id);
             unset($_data->inv_yds);
             unset($_data->oca);
             unset($_data->goca);
@@ -96,7 +118,7 @@ class RequisitionPendingController extends Controller
         });
 
         $data = $data->filter(function ($_data) {
-            return $_data->is_inventory == true && $_data->is_requisition == false;
+            return $_data->is_inventory == true && ($_data->is_requisition == false || $_data->is_requisition == true);
         })->values();
 
         return view("store_inventory.requisition_pending", compact("data"));
@@ -137,6 +159,7 @@ class RequisitionPendingController extends Controller
         return DB::table("mbm_store_inventory.fabric_color_rolls as f")
             ->select(
                 DB::raw("CONCAT_WS('-', f.order_id, f.aw_clr_id, f.art_id) as oca"),
+                "g.id as gate_in_id",
                 "f.unit_id",
                 "g.challan_no",
                 "g.package",

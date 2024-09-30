@@ -975,8 +975,8 @@ class RequisitionController extends Controller
                 $q->description = ltrim($q->description, ', #');
                 // $q->order_qty = $q->order_qty > 0?$q->order_qty:$request->order_qty;
                 $keys = $q->item_id.'-'.$q->clr_id.'-'.$q->art_id.'-'.$q->shrinkage.'-'.$q->width;
-                $q->no_of_roll = $inventoryQuery[$keys]->count()??0;
-                $q->total_yds = $inventoryQuery[$keys]->sum('remaining_qty')??0;
+                $q->no_of_roll = isset($inventoryQuery[$keys]) ? $inventoryQuery[$keys]->count():0;
+                $q->total_yds = isset($inventoryQuery[$keys]) ? $inventoryQuery[$keys]->sum('remaining_qty'):0;
                 if($q->qty_seg != null){
                     $qtySeg = (array)json_decode($q->qty_seg);
                     $q->requisition_no_of_roll = count($qtySeg);

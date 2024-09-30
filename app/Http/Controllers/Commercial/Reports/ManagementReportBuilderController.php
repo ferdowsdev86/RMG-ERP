@@ -3596,7 +3596,7 @@ class ManagementReportBuilderController extends Controller
         ->leftJoin('mbmcomm.export_master as e','epo.export_master_id','e.id')
         ->leftJoin('mbmcomm.cm_bank_advice_child as a','e.id','a.export_master_id')
         ->selectRaw("e.id as export_id, x.po_id,o.unit_id, o.mr_style_stl_id as stl_id, o.order_qty,mb.b_id,x.po_delivery_country as cnt_id,e.dad_status,e.invoice_no,epo.value,e.bl_date,a.rdt, a.rim_value, e.total_invoice_value as invoice_value, e.total_invoice_qty,e.ex_factory_date,epo.inv_qty,epo.unit_price,
-            DATE_FORMAT(x.po_ex_fty, '%Y-%m') as po_ex_month,IFNULL(epo.export_master_id,0) as export_master_id,
+            DATE_FORMAT(x.po_ex_fty, '%Y-%m') as po_ex_month,IFNULL(epo.export_master_id,0) as export_master_id,x.sample_courier_document,
             (CASE WHEN epo.inv_qty IS NOT NULL THEN epo.inv_qty ELSE x.po_qty END) as exp_qty,
             (CASE WHEN mb.b_shortname = 'LEVIS' THEN 'LVI'
             WHEN mb.b_shortname = 'H&M' THEN 'HNM'
@@ -3715,8 +3715,6 @@ class ManagementReportBuilderController extends Controller
                     $q->whereIn('o.mr_buyer_b_id',$buyer_ids);
                 })
                 ->whereIn('o.order_type', [1,3])
-
-
                 ->whereRaw("(CASE
                 WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN x.po_ex_fty
                 WHEN mb.b_shortname = 'LEVIS' AND (
@@ -3774,7 +3772,7 @@ class ManagementReportBuilderController extends Controller
 
                 (DATE_ADD(o.order_delivery_date, INTERVAL (10 + mb.ageing) DAY)) as expected_dt")
             ->whereRaw("(DATE_ADD(o.order_delivery_date, INTERVAL (10 + mb.ageing) DAY)) BETWEEN ? AND ?",[$from_date,$to_date])
-            ->where('o.order_qty', '>', 0)
+            ->where([['o.order_qty', '>', 0],['o.sample_courier_document','<>',1]])
             ->when($unit_id != '',function($q) use ($unit_id){
                 $q->where('o.unit_id',$unit_id);
             })
@@ -3901,6 +3899,7 @@ class ManagementReportBuilderController extends Controller
             $po_data->cnt_name = $po->cnt_name;
             $po_data->po_ex_fty = $po->po_ex_fty;
             $po_data->buyer_ageing = $po->buyer_ageing;
+            $po_data->sample_courier_document = $po->sample_courier_document;
 
             $po_data->file_no = $file_id ? ($files[$file_id]->file_no ?? null) : null;
             $po_data->bank = $bank_id && isset($banks[$bank_id]) ? $banks[$bank_id] : null;
@@ -4022,7 +4021,7 @@ class ManagementReportBuilderController extends Controller
 
         $noExportQty = collect($data['master_data'])->whereNull('invoice_ex_fty')->sum('qty')??0;
 
-        $remainingPoData = collect($data['master_data'])->where('export_status', 2)->whereBetween('expected_dt',[$from_date,$to_date]);
+        $remainingPoData = collect($data['master_data'])->where('sample_courier_document','<>',1)->where('export_status', 2)->whereBetween('expected_dt',[$from_date,$to_date]);
 
         $remainingPoQty = $remainingPoData->sum('qty')??0;
         $remainingPoValue = $remainingPoData->sum('po_value')??0;

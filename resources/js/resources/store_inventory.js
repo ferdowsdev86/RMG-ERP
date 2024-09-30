@@ -17,6 +17,8 @@ Vue.component("accessories-inventory",require("../components/Store-Inventory/acc
 Vue.component("fabric-inspection",require("../components/Store-Inventory/fabric_inspection/Index.vue").default);
 Vue.component("fabric-inspection-new",require("../components/Store-Inventory/fabric_inspection/IndexNew.vue").default);
 Vue.component("store-inventory-warehouse-inventory",require("../components/Store-Inventory/WarehouseInventory/Index.vue").default);
+Vue.component('store-pi-list', require('./../components/Merch/pi_list.vue').default);
+Vue.component("shrinkage-group",require("../components/Store-Inventory/fabric_inspection/shrinkage-group.vue").default);
 
 // Shade Shrinkage
 Vue.component("shade-shrinkage",require("../components/Store-Inventory/fabric_inspection/ShadeShrinkage.vue").default);
@@ -46,6 +48,9 @@ Vue.component("store-inventory-requisition-approved",require("../components/Stor
 
 // store inv requisition create
 Vue.component('store-inv-requisition-create', require('./../components/Store-Inventory/Requisition/RawMaterialCreate.vue').default);
+
+// Pending
+Vue.component("store-inventory-requisition-pending",require("../components/Store-Inventory/Requisition/Pending.vue").default);
 
 // store inv issue create
 Vue.component('store-raw-material-issue-create', require('./../components/Store-Inventory/Issue/RawMaterialCreate.vue').default);
@@ -113,3 +118,4 @@ Vue.component("fabric-initial-inventory",require("../components/Store-Inventory/
 Vue.component("store-wash-challan",require("../components/Store-Inventory/Wash-Challan/Index.vue").default);
 Vue.component("cad-bulk-consumption",require("../components/Store-Inventory/CadBulkConsumption/Index.vue").default);
 Vue.component("internal-roll-transfer",require("../components/Store-Inventory/RollTransfer/Index.vue").default);
+// Vue.component("thread-stock-exzcel-format",require("../components/Store-Inventory/ThreadStockExcelFormat/Index.vue").default);

@@ -65,9 +65,13 @@
                         <label class="mb-0">To Date</label>
                         <input class="form-control" v-vale="inputField.to_date" @change="inputField.to_date = $event.target.value" id="to_date" type="date" placeholder="To Date" v-model.lazy="inputField.to_date">
                     </div>
+                    <div class="col-md-2 pb-0">
+                        <label class="mb-0">LC Number</label>
+                        <input class="form-control" v-vale="inputField.lc_number" @change="inputField.lc_number = $event.target.value" id="lc_number" type="text" placeholder="LC Number" v-model.lazy="inputField.lc_number">
+                    </div>
                     <div class="col-md-1 pb-0">
                         <label class="mb-0">.</label>
-                        <button @click="getDataLoad()" class="btn btn-primary btn-block btn-sm">Generate</button>
+                        <button @click="getDataLoad()" class="btn btn-primary btn-block btn-sm">Search</button>
                     </div>
                 </div> 
                 <div class="row mx-2">
@@ -184,6 +188,7 @@ export default {
             inputField: {
                 from_date: "",
                 to_date: "",
+                lc_number: "",
             },
             search: "",
             defaultOrder: '',
@@ -330,10 +335,10 @@ export default {
             this.options.responseData = [];
             this.options.meta = {};
             this.options.links = {};
-            var url = this.dataUrl + '/'+this.inputField.from_date+'/'+this.inputField.to_date;
-            console.log(url);
-            //axios.get(url ?? this.dataUrl , {params: Object.assign(this.options.request, this.options.filter)})
-            axios.get(url)
+            //var url = this.dataUrl + '/'+this.inputField.from_date+'/'+this.inputField.to_date;
+            //console.log(url);
+            axios.get(this.dataUrl , {params: Object.assign(this.options.request, this.inputField)})
+            //axios.get(url)
                 .then((rsp) => {
                     console.log(rsp);
                     this.attributes = rsp.data.data;

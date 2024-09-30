@@ -130,11 +130,11 @@
                                                         <tr>
                                                             <th class="sticky-head2 bg-primary text-white" colspan="3" style="text-align: right;font-weight: bold;">Total</th>
                                                             <th class="sticky-head2 bg-primary text-white" style="text-align: right;font-weight: bold;">{{ numberFormat(totalOpeningBalance) }}</th>
-                                                            <th class="sticky-head2 bg-primary text-white" style="text-align: right;font-weight: bold;">{{ numberFormat(-totalCreditOpeningBalance) }}</th>
+                                                            <th class="sticky-head2 bg-primary text-white" style="text-align: right;font-weight: bold;">{{ numberFormat(totalCreditOpeningBalance < 0 ? -totalCreditOpeningBalance : totalCreditOpeningBalance) }}</th>
                                                             <th class="sticky-head2 bg-primary text-white" style="text-align: right;font-weight: bold;">{{ numberFormat(totalDebit) }}</th>
                                                             <th class="sticky-head2 bg-primary text-white" style="text-align: right;font-weight: bold;">{{ numberFormat(totalCredit) }}</th>
                                                             <th class="sticky-head2 bg-primary text-white" style="text-align: right;font-weight: bold;">{{ numberFormat(totalClosingBalance) }}</th>
-                                                            <th class="sticky-head2 bg-primary text-white" style="text-align: right;font-weight: bold;">{{ numberFormat(totalCreditClosingBalance) }}</th>
+                                                            <th class="sticky-head2 bg-primary text-white" style="text-align: right;font-weight: bold;">{{ numberFormat(totalCreditClosingBalance < 0 ? -totalCreditClosingBalance : totalCreditClosingBalance) }}</th>
                                                         </tr>
                                                     </tfoot>
                                                 </table>

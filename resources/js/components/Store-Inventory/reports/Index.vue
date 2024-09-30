@@ -306,6 +306,7 @@
                                             autocomplete="off"
                                         />
                                         <label for="from_bill_date" v-if="fields.report_type === 'updated_roll_details'">From Delivery Date</label>
+                                        <label for="from_bill_date" v-if="fields.report_type == 'challan_monitoring'">Cln From Date</label>
                                         <label for="from_bill_date" v-else>From Date</label>
                                     </div>
                                 </div>
@@ -321,10 +322,54 @@
                                             autocomplete="off"
                                         />
                                         <label for="to_bill_date" v-if="fields.report_type === 'updated_roll_details'">To Delivery Date</label>
+                                        <label for="from_bill_date" v-if="fields.report_type == 'challan_monitoring'">Cln To Date</label>
                                         <label for="to_bill_date" v-else>To Date</label>
                                     </div>
                                 </div>
                             </div>
+
+                            <div class="row mt-2" id="range-form" v-if="fields.report_type == 'challan_monitoring'">
+                                <div class="col">
+                                    <div class="form-group has-float-label">
+                                        <input
+                                            type="date"
+                                            v-model="fields.inv_from_date"
+                                            class="report_date datepicker form-control"
+                                            id="inv_from_date"
+                                            placeholder="Y-m-d"
+                                            autocomplete="off"
+                                        />
+                                        <label for="inv_from_date">Inv From Date</label>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="form-group has-float-label">
+                                        <input
+                                            type="date"
+                                            v-model="fields.inv_to_date"
+                                            class="report_date datepicker form-control"
+                                            id="inv_to_date"
+                                            placeholder="Y-m-d"
+                                            autocomplete="off"
+                                        />
+                                        <label for="inv_to_date">Inv To Date</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div v-if="fields.report_type == 'challan_monitoring'" class="form-group has-float-label select-search-group capitalize">
+                                <v-select v-model="fields.type"
+                                    :options="[{'value': null, 'label': 'Any'}, {'value': 'not-inventory', 'label': 'Not Inventory'}, {'value': 'not-requisition', 'label': 'Not Requisition'}, {'value': 'not-issue', 'label': 'Not Issue'}]"
+                                    id="type"
+                                    label="label"
+                                    :reduce="(art) => art.value"
+                                    placeholder="Select a Type">
+                                    <template slot="no-options">Select a Type</template>
+                                </v-select>
+                                <label for="type">Select a Type</label>
+                            </div>
+
+                            
 <!--
                             <div class="form-group has-float-label" v-if="fields.report_type == 'four_point_inspection'">
                                 <textarea class="form-control" id="comment" style="min-height:100px;" v-model="fields.comment"></textarea>
@@ -446,6 +491,7 @@ export default {
                 invoices: null,
                 unit: [],
                 from_date: "",
+                inv_from_date: "",
                 order_id: "",
                 clr_id: "",
                 clr_name: "",
@@ -453,6 +499,7 @@ export default {
                 art_name: "",
                 po_id: "",
                 to_date: "",
+                inv_to_date: "",
                 shrinkage_group:"",
                 shade:"",
                 columns: [
@@ -461,7 +508,8 @@ export default {
                 buyers:[],
                 styles:[],
                 orders:[],
-                items:[]
+                items:[],
+                type: null,
             },
             color_list:[],
             article_list:[],
@@ -622,7 +670,15 @@ export default {
             let flag = true;
             let message = '';
 
-            if(!['erp_issue','erp_received','order_status','direct_issue','direct_received','challan_received', 'initial_inventory','updated_roll_details','erp_stock'].includes(this.fields.report_type) && !this.fields.challans){
+            // console.log(this.fields.report_type, this.fields.unit.length)
+            // console.log(this.fields.report_type == 'challan_monitoring' && this.fields.unit.length == 0)
+            // console.log(this.fields.report_type == 'challan_monitoring' && this.fields.unit.length == 0);
+            if (this.fields.report_type == 'challan_monitoring' && this.fields.unit.length == 0) {
+                flag = false;
+                message = 'Please select at least one Unit.';
+                // console.log(message);
+            }
+            if(!['erp_issue','erp_received','order_status','direct_issue','direct_received','challan_received', 'initial_inventory','updated_roll_details','erp_stock', 'challan_monitoring'].includes(this.fields.report_type) && !this.fields.challans){
                 flag = false;
                 message = "Challan No required!";
             }

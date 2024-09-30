@@ -19,6 +19,11 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('wash-challan-data', 'StoreWashChallanController@dataTable');
     Route::get('wash-challan-roll-list/{gi_id}', 'StoreWashChallanController@roll_list');
 
+    //Internal Roll Transfer
+    Route::get('internal-roll-transfer', 'RollTransferController@index');
+    Route::post('internal-roll-transfer-store', 'RollTransferController@store');
+    Route::get('internal-transfer-roll-list/{id}', 'RollTransferController@rollList');
+
     Route::get('cad-bulk-consumption', 'CADBulkConsumptionAssignController@index');
     Route::get('cad-bulk-consumption-data', 'CADBulkConsumptionAssignController@dataTable');
     Route::post('cad-bulk-consumption-update', 'CADBulkConsumptionAssignController@update');

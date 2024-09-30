@@ -161,17 +161,27 @@
             </a>
         </li>
         @endif
+        @if ($user->can(['Fabric Internal Roll Transfer']))
+        <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'internal-roll-transfer' ? 'active' : '' }}">
+            <a href="{{ url('/store_inventory/internal-roll-transfer') }}" class="iq-waves-effect">
+                <i class="las la-boxes"></i>
+                <span>
+                    Roll Transfer
+                </span>
+            </a>
+        </li>
+        @endif
         @if ($user->can(['Store Wash Challan']))
         <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'wash-challan' ? 'active' : '' }}">
             <a href="{{ url('/store_inventory/wash-challan') }}" class="iq-waves-effect">
                 <i class="las la-boxes"></i>
                 <span>
-                    Wash Challan
+                    Fabric Wash Challan
                 </span>
             </a>
         </li>
         @endif
-        
+
         @if (auth()->user()->canany(['Store Inventory Initial Inventory']))
         <li class="@if($segment3 == 'initial-inventory-fabric' || $segment3 == 'initial_inventory') active @endif">
             <a href="#initial_inventory" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="lab la-readme"></i><span>Initial Inventory</span><i class="las la-angle-right iq-arrow-right"></i></a>

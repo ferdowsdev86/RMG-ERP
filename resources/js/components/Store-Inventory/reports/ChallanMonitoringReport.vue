@@ -11,19 +11,6 @@
                                     class="col-sm-3"
                                     style="width: 50%; float: left"
                                 >
-                                    <!-- <button
-                                        type="button"
-                                        class="btn btn-sm btn-primary hidden-print"
-                                        @click="printBtbCirtificate()"
-                                        data-toggle="tooltip"
-                                        data-placement="top"
-                                        title=""
-                                        data-original-title="Print Report"
-                                        style="font-size: 14px"
-                                    >
-                                        <i class="las la-print"></i>
-                                    </button> -->
-
                                     <button type="button" class="btn btn-sm btn-primary" @click="excelDownload"><i class="fa fa-file-excel-o"></i></button>
                                 </div>
                             </div>
@@ -35,10 +22,11 @@
                                     <table class="table table-bordered table-sm">
                                         <thead>
                                             <tr>
-                                                <th colspan="18" style="text-align: center; font-size: 18px; font-weight: 600; border: 1px solid black;">Challan Monitoring Report</th>
+                                                <th colspan="19" style="text-align: center; font-size: 18px; font-weight: 600; border: 1px solid black;">Challan Monitoring Report</th>
                                             </tr>
                                             <tr class="success">
-                                                <th rowspan="2" style="text-align: center; border: 1px solid black;" >SL.</th>
+                                                <th rowspan="2" style="text-align: center; border: 1px solid black;">SL.</th>
+                                                <th rowspan="2" style="text-align: center; border: 1px solid black;">Unit</th>
                                                 <th rowspan="2" style="text-align: center; border: 1px solid black;">Challan No.</th>
                                                 <th rowspan="2" style="text-align: center; border: 1px solid black;">Invoice No.</th>
                                                 <th rowspan="2" style="text-align: center; border: 1px solid black;">Package</th>
@@ -64,25 +52,26 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <template v-if="data.length > 0">
-                                                <tr v-for="(x, k) in data" :key="k">
-                                                    <td style="text-align: center; border: 1px solid black;">{{ k + 1 }}</td>
+                                            <template v-if="resultData.length > 0">
+                                                <tr v-for="(x, k) in (!isDownload ? resultData : data)" :key="k">
+                                                    <td style="text-align: center; border: 1px solid black;">{{ (current_page * per_page) + k + 1 }}</td>
+                                                    <td style="text-align: center; border: 1px solid black;">{{ x.unit }}</td>
                                                     <td style="text-align: center; border: 1px solid black;">{{ x.challan_no }}</td>
                                                     <td style="text-align: center; border: 1px solid black;">{{ x.inv_no??'-' }}</td>
                                                     <td style="text-align: center; border: 1px solid black;">{{ x.package }}</td>
                                                     <td style="text-align: center; border: 1px solid black;">{{ x.order }}</td>
                                                     <td style="text-align: center; border: 1px solid black;">{{ x.aw_clr_name }}</td>
                                                     <td style="text-align: center; border: 1px solid black;">{{ x.article }}</td>
-                                                    <td style="text-align: center; border: 1px solid black;">{{ x.total_yds }}</td>
-                                                    <td style="text-align: center; border: 1px solid black;">{{ x.inventory }}</td>
+                                                    <td style="text-align: center; border: 1px solid black;">{{ x.total_yds.toFixed(2) }}</td>
+                                                    <td style="text-align: center; border: 1px solid black;">{{ x.inventory.toFixed(2) }}</td>
                                                     <td style="text-align: center; border: 1px solid black;">{{ x.inv_percent.toFixed(2) }}</td>
                                                     <td style="text-align: center; border: 1px solid black;">{{ x.inv_created_at }}</td>
                                                     <td style="text-align: center; border: 1px solid black;">{{ x.inv_created_by }}</td>
-                                                    <td style="text-align: center; border: 1px solid black;">{{ x.req_qty }}</td>
+                                                    <td style="text-align: center; border: 1px solid black;">{{ x.req_qty.toFixed(2) }}</td>
                                                     <td style="text-align: center; border: 1px solid black;">{{ x.req_percent.toFixed(2) }}</td>
                                                     <td style="text-align: center; border: 1px solid black;">{{ x.cad_approved }}</td>
                                                     <td style="text-align: center; border: 1px solid black;">{{ x.cat_approved_by }}</td>
-                                                    <td style="text-align: center; border: 1px solid black;">{{ x.issue_qty }}</td>
+                                                    <td style="text-align: center; border: 1px solid black;">{{ x.issue_qty.toFixed(2) }}</td>
                                                     <td style="text-align: center; border: 1px solid black;">{{ x.iss_percent.toFixed(2) }}</td>
                                                 </tr>
                                             </template>
@@ -93,6 +82,15 @@
                                         </tbody>
                                     </table>
                                 </div>
+                            </div>
+                        </div>
+
+
+                        <div v-if="!isDownload" class="center">
+                            <div class="pagination">
+                                <span style="cursor: pointer;" href="javascript.void(0);" @click="prev">&laquo;</span>
+                                <span style="cursor: pointer;" href="javascript.void(0);" @click="setCurrentPage(x)" v-for="(x, k) in total_page" :key="k" :class="x == current_page + 1 ? 'active' : ''">{{ x }}</span>
+                                <span style="cursor: pointer;" href="javascript.void(0);" @click="next">&raquo;</span>
                             </div>
                         </div>
                     </div>
@@ -110,13 +108,40 @@ export default {
         return {
             base_url: window.location.origin,
             date: new Date(),
+            per_page: 30,
+            total_page: 0,
+            current_page: 0,
+            isDownload: false,
         };
     },
     props: ["data", "fields"],
 
     created() {},
 
+    computed: {
+        resultData: function() {
+            const _data = _.chunk(this.data, this.per_page);
+            this.total_page = _data.length;
+            this.current_page = this.total_page === 1 ? 0 : ((this.total_page - 1) < this.current_page ? 0 : this.current_page);
+            
+            return _data[this.current_page];
+        } 
+    },
+
     methods: {
+        setCurrentPage(page) {
+            this.current_page = page - 1
+        },
+        prev() {
+            if (this.current_page - 1 >= 0) {
+                this.current_page = this.current_page - 1;
+            }
+        },
+        next() {
+            if (this.current_page + 1 <= this.total_page) {
+                this.current_page = this.current_page + 1;
+            }
+        },
         excelDownload() {
             this.isDownload = true;
             setTimeout(function() { 
@@ -129,36 +154,14 @@ export default {
                 a.click();
             }, 200);
             
-            setTimeout(function() { window.URL.revokeObjectURL(url); }, 300);
+            setTimeout(function() { window.URL.revokeObjectURL(url); }, 500);
 
             let self = this;
             setTimeout(function() {
                 self.isDownload = false;
-            }, 500);
+            }, 1000);
         },
         onScroll: function (event) {},
-        printFunction() {
-            let printWindow = window.open("", "PRINT", "height=600,width=800");
-
-            printWindow.document.write(
-                "<html><head><title>" + document.title + "</title>"
-            );
-            printWindow.document.write("</head><body >");
-            //   printWindow.document.write("<h1 style='text-align:center;'>" + document.title + "</h1>");
-            // printWindow.document.write("<style>.row{border: 1px solid #dee2e6!important;}</style>");
-            printWindow.document.write(
-                document.getElementById("printarea").innerHTML
-            );
-            printWindow.document.write("</body></html>");
-
-            printWindow.document.close(); // IE >= 10
-            printWindow.focus(); //  IE >= 10*/
-
-            printWindow.print();
-            printWindow.close();
-
-            return true;
-        },
     },
 
     mounted() {
@@ -168,4 +171,32 @@ export default {
 
 </script>
 
-<style scoped></style>
+<style scoped>
+
+.center {
+  text-align: center;
+}
+
+.pagination {
+  display: inline-block;
+}
+
+.pagination span {
+  color: black;
+  float: left;
+  padding: 8px 16px;
+  text-decoration: none;
+  transition: background-color .3s;
+  border: 1px solid #ddd;
+  margin: 0 4px;
+}
+
+.pagination span.active {
+  background-color: #4CAF50;
+  color: white;
+  border: 1px solid #4CAF50;
+}
+
+.pagination span:hover:not(.active) {background-color: #ddd;}
+
+</style>

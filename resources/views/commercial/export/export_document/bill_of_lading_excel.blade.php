@@ -51,7 +51,6 @@
             <td colspan="3" rowspan="1"
                 style="border-top:1px solid black; border-right:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
                 {{(string)$export['export']->invoice_no??null}}</td>
-
         </tr>
         <tr valign="middle">
             <td colspan="3" rowspan="1"
@@ -106,7 +105,7 @@
         <tr valign="middle">
             <td colspan="4" rowspan="3"
                 style="font-size:9px;border-right:1px solid black; border-left:1px solid black; border-bottom:1px solid black; background:#fff;text-align:left; vertical-align: middle !important;">
-                {!!str_replace("&","&amp;",$export['export']->bank_branch_address) ??''!!}
+                {!! str_replace('&','&amp;' ,Str::upper($export['export']->bank_branch_address)) ?? '' !!}
 
             </td>
             <td colspan="3" rowspan="1"
@@ -153,11 +152,13 @@
         <tr valign="middle">
             <td colspan="4" rowspan="1"
                 style="height: 100px;font-size:9px;border:1px solid black;  background:#fff;text-transform: uppercase;">
-                {!!str_replace("&","&amp;",$export['export']->notify_party->first()->address) ??''!!}
+
+                {!! str_replace('&','&amp;' ,Str::upper($export['export']->notify_party->first()->address)) ?? '' !!}
             </td>
             <td colspan="6" rowspan="1"
                 style="height:100px;border:1px solid black; font-size:9px;border-right:1px solid black; background:#fff;text-align:left; vertical-align: middle !important;">
-                {!!str_replace("&","&amp;",$export['export']->delivery_address) ??''!!}
+
+                {!! str_replace('&','&amp;' ,Str::upper($export['export']->delivery_address)) ?? '' !!}
             </td>
         </tr>
         <tr valign="middle">
@@ -175,7 +176,7 @@
             <td colspan="4" rowspan="1"
                 style="border:1px solid black;  font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;height:150px">
                 @foreach ($export['export']->also_notify_party as $key => $notify )
-                {!!str_replace("&","&amp;",$notify->address) ??''!!}
+                {!! str_replace('&','&amp;' ,Str::upper($notify->address)) ?? '' !!}
                 @endforeach
             </td>
 

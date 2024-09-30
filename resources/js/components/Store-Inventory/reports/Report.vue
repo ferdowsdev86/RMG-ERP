@@ -109,7 +109,7 @@
                                         </tbody>
                                     </table>
 
-                                    <table class="table table-borderless table-sm mb-0 mt-0 pb-0 pt-0" style="width 100vw;">
+                                    <table class="table table-borderless table-sm mb-0 mt-0 pb-0 pt-0" style="width: 100%;">
                                         <tbody>
                                             <tr>
                                                 <td colspan="2" rowspan="4" style="vertical-align: top;min-width: 200px; padding-top: 0; padding-bottom: 0;text-align: right;">
@@ -132,12 +132,11 @@
                                                 <td style="font-size: 6.5pt;white-space: nowrap;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.total_yds }} Yds</td>
                                                 <td style="font-size: 6.5pt;white-space: nowrap;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Sample Roll</b></td>
                                                 <td style="font-size: 6.5pt;white-space: nowrap;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.total_inspected_rolls }} Rolls {{ sampleLength }} Yds</td>
-                                                <td style="font-size: 6.5pt;white-space: nowrap;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Defect Point/100sq. yds</b></td>
-                                                <td style="font-size: 6.5pt;white-space: nowrap;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.total_point }}%</td>
+                                                <td style="font-size: 6.5pt;white-space: nowrap;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Package Qty</b></td>
+                                                <td style="font-size: 6.5pt;white-space: nowrap;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.package }}</td>
                                                 <template v-if="getData.input.clr_id">
                                                     <td style="font-size: 6.5pt;white-space: nowrap;"><b style="font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Color Wise Yds </b></td>
                                                     <td style="font-size: 6.5pt;white-space: nowrap; font-size: 6.5pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: {{ getData.color_wise_yds }} Yds</td>
-
                                                 </template>
                                                 <template v-else>
                                                     <td colspan="2"></td>
@@ -163,6 +162,7 @@
                                 <div class="col-md-12 pt-0 pb-0" style="margin-top: 10px;">
                                     <template v-for="(fabric,i) in resultData.fabric_inspection">
                                         <br v-if="i !== 0" :key="`br_${i}`">
+                                        <br v-if="i !== 0 && ['2', '3'].some(unit => fields.unit.includes(unit))" :key="`br_${i}`">
                                         <table class="table table-bordered table-sm fabric-table pt-0 pb-0" style="width:100%;margin:0 !important;" :style="(parseInt(resultData.fabric_inspection.length) - 1) !== i ? 'page-break-after: always;' : ''" :key="i">
                                             <tbody>
                                                 <tr :key="i">
@@ -363,48 +363,21 @@
                                                 </tr>
                                                 <tr>
                                                     <td colspan="5" style="text-align: left;border-left:1px solid white;border-right:1px solid white;border-bottom:1px solid white;">
-                                                        <div style="width: 100%;">
-                                                            <div class="form-group mb-0" style="width: 50%;float: left;">
-                                                            <b>Comment: </b><span>{{ resultData.comment }}</span>
-                                                            </div>
-                                                            <div class="form-group mb-0"  style="width: 50%;float: left;">
                                                                 <b>Remarks: </b>
-                                                                <template v-if="!editing">
-                                                                   <div class="row">
-                                                                    <div class="col-md-9 p-0" style="padding-left: 20px;">
-                                                                        <p style="margin-top: 3px;font-size:6.5pt;">
+                                                                        <spanp style="margin-top: 3px;font-size:6.5pt;">
                                                                             {{ editedRemarks != null && editedRemarks.length > 0 ? editedRemarks : (results.length > 0 ? results[0]?.notes : '' )}}
-                                                                        </p>
-                                                                    </div>
-                                                                    <div class="col-md-3 p-0">
-                                                                        <button type="button" class="btn btn-primary btn-sm ml-2 hidden-print" @click="startEditing" style="height: fit-content;">Edit</button>
-                                                                    </div>
-                                                                   </div>
-                                                                </template>
-                                                                <template v-else>
-                                                                    <div class="row">
-                                                                        <div class="col-md-9 p-0">
-                                                                            <input type="text" v-model="editedRemarks" class="form-control" />
-                                                                        </div>
-                                                                        <div class="col-md-3 p-0">
-                                                                            <button type="button" class="btn btn-success btn-sm ml-2 hidden-print" @click="editComment" style="height: fit-content;" :disabled="updating">{{updating ? 'Saving ...' : 'Save'}}</button>
-                                                                            <button type="button" class="btn btn-secondary btn-sm ml-2 hidden-print" @click="cancelEdit" style="height: fit-content;">Cancel</button>
-                                                                        </div>
-                                                                    </div>
-                                                                </template>
+                                                                        </spanp>
 
-                                                            </div>
-                                                        </div>
                                                     </td>
                                                 </tr>
-                                                <tr v-if="['2', '3'].some(unit => fields.unit.includes(unit))">
+                                                <tr v-if="['2', '3'].some(unit => fields.unit.includes(unit))" class="show-print">
                                                     <td colspan="5" style="text-align: center;border-left:1px solid white;border-right:1px solid white;border-bottom:1px solid white;">
                                                         <div style="display: flex;justify-content: center;">
-                                                            <p style="width:200px;border-top: 1px dashed black;margin: 0 auto;font-weight: bold;margin-top: 50px;">Prepared By</p>
+                                                            <p :style="['2', '3'].some(unit => fields.unit.includes(unit)) ? 'margin-top: 100px;' : 'margin-top: 50px;'" style="width:200px;border-top: 1px dashed black;margin: 0 auto;font-weight: bold;">Prepared By</p>
 
-                                                        <p style="width:200px;border-top: 1px dashed black;margin: 0 auto;font-weight: bold;margin-top: 50px;">Fabric Responsible</p>
+                                                        <p :style="['2', '3'].some(unit => fields.unit.includes(unit)) ? 'margin-top: 100px;' : 'margin-top: 50px;'" style="width:200px;border-top: 1px dashed black;margin: 0 auto;font-weight: bold;">Fabric Responsible</p>
 
-                                                        <p style="width:200px;border-top: 1px dashed black;margin: 0 auto;font-weight: bold;margin-top: 50px;">Merchandiser</p>
+                                                        <p :style="['2', '3'].some(unit => fields.unit.includes(unit)) ? 'margin-top: 100px;' : 'margin-top: 50px;'" style="width:200px;border-top: 1px dashed black;margin: 0 auto;font-weight: bold;">Merchandiser</p>
                                                         </div>
                                                     </td>
                                                 </tr>
@@ -492,6 +465,17 @@
                                             </tbody>
                                         </template>
                                     </table>
+                                    <div class="row m-3">
+                                        <div class="col-md-9 p-0">
+                                            <div class="form-group has-float-label">
+                                                <input type="text" v-model="editedRemarks" class="form-control" id="remarks" />
+                                                <label for="remarks">Remarks</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 p-0">
+                                            <button type="button" class="btn btn-success btn-sm ml-2 hidden-print" style="height: fit-content;" :disabled="updating">{{updating ? 'Saving ...' : 'Save'}}</button>
+                                        </div>
+                                    </div>
 
                                 </div>
                             </div>
@@ -1388,4 +1372,5 @@ export default {
 .col-md-9 {
     padding-bottom: 0px;
 }
+.show-print{display: none;}
 </style>

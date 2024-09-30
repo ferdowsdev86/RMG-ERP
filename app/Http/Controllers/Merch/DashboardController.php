@@ -1026,7 +1026,7 @@ class DashboardController extends Controller
     public function poShipmentDateFailedList()
     {
         $currentMonthStart            = new DateTime('first day of this month');
-        $threeMonthsAgoStart          = new DateTime('first day of -3 months');
+        $threeMonthsAgoStart          = new DateTime('first day of -6 months');
         $currentMonthStartFormatted   = date('Y-m-d', strtotime(date('Y-m-d') . ' -1 day'));
         $threeMonthsAgoStartFormatted = $threeMonthsAgoStart->format('Y-m-d');
 
@@ -1050,7 +1050,7 @@ class DashboardController extends Controller
             'c.cnt_name',
             DB::raw("(CASE WHEN cl.clr_addt_name IS NOT NULL THEN CONCAT(CONCAT(cl.clr_name, ' (',cl.clr_addt_name),')') ELSE cl.clr_name END) as clr_name")
         )
-        ->where([['po.export_status', 3],['po.po_qty','>',0]])
+        ->where([['po.export_status', 3],['po.po_qty','>',0],['o.sample_courier_document','<>',1]])
         ->whereIn('o.order_type',[1,3,5])
         ->whereRaw("DATE_ADD(po.po_ex_fty,INTERVAL 7 DAY) BETWEEN ? AND ?", [$threeMonthsAgoStartFormatted, $currentMonthStartFormatted])
         ->whereNotExists(function($query) {

@@ -3381,7 +3381,7 @@ class OrderController extends Controller
                 $result['message'] = 'Choose Order and selected order are same!';
                 return $result;
             }
-            $meta = [
+            $meta[] = [
                 'order_id' => $order['order_id'],
                 'order_code' => $order['order_code'],
                 'stl_no' => $order['stl_no'],

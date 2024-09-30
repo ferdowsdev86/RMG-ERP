@@ -558,9 +558,8 @@ class StoreIssueController extends Controller
             $size = size_by_id();
 
             $issue = StoreInventoryIssue::with('details','requisition')->findOrFail($id);
-
             
-
+            $issue->order_ref_no = DB::table('mr_order_entry')->where('order_id', $issue->ref_order_id)->pluck('order_code')->first()??'';
             $po_get= DB::table("mr_purchase_order as mp")->select(
                 "mp.*")
             ->where('po_id',$issue->po_id)
@@ -609,7 +608,7 @@ class StoreIssueController extends Controller
             $issue->created_by=$user->where('id', $issue->created_by)->first();
             $issue->approve_by=$user->where('id', $issue->approve_by)->first();
             $issue->buyer_name = $buyer_get->b_shortname??'';
-
+            
             $details = collect($issue->details)->map(function ($q) use ($uom,$item,$color, $article,$tapeColor,$getShade) {
                 $requisitionDetails= StoreInventoryRequisitionDetails::where('id', $q->requisition_details_id)->first();
                 $q->item_name = $item[$requisitionDetails->item_id]->item_name;
@@ -622,18 +621,28 @@ class StoreIssueController extends Controller
                 $q->available_qty = $requisitionDetails->available_qty??'';
                 $q->total_qty = $requisitionDetails->qty??'';
                 $q->today_issue = $q->qty??'';
+                $seg = [];
                 if($q->qty_seg == null){
                     $q->roll_qty = 1;
                 }else{
-                    $q->roll_qty = count(json_decode($q->qty_seg))??'';
+                    $seg = json_decode($q->qty_seg)??[];
+                    $q->roll_qty = count($seg)??'';
                 }
+                $q->roll_data = $seg;
                 $q->shade_name = $getShade[$requisitionDetails->shade_id]->shade_name??'';
                 $q->tape_color = $tapeColor[$requisitionDetails->tape_id]->tape_color??'';
                 $q->size_length = $requisitionDetails->size_length??'';
                 $q->remarks = $requisitionDetails->remarks??'';
                 return $q;
             });
-            
+            $totalRolls = [];
+            $rollInfo = array_column($details->toArray(), 'roll_data');
+            foreach ($rollInfo as $key => $rolls) {
+                $totalRolls = array_merge($totalRolls, $rolls);
+            }
+            $issue->roll_data = $totalRolls;
+            $issue->total_rolls = count($totalRolls)??0;
+            $issue->total_yds = collect($totalRolls)->sum('qty')??0;
             return view("store_inventory.issue_view", compact("issue"));
         } catch (\Exception $e) {
             $data["message"] = $e->getMessage();

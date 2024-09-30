@@ -9,7 +9,7 @@
                                 <p><b>BUYER NAME :</b>&nbsp;{{attributes.requisition.buyer_name}}</p>
                                 <p><b>STYLE : </b> &nbsp;{{attributes.requisition.style_no}}</p>
                                 <p><b>ORDER NO : </b> &nbsp;{{attributes.requisition.order_code}}</p>
-                                <p></p>
+                                <p><b>GROUP Qty : </b> &nbsp;{{ attributes.requisition.group_qty }}</p>
                             </div>
                             <div class="col-3 text-right">
                                 
@@ -110,62 +110,18 @@
 
                 <div class="panel panel-info border-panel">
                     <div class="panel-body">
-                        <div class="row">
-                            <div class="col">
-                                <div v-if="attributes.requisition.remarks != ''" class="comment">
-                                    <h5 class="fwb">Remarks: {{ attributes.requisition.remarks }}</h5>
-                                </div>
-                            </div>
-                        </div>
+                        
                         <div class='row'>
-                            <div class='col-sm-4'>
+                            <div class='col-sm-3 pr-0'>
                                 <div class="form-group has-float-label mb-0">
                                     <textarea v-model="fields.remarks" id="remarks" class="form-control" rows="1"></textarea>
                                     <label for="remarks">Remarks</label>
                                 </div>
                             </div>
-                            <div class='col-sm-8'>
+                            <div class='col-sm-9'>
                                 <div class='row'>
-                                    <!-- <div class="col-md-4 pr-0">
-                                        <div class="form-group has-float-label">
-                                            <v-select required v-model="fields.floor_id" :options="floors"
-                                                    label="hr_floor_name" @input="getFloorLines('manual')"
-                                                    :reduce="floor=>floor.hr_floor_id" id="unit_floor"
-                                                    placeholder="Type to search unit floor ...">
-                                                <template slot="no-options">
-                                                    Type to search unit floor ...
-                                                </template>
-                                            </v-select>
-                                            <label for="unit_floor">Unit Floors <span
-                                                class="text-danger">*</span></label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-4 pr-0">
-                                        <div class="form-group has-float-label">
-                                            <v-select required v-model="fields.line_id" :options="lines"
-                                                    label="hr_line_name"
-                                                    :reduce="line=>line.hr_line_id" id="unit_lines"
-
-                                                    placeholder="Type to search unit lines ...">
-                                                <template slot="no-options">
-                                                    Type to search unit lines ...
-                                                </template>
-                                            </v-select>
-                                            <label for="unit_lines">Unit lines <span
-                                                class="text-danger">*</span></label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-4 pr-0">
-                                        <div class="form-group m-0 has-float-label select-search-group">
-                                            <v-select v-model="fields.department_id" :options="departments" label="hr_department_name" :reduce="department=>department.hr_department_id" id="department_id" @search="onSearch" placeholder="Type to search department ...">
-                                                <template slot="no-options">
-                                                Type to search department ...
-                                                </template>
-                                            </v-select>
-                                            <label for="department_id">Department</label>
-                                        </div>
-                                    </div> -->
-                                    <div class="col-md-4 pr-0">
+                                    
+                                    <div class="col-md-4 pr-0 pb-0">
                                         <div class="form-group m-0 has-float-label select-search-group has-required">
                                             <v-select v-model="fields.employee_id" :options="employees" label="name" :reduce="employee=>employee.id" id="employee_id" @search="onSearch" placeholder="Type to search employee ...">
                                                 <template slot="no-options">
@@ -175,25 +131,40 @@
                                             <label for="employee_id">Employee ID</label>
                                         </div>
                                     </div>
-                                    <!-- <div class="col-sm-3 pr-0">
-                                        <div class="form-group has-float-label has-required">
-                                            <v-select v-model="fields.ref_order_id" :options="order_list" label="order_code" :reduce="(order) =>order.order_id" id="ref_order_id" @search="onOrderSearch" placeholder="Search order No. ...">
-                                                <template slot="no-options">
-                                                    Type to search Order No. ...
-                                                </template>
-                                            </v-select>
-                                            <label for="ref_order_id">Ref Order No.</label>
-                                        </div>
-                                    </div> -->
-                                    <div class="col-sm-3 pr-0">
+                                    
+                                    <div class="col-sm-2 pr-0 pb-0">
                                         <div class="form-group has-float-label has-required mb-0">
                                             <input type="date" class="form-control" id="issueDate" placeholder="Issue Date" v-model="fields.issue_date" required>
                                             <label for="issueDate"> Issue Date</label>
                                         </div>
                                     </div>
-                                    <div class='col-sm-2 pr0'>
+                                    <div class="col-sm-2 pb-0">
+                                        <div class="form-group has-required has-float-label">
+                                            <div class="info-box1 has-float-text">
+                                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Yds" class="number fwb">{{ total_yds }}</a> 
+                                                <p >Total Yds</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                     <!-- <div class="col-sm-2 pb-0">
+                                        <div class="form-group has-required has-float-label">
+                                            <div class="info-box1 has-float-text">
+                                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Rolls" class="number fwb">{{ total_rolls }}</a> 
+                                                <p >Total Rolls</p>
+                                            </div>
+                                        </div>
+                                    </div> -->
+                                    
+                                    <div class='col-sm-2 pr0 pb-0'>
                                         <div class="submit-invoice invoice-save-btn pull-right">
                                             <button type="button" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Save</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row mt-0">
+                                    <div class="col pt-1">
+                                        <div v-if="attributes.requisition.remarks != ''" class="comment">
+                                            <h5 class="fwb">Remarks: {{ attributes.requisition.remarks }}</h5>
                                         </div>
                                     </div>
                                 </div>
@@ -328,7 +299,9 @@
                                 <table class="table table-bordered table-hover table-fixed modal-table" id="itemList">
                                     <thead>
                                         <tr>
-                                            <th>&nbsp;</th>
+                                            <th>
+                                                <input type="checkbox" v-model="roll_info.checked" style="width:20px; height: 20px;" @change="onChangeCheckAll()">
+                                            </th>
                                             <th>Roll</th>
                                             <th>Shrinkage</th>
                                             <th>Width</th>
@@ -340,7 +313,7 @@
                                     <tbody>
                                         <tr v-for="roll in roll_info.data">
                                             <td>
-                                                <input type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.id" style="width:20px; height: 20px;" @change="onChangeCheckRoll()">
+                                                <input type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.id" style="width:20px; height: 20px;" @change="onChangeCheckRoll('single')">
                                             </td>
                                             <td>{{ roll.roll }}</td>
                                             <td>{{ roll.shrinkage_group }}</td>
@@ -429,7 +402,9 @@
                 loading:false,
                 itemLoading:false,
                 req_flag:false,
-                ord_search_flag:false
+                ord_search_flag:false,
+                total_yds: 0,
+                total_rolls: 0,
             };
         },
         props: ["attributes"],
@@ -652,7 +627,20 @@
                 };
                 $('#sizeQtyModal').modal('show');
             },
-            onChangeCheckRoll(){
+            onChangeCheckAll(){
+                if(this.roll_info.checked){
+                    $.each(this.roll_info.data, function(index, val){
+                        val.checked = true;
+                    });
+                }else{
+                    $.each(this.roll_info.data, function(index, val){
+                        val.checked = false;
+                    });
+                }
+                this.onChangeCheckRoll('all');
+                this.totalCalculate();
+            },
+            onChangeCheckRoll(type){
                 let total = 0;
                 $.each(this.roll_info.data, function(index, val){
                     if(val.checked){
@@ -661,8 +649,31 @@
                 });
                 let key = this.roll_info.key;
                 let qty_column = this.roll_info.qty_column;
-                this.attributes.requisition.details[key][qty_column] = total;
+                this.attributes.requisition.details[key][qty_column] = parseFloat(total).toFixed(2);
+                if(type == 'single'){
+                    this.totalCalculate();
+                }
                 // this.roll_info.total_yds = total;
+            },
+            totalCalculate(){
+                let totalYds = 0;
+                let totalRoll = 0;
+                $.each(this.attributes.requisition.details, function(index, val){
+                    let countQty = 0;
+                    let countStock = 0;
+                    if(parseFloat(val.issue_qty) > 0 && typeof val.inventory_roll.length != 'undefined'){
+                        countQty = val.inventory_roll.length;
+                    }
+                    if(parseFloat(val.issue_stock) > 0 && typeof val.stock_roll.length != 'undefined'){
+                        countStock = val.stock_roll.length;
+                    }
+                    // console.log(val)
+                    // totalRoll += (parseInt(countQty) + parseInt(countStock));
+                    totalYds += (parseFloat(val.issue_qty) + parseFloat(val.issue_stock));
+                });
+                this.total_yds = parseFloat(totalYds).toFixed(2);
+                // console.log(totalRoll)
+                // this.total_rolls = totalRoll;
             },
             total_roll_yds(data){
                 let total = 0;
@@ -792,6 +803,20 @@
 </script>
 
 <style scoped>
+.has-float-text p {
+    top: -5px;
+}
+.info-box1 {
+    margin-top: 0;
+}
+.info-box1 {
+    width: 100px;
+    border: 1px solid #d1d1d1;
+    border-radius: 5px;
+    padding: 5px;
+    text-align: center;
+    margin: 5px;
+}
 .fixed_making{
     height: calc(48vh);
     overflow: auto;

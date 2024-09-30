@@ -306,6 +306,7 @@
                                             autocomplete="off"
                                         />
                                         <label for="from_bill_date" v-if="fields.report_type === 'updated_roll_details'">From Delivery Date</label>
+                                        <label for="from_bill_date" v-if="fields.report_type == 'challan_monitoring'">Cln From Date</label>
                                         <label for="from_bill_date" v-else>From Date</label>
                                     </div>
                                 </div>
@@ -321,6 +322,7 @@
                                             autocomplete="off"
                                         />
                                         <label for="to_bill_date" v-if="fields.report_type === 'updated_roll_details'">To Delivery Date</label>
+                                        <label for="from_bill_date" v-if="fields.report_type == 'challan_monitoring'">Cln To Date</label>
                                         <label for="to_bill_date" v-else>To Date</label>
                                     </div>
                                 </div>

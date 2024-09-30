@@ -100,9 +100,6 @@
                         </div>
                     </div>
                 </div>
-                <div class="row mt-2 mx-2" v-if="rsp_data.length > 0">
-                    <div class="col-md-12 pb-0" v-html="links"></div>
-                </div>
                 <div class="row">
                     <div class="col-lg-12">
                         <div id="splTrack-modal" v-if="shortDetailsModal" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">

@@ -17,6 +17,8 @@ Vue.component("accessories-inventory",require("../components/Store-Inventory/acc
 Vue.component("fabric-inspection",require("../components/Store-Inventory/fabric_inspection/Index.vue").default);
 Vue.component("fabric-inspection-new",require("../components/Store-Inventory/fabric_inspection/IndexNew.vue").default);
 Vue.component("store-inventory-warehouse-inventory",require("../components/Store-Inventory/WarehouseInventory/Index.vue").default);
+Vue.component('store-pi-list', require('./../components/Merch/pi_list.vue').default);
+Vue.component("shrinkage-group",require("../components/Store-Inventory/fabric_inspection/shrinkage-group.vue").default);
 
 // Shade Shrinkage
 Vue.component("shade-shrinkage",require("../components/Store-Inventory/fabric_inspection/ShadeShrinkage.vue").default);

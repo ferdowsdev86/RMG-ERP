@@ -45,8 +45,33 @@
                                         Article
                                     </th>
                                     <th rowspan="2" style="text-align: center; background-color: #089bab; color: white;">Inv Yds.</th>
-                                    <th rowspan="2" style="text-align: center; background-color: #089bab; color: white;">Requisition</th>
-                                    <th rowspan="2" style="text-align: center; background-color: #089bab; color: white;">Issue</th>
+                                    <th rowspan="2" style="text-align: center; background-color: #089bab; color: white;">
+                                        <!-- <v-select v-model="filters.req_status"
+                                            :options="[{'value': null, 'label': 'Any'}, {'value': 'pending', 'label': 'Pending'}, {'value': 'partial', 'label': 'Partial'}, {'value': 'complete', 'label': 'Completed'}]"
+                                            id="type"
+                                            label="label"
+                                            :reduce="(item) => item.value"
+                                            placeholder="Select a Type">
+                                            <template slot="no-options">Select a Type</template>
+                                        </v-select> -->
+                                        <input type="text" class="form-control" placeholder="requisition status" v-model="filters.req_status" style="background-color: white; color: black">
+                                        Requisition
+                                    </th>
+                                    <th rowspan="2" style="text-align: center; background-color: #089bab; color: white;">
+                                        <!-- <v-select v-model="filters.iss_status"
+                                            :options="[{'value': null, 'label': 'Any'}, {'value': 'pending', 'label': 'Pending'}, {'value': 'partial', 'label': 'Partial'}, {'value': 'complete', 'label': 'Completed'}]"
+                                            id="type"
+                                            label="label"
+                                            :reduce="(item) => item.value"
+                                            placeholder="Select a Type">
+                                            <template slot="no-options">Select a Type</template>
+                                        </v-select> -->
+                                        <!-- <select class="form-control" v-model="filters.iss_status">
+                                            <option :value="x.value" v-for="(x, k) in [{'value': null, 'label': 'Any'}, {'value': 'pending', 'label': 'Pending'}, {'value': 'partial', 'label': 'Partial'}, {'value': 'complete', 'label': 'Completed'}]">{{ x.label }}</option>
+                                        </select> <br /> -->
+                                        <input type="text" class="form-control" placeholder="issue status" v-model="filters.iss_status" style="background-color: white; color: black">
+                                        Issue
+                                    </th>
                                     <th rowspan="2" style="text-align: center; background-color: #089bab; color: white">Action</th>
                                     <!-- <th rowspan="2" style="text-align: center; background-color: #089bab; color: white;">Gate IN Yds.</th> -->
                                     <!-- <th colspan="4" style="text-align: center; background-color: #089bab; color: white;">Inventory</th> -->
@@ -90,7 +115,7 @@
                                         <!-- <td style="text-align: center; ">{{ x.issue_qty.toFixed(2) }}</td>
                                         <td style="text-align: center; ">{{ x.iss_percent.toFixed(2) }}</td> -->
                                         <td style="text-align: center; "><span class="badge" :class="x.iss_badge">{{ x.iss_status }}</span></td>
-                                        <td><button type="button" class="btn btn-sm btn-success" @click="inspectionAction(x)">Shade Shrinkage</button></td>
+                                        <td><button type="button" class="btn btn-sm btn-success" @click="inspectionAction(x)"><i class="las la-file-download"></i> Shade Shrinkage</button></td>
                                     </tr>
                                 </template>
                                 
@@ -141,7 +166,9 @@
                     package: '',
                     aw_clr_name: '',
                     article: '',
-                    order:''
+                    order: '',
+                    req_status: '',
+                    iss_status: ''
                 }
             };
         },
@@ -164,7 +191,7 @@
                 let x = [];
 
                 if (this.filters.unit || this.filters.challan_no || this.filters.package ||
-                    this.filters.aw_clr_name || this.filters.order || this.filters.article) {
+                    this.filters.aw_clr_name || this.filters.order || this.filters.article || this.filters.req_status || this.filters.iss_status) {
 
                     x = Object.values(planData).filter(item => {
                         // console.log(item);
@@ -176,7 +203,9 @@
                             (!this.filters.package || (item.package && item.package.includes(this.filters.package))) &&
                             (!this.filters.aw_clr_name || (item.aw_clr_name && item.aw_clr_name.includes(this.filters.aw_clr_name))) &&
                             (!this.filters.order || (item.order && item.order.includes(this.filters.order))) &&
-                            (!this.filters.article || (item.article && item.article.includes(this.filters.article)))
+                            (!this.filters.article || (item.article && item.article.includes(this.filters.article))) &&
+                            (!this.filters.req_status || (item.req_status && item.req_status.includes(this.filters.req_status))) &&
+                            (!this.filters.iss_status || (item.iss_status && item.iss_status.includes(this.filters.iss_status)))
                         );
 
                         return matchesOrderFields;
@@ -251,7 +280,7 @@
 
             inspectionAction(item) {
                 // console.log(item);
-                let url = `${window.location.origin}/store_inventory/inspection/shade-shrinkages/create?unit_id=${item.unit_id}&challan_id[0][gi_id]=${item.gate_in_id}&article_id[0]=${item.art_id}&color_id[0]=${item.aw_clr_id}`;
+                let url = `${window.location.origin}/store_inventory/inspection/shade-shrinkages/create?unit_id=${item.unit_id}&challan_id[]=${item.gate_in_id}&article_id[]=${item.art_id}&color_id[]=${item.aw_clr_id}&action=download&type=2`;
 
                 window.open(url, '_blank');
                 // this.fabricInspectionModal = true;

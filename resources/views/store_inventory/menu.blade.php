@@ -35,6 +35,11 @@
             </a>
         </li>
         @endif
+        @if($user->can('PI List') || $user->hasRole('Super Admin'))
+            <li class="@if($segment2 == 'proforma_invoice') active @endif">
+                <a href="{{url('store_inventory/proforma_invoice')}}"><i class="las la-list-ol"></i> PI List</a>
+            </li>
+        @endif
 
         @if(auth()->user()->canany(['Store Inventory Requisition', 'Store Inventory Create Requisition', 'Store Inventory Requisition List', 'Sub Store Requisition']))
         <li class="menu-level @if($segment2 == 'requisition' || $segment2 == 'raw-material') active @endif">
@@ -217,6 +222,11 @@
                 @if($user->can('Store Inventory Fabric Inspection'))
                 <li class="@if($segment3 == 'fabric-inspection') active @endif">
                     <a href="{{ url('store_inventory/inspection/fabric-inspection') }}"><i class="lab la-leanpub"></i>Shade Shrinkage</a>
+                </li>
+                @endif
+                @if($user->can('Store Inventory Fabric Inspection'))
+                <li class="@if($segment3 == 'shrinkage-group') active @endif">
+                    <a href="{{ url('store_inventory/inspection/shrinkage-group') }}"><i class="lab la-leanpub"></i>Shrinkage Group</a>
                 </li>
                 @endif
                 @if($user->can('Store Inventory Four Point Inspection'))

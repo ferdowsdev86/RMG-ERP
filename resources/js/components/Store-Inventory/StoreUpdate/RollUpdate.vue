@@ -126,7 +126,7 @@
                                                 <tr>
                                                     <td class="vertical-align" :rowspan="sum_clr.clr_count">{{ sum_clr.stl_no }}</td>
                                                     <td class="vertical-align" :rowspan="sum_clr.clr_count">
-                                                        <a v-if="attributes.order_extend_status" @click="onClickOrderInclude(sum_clr.order_id)">{{ sum_clr.order_code }}</a>
+                                                        <a v-if="attributes.order_extend_status" @click="onClickOrderInclude(sum_clr.order_id)" class="text-success">{{ sum_clr.order_code }}</a>
                                                         <p v-else>{{ sum_clr.order_code }}</p>
                                                         
                                                     </td>

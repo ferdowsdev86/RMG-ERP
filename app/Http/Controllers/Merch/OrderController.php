@@ -3389,11 +3389,13 @@ class OrderController extends Controller
                 'qty' => $order['order_qty'],
             ];
             // check this order
-            $check = DB::table('mr_order_ref_liability')
-                ->where('order_id', $order['order_id'])
-                ->exists();
-            if($check){
-                $result['message'] = 'This order already assign!';
+            $check = DB::table('mr_order_ref_liability as orl')
+                ->select('orl.order_id', 'o.order_code')
+                ->leftJoin('mr_order_entry as o', 'orl.master_order_id', 'o.order_id')
+                ->where('orl.order_id', $order['order_id'])
+                ->first();
+            if($check != null){
+                $result['message'] = 'This order already assign to '.$check->order_code;
                 return $result;
             } 
             $insertLiability = [

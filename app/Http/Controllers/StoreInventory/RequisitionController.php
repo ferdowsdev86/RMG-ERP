@@ -1073,8 +1073,9 @@ class RequisitionController extends Controller
             $sizes = size_by_id();
 
             $requisition = StoreInventoryRequisition::with('details')->findOrFail($id);
-
-            $requisition->order_code = DB::table('mr_order_entry')->where('order_id', $requisition->order_id)->pluck('order_code')->first()??'';
+            $orderInfo = DB::table('mr_order_entry')->where('order_id', $requisition->order_id)->select('order_id', 'order_qty', 'order_code')->first();
+            $requisition->order_code = $orderInfo->order_code;
+            $requisition->group_qty = $orderInfo->order_qty;
             $requisition->style_no = DB::table('mr_style')->where('stl_id', $requisition->style_id)->pluck('stl_no')->first()??'';
             $requisition->buyer_name = buyer_by_id()[$requisition->buyer_id]->b_name??'';
             $userIds = [$requisition->created_by, $requisition->approve_by];
@@ -1172,7 +1173,7 @@ class RequisitionController extends Controller
                 $item->total_stock = $q->sum('stock')??0;
                 return $item;
             });
-            // dd($requisition->details);
+            // dd($requisition);
             $data['current_date'] = date('Y-m-d');
             $data['requisition'] = $requisition;
             return view('store_inventory.issue.raw-material-create', compact("data"));

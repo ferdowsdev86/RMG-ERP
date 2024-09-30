@@ -126,10 +126,12 @@ class CutPlanController extends Controller
                 //Update Cut Plan PO Size Data
                 if(count($request->po_sizes) > 0)
                 {
+                    $serial = 1;
                     foreach ($request->po_sizes as $po) {
                         foreach ($po['sizes'] as $size) {
-                            CutPlanPoSize::find($size['id'])->update(['size_extra_qty' => $size['size_extra_qty']]);
+                            CutPlanPoSize::find($size['id'])->update(['size_extra_qty' => $size['size_extra_qty'], 'serial'=> $serial]);
                         }
+                        $serial++;
                     }
                 }
                 //Update Or Insert Cut Plan Marker and Marker Size Data
@@ -204,14 +206,17 @@ class CutPlanController extends Controller
                     CutPlanSize::insert($sizes);
                 }
                 //Insert Cut Plan PO Size Data
+                
                 if(count($request->po_sizes) > 0)
                 {
+                    $serial = 1;
                     foreach ($request->po_sizes as $po) {
                         $po_id = $po['po_id'];
-                        $sizes = collect($po['sizes'])->map(function($item) use ($masterId,$dateTime,$po_id) {
-                            return array_merge($item, ['cpm_id' => $masterId,'po_id'=>$po_id,'created_at'=>$dateTime]);
+                        $sizes = collect($po['sizes'])->map(function($item) use ($masterId,$dateTime,$po_id, $serial) {
+                            return array_merge($item, ['cpm_id' => $masterId,'po_id'=>$po_id,'created_at'=>$dateTime, 'serial'=>$serial]);
                         })->values()->all();
                         CutPlanPoSize::insert($sizes);
+                        $serial++;
                     }
                 }
 
@@ -236,6 +241,7 @@ class CutPlanController extends Controller
             }else{
                 $data['message'] = 'Failed to save data!';
             }
+            
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
@@ -290,13 +296,44 @@ class CutPlanController extends Controller
                 'colspan'  => count($sizes)
             ];
         })->sortBy('ins_group');
-        // dd($inseam);
+        // check bundle generate 
+        $markerStatementIds = DB::table('mbm_production.cut_plan_marker_statement as ms')
+            ->where('ms.cpm_id', $id)
+            ->pluck('ms.id');
+
+        $poIds = [];
+
+        if ($markerStatementIds->isNotEmpty()) {
+            $getBundle = DB::table('mbm_production.bundle_cut_master as bcm')
+                ->leftJoin('mbm_production.bundle_cut_size_shade as bcss', 'bcm.id', '=', 'bcss.bcm_id')
+                ->whereIn('bcm.st_marker_id', $markerStatementIds)
+                ->select('bcss.bundle_category', 'bcss.po_id', 'bcss.po_info')
+                ->get();
+
+            // Use a single iteration for gathering poIds
+            $poIds = $getBundle->reduce(function ($poIds, $value) {
+                if ($value->bundle_category == 1) {
+                    $poIds[] = $value->po_id;
+                } else {
+                    $poInfos = json_decode($value->po_info, true); // Decode directly to associative array
+                    $getPoIds = collect($poInfos)->pluck('po_id')->unique()->toArray();
+                    $poIds = array_merge($poIds, $getPoIds);
+                }
+                return $poIds;
+            }, []);
+
+            if (!empty($poIds)) {
+                $poIds = array_values(array_unique($poIds));
+            }
+        }
+
         $po_sizes = DB::table('mbm_production.cut_plan_po_size as cps')
         ->join('mr_purchase_order as po','cps.po_id','po.po_id')
         ->join('mr_country as c','po.po_delivery_country','c.cnt_id')
         ->select('cps.*', DB::raw("(CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' ','(PPK)') END) as po_no"), DB::raw('CASE WHEN po.ref_po_no != "" THEN CASE WHEN po.po_type = "ppk" THEN CONCAT(po.ref_po_no, " (PPK)") ELSE po.ref_po_no END ELSE po.ref_po_no END AS ref_po_no'),'po.ref_po_qty',
         'po.po_qty as total_qty',DB::raw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) as delivery_dt"),'c.cnt_name as country')
         ->where('cps.cpm_id',$id)
+        ->orderBy('cps.serial','asc')
         ->orderBy('cps.id','asc')
         ->get();
         // dd($po_sizes);
@@ -313,10 +350,13 @@ class CutPlanController extends Controller
             });
         }
 
-        $po = collect($po_sizes)->groupBy('po_id')->map(function($q) use ($po_sizes, $excelCategory){
+        $po = collect($po_sizes)->groupBy('po_id')->map(function($q) use ($po_sizes, $excelCategory, $poIds){
             $po_data = collect($q)->first();
             $po = (Object)[];
             $po->po_id = $po_data->po_id;
+
+            $po->serial = $po_data->serial;
+            $po->fixed = count($poIds) > 0 && in_array($po->po_id, $poIds)?true:false;
             $po->po_no = $po_data->po_no;
             $po->ref_po_no = $po_data->ref_po_no;
             $po->ref_po_qty = $po_data->ref_po_qty;
@@ -370,7 +410,7 @@ class CutPlanController extends Controller
             $marker->total_plies =  $q->total_plies;
             $marker->size_category =  $q->size_category;
             $marker->total_item_qty =  $q->total_item_qty;
-            $marker->marker_cw =  $q-> marker_cw;
+            $marker->marker_cw =  $q->marker_cw;
             $marker->yds =  $q->yds;
             $marker->inches =  $q->inches;
             $marker->net_yds = $q->yds > 0 && $q->inches > 0 ? round(($q->yds + ($q->inches/36)) * $marker->remaining_plies) : 0;
@@ -683,7 +723,6 @@ class CutPlanController extends Controller
                     'ref_po_qty'=> $value->ref_po_qty,
                     'delivery_dt'=> date('d-M-y',strtotime($value->delivery_dt)),
                     'country'=> $value->cnt_name,
-                    // 'fixed' => in_array($key, [0,1])?true:false,
                     'fixed' => false,
                     'total_qty'=> (int) $value->po_qty,
                     'total_extra_qty'=> (int) $value->po_qty,
@@ -949,10 +988,10 @@ class CutPlanController extends Controller
                     }
                 }
             }
-
+            
             if(count($new_ids) > 0)
             {
-                CutPlanMarkerStatement::whereNotIn('id',$new_ids)->where('lock_status','<>',1)->delete();
+                CutPlanMarkerStatement::where('cpm_id', $request->cpm_id)->whereNotIn('id',$new_ids)->where('lock_status','<>',1)->delete();
             }
             if($counter > 0)
             {
@@ -1103,6 +1142,7 @@ class CutPlanController extends Controller
             ->select('cps.*',DB::raw("(CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' ','(PPK)') END) as po_no"), DB::raw('CASE WHEN po.ref_po_no != "" THEN CASE WHEN po.po_type = "ppk" THEN CONCAT(po.ref_po_no, " (PPK)") ELSE po.ref_po_no END ELSE po.ref_po_no END AS ref_po_no'),'po.ref_po_qty',
             'po.po_qty as total_qty',DB::raw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) as delivery_dt"),'c.cnt_name as country')
             ->where('cps.cpm_id',$id)
+            ->orderBy('cps.serial','asc')
             ->orderBy('cps.id','asc')
             ->get();
 
@@ -1111,6 +1151,7 @@ class CutPlanController extends Controller
             $p = (Object)[];
             $p->id = $po_data->id;
             $p->po_id = $po_data->po_id;
+            $p->serial = $po_data->serial;
             $p->po_no = $po_data->po_no;
             $p->ref_po_no = $po_data->ref_po_no;
             $p->ref_po_qty = $po_data->ref_po_qty;
@@ -1131,7 +1172,8 @@ class CutPlanController extends Controller
                 ];
             })->values()->keyBy('size_index')->all();
             return $p;
-        })->values()->sortBy('id')->all();
+        })->values()->sortBy('serial')->all();
+        
         // $markerSize = DB::table('mbm_production.cut_plan_marker_size')
         //     ->where('cpm_id', $id)
         //     ->whereIn('cp_marker_id', $markerIds)
@@ -1164,6 +1206,7 @@ class CutPlanController extends Controller
             $po_data = collect($q)->first();
             $p = (Object)[];
             $p->id = $po_data->id;
+            $p->serial = $po_data->serial;
             $p->po_id = $po_data->po_id;
             $p->po_no = $po_data->po_no;
             $p->ref_po_no = $po_data->ref_po_no??null;
@@ -1180,7 +1223,7 @@ class CutPlanController extends Controller
                 ];
             })->values()->keyBy('size_index')->all();
             return $p;
-        })->values()->sortBy('id')->all();
+        })->values()->sortBy('serial')->all();
         $maxSize = (int)$master_data->max_bundle_size > 0?$master_data->max_bundle_size:30;
         $sizes = collect($sizes)->keyBy('size_index');
         // dd($sizes);
@@ -1618,6 +1661,7 @@ class CutPlanController extends Controller
                 ->select('cps.*',DB::raw("(CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' ','(PPK)') END) as po_no"), DB::raw('CASE WHEN po.ref_po_no != "" THEN CASE WHEN po.po_type = "ppk" THEN CONCAT(po.ref_po_no, " (PPK)") ELSE po.ref_po_no END ELSE po.ref_po_no END AS ref_po_no'),'po.ref_po_qty',
                 'po.po_qty as total_qty',DB::raw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) as delivery_dt"),'c.cnt_name as country')
                 ->where('cps.cpm_id',$id)
+                ->orderBy('cps.serial','asc')
                 ->orderBy('cps.id','asc')
                 ->get();
 
@@ -1626,6 +1670,7 @@ class CutPlanController extends Controller
                 $p = (Object)[];
                 $p->id = $po_data->id;
                 $p->po_id = $po_data->po_id;
+                $p->serial = $po_data->serial;
                 $p->po_no = $po_data->po_no;
                 $p->ref_po_no = $po_data->ref_po_no;
                 $p->ref_po_qty = $po_data->ref_po_qty;
@@ -1646,7 +1691,7 @@ class CutPlanController extends Controller
                     ];
                 })->values()->keyBy('size_index')->all();
                 return $p;
-            })->values()->sortBy('id')->all();
+            })->values()->sortBy('serial')->all();
 
             $markerSize = DB::table('mbm_production.cut_plan_marker_size')
                 ->where('cpm_id', $id)
@@ -1665,6 +1710,7 @@ class CutPlanController extends Controller
                 $p = (Object)[];
                 $p->id = $po_data->id;
                 $p->po_id = $po_data->po_id;
+                $p->serial = $po_data->serial;
                 $p->po_no = $po_data->po_no;
                 $p->ref_po_no = $po_data->ref_po_no??null;
                 $p->delivery_dt = $po_data->delivery_dt != null && $po_data->delivery_dt != ''?date('y-m-d', strtotime($po_data->delivery_dt)):'';
@@ -1680,7 +1726,7 @@ class CutPlanController extends Controller
                     ];
                 })->values()->keyBy('size_index')->all();
                 return $p;
-            })->values()->sortBy('id')->all();
+            })->values()->sortBy('serial')->all();
 
             $maxSize = (int)$master_data->max_bundle_size > 0?$master_data->max_bundle_size:30;
             // dd($makerStatement);

@@ -5,18 +5,27 @@
                 <div class="panel-body">
                     <div class="row">
                         <div class="col">
-                            <button
-                                type="button"
+                            
+                            <button type="button"
                                 class="btn btn-sm btn-primary hidden-print float-right"
                                 @click="printFunction()"
                                 data-toggle="tooltip"
                                 data-placement="top"
                                 title=""
                                 data-original-title="Print Report"
-                                style="font-size: 14px;"
-                            >
+                                style="font-size: 14px;">
                                 <i class="las la-print"></i>
                             </button>
+                            &nbsp; &nbsp;
+                            <a class="btn btn-sm btn-success hidden-print"
+                                @click="onClickShowRoll()"
+                                data-toggle="tooltip"
+                                data-placement="top"
+                                title=""
+                                data-original-title="Roll Details"
+                                style="font-size: 14px;">
+                                <i class="las la-file-invoice"></i>
+                            </a>
                         </div>
                     </div>
                     <div class="row" id="printArea">
@@ -33,7 +42,7 @@
                                     <p><b>BUYER NAME :</b>&nbsp;{{tableData.buyer_name}}</p>
                                     <p><b>PO/STYLE : </b> &nbsp;{{tableData.style_no}}</p>
                                     <p><b>ORDER NO : </b> &nbsp;{{tableData.order_no}}</p>
-                                    <!-- <p><b>PO. NO : </b>&nbsp; {{tableData.po_no}}</p> -->
+                                    <p v-if="tableData.order_no != tableData.order_ref_no"><b>Ref ORDER NO : </b>&nbsp; {{tableData.order_ref_no}}</p>
                                     <p></p>
                                 </div>
                                 <div class="col-3 text-right">
@@ -44,7 +53,6 @@
                                 </div>
                             </div>
                           
-
                             <div class="row web-view ">
                                 <div class="col" style="padding:0px; margin:0px;">
                                     <!-- <div class="table-responsive" > -->
@@ -265,6 +273,51 @@
             </div>
             <!-- panel  -->
         </div>
+        <!--  -->
+        <div class="modal fade apps-modal apps-data-modal" id="sizeQtyModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content" style="height:auto;left:5%;width: 55%; border-radius: 10px;min-height: 400px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                    <div class="content-area p-4">
+                        <h4 class="font-weight-bold text-center"> Roll Info</h4>
+                        <hr>
+                        <div class="item_section row">
+                            <div class='col quick-bom-table table-custom-scrollbar' id="po-list-section">
+                                <table class="table table-bordered table-hover table-fixed modal-table" id="itemList">
+                                    <thead>
+                                        <tr>
+                                            <th>Roll</th>
+                                            <th>Shrinkage</th>
+                                            <th>Width</th>
+                                            <th>Shade</th>
+                                            <th>Qty</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="roll in dbdata.roll_data">
+                                            <td>{{ roll.roll }}</td>
+                                            <td>{{ roll.shrinkage_group }}</td>
+                                            <td>{{ roll.fab_width }}</td>
+                                            <td>{{ roll.shade }}</td>
+                                            <td>{{ roll.qty }}</td>
+                                        </tr>
+                                        <tr v-if="dbdata.roll_data.length === 0">
+                                            <td colspan="5" class="text-center">No roll found!</td>
+                                        </tr>
+                                        <tr v-else>
+                                            <td class="text-center">Total Rolls</td>
+                                            <td class="text-center">{{ dbdata.total_rolls }}</td>
+                                            <td colspan="2" class="text-center">Total Yds</td>
+                                            <td class="text-center">{{ dbdata.total_yds }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
     <!-- /.page-content -->
 </template>
@@ -327,6 +380,9 @@
 
                 print.render(document.getElementById("printArea"));
             },
+            onClickShowRoll(){
+                $('#sizeQtyModal').modal('show');
+            }
         },
     };
 </script>

@@ -100,7 +100,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="row mt-2 mx-2">
+                <div class="row mt-2 mx-2" v-if="rsp_data.length > 0">
                     <div class="col-md-12 pb-0" v-html="links"></div>
                 </div>
                 <div class="row">

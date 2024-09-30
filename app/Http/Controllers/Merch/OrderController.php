@@ -3381,7 +3381,7 @@ class OrderController extends Controller
                 $result['message'] = 'Choose Order and selected order are same!';
                 return $result;
             }
-            $meta = [
+            $meta[] = [
                 'order_id' => $order['order_id'],
                 'order_code' => $order['order_code'],
                 'stl_no' => $order['stl_no'],
@@ -3389,15 +3389,15 @@ class OrderController extends Controller
                 'qty' => $order['order_qty'],
             ];
             // check this order
-            $check = DB::table('mr_order_ref_liability as orl')
-                ->select('orl.order_id', 'o.order_code')
-                ->leftJoin('mr_order_entry as o', 'orl.master_order_id', 'o.order_id')
-                ->where('orl.order_id', $order['order_id'])
-                ->first();
-            if($check != null){
-                $result['message'] = 'This order already assign to '.$check->order_code;
-                return $result;
-            } 
+            // $check = DB::table('mr_order_ref_liability as orl')
+            //     ->select('orl.order_id', 'o.order_code')
+            //     ->leftJoin('mr_order_entry as o', 'orl.master_order_id', 'o.order_id')
+            //     ->where('orl.order_id', $order['order_id'])
+            //     ->first();
+            // if($check != null){
+            //     $result['message'] = 'This order already assign to '.$check->order_code;
+            //     return $result;
+            // } 
             $insertLiability = [
                 'order_id' => $order['order_id'],
                 'qty' => $order['order_qty'],

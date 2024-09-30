@@ -3,18 +3,25 @@
         <div class="panel panel-info border-panel">
             <div class="panel-body">
                 <div class="row">
-                    <div class="col-sm-2 pr-0">
-                        <div class="form-group has-float-label">
-                            <v-select v-model="fields.type" :options="item_type" label="key" :reduce="(type) => type.value" placeholder="Choose Type..." id="item_type"></v-select>
-                            <label for="item_type">Type</label>
-                        </div>
-                    </div>
+                    
                     <div class="col-sm-2 pr-0 pb-0">
                         <div class="form-group has-float-label has-required">
                             <v-select v-model="fields.unit_id" :options="unitList" label="hr_unit_short_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose unit..." id="unit"></v-select>
                             <label for="unit">Unit</label>
                         </div>
                     </div>
+                    <div class="col-sm-2 pr-0">
+                        <div class="form-group has-float-label">
+                            <v-select v-model="fields.type" :options="item_type" label="key" :reduce="(type) => type.value" placeholder="Choose Item..." id="item_type"></v-select>
+                            <label for="item_type">Item</label>
+                        </div>
+                    </div>
+                    <!-- <div v-if="fields.type == 1" class="col-sm-2 pr-0">
+                        <div class="form-group has-float-label">
+                            <v-select v-model="fields.requisition_type" :options="requisition_type" label="key" :reduce="(type) => type.value" placeholder="Requisition Type..." id="requisition_type"></v-select>
+                            <label for="requisition_type">Type</label>
+                        </div>
+                    </div> -->
                     <div class="col-sm-2 pr-0 pb-0">
                         <div class="form-group has-float-label has-required">
                             <v-select v-model="fields.buyer_id" :options="buyerList" label="b_shortname" :reduce="(buyer) => buyer.b_id" @input="dataChange(1)" placeholder="Choose buyer..." id="buyer"></v-select>
@@ -46,7 +53,7 @@
                             <small v-if="errors.order_qty" class="text-danger">{{ errors.order_qty[0] }}</small>
                         </div>
                     </div>
-                    <div class="col-sm-1">
+                    <div class="col-sm-1 pull-right">
                         <button type="button" class="btn btn-outline-success btn-sm" @click="onClickFilter('manual')"><i class="fa fa-search"></i></button>
                     </div>
                 </div>
@@ -63,7 +70,7 @@
                                     <thead class="top_fixed_area">
                                         <tr class="text-center active ">
                                             <!-- <th class="vertical-align" width="120">Item</th> -->
-                                            <th class="vertical-align" width="220">Item Description</th>
+                                            <!-- <th class="vertical-align" width="220">Item Description</th> -->
                                             <!-- <th class="vertical-align" width="120">UOM</th> -->
                                             <th class="vertical-align" width="100">Article</th>
                                             <th class="vertical-align" width="100">Garment Qty</th>
@@ -75,16 +82,16 @@
                                             <th class="vertical-align" width="80">Total Issued</th>
                                             <th class="vertical-align" width="100">Inventory</th>
                                             <th class="vertical-align" width="100">Stock</th>
-                                            <th class="vertical-align">Shrinkage</th>
-                                            <th class="vertical-align">Width</th>
+                                            <th class="vertical-align" width="80">Shrinkage</th>
+                                            <th class="vertical-align" width="80">Width</th>
                                             <th class="vertical-align">Total&nbsp;Yds (Roll)</th>
                                             <th class="vertical-align" width="80">Requisition Yds</th>
-                                            <th class="vertical-align" width="80">Shade(Roll)</th>
+                                            <th class="vertical-align" width="120">Shade(Roll)</th>
                                         </tr>
                                     </thead>
                                     <tbody class="xyz-body">
                                         <tr class="type-active top_fixed_area">
-                                            <td colspan="5">
+                                            <td colspan="4">
                                                 <h4 class="capilize text-blue" >
                                                     {{ details.item_name }}
                                                 </h4>
@@ -98,11 +105,11 @@
                                         </tr>
                                         <template v-for="(value,j) in details.values">
                                             <tr class="top_fixed_color">
-                                                <td colspan="14">{{ value.description }}</td>
+                                                <td colspan="13">{{ value.description }}</td>
                                                 <!-- <td>{{ value.art_name }}</td> -->
                                             </tr>
                                             <tr>
-                                                <td :rowspan="value.shrinkage_row">{{ value.description }}</td>
+                                                <!-- <td :rowspan="value.shrinkage_row">{{ value.description }}</td> -->
                                                 <td :rowspan="value.shrinkage_row">{{ value.art_name }}</td>
                                                 <td :rowspan="value.shrinkage_row" :class="value.order_qty > 0?'table-success':'table-warning'"> 
                                                     <input type="number" step="any" v-model="value.order_qty" class="form-control cursor-pointer">
@@ -406,7 +413,8 @@
                     remarks:"",
                     stl_no:"",
                     requisition_date: '',
-                    type: 1
+                    type: 1,
+                    requisition_type: 2
                 },
                 unitList: [],
                 buyerList: [],
@@ -415,6 +423,7 @@
                 uomList: [],
                 employees: [],
                 item_type: [{key:"Fabric",value:1},{key:"Accessories",value:2}],
+                requisition_type: [{key:"Bulk",value:2},{key:"Size Side",value:3},{key:"FTL",value:4}],
                 loading:false,
                 itemLoading:false,
                 req_flag:false,

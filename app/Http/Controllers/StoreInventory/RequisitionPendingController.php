@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
+use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
@@ -124,13 +125,6 @@ class RequisitionPendingController extends Controller
         return view("store_inventory.requisition_pending", compact("data"));
     }
 
-    public function getPendingChallan(Request $request)
-    {  
-        $data = [];
-
-        return JsonResource::collection($data);
-    }
-
     private function _requisitions(array $orders)
     {
         return DB::table("mbm_store_inventory.st_requisition as r")
@@ -139,9 +133,7 @@ class RequisitionPendingController extends Controller
                 // st inv order
                 ->where('r.unit_id', ['1, 2, 3'])
                 ->whereIn('r.order_id', $orders)
-                ->get()->groupBy('oca');
-
-            
+                ->get()->groupBy('oca'); 
     }
 
     private function _issues(array $orders)
@@ -183,7 +175,6 @@ class RequisitionPendingController extends Controller
             ->where('f.unit_id', [1, 2, 3])
             ->orderBy('f.created_at', 'DESC')
             ->get();
-        
     }
 
     private function _initialQuery($input, $options = [])

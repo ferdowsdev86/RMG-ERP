@@ -557,11 +557,12 @@ class ReportController extends Controller{
     }
 
     //BTB Amendment Monitoring Report
-    public function amendment_monitoring($from = null, $to = null){
+    public function amendment_monitoring(Request $e){ //$from = null, $to = null, $lc_number = null){
         $data['data'] = [];
-        $data['fdt'] = $from;
-        $data['tdt'] = $to;
-        if($from & $to){
+        $data['fdt'] = $from = $e->from_date;
+        $data['tdt'] = $to = $e->to_date;
+        $data['lc_number'] = $lc_number = $e->lc_number;
+        if(($from & $to) || $lc_number){
             $qry = DB::table('mbmcomm.btb_child as bc')
             ->leftJoin('mbmcomm.btb_master as bm', 'bm.id', 'bc.btb_master_id')
             ->leftJoin('mbmcomm.btb_child_insurance as bci', 'bc.id', 'bci.btb_child_id')
@@ -593,10 +594,16 @@ class ReportController extends Controller{
                 
                 'bci.id as bci_id',
                 'bci.marine_cover_no',
-                DB::raw('SUM(bci.insurance_charge) As insurance_charge'),
-            )
-            ->whereBetween('amend_date', [$from, $to])
-            ->orderBy('amend_date', 'asc')
+                DB::raw('SUM(bci.insurance_charge) As insurance_charge')
+            );
+
+            if($lc_number){
+                $qry = $qry->where('bm.lc_number', $lc_number);
+            } else if($from && $to){
+                $qry = $qry->whereBetween('amend_date', [$from, $to]);
+            }
+            
+            $qry = $qry->orderBy('amend_date', 'asc')
             ->groupBy('bc.id')
             ->paginate(50);
 

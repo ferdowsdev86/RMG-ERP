@@ -93,6 +93,7 @@
                                 <th style=" font-weight: bold; font-size:13px;">Salary advance</th>
                                 <th style=" font-weight: bold; font-size:13px;">Production Bonus</th>
                                 <th style=" font-weight: bold; font-size:13px;">Tiffin Bill</th>
+                                <th style=" font-weight: bold; font-size:13px;">Night Bill</th>
                                 <th style=" font-weight: bold; font-size:13px;">Dinner Bill</th>
                                 <th style=" font-weight: bold; font-size:13px;">Iftar Bill</th>
                                 <th style=" font-weight: bold; font-size:13px;">Total Deduct</th>
@@ -180,6 +181,7 @@
                                     <td>{{ $employee->partial_amount??0 }}</td>
                                     <td>{{ ($employee->production_bonus+$employee->incentive_adjust) }}</td>
                                     <td>{{ $employee->tiffin_adjust }}</td>
+                                    <td>{{ $employee->night_adjust }}</td>
                                     <td>{{ $employee->dinner_adjust }}</td>
                                     <td>{{ $employee->iftar_adjust }}</td>
                                     <td>{{ $employee->others_deduct+ $employee->food_deduct}}</td>
@@ -290,6 +292,7 @@
                                         {{ ($employee->production_bonus+$incentiveAdjust) }}
                                     </td>
                                     <td>{{ $employee->tiffin_adjust??0 }}</td>
+                                    <td>{{ $employee->night_adjust??0 }}</td>
                                     <td>{{ $employee->dinner_adjust??0 }}</td>
                                     <td>{{ $employee->iftar_adjust??0 }}</td>
                                     <td>{{ $employee->others_deduct+ $employee->food_deduct}}</td>

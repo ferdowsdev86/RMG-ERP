@@ -248,12 +248,14 @@
                                         if(array_key_exists($emp->as_id, $salaryAddDeduct)){
                                             $advDeduct = $salaryAddDeduct[$emp->as_id]->advp_deduct??'0.0';
                                             $tiffinDeduct = $salaryAddDeduct[$emp->as_id]->tiffin_deduct??'0.0';
+                                            $nightDeduct = $salaryAddDeduct[$emp->as_id]->night_deduct??'0.0';
                                             $dinnerDeduct = $salaryAddDeduct[$emp->as_id]->dinner_deduct??'0.0';
                                             $productionDeduct = $salaryAddDeduct[$emp->as_id]->production_deduct??'0.0';
                                         }else{
                                             $advDeduct = 0;
                                             $tiffinDeduct = 0;
                                             $dinnerDeduct = 0;
+                                            $nightDeduct = 0;
                                             $productionDeduct = 0;
                                         }
                                     @endphp
@@ -286,6 +288,22 @@
                                         <span style="text-align: right;width: 30%; float: right;  white-space: wrap;"><font style="color:hotpink">
                                             @if(array_key_exists($emp->as_id, $salaryAddDeduct))
                                                 {{ eng_to_bn(number_format($tiffinDeduct,2)??'0.0') }}
+                                            @else
+                                                {{ eng_to_bn('0.00') }}
+                                            @endif
+                                            
+                                        </font>
+                                        </span>
+                                    </p>
+                                    @endif
+                                    @if($nightDeduct != 0 && $nightDeduct != '0.0')
+                                    <p style="margin:0;padding:0">
+                                        <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">নাইট বিল বাবদ </span>
+                                        <span style ="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=
+                                        </span>
+                                        <span style="text-align: right;width: 30%; float: right;  white-space: wrap;"><font style="color:hotpink">
+                                            @if(array_key_exists($emp->as_id, $salaryAddDeduct))
+                                                {{ eng_to_bn(number_format($nightDeduct,2)??'0.0') }}
                                             @else
                                                 {{ eng_to_bn('0.00') }}
                                             @endif
@@ -454,6 +472,15 @@
                                         <span style="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=</span>
                                         <span style="text-align: right;width: 30%; float: right;  white-space: wrap;">
                                             <font style="color:hotpink">{{ eng_to_bn(number_format($emp->tiffin_adjust,2)) }}</font>
+                                        </span>
+                                    </p>
+                                    <p style="margin:0;padding:0">
+                                        <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">
+                                            নাইট
+                                        </span>
+                                        <span style="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=</span>
+                                        <span style="text-align: right;width: 30%; float: right;  white-space: wrap;">
+                                            <font style="color:hotpink">{{ eng_to_bn(number_format($emp->night_adjust,2)) }}</font>
                                         </span>
                                     </p>
                                     <p style="margin:0;padding:0">

@@ -473,7 +473,7 @@
                                             </div>
                                         </div>
                                         <div class="col-md-3 p-0">
-                                            <button type="button" class="btn btn-success btn-sm ml-2 hidden-print" style="height: fit-content;" :disabled="updating">{{updating ? 'Saving ...' : 'Save'}}</button>
+                                            <button type="button" class="btn btn-success btn-sm ml-2 hidden-print" style="height: fit-content;" @click="editComment" :disabled="updating">{{updating ? 'Saving ...' : 'Save'}}</button>
                                         </div>
                                     </div>
 

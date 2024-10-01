@@ -1350,8 +1350,8 @@ export default {
         },
         rollRemainingQty(roll)
         {
-            if(parseFloat(roll.short_qty) > 0)
-            {
+            // if(parseFloat(roll.short_qty) >= 0)
+            // {
                 roll.remaining_qty = (parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0));
                 if(parseFloat(roll.remaining_qty) > parseFloat(roll.short_qty||0))
                 {
@@ -1360,10 +1360,10 @@ export default {
                     roll.short_qty = 0;
                     $.notify("Short qty must be less then the remaining qty","error");
                 }
-            }else{
-                roll.short_qty = 0;
-                $.notify("Short qty must be greater then zero","error");
-            }
+            // }else{
+            //     roll.short_qty = 0;
+            //     $.notify("Short qty must be greater then zero","error");
+            // }
 
             this.calculateTotal();
         },

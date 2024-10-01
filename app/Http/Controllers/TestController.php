@@ -193,7 +193,7 @@ class TestController extends Controller
 
     public function makeHoliday()
     {
-        $first_day = date('Y-08-31');
+        $first_day = date('Y-10-31');
         $year = date('Y', strtotime($first_day));
         $yearMonth = date('Y/m', strtotime($first_day));
         
@@ -1241,7 +1241,7 @@ class TestController extends Controller
         $disctrict = district_by_id();
         $upzilla = upzila_by_id();
         $empDeduct = DB::table('hr_salary_add_deduct')
-        ->select('associate_id', 'month', 'year', 'food_deduct', DB::raw('(advp_deduct+cg_deduct+others_deduct+tiffin_deduct+dinner_deduct+production_deduct) as other_deduct'))
+        ->select('associate_id', 'month', 'year', 'food_deduct', DB::raw('(advp_deduct+cg_deduct+others_deduct+tiffin_deduct+night_deduct+dinner_deduct+production_deduct) as other_deduct'))
         ->where('year', $year)
         ->where('month', $month)
         ->get()
@@ -1277,6 +1277,7 @@ class TestController extends Controller
                 'Advance Salary' => $e->partial_amount,
                 'Leave Adjust' => $e->leave_adjust,
                 'Tiffin Adjust' => $e->tiffin_adjust,
+                'Night Adjust' => $e->night_adjust,
                 'Dinner Adjust' => $e->dinner_adjust,
                 'Production bonus Adjust' => $e->incentive_adjust,
                 'Other Deduct' => $otherDeduct,

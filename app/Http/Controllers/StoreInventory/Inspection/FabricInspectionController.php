@@ -2036,28 +2036,22 @@ class FabricInspectionController extends Controller
     {
         $data['type'] = 'error';
         try {
-            DB::enableQueryLog();
             $query = DB::table('mbm_store_inventory.st_inspection_fabric_additional_info');
-            // if ($request->has('gate_in_id')) {
-                $query = $query->where('gate_in_id', $request->gate_in_id);
-            // }
-            // if ($request->has($request->ref_clr_name)) {
-                $query = $query->where('ref_clr_name', $request->ref_clr_name);
-            // }
+            $query->select("garments_qty", "group_qty", "ex_factory_dt", "season", "pc9_or_style", "wash_detail", "fabric_content", "fabric_stretchability", "fabric_weight", "measurement_complete_dt");
+            $query = $query->where('gate_in_id', $request->gate_in_id);
+            
             if ($request->has($request->reference_clr_id)) {
                 $query = $query->where('reference_clr_id', $request->reference_clr_id);
             }
-            if ($request->has($request->reference_clr_code)) {
-                $query = $query->where('reference_clr_code', $request->reference_clr_code);
-            }
-            $data['value'] = $query->where('stl_id', $request->stl_id)->first();
+            
+            $data['value'] = $query->where('art_id', $request->art_id)->first();
 
             $data['type'] = 'success';
-            // dump(DB::getQueryLog());
-            // dd($data);
+            
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
         }
+
         return response()->json($data);
     }
 

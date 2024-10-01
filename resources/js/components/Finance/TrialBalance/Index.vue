@@ -96,6 +96,7 @@
                                                         <tr>
                                                             <th rowspan="2" class="sticky-head bg-primary text-white" style="text-align: center;">Sl</th>
                                                             <th rowspan="2" class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Code</th>
+                                                            <th rowspan="2" class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Group</th>
                                                             <th rowspan="2" class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Ledger</th>
                                                             <th colspan="2" class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Opening Balance</th>
                                                             <th rowspan="2" class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Debit</th>
@@ -115,6 +116,7 @@
                                                                 <tr v-for="(data, j) in report" :key="i+'_'+j">
                                                                     <td style="text-align: center;">{{(i * 100) + (j+1)}}</td>
                                                                     <td style="text-align: center;white-space: nowrap;">{{ data.code }}</td>
+                                                                    <td style="text-align: left;white-space: nowrap;">{{ data.group_name }}</td>
                                                                     <td style="text-align: left;white-space: nowrap;">{{ data.name }}</td>
                                                                     <td style="text-align: right;white-space: nowrap;">{{ data.opening_balance > 0 ? data.opening_balance : 0 }}</td>
                                                                     <td style="text-align: right;white-space: nowrap;">{{ data.opening_balance < 0 ? -data.opening_balance : 0 }}</td>
@@ -128,7 +130,7 @@
                                                     </tbody>
                                                     <tfoot>
                                                         <tr>
-                                                            <th class="sticky-head2 bg-primary text-white" colspan="3" style="text-align: right;font-weight: bold;">Total</th>
+                                                            <th class="sticky-head2 bg-primary text-white" colspan="4" style="text-align: right;font-weight: bold;">Total</th>
                                                             <th class="sticky-head2 bg-primary text-white" style="text-align: right;font-weight: bold;">{{ numberFormat(totalOpeningBalance) }}</th>
                                                             <th class="sticky-head2 bg-primary text-white" style="text-align: right;font-weight: bold;">{{ numberFormat(totalCreditOpeningBalance < 0 ? -totalCreditOpeningBalance : totalCreditOpeningBalance) }}</th>
                                                             <th class="sticky-head2 bg-primary text-white" style="text-align: right;font-weight: bold;">{{ numberFormat(totalDebit) }}</th>

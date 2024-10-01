@@ -1,4 +1,4 @@
-@extends('bill-tracking.layout')
+@extends('accounting.backend.layouts.master-layout')
 @section('title', 'Supplier GRN List')
 @push('css')
 <style type="text/css">

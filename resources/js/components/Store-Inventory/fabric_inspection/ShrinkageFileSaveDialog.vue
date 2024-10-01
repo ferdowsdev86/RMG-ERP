@@ -1,5 +1,5 @@
 <template>
-    <div class="modal fade bd-example-modal-lg show" tabindex="-1" aria-modal="true" role="dialog" style="display: block;">
+    <div class="modal fade bd-example-modal-lg show" tabindex="-1" aria-modal="true" role="dialog" style="display: block; background-color: #00000078;">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">

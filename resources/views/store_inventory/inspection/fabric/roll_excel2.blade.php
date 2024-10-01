@@ -99,7 +99,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
                 {{ $export['pc9_color'] }}
             </td>
             <td colspan="2"><b>Wash Detail:</b></td>
-            <td>--</td>
+            <td><b>{{ $export['additional_info']->wash_detail ?? null }}</b></td>
             <td></td>
             <td colspan="3" style="font-weight: 500; {{ isset($export['shrinkageGroupData'][6]) ? 'border: 1px solid black;' : '' }}">{{ isset($export['shrinkageGroupData'][6]) ? $export['shrinkageGroupData'][6] : '' }}</td>
             <td colspan="3"></td>
@@ -113,7 +113,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td colspan="3"></td>
 
             <td colspan="2"><b>Fabric content:</b></td>
-            <td>--</td>
+            <td><b>{{ $export['additional_info']->fabric_content ?? null }}</b></td>
             <td></td>
             <td colspan="3" style="font-weight: 500;{{ isset($export['shrinkageGroupData'][7]) ? 'border: 1px solid black;' : '' }}">{{ isset($export['shrinkageGroupData'][7]) ? $export['shrinkageGroupData'][7] : '' }}</td>
             <td colspan="3"></td>
@@ -146,13 +146,13 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
                 {{ $export['clr_name'] }}
             </td>
             <td style="background-color: #ffd966;"><b>Season:</b></td>
-            <td style="background-color: #ffd966;font-weight: 500;">{{ $export['season'] }}</td>
+            <td style="background-color: #ffd966;font-weight: 500;">{{ $export['additional_info']->season ?? null }}</td>
             <td colspan="2"></td>
             <td colspan="2"><b>Fabric Stretchability:</b></td>
-            <td>{{ $export['additional_info']->fabric_stretchability??null }}</td>
+            <td><b>{{ $export['additional_info']->fabric_stretchability ?? null }}</b></td>
             <td></td>
             <td style="background-color: #ffd966"><b>Fabric weight:</b></td>
-            <td style="background-color: #ffd966; font-weight: 500;">{{ $export['additional_info']->fabric_weight??null }}</td>
+            <td style="background-color: #ffd966; font-weight: 500;">{{ $export['additional_info']->fabric_weight ?? null }}</td>
             <td style="background-color: #ffd966; font-weight: 500;"><b>Fab Art:</b></td>
             <td style="background-color: #ffd966; font-weight: 500;">{{ $export['gate']->art_name }}</td>
             <td></td>

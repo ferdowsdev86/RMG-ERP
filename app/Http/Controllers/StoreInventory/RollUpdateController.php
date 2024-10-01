@@ -1696,23 +1696,26 @@ class RollUpdateController extends Controller
         
 
         $data['po_data'] = $poData;
-        // $serial = 0;
-        // $data['shrinkageGroupData'] = $data['shrinkageGroupData']->map(function ($x) use (&$serial) {
-        //     $serial ++;
 
-        //     return $serial > 0 ? false : $x;
-        // })->filter();
-        // // dd($data);
+        $gateInId = $data['inspection_data'][0]->gi_id;
+        $colorId = $data['inspection_data'][0]->aw_clr_id;
+        $articleId = $data['inspection_data'][0]->art_id;
+
+        $data['additional_info'] = DB::table("mbm_store_inventory.st_inspection_fabric_additional_info")
+                                    ->select('gate_in_id', 'ref_clr_name', 'reference_clr_id', 'reference_clr_code', 'stl_id', 'garments_qty', 'group_qty', 'ex_factory_dt', 'season', 'pc9_or_style', 'wash_detail', 'fabric_content', 'fabric_stretchability', 'fabric_weight', 'measurement_complete_dt')
+                                    ->where('gate_in_id', $gateInId)
+                                    ->where('reference_clr_id', $colorId)
+                                    ->where('art_id', $articleId)
+                                    ->get()->first();
+
         $filename .= '.xlsx';
         // $filename = Str::random(9) . Str::random(11) .'.xlsx';
 
         $path = Str::random(40);
 
-        // dd();
         Excel::store(new RollExcel($data), $path.'/'.$filename);
 
         return response()->json(['message' => 'File Generated!', 'download' => url()->current() . '?download=' . $path.'/'.$filename]);
         // return Excel::download(new RollExcel($data), $filename);
-        
     }
 }

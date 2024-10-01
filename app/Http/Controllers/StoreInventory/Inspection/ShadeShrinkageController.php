@@ -297,13 +297,11 @@ class ShadeShrinkageController extends Controller
      */
     public function create(Request $request)
     {
-        // dd($request->all());
         if ($request->has('action') && $request->action == 'download') {
             // return download response;
             return $this->_excelDownload($request);
         }
 
-        // dd($request->all());
         // gather the rolls accordint to parameter for shade shrinkage
         $gateIns = collect($request->challan_id)->pluck('gi_id')->unique()->toArray();
         
@@ -314,8 +312,7 @@ class ShadeShrinkageController extends Controller
                 $_gateIns[] = $_x;
             }
         }
-        // dd($_gateIns);
-        // dd($gateIns, $request->all());
+        
         $unitId = $request->unit_id;
         $arts = $request->article_id;
         $clrs = $request->color_id;
@@ -325,7 +322,6 @@ class ShadeShrinkageController extends Controller
             return response()->view('error-page', compact('message'))->setStatusCode(400);
         }
 
-        // dd($arts);
         if (!is_null($arts)) {
             $artKey = array_search('null', $arts);
             if ($artKey !== false) {
@@ -333,7 +329,6 @@ class ShadeShrinkageController extends Controller
             }
         }
         
-
         if (!is_null($clrs)) {
             $clrKey = array_search('null', $clrs);
             if ($clrKey !== false) {
@@ -341,16 +336,13 @@ class ShadeShrinkageController extends Controller
             }
         }
         
-        // dd($unitId, $gateIns, $arts, $clrs);
-        
         $rows = collect($request->rows)->map(function ($row) {
             return collect(json_decode($row));
         });
 
         $gateInIds = $gateIns;
         $referenceClrIds = $clrs;
-        // dd($request->all());
-        // DB::enableQueryLog();
+        
         $query = DB::table('mbm_store_inventory.fabric_color_rolls AS fcr')
                                         ->select(
                                             "fcr.id",
@@ -408,8 +400,6 @@ class ShadeShrinkageController extends Controller
         $data['inspection_data'] = $query->orderBy('g.challan_no')
                                         ->orderBy('fcr.roll_no')
                                         ->get();
-
-                                        // dd(DB::getQueryLog());
 
         if ($data['inspection_data']->count() == 0)
         {   
@@ -660,36 +650,6 @@ class ShadeShrinkageController extends Controller
                 $_washs[] = $r;
             });
         });
-
-        // $data['filters']['rolls'] = [
-        //     'value' => '',
-        //     'label' => 'Select a roll'
-        // ];
-        // $data['filters']['shrinkage_group'] = [
-        //     'value' => '',
-        //     'label' => 'Select a shrinkage group'
-        // ];
-        // $data['filters']['shade'] = [
-        //     'value' => '',
-        //     'label' => 'Select a shade'
-        // ];
-        // $data['filters']['aw_clr_addt_name'] = [
-        //     'value' => '',
-        //     'label' => 'Select a color'
-        // ];
-        // $data['filters']['art_name'] = [
-        //     'value' => '',
-        //     'label' => 'Select an article'
-        // ];
-        // $data['filters']['length_1'] = [
-        //     'value' => '',
-        //     'label' => 'Select a length'
-        // ];
-        // $data['filters']['width_1'] = [
-        //     'value' => '',
-        //     'label' => 'Select a width'
-        // ];
-
         
         $data['filters']['rolls'] = $forFilter->pluck('roll_no')->unique()->map(function ($x) {
             return [
@@ -739,42 +699,12 @@ class ShadeShrinkageController extends Controller
                 'value' => is_null($x) ? '' : $x
             ];
         })->toArray();
-            // 'length_1' => $data['inspection_data']->map(function ($roll) use ($length_1) {
-            //     return $roll->wash_data->map(function ($ws)  use ($length_1) {  
-            //         if ($ws->length_1) {
-            //             $length_1[] = $ws->langth_1; 
-            //         }
-            //     });
-            // }),
-            // 'width_1' => $data['inspection_data']->map(function ($roll) use ($width_1) {
-            //     return $roll->wash_data->map(function ($ws)  use ($width_1)  { 
-            //         if ($ws->width_1) {
-            //             $width_1[] = $ws->width_1; 
-            //         }
-            //     });
-            // }),
-        // ];
 
         $data['filters']['rolls'] = array_values($data['filters']['rolls']);
         $data['filters']['shrinkage_group'] = array_values($data['filters']['shrinkage_group']);
         $data['filters']['shade'] = array_values($data['filters']['shade']);
         $data['filters']['aw_clr_addt_name'] = array_values($data['filters']['aw_clr_addt_name']);
         $data['filters']['art_name'] = array_values($data['filters']['art_name']);
-        // dd($data['filters']);
-        // dd($data['filters']['length_1']);
-        // $data['filters']['length_1'] = array_values($data['filters']['length_1']);
-        // $data['filters']['width_1'] = array_values($data['filters']['width_1']);
-        // dd($data['filters']);
-
-        // pagination
-        // $paginator = new Paginator();
-        // $results = $paginator->paginationOnArray(request(), $data['inspection_data']->toArray(), url()->current(), function ($row) use (&$inventory) {
-        //     return collect($row)->map(function ($r) use ($inventory)  {
-        //         $r->is_disabled = isset($inventory[$r->roll_no]);
-
-        //         return $r;
-        //     })->toArray();
-        // });
 
         $serial = 1;
         $data['inspection_data'] = $data['inspection_data']->map(function ($row) use ($inventory, &$serial) {
@@ -785,7 +715,22 @@ class ShadeShrinkageController extends Controller
             
             return $row;
         })->values()->toArray();
-        //dd($data['inspection_data']);
+
+        // $gateInId = $request->challan_id[0]['gi_id'];
+        // $colorId = $request->color_id[0];
+        // $articleId = $request->article_id[0];
+
+        // // DB::enableQueryLog();
+        // $data['additional_info'] = DB::table("mbm_store_inventory.st_inspection_fabric_additional_info")
+        //                             ->select('gate_in_id', 'ref_clr_name', 'reference_clr_id', 'reference_clr_code', 'stl_id', 'garments_qty', 'group_qty', 'ex_factory_dt', 'season', 'pc9_or_style', 'wash_detail', 'fabric_content', 'fabric_stretchability', 'fabric_weight', 'measurement_complete_dt')
+        //                             ->where('gate_in_id', $gateInId)
+        //                             ->where('reference_clr_id', $colorId)
+        //                             ->where('art_id', $articleId)
+        //                             ->get()->first();
+
+        // dd(DB::getQueryLog());            
+
+        // dd($data['additional_info']);
         // $data['inspection_data'] = $paginator->extract_paginated_response($results->toArray());
 
         if (request()->wantsJson()) { // in case of axios request
@@ -1018,10 +963,21 @@ class ShadeShrinkageController extends Controller
             // dd($data['gate'],$data['gate']->first(), $data['gate']->first()['package']);
             $filename = 'Ins_PKG_' . $data['gate']->first()['package'] . '_' . str_replace('/', '-', $data['gate']->color);
 
-            // $data['additional_info'] = DB::table('mbm_store_inventory.st_inspection_fabric_additional_info')->whereIn('gate_in_id', $gateIns)->whereIn('ref_clr_name', $clrNames)->whereIn('reference_clr_id', $clrIds)->whereIn('reference_clr_code', $clrCodes)->whereIn('stl_id', $styles)->first();
+            // dd($request->all());
+
+            $gateInId = $request->challan_id[0];
+            $colorId = $request->color_id[0];
+            $articleId = $request->article_id[0];
+
+            $data['additional_info'] = DB::table("mbm_store_inventory.st_inspection_fabric_additional_info")
+                                        ->select('gate_in_id', 'ref_clr_name', 'reference_clr_id', 'reference_clr_code', 'stl_id', 'garments_qty', 'group_qty', 'ex_factory_dt', 'season', 'pc9_or_style', 'wash_detail', 'fabric_content', 'fabric_stretchability', 'fabric_weight', 'measurement_complete_dt')
+                                        ->where('gate_in_id', $gateInId)
+                                        ->where('reference_clr_id', $colorId)
+                                        ->where('art_id', $articleId)
+                                        ->get()->first();
+
+            // dd($data['additional_info']);
             
-
-
             if ($saveStatus) {
                 return $data;
             }

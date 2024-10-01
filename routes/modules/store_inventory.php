@@ -7,6 +7,9 @@ Route::get('store_inventory/checking-info', 'Merch\ProformaInvoice\ProformaInvoi
 Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], function () {
     Route::get('/', 'DashboardController@index');
 
+    // Route::get('/thread-stock-format', 'ThreadStockDataController@index');
+    // Route::get('/download-thread-stock-data-format', 'ThreadStockDataController@downloadExcelFormat');
+
     Route::post('article-list', 'Reports\ReportBuilderController@articleList');
     Route::post('color-list', 'Reports\ReportBuilderController@colorList');
     //Transfer Inventory
@@ -133,7 +136,9 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/color-list', 'InitialInventoryController@color_list');
         Route::get('/head-cut/export/excel/{gi_id}/{clr_id}', 'InitialInventoryController@export_head_cut');
     });
-
+    Route::group(['prefix' => 'proforma_invoice'], function () {
+        Route::get('/', 'PiForwardingController@showList');
+    });
     /* inspection */
     Route::group(['prefix' => 'inspection','namespace' => 'Inspection'], function() {
         Route::group(['middleware' => ['can:Shade Shrinkage'], 'prefix' => 'shade-shrinkages'], function () {
@@ -151,6 +156,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::resource('/fabric-inspection', 'FabricInspectionController');
         Route::get('/fabric-inspection-data', 'FabricInspectionController@dataTable');
         Route::get('/fabric-inspection-new', 'FabricInspectionController@new');
+        Route::get('/shrinkage-group-data', 'FabricInspectionController@shrinkageGroupData');
+        Route::get('/shrinkage-group', 'FabricInspectionController@shrinkageGroup');
         Route::get('/fabric-inspection-entry', 'FabricInspectionController@inspectionEntry');
         Route::get('/fabric-inspection-group-entry', 'FabricInspectionController@inspectionGroupEntry');
         Route::get('/fabric-inspection-excel', 'FabricInspectionController@inspectionExcel');
@@ -256,6 +263,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
 
     Route::group(['prefix' => 'requisition'], function () {
+        Route::get('/requisition-pending', 'RequisitionPendingController@index');
         Route::resource('/requisition-operation', RequisitionController::class);
         Route::get('/filter_data', 'RequisitionController@filterData');
         Route::get('/stock-item-list', 'RequisitionController@orderStockItemList');

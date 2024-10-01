@@ -3942,14 +3942,14 @@
                                             text-align: left;
                                         " border="1" id="example">
                                         <thead>
-                                            <tr v-if="fields.report_type === 'order_consumption_monitoring'" class="capitalize cursor-pointer text-center bg-primary text-white"> 
+                                            <tr v-if="fields.report_type === 'order_consumption_monitoring'" class="capitalize cursor-pointer text-center bg-primary text-white">
                                                 <th class="bg-primary text-white" colspan="6" style="text-align: center;">Order Details</th>
                                                 <th class="bg-primary text-white" colspan="4" style="text-align: center;">Booking</th>
                                                 <th class="bg-primary text-white" colspan="4" style="text-align: center;">CAD</th>
                                                 <th class="bg-primary text-white" colspan="7" style="text-align: center;">Store</th>
                                                 <th class="bg-primary text-white" colspan="3" style="text-align: center;">Achieve</th>
                                             </tr>
-                                            
+
                                             <tr class="">
                                                 <th
                                                     v-for="(
@@ -3995,7 +3995,8 @@
                                                                         <span style="float:right;">{{ d.return }}</span>
                                                                     </template>
                                                                     <template v-else>
-                                                                        {{ d.return || d.act_return_qty }}
+                                                                        <!-- {{ d.return || d.act_return_qty }} -->
+                                                                          {{ d.return }}
                                                                     </template>
                                                                 </p>
                                                                 <p v-else-if="col.name === 'bulk_cons'" :class="parseFloat(d[col.name]||0) > parseFloat(d['pi_cons']||0) ? 'text-danger' : ''">
@@ -4030,7 +4031,7 @@
                                                             <p style="font-size:11px;" v-else-if="col.name === 'f_qty'"><b>{{numberFormat(buyer.reduce((total,{f_qty}) => parseFloat(total) + parseFloat(f_qty||0),0),0)}}</b></p>
                                                             <p style="font-size:11px;" v-else-if="col.name === 'iss_qty'"><b>{{numberFormat(buyer.reduce((total,{iss_qty}) => parseFloat(total) + parseFloat(iss_qty||0),0),0)}}</b></p>
                                                             <p style="font-size:11px;" v-else-if="col.name === 'req_qty'"><b>{{numberFormat(buyer.reduce((total,{req_qty}) => parseFloat(total) + parseFloat(req_qty||0),0),0)}}</b></p>
-                                                            <p style="font-size:11px;" v-else-if="col.name === 'return'"><b>{{numberFormat(buyer.reduce((total,item) => parseFloat(total) + parseFloat(item.return||item.act_return_qty),0),0)}}</b></p>
+                                                            <p style="font-size:11px;" v-else-if="col.name === 'return'"><b>{{numberFormat(buyer.reduce((total,item) => parseFloat(total) + parseFloat(item.return||0),0),0)}}</b></p>
                                                             <p style="font-size:11px;" v-else-if="col.name === 'balance'"><b>{{numberFormat(buyer.reduce((total,{balance}) => parseFloat(total) + parseFloat(balance||0),0),0)}}</b></p>
                                                             <p style="font-size:11px;" v-else></p>
                                                         </td>
@@ -4302,7 +4303,7 @@
                                             </template>
                                           </tbody>
                                        </table>
-                                    </div>  
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -4357,10 +4358,10 @@
                                                     <td class="text-center">{{ d.achieve_consumption}}</td>
                                                     <td class="text-center">{{ d.fabric_req_qty }}</td>
                                                 </tr>
-                                                
+
                                           </tbody>
                                        </table>
-                                    </div>  
+                                    </div>
                                 </div>
                             </div>
                         </div>

@@ -561,7 +561,7 @@ class SupportController extends Controller
                 $q->on('b.as_id', 'm.as_id');
             })
             ->where('m.in_date', $day)
-            ->where('m.out_time', '>', $day.' 21:29:59')
+            ->where('m.out_time', '>', $day.' 20:59:59')
             ->where('m.in_time', '<', $day.' 11:00:00')
             ->whereNoTNull('m.shift_end')
             ->whereDate('m.shift_end', $day)
@@ -581,7 +581,7 @@ class SupportController extends Controller
                     'as_id' => $att->as_id,
                     'bill_date' => $att->in_date,
                     'bill_type' => 1,
-                    'amount' => 25,
+                    'amount' => 35,
                     'pay_status' => 0
                 ];
             }
@@ -597,7 +597,7 @@ class SupportController extends Controller
                 $q->on('b.as_id', 'm.as_id');
             })
             ->where('m.in_date', $day)
-            ->where('m.out_time', '>', $day.' 21:59:59')
+            ->where('m.out_time', '>', $day.' 20:59:59')
             ->where('m.in_time', '<', $day.' 11:00:00')
             ->whereNoTNull('m.shift_end')
             ->whereDate('m.shift_end', $day)
@@ -617,7 +617,7 @@ class SupportController extends Controller
                     'as_id' => $att->as_id,
                     'bill_date' => $att->in_date,
                     'bill_type' => 1,
-                    'amount' => 25,
+                    'amount' => 35,
                     'pay_status' => 0
                 ];
                 
@@ -665,7 +665,7 @@ class SupportController extends Controller
             })
             ->where('m.in_date', $day)
             ->whereNotIn('b.as_location', [12,13])
-            ->where('m.out_time', '>', $addEndDate.' 03:00:00')
+            ->where('m.out_time', '>', $addEndDate.' 00:59:59')
             ->where('m.in_time', '<', $day.' 22:30:00')
             // ->where('m.night_flag', 1)
             ->where('m.remarks', '!=', 'DSI')
@@ -679,7 +679,7 @@ class SupportController extends Controller
                     'as_id' => $att->as_id,
                     'bill_date' => $att->in_date,
                     'bill_type' => 2,
-                    'amount' => 70,
+                    'amount' => 100,
                     'pay_status' => 0
                 ];
             }

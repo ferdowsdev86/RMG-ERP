@@ -133,7 +133,7 @@ class SalaryRepository implements SalaryInterface
             $q->as_designation_id = $q->designation_id;
             $q->food_deduct = $getDeduct[$q->as_id]->food_deduct??0;
             $q->others_deduct = $getDeduct[$q->as_id]->other_deduct??0;
-            $q->others_adjust = ($q->tiffin_adjust+$q->dinner_adjust+$q->incentive_adjust+$q->iftar_adjust);
+            $q->others_adjust = ($q->tiffin_adjust+$q->night_adjust+$q->dinner_adjust+$q->incentive_adjust+$q->iftar_adjust);
             $q->serial = $q->temp_id;
             $q->as_doj = date('Y-m-d', strtotime($q->as_doj));
             $q->service_length = Carbon::createFromFormat('Y-m-d', $q->as_doj)->diff(Carbon::now())->format('%y')??'';
@@ -175,7 +175,7 @@ class SalaryRepository implements SalaryInterface
     {
         $yearMonthExp = explode('-', $yearMonth);
         return DB::table('hr_salary_add_deduct')
-        ->select('associate_id', 'month', 'year', 'food_deduct', DB::raw('(advp_deduct+cg_deduct+others_deduct+tiffin_deduct+dinner_deduct+production_deduct) as other_deduct'))
+        ->select('associate_id', 'month', 'year', 'food_deduct', DB::raw('(advp_deduct+cg_deduct+others_deduct+tiffin_deduct+night_deduct+dinner_deduct+production_deduct) as other_deduct'))
         ->where('year', $yearMonthExp[0])
         ->where('month', $yearMonthExp[1])
         ->get()
@@ -280,7 +280,7 @@ class SalaryRepository implements SalaryInterface
         }
         
         $data = DB::table($tableName.' as s')
-        ->select('as_id', 'gross', 'salary_payable', 'tiffin_adjust', 'iftar_adjust', 'dinner_adjust', 'incentive_adjust', 'stamp', 'partial_amount', 'total_payable', 'cash_payable', 'bank_payable', 'tds', DB::raw('round(ot_hour * ot_rate,2) AS ot_amount'), DB::raw('tiffin_adjust + dinner_adjust + incentive_adjust + iftar_adjust as others_adjust'), 'attendance_bonus', 'ot_hour', 'ot_rate', 'ot_status', 'subsec.hr_subsec_department_id as department_id', 'pay_status')
+        ->select('as_id', 'gross', 'salary_payable', 'tiffin_adjust', 'night_adjust', 'iftar_adjust', 'dinner_adjust', 'incentive_adjust', 'stamp', 'partial_amount', 'total_payable', 'cash_payable', 'bank_payable', 'tds', DB::raw('round(ot_hour * ot_rate,2) AS ot_amount'), DB::raw('tiffin_adjust + night_adjust + dinner_adjust + incentive_adjust + iftar_adjust as others_adjust'), 'attendance_bonus', 'ot_hour', 'ot_rate', 'ot_status', 'subsec.hr_subsec_department_id as department_id', 'pay_status')
         ->leftJoin('hr_subsection as subsec', 's.sub_section_id', 'subsec.hr_subsec_id')
         ->whereIn('emp_status', $params['emp_status'])
         ->where('year', $yearMonthExp[0])
@@ -347,7 +347,7 @@ class SalaryRepository implements SalaryInterface
             ->where('year', '=', $value['year'])
             ->first();
         if($getAddDeduct != null){
-            $row['deductCost'] = ($getAddDeduct->advp_deduct + $getAddDeduct->cg_deduct + $getAddDeduct->food_deduct + $getAddDeduct->others_deduct + $getAddDeduct->tiffin_deduct + $getAddDeduct->dinner_deduct + $getAddDeduct->production_deduct);
+            $row['deductCost'] = ($getAddDeduct->advp_deduct + $getAddDeduct->cg_deduct + $getAddDeduct->food_deduct + $getAddDeduct->others_deduct + $getAddDeduct->tiffin_deduct + $getAddDeduct->night_deduct + $getAddDeduct->dinner_deduct + $getAddDeduct->production_deduct);
             $row['deductSalaryAdd'] = $getAddDeduct->salary_add;
             $row['productionBonus'] = $getAddDeduct->bonus_add;
             $row['deductId'] = $getAddDeduct->id;
@@ -428,6 +428,7 @@ class SalaryRepository implements SalaryInterface
         $bonusAdjust = 0;
         $bill = 0;
         $tiffinBill = 0;
+        $nightBill = 0;
         $dinnerBill = 0;
         $iftarBill = 0;
         $incentiveBonus = 0;
@@ -443,7 +444,7 @@ class SalaryRepository implements SalaryInterface
             
         }
         
-        // only mbm, ceil unit bill adjustment like tiffin, dinner, incentive
+        // only mbm, ceil unit bill adjustment like tiffin, night, dinner, incentive
         if(in_array($value['as_unit_id'], [1,2,4,5,9,10]) || in_array($value['as_location'], [12,13])){
             $getBill = DB::table('hr_bill')
                 ->select('bill_type', 'amount')
@@ -455,6 +456,7 @@ class SalaryRepository implements SalaryInterface
                 return $q->sum('amount')??0;
             });
             $tiffinBill = $billType[1]??0;
+            $nightBill = $billType[5]??0;
             $dinnerBill = $billType[2]??0;
             
             if(in_array($value['as_unit_id'], [1,4,5,9,10]) || in_array($value['as_location'], [12,13])){
@@ -477,8 +479,8 @@ class SalaryRepository implements SalaryInterface
                     $tiffBillCount = collect($getBill)->where('bill_type', 1)->count()??0;
 
                     if($tiffBillCount > 0){
-                        $tiffinBill = $flag == 1?($tiffBillCount*25):($tiffBillCount*20);
-                        $bill = $tiffinBill + $dinnerBill + $iftarBill;
+                        $tiffinBill = $flag == 1?($tiffBillCount*35):($tiffBillCount*30);
+                        $bill = $tiffinBill + $nightBill + $dinnerBill + $iftarBill;
                     }
                 }   
             }
@@ -496,6 +498,7 @@ class SalaryRepository implements SalaryInterface
             'bonusAdjust' => ((float) $bonusAdjust),
             'billAdjust' => ((float) $bill),
             'tiffinBillAdjust' => ((float) $tiffinBill),
+            'nightBillAdjust' => ((float) $nightBill),
             'dinnerBillAdjust' => ((float) $dinnerBill),
             'iftarBillAdjust' => ((float) $iftarBill),
             'incentiveAdjust' => ((float) $incentiveBonus)
@@ -630,6 +633,7 @@ class SalaryRepository implements SalaryInterface
                 'attendance_bonus' => $value['attBonus'],
                 'production_bonus' => $value['productionBonus'],
                 'tiffin_adjust' => $value['tiffinBillAdjust'],
+                'night_adjust' => $value['nightBillAdjust'],
                 'dinner_adjust' => $value['dinnerBillAdjust'],
                 'iftar_adjust' => $value['iftarBillAdjust'],
                 'incentive_adjust' => $value['incentiveAdjust'],
@@ -944,6 +948,7 @@ class SalaryRepository implements SalaryInterface
         $sum->bankOtAmount     = $getSalary->where('ot_status', 1)->where('pay_status', '!=', 1)->sum('total_payable') - ($sum->bankOTHourAmount+$sum->bankOtAdjust + $sum->bankAttBonus);
         $sum->bankIncentive    = $getSalary->where('pay_status', '!=', 1)->sum('incentive_adjust')??0;
         $sum->bankTiffinAmount = $getSalary->where('pay_status', '!=', 1)->sum('tiffin_adjust')??0;
+        $sum->bankNightAmount = $getSalary->where('pay_status', '!=', 1)->sum('night_adjust')??0;
         $sum->bankDinnerAmount = $getSalary->where('pay_status', '!=', 1)->sum('dinner_adjust')??0;
         $sum->bankIftarAmount  = $getSalary->where('pay_status', '!=', 1)->sum('iftar_adjust')??0;
 
@@ -1178,6 +1183,7 @@ class SalaryRepository implements SalaryInterface
         $sum->totalOtAmount     = $getSalary->where('ot_status', 1)->sum('total_payable') - ($sum->totalOTHourAmount+$sum->totalOtAdjust + $sum->totalAttBonus);
         $sum->totalIncentive    = $getSalary->sum('incentive_adjust')??0;
         $sum->totalTiffinAmount = $getSalary->sum('tiffin_adjust')??0;
+        $sum->totalNightAmount = $getSalary->sum('night_adjust')??0;
         $sum->totalDinnerAmount = $getSalary->sum('dinner_adjust')??0;
         $sum->totalIftarAmount  = $getSalary->sum('iftar_adjust')??0;
         // department wise staff

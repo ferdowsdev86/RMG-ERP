@@ -44,10 +44,11 @@
                         $fd = $salaryAddDeduct[$emp->as_id]->food_deduct??0;
                         $other = $salaryAddDeduct[$emp->as_id]->others_deduct??0;
                         $tiffin = $salaryAddDeduct[$emp->as_id]->tiffin_deduct??0;
+                        $night = $salaryAddDeduct[$emp->as_id]->night_deduct??0;
                         $dinner = $salaryAddDeduct[$emp->as_id]->dinner_deduct??0;
                         $production = $salaryAddDeduct[$emp->as_id]->production_deduct??0;
                         
-                        $listdeduct = $adv+$cg+$fd+$other+$tiffin+$dinner+$production;
+                        $listdeduct = $adv+$cg+$fd+$other+$tiffin+$night+$dinner+$production;
                     }
                     $deduct = $emp->absent_deduct+$emp->half_day_deduct+$listdeduct;
                     $otHour = numberToTimeClockFormat($emp->ot_hour);
@@ -187,7 +188,7 @@
                             <p>টিফিন / ডিনার @if($emp->iftar_adjust>0) / ইফতার @endif</p>
                             @endif
                             @if(in_array($emp->as_unit_id, [2]))
-                            <p>টিফিন / নৈশ</p>
+                            <p>টিফিন / নাইট / নৈশ</p>
                             @endif
                             <p>মজুরি সমন্বয়&nbsp;&nbsp;&nbsp;
                                 @if(isset($salaryAdjust[$emp->as_id][2]))
@@ -233,7 +234,7 @@
                                 &nbsp;&nbsp;&nbsp;{{ eng_to_bn($prodBonus) }} =/টঃ
                             </p>
                             @if(in_array($emp->as_unit_id, [1,2,4,5]) || $emp->iftar_adjust>0)
-                            <p>&nbsp;&nbsp;&nbsp;{{ eng_to_bn($emp->tiffin_adjust + $emp->dinner_adjust+$emp->iftar_adjust) }} =/টঃ</p>
+                            <p>&nbsp;&nbsp;&nbsp;{{ eng_to_bn($emp->tiffin_adjust + $emp->night_adjust + $emp->dinner_adjust+$emp->iftar_adjust) }} =/টঃ</p>
                             @endif
                             <p>&nbsp;&nbsp;&nbsp;
                                 @php 

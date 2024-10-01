@@ -884,7 +884,6 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
         </tr>
         @endif
 
-
         <tr>
             <td style="font-size: large;">
                 <b>

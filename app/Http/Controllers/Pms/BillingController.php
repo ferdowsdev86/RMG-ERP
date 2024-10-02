@@ -674,9 +674,11 @@ class BillingController extends Controller
             $title = "PO Advance List";
 
             $purchaseOrder = PurchaseOrder::with(['relQuotation', 'relQuotation.relSuppliers', 'relQuotation.exchangeRate.currency', 'relPurchaseOrderItems', 'relSupplierPayments'])
-                ->where('is_send', 'yes')
-                ->whereHas('relSupplierPayments', function ($query) {
-                    $query->where('bill_type', 'po-advance');
+                ->where(function ($query) {
+                    $query->where('is_send', 'yes')
+                          ->orWhereHas('relSupplierPayments', function ($q) {
+                              $q->where('bill_type', 'po-advance');
+                          });
                 })
                 ->when(request()->has('from_date') && !empty(request()->get('from_date')), function ($query) {
                     return $query->whereDate('po_date', '>=', date('Y-m-d', strtotime(request()->get('from_date'))));
@@ -692,7 +694,7 @@ class BillingController extends Controller
                 ->when(!datatableOrdering(), function ($query) {
                     return $query->orderby('id', 'desc');
                 });
-
+            // return $purchaseOrder->get();
             if (request()->ajax()) {
                 return Datatables::of($purchaseOrder)
                     ->addIndexColumn()

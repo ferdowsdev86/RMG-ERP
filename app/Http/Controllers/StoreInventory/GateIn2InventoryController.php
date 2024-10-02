@@ -355,7 +355,9 @@ class GateIn2InventoryController extends Controller
                            (empty($searchParams['color']) || strpos(strtolower($_data->color), strtolower($searchParams['color'])) !== false) &&
                            (empty($searchParams['style']) || strpos(strtolower($_data->stl_no), strtolower($searchParams['style'])) !== false) &&
                            (empty($searchParams['article']) || strpos(strtolower($_data->art_name), strtolower($searchParams['article'])) !== false) &&
-                           (empty($searchParams['package']) || intval($_data->package) == intval($searchParams['package'])) && // Fixed this part
+                           (empty($searchParams['package']) || intval($_data->package) == intval($searchParams['package'])) &&
+                           (empty($searchParams['odr_qty']) || intval($_data->order_qty) == intval($searchParams['odr_qty'])) && 
+                           (empty($searchParams['ex_fty_date']) || $_data->ex_factory_date == $searchParams['ex_fty_date']) && // Fixed this part
                            (empty($searchParams['pi']) || strpos(strtolower($_data->pi_no), strtolower($searchParams['pi'])) !== false);
                 });
                 

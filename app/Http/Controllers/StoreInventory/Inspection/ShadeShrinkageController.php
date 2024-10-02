@@ -940,7 +940,7 @@ class ShadeShrinkageController extends Controller
             });
             // dd($data['gate']);
             
-            $receiverUnitId = $data['gate']->first()['receiver_unit_id'];
+            $receiverUnitId = $data['inspection_data'][0]->unit_id;
             // dd(unit_by_id(), $receiverUnitId);
             $unit_data = unit_by_id()[$receiverUnitId] ?? null;
             // if (is_null($unit_data)) {

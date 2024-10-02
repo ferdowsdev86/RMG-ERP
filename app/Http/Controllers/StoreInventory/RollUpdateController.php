@@ -1382,9 +1382,14 @@ class RollUpdateController extends Controller
         $styleNames = [];
         
         $styles = null_clean_array($styles);
-        if (isset($styles[0])) {
-            $filename .= 'Stl-' . DB::table("mr_style")->select('stl_no')->where('stl_id', $styles[0])->first()->stl_no;
+        if ($data['inspection_data']->first()->mr_buyer_b_id != 68 && isset($styles[0])) {
+            $filename .= DB::table("mr_style")->select('stl_no')->where('stl_id', $styles[0])->first()->stl_no;
+        } else {
+            $filename .= $data['inspection_data']->first()->aw_clr_name;
         }
+        // if (isset($styles[0])) {
+        //     $filename .= 'Stl-' . DB::table("mr_style")->select('stl_no')->where('stl_id', $styles[0])->first()->stl_no;
+        // }
         // $nullStlKey = array_search(null, $styles);
         // // dd($nullStlKey >= 0);
         // if ($nullStlKey >= 0) {
@@ -1403,11 +1408,11 @@ class RollUpdateController extends Controller
         // $filename .= implode('-', $clrNames);
 
         // $filename .= $styleNames[0];
-        $filename .= '-Pkg-' . $data['inspection_data']->first()->package;
-        $filename .= '-Clr-' . $clrNames[0] ?? '';
-        if (isset($arts[0])) {
-            $filename .= '-Art-' . DB::table("mr_article")->select('art_name')->where('id', $arts[0])->first()->art_name;
-        }
+        ;
+
+        $filename .= '-PKG-' . implode('&', $data['inspection_data']->pluck('package')->unique()->toArray()) . '-ROLL-';
+        $filename .= $data['inspection_data']->first()->aw_clr_addt_name;
+        $filename .= '-' . DB::table("mr_article")->select('art_name')->where('id', $data['inspection_data']->first()->art_id)->first()->art_name;
         
         $filename = str_replace('/', '', $filename);
         // dd($filename);

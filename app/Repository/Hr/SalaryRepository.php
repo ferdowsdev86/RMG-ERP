@@ -461,7 +461,7 @@ class SalaryRepository implements SalaryInterface
                 $bill = collect($getBill)->sum('amount')??0;
                 $iftarBill = $billType[4]??0;
             }else{
-                $bill = collect($getBill)->whereIn('bill_type', [1,2])->sum('amount')??0;
+                $bill = collect($getBill)->whereIn('bill_type', [1,2,5])->sum('amount')??0;
             }
             
             if($value['as_unit_id'] == 2){

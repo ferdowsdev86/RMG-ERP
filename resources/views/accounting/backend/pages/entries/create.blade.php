@@ -41,9 +41,11 @@
         </div>
 
         <div class="page-content">
-            <div class="panel panel-info mt-3">
-                <div class="panel-boby p-3">
-
+            <div class="card card-info mt-3">
+                <div class="card-header">
+                    <h3 class="card-title mb-0"><i class="fa fa-industry"></i> {{ $unit->hr_unit_name }}</h3>
+                </div>
+                <div class="card-boby p-3">
                     {{-- 
                     <div class="row">
                         <div class="col-lg-3">
@@ -293,6 +295,13 @@
                     <a onclick="remove($(this))" class="action-buttons"><i class="text-danger la la-trash" style="transform: scale(2, 2)"></i></a>
                 </td>
             </tr>`);
+
+        var val = $('.entries tr:first').find(".cost_centre_id").val();
+        $('.entries tr:last').find(".cost_centre_id").val(val);
+        setTimeout(function(){
+            $('.entries').not(':first').removeClass('select2').prop('disabled', true);
+        }, 500);
+
         Entries();
     }
 
@@ -312,14 +321,23 @@
     }
 
     $(document).on("change", ".cost_centre_id", function(){
-        var val = $("option:selected", this).text();
+        var txt = $("option:selected", this).text();
+        var val = $("option:selected", this).val();
         var idn = $(this).parents('tr').find('.sub_cost_center_id');        
         var str2 = "COMMON";
-        if(val.indexOf(str2) != -1){
+        if(txt.indexOf(str2) != -1){
             idn.html('<option value="">Select</option>{!! $subCostCentres !!}');
         } else {
             idn.html('');
         }
+
+        $(this).parents("tr").next("tr").find(".cost_centre_id").val(val).change();
+    });
+
+    $(document).on("change", ".sub_cost_center_id", function(){
+        var val = $("option:selected", this).val();
+        var idn = $(this).parents('tr');  
+        idn.next("tr").find(".sub_cost_center_id").val(val).change();
     });
 
     function debitChanged(element) {

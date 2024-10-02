@@ -34,7 +34,17 @@ class TrialBalanceController extends Controller
         $startDate = $request->from_date;
         $endDate   = $request->to_date;
 
-        $leadger_heads = ledgerHeads();
+        $leadger_heads = DB::table('pms.chart_of_accounts as coa')
+            ->leftJoin('pms.account_groups as accg', 'accg.id', 'coa.account_group_id')
+            ->select(
+                'coa.id', 
+                'coa.name', 
+                'coa.code',
+                'coa.account_group_id',
+                'accg.name as group_name'
+            )
+            ->orderBy('coa.code', 'asc')->get()->toArray();
+        //$leadger_heads = ledgerHeads();
         // Fetch opening balances
         $openingBalances = DB::table('pms.chart_of_accounts as coa')
             ->select('coa.id', 'coa.name', 'coa.code')
@@ -52,6 +62,9 @@ class TrialBalanceController extends Controller
 
         // Fetch transactions within the period
         $transactions = DB::table('pms.chart_of_accounts as coa')
+            ->leftJoin('pms.entry_items as ei', 'coa.id', 'ei.chart_of_account_id')
+            ->leftJoin('pms.entries as e','ei.entry_id', 'e.id')
+            ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', 'cc.id')
             ->select(
                 'coa.id', 
                 'coa.name', 
@@ -59,9 +72,6 @@ class TrialBalanceController extends Controller
                 DB::raw("SUM(case when ei.debit_credit = 'D' then ei.amount else 0 end) as debit"),
                 DB::raw("SUM(case when ei.debit_credit = 'C' then ei.amount else 0 end) as credit")
             )
-            ->leftJoin('pms.entry_items as ei', 'coa.id', 'ei.chart_of_account_id')
-            ->leftJoin('pms.entries as e','ei.entry_id', 'e.id')
-            ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', 'cc.id')
             ->whereBetween('e.date', [$startDate, $endDate])
             ->when(!empty($unit_id) && $unit_id != -1,function($q) use ($unit_id){
                 $q->where('cc.hr_unit_id',$unit_id);

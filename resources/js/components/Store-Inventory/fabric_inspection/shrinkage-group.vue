@@ -42,21 +42,11 @@ export default {
                     textAlign: 'center'
                 },
                 {
-                    title: "Buyer",
-                    type: "text",
-                    key: "buyer_id",
-                    isVisible: true,
-                    isFilter: false,
-                    orderable: true,
-                    textAlign: 'center',
-                    render: row => row.buyer_id == '68' ? 'Levis' : 'All'
-                },
-                {
                     title: "Group",
                     type: "text",
                     key: "group",
                     isVisible: true,
-                    isFilter: false,
+                    isFilter: true,
                     orderable: true,
                     textAlign: 'center',
                 },
@@ -106,7 +96,7 @@ export default {
                     textAlign: 'center',
                 },
                 {
-                    title: "MAx Width Percentage",
+                    title: "Max Width Percentage",
                     type: "text",
                     key: "max_width_percentage",
                     isVisible: true,
@@ -116,7 +106,11 @@ export default {
                 },
                 {
                     title: "Stage",
-                    type: "text",
+                    type: "select",
+                    options: [
+                        { value: 'one', label: 'One' },
+                        { value: 'many', label: 'Many' },
+                    ],
                     key: "stage",
                     isVisible: true,
                     isFilter: false,

@@ -67,7 +67,45 @@ class FabricInspectionController extends Controller
                 ->orWhere('adjust_width_percentage', 'like', "%{$value}%")
                 ->orWhere('max_width_percentage', 'like', "%{$value}%")
                 ->orWhere('max_length_percentage', 'like', "%{$value}%");
-            });   
+            })
+            ->when(empty($request->filled('filter')), function ($q) use ($request) {
+                $q->where('stage', 'one');
+            })
+            ->when($request->filled('filter'), function ($q) use ($request) {
+                $filter = json_decode($request->filter, true);
+
+                if ($filter && isset($filter['mr_buyer_b_id'])) {
+                    $value = trim($filter['mr_buyer_b_id']);
+                    if (!empty($value)) {
+                        $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+                        $filteredBuyerIds = $buyerList->filter(function ($shortname) use ($value) {
+                            return stripos($shortname, $value) !== false;
+                        })->keys()->toArray();
+                        $q->whereIn('o.mr_buyer_b_id', $filteredBuyerIds);
+                    }
+                }
+                if ($filter) {
+                    foreach ($filter as $name => $value) {
+                        $value = trim($value);
+                        if (!empty($value)) {
+                            switch ($name) {
+                                case 'buyer_id':
+                                    $q->where('buyer_id', $value);
+                                    break;
+                                case 'stage':
+                                    $q->where('stage', $value);
+                                    break;
+                                case 'group':
+                                    $q->where('group', $value);
+                                    break;
+                                default:
+                                    $q->where($name, 'like', "%{$value}%");
+                                    break;
+                            }
+                        }
+                    }
+                }             
+            });
 
         $perPage = $request->filled('per_page') ? $request->per_page : 20;
 

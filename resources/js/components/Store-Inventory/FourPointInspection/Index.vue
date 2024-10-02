@@ -127,6 +127,12 @@
                                     <td class="sticky_head text-center" style="white-space: nowrap;">Challan No.</td>
 
                                     <td class="sticky_head text-center">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'pi_no')].value" @keyup.enter="getData(1)" placeholder="PI No" style="background-color: rgb(255, 255, 255);width: 100%;" class="form-control">
+                                    </td>
+                                    <td class="sticky_head text-center">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'package')].value" @keyup.enter="getData(1)" placeholder="Pkg" style="background-color: rgb(255, 255, 255);width: 50px;" class="form-control">
+                                    </td>
+                                    <td class="sticky_head text-center">
                                         <input type="text" v-model="columns[columns.findIndex(item => item.key == 'clr_name')].value" @keyup.enter="getData(1)" placeholder="Color" style="background-color: rgb(255, 255, 255);width: 100%;" class="form-control">
                                     </td>
                                     <td class="sticky_head text-center">
@@ -192,6 +198,8 @@
                                         <td class="text-center">{{ i+1 }}</td>
                                         <td class="text-center" style="white-space: nowrap;">{{ item.unit }}</td>
                                         <td class="text-center px-2" style="white-space: nowrap;">{{ item.challan_no }}</td>
+                                        <td class="text-center px-2" style="white-space: nowrap;">{{ item.pi_no }}</td>
+                                        <td class="text-center px-2" style="white-space: nowrap;">{{ item.package }}</td>
                                         <td class="text-center px-2" style="white-space: nowrap;">{{ item.clr_name }}</td>
                                         <td class="text-center px-2" style="white-space: nowrap;">{{ item.art_name }}</td>
                                         <td class="text-center">{{ item.lot_no }}</td>
@@ -659,6 +667,8 @@ export default {
             viewData:{},
             columns: [
                 { 'key': 'unit', 'title': "Unit", 'value': null, },
+                { 'key': 'pi_no', 'title': "PI NO.", 'value': null, },
+                { 'key': 'package', 'title': "Package", 'value': null, },
                 { 'key': 'clr_name', 'title': "Color", 'value': null, },
                 { 'key': 'art_name', 'title': "Article", 'value': null, },
                 { 'key': 'lot_no', 'title': "Lot No.", 'value': null, },

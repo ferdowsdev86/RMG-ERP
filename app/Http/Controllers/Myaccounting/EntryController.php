@@ -430,7 +430,7 @@ class EntryController extends Controller
                 foreach($request->chart_of_account_id as $key => $chart_of_account_id){
                     array_push($items, [
                         'cost_centre_id' => $request->cost_centre_id[$key],
-                        'sub_cost_center_id' => $request->sub_cost_center_id[$key],
+                        'sub_cost_center_id' => isset($request->sub_cost_center_id[$key]) ? $request->sub_cost_center_id[$key] : NULL,
                         'chart_of_account_id' => $request->chart_of_account_id[$key],
                         'debit' => $request->debit[$key],
                         'credit' => $request->credit[$key],

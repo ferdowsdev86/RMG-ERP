@@ -128,6 +128,7 @@ class StoreIssueController extends Controller
                     'Order' => $issue->order_code,
                     'Buyer' => $issue->buyer_name,
                     'Requisition Date' => $issue->requisition_date,
+                    'Issue Qty' => $issue->issue_qty,
                     'Issue Date' => $issue->issue_date,
                     'Approve By' => $issue->approval_name
                 ];
@@ -150,6 +151,7 @@ class StoreIssueController extends Controller
                     'Order' => $issue->order_code,
                     'Buyer' => $issue->buyer_name,
                     'Requisition Date' => $issue->requisition_date,
+                    'Issue Qty' => $issue->issue_qty,
                     'Issue Date' => $issue->issue_date,
                     'Approve By' => $issue->approval_name
                 ];

@@ -153,12 +153,12 @@ class TopSheetController extends Controller
                                 'd.stl_id',
                                 'a.hr_line_id',
                             )
-
                             ->where('d.mr_operation_type_id', 2)
                             ->where('d.prod_qty', '>', '0')
                             ->where('a.hr_unit_id', $fields->unit_id)
                             ->whereBetween('a.production_date', [$startOfTheMonth, $fields->production_date])
                             ->whereIn('b.hr_floor_name', $query->pluck('hr_floor_name'))
+                            ->whereNotIn('a.hr_line_id', [406, 644, 645, 646])
                             ->orderByRaw('CAST(c.hr_line_name AS UNSIGNED) ASC')
                             ->get();
         $monthly_line_target_data = $monthly_query->groupBy('hr_floor_name');
@@ -328,24 +328,6 @@ class TopSheetController extends Controller
 
                     $mtdTotalSahInFloor += $mtdSahInLine;
                 });
-
-                // if ($lineItem->first()->hr_line_id != '406') {
-                //     $mtdTotalHrs = $lineItem->first()->total_man_hrs;
-                //     $mtdTotalManHrsInFloor += $mtdTotalHrs;
-
-                //     $mtdSahInLine = 0;
-                //     $lineItem->where('d_p_status', 'Out')->groupBy('po_id')->map(function($poItem) use (&$mtdSahInLine) {
-                //         // PO SCOPE
-                //         $_item = $poItem->first();
-                //         $output = is_null($_item->d_p_prod_qty) ? 0 : (float) $_item->d_p_prod_qty;
-                //         $smv = is_null($_item->production_smv) ? 0 : (float)$_item->production_smv;
-                //         $mtdSah = ($output * $smv) / 60;
-
-                //         $mtdSahInLine += $mtdSah;
-                //     });
-
-                //     $mtdTotalSahInFloor += $mtdSahInLine;
-                // }
             });
             $d['monthly_day_man_hrs'] = $mtdTotalManHrsInFloor;
             $d['monthly_day_achieve_sah'] = $mtdTotalSahInFloor;

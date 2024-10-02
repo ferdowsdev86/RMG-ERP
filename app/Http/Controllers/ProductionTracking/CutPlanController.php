@@ -206,7 +206,7 @@ class CutPlanController extends Controller
                     CutPlanSize::insert($sizes);
                 }
                 //Insert Cut Plan PO Size Data
-                
+
                 if(count($request->po_sizes) > 0)
                 {
                     $serial = 1;
@@ -241,7 +241,7 @@ class CutPlanController extends Controller
             }else{
                 $data['message'] = 'Failed to save data!';
             }
-            
+
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
@@ -296,7 +296,7 @@ class CutPlanController extends Controller
                 'colspan'  => count($sizes)
             ];
         })->sortBy('ins_group');
-        // check bundle generate 
+        // check bundle generate
         $markerStatementIds = DB::table('mbm_production.cut_plan_marker_statement as ms')
             ->where('ms.cpm_id', $id)
             ->pluck('ms.id');
@@ -479,7 +479,7 @@ class CutPlanController extends Controller
                 $maxStatement = collect($maxCutPlan->statements)->sortByDesc('id')->first();
                 if(count($maxStatement->shades) == 0){
                     $lockFlag = 0;
-                }elseif(count($maxStatement->shades) == 1 && $maxStatement->shades[0]->shade_qty == 0){
+                }elseif(count($maxStatement->shades) == 1 && isset($maxStatement->shades[0]->shade_qty) &&  $maxStatement->shades[0]->shade_qty == 0){
                     $lockFlag = 0;
                 }else{
                     $lockFlag = 1;
@@ -492,7 +492,6 @@ class CutPlanController extends Controller
                 ];
             }
         })->filter();
-        // dd($markerStatus);
         $data['master'] = $master_data;
         $data['excelCategory'] = $excelCategory;
         $data['inseams'] = $inseam;
@@ -591,7 +590,7 @@ class CutPlanController extends Controller
         $clr_id   = $request->clr_id;
 
         $size_sorting = ['XXXS' => '0','XXS' => '1','XS' => '2','S' => '3','M' => '4','L' => '5','XL' => '6',
-        'XXL' => '7','XXXL' => '8','CH' => '3','M' => '4','G' => '5','EG' => '6','ECH' => '7'];
+        'XXL' => '7','2XL' => '7','XXXL' => '8','CH' => '3','M' => '4','G' => '5','EG' => '6','ECH' => '7'];
         $po = DB::table('mr_purchase_order as po')
             ->join('mr_country as c','po.po_delivery_country','c.cnt_id')
             ->whereIn('po.mr_order_entry_order_id',$order_id)
@@ -615,28 +614,47 @@ class CutPlanController extends Controller
         ->groupBy('psq.po_id','ps.mr_product_pallete_name')
         ->get();
 
+
         $size_alphabet_count = collect($po_size_list)->whereIn('size_no',array_keys($size_sorting))->count();
-        $size_numeric_count = collect($po_size_list)->whereNotIn('size_sorting',array_keys($size_sorting))->count();
+        $size_numeric_count = collect($po_size_list)->whereNotIn('size_no',array_keys($size_sorting))->count();
         $po_id_wise = collect($po)->keyBy('po_id');
         $pr_cutting_size = !$pr_cutting_size->isEmpty() ? collect($pr_cutting_size)->groupBy(['cnt_name','ref_size']) : [];
+
         $sizeCategory = DB::table('mbm_production.size_category')->pluck('category_name', 'size_name');
 
         if($size_alphabet_count >= $size_numeric_count)
         {
             $po_size_list = collect($po_size_list)->map(function($q) use ($po_id_wise,$pr_cutting_size,$size_sorting, $sizeCategory){
                 $country = $po_id_wise[$q->po_id]->cnt_name;
+
                 $q->size_category = $sizeCategory[$q->size_no]??'REG';
                 $q->actual_size = $q->size_no;
-                $q->size_no = isset($pr_cutting_size[$country][$q->size_no][0]) ? $pr_cutting_size[$country][$q->size_no][0]->text_size : $q->size_no;
+                if(isset($pr_cutting_size[$country][$q->size_no]))
+                {
+                    $cnt_size = collect($pr_cutting_size[$country][$q->size_no])->whereNotNull('text_size')->values();
+                    $q->size_no = isset($cnt_size[0]) ?$cnt_size[0]->text_size : $q->size_no;
+                }else{
+                    $q->size_no = $q->size_no;
+                }
+
                 $q->sorting_no = isset($size_sorting[$q->size_no]) ? $size_sorting[$q->size_no] : 9;
                 return $q;
             })->sortBy('sorting_no');
         }else{
             $po_size_list = collect($po_size_list)->map(function($q) use ($po_id_wise,$pr_cutting_size,$size_sorting, $sizeCategory){
+
                 $country = $po_id_wise[$q->po_id]->cnt_name;
                 $q->size_category = $sizeCategory[$q->size_no]??'REG';
                 $q->actual_size = $q->size_no;
-                $q->size_no = isset($pr_cutting_size[$country][$q->size_no][0]) ? $pr_cutting_size[$country][$q->size_no][0]->digit_size : $q->size_no;
+                if(isset($pr_cutting_size[$country][$q->size_no]))
+                {
+                    $cnt_size = collect($pr_cutting_size[$country][$q->size_no])->whereNotNull('digit_size')->values();
+                    $q->size_no = isset($cnt_size[0]) ?$cnt_size[0]->digit_size : $q->size_no;
+                }else{
+                    $q->size_no = $q->size_no;
+                }
+
+                // $q->size_no = isset($pr_cutting_size[$country][$q->size_no][0]) ? $pr_cutting_size[$country][$q->size_no][0]->digit_size : $q->size_no;
                 $size = preg_split("/(\/| \?|=|X|x|-)/", $q->size_no)[0];
                 // dd(preg_split("/(\/| \?|=|X|x|-)/", $q->size_no, -1, PREG_SPLIT_DELIM_CAPTURE));
                 if(preg_match('/^\d+\s\d+$/', $q->size_no))
@@ -714,7 +732,7 @@ class CutPlanController extends Controller
                     ];
                 });
             })->values()->all();
-            
+
             foreach ($po as $key => $value) {
                 $po_size[$value->po_id] = (Object)[
                     'po_id'=> $value->po_id,
@@ -988,7 +1006,7 @@ class CutPlanController extends Controller
                     }
                 }
             }
-            
+
             if(count($new_ids) > 0)
             {
                 CutPlanMarkerStatement::where('cpm_id', $request->cpm_id)->whereNotIn('id',$new_ids)->where('lock_status','<>',1)->delete();
@@ -1173,7 +1191,7 @@ class CutPlanController extends Controller
             })->values()->keyBy('size_index')->all();
             return $p;
         })->values()->sortBy('serial')->all();
-        
+
         // $markerSize = DB::table('mbm_production.cut_plan_marker_size')
         //     ->where('cpm_id', $id)
         //     ->whereIn('cp_marker_id', $markerIds)

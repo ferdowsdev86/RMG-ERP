@@ -252,11 +252,20 @@
                     },
                     {
                         title: "Requisition Date",
-                        type: "text",
+                        type: "daterange",
                         key: "requisition_date",
                         isVisible: true,
-                        isFilter: false,
+                        isFilter: true,
                         orderable: true,
+                        textAlign: 'center',
+                    },
+                    {
+                        title: "Created By",
+                        type: "text",
+                        key: "creator_name",
+                        isVisible: true,
+                        isFilter: false,
+                        orderable: false,
                         textAlign: 'center',
                     },
                     {

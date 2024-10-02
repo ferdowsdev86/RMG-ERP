@@ -590,7 +590,7 @@ class CutPlanController extends Controller
         $clr_id   = $request->clr_id;
 
         $size_sorting = ['XXXS' => '0','XXS' => '1','XS' => '2','S' => '3','M' => '4','L' => '5','XL' => '6',
-        'XXL' => '7','2XL' => '7','XXXL' => '8','CH' => '3','M' => '4','G' => '5','EG' => '6','ECH' => '7'];
+        'XXL' => '7','2XL' => '7','XXXL' => '8','3XL' => '8','CH' => '3','M' => '4','G' => '5','EG' => '6','ECH' => '7'];
         $po = DB::table('mr_purchase_order as po')
             ->join('mr_country as c','po.po_delivery_country','c.cnt_id')
             ->whereIn('po.mr_order_entry_order_id',$order_id)

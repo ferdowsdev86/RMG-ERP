@@ -39,6 +39,7 @@ class FourPointInspectionController extends Controller
             $challan_no = $request->has('challan_no') && !empty($request->challan_no) ? $request->challan_no : '';
             $lot_no = $request->has('lot_no') && !empty($request->lot_no) ? $request->lot_no : '';
             $roll_no = $request->has('roll_no') && !empty($request->roll_no) ? $request->roll_no : '';
+            $pi_no = $request->has('pi_no') && !empty($request->pi_no) ? $request->pi_no : '';
             if($request->has('from_date') && $request->has('to_date'))
             {
                 if(!empty($request->from_date) && !empty($request->to_date))
@@ -68,13 +69,50 @@ class FourPointInspectionController extends Controller
                         ->where(function ($q) use ($myUnitPermissions) {
                             return $q->whereIn('f.unit_id', $myUnitPermissions);
                         })
+                        ->when($pi_no, function ($q) use ($pi_no) {
+                            $q->where(function ($subQuery) use ($pi_no) {
+                                $subQuery->whereRaw("
+                                    CASE
+                                        WHEN g.direct_status = 1 THEN (
+                                            SELECT GROUP_CONCAT(pi.pi_no SEPARATOR ', ')
+                                            FROM mbm_store_inventory.direct_gate_in_child as dgc
+                                            INNER JOIN cm_pi_master as pi ON dgc.pi_id = pi.id
+                                            WHERE dgc.gate_in_id = g.id
+                                        )
+                                        ELSE (
+                                            SELECT GROUP_CONCAT(pi.pi_no SEPARATOR ', ')
+                                            FROM mbmcomm.import_child as dgc
+                                            INNER JOIN cm_pi_master as pi ON dgc.cm_pi_master_id = pi.id
+                                            WHERE dgc.import_id = g.import_master_id
+                                        )
+                                    END LIKE ?
+                                ", ["%{$pi_no}%"]);
+                            });
+                        })
                         ->select('f.id','f.roll_no','f.sup_roll_no','f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds','a.art_name','m.pm_clr_id as clr_id',
                         DB::raw("CASE WHEN m.pm_clr_addt_name IS NOT NULL THEN CONCAT(m.pm_clr_name, ' (', m.pm_clr_addt_name, ')') ELSE m.pm_clr_name END as clr_name"),'u.name',
-                        "f.fabric_length",'h.hr_unit_short_name as unit',
+                        "f.fabric_length",'h.hr_unit_short_name as unit','g.package',
                         DB::raw("CASE WHEN f.fp_status = '1' THEN 'Done' ELSE 'Pending' END AS inspection_status_label"),
                         'f.fp_status','f.total_point','f.avg_point','g.challan_no',DB::raw('DATE_FORMAT(f.fp_date,"%d-%b-%Y") AS inspection_date'),
                         DB::raw("CASE WHEN r.fp_passed = '1' THEN 'Pass' WHEN r.fp_passed = '0' THEN 'Fail' ELSE 'Pending' END AS result"),
-                        DB::raw("CASE WHEN r.fp_passed = '1' THEN 'bg-success'  WHEN r.fp_passed = '0' THEN 'bg-danger' ELSE '' END AS result_bg")
+                        DB::raw("CASE WHEN r.fp_passed = '1' THEN 'bg-success'  WHEN r.fp_passed = '0' THEN 'bg-danger' ELSE '' END AS result_bg"),
+                        DB::raw("(
+                            CASE
+                                WHEN g.direct_status = 1 THEN (
+                                    SELECT GROUP_CONCAT(pi.pi_no SEPARATOR ', ')
+                                    FROM mbm_store_inventory.direct_gate_in_child as dgc
+                                    INNER JOIN cm_pi_master as pi ON dgc.pi_id = pi.id
+                                    WHERE dgc.gate_in_id = g.id
+                                )
+                                ELSE (
+                                    SELECT GROUP_CONCAT(pi.pi_no SEPARATOR ', ')
+                                    FROM mbmcomm.import_child as dgc
+                                    INNER JOIN cm_pi_master as pi ON dgc.cm_pi_master_id = pi.id
+                                    WHERE dgc.import_id = g.import_master_id
+                                )
+                            END
+                        ) as pi_no")
+
                     );
 
             if ($request->has('clr_name')) {
@@ -93,6 +131,9 @@ class FourPointInspectionController extends Controller
             }
             if ($request->has('sup_roll_no')) {
                 $query->where('f.sup_roll_no', 'like', '%'.$request->sup_roll_no.'%');
+            }
+            if ($request->has('package')) {
+                $query->where('g.package', 'like', '%'.$request->package.'%');
             }
             if ($request->has('act_yds')) {
                 $query->where('f.act_yds', 'like', '%'.$request->act_yds.'%');

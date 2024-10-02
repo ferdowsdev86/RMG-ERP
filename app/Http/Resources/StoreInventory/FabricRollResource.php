@@ -36,7 +36,9 @@ class FabricRollResource extends JsonResource
             'avg_point' => $this->avg_point,
             'challan_no' => $this->challan_no,
             'inspection_date' => $this->inspection_date,
-            'clr_id' => $this->clr_id
+            'clr_id' => $this->clr_id,
+            'package' => $this->package,
+            'pi_no' => $this->pi_no,
             // 'is_passed' => $this->is_passed
         ];
         return $array;

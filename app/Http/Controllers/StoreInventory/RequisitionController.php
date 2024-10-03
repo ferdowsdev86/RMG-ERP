@@ -1134,7 +1134,9 @@ class RequisitionController extends Controller
             $requisitionIds = collect($requisition->details)->pluck('id')->unique();
             $inventoryQuery = DB::table('mbm_store_inventory.st_inventory as inv')
                 ->select('inv.id', 'inv.roll','inv.remaining_qty','inv.qty', 'fab.shade', 'fab.shrinkage_group', DB::raw('CASE WHEN fab.act_width > 0 THEN fab.act_width ELSE fab.inv_width END as fab_width'),'inv.roll_stage',
-                    DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(inv.item_id, '-', inv.clr_id), '-', IFNULL (fab.art_id, '')), '-', IFNULL (fab.shrinkage_group, '')), '-',(CASE WHEN fab.act_width > 0 THEN fab.act_width ELSE fab.inv_width END)) as item_shirnk"),
+                    DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(inv.item_id, '-', inv.clr_id), '-', IFNULL (fab.art_id, '')), '-', IFNULL (fab.shrinkage_group, '')), '-',(CASE WHEN fab.act_width > 0 THEN fab.act_width ELSE fab.inv_width END)) as item_shirnk",
+                    DB::raw("'' as cutting_selected")
+                ),
                     DB::raw('FALSE as checked')
                 )
                 ->leftJoin('mbm_store_inventory.fabric_color_rolls as fab', 'inv.roll', 'fab.roll_no')
@@ -1185,6 +1187,7 @@ class RequisitionController extends Controller
                 $q->receive_stock = $getStock[$q->stock_id]->receive_stock??0;
                 $q->receive_qty = $q->receive_qty+$q->receive_stock;
                 $keys = $q->item_id.'-'.$q->clr_id.'-'.$q->art_id.'-'.$q->shrinkage.'-'.$q->width;
+                $q->roll_qty = null;
                 if($requisitionType == 4){
                     $rolls = $inventoryQuery[$keys]??[];
                     if(count($rolls) > 0){
@@ -1192,13 +1195,18 @@ class RequisitionController extends Controller
                     }
                 }else{
                     $rolls = $inventoryQuery[$keys]??[];
-                    // if($q->qty_seg != null){
-                    //     $requisitionRolls = (array)json_decode($q->qty_seg);
-                    //     if(count($requisitionRolls) > 0){
-                    //         $getRollNo = collect($requisitionRolls)->pluck('roll');
-                    //         $rolls = collect($rolls)->whereIn('roll', $getRollNo)->all();
-                    //     } 
-                    // }
+                    // dd($rolls);
+                    if($q->qty_seg != null){
+                        $requisitionRolls = (array)json_decode($q->qty_seg);
+                        if(count($requisitionRolls) > 0){
+                            $getRollNo = collect($requisitionRolls)->pluck('roll', 'roll');
+                            $q->roll_qty = count($getRollNo)??null;
+                            $rolls = collect($rolls)->map(function($q)use($getRollNo){
+                                $q->cutting_selected = isset($getRollNo[$q->roll])?'Yes':null;
+                                return $q;
+                            });
+                        } 
+                    }
                 }
                 
                 $q->inventory_roll = collect($rolls)->where('roll_stage', 1)->map(function ($item) {

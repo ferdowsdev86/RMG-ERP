@@ -167,7 +167,9 @@ class LaysheetController extends Controller
         $po_sizes = DB::table('mbm_production.cut_plan_po_size as cps')
         ->join('mr_purchase_order as po','cps.po_id','po.po_id')
         ->join('mr_country as c','po.po_delivery_country','c.cnt_id')
-        ->select('cps.*', DB::raw("(CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' ','(PPK)') END) as po_no"), DB::raw('CASE WHEN po.ref_po_no != "" THEN CASE WHEN po.po_type = "ppk" THEN CONCAT(po.ref_po_no, " (PPK)") ELSE po.ref_po_no END ELSE po.ref_po_no END AS ref_po_no'),'po.ref_po_qty',
+        ->select('cps.*', DB::raw("(CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' ','(PPK)') END) as po_no"),
+         DB::raw('CASE WHEN po.ref_po_no != "" THEN CASE WHEN po.po_type = "ppk" THEN CONCAT(po.ref_po_no, " (PPK)") ELSE po.ref_po_no END ELSE po.ref_po_no
+         END AS ref_po_no'),'po.ref_po_qty',
         'po.po_qty as total_qty',DB::raw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) as delivery_dt"),'c.cnt_name as country')
         ->where('cps.cpm_id',$cpm_id)
         ->orderBy('cps.id','asc')
@@ -326,7 +328,7 @@ class LaysheetController extends Controller
             $totalLay = 0;
             $shades = [];
             $rolls = $request->rolls;
-            if($request->shade_type == 2)
+            if($request->shade_type == 1)
             {
                 $rolls = array_reverse($request->rolls);
             }

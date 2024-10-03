@@ -349,6 +349,9 @@ class GateIn2InventoryController extends Controller
                     }
                 }
 
+                if (gettype($finalData) == 'array') {
+                    $finalData = collect($finalData);
+                }
                 $finalData = $finalData->filter(function ($_data) use ($searchParams) {
                     return (empty($searchParams['mill']) || strpos(strtolower($_data->sup_name), strtolower($searchParams['mill'])) !== false) &&
                            (empty($searchParams['buyer']) || strpos(strtolower($_data->buyer), strtolower($searchParams['buyer'])) !== false) &&

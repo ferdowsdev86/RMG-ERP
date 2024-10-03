@@ -29,6 +29,7 @@ class RequisitionController extends Controller
     {  
         $searchStyleId = collect();
         $searchOrderId = collect();
+        $searchUserId = collect();
 
         if ($request->search) {
             $searchStyleId = DB::table('mr_style')
@@ -38,17 +39,23 @@ class RequisitionController extends Controller
             $searchOrderId = DB::table('mr_order_entry')
                 ->where('order_code', 'like', '%' . $request->search . '%')
                 ->pluck('order_id');
+            
+            $searchUserId = DB::table('users')
+                ->where('name', 'like', '%' . $request->search . '%')
+                ->pluck('id');
         }
 
         // Initial query to fetch the requisitions
         $query = DB::table('mbm_store_inventory.st_requisition as sr')
             ->select('sr.*')
             ->orderBy('sr.id', 'desc')
-            ->when($request->filled('search'), function ($q) use ($request, $searchStyleId, $searchOrderId) {
+            ->when($request->filled('search'), function ($q) use ($request, $searchStyleId, $searchOrderId, $searchUserId) {
                 if ($searchStyleId->isNotEmpty()) {
                     $q->whereIn('sr.style_id', $searchStyleId);
                 } else if ($searchOrderId->isNotEmpty()) {
                     $q->whereIn('sr.order_id', $searchOrderId);
+                } else if ($searchUserId->isNotEmpty()) {
+                    $q->whereIn('sr.created_by', $searchUserId);
                 } else {
                     $q->where('sr.requisition_no', 'like', '%' . $request->search . '%');
                 }

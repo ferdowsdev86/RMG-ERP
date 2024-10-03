@@ -593,10 +593,15 @@
                                                 <tbody>
                                                     <template v-if="fields.rolls.length > 0">
                                                         <tr v-for="(roll,i) in fields.rolls" :key="i">
-                                                            <td class="text-center"><button type="button"
+                                                            <td class="text-center">
+                                                                <button type="button"
+                                                                    class="btn btn-sm btn-outline-warning" title="Reuse Roll"
+                                                                    @click="reuseRoll(roll,i)"><i class="fa fa-arrow-circle-o-down"></i></button>
+                                                                <button type="button" title="Remove Roll"
                                                                     class="btn btn-sm btn-outline-danger"
                                                                     @click="removeRoll(roll,i)"><i
-                                                                        class="fa fa-trash"></i></button></td>
+                                                                        class="fa fa-trash"></i></button>
+                                                            </td>
                                                             <td class="text-center">{{ i+1 }}</td>
                                                             <td class="text-center">{{ roll.roll_no }}</td>
                                                             <td class="text-center">{{ roll.shade }}</td>
@@ -632,7 +637,7 @@
                                                             <td class="text-center">
                                                                 <input type="text" v-model="roll.short_qty"
                                                                     class="form-control text-center w-100"
-                                                                    @input="rollRemainingQty(roll)"
+                                                                    @input="rollRemainingQty(roll)" style="width: 110px;"
                                                                     :id="`short_qty_${i}`">
                                                             </td>
                                                             <td>
@@ -1138,20 +1143,28 @@ export default {
         {
             if(parseFloat(this.fields.lay_length) > 0)
             {
-                let ttl_lay = 0;
+
                 this.fields.rolls.forEach(roll => {
                     if(parseInt(roll.lay) === 0 || roll.lay === null)
                     {
-                            roll.lay = parseFloat(this.fields.lay_length) > 0 ? Math.floor(parseFloat(roll.qty)/parseFloat(this.fields.lay_length)) : null;
-                            roll.used_qty = Math.ceil(parseFloat(this.fields.lay_length||0) * parseFloat(roll.lay||0));
-                            roll.remaining_qty = (parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0)) - parseFloat(roll.short_qty||0);
-                            ttl_lay += parseInt(roll.lay||0);
-                            roll.total_lay = ttl_lay;
+                        roll.lay = parseFloat(this.fields.lay_length) > 0 ? Math.floor(parseFloat(roll.qty)/parseFloat(this.fields.lay_length)) : null;
+                        roll.used_qty = Math.ceil(parseFloat(this.fields.lay_length||0) * parseFloat(roll.lay||0));
+                        roll.remaining_qty = parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0);
+                        roll.short_qty = (parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0)) - parseFloat(roll.remaining_qty||0);
                     }
+
                 });
+                this.rollLayCalculate();
                 this.calculateTotal();
             }
-
+        },
+        rollLayCalculate()
+        {
+            let ttl_lay = 0;
+            this.fields.rolls.forEach(roll => {
+                ttl_lay = parseInt(ttl_lay) + parseInt(roll.lay||0);
+                roll.total_lay = ttl_lay;
+            });
         },
         resetForm()
         {
@@ -1348,25 +1361,7 @@ export default {
             this.fields.lay_length = parseFloat(this.fields.lay_length_yds||0) + parseFloat(parseFloat(this.fields.lay_length_inch||0) * 0.02777778);
             // this.calculateLay();
         },
-        rollRemainingQty(roll)
-        {
-            // if(parseFloat(roll.short_qty) >= 0)
-            // {
-                roll.remaining_qty = (parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0));
-                if(parseFloat(roll.remaining_qty) > parseFloat(roll.short_qty||0))
-                {
-                    roll.remaining_qty = parseFloat(roll.remaining_qty) - parseFloat(roll.short_qty||0);
-                }else{
-                    roll.short_qty = 0;
-                    $.notify("Short qty must be less then the remaining qty","error");
-                }
-            // }else{
-            //     roll.short_qty = 0;
-            //     $.notify("Short qty must be greater then zero","error");
-            // }
 
-            this.calculateTotal();
-        },
 
         searchRoll()
         {
@@ -1400,6 +1395,19 @@ export default {
                 });
             }
         },
+        reuseRoll(roll)
+        {
+            const rollData = JSON.parse(JSON.stringify(roll));
+            rollData.qty=roll.remaining_qty;
+            rollData.lay=null;
+            rollData.used_qty=null;
+            rollData.remaining_qty=null;
+            rollData.short_qty=null;
+            rollData.remarks=null;
+            rollData.total_lay=null;
+            this.fields.rolls.push(rollData);
+            this.calculateLay();
+        },
         removeRoll(roll,index)
         {
             if(confirm(`Are you sure to remove roll ${roll.roll_no}?`))
@@ -1416,7 +1424,31 @@ export default {
 
         calculateRollUsedData(roll)
         {
+            // roll.used_qty = parseFloat(roll.qty) - parseFloat(roll.remaining_qty||0);
             roll.used_qty = parseFloat(roll.qty) - (parseFloat(roll.remaining_qty||0)+parseFloat(roll.short_qty||0));
+            // roll.short_qty = (parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0)) - parseFloat(roll.remaining_qty||0);
+        },
+
+        rollRemainingQty(roll)
+        {
+            // if(parseFloat(roll.short_qty) >= 0)
+            // {
+                roll.remaining_qty = (parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0));
+                if(parseFloat(roll.remaining_qty) > parseFloat(roll.short_qty||0))
+                {
+                    roll.remaining_qty = parseFloat(roll.remaining_qty) - parseFloat(roll.short_qty||0);
+                }else{
+                    roll.short_qty = 0;
+                    $.notify("Short qty must be less then the remaining qty","error");
+                }
+
+
+            // }else{
+            //     roll.short_qty = 0;
+            //     $.notify("Short qty must be greater then zero","error");
+            // }
+
+            this.calculateTotal();
         },
 
         calculateRollData(roll)

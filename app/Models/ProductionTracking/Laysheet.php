@@ -36,7 +36,7 @@ class Laysheet extends Model
 
     public function rolls()
     {
-        return $this->hasMany(LaysheetRoll::class,'ls_id','id');
+        return $this->hasMany(LaysheetRoll::class,'ls_id','id')->orderBy('id','asc');
     }
 
     public function cut_plan()

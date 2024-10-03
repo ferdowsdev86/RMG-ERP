@@ -62,12 +62,13 @@ class ProformaInvoiceController extends Controller
         $tt_approval = DB::table('mr_common_approval as mca')
             ->join('cm_pi_master as cpm', 'mca.subject_id', '=', 'cpm.id')
             ->leftJoin('users as u', function ($join) {
-                $join->on(DB::raw('FIND_IN_SET(u.id, mca.notified_id)'), '>', DB::raw('0'));
+                $join->on(DB::raw('FIND_IN_SET(u.id, mca.notified_id)'), '>', DB::raw('0'))->where('mca.approval_name', '!=', 'bill_approval');
             })
             ->whereIn('cpm.tt_foc_type', [1, 2, 3])
-            ->select('cpm.id', DB::raw('GROUP_CONCAT(u.name SEPARATOR ", ") as user_names'))
+            ->whereNotNull('u.name')
+            ->select('cpm.id', 'mca.approval_name', DB::raw('GROUP_CONCAT(u.name SEPARATOR ", ") as user_names'))
             ->groupBy('mca.id')
-            ->pluck('user_names', 'cpm.id'); 
+            ->pluck('user_names', 'cpm.id');
         return view("merch.proforma_invoice.pi_list_new", compact('shipmode','suppliers','buyer_list','import_child_info','send_to_commercial_or_store', 'new_pi','edit_pi','view_sales_contract','view_booking','order_list','delete_pi','edit_block_pi','users','super_admin','user_id','tt_approval'));
     }
 

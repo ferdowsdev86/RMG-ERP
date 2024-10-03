@@ -254,10 +254,10 @@
                             </div>
                             <div class="col-md-9 text-right p-0" style="display: flex;justify-content: end;">
                                 <div class="form-group has-float-label has-required mr-2">
-                                    <input type="text" class="form-control bg-white font-weight-bold text-right"
-                                        style="width:100px;" id="start_time" v-model="fields.laysheet_date" readonly
+                                    <input type="date" class="form-control bg-white font-weight-bold text-right"
+                                        style="width:100px;" id="laysheet_date" v-model="fields.laysheet_date" readonly
                                         autocomplete="off" />
-                                    <label for="start_time">Date</label>
+                                    <label for="laysheet_date">Date</label>
                                 </div>
                                 <div class="form-group has-float-label has-required mr-2">
                                     <input type="text" class="form-control bg-white font-weight-bold text-right"
@@ -1350,8 +1350,8 @@ export default {
         },
         rollRemainingQty(roll)
         {
-            if(parseFloat(roll.short_qty) > 0)
-            {
+            // if(parseFloat(roll.short_qty) >= 0)
+            // {
                 roll.remaining_qty = (parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0));
                 if(parseFloat(roll.remaining_qty) > parseFloat(roll.short_qty||0))
                 {
@@ -1360,10 +1360,10 @@ export default {
                     roll.short_qty = 0;
                     $.notify("Short qty must be less then the remaining qty","error");
                 }
-            }else{
-                roll.short_qty = 0;
-                $.notify("Short qty must be greater then zero","error");
-            }
+            // }else{
+            //     roll.short_qty = 0;
+            //     $.notify("Short qty must be greater then zero","error");
+            // }
 
             this.calculateTotal();
         },

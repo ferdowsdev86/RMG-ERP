@@ -86,6 +86,11 @@ class GateIn2InventoryController extends Controller
             if ($searchParams instanceof \stdClass) {
                 $searchParams = collect($searchParams)->toArray();
             }
+// 
+            // dd($searchParams);
+            if (isset($searchParams['buyer']) && strlen($searchParams['buyer'])) {
+                $searchParams['buyer'];
+            }
 
             $supplier = supplier_by_id();
 
@@ -120,13 +125,41 @@ class GateIn2InventoryController extends Controller
                             ->leftJoin('cm_pi_master as pi', "pi.id", "pid.pi_id")
                             // ->leftJoin('mr_supplier as sup', 'sup.sup_id', 'a.mr_supplier_sup_id')
                             ->leftJoin('mbm_store_inventory.st_inventory as inv', "inv.roll", "f.roll_no")
+                            ->leftJoin('mr_buyer as b', 'b.b_id', 'gi.mr_buyer_b_id')
+                            ->leftJoin('mr_supplier as sup', 'sup.sup_id', 'gi.mr_supplier_id')
                             ->where('inv.qty', NULL)
                             ->where("f.order_id", "<>", NULL)
                             ->where('f.unit_id', $request->unit);
+                
+                            // dd($searchParams['buyer']);
+                // if (isset($searchParams['buyer']) && strlen($searchParams['buyer'])) {
+                //     $p_buyer = $searchParams['buyer'];
+                //     $data->where('b.b_name', 'LIKE', "%$p_buyer%");
+                // }
+
+                // if (isset($searchParams['mill']) && strlen($searchParams['mill'])) {
+                //     $p_mill = $searchParams['mill'];
+                //     $data->where('sup.sup_name', 'LIKE', "%$p_mill%");
+                // }
 
                 if (isset($searchParams['order_code']) && !is_null($searchParams['order_code'])) {
                     $data->where('o.order_code', 'LIKE', '%'.$searchParams['order_code'].'%');
                 }
+
+                // if (isset($searchParams['color']) && !is_null($searchParams['color'])) {
+                //     $p_color = $searchParams['color'];
+                //     $data->where('f.aw_clr_name', 'LIKE', '%'.$p_color.'%');
+                // }
+
+                // if (isset($searchParams['style']) && !is_null($searchParams['style'])) {
+                //     $p_style = $searchParams['style'];
+                //     $data->where('s.stl_id', 'LIKE', '%'.$p_style.'%');
+                // }
+
+                // if (isset($searchParams['article']) && !is_null($searchParams['article'])) {
+                //     $p_article = $searchParams['article'];
+                //     $data->where('a.art_name', 'LIKE', '%'.$p_article.'%');
+                // }
 
                 $data = $data->get();
                 // dd(DB::getQueryLog());
@@ -315,6 +348,22 @@ class GateIn2InventoryController extends Controller
                         }
                     }
                 }
+
+                if (gettype($finalData) == 'array') {
+                    $finalData = collect($finalData);
+                }
+                $finalData = $finalData->filter(function ($_data) use ($searchParams) {
+                    return (empty($searchParams['mill']) || strpos(strtolower($_data->sup_name), strtolower($searchParams['mill'])) !== false) &&
+                           (empty($searchParams['buyer']) || strpos(strtolower($_data->buyer), strtolower($searchParams['buyer'])) !== false) &&
+                           (empty($searchParams['color']) || strpos(strtolower($_data->color), strtolower($searchParams['color'])) !== false) &&
+                           (empty($searchParams['style']) || strpos(strtolower($_data->stl_no), strtolower($searchParams['style'])) !== false) &&
+                           (empty($searchParams['article']) || strpos(strtolower($_data->art_name), strtolower($searchParams['article'])) !== false) &&
+                           (empty($searchParams['package']) || intval($_data->package) == intval($searchParams['package'])) &&
+                           (empty($searchParams['odr_qty']) || intval($_data->order_qty) == intval($searchParams['odr_qty'])) && 
+                           (empty($searchParams['ex_fty_date']) || $_data->ex_factory_date == $searchParams['ex_fty_date']) && // Fixed this part
+                           (empty($searchParams['pi']) || strpos(strtolower($_data->pi_no), strtolower($searchParams['pi'])) !== false);
+                });
+                
                 $data = collect($finalData)->keyBy('serial')->unique('serial');
 
                 if ($request->has('action')) {

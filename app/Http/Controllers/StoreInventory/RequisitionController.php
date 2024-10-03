@@ -52,6 +52,13 @@ class RequisitionController extends Controller
                 } else {
                     $q->where('sr.requisition_no', 'like', '%' . $request->search . '%');
                 }
+            })
+            ->when($request->filled('range'), function ($q) use ($request) {
+                $range = json_decode($request->range, true);
+        
+                if ($range && isset($range['from']) && isset($range['to']) && !empty($range['from']) && !empty($range['to'])) {
+                    $q->whereBetween('requisition_date', [$range['from'], $range['to']]);
+                }
             });
 
         // Pagination handling
@@ -75,16 +82,18 @@ class RequisitionController extends Controller
         // Fetch unit details
         $unitList = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
         $buyer = buyer_by_id();
+        $users = DB::table("users")->pluck('name','id');
         $itemCat = item_category_by_id();
 
         // Transform the results to include additional details
-        $results->getCollection()->transform(function ($q) use ($unitList, $getOrder, $getStyle, $buyer, $itemCat) {
+        $results->getCollection()->transform(function ($q) use ($unitList, $getOrder, $getStyle, $buyer, $itemCat, $users) {
             $q->item = $q->item_type == 1 ? 'Fabric' : 'Accessories';
             $q->order_code = $getOrder[$q->order_id] ?? null;
             $q->stl_no = $getStyle[$q->style_id] ?? null;
             $q->unit_name = $unitList[$q->unit_id] ?? '';
             $q->buyer_name = $buyer[$q->buyer_id]->b_shortname ?? '';
             $q->item_category = $itemCat[$q->item_type]->mcat_name ?? '';
+            $q->creator_name = isset($users[$q->created_by]) ? $users[$q->created_by] : "";
             return $q;
         });
 

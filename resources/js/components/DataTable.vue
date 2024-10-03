@@ -1,5 +1,20 @@
 <template>
     <div>
+        <div class="row" v-if="dataUrl.includes('shrinkage-group-data')">
+            <div class="col-md-8 pb-0"></div>
+            <div class="col-md-2 pb-0">
+                <div class="form-group has-float-label has-required select-search-group">
+                    <v-select v-model="stage" :options="stages" label="name" :reduce="(sheet) => sheet.id" id="stage" placeholder="" @input="filter('stage', $event)"> </v-select>
+                    <label for="stage">Stage</label>
+                </div>
+            </div>
+            <div class="col-md-2 pb-0">
+                <div class="form-group has-float-label has-required select-search-group">
+                    <v-select :options="shrinkage_sheets" label="name" @input="filter('buyer_id', $event)" :reduce="(sheet) => sheet.id" id="shrinkage_sheet" placeholder=""> </v-select>
+                    <label for="shrinkage_sheet">Sheet</label>
+                </div>
+            </div>
+        </div>
         <div class="row">
             <div class="col-sm-12 col-md-8">
                 <div class="btn-group" role="group">
@@ -352,6 +367,15 @@ export default {
                 value: false,
                 label: "",
             },
+            stage: 'one',
+            stages:[
+                {'id':'one','name':'One'},
+                {'id':'many','name':'Many'},
+            ],
+            shrinkage_sheets:[
+                {'id':'0','name':'All Cotton & Spandex'},
+                {'id':'68','name':'Bi-stretch'},
+            ],
         };
     },
     props: {

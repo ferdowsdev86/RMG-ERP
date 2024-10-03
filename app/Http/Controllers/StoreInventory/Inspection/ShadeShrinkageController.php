@@ -940,7 +940,7 @@ class ShadeShrinkageController extends Controller
             });
             // dd($data['gate']);
             
-            $receiverUnitId = $data['gate']->first()['receiver_unit_id'];
+            $receiverUnitId = $data['inspection_data'][0]->unit_id;
             // dd(unit_by_id(), $receiverUnitId);
             $unit_data = unit_by_id()[$receiverUnitId] ?? null;
             // if (is_null($unit_data)) {
@@ -965,9 +965,11 @@ class ShadeShrinkageController extends Controller
 
             // dd($request->all());
 
-            $gateInId = $request->challan_id[0];
-            $colorId = $request->color_id[0];
-            $articleId = $request->article_id[0];
+            // dd($data['gate']->first()['package'], $data['gate']->color);
+            // ;
+            $gateInId = collect($request->challan_id)->values()->toArray()[0];
+            $colorId = collect($request->color_id)->values()->toArray()[0];
+            $articleId = collect($request->article_id)->values()->toArray()[0];
 
             $data['additional_info'] = DB::table("mbm_store_inventory.st_inspection_fabric_additional_info")
                                         ->select('gate_in_id', 'ref_clr_name', 'reference_clr_id', 'reference_clr_code', 'stl_id', 'garments_qty', 'group_qty', 'ex_factory_dt', 'season', 'pc9_or_style', 'wash_detail', 'fabric_content', 'fabric_stretchability', 'fabric_weight', 'measurement_complete_dt')

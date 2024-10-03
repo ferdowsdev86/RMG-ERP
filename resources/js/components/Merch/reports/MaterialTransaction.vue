@@ -23,15 +23,30 @@
                             ">
                             Raw Material Monitoring
                         </h4>
-                        <!-- <h6 style="
+                        <h6 style="
                                 margin: 4px 10px;
                                 font-weight: bold;
                                 text-align: center;
                                 text-transform: capitalize;
                             "
-                            v-if="resultData.input.from_date && resultData.input.to_date">
-                            From date {{ resultData.input.from_date }} - To date {{ resultData.input.to_date }}
-                        </h6> -->
+                            v-if="resultData.input?.from_date && resultData.input?.to_date">
+                            From date: {{ resultData.input?.from_date }} - To date: {{ resultData.input?.to_date }}
+                        </h6>
+                        <h6 style="
+                                margin: 4px 10px;
+                                font-weight: bold;
+                                text-align: center;
+                            ">Total Opening: {{ resultData.sum.total_opening_stock }}</h6>
+                        <h6 style="
+                                margin: 4px 10px;
+                                font-weight: bold;
+                                text-align: center;
+                            ">Total Issue: {{ resultData.sum.total_issued }}</h6>
+                        <h6 style="
+                                margin: 4px 10px;
+                                font-weight: bold;
+                                text-align: center;
+                            ">Total Available: {{ resultData.sum.total_available }}</h6>
                     </div>
                 </div>
             </div>
@@ -40,64 +55,74 @@
                     <table class="table table-bordered table-hover table-head table-sm" border="1" cellpadding="5">
                         <thead>
                             <tr class="sticky-top" style="height: auto; z-index: 0;">
-                                <th rowspan="3">SL</th>
-                                <th rowspan="3">Buyer</th>
-                                <th rowspan="3">Mbm Order</th>
-                                <th :colspan="4 * parseInt(resultData.items?.Fab?.length)" class="text-center">Fab</th>
-                                <th :colspan="4 * parseInt(resultData.items?.Trims?.length)" class="text-center">Trims</th>
-                            </tr>
-                            <tr class="sticky-top" style="height: auto; z-index: 0;">
-                                <template v-for="(mainItem, index) in resultData.items?.Fab">
-                                    <th colspan="4">{{ mainItem.item_name }}</th>
-                                </template>
-                                <template v-for="(mainItem, index) in resultData.items?.Trims">
-                                    <th colspan="4">{{ mainItem.item_name }}</th>
-                                </template>
-                            </tr>
-                            <tr class="sticky-top" style="height: auto; z-index: 0;">
-                                <template v-for="(mainItem, index) in resultData.items?.Fab">
-                                    <th>Opening Balance</th>
-                                    <th>Total Received</th>
-                                    <th>Total Issued</th>
-                                    <th>Total Balance</th>
-                                </template>
-                                <template v-for="(mainItem, index) in resultData.items?.Trims">
-                                    <th>Opening Balance</th>
-                                    <th>Total Received</th>
-                                    <th>Total Issued</th>
-                                    <th>Total Balance</th>
-                                </template>
+                                <th>Date</th>
+                                <th>Unit</th>
+                                <th>Buyer</th>
+                                <th>Item</th>
+                                <th>Style</th>
+                                <th style="width: 300px !important;">Fabric Description</th>
+                                <th>Color</th>
+                                <th>Order Code</th>
+                                <th>UOM</th>
+                                <th>Opening Balance</th>
+                                <th>Total Received</th>
+                                <th>Total Issued</th>
+                                <th>Available Qty</th>
+                                <th>Stock</th>
                             </tr>
                         </thead>
-                        <template v-for="(order, o_key) in resultData.order">
-                            <tbody>
-                                <tr>
-                                    <td>{{ o_key + 1 }}</td>
-                                    <td>{{ order.buyer }}</td>
-                                    <td>{{ order.order_code }}</td>
-                                    <template v-for="(mainItemFab, index) in resultData.items?.Fab">
-                                        <template v-for="(row, index) in order.ord_bom_cost_bk?.Fab">
-                                            <template v-if="parseInt(row.mr_cat_item_id) === parseInt(mainItemFab.mr_cat_item_id)">
-                                                <td>{{ row.opening_balance || 0 }}</td>
-                                                <td>{{ row.total_received || 0 }}</td>
-                                                <td>{{ row.total_issue || 0 }}</td>
-                                                <td>{{ row.total_balance || 0 }}</td>
-                                            </template>
-                                        </template>
-                                    </template>
-                                    <template v-for="(mainItemTrims, index) in resultData.items?.Trims">
-                                        <template v-for="(row, index) in order.ord_bom_cost_bk?.Trims">
-                                            <template v-if="parseInt(row.mr_cat_item_id) === parseInt(mainItemTrims.mr_cat_item_id)">
-                                                <td>{{ row.opening_balance || 0 }}</td>
-                                                <td>{{ row.total_received || 0 }}</td>
-                                                <td>{{ row.total_issue || 0 }}</td>
-                                                <td>{{ row.total_balance || 0 }}</td>
-                                            </template>
-                                        </template>
-                                    </template>
-                                </tr>
-                            </tbody>
-                        </template>
+                        <tbody>
+                            <template v-for="(order, orderIndex) in resultData.items">
+                                <!-- Loop through Fab items -->
+                                <template v-for="(fabItem, fabIndex) in order.ord_bom_cost_bk?.Fab">
+                                    <tr>
+                                        <td>{{ order.pcd }}</td>
+                                        <td>{{ order.hr_unit_short_name }}</td>
+                                        <td>{{ order.buyer }}</td>
+                                        <td>{{ fabItem.item_name }}</td>
+                                        <td>{{ order.stl_no }}</td>
+                                        <td>{{ fabItem.item_description }}</td>
+                                        <td>{{ fabItem.clr_name }}</td>
+                                        <td>{{ order.order_code }}</td>
+                                        <td>{{ fabItem.uom }}</td>
+                                        <td>{{ fabItem.opening_stock_qty }}</td>
+                                        <td>{{ fabItem.received_qty_round || 0 }}</td>
+                                        <td>{{ fabItem.issue_qty || 0 }}</td>
+                                        <td>{{ fabItem.available_qty_round || 0 }}</td>
+                                        <td>{{ fabItem.stock_qty }}</td>
+                                    </tr>
+                                </template>
+                                <!-- Loop through Trims items -->
+                                <template v-for="(trimItem, trimIndex) in order.ord_bom_cost_bk?.Trims">
+                                    <tr>
+                                        <td>{{ order.pcd }}</td>
+                                        <td>{{ order.hr_unit_short_name }}</td>
+                                        <td>{{ order.buyer }}</td>
+                                        <td>{{ trimItem.item_name }}</td>
+                                        <td>{{ order.stl_no }}</td>
+                                        <td>{{ trimItem.item_description }}</td>
+                                        <td>{{ trimItem.clr_name }}</td>
+                                        <td>{{ order.order_code }}</td>
+                                        <td>{{ trimItem.uom }}</td>
+                                        <td>{{ trimItem.opening_stock_qty }}</td>
+                                        <td>{{ trimItem.received_qty_round || 0 }}</td>
+                                        <td>{{ trimItem.issue_qty || 0 }}</td>
+                                        <td>{{ trimItem.available_qty_round || 0 }}</td>
+                                        <td>{{ trimItem.stock_qty }}</td>
+                                    </tr>
+                                </template>
+                            </template>
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="9" style="text-align: right;"><strong>Total:</strong></td>
+                                <td>{{ resultData.sum.total_opening_stock }}</td>
+                                <td>{{ resultData.sum.total_received }}</td>
+                                <td>{{ resultData.sum.total_issued }}</td>
+                                <td>{{ resultData.sum.total_available }}</td>
+                                <td>0</td>
+                            </tr>
+                        </tfoot>
                     </table>
                 </div>
             </div>

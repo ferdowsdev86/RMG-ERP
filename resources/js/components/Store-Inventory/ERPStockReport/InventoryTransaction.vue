@@ -157,7 +157,7 @@
                                 
                                 <div class="row" id="printArea">
                                     <div class="col" style="height: calc(100vh - 200px); overflow: auto; margin-top: 5px; padding-top: 0px;">
-                                        <table class="table table-bordered table-hover table-fixed table-head item-table-head table-quick">
+                                        <table class="table table-bordered table-hover table-fixed table-head item-table-head table-quick no-wrap-text">
                                             <thead>
                                                 <tr v-if="headerData.length > 0">
                                                     <th v-for="(col, k) in headerData" :key="k" style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">{{ col.name }}</th>
@@ -383,6 +383,9 @@
     };
 </script>
 <style scoped>
+    .no-wrap-text th, .no-wrap-text td{
+        text-wrap: nowrap;
+    }
     .add-new-line {
         padding-top: 4px !important;
     }

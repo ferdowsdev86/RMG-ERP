@@ -803,7 +803,7 @@ class SupportController extends Controller
                 $q->on('b.as_id', 'm.as_id');
             })
             ->where('m.in_date', $day)
-            ->where('m.out_time', '>', $day.' 20:59:59')
+            ->where('m.out_time', '>', $day.' 21:59:59')
             ->where('m.in_time', '<', $day.' 11:00:00')
             ->whereNoTNull('m.shift_end')
             ->whereDate('m.shift_end', $day)
@@ -840,7 +840,7 @@ class SupportController extends Controller
                 $q->on('b.as_id', 'm.as_id');
             })
             ->where('m.in_date', $day)
-            ->where('m.out_time', '>', $day.' 20:59:59')
+            ->where('m.out_time', '>', $day.' 21:59:59')
             ->where('m.in_time', '<', $day.' 11:00:00')
             ->whereNoTNull('m.shift_end')
             ->whereDate('m.shift_end', $day)

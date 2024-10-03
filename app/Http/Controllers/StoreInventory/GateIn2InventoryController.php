@@ -104,13 +104,20 @@ class GateIn2InventoryController extends Controller
                                 // "f.inspection_id",
                                 "f.gi_child_id",
                                 // "sup.sup_name",
-                                'a.mr_supplier_sup_id as sup_id',
+                                'gi.mr_supplier_id as sup_id',
                                 DB::raw("CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END as act_yds"),
-                                "o.unit_id", "o.mr_buyer_b_id", "o.order_id", "o.order_code", "o.order_month", "o.order_year", 
+                                "o.unit_id", "gi.mr_buyer_b_id", "o.order_id", "o.order_code", "o.order_month", "o.order_year", 
                                 DB::raw("DATE_FORMAT(o.order_delivery_date, '%d-%m-%y') as ex_factory_date"), 
                                 "o.order_qty", 
                                 DB::raw("DATE_FORMAT(o.pcd, '%d-%m-%y') as pcd"),
-                                DB::raw("CASE WHEN gi.id = NULL THEN 'N/A' ELSE 'Yes' END as gate_in"), "gi.id as gi_id", "gi.gate_in_code", "f.aw_clr_id", "pi.id as pi_id", "pi.pi_no", DB::raw("CASE WHEN pid.id = NULL THEN 'N/A' ELSE 'Yes' END as pi"), "o.order_id", "f.id", "a.id as art_id", "a.art_name", "a.composition", "a.construction", "i.id as item_id", "i.item_name", "s.stl_no", "f.roll_no", "inv.qty as bin_qty",
+                                DB::raw("CASE WHEN gi.id = NULL THEN 'N/A' ELSE 'Yes' END as gate_in"), 
+                                "gi.id as gi_id", "gi.gate_in_code", "gi.challan_no", "f.aw_clr_id", "pi.id as pi_id", "pi.pi_no", 
+                                DB::raw("CASE WHEN pid.id = NULL THEN 'N/A' ELSE 'Yes' END as pi"), 
+                                "o.order_id", "f.id", "a.id as art_id", "a.art_name", "a.composition", "a.construction", 
+                                "i.id as item_id", 
+                                // "i.item_name", 
+                                DB::raw("COALESCE(i.item_name, 'Shell') AS item_name"),
+                                "s.stl_no", "f.roll_no", "inv.qty as bin_qty",
                                 "f.created_at",
                                 // DB::raw("DATEDIFF(`f.created_at`, curdate()) AS aging")
                             )
@@ -128,41 +135,17 @@ class GateIn2InventoryController extends Controller
                             ->leftJoin('mr_buyer as b', 'b.b_id', 'gi.mr_buyer_b_id')
                             ->leftJoin('mr_supplier as sup', 'sup.sup_id', 'gi.mr_supplier_id')
                             ->where('inv.qty', NULL)
-                            ->where("f.order_id", "<>", NULL)
+                            // ->where("f.order_id", "<>", NULL)
+                            // ->where('f.order_id', NULL)
+                            // ->where('gi.id', 5518)
                             ->where('f.unit_id', $request->unit);
-                
-                            // dd($searchParams['buyer']);
-                // if (isset($searchParams['buyer']) && strlen($searchParams['buyer'])) {
-                //     $p_buyer = $searchParams['buyer'];
-                //     $data->where('b.b_name', 'LIKE', "%$p_buyer%");
-                // }
-
-                // if (isset($searchParams['mill']) && strlen($searchParams['mill'])) {
-                //     $p_mill = $searchParams['mill'];
-                //     $data->where('sup.sup_name', 'LIKE', "%$p_mill%");
-                // }
 
                 if (isset($searchParams['order_code']) && !is_null($searchParams['order_code'])) {
                     $data->where('o.order_code', 'LIKE', '%'.$searchParams['order_code'].'%');
                 }
 
-                // if (isset($searchParams['color']) && !is_null($searchParams['color'])) {
-                //     $p_color = $searchParams['color'];
-                //     $data->where('f.aw_clr_name', 'LIKE', '%'.$p_color.'%');
-                // }
-
-                // if (isset($searchParams['style']) && !is_null($searchParams['style'])) {
-                //     $p_style = $searchParams['style'];
-                //     $data->where('s.stl_id', 'LIKE', '%'.$p_style.'%');
-                // }
-
-                // if (isset($searchParams['article']) && !is_null($searchParams['article'])) {
-                //     $p_article = $searchParams['article'];
-                //     $data->where('a.art_name', 'LIKE', '%'.$p_article.'%');
-                // }
-
                 $data = $data->get();
-                // dd(DB::getQueryLog());
+                // dd($data);
 
                 $maxDate = [];
                 $data->groupBy('gi_id')->map(function ($grp, $key) use (&$maxDate) {
@@ -211,12 +194,6 @@ class GateIn2InventoryController extends Controller
                 $data = $data->map(function($item) {
 
                     $item->clr = $item->aw_clr_id;
-                    // if ($item->clr == null) {
-                    //     $item->clr = $item->reference_clr_id;
-                    // }
-                    // if ($item->clr == null) {
-                    //     $item->clr = $item->clr_id;
-                    // }
 
                     $item->grp_key = $item->gi_id . '-' . $item->order_id . '-' . $item->aw_clr_id . '-' . $item->art_id . '-' . $item->item_id;
 
@@ -225,10 +202,11 @@ class GateIn2InventoryController extends Controller
                     $a = $grpWise->first();
                     $a->total_yds = $grpWise->sum('act_yds');
                     $a->total_bin_qty = $grpWise->sum('bin_qty');
-                    // $a->_total_roll_qty = $grpWise->count();
 
                     $_data[] = $a;
                 });
+
+                // dd($_data);
                     
                 $serial = 1;
                 $data = collect($_data)->map(function($item) use ($buyers, $units, &$s, &$serial, $colors, $maxDate, $supplier) {
@@ -294,6 +272,7 @@ class GateIn2InventoryController extends Controller
                             'stl_no' => $a->stl_no,
                             'pi_no' => '-',
                             'gate_code' => '-',
+                            'challan_no' => '-',
                             'package' => '-',
                             'stock' => 'Yes',
                             'inventory_qty' => $a->qty,
@@ -352,16 +331,36 @@ class GateIn2InventoryController extends Controller
                 if (gettype($finalData) == 'array') {
                     $finalData = collect($finalData);
                 }
+
                 $finalData = $finalData->filter(function ($_data) use ($searchParams) {
-                    return (empty($searchParams['mill']) || strpos(strtolower($_data->sup_name), strtolower($searchParams['mill'])) !== false) &&
-                           (empty($searchParams['buyer']) || strpos(strtolower($_data->buyer), strtolower($searchParams['buyer'])) !== false) &&
-                           (empty($searchParams['color']) || strpos(strtolower($_data->color), strtolower($searchParams['color'])) !== false) &&
-                           (empty($searchParams['style']) || strpos(strtolower($_data->stl_no), strtolower($searchParams['style'])) !== false) &&
-                           (empty($searchParams['article']) || strpos(strtolower($_data->art_name), strtolower($searchParams['article'])) !== false) &&
-                           (empty($searchParams['package']) || intval($_data->package) == intval($searchParams['package'])) &&
-                           (empty($searchParams['odr_qty']) || intval($_data->order_qty) == intval($searchParams['odr_qty'])) && 
-                           (empty($searchParams['ex_fty_date']) || $_data->ex_factory_date == $searchParams['ex_fty_date']) && // Fixed this part
-                           (empty($searchParams['pi']) || strpos(strtolower($_data->pi_no), strtolower($searchParams['pi'])) !== false);
+                    // Convert values to lowercase once
+                    $sup_name = strtolower($_data->sup_name ?? '');
+                    $buyer = strtolower($_data->buyer ?? '');
+                    $color = strtolower($_data->color ?? '');
+                    $stl_no = strtolower($_data->stl_no ?? '');
+                    $art_name = strtolower($_data->art_name ?? '');
+                    $challan_no = strtolower($_data->challan_no ?? ''); // Added check for 'challan_no'
+                    $pi_no = strtolower($_data->pi_no ?? '');
+                
+                    // Convert search parameters to lowercase
+                    $searchMill = isset($searchParams['mill']) ? strtolower($searchParams['mill']) : '';
+                    $searchBuyer = isset($searchParams['buyer']) ? strtolower($searchParams['buyer']) : '';
+                    $searchColor = isset($searchParams['color']) ? strtolower($searchParams['color']) : '';
+                    $searchStyle = isset($searchParams['style']) ? strtolower($searchParams['style']) : '';
+                    $searchArticle = isset($searchParams['article']) ? strtolower($searchParams['article']) : '';
+                    $searchChallan = isset($searchParams['challan_no']) ? strtolower($searchParams['challan_no']) : '';
+                    $searchPi = isset($searchParams['pi']) ? strtolower($searchParams['pi']) : '';
+                
+                    return (empty($searchMill) || strpos($sup_name, $searchMill) !== false) &&
+                           (empty($searchBuyer) || strpos($buyer, $searchBuyer) !== false) &&
+                           (empty($searchColor) || strpos($color, $searchColor) !== false) &&
+                           (empty($searchStyle) || strpos($stl_no, $searchStyle) !== false) &&
+                           (empty($searchArticle) || strpos($art_name, $searchArticle) !== false) &&
+                           (empty($searchChallan) || strpos($challan_no, $searchChallan) !== false) &&
+                           (empty($searchParams['package']) || intval($_data->package ?? 0) === intval($searchParams['package'])) &&
+                           (empty($searchParams['odr_qty']) || intval($_data->order_qty ?? 0) === intval($searchParams['odr_qty'])) &&
+                           (empty($searchParams['ex_fty_date']) || ($_data->ex_factory_date ?? '') === $searchParams['ex_fty_date']) &&
+                           (empty($searchPi) || strpos($pi_no, $searchPi) !== false);
                 });
                 
                 $data = collect($finalData)->keyBy('serial')->unique('serial');

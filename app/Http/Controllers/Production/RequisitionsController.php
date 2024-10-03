@@ -84,7 +84,7 @@ class RequisitionsController extends Controller
                 'requisition_no' => $requisition_no,
                 'requisition_date' => $request->requisition_date,
                 'item_type' => $request->type,
-                'requisition_type' => 2,
+                'requisition_type' => $request->requisition_type,
                 'created_by' => auth()->user()->id,
                 'status' => 0,
                 'delivery_status' => 0
@@ -96,9 +96,12 @@ class RequisitionsController extends Controller
             $totalReqQty = 0;
             foreach ($request->items as $items) {
                 foreach ($items['values'] as $key => $value) {
-                    // dd($value);
-                    $reqGarment = collect($value['shrinkage_width'])->sum('qty')??0;
-                    // $reqGarment = collect($value['shrinkage_width'])->where('check', true)->count()??0;
+                    if($request->requisition_type == 2){
+                        $reqGarment = collect($value['shrinkage_width'])->sum('qty')??0;
+                    }else{
+                        $reqGarment = collect($value['shrinkage_width'])->sum('pcs')??0;
+                    }
+                    
                     if($reqGarment > 0){
                         // $avaQty = (float)$value['qty'] + (float)$value['stock'];
                         // $totalReqQty += $reqGarment;
@@ -113,16 +116,39 @@ class RequisitionsController extends Controller
                             'created_by' => auth()->user()->id
                         ])->all();
                         foreach ($value['shrinkage_width'] as $key => $shrinkWid) {
-                            if((float)$shrinkWid['qty'] > 0){
-                                $totalReqQty += $shrinkWid['qty'];
-                                $reqItem['shrinkage'] = $shrinkWid['shrinkage'];
-                                $reqItem['width'] = $shrinkWid['width'];
-                                $reqItem['qty'] = $shrinkWid['qty'];
-                                $reqItem['total_require_qty'] = $shrinkWid['qty'];
-                                $reqItem['available_qty'] = $shrinkWid['available_qty']??0;
-                                $reqItem['qty_seg'] = json_encode(collect($shrinkWid['data'])->where('checked', true));
+                            $reqItem['shrinkage'] = $shrinkWid['shrinkage'];
+                            $reqItem['width'] = $shrinkWid['width'];
+                            $reqItem['shade'] = null;
+                            if($request->requisition_type == 4){
+                                foreach ($shrinkWid['shade_data'] as $key => $shade) {
+                                    if($shade['pcs'] > 0){
+                                        $totalReqQty += $shade['pcs'];
+                                        $reqItem['shade'] = $shade['shade_name'];
+                                        $reqItem['qty'] = $shade['pcs'];
+                                        $reqItem['total_require_qty'] = $shade['pcs'];
+                                        $reqItem['available_qty'] = $shade['total_roll']??0;
+                                        $reqItem['qty_seg'] = json_encode([]);
+                                        $details[] = $reqItem;
+                                    }  
+                                }
+                            }elseif($request->requisition_type == 3){
+                                $totalReqQty += $shrinkWid['pcs'];
+                                $reqItem['qty'] = $shrinkWid['pcs'];
+                                $reqItem['total_require_qty'] = $shrinkWid['pcs'];
+                                $reqItem['available_qty'] = $shade['no_of_roll']??0;
+                                $reqItem['qty_seg'] = json_encode([]);
                                 $details[] = $reqItem;
+                            }else{
+                                if((float)$shrinkWid['qty'] > 0){
+                                    $totalReqQty += $shrinkWid['qty'];
+                                    $reqItem['qty'] = $shrinkWid['qty'];
+                                    $reqItem['total_require_qty'] = $shrinkWid['qty'];
+                                    $reqItem['available_qty'] = $shrinkWid['available_qty']??0;
+                                    $reqItem['qty_seg'] = json_encode(collect($shrinkWid['data'])->where('checked', true));
+                                    $details[] = $reqItem;
+                                }
                             }
+                            
                         }
                     }
                 }

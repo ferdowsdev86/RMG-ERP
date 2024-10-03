@@ -202,7 +202,17 @@ export default {
                     }
                 },
                 {
-                    title: "Requisition Qty",
+                    title: "Category",
+                    type: "text",
+                    key: "requisition_category",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'center',
+                    render: this.renderCategory
+                },
+                {
+                    title: "Req. Qty",
                     type: "text",
                     key: "requisition_qty",
                     isVisible: true,
@@ -315,6 +325,15 @@ export default {
                 </a>`;
             }
             
+        },
+        renderCategory(row) {
+            if (row.requisition_type == 4) {
+                return `<span class="badge badge-success">FTL</span>`;
+            }else if (row.requisition_type == 3) {
+                return `<span class="badge badge-warning">Size Side</span>`;
+            } else {
+                return `<span class="badge badge-primary">Bulk</span>`;
+            }
         },
         getDataLoad(){
             this.loading = true;

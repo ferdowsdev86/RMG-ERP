@@ -79,8 +79,8 @@ class AttSalTransferController extends Controller
     public function dataModify()
     {
         $shift_out_limit = 5;
-        $startDate = date('Y-m-d', strtotime('2024-08-01'));
-        $endDate = date('Y-m-d', strtotime('2024-08-31'));
+        $startDate = date('Y-m-d', strtotime('2024-09-01'));
+        $endDate = date('Y-m-d', strtotime('2024-09-30'));
         // $endDate = date('Y-m-t', strtotime($startDate));
         $tableName = 'hr_attendance_cew';
         $getAttendance = DB::table($tableName)
@@ -203,7 +203,7 @@ class AttSalTransferController extends Controller
         }
         $hour_diff = collect($hour_diff)->sortByDesc('as_id');
         // dd($data);
-        // return (new FastExcel(collect($hour_diff)))->download('att-issue.xlsx');
+        return (new FastExcel(collect($hour_diff)))->download('att-issue.xlsx');
         $chunked = array_chunk($data, 300);
         foreach ($chunked as $key => $update) {
             if(count($update) > 0){

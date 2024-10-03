@@ -648,7 +648,7 @@ class OrderController extends Controller
             $unitList = unit_by_id();
             $unitList = collect($unitList)->pluck("hr_unit_name", "hr_unit_id");
             $prodUnitList = DB::table('hr_unit')
-                ->whereIn('hr_unit_id', [1,2,3,8,17])
+                ->whereIn('hr_unit_id', [1,2,3,8,16,17])
                 ->pluck("hr_unit_name", "hr_unit_id")
                 ->toArray();
             $buyerList = buyer_by_id();

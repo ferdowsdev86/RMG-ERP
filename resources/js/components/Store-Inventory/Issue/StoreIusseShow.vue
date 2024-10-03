@@ -38,17 +38,20 @@
                             </div>
 
                             <div class="row mb-1" style="background-color: #eeeeee; border-radius: 5px;">
-                                <div class="col-9">
+                                <div class="col-4">
                                     <p><b>BUYER NAME :</b>&nbsp;{{tableData.buyer_name}}</p>
                                     <p><b>PO/STYLE : </b> &nbsp;{{tableData.style_no}}</p>
                                     <p><b>ORDER NO : </b> &nbsp;{{tableData.order_no}}</p>
                                     <p v-if="tableData.order_no != tableData.order_ref_no"><b>Ref ORDER NO : </b>&nbsp; {{tableData.order_ref_no}}</p>
                                     <p></p>
                                 </div>
+                                <div class="col-5 text-center">
+                                    <h4><b>Requisition for: {{ tableData.requisition_category }}, {{ tableData.requisition_item }}</b></h4>
+                                </div>
                                 <div class="col-3 text-right">
                                     <p><b>ISSUE NO. :</b> &nbsp; {{ tableData.issue_no }}</p>
                                     <p><b>DATE OF ISSUE :</b> &nbsp; {{ tableData.issue_date }}</p>
-                                    <p><b>REQ#NO :</b> &nbsp;{{tableData.requisition[0].requisition_no}}</p>
+                                    <p><b>REQ#NO :</b> &nbsp;{{tableData.requisition.requisition_no}}</p>
                                     <!-- <p><b>DATE :</b> &nbsp;{{currentDate()}}</p> -->
                                 </div>
                             </div>
@@ -71,6 +74,9 @@
                                                 </th>
                                                 <th v-if="tableData.type== 1" class="text-center" style="width: 7% !important;">
                                                     Width
+                                                </th>
+                                                <th v-if="tableData.type== 1" class="text-center" style="width: 7% !important;">
+                                                    Shade
                                                 </th>
                                                 <th class="text-center"  style="width: 7% !important;">
                                                     Order Qty
@@ -114,16 +120,16 @@
                                                 <th v-if="tableData.type== 2" class="text-center" style="width: 7% !important;">
                                                     Measurement Size
                                                 </th>
-                                                <th class="text-center" style="width: 7% !important;">
+                                                <!-- <th class="text-center" style="width: 7% !important;">
                                                     Remarks
-                                                </th>
+                                                </th> -->
                                             </tr>
                                         </thead>
 
                                         <tbody >
                                             
                                             <tr v-if="table_length < 1">
-                                                <td colspan="13">
+                                                <td colspan="12">
                                                     <h4 class="text-center">
                                                         No Data Found
                                                     </h4>
@@ -145,6 +151,9 @@
                                                 <td v-if="tableData.type== 1" class="text-center">
                                                     {{ data.width }}
                                                 </td>
+                                                <td v-if="tableData.type== 1" class="text-center">
+                                                    {{ data.shade == null?'-':data.shade }}
+                                                </td>
                                                 <td class="text-center" >
                                                     {{ data.order_qty}}
                                                 </td>
@@ -153,18 +162,34 @@
                                                 </td>
                                                 <td class="text-center">
                                                     {{ data.issue_req_qty}}
+                                                    <span v-if="tableData.requisition.requisition_type == 4 || tableData.requisition.requisition_type == 3">
+                                                        Roll
+                                                    </span>
+                                                    <span v-else>Yds</span>
                                                 </td>
                                                 <td class="text-center">
                                                     {{data.qty}}
+                                                    <span v-if="tableData.requisition.item_type == 1">
+                                                        Yds
+                                                    </span>
                                                 </td>
                                                 <td class="text-center">
                                                     {{data.stock}}
+                                                    <span v-if="tableData.requisition.item_type == 1">
+                                                        Yds
+                                                    </span>
                                                 </td>
                                                 <td class="text-center">
                                                     {{data.balance_qty}}
+                                                    <span v-if="tableData.requisition.item_type == 1">
+                                                        Yds
+                                                    </span>
                                                 </td>
                                                 <td class="text-center">
                                                     {{data.balance_stock}}
+                                                    <span v-if="tableData.requisition.item_type == 1">
+                                                        Yds
+                                                    </span>
                                                 </td>
                                                 <!-- <td class="text-center">
                                                     {{data.available_qty}}
@@ -179,7 +204,7 @@
                                                 <!-- <td class="text-center" v-if="tableData.type== 1">{{data.shade_name}}</td> -->
                                                 <td class="text-center" v-if="tableData.type== 2">{{ data.tape_color}}</td>
                                                 <td class="text-center" v-if="tableData.type== 2">{{ data.size_length}}</td>
-                                                <td class="text-center">{{data.remarks}}</td>
+                                                <!-- <td class="text-center">{{data.remarks}}</td> -->
                                              
                                             </tr>
                                         </tbody>

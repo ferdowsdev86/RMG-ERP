@@ -16,12 +16,12 @@
                             <label for="item_type">Item</label>
                         </div>
                     </div>
-                    <!-- <div v-if="fields.type == 1" class="col-sm-2 pr-0">
+                    <div v-if="fields.type == 1" class="col-sm-2 pr-0">
                         <div class="form-group has-float-label">
                             <v-select v-model="fields.requisition_type" :options="requisition_type" label="key" :reduce="(type) => type.value" placeholder="Requisition Type..." id="requisition_type"></v-select>
                             <label for="requisition_type">Type</label>
                         </div>
-                    </div> -->
+                    </div>
                     <div class="col-sm-2 pr-0 pb-0">
                         <div class="form-group has-float-label has-required">
                             <v-select v-model="fields.buyer_id" :options="buyerList" label="b_shortname" :reduce="(buyer) => buyer.b_id" @input="dataChange(1)" placeholder="Choose buyer..." id="buyer"></v-select>
@@ -40,6 +40,9 @@
                             <small v-if="errors.order_id" class="text-danger">{{errors.order_id[0]}}</small>
                         </div>
                     </div>
+                    <div class="col-sm-1 pull-right">
+                        <button type="button" class="btn btn-outline-success btn-sm" @click="onClickFilter('manual')"><i class="fa fa-search"></i></button>
+                    </div>
                     <div class="col-md-2 pr-0">
                         <div class="form-group has-float-label has-required">
                             <input type="text" class="form-control" id="stl_id" v-model="fields.stl_no" readonly autocomplete="off" />
@@ -53,9 +56,7 @@
                             <small v-if="errors.order_qty" class="text-danger">{{ errors.order_qty[0] }}</small>
                         </div>
                     </div>
-                    <div class="col-sm-1 pull-right">
-                        <button type="button" class="btn btn-outline-success btn-sm" @click="onClickFilter('manual')"><i class="fa fa-search"></i></button>
-                    </div>
+                    
                 </div>
             </div>
         </div>
@@ -85,7 +86,10 @@
                                             <th class="vertical-align" width="80">Shrinkage</th>
                                             <th class="vertical-align" width="80">Width</th>
                                             <th class="vertical-align">Total&nbsp;Yds (Roll)</th>
-                                            <th class="vertical-align" width="80">Requisition Yds</th>
+                                            <th class="vertical-align" width="80">
+                                                <p v-if="fields.requisition_type == 2">Requisition Yds</p>
+                                                <p v-else>Requisition Roll</p>
+                                            </th>
                                             <th class="vertical-align" width="120">Shade(Roll)</th>
                                         </tr>
                                     </thead>
@@ -141,7 +145,10 @@
                                                     <td>
                                                         <p v-if="shrink_wid.no_of_roll == 0">-</p>
                                                         <div v-else class="info-box1 has-float-text">
-                                                            <a @click="onClickRollDetails(value.description, shrink_wid, shrink_wid.available_qty, 'requisition', i, j, s)" data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show Roll" class="number fwb">{{ shrink_wid.qty }}</a>
+                                                            <input v-if="fields.requisition_type == 3" type="number" step="any" v-model="shrink_wid.pcs" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
+                                                            <a v-else-if="fields.requisition_type == 4" @click="onClickRollDetails(value.description, shrink_wid, shrink_wid.available_qty, 'requisition', i, j, s)" data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show Roll" class="number fwb">{{ shrink_wid.pcs }}</a>
+                                                            <a v-else @click="onClickRollDetails(value.description, shrink_wid, shrink_wid.available_qty, 'requisition', i, j, s)" data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show Roll" class="number fwb">{{ shrink_wid.qty }}</a>
+
                                                         </div>
                                                     </td>
                                                     <td>
@@ -327,44 +334,115 @@
                         <hr>
                         <div class="item_section row">
                             <div class='col quick-bom-table table-custom-scrollbar' id="po-list-section">
-                                <table class="table table-bordered table-hover table-fixed modal-table" id="itemList">
-                                    <thead>
-                                        <tr>
-                                            <th v-if="roll_info.category != 'view'">
-                                                <input type="checkbox" v-model="roll_info.checked" style="width:20px; height: 20px;" @change="onChangeCheckAll()">
-                                            </th>
-                                            <th>Roll</th>
-                                            <th>Shrinkage</th>
-                                            <th>Width</th>
-                                            <th>Shade</th>
-                                            <th>Qty</th>
-                                            <th>Remaining</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr v-for="roll in roll_info.data">
-                                            <td v-if="roll_info.category != 'view'">
-                                                <input type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.id" style="width:20px; height: 20px;" @change="onChangeCheckRoll()">
-                                            </td>
-                                            <td>{{ roll.roll }}</td>
-                                            <td>{{ roll.shrinkage_group }}</td>
-                                            <td>{{ roll.fab_width }}</td>
-                                            <td>{{ roll.shade }}</td>
-                                            <td>{{ roll.qty }}</td>
-                                            <td>{{ roll.remaining_qty }}</td>
-                                        </tr>
-                                        <tr v-if="roll_info.data.length === 0">
-                                            <td colspan="6" class="text-center">No roll found!</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
+                                <template v-if="fields.requisition_type == 4 && roll_info.category != 'view'">
+                                    <table v-if="!shade_flag" class="table table-bordered table-hover table-fixed modal-table" id="itemList">
+                                        <thead>
+                                            <tr>
+                                                <th>Shrinkage</th>
+                                                <th>Width</th>
+                                                <th>Shade</th>
+                                                <th>Total Rolls</th>
+                                                <th>Roll Qty</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="roll in roll_info.shade_data">
+                                                
+                                                <td>{{ roll_info.shrinkage }}</td>
+                                                <td>{{ roll_info.width }}</td>
+                                                <td>{{ roll.shade_name }}</td>
+                                                <td>
+                                                    <a @click="onClickShadData(roll.data)" class="text-sucess">{{ roll.total_roll }}</a>
+                                                </td>
+                                                <td>
+                                                    <input type="number" step="any" v-model="roll.pcs" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()"  @input="onChangeCheckRoll()">
+                                                </td>
+                                            </tr>
+                                            <tr v-if="roll_info.shade_data.length === 0">
+                                                <td colspan="5" class="text-center">No roll found!</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+
+                                    <template v-if="shade_flag">
+                                        <a @click="shade_flag = !shade_flag" class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report" >
+                                        <i class="las la-chevron-left"></i> Back
+                                        </a>
+                                        <table class="table table-bordered table-hover table-fixed modal-table" id="itemList">
+                                            <thead>
+                                                <tr>
+                                                    <th>Roll</th>
+                                                    <th>Shrinkage</th>
+                                                    <th>Width</th>
+                                                    <th>Shade</th>
+                                                    <th>Qty</th>
+                                                    <th>Remaining</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr v-for="roll in shade_roll">
+                                                    <td>{{ roll.roll }}</td>
+                                                    <td>{{ roll.shrinkage_group }}</td>
+                                                    <td>{{ roll.fab_width }}</td>
+                                                    <td>{{ roll.shade }}</td>
+                                                    <td>{{ roll.qty }}</td>
+                                                    <td>{{ roll.remaining_qty }}</td>
+                                                </tr>
+                                                <tr v-if="roll_info.data.length === 0">
+                                                    <td colspan="6" class="text-center">No roll found!</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </template>
+                                </template>
+                                <template v-else>
+                                    <table class="table table-bordered table-hover table-fixed modal-table" id="itemList">
+                                        <thead>
+                                            <tr>
+                                                <th v-if="roll_info.category != 'view'">
+                                                    <input type="checkbox" v-model="roll_info.checked" style="width:20px; height: 20px;" @change="onChangeCheckAll()">
+                                                </th>
+                                                <th>Roll</th>
+                                                <th>Shrinkage</th>
+                                                <th>Width</th>
+                                                <th>Shade</th>
+                                                <th>Qty</th>
+                                                <th>Remaining</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="roll in roll_info.data">
+                                                <td v-if="roll_info.category != 'view'">
+                                                    <input type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.id" style="width:20px; height: 20px;" @change="onChangeCheckRoll()">
+                                                </td>
+                                                <td>{{ roll.roll }}</td>
+                                                <td>{{ roll.shrinkage_group }}</td>
+                                                <td>{{ roll.fab_width }}</td>
+                                                <td>{{ roll.shade }}</td>
+                                                <td>{{ roll.qty }}</td>
+                                                <td>{{ roll.remaining_qty }}</td>
+                                            </tr>
+                                            <tr v-if="roll_info.data.length === 0">
+                                                <td colspan="6" class="text-center">No roll found!</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </template>
+                                
                             </div>
                         </div> 
                         <hr>
                         <div class="row">
                             <div class="col">
                                 <div class="info-box1 has-float-text">
-                                    <a v-if="roll_info.category != 'view'" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Qty"  class="number">{{ total_roll_yds(roll_info.data) }}</a>
+                                    <a v-if="roll_info.category != 'view'" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Qty"  class="number">
+                                        <span v-if="fields.requisition_type == 4">
+                                            {{ total_roll_pcs(roll_info.shade_data) }}
+                                        </span>
+                                        <span v-else>
+                                            {{ total_roll_yds(roll_info.data) }}
+                                        </span>
+                                    </a>
                                     <a v-else class="number">{{ roll_info.total_yds }}</a>
                                     <p>Total Yds</p>
                                 </div>
@@ -397,6 +475,9 @@
                 roll_info:{
                     checked: false,
                     description: '',
+                    shrinkage: '',
+                    width: '',
+                    shade_data: [],
                     category: '',
                     total_yds: 0,
                     item_key: '',
@@ -416,6 +497,8 @@
                     type: 1,
                     requisition_type: 2
                 },
+                shade_flag: false,
+                shade_roll: [],
                 unitList: [],
                 buyerList: [],
                 itemList: [],
@@ -587,7 +670,10 @@
                     'checked': checkedAll,
                     'description': description,
                     'category': category,
+                    'shrinkage': shrinkage_data.shrinkage,
+                    'width': shrinkage_data.width,
                     'data': shrinkage_data.data,
+                    'shade_data': shrinkage_data.shade_data,
                     'item_key': itemkey,
                     'clr_key': clrKey,
                     'shrinkage_key': shrinkageKey,
@@ -601,6 +687,13 @@
                     if(val.checked){
                         total += parseFloat(val.remaining_qty);
                     }
+                });
+                return total;
+            },
+            total_roll_pcs(data){
+                let total = 0;
+                $.each(data, function(index, val){
+                    total += parseInt(val.pcs) > 0?parseInt(val.pcs):0;
                 });
                 return total;
             },
@@ -622,20 +715,36 @@
             onChangeCheckRoll(){
                 let total = 0;
                 let count = 0;
-                $.each(this.roll_info.data, function(index, val){
-                    if(val.checked){
-                        count += 1;
-                        total += parseFloat(val.remaining_qty);
-                    }
-                });
                 let item_key = this.roll_info.item_key;
                 let clr_key = this.roll_info.clr_key;
                 let shrinkage_key = this.roll_info.shrinkage_key;
-                this.selectedItems[item_key].values[clr_key].shrinkage_width[shrinkage_key].qty = total;
-                if(this.roll_info.data.length == count){
-                    this.roll_info.checked = true;
+                if(this.fields.requisition_type == 4){
+                    $.each(this.roll_info.shade_data, function(index, val){
+                        if(parseInt(val.pcs) > parseInt(val.total_roll)){
+                            $.notify('Total roll can not be exists input roll', 'error');
+                            val.pcs = parseInt(val.total_roll);
+                        }
+                        if(parseInt(val.pcs) > 0){
+                            count += 1;
+                            total += parseInt(val.pcs);
+                        }
+                    });
+                    
+                    this.selectedItems[item_key].values[clr_key].shrinkage_width[shrinkage_key].pcs = total;
                 }else{
-                    this.roll_info.checked = false;
+                    $.each(this.roll_info.data, function(index, val){
+                        if(val.checked){
+                            count += 1;
+                            total += parseFloat(val.remaining_qty);
+                        }
+                    });
+                    
+                    this.selectedItems[item_key].values[clr_key].shrinkage_width[shrinkage_key].qty = total;
+                    if(this.roll_info.data.length == count){
+                        this.roll_info.checked = true;
+                    }else{
+                        this.roll_info.checked = false;
+                    }
                 }
                 // this.roll_info.total_yds = total;
             },
@@ -644,6 +753,7 @@
                 {
                     let count = 0;
                     let qty = 0;
+                    let pcs = 0;
                     let msg = '';
                     Object.values(this.selectedItems).forEach((seItem) => {
                         Object.values(seItem.values).forEach((item) => {
@@ -656,14 +766,31 @@
                                         return ;
                                     }
                                 }
+                                if(parseInt(s.pcs) > 0){
+                                    pcs = 1;
+                                    if(parseInt(item.cutting_percentage) == 0){
+                                        msg = 'Cutting percentage can not be null!';
+                                        count++; 
+                                        return ;
+                                    }
+                                }
                             });
                         });
                     });
-                    
-                    if(qty == 0){
-                        msg = 'Requisition item can not be null!';
-                        count++; 
+                    console.log(this.fields.requisition_type)
+                    console.log(pcs)
+                    if(this.fields.requisition_type == 4 || this.fields.requisition_type == 3){
+                        if(pcs == 0){
+                            msg = 'Requisition Roll can not be null!';
+                            count++; 
+                        }
+                    }else{
+                        if(qty == 0){
+                            msg = 'Requisition item can not be null!';
+                            count++; 
+                        } 
                     }
+                    
                     
                     if(count === 0)
                     {
@@ -690,7 +817,11 @@
                 }
             },
             
-            
+            onClickShadData(data){
+                this.shade_roll = data;
+                this.shade_flag = true;
+                
+            },
         },
     };
 </script>

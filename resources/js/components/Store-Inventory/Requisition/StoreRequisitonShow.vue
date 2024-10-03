@@ -29,12 +29,15 @@
                             </div>
 
                             <div class="row mb-1" style="background-color: #eeeeee; border-radius: 5px;">
-                                <div class="col-9">
+                                <div class="col-4">
                                     <p><b>Buyer Name :</b>&nbsp;{{tableData.buyer_name}}</p>
                                     <p><b>STYLE : </b> &nbsp;{{tableData.style_no}}</p>
                                     <p><b>ORDER : </b>&nbsp; {{tableData.order_code}}</p>
                                     <p v-if="tableData.ref_order_code != ''"><b>Ref. ORDER : </b>&nbsp; {{tableData.ref_order_code}}</p>
                                     <p></p>
+                                </div>
+                                <div class="col-5 text-center">
+                                    <h4><b>Requisition for: {{ tableData.requisition_category }}, {{ tableData.requisition_item }}</b></h4>
                                 </div>
                                 <div class="col-3 text-right">
                                     <p><b>Date of Issue :</b> &nbsp;</p>
@@ -96,9 +99,9 @@
                                                 <th class="text-center" style="width: 5% !important;">
                                                     SL&nbsp;No
                                                 </th>
-                                                <th class="text-center" style="width: 7% !important;">
+                                                <!-- <th class="text-center" style="width: 7% !important;">
                                                     Item
-                                                </th>
+                                                </th> -->
                                                 <th class="text-center" style="width: 15% !important;">
                                                    Item Description
                                                 </th>
@@ -132,8 +135,12 @@
                                                 <th v-if="tableData.item_type== 1" class="text-center" style="width: 7% !important;">
                                                     Shrinkage
                                                 </th>
+                                                
                                                 <th v-if="tableData.item_type== 1" class="text-center" style="width: 7% !important;">
                                                     Width
+                                                </th>
+                                                <th v-if="tableData.item_type== 1" class="text-center" style="width: 7% !important;">
+                                                    Shade
                                                 </th>
                                                 <th class="text-center" v-if="tableData.item_type== 1" style="width: 7% !important;">
                                                     Booking consumption
@@ -162,9 +169,9 @@
                                                 <td class="text-center">
                                                     {{ items.indexOf(data) + 1 }}
                                                 </td>
-                                                <td class="text-center">
+                                                <!-- <td class="text-center">
                                                     {{ data.item_name }}
-                                                </td>
+                                                </td> -->
 
                                                 <td class="text-center">
                                                     {{ data.description }}
@@ -191,7 +198,9 @@
                                                 <td class="text-center">{{ data.issue_qty }}</td>
                                                 <!-- <td class="text-center"></td> -->
                                                 <td class="text-center" v-if="tableData.item_type== 1">{{ data.shrinkage }}</td>
+                                                
                                                 <td class="text-center" v-if="tableData.item_type== 1">{{ data.width }}</td>
+                                                <td class="text-center" v-if="tableData.item_type== 1">{{ data.shade }}</td>
                                                 <td class="text-center" v-if="tableData.item_type== 1"> {{ data.unit_consumption }}</td>
                                                 <td class="text-center" v-if="tableData.item_type== 1"> {{ data.approved_consumption}}</td>
                                                 <td class="text-center" v-if="tableData.item_type== 1"> {{ data.cutting_percentage}}</td>

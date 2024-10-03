@@ -20,6 +20,6 @@ class StoreInventoryIssue extends Model
     }
     public function requisition()
     {
-        return $this->hasMany(StoreInventoryRequisition::class, 'id', 'requisition_id');
+        return $this->hasOne(StoreInventoryRequisition::class, 'id', 'requisition_id');
     }
 }

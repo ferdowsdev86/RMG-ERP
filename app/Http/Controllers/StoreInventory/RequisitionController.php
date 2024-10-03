@@ -29,6 +29,7 @@ class RequisitionController extends Controller
     {  
         $searchStyleId = collect();
         $searchOrderId = collect();
+        $searchUserId = collect();
 
         if ($request->search) {
             $searchStyleId = DB::table('mr_style')
@@ -38,17 +39,23 @@ class RequisitionController extends Controller
             $searchOrderId = DB::table('mr_order_entry')
                 ->where('order_code', 'like', '%' . $request->search . '%')
                 ->pluck('order_id');
+            
+            $searchUserId = DB::table('users')
+                ->where('name', 'like', '%' . $request->search . '%')
+                ->pluck('id');
         }
 
         // Initial query to fetch the requisitions
         $query = DB::table('mbm_store_inventory.st_requisition as sr')
             ->select('sr.*')
             ->orderBy('sr.id', 'desc')
-            ->when($request->filled('search'), function ($q) use ($request, $searchStyleId, $searchOrderId) {
+            ->when($request->filled('search'), function ($q) use ($request, $searchStyleId, $searchOrderId, $searchUserId) {
                 if ($searchStyleId->isNotEmpty()) {
                     $q->whereIn('sr.style_id', $searchStyleId);
                 } else if ($searchOrderId->isNotEmpty()) {
                     $q->whereIn('sr.order_id', $searchOrderId);
+                } else if ($searchUserId->isNotEmpty()) {
+                    $q->whereIn('sr.created_by', $searchUserId);
                 } else {
                     $q->where('sr.requisition_no', 'like', '%' . $request->search . '%');
                 }
@@ -377,6 +384,16 @@ class RequisitionController extends Controller
             $sizes = size_by_id();
 
             $requisition = StoreInventoryRequisition::with('details')->findOrFail($id);
+            
+            $requisition->requisition_category = requisition_category_by_type($requisition->requisition_type);
+            if($requisition->item_type == 1){
+                $requisition->requisition_item = 'Fabric';
+            }elseif($requisition->item_type == 2){
+                $requisition->requisition_item = 'Accessories';
+            }else{
+                $requisition->requisition_item = 'Both';
+            }
+
             $requisitionDetailIds = collect($requisition['details'])->pluck('id')->unique();
             $getIssue = DB::table('mbm_store_inventory.st_issue_details')
                 ->select('requisition_details_id as details_id', DB::raw('SUM(stock+qty) as issue_qty'))
@@ -560,7 +577,10 @@ class RequisitionController extends Controller
     }
     public function approvalList()
     {
-        $getRequisition = StoreInventoryRequisition::with(['details'])->where('status', 0)->orderBy('id', 'desc')->get();
+        $getRequisition = StoreInventoryRequisition::with(['details'])
+            ->where('status', 0)
+            ->whereIn('unit_id', auth()->user()->unit_permissions())
+            ->orderBy('id', 'desc')->get();
         $orderIds = collect($getRequisition)->pluck('order_id')->unique();
         $stlIds = collect($getRequisition)->pluck('style_id')->unique();
         $getStyle = [];
@@ -943,6 +963,14 @@ class RequisitionController extends Controller
             $sizes = size_by_id();
 
             $requisition = StoreInventoryRequisition::with('details')->where('requisition_no', $request->requisition_no)->first();
+            $requisition->requisition_category = requisition_category_by_type($requisition->requisition_type);
+            if($requisition->item_type == 1){
+                $requisition->requisition_item = 'Fabric';
+            }elseif($requisition->item_type == 2){
+                $requisition->requisition_item = 'Accessories';
+            }else{
+                $requisition->requisition_item = 'Both';
+            }
             $requisition->order_code = DB::table('mr_order_entry')->where('order_id', $requisition->order_id)->pluck('order_code')->first()??'';
             if($requisition->ref_order_id != null && $requisition->ref_order_id != $requisition->order_id){
                 $requisition->ref_order_code = DB::table('mr_order_entry')->where('order_id', $requisition->ref_order_id)->pluck('order_code')->first()??'';
@@ -1082,6 +1110,15 @@ class RequisitionController extends Controller
             $sizes = size_by_id();
 
             $requisition = StoreInventoryRequisition::with('details')->findOrFail($id);
+
+            $requisition->requisition_category = requisition_category_by_type($requisition->requisition_type);
+            if($requisition->item_type == 1){
+                $requisition->requisition_item = 'Fabric';
+            }elseif($requisition->item_type == 2){
+                $requisition->requisition_item = 'Accessories';
+            }else{
+                $requisition->requisition_item = 'Both';
+            }
             $orderInfo = DB::table('mr_order_entry')->where('order_id', $requisition->order_id)->select('order_id', 'order_qty', 'order_code')->first();
             $requisition->order_code = $orderInfo->order_code;
             $requisition->group_qty = $orderInfo->order_qty;
@@ -1106,17 +1143,18 @@ class RequisitionController extends Controller
                 ->whereIn('inv.roll_stage', [1,2])
                 ->get()
                 ->groupBy('item_shirnk', true);
-            // dd($inventoryQuery); 
+            // dd($requisition->details, $inventoryQuery); 
             $getIssue = DB::table('mbm_store_inventory.st_issue_details')
                 ->select('requisition_details_id as details_id', DB::raw('SUM(qty+stock) as issued_qty'))
                 ->whereIn('requisition_details_id', $requisitionIds)
                 ->groupBy('requisition_details_id')
                 ->get()
                 ->pluck('issued_qty', 'details_id');
+            $requisitionType = $requisition->requisition_type;
             // dd($requisitionIds, $getIssue);
             $requisition->created_name = $users[$requisition->created_by]??null;
             $requisition->approve_name = $users[$requisition->approve_by]??null;
-            $requisition->details = collect($requisition->details)->map(function($q)use($items, $colors, $articles, $uoms, $shades, $texs, $tapes, $sizes, $getStock, $getIssue, $inventoryQuery){
+            $requisition->details = collect($requisition->details)->map(function($q)use($items, $colors, $articles, $uoms, $shades, $texs, $tapes, $sizes, $getStock, $getIssue, $inventoryQuery, $requisitionType){
                 $q->item_name = $items[$q->item_id]->item_name;
                 $clr_name = '';
                 $q->require_qty = $q->qty;
@@ -1147,13 +1185,20 @@ class RequisitionController extends Controller
                 $q->receive_stock = $getStock[$q->stock_id]->receive_stock??0;
                 $q->receive_qty = $q->receive_qty+$q->receive_stock;
                 $keys = $q->item_id.'-'.$q->clr_id.'-'.$q->art_id.'-'.$q->shrinkage.'-'.$q->width;
-                $rolls = $inventoryQuery[$keys]??[];
-                if($q->qty_seg != null){
-                    $requisitionRolls = (array)json_decode($q->qty_seg);
-                    if(count($requisitionRolls) > 0){
-                        $getRollNo = collect($requisitionRolls)->pluck('roll');
-                        $rolls = collect($rolls)->whereIn('roll', $getRollNo)->all();
-                    } 
+                if($requisitionType == 4){
+                    $rolls = $inventoryQuery[$keys]??[];
+                    if(count($rolls) > 0){
+                        $rolls = collect($rolls)->where('shade', $q->shade)->all();
+                    }
+                }else{
+                    $rolls = $inventoryQuery[$keys]??[];
+                    // if($q->qty_seg != null){
+                    //     $requisitionRolls = (array)json_decode($q->qty_seg);
+                    //     if(count($requisitionRolls) > 0){
+                    //         $getRollNo = collect($requisitionRolls)->pluck('roll');
+                    //         $rolls = collect($rolls)->whereIn('roll', $getRollNo)->all();
+                    //     } 
+                    // }
                 }
                 
                 $q->inventory_roll = collect($rolls)->where('roll_stage', 1)->map(function ($item) {

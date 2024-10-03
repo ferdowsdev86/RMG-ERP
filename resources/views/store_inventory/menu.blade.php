@@ -37,7 +37,7 @@
         @endif
         @if($user->can('PI List') || $user->hasRole('Super Admin'))
             <li class="@if($segment2 == 'proforma_invoice') active @endif">
-                <a href="{{url('store_inventory/proforma_invoice')}}"><i class="las la-list-ol"></i> PI List</a>
+                <a href="{{url('store_inventory/proforma_invoice')}}"><i class="las la-list-ol"></i> &nbsp;PI List</a>
             </li>
         @endif
 
@@ -50,6 +50,10 @@
                 @if($user->can('Store Inventory Create Requisition') || $user->hasRole('Super Admin'))
                 <!-- <li class="@if($segment2 == 'raw-material' && $segment3 == 'requisition-create') active @endif"><a
                         href="{{ url('store_inventory/raw-material/requisition-create') }}"><i class="las la-folder-plus"></i>Create</a></li> -->
+                @endif
+                @if($user->can('Store Inventory Create Requisition'))
+                <li class="@if($segment2 == 'raw-material' && $segment4 == 'create') active @endif"><a
+                        href="{{ url('production/raw-material/requisitions/create') }}"><i class="las la-folder-plus"></i>Create</a></li>
                 @endif
                 @if($user->can('Store Inventory Requisition List') || $user->hasRole('Super Admin'))
                 <li class="@if($segment2 == 'requisition' && $segment3 == 'requisition-operation') active @endif"><a

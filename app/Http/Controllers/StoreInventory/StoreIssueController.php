@@ -548,6 +548,7 @@ class StoreIssueController extends Controller
     public function show($id)
     {
         //
+
         try {
             $uom = uom_by_id();
             $unit = unit_authorization_by_id();
@@ -560,7 +561,15 @@ class StoreIssueController extends Controller
             $size = size_by_id();
 
             $issue = StoreInventoryIssue::with('details','requisition')->findOrFail($id);
-            
+            $issue->requisition_category = requisition_category_by_type($issue->requisition->requisition_type);
+            if($issue->requisition->item_type == 1){
+                $issue->requisition_item = 'Fabric';
+            }elseif($issue->requisition->item_type == 2){
+                $issue->requisition_item = 'Accessories';
+            }else{
+                $issue->requisition_item = 'Both';
+            }
+            // dd($issue);
             $issue->order_ref_no = DB::table('mr_order_entry')->where('order_id', $issue->ref_order_id)->pluck('order_code')->first()??'';
             $po_get= DB::table("mr_purchase_order as mp")->select(
                 "mp.*")
@@ -1250,7 +1259,7 @@ class StoreIssueController extends Controller
                                 $s->total_roll = $shadeCount;
                                 $s->shade_name = $sk;
                                 $s->shade_count = $sk.'('.$shadeCount.') ';
-                                $s->data = $q??[];
+                                $s->data = collect($q)->all()??[];
                                 $s->pcs = 0;
                                 return $s;
                             })->values()->toArray();
@@ -1717,6 +1726,7 @@ class StoreIssueController extends Controller
                         'qty' => $value['issue_qty'],
                         'shrinkage' => $value['shrinkage']??null,
                         'width' => $value['width']??null,
+                        'shade' => $value['shade']??null,
                         'stock' => $value['issue_stock'],
                         'req_qty' => $value['require_qty'],
                         'balance_qty' => $qty,

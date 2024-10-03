@@ -94,3 +94,18 @@ if(!function_exists('compliance_sub_category_by_id')){
  return DB::table('compliance_sub_category_models')->get()->keyBy('id')->toArray();       
      }
 }
+
+if(!function_exists('requisition_category_by_type')){
+    function requisition_category_by_type($type) {
+        if($type == 4){
+            $requisition_category = 'FTL';
+        }else if($type == 3){
+            $requisition_category = 'Size Side';
+        }else if($type == 1){
+            $requisition_category = 'Initial';
+        }else{
+            $requisition_category = 'Bulk';
+        } 
+        return $requisition_category;
+    }
+}

@@ -34,7 +34,7 @@ class SupportController extends Controller
     {
         $data['type'] = $type;
         if($type == 'tiffin-dinner'){
-            $data['units'] = collect(unit_authorization_by_id())->whereIn('hr_unit_id', [1])->sortBy('hr_unit_id')->pluck('hr_unit_name', 'hr_unit_id');
+            $data['units'] = collect(unit_authorization_by_id())->whereIn('hr_unit_id', [1,10])->sortBy('hr_unit_id')->pluck('hr_unit_name', 'hr_unit_id');
             $data['bill_type'] = collect(bill_type_by_id());
             /*$data['units'] = collect(unit_authorization_by_id())->whereIn('hr_unit_id', [1,2,3])->sortBy('hr_unit_id')->values();
             $data['from_date'] = date('Y-m-d');
@@ -417,7 +417,7 @@ class SupportController extends Controller
         if($params['unit'] == null){
             $data['message'] = 'Unit fields required!';
             return $data;
-        }elseif($params['unit'] != '1'){
+        }elseif(!in_array($params['unit'], [1,10])){
             $data['message'] = 'This unit process not completed!';
             return $data;
         }
@@ -433,7 +433,7 @@ class SupportController extends Controller
             return $data;
         }
         // check bill
-        if(!in_array($params['bill_type'], [1,2])){
+        if(!in_array($params['bill_type'], [1,2,5])){
             $data['message'] = 'Only Tiffin/Dinner allow';
             return $data;
         }
@@ -451,15 +451,32 @@ class SupportController extends Controller
             $data['message'] = 'Month of '.$date.' activity close!';
             return $data;
         }
-
-        if($params['bill_type'] == 1){
-            return $this->setTiffinBillMBM($startDate, $endDate, $date);
-        }elseif($params['bill_type'] == 2){
-            return $this->setDinnerBillMBM($startDate, $endDate, $date);
-        }else{
-            $data['message'] = 'This type of billing process is not yet developed in ERP';
-            return $data;
+        if($params['unit'] == 1){
+            if($params['bill_type'] == 1){
+                return $this->setTiffinBillMBM($startDate, $endDate, $date);
+            }elseif($params['bill_type'] == 2){
+                return $this->setDinnerBillMBM($startDate, $endDate, $date);
+            }elseif($params['bill_type'] == 5){
+                return $this->setNightBillMBM($startDate, $endDate, $date);
+            }else{
+                $data['message'] = 'This type of billing process is not yet developed in ERP';
+                return $data;
+            }
+        }elseif($params['unit'] == 10){
+            if($params['bill_type'] == 1){
+                return $this->setTiffinBillFCLTwo($startDate, $endDate, $date);
+            }
+            // elseif($params['bill_type'] == 2){
+            //     return $this->setDinnerBillFCLTwo($startDate, $endDate, $date);
+            // }elseif($params['bill_type'] == 5){
+            //     return $this->setNightBillFCLTwo($startDate, $endDate, $date);
+            // }
+            else{
+                $data['message'] = 'This type of billing process is not yet developed in ERP';
+                return $data;
+            }
         }
+        
         
     }
 
@@ -679,6 +696,294 @@ class SupportController extends Controller
                     'as_id' => $att->as_id,
                     'bill_date' => $att->in_date,
                     'bill_type' => 2,
+                    'amount' => 100,
+                    'pay_status' => 0
+                ];
+            }
+
+        }
+        
+        // dd($insert);
+        if(count($insert) > 0){
+            $chunk = collect($insert)->chunk(200);
+            foreach ($chunk as $key => $n) {        
+                DB::table('hr_bill')->insertOrIgnore(collect($n)->toArray());
+            }
+        }
+        $result['type'] = 'success';
+        $result['message'] = 'Successfully Dinner bill process for '.$startDate.' To '.$endDate;
+        return $result;
+    }
+
+    public function setNightBillMBM($startDate, $endDate, $date)
+    {
+        $data = [];
+        $insert = [];
+        
+        $start = date('d', strtotime($startDate));
+        $end = date('d', strtotime($endDate));
+
+        $getBill = DB::table("hr_bill AS t")
+        ->select('t.*', 'b.as_designation_id', 'b.as_location', 'b.as_subsection_id', 'b.as_department_id', 'b.as_unit_id', 'b.associate_id')
+        ->leftJoin('hr_as_basic_info AS b', function($q){
+            $q->on('b.as_id', 't.as_id');
+        })
+        ->whereIn('t.bill_type', [5])
+        ->whereIn('b.as_unit_id', [1,4,5])
+        ->where('t.bill_date', '>=', $startDate)
+        ->where('t.bill_date', '<=', $endDate)
+        ->delete();
+        for ($i=$start; $i <= $end; $i++) { 
+            $day = date('Y-m-d', strtotime($date.$i));
+            $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
+            $getatt = DB::table('hr_attendance_mbm AS m')
+            ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id')
+            ->join('hr_as_basic_info AS b', function($q){
+                $q->on('b.as_id', 'm.as_id');
+            })
+            ->where('m.in_date', $day)
+            ->whereNotIn('b.as_location', [12,13])
+            ->where('m.out_time', '>', $addEndDate.' 00:59:59')
+            ->where('m.in_time', '<', $day.' 11:00:00')
+            ->where('m.night_flag', 0)
+            ->where('m.remarks', '!=', 'DSI')
+            ->get()
+            ->keyBy('asdate')
+            ->toArray();
+            // dd($getatt);
+            foreach ($getatt as $att) {
+                // $data[] = $att;
+                $insert[] = [
+                    'as_id' => $att->as_id,
+                    'bill_date' => $att->in_date,
+                    'bill_type' => 5,
+                    'amount' => 100,
+                    'pay_status' => 0
+                ];
+            }
+
+        }
+        
+        // dd($insert);
+        if(count($insert) > 0){
+            $chunk = collect($insert)->chunk(200);
+            foreach ($chunk as $key => $n) {        
+                DB::table('hr_bill')->insertOrIgnore(collect($n)->toArray());
+            }
+        }
+        $result['type'] = 'success';
+        $result['message'] = 'Successfully Dinner bill process for '.$startDate.' To '.$endDate;
+        return $result;
+    }
+
+    public function setTiffinBillFCLTwo($startDate, $endDate, $date)
+    {
+        $data = [];
+        $insert = [];
+        
+        $start = date('d', strtotime($startDate));
+        $end = date('d', strtotime($endDate));
+
+        $getBill = DB::table("hr_bill AS t")
+        ->select('t.*', 'b.as_designation_id', 'b.as_location', 'b.as_subsection_id', 'b.as_department_id', 'b.as_unit_id', 'b.associate_id')
+        ->leftJoin('hr_as_basic_info AS b', function($q){
+            $q->on('b.as_id', 't.as_id');
+        })
+        ->whereIn('t.bill_type', [1])
+        ->whereIn('b.as_unit_id', [10])
+        ->where('t.bill_date', '>=', $startDate)
+        ->where('t.bill_date', '<=', $endDate)
+        ->delete();
+        for ($i=$start; $i <= $end; $i++) { 
+            $day = date('Y-m-d', strtotime($date.$i));
+            $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
+            $getatt = DB::table('hr_attendance AS m')
+            ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id', 'b.as_location', 'b.associate_id', 'b.as_emp_type_id')
+            ->join('hr_as_basic_info AS b', function($q){
+                $q->on('b.as_id', 'm.as_id');
+            })
+            ->where('m.in_date', $day)
+            ->where('m.out_time', '>', $day.' 20:59:59')
+            ->where('m.in_time', '<', $day.' 11:00:00')
+            ->whereNoTNull('m.shift_end')
+            ->whereDate('m.shift_end', $day)
+            ->where('b.as_unit_id', 10)
+            ->whereNotIn('b.as_location', [12,13])
+            ->where('b.as_emp_type_id', 3)
+            ->where('m.remarks', '!=', 'DSI')
+            //->whereNotIn('b.as_subsection_id', [185,108])
+            ->whereNotIn('b.as_designation_id', [408,397,218,229,204,211,356,470,407,221,293,375,449,196,454,402,463])
+            //->whereNotIn('b.as_department_id', [53,56])
+            ->get()
+            ->keyBy('asdate')
+            ->toArray();
+            //return $getatt;
+            foreach ($getatt as $att) {
+                $data[] = $att;
+                $insert[] = [
+                    'as_id' => $att->as_id,
+                    'bill_date' => $att->in_date,
+                    'bill_type' => 1,
+                    'amount' => 35,
+                    'pay_status' => 0
+                ];
+            }
+
+        }
+        // for staff
+        for ($i=$start; $i <= $end; $i++) { 
+            $day = date('Y-m-d', strtotime($date.$i));
+            $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
+            $getatt = DB::table('hr_attendance AS m')
+            ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id', 'b.as_location', 'b.associate_id', 'b.as_emp_type_id')
+            ->join('hr_as_basic_info AS b', function($q){
+                $q->on('b.as_id', 'm.as_id');
+            })
+            ->where('m.in_date', $day)
+            ->where('m.out_time', '>', $day.' 20:59:59')
+            ->where('m.in_time', '<', $day.' 11:00:00')
+            ->whereNoTNull('m.shift_end')
+            ->whereDate('m.shift_end', $day)
+            ->where('b.as_unit_id', 10)
+            ->whereNotIn('b.as_location', [12,13])
+            ->where('b.as_emp_type_id', '!=', 3)
+            ->where('m.remarks', '!=', 'DSI')
+            ->whereNotIn('b.as_subsection_id', [185,108])
+            ->whereNotIn('b.as_designation_id', [408,397,218,229,204,211,356,470,407,221,293,375,449,196,454,402,463])
+            ->whereNotIn('b.as_department_id', [53,56,52])
+            ->get()
+            ->keyBy('asdate')
+            ->toArray();
+            //return $getatt;
+            foreach ($getatt as $att) {
+                $data[] = $att;
+                $insert[] = [
+                    'as_id' => $att->as_id,
+                    'bill_date' => $att->in_date,
+                    'bill_type' => 1,
+                    'amount' => 35,
+                    'pay_status' => 0
+                ];
+                
+            }
+
+        }
+        
+        // dd($insert);
+        if(count($insert) > 0){
+            $chunk = collect($insert)->chunk(200);
+            foreach ($chunk as $key => $n) {        
+                DB::table('hr_bill')->insertOrIgnore(collect($n)->toArray());
+            }
+        }
+        $result['type'] = 'success';
+        $result['message'] = 'Successfully tiffin bill process for '.$startDate.' To '.$endDate;
+        return $result;
+    }
+
+    public function setDinnerBillFCLTwo($startDate, $endDate, $date)
+    {
+        $data = [];
+        $insert = [];
+        
+        $start = date('d', strtotime($startDate));
+        $end = date('d', strtotime($endDate));
+
+        $getBill = DB::table("hr_bill AS t")
+        ->select('t.*', 'b.as_designation_id', 'b.as_location', 'b.as_subsection_id', 'b.as_department_id', 'b.as_unit_id', 'b.associate_id')
+        ->leftJoin('hr_as_basic_info AS b', function($q){
+            $q->on('b.as_id', 't.as_id');
+        })
+        ->whereIn('t.bill_type', [2])
+        ->whereIn('b.as_unit_id', [1,4,5])
+        ->where('t.bill_date', '>=', $startDate)
+        ->where('t.bill_date', '<=', $endDate)
+        ->delete();
+        for ($i=$start; $i <= $end; $i++) { 
+            $day = date('Y-m-d', strtotime($date.$i));
+            $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
+            $getatt = DB::table('hr_attendance_mbm AS m')
+            ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id')
+            ->join('hr_as_basic_info AS b', function($q){
+                $q->on('b.as_id', 'm.as_id');
+            })
+            ->where('m.in_date', $day)
+            ->whereNotIn('b.as_location', [12,13])
+            ->where('m.out_time', '>', $addEndDate.' 00:59:59')
+            ->where('m.in_time', '<', $day.' 22:30:00')
+            // ->where('m.night_flag', 1)
+            ->where('m.remarks', '!=', 'DSI')
+            ->get()
+            ->keyBy('asdate')
+            ->toArray();
+            // dd($getatt);
+            foreach ($getatt as $att) {
+                // $data[] = $att;
+                $insert[] = [
+                    'as_id' => $att->as_id,
+                    'bill_date' => $att->in_date,
+                    'bill_type' => 2,
+                    'amount' => 100,
+                    'pay_status' => 0
+                ];
+            }
+
+        }
+        
+        // dd($insert);
+        if(count($insert) > 0){
+            $chunk = collect($insert)->chunk(200);
+            foreach ($chunk as $key => $n) {        
+                DB::table('hr_bill')->insertOrIgnore(collect($n)->toArray());
+            }
+        }
+        $result['type'] = 'success';
+        $result['message'] = 'Successfully Dinner bill process for '.$startDate.' To '.$endDate;
+        return $result;
+    }
+
+    public function setNightBillFCLTwo($startDate, $endDate, $date)
+    {
+        $data = [];
+        $insert = [];
+        
+        $start = date('d', strtotime($startDate));
+        $end = date('d', strtotime($endDate));
+
+        $getBill = DB::table("hr_bill AS t")
+        ->select('t.*', 'b.as_designation_id', 'b.as_location', 'b.as_subsection_id', 'b.as_department_id', 'b.as_unit_id', 'b.associate_id')
+        ->leftJoin('hr_as_basic_info AS b', function($q){
+            $q->on('b.as_id', 't.as_id');
+        })
+        ->whereIn('t.bill_type', [5])
+        ->whereIn('b.as_unit_id', [1,4,5])
+        ->where('t.bill_date', '>=', $startDate)
+        ->where('t.bill_date', '<=', $endDate)
+        ->delete();
+        for ($i=$start; $i <= $end; $i++) { 
+            $day = date('Y-m-d', strtotime($date.$i));
+            $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
+            $getatt = DB::table('hr_attendance_mbm AS m')
+            ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id')
+            ->join('hr_as_basic_info AS b', function($q){
+                $q->on('b.as_id', 'm.as_id');
+            })
+            ->where('m.in_date', $day)
+            ->whereNotIn('b.as_location', [12,13])
+            ->where('m.out_time', '>', $addEndDate.' 00:59:59')
+            ->where('m.in_time', '<', $day.' 11:00:00')
+            ->where('m.night_flag', 0)
+            ->where('m.remarks', '!=', 'DSI')
+            ->get()
+            ->keyBy('asdate')
+            ->toArray();
+            // dd($getatt);
+            foreach ($getatt as $att) {
+                // $data[] = $att;
+                $insert[] = [
+                    'as_id' => $att->as_id,
+                    'bill_date' => $att->in_date,
+                    'bill_type' => 5,
                     'amount' => 100,
                     'pay_status' => 0
                 ];

@@ -24,7 +24,14 @@
             </div>
         </div>
         <div class="panel panel-info border-panel" v-if="attributes.requisition">
-            <div class="panel-heading">Issue Details</div>
+            <div class="panel-heading">
+                <div class="row">
+                    <div class="col-2">Issue Details</div>
+                    <div class="col-10">
+                        <p class="text-center"><b>Requisition For - {{ attributes.requisition.requisition_category }}, {{ attributes.requisition.requisition_item }}</b></p>
+                    </div>
+                </div>
+            </div>
             <div class="panel-body">
                 <div>
                     <div class="panel border-1">
@@ -45,15 +52,21 @@
                                             <th class="vertical-align" width="80">
                                                 <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="App Consumption">App Cons.</a>
                                             </th>
-                                            <th class="vertical-align" width="80">Shrinkage, Width</th>
+                                            <th class="vertical-align" width="80">
+                                                Shrinkage, Width
+                                            </th>
+                                            <th v-if="attributes.requisition.requisition_type == 4">
+                                                Shade
+                                            </th>
                                             <th class="vertical-align" width="80">Total Required</th>
-                                            <th class="vertical-align" width="80">Total Issued</th>
-                                            <th class="vertical-align" width="100">Inventory</th>
-                                            <th class="vertical-align" width="100">Stock</th>
+                                            
                                             <th class="vertical-align" width="80">Approved Qty</th>
                                             <th class="vertical-align" width="80">Partial Issued</th>
                                             <th class="vertical-align" width="100">Issue Inventory</th>
                                             <th class="vertical-align" width="100">Issue Stock</th>
+                                            <th class="vertical-align" width="80">Total Issued</th>
+                                            <th class="vertical-align" width="100">Inventory</th>
+                                            <th class="vertical-align" width="100">Stock</th>
                                         </tr>
                                     </thead>
                                     <tbody class="xyz-body">
@@ -73,11 +86,16 @@
                                                     {{ value.approved_consumption }}
                                                 </td>
                                                 <td>SG#{{ value.shrinkage }}, W#{{ value.width }}</td>
+                                                <td v-if="attributes.requisition.requisition_type == 4">
+                                                    SHADE#{{ value.shade }}
+                                                </td>
+                                                <td>
+                                                    {{ value.total_require_qty }}
+                                                    <span v-if="attributes.requisition.requisition_type == 4 || attributes.requisition.requisition_type == 3">Roll</span> <span v-else>
+                                                        {{ value.uom_name }}
+                                                    </span>
+                                                </td>
                                                 
-                                                <td>{{ value.total_require_qty }} {{ value.uom_name }}</td>
-                                                <td>{{ parseFloat(parseFloat(value.issued_qty)+parseFloat(value.issued_stock)).toFixed(2) }} {{ value.uom_name }}</td>
-                                                <td>{{ value.qty }} {{ value.uom_name }}</td>
-                                                <td>{{ value.stock }} {{ value.uom_name }}</td>
                                                 <td> {{ value.require_qty }}</td>
                                                 <td> {{ value.already_issue }}</td>
                                                 <td class="text-center">
@@ -92,6 +110,9 @@
                                                         <a @click="onClickIssue(value, i, 'stock', 'issue_stock')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show Roll" class="number fwb">{{ value.issue_stock }}</a>
                                                     </div>
                                                 </td>
+                                                <td>{{ parseFloat(parseFloat(value.issued_qty)+parseFloat(value.issued_stock)).toFixed(2) }} {{ value.uom_name }}</td>
+                                                <td>{{ value.qty }} {{ value.uom_name }}</td>
+                                                <td>{{ value.stock }} {{ value.uom_name }}</td>
                                                 <!-- <td class="table-warning">
                                                     <input type="text" step="any" v-model="value.issue_qty" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()" :readonly="value.require_qty == 0 || value.qty == 0">
                                                 </td>

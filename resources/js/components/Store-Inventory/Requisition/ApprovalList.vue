@@ -177,10 +177,11 @@
                                 <div class="panel">
                                     <div class="panel-body pl-0 pr-0">
                                         <div class="table-responsive"  style="max-height: calc(100vh - 190px)">
+                                            <h4 class="text-center fwb">Requisition For - {{ requisition_data.requisition_category }}, {{ requisition_data.requisition_item }}</h4>
                                             <table class="table table-bordered table-hover table-fixed table-head table-fiexed-section " id="itemList">
                                                 <thead class="top_fixed_area">
                                                     <tr class="text-center active ">
-                                                        <th class="vertical-align" width="120">Item</th>
+                                                        <!-- <th class="vertical-align" width="120">Item</th> -->
                                                         <th class="vertical-align" width="220">Item Description</th>
                                                         <!-- <th class="vertical-align" width="120">UOM</th> -->
                                                         <th class="vertical-align" width="100">Article</th>
@@ -191,15 +192,41 @@
                                                         <th class="vertical-align" width="80">Total Issued</th>
                                                         <!-- <th class="vertical-align" width="100">Inventory</th> -->
                                                         <!-- <th class="vertical-align" width="100">Stock</th> -->
-                                                        <th class="vertical-align" width="80">Shrinkage</th>
+                                                        <th class="vertical-align" width="80">
+                                                            Shrinkage
+                                                            <span v-if="requisition_data.requisition_type == 4">
+                                                                - Shade
+                                                            </span>
+                                                        </th>
                                                         <th class="vertical-align" width="80">Width</th>
                                                         <th class="vertical-align" width="80">Total&nbsp;Yds (roll)</th>
-                                                        <th class="vertical-align" width="80">Requisition Yds&nbsp;(roll)</th>
+                                                        <th class="vertical-align" width="80">
+                                                            <span v-if="requisition_data.requisition_type == 2">
+                                                                Requisition Yds&nbsp;(roll)
+                                                            </span>
+                                                            <span v-else>
+                                                                Requisition roll
+                                                            </span>
+                                                        </th>
                                                         <th class="vertical-align" width="80">PI Cons.</th>
                                                         <th class="vertical-align" width="80">Approval Consumption</th>
-                                                        <th class="vertical-align" width="80">Require Garment</th>
-                                                        <th class="vertical-align" width="80">Required Yds</th>
-                                                        <th class="vertical-align" width="100">Approved Yds</th>
+                                                        <th v-if="requisition_data.requisition_type == 2" class="vertical-align" width="80">Require Garment</th>
+                                                        <th class="vertical-align" width="80">
+                                                            <span v-if="requisition_data.requisition_type == 2">
+                                                                Required Yds
+                                                            </span>
+                                                            <span v-else>
+                                                                Required Roll
+                                                            </span>
+                                                        </th>
+                                                        <th class="vertical-align" width="100">
+                                                            <span v-if="requisition_data.requisition_type == 2">
+                                                                Approved Yds
+                                                            </span>
+                                                            <span v-else>
+                                                                Approved Roll
+                                                            </span>
+                                                        </th>
                                                         
                                                     </tr>
                                                 </thead>
@@ -207,7 +234,7 @@
                                                     
                                                     <template v-for="value in requisition_data.details">
                                                         <tr>
-                                                            <td>{{ value.item_name }}</td>
+                                                            <!-- <td>{{ value.item_name }}</td> -->
                                                             <td>{{ value.description }}</td>
                                                             <td>{{ value.art_name }}</td>
                                                             <td> 
@@ -217,15 +244,27 @@
                                                             <!-- <td> {{ value.receive_qty }}</td> -->
                                                             <td>{{ value.cutting_percentage }}</td>
                                                             <td>{{ value.total_issue_qty }}</td>
-                                                            <td>{{ value.shrinkage }}</td>
+                                                            <td>
+                                                                {{ value.shrinkage }}
+                                                                <span v-if="requisition_data.requisition_type == 4">
+                                                                    - {{ value.shade }}
+                                                                </span>
+                                                            </td>
                                                             <td>{{ value.width }}</td>
                                                             <td>{{ value.total_yds }} ({{ value.no_of_roll }})</td>
-                                                            <td>{{ value.requisition_yds }} ({{ value.requisition_no_of_roll }})</td>
+                                                            <td>
+                                                                <span v-if="requisition_data.requisition_type == 2">
+                                                                    {{ value.requisition_yds }} ({{ value.requisition_no_of_roll }})
+                                                                </span>
+                                                                <span v-else>
+                                                                    {{ value.requisition_yds }}
+                                                                </span>
+                                                            </td>
                                                             <td>{{ value.unit_consumption }}</td>
                                                             <td class="table-warning">
                                                                 <input type="text" @input="onChangeReq(value)" step="any" v-model="value.approved_consumption" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
                                                             </td>
-                                                            <td>
+                                                            <td v-if="requisition_data.requisition_type == 2">
                                                                 <input type="text" step="any" v-model="value.require_garment" @input="onChangeReqGarment(value)"  class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
                                                             </td>
                                                             <td>
@@ -344,6 +383,16 @@
                         isFilter: false,
                         orderable: true,
                         textAlign: 'center',
+                    },
+                    {
+                        title: "Category",
+                        type: "text",
+                        key: "requisition_category",
+                        isVisible: true,
+                        isFilter: false,
+                        orderable: true,
+                        textAlign: 'center',
+                        render: this.renderCategory
                     },
                     {
                         title: "Qty",
@@ -507,6 +556,15 @@
                     return `<span class="badge badge-primary">Approved</span>`;
                 }
             },
+            renderCategory(row) {
+                if (row.requisition_type == 4) {
+                    return `<span class="badge badge-success">FTL</span>`;
+                }else if (row.requisition_type == 3) {
+                    return `<span class="badge badge-warning">Size Side</span>`;
+                } else {
+                    return `<span class="badge badge-primary">Bulk</span>`;
+                }
+            },
             getDataLoad() {
                 this.loading = true;
                 let self = this;
@@ -666,12 +724,9 @@
                 }
             },
             onChangeReq(value){
-                if((parseFloat(value.require_garment) > 0 || parseFloat(value.total_require_qty) > 0) && parseFloat(value.approved_consumption) > 0){
-                    if(parseFloat(value.total_require_qty) > 0){
-                        value.require_garment = Math.round(value.total_require_qty/value.approved_consumption);
-                    }else{
-                        value.total_require_qty = parseFloat(value.require_garment*value.approved_consumption).toFixed(2);
-                    }
+                if(parseFloat(value.approved_consumption) > 0){
+                    value.require_garment = Math.round(value.requisition_yds/value.approved_consumption);
+                    value.total_require_qty = parseInt(value.require_garment*value.approved_consumption);
                     value.qty = value.total_require_qty;
                 }else{
                     value.total_require_qty = 0;

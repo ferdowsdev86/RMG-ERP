@@ -1500,7 +1500,7 @@ class TestXYZController extends Controller
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
             ->whereBetween('bill_date', ['2024-09-01', '2024-09-30'])
-            ->where('bill_type', 1)
+            ->where('bill_type', 5)
             ->get()
             ->keyBy('asdate')
             ->toArray();
@@ -1517,11 +1517,11 @@ class TestXYZController extends Controller
             // })
             ->where('m.in_date', $day)
             // ->where('m.out_time', '>', $addEndDate.' 02:44:59') //04:44:59, 02:44:59
-            ->where('m.out_time', '>', $addEndDate.' 00:59:59')
-            // ->where('m.out_time', '<=', $addEndDate .' 03:59:59')
-            // ->where('m.out_time', '>', $day.' 22:59:59')
-            // ->where('m.out_time', '<=', $day.' 22:59:59')
-            ->where('m.shift_start', '=', $day.' 08:00:00')
+            ->where('m.out_time', '>', $addEndDate.' 03:59:59')
+            // ->where('m.out_time', '<=', $addEndDate .' 01:59:59')
+            // ->where('m.out_time', '>', $day.' 23:59:59')
+            // ->where('m.out_time', '<=', $day.' 20:59:59')
+            ->where('m.shift_start', '=', $day.' 11:00:00')
             // ->where('m.shift_start', '=', $day.' 18:00:00') // 20, 18 - 50
             // ->where('m.shift_start', '<=', $day.' 06:30:00')
             // ->where('m.in_time', '<', $day.' 10:00:00')
@@ -1538,14 +1538,14 @@ class TestXYZController extends Controller
             // dd($getatt);
             // return $getatt;
             foreach ($getatt as $att) {
-                if(!isset($getBill[$att->in_date.$att->as_id]) || (isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type != 1)){
+                if(!isset($getBill[$att->in_date.$att->as_id]) || (isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type != 5)){
 
                     $data[] = $att;
                     $insert[] = [
                         'as_id' => $att->as_id,
                         'bill_date' => $att->in_date,
-                        'bill_type' => 1,
-                        'amount' => 40,
+                        'bill_type' => 5,
+                        'amount' => 100,
                         'pay_status' => 0
                     ];
                 
@@ -1746,10 +1746,10 @@ class TestXYZController extends Controller
         ->leftJoin('hr_as_basic_info AS b', function($q){
             $q->on('b.as_id', 't.as_id');
         })
-        ->whereIn('t.bill_type', [2])
-        ->whereIn('b.as_unit_id', [1])
+        ->whereIn('t.bill_type', [1,5])
+        ->whereIn('b.as_unit_id', [2])
         //->where('b.as_subsection_id', 108)
-        // ->whereIn('b.as_location', [7])
+        ->whereIn('b.as_location', [7])
         //->whereIn('b.as_location', [12,13])
         ->where('t.bill_date', '>=', '2024-09-01')
         ->where('t.bill_date', '<=', '2024-09-30')
@@ -5299,10 +5299,10 @@ class TestXYZController extends Controller
     }
     public function slaryjob()
     {
-        $asId = 11577; //3123 // //2953 // 8529 // 16002 //15794;//9071; //3762;
+        $asId = 9881; //3123 // //2953 // 8529 // 16002 //15794;//9071; //3762;
         $year = 2024;
-        $month = '07';
-        $totalDay = 24;
+        $month = '09';
+        $totalDay = 30;
         // dd($asId, $month, $year, $totalDay);
         $d = $this->salary->employeeMonthlySalaryProcess($asId, $month, $year, $totalDay);
         dd($d);

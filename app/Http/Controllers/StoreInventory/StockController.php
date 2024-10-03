@@ -18,6 +18,7 @@ use App\Models\StoreInventory\StoreInventoryStocks;
 use App\Exports\StoreInventory\ErpStore\ErpStockReport;
 use App\Exports\StoreInventory\ErpStore\InventoryTransaction;
 use App\Exports\StoreInventory\ErpStore\ReceiveIssueTransactionReport;
+use Carbon\Carbon;
 
 class StockController extends Controller
 {
@@ -348,8 +349,27 @@ class StockController extends Controller
                             ->get()->pluck('id')->toArray();
             }
 
+            // Query for opening balance (total received before start date)
+            $startDateFormatted = Carbon::parse($startDate)->format('Y-m-d H:i:s');
+            // dd($startDateFormatted);
+            $openingsQuery = DB::table("mbm_store_inventory.st_inventory as si")
+                                ->leftJoin("mr_style AS s", 's.stl_id', 'si.style_id')
+                                ->select("u.hr_unit_short_name as unit", "b.b_shortname as buyer", "si.order_id", "o.order_code", "s.stl_no as style_no", "si.item_id", "i.item_name", "i.item_code", 
+                                DB::raw("CASE WHEN i.mcat_id = 1 THEN 'Fabrics' ELSE 'Accessories' END as category"),
+                                DB::raw("CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END as clr_id"), "c.clr_name", "si.uom_id", "um.measurement_short_name as uom", DB::raw("CONCAT_WS('-', si.order_id, CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END, si.uom_id, si.item_id) as grp_key"), DB::raw("SUM(si.qty) as total_rcv"))
+                                ->leftJoin("mr_order_entry as o", "o.order_id", "si.order_id")
+                                ->leftJoin("mr_material_color as c", "c.clr_id", "si.clr_id")
+                                ->leftJoin("mr_cat_item as i", "i.id", "si.item_id")
+                                ->leftJoin("mbm_store_inventory.st_warehouse as stw", "stw.id", 'si.ware_house_id')
+                                ->leftJoin("hr_location as l", "l.hr_location_id", "stw.location_id")
+                                ->leftJoin("hr_unit as u", "u.hr_unit_id", "l.hr_location_unit_id")
+                                ->leftJoin("mr_buyer as b", "b.b_id", "si.buyer_id")
+                                ->leftJoin("uom as um", "um.id", "si.uom_id")
+                                ->where('si.created_at', '<', $startDateFormatted);
+            // dd($openingsQuery->get());
             $receivesQuery = DB::table("mbm_store_inventory.st_inventory as si")
-                                ->select("u.hr_unit_short_name as unit", "b.b_shortname as buyer", "si.order_id", "o.order_code", "si.item_id", "i.item_name", "i.item_code", 
+                                ->leftJoin("mr_style AS s", 's.stl_id', 'si.style_id')
+                                ->select("u.hr_unit_short_name as unit", "b.b_shortname as buyer", "si.order_id", "o.order_code", "s.stl_no as style_no", "si.item_id", "i.item_name", "i.item_code", 
                                 DB::raw("CASE WHEN i.mcat_id = 1 THEN 'Fabrics' ELSE 'Accessories' END as category"),
                                 DB::raw("CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END as clr_id"), "c.clr_name", "si.uom_id", "um.measurement_short_name as uom", DB::raw("CONCAT_WS('-', si.order_id, CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END, si.uom_id, si.item_id) as grp_key"), DB::raw("SUM(si.qty) as total_rcv"))
                                 ->leftJoin("mr_order_entry as o", "o.order_id", "si.order_id")
@@ -363,17 +383,23 @@ class StockController extends Controller
                                 ->whereBetween('si.created_at', [$startDate, $endDate]);
 
             $receivesQuery = $receivesQuery->whereIn('i.mcat_id', $category);
+            $openingsQuery = $openingsQuery->whereIn('i.mcat_id', $category);
 
             $receivesQuery = $receivesQuery->whereIn('i.id', $items);
+            $openingsQuery = $openingsQuery->whereIn('i.id', $items);
 
             $receivesQuery = $receivesQuery->where('u.hr_unit_id', $unit);
+            $openingsQuery = $openingsQuery->where('u.hr_unit_id', $unit);
 
             $receives = $receivesQuery->groupBy('grp_key')->get()->keyBy('grp_key')->toArray();
+            $openings = $openingsQuery->groupBy('grp_key')->get()->keyBy('grp_key')->toArray();
+            // return $receives;
 
             $rcvKeys = array_keys($receives);
+            $openingKeys = array_keys($openings);
 
             $issuesQuery = DB::table("mbm_store_inventory.st_issue as si")
-                                ->select("u.hr_unit_short_name as unit", "b.b_shortname as buyer", "sid.order_id", "o.order_code", "sid.item_id", "i.item_name", "i.item_code", 
+                                ->select("u.hr_unit_short_name as unit", "b.b_shortname as buyer", "sid.order_id", "o.order_code", "si.style_no", "sid.item_id", "i.item_name", "i.item_code", 
                                 DB::raw("CASE WHEN i.mcat_id = 1 THEN 'Fabrics' ELSE 'Accessories' END as category"),
                                 DB::raw("CASE WHEN sid.clr_id > 0 THEN sid.clr_id ELSE 'n/a' END as clr_id"), "c.clr_name", 
                                 "sid.uom_id", "um.measurement_short_name as uom", DB::raw("CONCAT_WS('-', sid.order_id, CASE WHEN sid.clr_id > 0 THEN sid.clr_id ELSE 'n/a' END, sid.uom_id, sid.item_id) as grp_key"), DB::raw("SUM(sid.qty) as total_iss"))
@@ -396,11 +422,12 @@ class StockController extends Controller
 
             $issueKeys = array_keys($issues);
 
-            $keys = array_merge($rcvKeys, $issueKeys);
+            $keys = array_merge($rcvKeys, $issueKeys, $openingKeys);
 
             $data = [];
             foreach ($keys as $key) {
                 $data[$key] = [];
+                $data[$key]['opening'] = isset($openings[$key]) ? $openings[$key]->total_rcv : 0;
                 $data[$key]['rcv_qty'] = isset($receives[$key]) ? $receives[$key]->total_rcv : 0;
                 $data[$key]['iss_qty'] = isset($issues[$key]) ? $issues[$key]->total_iss : 0;
 
@@ -412,6 +439,9 @@ class StockController extends Controller
                 if (isset($issues[$key])) {
                     $data[$key]['buyer'] = $issues[$key]->buyer;
                 }
+                if (isset($openings[$key])) {
+                    $data[$key]['buyer'] = $openings[$key]->buyer;
+                }
 
 
                 // category
@@ -422,6 +452,9 @@ class StockController extends Controller
                 if (isset($issues[$key])) {
                     $data[$key]['category'] = $issues[$key]->category;
                 }
+                if (isset($openings[$key])) {
+                    $data[$key]['category'] = $openings[$key]->category;
+                }
 
                 // item
                 $data[$key]['unit'] = '';
@@ -430,6 +463,9 @@ class StockController extends Controller
                 }
                 if (isset($issues[$key])) {
                     $data[$key]['unit'] = $issues[$key]->unit;
+                }
+                if (isset($openings[$key])) {
+                    $data[$key]['unit'] = $openings[$key]->unit;
                 }
 
 
@@ -441,6 +477,9 @@ class StockController extends Controller
                 if (isset($issues[$key])) {
                     $data[$key]['item_name'] = $issues[$key]->item_name;
                 }
+                if (isset($openings[$key])) {
+                    $data[$key]['item_name'] = $openings[$key]->item_name;
+                }
 
                 // item
                 $data[$key]['item_code'] = '';
@@ -449,6 +488,9 @@ class StockController extends Controller
                 }
                 if (isset($issues[$key])) {
                     $data[$key]['item_code'] = $issues[$key]->item_code??'n/a';
+                }
+                if (isset($openings[$key])) {
+                    $data[$key]['item_code'] = $openings[$key]->item_code??'n/a';
                 }
 
                 // item
@@ -459,6 +501,9 @@ class StockController extends Controller
                 if (isset($issues[$key])) {
                     $data[$key]['uom'] = $issues[$key]->uom??'n/a';
                 }
+                if (isset($openings[$key])) {
+                    $data[$key]['uom'] = $openings[$key]->uom??'n/a';
+                }
 
                 // color
                 $data[$key]['color'] = '';
@@ -468,21 +513,30 @@ class StockController extends Controller
                 if (isset($issues[$key])) {
                     $data[$key]['color'] = $issues[$key]->clr_name??'n/a';
                 }
+                if (isset($openings[$key])) {
+                    $data[$key]['color'] = $openings[$key]->clr_name??'n/a';
+                }
 
                 // order
                 $data[$key]['order_code'] = '';
                 if (isset($receives[$key])) {
                     $data[$key]['order_code'] = $receives[$key]->order_code;
+                    $data[$key]['style_no'] = $receives[$key]->style_no;
                 }
                 if (isset($issues[$key])) {
                     $data[$key]['order_code'] = $issues[$key]->order_code;
+                    $data[$key]['style_no'] = $issues[$key]->style_no;
+                }
+                if (isset($openings[$key])) {
+                    $data[$key]['order_code'] = $openings[$key]->order_code;
+                    $data[$key]['style_no'] = $openings[$key]->style_no;
                 }
             }
 
             $serial = 1;
             foreach ($data as $key => $item) {
                 $data[$key]['serial'] = $serial;
-                $data[$key]['opening'] = 0;
+                $data[$key]['opening'] = $data[$key]['opening'];
                 $data[$key]['closing'] = number_format(($data[$key]['opening'] + $data[$key]['rcv_qty'] ?? 0) - ($data[$key]['iss_qty'] ?? 0), 2, '.', ',');
                 $data[$key]['rcv_qty'] = number_format($data[$key]['rcv_qty'], 2, '.', ',');
                 $data[$key]['iss_qty'] = number_format($data[$key]['iss_qty'], 2, '.', ',');
@@ -496,6 +550,7 @@ class StockController extends Controller
                 ['name' => 'Category', 'key' => 'category', ],
                 ['name' => 'Buyer', 'key' => 'buyer', ],
                 ['name' => 'Order', 'key' => 'order_code', ],
+                ['name' => 'Style', 'key' => 'style_no', ],
                 ['name' => 'Color', 'key' => 'color', ],
                 ['name' => 'Item Name', 'key' => 'item_name', ],
                 ['name' => 'Item Code', 'key' => 'item_code', ],
@@ -506,6 +561,7 @@ class StockController extends Controller
                 // $columns[] = ['name' => 'Opening', 'key' => 'opening', 'style' => ['align' => 'right'] ];
             }
 
+            $columns[] = ['name' => 'Opening', 'key' => 'opening', 'style' => ['align' => 'right'] ];
             $columns[] = ['name' => 'Receive Qty.', 'key' => 'rcv_qty', 'style' => ['align' => 'right'] ];
             $columns[] = ['name' => 'Issue Qty.', 'key' => 'iss_qty', 'style' => ['align' => 'right'] ];
             $columns[] = ['name' => 'Closing Balance', 'key' => 'closing', 'style' => ['align' => 'right'] ];

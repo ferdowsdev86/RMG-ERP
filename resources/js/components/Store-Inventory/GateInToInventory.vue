@@ -168,6 +168,10 @@
                                                             PI
                                                         </th>
                                                         <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Gate In')).isVisible">Gate In</th>
+                                                        <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Challan')).isVisible">
+                                                            <input type="text" v-model="search.challan_no" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="challan" />
+                                                            Challan
+                                                        </th>
                                                         <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Package')).isVisible">
                                                             <input type="text" v-model="search.package" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="package" />
                                                             Package
@@ -220,6 +224,7 @@
                                                                             Number((availableColumn.find(({ name }) => name === 'Composition')).isVisible) + 
                                                                             Number((availableColumn.find(({ name }) => name === 'PI')).isVisible) + 
                                                                             Number((availableColumn.find(({ name }) => name === 'Gate In')).isVisible) + 
+                                                                            Number((availableColumn.find(({ name }) => name === 'Challan')).isVisible) + 
                                                                             Number((availableColumn.find(({ name }) => name === 'Package')).isVisible) + 
                                                                             Number((availableColumn.find(({ name }) => name === 'Item')).isVisible) + 
                                                                             Number((availableColumn.find(({ name }) => name === 'UOM')).isVisible) + 
@@ -268,6 +273,7 @@
                                                                     <a :href="`pi/view/${data.pi_id}/?view_type=store_view`" target="_blank">{{ data.pi_no }}</a>
                                                                 </td>
                                                                 <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Gate In')).isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.gate_in_code">{{ data.gate_in_code }}</td>
+                                                                <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Challan')).isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.challan_no">{{ data.challan_no }}</td>
                                                                 <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Package')).isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;">{{ data.package }}</td>
                                                                 <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Item')).isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.item_name">{{ data.item_name }}</td>
                                                                 <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'UOM')).isVisible">{{ data.uom ?? 'Yard' }}</td>
@@ -720,6 +726,7 @@
                     package: null,
                     odr_qty: null,
                     ex_fty_date: null,
+                    challan_no: null,
                 },
                 dialog: false,
                 dialogData: null,
@@ -749,6 +756,7 @@
                     stage_name: '',
                     sup_roll_no: null,
                     width: '',
+                    challan_no: '',
                 },
                 availableColumn: [
                     { sl: 1, name: "Serial", isVisible: true, isDisabled: true },
@@ -765,6 +773,7 @@
                     { sl: 12, name: "Composition", isVisible: true, isDisabled: false },
                     { sl: 13, name: "PI", isVisible: true, isDisabled: false },
                     { sl: 14, name: "Gate In", isVisible: false, isDisabled: false },
+                    { sl: 14, name: "Challan", isVisible: true, isDisabled: false },
                     { sl: 14, name: "Package", isVisible: true, isDisabled: false },
                     { sl: 15, name: "Item", isVisible: true, isDisabled: false },
                     { sl: 16, name: "UOM", isVisible: true, isDisabled: false },

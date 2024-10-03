@@ -328,6 +328,16 @@
                         textAlign: 'center',
                     },
                     {
+                        title: "Category",
+                        type: "text",
+                        key: "requisition_category",
+                        isVisible: true,
+                        isFilter: false,
+                        orderable: true,
+                        textAlign: 'center',
+                        render: this.renderCategory
+                    },
+                    {
                         title: "Qty",
                         type: "text",
                         key: "requisition_qty",
@@ -482,6 +492,15 @@
                     title="Requisition Details" class="btn btn-xs btn-outline-primary">
                     <i class="las la-eye f-18"></i>
                 </a>`;
+            },
+            renderCategory(row) {
+                if (row.requisition_type == 4) {
+                    return `<span class="badge badge-success">FTL</span>`;
+                }else if (row.requisition_type == 3) {
+                    return `<span class="badge badge-warning">Size Side</span>`;
+                } else {
+                    return `<span class="badge badge-primary">Bulk</span>`;
+                }
             },
             renderStatus(row) {
                 if (row.status == 0) {

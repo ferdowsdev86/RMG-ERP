@@ -953,7 +953,8 @@ class RollUpdateController extends Controller
         DB::beginTransaction();
         try {
             $orderData = collect($request->order_data)->keyBy('order_id');
-            $requestRolls = collect($request->rolls)->whereIn('roll_no', $request->selected_roll_ids);
+            $requestRolls = collect($request->rolls)->whereIn('roll_no', $request->selected_roll_ids)->where('is_bin', 'No');
+            // dd($requestRolls);
             if($input['order_id'] != null && $input['order_id'] != ''){
                 $piIds = $orderData[$input['order_id']]['cm_pi_details_id']??'';
                 if($piIds == ''){
@@ -1073,15 +1074,15 @@ class RollUpdateController extends Controller
                 }
             }
             // update inspection inventory
-            $chunkedInv = array_chunk($updateInv, 50);
-            foreach ($chunkedInv as $key => $update) {
-                if(count($update) > 0){
-                    (new QueryExtra)
-                    ->table('mbm_store_inventory.st_inventory')
-                    ->whereKey('id')
-                    ->bulkup($update);
-                }
-            }
+            // $chunkedInv = array_chunk($updateInv, 50);
+            // foreach ($chunkedInv as $key => $update) {
+            //     if(count($update) > 0){
+            //         (new QueryExtra)
+            //         ->table('mbm_store_inventory.st_inventory')
+            //         ->whereKey('id')
+            //         ->bulkup($update);
+            //     }
+            // }
             
             DB::commit();
             $data['type'] = 'success';

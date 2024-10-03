@@ -242,6 +242,16 @@
                         textAlign: 'center',
                     },
                     {
+                        title: "Category",
+                        type: "text",
+                        key: "requisition_category",
+                        isVisible: true,
+                        isFilter: false,
+                        orderable: true,
+                        textAlign: 'center',
+                        render: this.renderCategory
+                    },
+                    {
                         title: "Qty",
                         type: "text",
                         key: "requisition_qty",
@@ -387,6 +397,15 @@
                     return `<span class="badge badge-warning">Pending</span>`;
                 } else {
                     return `<span class="badge badge-primary">Approved</span>`;
+                }
+            },
+            renderCategory(row) {
+                if (row.requisition_type == 4) {
+                    return `<span class="badge badge-success">FTL</span>`;
+                }else if (row.requisition_type == 3) {
+                    return `<span class="badge badge-warning">Size Side</span>`;
+                } else {
+                    return `<span class="badge badge-primary">Bulk</span>`;
                 }
             },
             renderDeliveryStatus(row) {

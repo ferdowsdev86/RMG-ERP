@@ -823,7 +823,7 @@
                         $.notify(response.data.message, response.data.type);
                         if(response.data.type == 'success'){
                             this.rolls = [];
-                            
+                            this.roll_ids = [];
                             this.getAllRolls();
                         }
                     })

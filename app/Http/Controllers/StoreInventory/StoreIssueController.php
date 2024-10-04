@@ -705,7 +705,7 @@ class StoreIssueController extends Controller
     {
         $buyer = buyer_by_id();
         $getRequisition = DB::table('mbm_store_inventory.st_requisition as r')
-            ->select('r.*', 's.stl_no', 'o.order_code')
+            ->select('r.*', 's.stl_no', 'o.order_code', 'o.order_qty')
             ->where('r.delivery_status', '!=', 1)
             ->leftJoin('mr_style as s', 'r.style_id', 's.stl_id')
             ->leftJoin('mr_order_entry as o', 'r.order_id', 'o.order_id')
@@ -741,7 +741,7 @@ class StoreIssueController extends Controller
 
         // Initial query to fetch the requisitions
         $query = DB::table('mbm_store_inventory.st_requisition as r')
-            ->select('r.*', 's.stl_no', 'o.order_code', DB::raw('CASE WHEN r.delivery_status = 0 THEN "Pending" WHEN r.delivery_status = 2 THEN "Partial" ELSE "Done" END as status_stage'))
+            ->select('r.*', DB::raw('SUBSTRING(s.stl_no, 1, 10) as stl_no'), 'o.order_code', 'o.order_qty', DB::raw('CASE WHEN r.delivery_status = 0 THEN "Pending" WHEN r.delivery_status = 2 THEN "Partial" ELSE "Done" END as status_stage'))
             ->leftJoin('mr_style as s', 'r.style_id', 's.stl_id')
             ->leftJoin('mr_order_entry as o', 'r.order_id', 'o.order_id')
             ->where('r.delivery_status', '!=', 1)
@@ -1318,7 +1318,7 @@ class StoreIssueController extends Controller
                 return $item;
             });
             // dd($getItems);
-            $data['value'] = $getItems;
+            $data['value'] = collect($getItems)->toArray();
             $data['type'] = 'success';
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();

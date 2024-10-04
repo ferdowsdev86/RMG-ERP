@@ -66,7 +66,7 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        return $this->salaryDeduction();
+        // return $this->slaryjob();
 
         // return $this->_convertPlanSMV2NewStyle2();
         // $d = $this->attSyn->mbmLineDeviceSyn();
@@ -5562,7 +5562,7 @@ class TestXYZController extends Controller
     }
     public function slaryjob()
     {
-        $asId = 9881; //3123 // //2953 // 8529 // 16002 //15794;//9071; //3762;
+        $asId = 2978; //3123 // //2953 // 8529 // 16002 //15794;//9071; //3762;
         $year = 2024;
         $month = '09';
         $totalDay = 30;

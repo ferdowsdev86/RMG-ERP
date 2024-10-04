@@ -185,7 +185,7 @@
                             <p>হাজিরা বোনাস&nbsp;&nbsp;&nbsp;</p>
                             <p>প্রোডাকশন বোনাস&nbsp;&nbsp;&nbsp;</p>
                             @if(in_array($emp->as_unit_id, [1,4,5]) || $emp->iftar_adjust>0)
-                            <p>টিফিন / ডিনার @if($emp->iftar_adjust>0) / ইফতার @endif</p>
+                            <p>টিফিন / নাইট @if($emp->dinner_adjust>0) / ডিনার @endif @if($emp->iftar_adjust>0) / ইফতার @endif</p>
                             @endif
                             @if(in_array($emp->as_unit_id, [2]))
                             <p>টিফিন / নাইট / নৈশ</p>

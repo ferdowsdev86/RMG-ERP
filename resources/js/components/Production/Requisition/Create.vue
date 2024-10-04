@@ -198,6 +198,19 @@
                                             <label for="issueDate"> Requisition Date</label>
                                         </div>
                                     </div>
+                                    <div class="col-sm-2 pb-0">
+                                        <div class="form-group has-required has-float-label">
+                                            <div class="info-box1 has-float-text">
+                                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total" class="number fwb">
+                                                    {{ totalCalculate() }}
+                                                </a> 
+                                                <p>Total 
+                                                    <span v-if="fields.requisition_type == 2"> Yds</span>
+                                                    <span v-else>Roll</span>
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
                                     <div class='col-sm-2 pr0'>
                                         <div class="submit-invoice invoice-save-btn pull-right">
                                             <button type="button" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Save</button>
@@ -472,6 +485,8 @@
                 clr_list:[],
                 items:[],
                 errors:{},
+                total_yds: 0,
+                total_pcs: 0,
                 roll_info:{
                     checked: false,
                     description: '',
@@ -611,6 +626,9 @@
                     // console.log(response.data)
                     if(response.data.type === 'success'){
                         this.itemList = response.data.value;
+                        // this.itemList = Array.isArray(response.data.value) 
+                        //   ? response.data.value 
+                        //   : JSON.parse(JSON.stringify(response.data.value));
                         this.fields.ref_order_id = this.fields.order_id;
                         if(loadType == 'auto'){
                             this.setItemsAuto();
@@ -777,8 +795,8 @@
                             });
                         });
                     });
-                    console.log(this.fields.requisition_type)
-                    console.log(pcs)
+                    // console.log(this.fields.requisition_type)
+                    // console.log(pcs)
                     if(this.fields.requisition_type == 4 || this.fields.requisition_type == 3){
                         if(pcs == 0){
                             msg = 'Requisition Roll can not be null!';
@@ -822,11 +840,49 @@
                 this.shade_flag = true;
                 
             },
+
+            totalCalculate() {
+                let totalYds = 0;
+                let totalPcs = 0;
+                let data = Object.values(this.selectedItems);
+                data.forEach(itemData => {
+                    itemData.values.forEach(shrinkageData => {
+                        Object.values(shrinkageData.shrinkage_width).forEach(val => {
+                            if (parseFloat(val.qty) > 0) {
+                                totalYds += parseFloat(val.qty);
+                            }
+                            if (parseInt(val.pcs) > 0) {
+                                totalPcs += parseInt(val.pcs);
+                            }
+                        });
+                    });
+                });
+
+                // Return totalYds or totalPcs based on requisition type
+                return this.fields.requisition_type == 2 
+                ? totalYds.toFixed(2) 
+                : totalPcs;
+            }
+
         },
     };
 </script>
 
 <style scoped>
+.info-box1 {
+    margin-top: 0;
+}
+.info-box1 p {
+    top: -5px;
+}
+.info-box1 {
+    width: 100px;
+    border: 1px solid #d1d1d1;
+    border-radius: 5px;
+    padding: 5px;
+    text-align: center;
+    margin: 5px;
+}
 .fixed_making{
     height: calc(50vh);
     overflow: auto;

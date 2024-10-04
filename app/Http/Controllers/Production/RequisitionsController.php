@@ -121,7 +121,7 @@ class RequisitionsController extends Controller
                             $reqItem['shade'] = null;
                             if($request->requisition_type == 4){
                                 foreach ($shrinkWid['shade_data'] as $key => $shade) {
-                                    if($shade['pcs'] > 0){
+                                    if((int)$shade['pcs'] > 0){
                                         $totalReqQty += $shade['pcs'];
                                         $reqItem['shade'] = $shade['shade_name'];
                                         $reqItem['qty'] = $shade['pcs'];
@@ -132,12 +132,14 @@ class RequisitionsController extends Controller
                                     }  
                                 }
                             }elseif($request->requisition_type == 3){
-                                $totalReqQty += $shrinkWid['pcs'];
-                                $reqItem['qty'] = $shrinkWid['pcs'];
-                                $reqItem['total_require_qty'] = $shrinkWid['pcs'];
-                                $reqItem['available_qty'] = $shade['no_of_roll']??0;
-                                $reqItem['qty_seg'] = json_encode([]);
-                                $details[] = $reqItem;
+                                if((int)$shrinkWid['pcs'] > 0){
+                                    $totalReqQty += $shrinkWid['pcs'];
+                                    $reqItem['qty'] = $shrinkWid['pcs'];
+                                    $reqItem['total_require_qty'] = $shrinkWid['pcs'];
+                                    $reqItem['available_qty'] = $shade['no_of_roll']??0;
+                                    $reqItem['qty_seg'] = json_encode([]);
+                                    $details[] = $reqItem;
+                                }
                             }else{
                                 if((float)$shrinkWid['qty'] > 0){
                                     $totalReqQty += $shrinkWid['qty'];

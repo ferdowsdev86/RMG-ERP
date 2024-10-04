@@ -132,7 +132,7 @@ export default {
                     textAlign: 'center'
                 },
                 {
-                    title: "Requisition No",
+                    title: "Req. No",
                     type: "text",
                     key: "requisition_no",
                     isVisible: true,
@@ -168,6 +168,15 @@ export default {
                     textAlign: 'center',
                 },
                 {
+                    title: "Group Qty",
+                    type: "text",
+                    key: "order_qty",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'center',
+                },
+                {
                     title: "Buyer",
                     type: "text",
                     key: "buyer_name",
@@ -177,7 +186,7 @@ export default {
                     textAlign: 'center',
                 },
                 {
-                    title: "Requisition Date",
+                    title: "Req. Date",
                     type: "text",
                     key: "requisition_date",
                     isVisible: true,
@@ -221,7 +230,7 @@ export default {
                     textAlign: 'center',
                 },
                 {
-                    title: "Issue Qty",
+                    title: "Issue",
                     type: "text",
                     key: "issue_qty",
                     isVisible: true,

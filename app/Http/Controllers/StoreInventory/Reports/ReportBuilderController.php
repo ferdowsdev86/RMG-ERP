@@ -293,7 +293,7 @@ class ReportBuilderController extends Controller
         $query = DB::table("mbm_store_inventory.st_stocks as s")
                         ->select(
                             "hu.hr_unit_short_name as unit","o.mr_style_stl_id",
-                            "s.item_id", "i.item_name", "i.item_code", "i.mcat_id", "o.order_code as order", "c.clr_name as color",
+                            "s.item_id", "i.item_name", "i.item_code", "i.mcat_id", "o.order_code as order", 'o.order_qty', "c.clr_name as color",
                             "a.art_name as article", "by.b_shortname as buyer", "s.garment_qty", "s.thread_brand",
                             "u.measurement_short_name as uom", "s.item_type", "s.acc_type", "s.issued_stock",
                             's.order_id', 's.item_id', DB::raw('SUM(receive_qty) as receive_qty'), DB::raw('SUM(receive_stock) as receive_stock'),
@@ -316,6 +316,9 @@ class ReportBuilderController extends Controller
                         })
                         ->when(isset($input['order']),function($q) use ($input){
                             $q->where('s.order_id', "=", $input['order']);
+                        })
+                        ->when(isset($input['orders']) && count($input['orders']) > 0,function($q) use ($input){
+                            $q->whereIn('s.order_id', $input['orders']);
                         })
                         ->when(isset($input['category']),function($q) use ($input){
                             if($input['category'] == 1){
@@ -499,11 +502,12 @@ class ReportBuilderController extends Controller
         // dd($from_date, $to_date);
         $query = DB::table('mbm_store_inventory.st_issue_details as sid')
             ->leftJoin('mbm_store_inventory.st_issue as si','sid.issue_id', 'si.id')
+            ->leftJoin('mbm_store_inventory.st_requisition as sr','si.requisition_id', 'sr.id')
             ->leftJoin('mr_order_entry as o', 'sid.order_id', 'o.order_id')
             ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
-             ->selectRaw("s.stl_no,o.order_code,sid.qty, sid.stock,DATE_FORMAT(si.issue_date,'%d-%b-%y') as issue_date,
+             ->selectRaw("s.stl_no,o.order_code, o.order_qty,sid.qty, sid.stock,DATE_FORMAT(si.issue_date,'%d-%b-%y') as issue_date,
              CASE WHEN si.type = 1 THEN 'FABRIC' ELSE 'ACCESSORIES' END as category,
-             CONCAT(sid.order_id,'_',CONCAT(sid.item_id,'_',REPLACE(DATE_FORMAT(si.issue_date,'%d-%b-%y'),'-','_'))) as item_date, si.issue_no, sid.approved_consumption, sid.clr_id, si.created_by, sid.uom_id, sid.item_id, si.buyer_id, si.unit_id, si.id")
+             CONCAT(sid.order_id,'_',CONCAT(sid.item_id,'_',REPLACE(DATE_FORMAT(si.issue_date,'%d-%b-%y'),'-','_'))) as item_date, si.issue_no, sid.approved_consumption, sid.clr_id, si.created_by, sid.uom_id, sid.item_id, si.buyer_id, si.unit_id, si.id, sr.requisition_no, si.requisition_id")
             ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
                 $q->whereIn('si.unit_id', $input['unit']);
             })

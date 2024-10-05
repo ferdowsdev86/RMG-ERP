@@ -185,6 +185,9 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
     Route::get('style-wise-order-list/{stl_id}','CutPlanStatementController@order_list');
     Route::get('cut-plan-data/{orderId}','CutPlanStatementController@data');
 
+    Route::resource('cut-complete','CutCompleteController');
+    Route::get('cut-complete-data-list','CutCompleteController@dataTable');
+
     Route::resource('cut-plan','CutPlanController');
     Route::get('cut-plan-statement/{id}','CutPlanController@markerStatement');
     Route::get('cut-plan-statement-list/{id}','CutPlanController@statementList');

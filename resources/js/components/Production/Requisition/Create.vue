@@ -200,7 +200,7 @@
                                     </div>
                                     <div class="col-sm-2 pb-0">
                                         <div class="form-group has-required has-float-label">
-                                            <!-- <div class="info-box1 has-float-text">
+                                            <div class="info-box1 has-float-text">
                                                 <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total" class="number fwb">
                                                     {{ totalCalculate() }}
                                                 </a> 
@@ -208,7 +208,7 @@
                                                     <span v-if="fields.requisition_type == 2"> Yds</span>
                                                     <span v-else>Roll</span>
                                                 </p>
-                                            </div> -->
+                                            </div>
                                         </div>
                                     </div>
                                     <div class='col-sm-2 pr0'>
@@ -842,11 +842,11 @@
             },
 
             totalCalculate() {
-                /*let totalYds = 0;
+                let totalYds = 0;
                 let totalPcs = 0;
                 let data = Object.values(this.selectedItems);
                 data.forEach(itemData => {
-                    itemData.values.forEach(shrinkageData => {
+                    Object.values(itemData.values).forEach(shrinkageData => {
                         Object.values(shrinkageData.shrinkage_width).forEach(val => {
                             if (parseFloat(val.qty) > 0) {
                                 totalYds += parseFloat(val.qty);
@@ -861,7 +861,7 @@
                 // Return totalYds or totalPcs based on requisition type
                 return this.fields.requisition_type == 2 
                 ? totalYds.toFixed(2) 
-                : totalPcs;*/
+                : totalPcs;
             }
 
         },

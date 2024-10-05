@@ -994,6 +994,7 @@ class StoreReturnController extends Controller
                                 'issue_id' => $issueId,
                                 'order_id' => $request->order_id,
                                 'item_id' => $value['item_id'],
+                                'clr_id' => $value['clr_id']??null,
                                 'uom_id' => $value['uom_id'],
                                 'stock_qty' => $value['issue_stock'],
                                 'leftover_qty' => $value['issue_leftover'],

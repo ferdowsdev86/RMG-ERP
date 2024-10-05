@@ -1162,7 +1162,7 @@ export default {
             selectdFileData:[],
             amend_reason:['New','Increase','Decrease','Others','Cancel'],
             credit_report:['Yes','No'],
-            periods:['0','30','90','120','180','360'],
+            periods:['0','30','60','90','120','150','180','360'],
             items:[],
             suppliers:[],
             pi_list:[],

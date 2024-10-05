@@ -255,8 +255,7 @@
                             <div class="col-md-9 text-right p-0" style="display: flex;justify-content: end;">
                                 <div class="form-group has-float-label has-required mr-2">
                                     <input type="date" class="form-control bg-white font-weight-bold text-right"
-                                        style="width:100px;" id="laysheet_date" v-model="fields.laysheet_date" readonly
-                                        autocomplete="off" />
+                                        style="width:100px;" id="laysheet_date" v-model="fields.laysheet_date"  />
                                     <label for="laysheet_date">Date</label>
                                 </div>
                                 <div class="form-group has-float-label has-required mr-2">

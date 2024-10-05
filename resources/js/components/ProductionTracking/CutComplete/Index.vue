@@ -337,14 +337,14 @@
                             orderable: true,
                             textAlign: "center",
                         },
-                        // {
-                        //     title: "Color Qty",
-                        //     type: "text",
-                        //     key: "clr_qty",
-                        //     isVisible: true,
-                        //     orderable: true,
-                        //     textAlign: "center",
-                        // },
+                        {
+                            title: "Cut Qty",
+                            type: "text",
+                            key: "cut_qty",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign: "center",
+                        },
                         {
                             title: "Delivery Date",
                             type: "text",

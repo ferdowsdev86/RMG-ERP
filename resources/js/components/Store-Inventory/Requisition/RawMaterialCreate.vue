@@ -150,6 +150,14 @@
                                             <label for="issueDate"> Requisition Date</label>
                                         </div>
                                     </div>
+                                    <!-- <div class="col-sm-2 pb-0">
+                                        <div class="form-group has-required has-float-label">
+                                            <div class="info-box1 has-float-text">
+                                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Yds" class="number fwb">{{ total_yds }}</a> 
+                                                <p >Total Yds</p>
+                                            </div>
+                                        </div>
+                                    </div> -->
                                     <div class='col-sm-2 pr0'>
                                         <div class="submit-invoice invoice-save-btn pull-right">
                                             <button type="button" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Save</button>
@@ -288,6 +296,7 @@
                 clr_list:[],
                 items:[],
                 errors:{},
+                total_yds: 0,
                 fields:{
                     unit_id:"",
                     order_id:"",

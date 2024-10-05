@@ -27,7 +27,10 @@
             <div class="panel-heading">
                 <div class="row">
                     <div class="col-2">Issue Details</div>
-                    <div class="col-10">
+                    <div class="col-2">
+                        <a class="btn btn-xs btn-outline-success" @click="onClickRollDetails()"><i class="fa fa-list"></i> Roll info</a>
+                    </div>
+                    <div class="col-8">
                         <p class="text-center"><b>Requisition For - {{ attributes.requisition.requisition_category }}, {{ attributes.requisition.requisition_item }}</b></p>
                     </div>
                 </div>
@@ -214,10 +217,12 @@
                             <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report" >
                             <i class="las la-chevron-left"></i>
                             </a>
-                            <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Choose Item </h5>
+                            <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Requisition Info </h5>
                         </div>
                         <div class="col-4 p-0 text-center">
-                             
+                             <button type="button" class="btn btn-sm btn-primary hidden-print" @click="printReport()" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report" >
+                                      <i class="las la-print"></i>
+                                  </button>
                         </div>
                         <div class="col-md-4 d-flex justify-content-end">
                             <!-- <div class="icon-input">
@@ -238,48 +243,73 @@
                         <div v-if="itemLoading" class="animationLoading">
                             <div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div>
                         </div>
-                        <div v-else class="item_section">
+                        <div v-else class="item_section" id="printArea">
                             <div class="panel">
                                 <div class="panel-body pl-0 pr-0">
-                                    <div class="table-responsive"  style="max-height: calc(100vh - 190px)">
-                                    <table class="table table-bordered table-fixed table-head table-quick" id="itemList" style= "width:100%">
-                                        <thead>
-                                            <tr class="text-center sticky-top active">
-                                                <th style= " width:2% !important">
-                                                    <!-- <div class="custom-control custom-checkbox custom-control-inline move-checkbox" >
-                                                        <input type="checkbox" class="custom-control-input" :id="'itemAll'" v-model="fields.all_checked" @input="allChecked()">
-                                                        <label class="custom-control-label control-labelbox" :for="'itemAll'" ></label>
-                                                    </div> -->
-                                               </th>
-                                                <th class="vertical-align" style= " width:6% !important">Item Name</th>
-                                                
-                                                <th class="vertical-align" style= " width:6% !important">Article</th>
-                                                <th class="vertical-align" style= " width:6% !important">Consumption</th>
-                                                <th class="vertical-align" style= " width:6% !important">UOM </th>
-                                            </tr>
-                                        </thead>
-
-                                        <tbody class="xyz-body">
-                                            <tr v-for="(item, f) in itemList" :key="f" class="">
-                                                <td class="text-center">
-                                                    <template >
-                                                        <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                            <input type="checkbox" class="custom-control-input" :id="'item-'+f" v-model="selectedItems" :value="item">
-                                                            <label class="custom-control-label control-labelbox" :for="'item-'+f"></label>
-                                                        </div>
-                                                    </template>
-                                                </td>
-                                                
-                                                <td> {{ item.item_name }}</td>
-                                                <td> {{ item.art_name }}</td>
-                                                <td> {{ item.pi_consumption }}</td>
-                                                <td> {{ item.uom_name }}</td>
-                                            </tr>
-                                            <tr v-if="itemList.length === 0" >
-                                                <td colspan="6"> <h4 class="text-center"> No item found! </h4></td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
+                                    <div class="headline">
+                                        <h4>Requisition - {{ attributes.requisition.requisition_no }}, Order - {{ attributes.requisition.order_code }}, Requisition Qty - {{ attributes.requisition.requisition_qty }}, Group Qty - {{ attributes.requisition.group_qty }}</h4>
+                                    </div>
+                                    <hr>
+                                    <div class="panel" v-for="details in attributes.requisition.details">
+                                        <div class="panel-headline">
+                                            <table class="table table-bordered table-fixed table-head table-quick mb-0" id="itemList" style= "width:100%">
+                                                <tr>
+                                                    <th width="50%">Color</th>
+                                                    <th width="10%">Garment Qty</th>
+                                                    <th width="10%">Required Roll</th>
+                                                    <th width="10%">Required Qty</th>
+                                                    <th width="10%">Shrinkage</th>
+                                                    <th width="10%">Width</th>
+                                                    <th width="10%">Partial Issue</th>
+                                                </tr>
+                                                <tr>
+                                                    <td>{{ details.description }}</td>
+                                                    <td>{{ details.garment_qty }}</td>
+                                                    <td>{{ details.roll_qty }}</td>
+                                                    <td>{{ details.total_require_qty }}</td>
+                                                    <td>SG#{{ details.shrinkage }}</td>
+                                                    <td>W#{{ details.width }}</td>
+                                                    <td>{{ details.already_issue }}</td>
+                                                </tr>
+                                            </table>
+                                        </div>
+                                        <div class="panel-body table-responsive p-0">
+                                            <table class="table table-bordered table-fixed table-head table-quick mb-0" id="itemList" style= "width:100%">
+                                                <thead>
+                                                    <tr>
+                                                        <th width="10%">Cutting request</th>
+                                                        <th width="30%">Roll</th>
+                                                        <th width="10%">Shrinkage</th>
+                                                        <th width="10%">Width</th>
+                                                        <th width="10%">Shade</th>
+                                                        <th width="10%">Qty</th>
+                                                        <th width="10%">BIn</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr v-for="roll in details.inventory_roll">
+                                                        
+                                                        <td>{{ roll.cutting_selected }}</td>
+                                                        <td>{{ roll.roll }}</td>
+                                                        <td>{{ roll.shrinkage_group }}</td>
+                                                        <td>{{ roll.fab_width }}</td>
+                                                        <td>{{ roll.shade }}</td>
+                                                        <td>{{ roll.remaining_qty }}</td>
+                                                        <td>Inventory</td>
+                                                    </tr>
+                                                    <tr v-for="roll in details.stock_roll">
+                                                        
+                                                        <td>{{ roll.roll }}</td>
+                                                        <td>{{ roll.shrinkage_group }}</td>
+                                                        <td>{{ roll.fab_width }}</td>
+                                                        <td>{{ roll.shade }}</td>
+                                                        <td>{{ roll.remaining_qty }}</td>
+                                                        <td>{{ roll.cutting_selected }}</td>
+                                                        <td>Stock</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -296,10 +326,6 @@
                         
                     </div>
                   <div class="inner_buttons">
-
-                    <button class=" btn btn-sm btn-outline-success confirm-disbursed" id="modal_data" type="submit" tabindex="0" @click="selectedOk">
-                     <i class="las la-check"></i> Done
-                    </button>
                     <a class=" prev_btn btn btn-outline-danger btn-sm" data-toggle="tooltip" data-dismiss="modal"><i class="las la-times"></i> Cancel </a>
 
                   </div>
@@ -329,6 +355,7 @@
                                             <th>Shade</th>
                                             <th>Qty</th>
                                             <th>Remaining</th>
+                                            <th>Cutting request</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -342,9 +369,10 @@
                                             <td>{{ roll.shade }}</td>
                                             <td>{{ roll.qty }}</td>
                                             <td>{{ roll.remaining_qty }}</td>
+                                            <td>{{ roll.cutting_selected }}</td>
                                         </tr>
                                         <tr v-if="roll_info.data.length === 0">
-                                            <td colspan="7" class="text-center">No roll found!</td>
+                                            <td colspan="8" class="text-center">No roll found!</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -818,7 +846,20 @@
                 this.fields.stl_no = '';
                 this.fields.style_id = '';
                 this.req_flag = false;
-            }
+            },
+            onClickRollDetails(){
+                this.itemLoading = false
+                $("#right_modal_common").modal('show');
+            },
+            printReport(){
+                var base_url = window.location.origin;
+                var print = new SimplePrint({
+                    styles: [
+                        base_url + "/assets/css/print/production/bundle_slip2.css",
+                    ],
+                });
+                print.render(document.getElementById("printArea"));
+            },
         },
     };
 </script>

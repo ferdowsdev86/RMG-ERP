@@ -45,12 +45,13 @@
                                 <thead class="bg-primary">
                                     <tr class="text-center">
                                         <th>SL</th>
+                                        <th>Requisition&nbsp;No</th>
                                         <th>&nbsp;&nbsp;Issue&nbsp;No&nbsp;&nbsp;</th>
                                         <th>Unit</th>
                                         <th>Buyer</th>
                                         <th>Style</th>
                                         <th>Order</th>
-                                        <!-- <th>Category</th> -->
+                                        <th>Order&nbsp;Qty</th>
                                         <th>Item</th>
                                         <th>Color</th>
                                         <th>UOM</th>
@@ -62,11 +63,14 @@
                                 </thead>
                                 <tbody>
                                     <template v-if="data.values.lenght === 0">
-                                        <tr><td colspan="9" class="text-center text-danger"><b>No Data Found</b></td></tr>
+                                        <tr><td colspan="11" class="text-center text-danger"><b>No Data Found</b></td></tr>
                                     </template>
                                     <template v-else>
                                         <tr v-for="(item,i) in data.values" :key="i">
                                             <td class="text-center">{{ i+1 }}</td>
+                                            <td class="text-center">
+                                                <a target="_blank" :href="base_url+'/store_inventory/requisition/requisition-operation/'+item.requisition_id+'?send=requisition'">{{ item.requisition_no }}</a>
+                                            </td>
                                             <td class="text-center">
                                                 <a target="_blank" :href="base_url+'/store_inventory/store-issue/'+item.id+'?send=issue'">{{ item.issue_no }}</a>
                                             </td>
@@ -74,7 +78,7 @@
                                             <td class="text-center">{{ item.b_name }}</td>
                                             <td class="text-center">{{ item.stl_no }}</td>
                                             <td class="text-center">{{ item.order_code }}</td>
-                                            <!-- <td class="text-center">{{ item.category }}</td> -->
+                                            <td class="text-center">{{ item.order_qty }}</td>
                                             <td class="text-center">{{ item.item_name }}</td>
                                             <td class="text-center">{{ item.clr_name }}</td>
                                             <td class="text-center">{{ item.uom }}</td>

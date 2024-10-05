@@ -246,15 +246,16 @@
                                         <th class="capitalize cursor-pointer text-center" width="50">
                                             <input type="checkbox" id="check_all" v-model="isCheckAll" style="width:20px; height: 20px;" @click="checkAll($event)">
                                         </th>
-                                        <th class="vertical-align" width="80">
-                                            Sup&nbsp;Roll
-                                        </th>
+                                        
                                         <th class="vertical-align" width="120">
                                             <!-- <v-select v-model="search.rolls" @input="onChangeSearch()" multiple :options="result.rollList" :reduce="item=>item" id="factory_rolls" placeholder="Roll"></v-select> -->
                                             <b :class="search.rolls != null && search.rolls.length > 0?'text-success':'text-default'">
                                                 Roll
                                                 <i @click="toggleFilterModal('rolls', result.rollList, $event)" class="las la-filter f-16"></i>
                                             </b>
+                                        </th>
+                                        <th class="vertical-align" width="80">
+                                            Sup&nbsp;Roll
                                         </th>
                                         <th class="vertical-align" width="120">
                                             <!-- <v-select v-model="search.orders" @input="onChangeSearch()" multiple :options="result.orderList" :reduce="item=>item" id="orders" placeholder="Order"></v-select> -->
@@ -330,8 +331,8 @@
                                             <td class="text-center">
                                                 <input v-if="roll.is_bin === 'No'" type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.roll_no" @change="onChangeRoll($event, roll)" style="width:20px; height: 20px;">
                                             </td>
-                                            <td class="text-center">{{ roll.sup_roll_no }}</td>
                                             <td class="text-center">{{ roll.roll_no }}</td>
+                                            <td class="text-center">{{ roll.sup_roll_no }}</td>
                                             <td class="text-center">{{ roll.order_no }}</td>
                                             <td class="text-center">{{ roll.shrinkage_group }}</td>
                                             <td class="text-center">{{ roll.shade }}</td>

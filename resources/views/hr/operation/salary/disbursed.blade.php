@@ -483,6 +483,7 @@
                                             <font style="color:hotpink">{{ eng_to_bn(number_format($emp->night_adjust,2)) }}</font>
                                         </span>
                                     </p>
+                                    @if((in_array($emp->as_unit_id, [1,4,5,9,10]) && $emp->dinner_adjust > 0) || !in_array($emp->as_unit_id, [1,4,5,9,10]))
                                     <p style="margin:0;padding:0">
                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">
                                         @if(in_array($emp->as_unit_id, [1,4,5,9,10]))
@@ -496,6 +497,7 @@
                                             <font style="color:hotpink">{{ eng_to_bn(number_format($emp->dinner_adjust,2)) }}</font>
                                         </span>
                                     </p>
+                                    @endif
                                     @if($emp->iftar_adjust > 0)
                                     <p style="margin:0;padding:0">
                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">
@@ -511,7 +513,7 @@
                                     <p style="margin:0;padding:0">
 
                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">
-                                            বেতন/সমন্বয় 
+                                            বেতন/সমন্বয়/অন্যান্য
                                             @if(isset($salaryAdjust[$emp->as_id][2]))
                                                 ( {!! eng_to_bn($salaryAdjust[$emp->as_id][2]->days??'') !!})
                                             @endif

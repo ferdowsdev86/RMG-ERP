@@ -29,6 +29,7 @@ class CutCompleteController extends Controller
         // ->join('mr_purchase_order as po','c.clr_id','po.clr_id')
         ->selectRaw("o.order_id,o.order_code,o.order_qty,o.order_delivery_date,s.stl_no,b.b_name,c.clr_id,
         CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name, ' (', c.clr_addt_name, ')') ELSE c.clr_name END as clr_name,
+        (SELECT SUM(prod_qty) FROM daily_productions as dp WHERE dp.order_id = o.order_id AND dp.clr_id = c.clr_id AND mr_operation_type_id = 1) as cut_qty,
        (
             CASE
                 WHEN EXISTS (

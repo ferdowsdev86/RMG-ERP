@@ -66,7 +66,7 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        // return $this->slaryjob();
+        return $this->aqlBillCheck();
 
         // return $this->_convertPlanSMV2NewStyle2();
         // $d = $this->attSyn->mbmLineDeviceSyn();
@@ -1430,18 +1430,18 @@ class TestXYZController extends Controller
     }
     public function aqlBillCheck()
     {
-        $date = '2024-08-';
+        $date = '2024-09-';
         $data = [];
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2024-08-01', '2024-08-31'])
-            ->where('bill_type', 1)
+            ->whereBetween('bill_date', ['2024-09-01', '2024-09-30'])
+            ->where('bill_type', 5)
             ->get()
             ->keyBy('asdate')
             ->toArray();
         
-        for ($i=01; $i <= 31; $i++) { 
+        for ($i=01; $i <= 30; $i++) { 
             $day = date('Y-m-d', strtotime($date.$i));
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
             $getatt = DB::table('hr_attendance_aql AS m')
@@ -1453,7 +1453,7 @@ class TestXYZController extends Controller
             //     $q->on('s.hr_shift_code', 'm.hr_shift_code');
             // })
             ->where('m.in_date', $day)
-            ->where('m.out_time', '<=', $addEndDate.' 01:00:00')
+            // ->where('m.out_time', '>', $addEndDate.' 00:59:59')
             ->where('m.out_time', '>', $day.' 23:59:59')
             // ->where('m.out_time', '<=', $day.' 23:59:59')
             ->where('m.shift_start', '=', $day.' 09:00:00')
@@ -1467,14 +1467,14 @@ class TestXYZController extends Controller
             ->toArray();
             //return $getatt;
             foreach ($getatt as $att) {
-                if(!isset($getBill[$att->in_date.$att->as_id]) || (isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type != 1)){
+                if(!isset($getBill[$att->in_date.$att->as_id]) || (isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type != 5)){
 
                     $data[] = $att;
                     $insert[] = [
                         'as_id' => $att->as_id,
                         'bill_date' => $att->in_date,
-                        'bill_type' => 1,
-                        'amount' => 35,  // 20/35
+                        'bill_type' => 5,
+                        'amount' => 100,  // 30/45
                         'pay_status' => 0
                     ];
                 
@@ -1483,7 +1483,7 @@ class TestXYZController extends Controller
             }
 
         }
-        // dd($data);
+        dd($data);
         if(count($insert) > 0){
             $chunk = collect($insert)->chunk(200);
             foreach ($chunk as $key => $n) {        
@@ -4510,271 +4510,7 @@ class TestXYZController extends Controller
     {
         $month = 9;
         $year = 2024;
-        $data = array(
-            0 => array('associate_id' => '13H102596N', 'amount' => '300'),
-            1 => array('associate_id' => '18J103827N', 'amount' => '300'),
-            2 => array('associate_id' => '08G000288A', 'amount' => '300'),
-            3 => array('associate_id' => '08K102622N', 'amount' => '300'),
-            4 => array('associate_id' => '20M108421N', 'amount' => '300'),
-            5 => array('associate_id' => '19M075113L', 'amount' => '300'),
-            6 => array('associate_id' => '20L501025O', 'amount' => '300'),
-            7 => array('associate_id' => '20K500938O', 'amount' => '300'),
-            8 => array('associate_id' => '20J500979O', 'amount' => '300'),
-            9 => array('associate_id' => '15K102672N', 'amount' => '300'),
-            10 => array('associate_id' => '21F112579N', 'amount' => '300'),
-            11 => array('associate_id' => '97H102624N', 'amount' => '300'),
-            12 => array('associate_id' => '16G500707O', 'amount' => '300'),
-            13 => array('associate_id' => '18C104110N', 'amount' => '300'),
-            14 => array('associate_id' => '08H102615N', 'amount' => '300'),
-            15 => array('associate_id' => '16G102668N', 'amount' => '300'),
-            16 => array('associate_id' => '14L075069L', 'amount' => '300'),
-            17 => array('associate_id' => '14L102604N', 'amount' => '300'),
-            18 => array('associate_id' => '11M103152N', 'amount' => '300'),
-            19 => array('associate_id' => '11M500538O', 'amount' => '300'),
-            20 => array('associate_id' => '21D000577A', 'amount' => '300'),
-            21 => array('associate_id' => '14L102584N', 'amount' => '300'),
-            22 => array('associate_id' => '21A055054J', 'amount' => '300'),
-            23 => array('associate_id' => '21B501179O', 'amount' => '300'),
-            24 => array('associate_id' => '16E104630N', 'amount' => '300'),
-            25 => array('associate_id' => '21C111162N', 'amount' => '300'),
-            26 => array('associate_id' => '21C110880N', 'amount' => '300'),
-            27 => array('associate_id' => '19F103209N', 'amount' => '300'),
-            28 => array('associate_id' => '17L105830N', 'amount' => '300'),
-            29 => array('associate_id' => '17J500684O', 'amount' => '300'),
-            30 => array('associate_id' => '17K102662N', 'amount' => '300'),
-            31 => array('associate_id' => '21K116019N', 'amount' => '300'),
-            32 => array('associate_id' => '23E123568N', 'amount' => '300'),
-            33 => array('associate_id' => '20L107880N', 'amount' => '300'),
-            34 => array('associate_id' => '21D501433O', 'amount' => '300'),
-            35 => array('associate_id' => '24J075345L', 'amount' => '300'),
-            36 => array('associate_id' => '17K102998N', 'amount' => '300'),
-            37 => array('associate_id' => '24G127300N', 'amount' => '300'),
-            38 => array('associate_id' => '24J128138N', 'amount' => '300'),
-            39 => array('associate_id' => '24J075348L', 'amount' => '300'),
-            40 => array('associate_id' => '24G040015G', 'amount' => '500'),
-            41 => array('associate_id' => '14K105643N', 'amount' => '300'),
-            42 => array('associate_id' => '24G127299N', 'amount' => '300'),
-            43 => array('associate_id' => '21E112345N', 'amount' => '300'),
-            44 => array('associate_id' => '19D103658N', 'amount' => '300'),
-            45 => array('associate_id' => '13L075061L', 'amount' => '300'),
-            46 => array('associate_id' => '24J128079N', 'amount' => '300'),
-            47 => array('associate_id' => '24G127016N', 'amount' => '300'),
-            48 => array('associate_id' => '23H503060O', 'amount' => '300'),
-            49 => array('associate_id' => '18B075090L', 'amount' => '300'),
-            50 => array('associate_id' => '22F075230L', 'amount' => '300'),
-            51 => array('associate_id' => '24E126408N', 'amount' => '300'),
-            52 => array('associate_id' => '24G075328L', 'amount' => '300'),
-            53 => array('associate_id' => '23J124432N', 'amount' => '300'),
-            54 => array('associate_id' => '23K055106J', 'amount' => '300'),
-            55 => array('associate_id' => '08K102623N', 'amount' => '300'),
-            56 => array('associate_id' => '23K124802N', 'amount' => '300'),
-            57 => array('associate_id' => '24C503349O', 'amount' => '300'),
-            58 => array('associate_id' => '09L500780O', 'amount' => '300'),
-            59 => array('associate_id' => '24G503533O', 'amount' => '300'),
-            60 => array('associate_id' => '11A102613N', 'amount' => '500'),
-            61 => array('associate_id' => '08H075054L', 'amount' => '300'),
-            62 => array('associate_id' => '23K124779N', 'amount' => '300'),
-            63 => array('associate_id' => '24A045092I', 'amount' => '300'),
-            64 => array('associate_id' => '18B000376A', 'amount' => '300'),
-            65 => array('associate_id' => '17K500413O', 'amount' => '300'),
-            66 => array('associate_id' => '23C502880O', 'amount' => '300'),
-            67 => array('associate_id' => '23K124863N', 'amount' => '300'),
-            68 => array('associate_id' => '24A125378N', 'amount' => '300'),
-            69 => array('associate_id' => '22K121967N', 'amount' => '300'),
-            70 => array('associate_id' => '22K121823N', 'amount' => '300'),
-            71 => array('associate_id' => '22K121663N', 'amount' => '300'),
-            72 => array('associate_id' => '08H090023M', 'amount' => '300'),
-            73 => array('associate_id' => '09D055021J', 'amount' => '300'),
-            74 => array('associate_id' => '11B102610N', 'amount' => '300'),
-            75 => array('associate_id' => '08K500784O', 'amount' => '300'),
-            76 => array('associate_id' => '23K055104J', 'amount' => '300'),
-            77 => array('associate_id' => '22K502720O', 'amount' => '300'),
-            78 => array('associate_id' => '22J075242L', 'amount' => '300'),
-            79 => array('associate_id' => '21F501650O', 'amount' => '300'),
-            80 => array('associate_id' => '22B075209L', 'amount' => '300'),
-            81 => array('associate_id' => '14D090016M', 'amount' => '300'),
-            82 => array('associate_id' => '14K500523O', 'amount' => '300'),
-            83 => array('associate_id' => '22J121042N', 'amount' => '300'),
-            84 => array('associate_id' => '12M103159N', 'amount' => '300'),
-            85 => array('associate_id' => '22A075200L', 'amount' => '300'),
-            86 => array('associate_id' => '23B122556N', 'amount' => '300'),
-            87 => array('associate_id' => '19F105732N', 'amount' => '300'),
-            88 => array('associate_id' => '19L500964O', 'amount' => '300'),
-            89 => array('associate_id' => '19K107624N', 'amount' => '300'),
-            90 => array('associate_id' => '17J500416O', 'amount' => '300'),
-            91 => array('associate_id' => '12F999904Q', 'amount' => '300'),
-            92 => array('associate_id' => '22M502784O', 'amount' => '300'),
-            93 => array('associate_id' => '23H123892N', 'amount' => '300'),
-            94 => array('associate_id' => '22H120466N', 'amount' => '300'),
-            95 => array('associate_id' => '21H115021N', 'amount' => '300'),
-            96 => array('associate_id' => '18A075065L', 'amount' => '300'),
-            97 => array('associate_id' => '23J075289L', 'amount' => '300'),
-            98 => array('associate_id' => '21H115018N', 'amount' => '300'),
-            99 => array('associate_id' => '18A075056L', 'amount' => '300'),
-            100 => array('associate_id' => '23C502881O', 'amount' => '300'),
-            101 => array('associate_id' => '22M502788O', 'amount' => '300'),
-            102 => array('associate_id' => '17M102658N', 'amount' => '300'),
-            103 => array('associate_id' => '21K116344N', 'amount' => '300'),
-            104 => array('associate_id' => '13D102619N', 'amount' => '300'),
-            105 => array('associate_id' => '21A075127L', 'amount' => '300'),
-            106 => array('associate_id' => '21B501247O', 'amount' => '300'),
-            107 => array('associate_id' => '21B501271O', 'amount' => '300'),
-            108 => array('associate_id' => '22D118634N', 'amount' => '300'),
-            109 => array('associate_id' => '23M075308L', 'amount' => '300'),
-            110 => array('associate_id' => '21B501275O', 'amount' => '300'),
-            111 => array('associate_id' => '17D000380A', 'amount' => '300'),
-            112 => array('associate_id' => '20L501053O', 'amount' => '500'),
-            113 => array('associate_id' => '21K116180N', 'amount' => '300'),
-            114 => array('associate_id' => '14J500410O', 'amount' => '300'),
-            115 => array('associate_id' => '19J500554O', 'amount' => '500'),
-            116 => array('associate_id' => '18C500721O', 'amount' => '300'),
-            117 => array('associate_id' => '21K116018N', 'amount' => '300'),
-            118 => array('associate_id' => '19F500384O', 'amount' => '300'),
-            119 => array('associate_id' => '21E112351N', 'amount' => '300'),
-            120 => array('associate_id' => '24F075325L', 'amount' => '300'),
-            121 => array('associate_id' => '11C075066L', 'amount' => '300'),
-            122 => array('associate_id' => '12A999911Q', 'amount' => '300'),
-            123 => array('associate_id' => '11A500540O', 'amount' => '300'),
-            124 => array('associate_id' => '11B500534O', 'amount' => '300'),
-            125 => array('associate_id' => '22A075201L', 'amount' => '300'),
-            126 => array('associate_id' => '20K107270N', 'amount' => '300'),
-            127 => array('associate_id' => '11L075062L', 'amount' => '300'),
-            128 => array('associate_id' => '11B090018M', 'amount' => '300'),
-            129 => array('associate_id' => '92F105827N', 'amount' => '300'),
-            130 => array('associate_id' => '23C055087J', 'amount' => '300'),
-            131 => array('associate_id' => '23E000821A', 'amount' => '300'),
-            132 => array('associate_id' => '16C104574N', 'amount' => '300'),
-            133 => array('associate_id' => '18D065139K', 'amount' => '300'),
-            134 => array('associate_id' => '12L103151N', 'amount' => '300'),
-            135 => array('associate_id' => '17M500594O', 'amount' => '300'),
-            136 => array('associate_id' => '15C090015M', 'amount' => '300'),
-            137 => array('associate_id' => '15H500339O', 'amount' => '300'),
-            138 => array('associate_id' => '21E112346N', 'amount' => '300'),
-            139 => array('associate_id' => '22H502533O', 'amount' => '300'),
-            140 => array('associate_id' => '19K500804O', 'amount' => '300'),
-            141 => array('associate_id' => '20M501107O', 'amount' => '300'),
-            142 => array('associate_id' => '23J124426N', 'amount' => '300'),
-            143 => array('associate_id' => '09M500541O', 'amount' => '300'),
-            144 => array('associate_id' => '09A500580O', 'amount' => '300'),
-            145 => array('associate_id' => '08K500564O', 'amount' => '300'),
-            146 => array('associate_id' => '18F500625O', 'amount' => '300'),
-            147 => array('associate_id' => '18F500652O', 'amount' => '300'),
-            148 => array('associate_id' => '17G500602O', 'amount' => '300'),
-            149 => array('associate_id' => '21F112476N', 'amount' => '300'),
-            150 => array('associate_id' => '24G503552O', 'amount' => '300'),
-            151 => array('associate_id' => '22E065312K', 'amount' => '300'),
-            152 => array('associate_id' => '24E126466N', 'amount' => '300'),
-            153 => array('associate_id' => '09M103150N', 'amount' => '300'),
-            154 => array('associate_id' => '09C065110K', 'amount' => '300'),
-            155 => array('associate_id' => '16K500417O', 'amount' => '300'),
-            156 => array('associate_id' => '15M104395N', 'amount' => '300'),
-            157 => array('associate_id' => '23E045077I', 'amount' => '500'),
-            158 => array('associate_id' => '21M502172O', 'amount' => '300'),
-            159 => array('associate_id' => '23L125233N', 'amount' => '300'),
-            160 => array('associate_id' => '22A502205O', 'amount' => '300'),
-            161 => array('associate_id' => '22E119224N', 'amount' => '300'),
-            162 => array('associate_id' => '23E123313N', 'amount' => '300'),
-            163 => array('associate_id' => '23H503034O', 'amount' => '300'),
-            164 => array('associate_id' => '22J502658O', 'amount' => '300'),
-            165 => array('associate_id' => '21F501651O', 'amount' => '300'),
-            166 => array('associate_id' => '13E102599N', 'amount' => '300'),
-            167 => array('associate_id' => '21E501568O', 'amount' => '500'),
-            168 => array('associate_id' => '23H123916N', 'amount' => '300'),
-            169 => array('associate_id' => '21A109218N', 'amount' => '300'),
-            170 => array('associate_id' => '14J102588N', 'amount' => '300'),
-            171 => array('associate_id' => '20K500930O', 'amount' => '500'),
-            172 => array('associate_id' => '24E503442O', 'amount' => '300'),
-            173 => array('associate_id' => '15H102669N', 'amount' => '300'),
-            174 => array('associate_id' => '14C075060L', 'amount' => '300'),
-            175 => array('associate_id' => '18A500340O', 'amount' => '300'),
-            176 => array('associate_id' => '15K065112K', 'amount' => '300'),
-            177 => array('associate_id' => '21J115707N', 'amount' => '300'),
-            178 => array('associate_id' => '19L107588N', 'amount' => '300'),
-            179 => array('associate_id' => '16J500470O', 'amount' => '300'),
-            180 => array('associate_id' => '19J102686N', 'amount' => '300'),
-            181 => array('associate_id' => '21E501567O', 'amount' => '300'),
-            182 => array('associate_id' => '23A075262L', 'amount' => '300'),
-            183 => array('associate_id' => '17G500687O', 'amount' => '300'),
-            184 => array('associate_id' => '20L075118L', 'amount' => '300'),
-            185 => array('associate_id' => '23J503138O', 'amount' => '300'),
-            186 => array('associate_id' => '19J500333O', 'amount' => '300'),
-            187 => array('associate_id' => '15A065111K', 'amount' => '300'),
-            188 => array('associate_id' => '21L116587N', 'amount' => '300'),
-            189 => array('associate_id' => '16D103155N', 'amount' => '300'),
-            190 => array('associate_id' => '16B500765O', 'amount' => '300'),
-            191 => array('associate_id' => '14M108069N', 'amount' => '300'),
-            192 => array('associate_id' => '20L501058O', 'amount' => '300'),
-            193 => array('associate_id' => '22C118370N', 'amount' => '300'),
-            194 => array('associate_id' => '22A075203L', 'amount' => '300'),
-            195 => array('associate_id' => '19F102887N', 'amount' => '300'),
-            196 => array('associate_id' => '22A075202L', 'amount' => '300'),
-            197 => array('associate_id' => '21B045046I', 'amount' => '300'),
-            198 => array('associate_id' => '23H503028O', 'amount' => '300'),
-            199 => array('associate_id' => '10L065103K', 'amount' => '300'),
-            200 => array('associate_id' => '21L116905N', 'amount' => '300'),
-            201 => array('associate_id' => '21B501276O', 'amount' => '300'),
-            202 => array('associate_id' => '17H000301A', 'amount' => '300'),
-            203 => array('associate_id' => '21H075183L', 'amount' => '300'),
-            204 => array('associate_id' => '19K500571O', 'amount' => '500'),
-            205 => array('associate_id' => '12M500785O', 'amount' => '300'),
-            206 => array('associate_id' => '23H123874N', 'amount' => '300'),
-            207 => array('associate_id' => '16G000375A', 'amount' => '300'),
-            208 => array('associate_id' => '20K107274N', 'amount' => '300'),
-            209 => array('associate_id' => '13G500783O', 'amount' => '300'),
-            210 => array('associate_id' => '12F500532O', 'amount' => '300'),
-            211 => array('associate_id' => '22C502328O', 'amount' => '300'),
-            212 => array('associate_id' => '19G102691N', 'amount' => '300'),
-            213 => array('associate_id' => '19L500963O', 'amount' => '300'),
-            214 => array('associate_id' => '21C501353O', 'amount' => '300'),
-            215 => array('associate_id' => '19A000363A', 'amount' => '300'),
-            216 => array('associate_id' => '22H120076N', 'amount' => '300'),
-            217 => array('associate_id' => '09C500778O', 'amount' => '300'),
-            218 => array('associate_id' => '09M500772O', 'amount' => '300'),
-            219 => array('associate_id' => '08H000244A', 'amount' => '300'),
-            220 => array('associate_id' => '08G102617N', 'amount' => '300'),
-            221 => array('associate_id' => '23E075271L', 'amount' => '300'),
-            222 => array('associate_id' => '13E102603N', 'amount' => '300'),
-            223 => array('associate_id' => '23E123257N', 'amount' => '300'),
-            224 => array('associate_id' => '23E123290N', 'amount' => '300'),
-            225 => array('associate_id' => '23J124434N', 'amount' => '300'),
-            226 => array('associate_id' => '22M122406N', 'amount' => '300'),
-            227 => array('associate_id' => '21C055059J', 'amount' => '300'),
-            228 => array('associate_id' => '22M122400N', 'amount' => '300'),
-            229 => array('associate_id' => '13J500782O', 'amount' => '500'),
-            230 => array('associate_id' => '23J503079O', 'amount' => '300'),
-            231 => array('associate_id' => '23A122446N', 'amount' => '300'),
-            232 => array('associate_id' => '13J500563O', 'amount' => '300'),
-            233 => array('associate_id' => '13D103160N', 'amount' => '300'),
-            234 => array('associate_id' => '14J065113K', 'amount' => '300'),
-            235 => array('associate_id' => '18C025008D', 'amount' => '300'),
-            236 => array('associate_id' => '15K075057L', 'amount' => '300'),
-            237 => array('associate_id' => '24H065486K', 'amount' => '300'),
-            238 => array('associate_id' => '16A102674N', 'amount' => '300'),
-            239 => array('associate_id' => '14L065116K', 'amount' => '300'),
-            240 => array('associate_id' => '13H102609N', 'amount' => '300'),
-            241 => array('associate_id' => '24F503469O', 'amount' => '300'),
-            242 => array('associate_id' => '24G127293N', 'amount' => '300'),
-            243 => array('associate_id' => '09B075058L', 'amount' => '300'),
-            244 => array('associate_id' => '21H115218N', 'amount' => '300'),
-            245 => array('associate_id' => '17L500507O', 'amount' => '300'),
-            246 => array('associate_id' => '23K124864N', 'amount' => '300'),
-            247 => array('associate_id' => '19L500966O', 'amount' => '300'),
-            248 => array('associate_id' => '22K121664N', 'amount' => '300'),
-            249 => array('associate_id' => '21D111603N', 'amount' => '500'),
-            250 => array('associate_id' => '13E500566O', 'amount' => '300'),
-            251 => array('associate_id' => '18E065135K', 'amount' => '300'),
-            252 => array('associate_id' => '21F075175L', 'amount' => '300'),
-            253 => array('associate_id' => '16H000358A', 'amount' => '300'),
-            254 => array('associate_id' => '19G102836N', 'amount' => '300'),
-            255 => array('associate_id' => '15E065106K', 'amount' => '300'),
-            256 => array('associate_id' => '24J128009N', 'amount' => '300'),
-            257 => array('associate_id' => '23H123913N', 'amount' => '300'),
-            258 => array('associate_id' => '18H075051L', 'amount' => '300'),
-            259 => array('associate_id' => '22J120977N', 'amount' => '300'),
-            260 => array('associate_id' => '24J128182N', 'amount' => '300'),
-            261 => array('associate_id' => '24J128151N', 'amount' => '300'),
-            262 => array('associate_id' => '24J128183N', 'amount' => '300'),
-        );
+        $data = [];
         $insert = [];
         foreach ($data as $key => $a) {
             $insert[] = [

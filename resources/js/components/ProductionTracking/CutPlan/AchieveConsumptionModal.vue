@@ -266,8 +266,11 @@
 
             calculateTotal(index)
             {
-                this.fields.colors[index].achieve_consumption = parseFloat(this.fields.colors[index].net_consumption||0) + parseFloat(tfields.colors[index].wastage_consumption||0);
+                this.fields.colors[index].achieve_consumption = parseFloat(parseFloat(this.fields.colors[index].net_consumption||0) + parseFloat(this.fields.colors[index].wastage_consumption||0)).toFixed(3);
                 this.fields.colors[index].fabric_req_qty = Math.round(parseFloat(this.fields.colors[index].achieve_consumption) * this.fields.colors[index].clr_qty);
+                this.fields.colors[this.index].wastage_consumption = parseFloat(this.wastage_data.total_pct) > 0 && parseFloat(this.fields.colors[this.index].net_consumption) > 0 ? parseFloat((this.wastage_data.total_pct * this.fields.colors[this.index].net_consumption)/100).toFixed(3) : 0;
+                this.fields.colors[this.index].achieve_consumption = parseFloat(parseFloat(this.fields.colors[this.index].net_consumption||0) + parseFloat(this.fields.colors[this.index].wastage_consumption||0)).toFixed(3);
+                this.fields.colors[this.index].fabric_req_qty = Math.ceil(parseFloat(this.fields.colors[this.index].achieve_consumption) * this.fields.colors[this.index].clr_qty);
             },
 
             saveWastageData()
@@ -278,8 +281,9 @@
                     this.fields.colors[this.index].penal_defect  = this.wastage_data.penal_defect;
                     this.fields.colors[this.index].total_wastage  = this.wastage_data.total_wastage;
                     this.fields.colors[this.index].total_pct     = this.wastage_data.total_pct;
-                    this.fields.colors[this.index].wastage_consumption  = parseFloat(this.wastage_data.total_pct) > 0 ? parseFloat(this.wastage_data.total_pct/100).toFixed(4) : 0;
-                    this.fields.colors[this.index].achieve_consumption = parseFloat(this.fields.colors[this.index].net_consumption||0) + parseFloat(this.fields.colors[this.index].wastage_consumption||0);
+                    // this.fields.colors[this.index].wastage_consumption  = parseFloat(this.wastage_data.total_pct) > 0 ? parseFloat(this.wastage_data.total_pct/100).toFixed(4) : 0;
+                    this.fields.colors[this.index].wastage_consumption = parseFloat(this.wastage_data.total_pct) > 0 && parseFloat(this.fields.colors[this.index].net_consumption) > 0 ? parseFloat((this.wastage_data.total_pct * this.fields.colors[this.index].net_consumption)/100).toFixed(3) : 0;
+                    this.fields.colors[this.index].achieve_consumption = parseFloat(parseFloat(this.fields.colors[this.index].net_consumption||0) + parseFloat(this.fields.colors[this.index].wastage_consumption||0)).toFixed(3);
                     this.fields.colors[this.index].fabric_req_qty = Math.ceil(parseFloat(this.fields.colors[this.index].achieve_consumption) * this.fields.colors[this.index].clr_qty);
                     this.wastage_breakdown = false;
                     this.index = null;

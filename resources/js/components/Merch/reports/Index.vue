@@ -1681,7 +1681,7 @@ export default {
                     { sl: 3, name: "gmt_qty" },
                     { sl: 4, name: "c_cons" },
                     { sl: 5, name: "order_req_qty" },
-                    { sl: 6, name: "ex_fty" },
+                    { sl: 6, name: "ex_factory" },
 
 
                     { sl: 7, name: "b_qty" },
@@ -1695,13 +1695,15 @@ export default {
                     { sl: 14, name: "marker_type" },
 
 
+                    { sl: 15, name: "color_name" },
                     { sl: 15, name: "recv_qty" },
+                    { sl: 15, name: "issue_req_qty" },
                     { sl: 16, name: "iss_cons" },
                     { sl: 17, name: "iss_qty" },
                     { sl: 18, name: "return" },
                     { sl: 19, name: "balance" },
-                    { sl: 20, name: "saved_access" },
-                    { sl: 21, name: "order_status" },
+                    // { sl: 20, name: "saved_access" },
+                    { sl: 21, name: "color_status" },
 
                     { sl: 22, name: "achieve_cons" },
                     { sl: 23, name: "fab_req_qty" },
@@ -1714,7 +1716,7 @@ export default {
                     { sl: 3, name: "gmt_qty" },
                     { sl: 4, name: "c_cons" },
                     { sl: 5, name: "order_req_qty" },
-                    { sl: 6, name: "ex_fty" },
+                    { sl: 6, name: "ex_factory" },
 
 
                     { sl: 7, name: "b_qty" },
@@ -1728,13 +1730,15 @@ export default {
                     { sl: 14, name: "marker_type" },
 
 
+                    { sl: 15, name: "color_name" },
                     { sl: 15, name: "recv_qty" },
+                    { sl: 15, name: "issue_req_qty" },
                     { sl: 16, name: "iss_cons" },
                     { sl: 17, name: "iss_qty" },
                     { sl: 18, name: "return" },
                     { sl: 19, name: "balance" },
-                    { sl: 20, name: "saved_access" },
-                    { sl: 21, name: "order_status" },
+                    // { sl: 20, name: "saved_access" },
+                    { sl: 21, name: "color_status" },
 
                     { sl: 22, name: "achieve_cons" },
                     { sl: 23, name: "fab_req_qty" },

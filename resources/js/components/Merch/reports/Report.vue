@@ -3997,7 +3997,7 @@
                                                                 <td>{{ dr.achieve_cons }}</td>
                                                                 <td>{{ dr.fab_req_qty }}</td>
                                                                 <td>
-                                                                    <span :class="dr.achieve_saved_access >= 0?'text-success':'text-red'">
+                                                                    <span :class="dr.achieve_saved_access <= 0?'text-success':'text-red'">
                                                                         {{ Math.abs(dr.achieve_saved_access) }}
                                                                     </span>
                                                                 </td>
@@ -4017,7 +4017,7 @@
                                                             <td>{{ dr.achieve_cons }}</td>
                                                             <td>{{ dr.fab_req_qty }}</td>
                                                             <td>
-                                                                <span :class="dr.achieve_saved_access >= 0?'text-success':'text-red'">
+                                                                <span :class="dr.achieve_saved_access <= 0?'text-success':'text-red'">
                                                                     {{ Math.abs(dr.achieve_saved_access) }}
                                                                 </span>
                                                             </td>

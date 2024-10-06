@@ -1124,7 +1124,7 @@
                     @endif
 
 
-                    @if($user->canany(['Sewing WIP Report','Cutting Production Report', 'Daily Production List', 'Wash Production Report', 'Finishing Production Report','Production Management Report']))
+                    @if($user->canany(['Sewing WIP Report','Cutting Production Report', 'Fabric Dashboard','Daily Production List', 'Wash Production Report', 'Finishing Production Report','Production Management Report']))
                       <div class="col-lg-12">
                        <div class="iq-card m-0">
                           <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
@@ -1151,6 +1151,7 @@
                                           </a>
                                         </div>
                                         @endif
+                                        @if($user->can('Fabric Dashboard'))
                                         <div class="col-sm-25  ml-4 mr-0">
                                             <a href="{{ url('/fabric-usage-dashboard') }}">
                                               <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
@@ -1163,6 +1164,7 @@
                                               </div>
                                             </a>
                                           </div>
+                                          @endif
                                         <div class="col-sm-25 ml-4 mr-0">
                                         @php
                                             $unit = auth()->user()->employee->as_unit_id??1;

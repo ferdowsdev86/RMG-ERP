@@ -423,6 +423,18 @@
                                                       </a>
                                                     </div>
                                                     <div class="col-sm-25  ml-4 mr-0">
+                                                      <a href="{{ url('/fabric-usage-dashboard') }}">
+                                                        <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                          <div class="feature-i-small iq-bg-info d-block mauto">
+                                                            <i class="las la-file-invoice"></i>
+                                                          </div>
+                                                            <div class="feature-icon-small">
+                                                                <h5>Fabric Dashboard</h5>
+                                                            </div>
+                                                        </div>
+                                                      </a>
+                                                    </div>
+                                                    <div class="col-sm-25  ml-4 mr-0">
                                                       <a href="{{ url('hr/payroll/increment-approval') }}">
                                                         <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
                                                             <div class="feature-i-small iq-bg-danger d-block mauto">

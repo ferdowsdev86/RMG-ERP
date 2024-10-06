@@ -126,22 +126,44 @@ class FabricUsageDashboardController extends Controller
             $join->on('occ.order_id', '=', 'o.order_id')
                  ->on('occ.clr_id', '=', 'c.clr_id');
         })
+        ->leftJoin(DB::raw("
+            (SELECT si.requisition_id,si.ref_order_id, sid.clr_id, MAX(sid.approved_consumption) as consumption, SUM(sid.qty) as issue_qty
+            FROM mbm_store_inventory.st_issue as si
+            INNER JOIN mbm_store_inventory.st_issue_details as sid ON si.id = sid.issue_id
+            WHERE sid.qty > 0
+            GROUP BY si.ref_order_id, sid.clr_id
+            ) as issue_data
+        "), function ($join) {
+            $join->on('issue_data.requisition_id', '=', 'si.id')
+            ->on('issue_data.ref_order_id', '=', 'si.order_id')
+            ->on('issue_data.clr_id', '=', 'sid.clr_id');
+        })
         ->whereBetween('si.requisition_date',[$from_date,$to_date])
+        ->whereNotNull('sid.approved_consumption')
         ->where('si.unit_id',$request->unit_id)
         ->where('sid.qty','>',0)
-        ->selectRaw("o.order_id,o.order_code,o.order_qty,s.stl_no,o.mr_buyer_b_id as b_id,c.clr_id,si.requisition_date as date,si.unit_id,o.order_delivery_date,
-        CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name, ' (', c.clr_addt_name, ')') ELSE c.clr_name END as clr_name,sid.qty,
-        IFNULL(occ.bulk_consumption,0) as bulk_consumption,
-        (SELECT SUM(po_qty) FROM mr_purchase_order as dp WHERE dp.mr_order_entry_order_id = o.order_id AND dp.clr_id = c.clr_id) as clr_qty")
+        ->selectRaw("si.id,o.order_id,o.order_code,o.order_qty,s.stl_no,o.mr_buyer_b_id as b_id,c.clr_id,si.requisition_date as date,si.unit_id,o.order_delivery_date,
+        CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name, ' (', c.clr_addt_name, ')') ELSE c.clr_name END as clr_name,sid.qty,sid.approved_consumption as req_consumption,
+        IFNULL(occ.bulk_consumption,0) as bulk_consumption,CONCAT_WS('_',o.order_id,c.clr_id) as order_color,
+        (SELECT SUM(po_qty) FROM mr_purchase_order as dp WHERE dp.mr_order_entry_order_id = o.order_id AND dp.clr_id = c.clr_id) as clr_qty,
+         IFNULL(issue_data.consumption, 0) as issue_consumption,
+        IFNULL(issue_data.issue_qty, 0) as issue_qty")
         ->orderBy('requisition_date','asc')
         ->get()->map(function($q){
-            $q->required_qty = number_format(($q->bulk_consumption ?? 0) * ($q->clr_qty ?? 0),2,'.','');
+            $q->required_qty = round(($q->bulk_consumption ?? 0) * ($q->clr_qty ?? 0));
             return $q;
         })->values();
+        // dd(collect($data['requisition_data'])->groupBy('order_color'));
         $data['total_order'] = collect($data['requisition_data'])->pluck('order_id')->unique()->count();
-        $data['total_order_qty'] = number_format(collect($data['requisition_data'])->sum('clr_qty'),2,'.',',');
-        $data['total_required_qty'] = number_format(collect($data['requisition_data'])->sum('required_qty'),2,'.',',');
+        $data['total_order_qty'] = round(collect($data['requisition_data'])->groupBy('order_color')->map(function($q){
+            return $q->first()->clr_qty;
+        })->sum());
+        $data['total_required_qty'] = number_format(collect($data['requisition_data'])
+        ->groupBy('order_color')->map(function($q){
+            return $q->first()->required_qty;
+        })->sum());
         $data['total_requisition_qty'] = number_format(collect($data['requisition_data'])->sum('qty'),2,'.',',');
+        $data['total_issue_qty'] = number_format(collect($data['requisition_data'])->sum('issue_qty'),2,'.',',');
 
         return $data;
 
@@ -196,30 +218,42 @@ class FabricUsageDashboardController extends Controller
         $join->on('issue_data.ref_order_id', '=', 'o.order_id')
              ->on('issue_data.clr_id', '=', 'c.clr_id');
     })
+    ->leftJoin(DB::raw("
+        (SELECT si.order_id, si.clr_id, si.achieve_consumption, si.fabric_req_qty
+         FROM mbm_production.cut_plan_order_color_achieve_consumption as si) as achieve_data
+    "), function ($join) {
+        $join->on('achieve_data.order_id', '=', 'o.order_id')
+             ->on('achieve_data.clr_id', '=', 'c.clr_id');
+    })
     ->whereBetween('cc.created_at', [$from_date, $to_date])
     ->where('o.unit_id', $request->unit_id)
     ->selectRaw("
         o.order_id, o.order_code, o.order_qty, s.stl_no, o.mr_buyer_b_id as b_id,
-        c.clr_id, DATE_FORMAT(cc.created_at, '%Y-%m-%d') as complete_date,
+        c.clr_id, DATE_FORMAT(cc.created_at, '%Y-%m-%d') as complete_date,CONCAT_WS('_',o.order_id,c.clr_id) as order_color,
         o.unit_id, o.order_delivery_date,
         CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name, ' (', c.clr_addt_name, ')') ELSE c.clr_name END as clr_name,
         IFNULL(po.clr_qty, 0) as clr_qty,
         IFNULL(issue_data.consumption, 0) as consumption,
-        IFNULL(issue_data.issue_qty, 0) as issue_qty
+        IFNULL(issue_data.issue_qty, 0) as issue_qty,
+        IFNULL(achieve_data.achieve_consumption, 0) as achieve_consumption,
+        IFNULL(achieve_data.fabric_req_qty, 0) as fabric_req_qty
     ")
     ->get()
     ->map(function ($q) {
-        $q->used_qty = number_format(($q->consumption ?? 0) * ($q->clr_qty ?? 0),2,'.','');
-        $q->short_qty = $q->used_qty > 0 && $q->issue_qty ? number_format($q->issue_qty - $q->used_qty,2,'.','') : 0;
+        // $q->used_qty = number_format(($q->consumption ?? 0) * ($q->clr_qty ?? 0),2,'.','');
+        $q->short_qty = round($q->issue_qty - $q->fabric_req_qty) ?? 0;
         return $q;
     })->values();
 
 
         $data['total_order'] = collect($data['cut_complete'])->pluck('order_id')->unique()->count();
-        $data['total_order_qty'] = number_format(collect($data['cut_complete'])->sum('clr_qty'),2,'.',',');
-        $data['total_issue_qty'] = number_format(collect($data['cut_complete'])->sum('issue_qty'),2,'.',',');
-        $data['total_used_qty'] = number_format(collect($data['cut_complete'])->sum('used_qty'),2,'.',',');
-        $data['total_short_qty'] = number_format(collect($data['cut_complete'])->sum('short_qty'),2,'.',',');
+        $data['total_order_qty'] = round(collect($data['cut_complete'])->groupBy('order_color')->map(function($q){
+            return $q->first()->clr_qty;
+        })->sum());
+
+        $data['total_issue_qty'] = round(collect($data['cut_complete'])->sum('issue_qty'));
+        $data['total_used_qty'] = round(collect($data['cut_complete'])->sum('fabric_req_qty'));
+        $data['total_short_qty'] = round(collect($data['cut_complete'])->sum('short_qty'));
         return $data;
 
     }

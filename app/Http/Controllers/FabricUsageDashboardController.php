@@ -117,43 +117,96 @@ class FabricUsageDashboardController extends Controller
         $from_date = date('Y-m-01',strtotime($request->cut_start_month));
         $to_date = date('Y-m-t',strtotime($request->cut_start_month));
 
-        $data['requisition_data'] = DB::table('mbm_store_inventory.st_requisition as si')
-        ->join('mbm_store_inventory.st_requisition_details as sid','si.id','sid.requisition_id')
-        ->join('mr_order_entry as o','si.order_id','o.order_id')
-        ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
-        ->leftJoin('mr_material_color as c','sid.clr_id','c.clr_id')
+        $requisition_data = DB::table('mbm_store_inventory.st_requisition as si')
+        ->join('mbm_store_inventory.st_issue as sis', 'si.id', 'sis.requisition_id')
+        ->join('mbm_store_inventory.st_issue_details as sid','sis.id','sid.issue_id')
+        // ->join('mbm_store_inventory.st_requisition_details as sid', 'si.id', 'sid.requisition_id')
+
+        ->join('mr_order_entry as o', 'si.order_id', 'o.order_id')
+        ->join('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+        ->leftJoin('mr_material_color as c', 'sid.clr_id', 'c.clr_id')
         ->leftJoin('order_color_consumption as occ', function($join) {
             $join->on('occ.order_id', '=', 'o.order_id')
                  ->on('occ.clr_id', '=', 'c.clr_id');
         })
-        ->leftJoin(DB::raw("
-            (SELECT si.requisition_id,si.ref_order_id, sid.clr_id, MAX(sid.approved_consumption) as consumption, SUM(sid.qty) as issue_qty
-            FROM mbm_store_inventory.st_issue as si
-            INNER JOIN mbm_store_inventory.st_issue_details as sid ON si.id = sid.issue_id
-            WHERE sid.qty > 0
-            GROUP BY si.ref_order_id, sid.clr_id
-            ) as issue_data
-        "), function ($join) {
-            $join->on('issue_data.requisition_id', '=', 'si.id')
-            ->on('issue_data.ref_order_id', '=', 'si.order_id')
-            ->on('issue_data.clr_id', '=', 'sid.clr_id');
-        })
-        ->whereBetween('si.requisition_date',[$from_date,$to_date])
+        ->whereBetween('sis.issue_date', [$from_date, $to_date])
         ->whereNotNull('sid.approved_consumption')
+        ->where('sis.unit_id', $request->unit_id)
+        // ->where('sid.qty', '>', 0)
+        ->selectRaw("
+            si.id,
+            o.order_id,
+            o.order_code,
+            o.order_qty,
+            s.stl_no,
+            o.mr_buyer_b_id as b_id,
+            c.clr_id,
+            sis.issue_date as date,
+            si.unit_id,
+            o.order_delivery_date,
+            CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name, ' (', c.clr_addt_name, ')') ELSE c.clr_name END as clr_name,
+            sid.qty,
+            sid.approved_consumption as req_consumption,
+            IFNULL(occ.bulk_consumption, 0) as bulk_consumption,
+            CONCAT_WS('_', o.order_id, c.clr_id) as order_color,
+            CONCAT_WS('_', o.order_id, c.clr_id, sis.issue_date) as order_color_date,
+            (SELECT SUM(po_qty)
+             FROM mr_purchase_order as dp
+             WHERE dp.mr_order_entry_order_id = o.order_id
+             AND dp.clr_id = c.clr_id) as clr_qty
+        ")
+        ->orderBy('date', 'asc') // Changed from 'requisition_date' to 'date'
+        ->get();
+
+        $requisitionIds = collect($requisition_data)->pluck('id')->unique()->values()->all();
+
+        $issues = DB::table('mbm_store_inventory.st_issue as si')
+        ->join('mbm_store_inventory.st_issue_details as sid','si.id','sid.issue_id')
+        ->join('mbm_store_inventory.st_requisition as sr','si.requisition_id','sr.id')
+        ->join('mr_order_entry as o','si.ref_order_id','o.order_id')
+        ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
+        ->leftJoin('mr_material_color as c','sid.clr_id','c.clr_id')
+        ->whereNotNull('sid.approved_consumption')
+        ->whereIn('si.requisition_id',$requisitionIds)
+        ->whereBetween('si.issue_date',[$from_date,$to_date])
         ->where('si.unit_id',$request->unit_id)
-        ->where('sid.qty','>',0)
-        ->selectRaw("si.id,o.order_id,o.order_code,o.order_qty,s.stl_no,o.mr_buyer_b_id as b_id,c.clr_id,si.requisition_date as date,si.unit_id,o.order_delivery_date,
-        CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name, ' (', c.clr_addt_name, ')') ELSE c.clr_name END as clr_name,sid.qty,sid.approved_consumption as req_consumption,
-        IFNULL(occ.bulk_consumption,0) as bulk_consumption,CONCAT_WS('_',o.order_id,c.clr_id) as order_color,
-        (SELECT SUM(po_qty) FROM mr_purchase_order as dp WHERE dp.mr_order_entry_order_id = o.order_id AND dp.clr_id = c.clr_id) as clr_qty,
-         IFNULL(issue_data.consumption, 0) as issue_consumption,
-        IFNULL(issue_data.issue_qty, 0) as issue_qty")
-        ->orderBy('requisition_date','asc')
-        ->get()->map(function($q){
-            $q->required_qty = round(($q->bulk_consumption ?? 0) * ($q->clr_qty ?? 0));
-            return $q;
+        ->selectRaw("si.issue_date,si.ref_order_id as order_id,sid.clr_id,sid.qty,sid.approved_consumption,CONCAT_WS('_',si.ref_order_id,sid.clr_id,si.issue_date) as gkey")
+        ->get()->groupBy('gkey')->map(function($q,$key){
+            return (Object)[
+                'approved_consumption' => $q->max('approved_consumption'),
+                'issue_qty' => $q->sum('qty'),
+                'order_color_date' => $key,
+            ];
+        });
+
+        // dd(array_diff(collect($issues)->pluck('order_color_date')->all(),collect($requisition_data)->pluck('order_color_date')->all()));
+
+        $data['requisition_data'] =  collect($requisition_data)->groupBy('order_color_date')->map(function($q) use ($issues){
+            $reqData = $q->first();
+            return (Object)[
+                "id"=> $reqData->id,
+                "order_id"=> $reqData->order_id,
+                "order_code"=> $reqData->order_code,
+                "order_qty"=> $reqData->order_qty,
+                "stl_no"=> $reqData->stl_no,
+                "b_id"=> $reqData->b_id,
+                "clr_id"=> $reqData->clr_id,
+                "date"=> $reqData->date,
+                "unit_id"=> $reqData->unit_id,
+                "order_delivery_date"=> $reqData->order_delivery_date,
+                "clr_name"=> $reqData->clr_name,
+                "qty"=> $q->sum('qty'),
+                "req_consumption"=> $reqData->req_consumption,
+                "bulk_consumption"=> $reqData->bulk_consumption,
+                "order_color"=> $reqData->order_color,
+                "order_color_date"=> $reqData->order_color_date,
+                "clr_qty"=> $reqData->clr_qty,
+                "issue_consumption"=> isset($issues[$reqData->order_color_date]) ? $issues[$reqData->order_color_date]->approved_consumption : 0,
+                "issue_qty"=> isset($issues[$reqData->order_color_date]) ? $issues[$reqData->order_color_date]->issue_qty : 0,
+                "required_qty"=> round(($reqData->bulk_consumption ?? 0) * ($reqData->clr_qty ?? 0)),
+            ];
         })->values();
-        // dd(collect($data['requisition_data'])->groupBy('order_color'));
+
         $data['total_order'] = collect($data['requisition_data'])->pluck('order_id')->unique()->count();
         $data['total_order_qty'] = round(collect($data['requisition_data'])->groupBy('order_color')->map(function($q){
             return $q->first()->clr_qty;
@@ -164,7 +217,7 @@ class FabricUsageDashboardController extends Controller
         })->sum());
         $data['total_requisition_qty'] = number_format(collect($data['requisition_data'])->sum('qty'),2,'.',',');
         $data['total_issue_qty'] = number_format(collect($data['requisition_data'])->sum('issue_qty'),2,'.',',');
-
+// dd($data['total_issue_qty']);
         return $data;
 
     }

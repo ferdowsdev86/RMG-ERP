@@ -301,6 +301,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::post('fabric-wash-challan-generate', 'WashColorAssignController@update');
 
     Route::resource('roll-update', RollUpdateController::class)->only(['index', 'store']);
+    Route::resource('roll-unbin', RollUnbinController::class)->only(['index', 'store']);
+    Route::get('roll-lookup', 'RollUnbinController@rollLookUp');
 
     Route::get('get-roll-details', 'RollUpdateController@rollDetails');
     Route::get('challan-invoice-seach', 'RollUpdateController@challanSearch');

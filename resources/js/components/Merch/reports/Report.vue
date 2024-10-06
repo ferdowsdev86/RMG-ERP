@@ -3931,6 +3931,129 @@
                                         </tbody>
                                     </table>
                                 </template>
+                                <template v-if="fields.report_type === 'order_consumption_monitoring'">
+                                    <table class="table table-bordered table-hover table-head example-test table-sm"
+                                        style="
+                                            width: 100%;
+                                            border: 0 !important;
+                                            margin-bottom: 0 !important;
+                                            font-size: 12px;
+                                            text-align: left;
+                                        " border="1" id="example">
+                                        <thead>
+                                            <tr class="capitalize cursor-pointer text-center bg-primary text-white">
+                                                <th class="bg-primary text-white" colspan="6" style="text-align: center;">Order Details</th>
+                                                <th class="bg-primary text-white" colspan="4" style="text-align: center;">Booking</th>
+                                                <th class="bg-primary text-white" colspan="4" style="text-align: center;">CAD</th>
+                                                <th class="bg-primary text-white" colspan="8" style="text-align: center;">Store</th>
+                                                <th class="bg-primary text-white" colspan="3" style="text-align: center;">Achieve</th>
+                                            </tr>
+
+                                            <tr class="">
+                                                <th v-for="(col, key) in columnSequence" :key="key" class="capitalize cursor-pointer text-center bg-primary text-white">
+                                                    <div style="white-space:nowrap; text-wrap: nowrap; display:flex; padding: 5px 10px;" :style="col.name=='color_name'?'width:140px;':''">
+                                                        {{ columnNameNoSpace(col) }} &nbsp;
+                                                        
+                                                    </div>
+
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template>
+                                                <template v-for="(buyer, bkey) in sortedData">
+                                                    <tr :key="bkey+'_buyer_'" style="background:#e7ffdd;font-size:11px;" class="sticky-head2">
+                                                        <td :colspan="columnSequence.length"><b>{{buyer[0]?.buyer}}</b></td>
+                                                    </tr>
+                                                    <template v-for="(d,key) in buyer">
+                                                        <tr :key="bkey+'_'+key" class="text-center">
+                                                            <td :rowspan="d.clr_length"><a @click="orderHistory(d)" style="cursor: pointer" class="text-success">{{ d.order_no }}</a></td>
+                                                            <td :rowspan="d.clr_length">{{ d.style }}</td>
+                                                            <td :rowspan="d.clr_length">{{ d.gmt_qty }}</td>
+                                                            <td :rowspan="d.clr_length">{{ d.c_cons }}</td>
+                                                            <td :rowspan="d.clr_length">{{ d.order_req_qty }}</td>
+                                                            <td :rowspan="d.clr_length">{{ d.ex_fty }}</td>
+
+                                                            <td :rowspan="d.clr_length">{{ d.b_qty }}</td>
+                                                            <td :rowspan="d.clr_length">{{ d.b_cons }}</td>
+                                                            <td :rowspan="d.clr_length">{{ d.f_qty }}</td>
+                                                            <td :rowspan="d.clr_length">{{ d.width }}</td>
+
+                                                            <td :rowspan="d.clr_length">{{ d.bulk_cons }}</td>
+                                                            <td :rowspan="d.clr_length">{{ d.req_qty }}</td>
+                                                            <td :rowspan="d.clr_length">{{ d.act_width }}</td>
+                                                            <td :rowspan="d.clr_length">{{ d.marker_type }}</td>
+                                                            <template v-if="d.clr_length == 1" v-for="dr in d.clr_data">
+                                                                <td>{{ dr.clr_name }}</td>
+                                                                <td>{{ dr.recv_qty }}</td>
+                                                                <td>{{ dr.issue_req_qty }}</td>
+                                                                <td>{{ dr.iss_cons }}</td>
+                                                                <td>{{ dr.iss_qty }}</td>
+                                                                <td>{{ dr.return }}</td>
+                                                                <td>{{ dr.balance }}</td>
+                                                                <td>{{ dr.cut_complete }}</td>
+
+                                                                <td>{{ dr.achieve_cons }}</td>
+                                                                <td>{{ dr.fab_req_qty }}</td>
+                                                                <td>
+                                                                    <span :class="dr.achieve_saved_access >= 0?'text-success':'text-red'">
+                                                                        {{ Math.abs(dr.achieve_saved_access) }}
+                                                                    </span>
+                                                                </td>
+                                                            </template>
+                                                        </tr>
+                                                        <tr v-if="d.clr_length > 1" v-for="dr in d.clr_data" class="text-center">
+                                                            <td>{{ dr.clr_name }}</td>
+                                                            <td>{{ dr.recv_qty }}</td>
+                                                            <td>{{ dr.issue_req_qty }}</td>
+                                                            <td>{{ dr.iss_cons }}</td>
+                                                            <td>{{ dr.iss_qty }}</td>
+                                                            <td>{{ dr.return }}</td>
+                                                            <td>{{ dr.balance }}</td>
+                                                            <td>{{ dr.cut_complete }}</td>
+
+                                                            <td>{{ dr.achieve_cons }}</td>
+                                                            <td>{{ dr.fab_req_qty }}</td>
+                                                            <td>
+                                                                <span :class="dr.achieve_saved_access >= 0?'text-success':'text-red'">
+                                                                    {{ Math.abs(dr.achieve_saved_access) }}
+                                                                </span>
+                                                            </td>
+                                                        </tr>
+                                                    </template>
+                                                    <tr :key="bkey+'_buyer_total'">
+                                                        <td v-for="(col, key2) in columnSequence" style="white-space:nowrap;" :key="bkey+'_buyer_total_footer_'+key2" :style="numeric_columns.includes(col.name) ? 'text-align:right;' : (center_columns.includes(col.name) ? 'text-align:center;' : 'text-align:left;') ">
+
+                                                            <p style="font-size:11px;" v-if="col.name === 'order_no'"><b>{{buyer[0]?.buyer}} Total</b></p>
+                                                            <p style="font-size:11px;" v-else-if="col.name === 'order_qty'"><b>{{numberFormat(buyer.reduce((total,{order_qty}) => parseFloat(total) + parseFloat(order_qty||0),0),0)}}</b></p>
+                                                            <p style="font-size:11px;" v-else-if="col.name === 'cm'"><b>{{numberFormat(buyer.reduce((total,{cm}) => parseFloat(total) + parseFloat(cm||0),0),2)}}</b></p>
+                                                            <p style="font-size:11px;" v-else-if="col.name === 'wash_cm'"><b>{{numberFormat(buyer.reduce((total,{wash_cm}) => parseFloat(total) + parseFloat((wash_cm === 'N/A' ? 0 : wash_cm)||0),0),2)}}</b></p>
+                                                            <p style="font-size:11px;" v-else-if="col.name === 'total_fob'"><b>{{numberFormat(buyer.reduce((total,{total_fob}) => parseFloat(total) + parseFloat(total_fob||0),0),2)}}</b></p>
+                                                            <p style="font-size:11px;" v-else-if="col.name === 'recv_qty'"><b>{{numberFormat(buyer.reduce((total,{recv_qty}) => parseFloat(total) + parseFloat(recv_qty||0),0),0)}}</b></p>
+                                                            <p style="font-size:11px;" v-else-if="col.name === 'f_qty'"><b>{{numberFormat(buyer.reduce((total,{f_qty}) => parseFloat(total) + parseFloat(f_qty||0),0),0)}}</b></p>
+                                                            <p style="font-size:11px;" v-else-if="col.name === 'iss_qty'"><b>{{numberFormat(buyer.reduce((total,{iss_qty}) => parseFloat(total) + parseFloat(iss_qty||0),0),0)}}</b></p>
+                                                            <p style="font-size:11px;" v-else-if="col.name === 'req_qty'"><b>{{numberFormat(buyer.reduce((total,{req_qty}) => parseFloat(total) + parseFloat(req_qty||0),0),0)}}</b></p>
+                                                            <p style="font-size:11px;" v-else-if="col.name === 'return'"><b>{{numberFormat(buyer.reduce((total,item) => parseFloat(total) + parseFloat(item.return||0),0),0)}}</b></p>
+                                                            <p style="font-size:11px;" v-else-if="col.name === 'balance'"><b>{{numberFormat(buyer.reduce((total,{balance}) => parseFloat(total) + parseFloat(balance||0),0),0)}}</b></p>
+                                                            <p style="font-size:11px;" v-else></p>
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                            </template>
+                                            
+                                            <tr v-if="resultData.length === 0">
+                                                <td
+                                                    :colspan="fields.columns.length"
+                                                >
+                                                    <p class="text-center">
+                                                        No Data Found!
+                                                    </p>
+                                                </td>
+                                            </tr>
+
+                                        </tbody>
+                                    </table>
+                                </template>
                                 <template v-else>
                                     <table
                                         class="table table-bordered table-hover table-head example-test table-sm"
@@ -3942,22 +4065,16 @@
                                             text-align: left;
                                         " border="1" id="example">
                                         <thead>
-                                            <tr v-if="fields.report_type === 'order_consumption_monitoring'" class="capitalize cursor-pointer text-center bg-primary text-white">
+                                            <!-- <tr v-if="fields.report_type === 'order_consumption_monitoring'" class="capitalize cursor-pointer text-center bg-primary text-white">
                                                 <th class="bg-primary text-white" colspan="6" style="text-align: center;">Order Details</th>
                                                 <th class="bg-primary text-white" colspan="4" style="text-align: center;">Booking</th>
                                                 <th class="bg-primary text-white" colspan="4" style="text-align: center;">CAD</th>
                                                 <th class="bg-primary text-white" colspan="7" style="text-align: center;">Store</th>
                                                 <th class="bg-primary text-white" colspan="3" style="text-align: center;">Achieve</th>
-                                            </tr>
+                                            </tr> -->
 
                                             <tr class="">
-                                                <th
-                                                    v-for="(
-                                                        col, key
-                                                    ) in columnSequence"
-                                                    :key="key"
-                                                    class="capitalize cursor-pointer text-center bg-primary text-white"
-                                                    @click="sortBy(col.name)">
+                                                <th v-for="(col, key) in columnSequence" :key="key" class="capitalize cursor-pointer text-center bg-primary text-white" @click="sortBy(col.name)">
                                                     <div style="white-space:nowrap; text-wrap: nowrap; display:flex; padding: 5px 10px;">
                                                         {{ columnNameNoSpace(col) }} &nbsp;
                                                         <span class="dataTables_filter"  v-if="fields.report_type !== 'order_details' && fields.report_type !== 'order_consumption_monitoring'">
@@ -5369,7 +5486,7 @@ export default {
                 return 'Width';
             }else if(text.name === 'achieve_cons'){
                 return 'Ach. Cons.';
-            }else if(text.name === 'fab_req_qty'){
+            }else if(text.name === 'fab_req_qty' || text.name === 'issue_req_qty'){
                 return 'Req. Qty';
             }else{
                 return text.name.replace(/(?:_)/g, " ");

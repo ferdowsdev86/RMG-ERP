@@ -30,13 +30,15 @@
                                     </template>
                                     <template v-else>
                                         <tr class="text-center">
-                                            <td  style="cursor: pointer;" @click="detailsModalData('store_summary_details','issue_data')"><b style="color: #ce8603;"><i class="fa fa-file-text-o fa-2x" aria-hidden="true"></i> {{ summary_data.total_issue_qty }}</b></td>
                                             <td  style="cursor: pointer;" @click="detailsModalData('store_summary_details','receive_data')"><b class="text-success"><i class="fa fa-cubes fa-2x" aria-hidden="true"></i> {{ summary_data.total_receive_qty }}</b></td>
+                                            <td  style="cursor: pointer;" @click="detailsModalData('store_summary_details','issue_data')"><b style="color: #ce8603;"><i class="fa fa-file-text-o fa-2x" aria-hidden="true"></i> {{ summary_data.total_issue_qty }}</b></td>
+
                                             <td  style="cursor: pointer;" @click="detailsModalData('store_summary_details','return_data')"><b class="text-primary"><i class="fa fa-retweet fa-2x" aria-hidden="true"></i> {{ summary_data.total_return_qty }}</b></td>
                                         </tr>
                                         <tr class="text-center">
-                                            <td><b style="color: #ce8603;">Total Issue (Yds)</b></td>
                                             <td><b class="text-success">Total Receive (Yds)</b></td>
+                                            <td><b style="color: #ce8603;">Total Issue (Yds)</b></td>
+
                                             <td><b class="text-primary">Total Return (Yds)</b></td>
                                         </tr>
                                     </template>
@@ -75,7 +77,7 @@
                                             <td>{{ cut_start_data.total_order }}</td>
                                             <td>{{ cut_start_data.total_order_qty }}</td>
                                             <td>{{ cut_start_data.total_required_qty }}</td>
-                                            <td>{{ cut_start_data.total_requisition_qty }}</td>
+                                            <td>{{ cut_start_data.total_issue_qty }}</td>
                                         </tr>
                                     </template>
 
@@ -135,7 +137,7 @@
                                 data-placement="top" title="" data-original-title="Back to List">
                                 <i class="las la-chevron-left"></i>
                             </a>
-                            <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right" style="text-transform: capitalize;">{{modal_title.replace('_',' ')}}</h5>
+                            <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right" style="text-transform: capitalize;">{{modal_title.replace(/_/g, ' ')}}</h5>
 
                         </div>
                         <div class="col-md-6 text-right py-0">
@@ -204,10 +206,12 @@
                                         <th class="text-center bg-primary text-white  sticky-head">Order Qty</th>
                                         <th class="text-center bg-primary text-white  sticky-head">Delivery Date</th>
                                         <th class="text-center bg-primary text-white  sticky-head">Color</th>
-                                        <th class="text-center bg-primary text-white  sticky-head">Qty</th>
-                                        <th class="text-center bg-primary text-white  sticky-head">Consumption</th>
-                                        <th class="text-center bg-primary text-white  sticky-head">Required Qty</th>
-                                        <th class="text-center bg-primary text-white  sticky-head">Requisition Qty</th>
+                                        <th class="text-center bg-primary text-white  sticky-head">Color Qty</th>
+                                        <th class="text-center bg-primary text-white  sticky-head">Bulk Cons.</th>
+                                        <th class="text-center bg-primary text-white  sticky-head">Required Qty (Yds)</th>
+                                        <th class="text-center bg-primary text-white  sticky-head">Issue Cons.</th>
+                                        <th class="text-center bg-primary text-white  sticky-head">Req. Qty (Yds)</th>
+                                        <th class="text-center bg-primary text-white  sticky-head">Issue Qty (Yds)</th>
                                         <th class="text-center bg-primary text-white  sticky-head">Requisition Date</th>
                                     </tr>
                                 </thead>
@@ -218,7 +222,9 @@
                                         <td class="text-center"><b>{{ detailsData.total_order_qty }}</b></td>
                                         <td></td>
                                         <td class="text-center"><b>{{ detailsData.total_required_qty }}</b></td>
+                                        <td></td>
                                         <td class="text-center"><b>{{ detailsData.total_requisition_qty }}</b></td>
+                                        <td class="text-center"><b>{{ detailsData.total_issue_qty }}</b></td>
                                         <td></td>
                                     </tr>
                                     <tr v-for="(item, i) in detailsData.requisition_data" :key="i">
@@ -233,7 +239,9 @@
                                         <td class="text-center">{{ item.clr_qty }}</td>
                                         <td class="text-center">{{ item.bulk_consumption }}</td>
                                         <td class="text-center">{{ item.required_qty }}</td>
+                                        <td class="text-center">{{ item.req_consumption }}</td>
                                         <td class="text-center">{{ item.qty }}</td>
+                                        <td class="text-center">{{ item.issue_qty }}</td>
                                         <td class="text-center">{{ item.date }}</td>
                                     </tr>
 
@@ -252,11 +260,12 @@
                                         <th class="text-center bg-primary text-white  sticky-head">Order Qty</th>
                                         <th class="text-center bg-primary text-white  sticky-head">Delivery Date</th>
                                         <th class="text-center bg-primary text-white  sticky-head">Color</th>
-                                        <th class="text-center bg-primary text-white  sticky-head">Qty</th>
-                                        <th class="text-center bg-primary text-white  sticky-head">Issue Qty</th>
-                                        <th class="text-center bg-primary text-white  sticky-head">Consumption</th>
-                                        <th class="text-center bg-primary text-white  sticky-head">Used Qty</th>
-                                        <th class="text-center bg-primary text-white  sticky-head">Short Qty</th>
+                                        <th class="text-center bg-primary text-white  sticky-head">Color Qty</th>
+                                        <th class="text-center bg-primary text-white  sticky-head">Issue Cons.</th>
+                                        <th class="text-center bg-primary text-white  sticky-head">Issue Qty (Yds)</th>
+                                        <th class="text-center bg-primary text-white  sticky-head">Ach. Cons.</th>
+                                        <th class="text-center bg-primary text-white  sticky-head">Used Qty (Yds)</th>
+                                        <th class="text-center bg-primary text-white  sticky-head">Short Qty (Yds)</th>
                                         <th class="text-center bg-primary text-white  sticky-head">Complete Date</th>
                                     </tr>
                                 </thead>
@@ -265,6 +274,7 @@
                                     <tr class="sticky-header2 bg-white">
                                         <td colspan="8" class="text-right"><b>Total:</b></td>
                                         <td class="text-center"><b>{{ detailsData.total_order_qty }}</b></td>
+                                        <td></td>
                                         <td class="text-center"><b>{{ detailsData.total_issue_qty }}</b></td>
                                         <td></td>
                                         <td class="text-center"><b>{{ detailsData.total_used_qty }}</b></td>
@@ -281,10 +291,11 @@
                                         <td class="text-center">{{ item.order_delivery_date || '-'   }}</td>
                                         <td class="text-center">{{ item.clr_name || '-' }}</td>
                                         <td class="text-center">{{ item.clr_qty }}</td>
-                                        <td class="text-center">{{ item.issue_qty }}</td>
                                         <td class="text-center">{{ item.consumption }}</td>
-                                        <td class="text-center">{{ item.used_qty }}</td>
-                                        <td class="text-center">{{ item.short_qty }}</td>
+                                        <td class="text-center">{{ item.issue_qty }}</td>
+                                        <td class="text-center">{{ item.achieve_consumption }}</td>
+                                        <td class="text-center">{{ item.fabric_req_qty }}</td>
+                                        <td class="text-center" :class="parseInt(item.short_qty) > 0 ? 'text-success' : 'text-danger'">{{ item.short_qty }}</td>
                                         <td class="text-center">{{ item.complete_date }}</td>
                                     </tr>
 

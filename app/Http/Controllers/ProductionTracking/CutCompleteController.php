@@ -48,7 +48,7 @@ class CutCompleteController extends Controller
         ->orderBy('c.clr_id', 'asc')
         ->orderBy('o.order_delivery_date', 'desc')
         ->groupBy(['o.order_id','c.clr_id'])
-        ->when($request->filled('search'), function ($q) use ($request) {
+        ->when(isset($request->search) && !empty($request->search), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->where('s.stl_no', 'like', "%{$request->search}%")
                 ->orWhere('o.order_code', 'like', "%{$request->search}%")
@@ -59,26 +59,29 @@ class CutCompleteController extends Controller
                 ->orWhere('o.order_qty', 'like', "%{$request->search}%");
             });
         })
-        ->when($request->filled('order_code') && !empty($request->order_code), function ($q) use ($request) {
+        ->when(isset($request->order_code) && !empty($request->order_code), function ($q) use ($request) {
             $q->where('o.order_code', 'like', "%{$request->order_code}%");
         })
-        ->when($request->filled('b_name') && !empty($request->b_name), function ($q) use ($request) {
+        ->when(isset($request->b_name) && !empty($request->b_name), function ($q) use ($request) {
             $q->where('b.b_name', 'like', "%{$request->b_name}%");
         })
-        ->when($request->filled('stl_no') && !empty($request->stl_no), function ($q) use ($request) {
+        ->when(isset($request->stl_no) && !empty($request->stl_no), function ($q) use ($request) {
             $q->where('s.stl_no', 'like', "%{$request->stl_no}%");
         })
-        ->when($request->filled('order_qty') && !empty($request->order_qty), function ($q) use ($request) {
+        ->when(isset($request->order_qty) && !empty($request->order_qty), function ($q) use ($request) {
             $q->where('o.order_qty', 'like', "%{$request->order_qty}%");
         })
-        ->when($request->filled('clr_name') && !empty($request->clr_name), function ($q) use ($request) {
+        ->when(isset($request->clr_name) && !empty($request->clr_name), function ($q) use ($request) {
             $q->where('c.clr_name', 'like',"%{$request->clr_name}%")->orWhere('c.clr_addt_name', 'like',"%{$request->clr_name}%");
+        })
+        ->when(isset($request->cut_status) && !empty($request->cut_status), function ($q) use ($request) {
+            $q->having('cut_status', $request->cut_status);
         })
         ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
             $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
         });
 
-        if ($request->has('excel') && $request->excel == true) {
+        if (isset($request->excel) && $request->excel == true) {
             $data = $query->get();
             return Excel::download(new CutCompleteExport($data), 'cut-complete.xlsx');
         }

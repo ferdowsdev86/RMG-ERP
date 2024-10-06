@@ -1932,20 +1932,32 @@ class ReportBuilderController extends Controller
                     return $q->sum('po_qty')??0;
                 });
             });
-        $issue_details = collect(DB::table('mbm_store_inventory.st_stocks')
+        $issueQuery = DB::table('mbm_store_inventory.st_stocks')
             ->select(DB::raw("COALESCE(approved_consumption,pi_consumption) as issue_consumption"),'order_id','item_id','receive_qty', 'receive_stock','issued_qty','issued_stock','qty','stock', 'clr_id',
                 DB::raw("CONCAT(order_id, '-', IFNULL (clr_id, '')) as order_clr")
             )
             ->whereIn('order_id', $order_ids)
-            ->whereIn('item_id', collect($ord_bom_cost_bk)->pluck('mr_cat_item_id')->unique()->all())
-            ->get()
-            ->groupBy('order_id'))->map(function($r, $ordKey)use($getColor, $stock_return, $poClrQty, $order_achieve_cons, $cutComple){
+            ->whereIn('item_id', collect($ord_bom_cost_bk)->pluck('mr_cat_item_id')->unique()->all());
+        if (isset($input['range_type']) && $input['range_type'] === 'issue') {
+            $issueQuery->where(DB::raw('COALESCE(issued_qty, 0) + COALESCE(issued_stock, 0)'), '>', 0);
+        }
+        $issue_details = $issueQuery->get();
+        
+        $issue_details = collect($issue_details)->groupBy('order_id')->map(function($r, $ordKey)use($getColor, $stock_return, $poClrQty, $order_achieve_cons, $cutComple){
                 return collect($r)->groupBy('clr_id', true)->map(function($q, $ck)use($ordKey, $getColor, $stock_return, $poClrQty, $order_achieve_cons, $cutComple){
                     $returnStock = $stock_return[$ordKey]??'';
                     $poClr = $poClrQty[$ordKey]??'';
                     $achData = $order_achieve_cons[$ordKey]??'';
                     $cutComplate = $cutComple[$ordKey]??[];
-                    $clrStatus = isset($cutComplate[$ck])?'Close':'Running';
+                    $issueQty = ($q->sum('issued_qty') + $q->sum('issued_stock'));
+                    if(isset($cutComplate[$ck])){
+                        $clrStatus = 'Closed';
+                    }elseif($issueQty > 0){
+                        $clrStatus = 'Running';
+                    }else{
+                        $clrStatus = 'Pending';
+                    }
+                    // $clrStatus = isset($cutComplate[$ck])?'Close':'Running';
                     $returnQty = 0;
                     $clrQty = 0;
                     $achCon = 0;
@@ -1974,7 +1986,7 @@ class ReportBuilderController extends Controller
                         'clr_name' => $clrName,
                         'issue_consumption' => number_format($q->where('issue_consumption', '>', 0)->max('issue_consumption'),4,'.',''),
                         'total_receive' => $q->sum('receive_qty') + $q->sum('receive_stock'),
-                        'total_issue' => $q->sum('issued_qty') + $q->sum('issued_stock'),
+                        'total_issue' => $issueQty,
                         'balance' => $q->sum('qty') + $q->sum('stock'),
                         'return_qty' => $returnQty,
                         'item_id' => $q->first()->item_id??23,
@@ -2145,7 +2157,7 @@ class ReportBuilderController extends Controller
                     'achieve_cons_data' => [],
                     'achieve_cons' => '-',
                     'fab_req_qty' => '-',
-                    'achieve_saved_access' => '-',
+                    'achieve_saved_access' => '0',
                 ])->toArray();
                 $q->clr_data = [$color];
             }else{

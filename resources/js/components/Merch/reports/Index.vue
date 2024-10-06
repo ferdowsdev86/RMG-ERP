@@ -1704,7 +1704,7 @@ export default {
                     { sl: 18, name: "return" },
                     { sl: 19, name: "balance" },
                     // { sl: 20, name: "saved_access" },
-                    { sl: 21, name: "color_status" },
+                    { sl: 21, name: "cutting_status" },
 
                     { sl: 22, name: "achieve_cons" },
                     { sl: 23, name: "fab_req_qty" },
@@ -1740,7 +1740,7 @@ export default {
                     { sl: 18, name: "return" },
                     { sl: 19, name: "balance" },
                     // { sl: 20, name: "saved_access" },
-                    { sl: 21, name: "color_status" },
+                    { sl: 21, name: "cutting_status" },
 
                     { sl: 22, name: "achieve_cons" },
                     { sl: 23, name: "fab_req_qty" },

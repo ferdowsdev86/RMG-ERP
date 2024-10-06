@@ -2151,9 +2151,10 @@ class ReportBuilderController extends Controller
             }else{
                 $color = collect($color)->map(function($clr)use($q){
                     $reqQty = round($q->bulk_consumption * $clr->clr_qty)??0;
+                    $issueQty = round($clr->total_issue)??0;
                     $actReturnQty = $clr->total_issue > $reqQty ? round($clr->total_issue) - $reqQty : 0;
                     $returnDiffQty = $clr->return_qty > 0 ? ($clr->return_qty != $actReturnQty ? ($actReturnQty - round($clr->return_qty)) : 0) : 0;
-                    $achSaveAcc = ($clr->fab_req_qty ?? 0) > 0 ? ($clr->fab_req_qty -  $reqQty) : 0;
+                    $achSaveAcc = ($clr->fab_req_qty ?? 0) > 0 ? ($clr->fab_req_qty -  $issueQty) : 0;
                     return [
                         'clr_name' => $clr->clr_name,
                         'cut_complete' => $clr->cut_complete,
@@ -2162,7 +2163,7 @@ class ReportBuilderController extends Controller
                         'bulk_cons' => $q->bulk_consumption,
                         'recv_qty' => round($clr->total_receive)??0,
                         'issue_req_qty' => $reqQty,
-                        'iss_qty' => round($clr->total_issue)??0,
+                        'iss_qty' => $issueQty,
                         'item_id' => $clr->item_id??23,
                         'return' => round($clr->return_qty)??0,
                         'act_return_qty' => $actReturnQty,

@@ -2991,7 +2991,8 @@ class OrderController extends Controller
                         'order_id' => $request->order_info['order_id'],
                         'qty' => -1 * abs($request->remaining_qty),
                         'master_order_id' => $request->master_order_id,
-                        'meta_data' => json_encode($remaing_info)
+                        'meta_data' => json_encode($remaing_info),
+                        'created_by' => auth()->user()->id,
                     ];
                     DB::table('mr_order_ref_liability')->insert($insertLiability);
                 }
@@ -3402,7 +3403,8 @@ class OrderController extends Controller
                 'order_id' => $order['order_id'],
                 'qty' => $order['order_qty'],
                 'master_order_id' => $request->master_order_id,
-                'meta_data' => json_encode($meta)
+                'meta_data' => json_encode($meta),
+                'created_by' => auth()->user()->id
             ];
             
             DB::table('mr_order_ref_liability')->insert($insertLiability);

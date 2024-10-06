@@ -5,3 +5,4 @@ Vue.component('bank-coa', require('../components/Global-Setting/BankCoa.vue').de
 Vue.component('bank-psf', require('../components/Global-Setting/BankPSF.vue').default);
 Vue.component('bf-dad', require('../components/Global-Setting/BFDad.vue').default);
 Vue.component('bank-others-withdraw', require('../components/Global-Setting/BankOthersWithdraw.vue').default);
+Vue.component('fabric-dashbaord', require('../components/Global-Setting/FabricDashboard.vue').default);

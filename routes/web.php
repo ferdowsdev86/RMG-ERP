@@ -221,6 +221,9 @@ Route::group(['middleware' => 'auth'], function(){
 	Route::get('user/change-password', 'Hr\Adminstrator\UserController@password');
 	Route::post('user/change-password', 'Hr\Adminstrator\UserController@changePassword');
 
+    Route::get('fabric-usage-dashboard','FabricUsageDashboardController@index');
+    Route::get('fabric-usage-dashboard-data','FabricUsageDashboardController@dashboardData');
+
 	include('modules/hr.php');
 	include('modules/merchandising.php');
 	include('modules/commercial.php');
@@ -238,6 +241,7 @@ Route::group(['middleware' => 'auth'], function(){
     include('modules/accounting.php');
     include('modules/industrial_engineering.php');
     include('modules/transport.php');
+    include('modules/cutting.php');
 
 
     Route::get('/department-sections', 'Hr\Adminstrator\UserController@departmentSections')->name('department-sections');

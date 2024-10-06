@@ -106,6 +106,10 @@ class RollUnbinController extends Controller
             });
 
             DB::table('mbm_store_inventory.st_inventory')->whereIn('roll', $rolls)->delete();
+
+            DB::table('mbm_store_inventory.fabric_color_rolls')->whereIn('roll_no', $rolls)
+                ->update(['order_id' => NULL, 'stl_id' => NULL]);
+
             DB::commit();
             return response()->json(['status' => 'success', 'message' => 'Roll unbin Successful!']);
         } catch (Exception $ex) {

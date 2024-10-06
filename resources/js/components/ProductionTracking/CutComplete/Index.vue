@@ -45,7 +45,7 @@
                                     </div>
                                 </div>
 
-                                    <a target="_blank" :href="`/production/cut-complete-data-list?excel=true&search=${options.request.search}&order_code=${options.filter.order_code}&b_name=${options.filter.b_name}&stl_no=${options.filter.stl_no}&order_qty=4{options.filter.order_qty}&clr_name=${options.filter.clr_name}`"
+                                    <a target="_blank" :href="`/production/cut-complete-data-list?excel=true&search=${options.request.search}&order_code=${options.filter.order_code}&b_name=${options.filter.b_name}&stl_no=${options.filter.stl_no}&order_qty=${options.filter.order_qty}&clr_name=${options.filter.clr_name}&cut_status=${options.filter.cut_status}`"
 
                                         class="btn btn-outline-success btn-sm">
                                           Excel
@@ -133,6 +133,24 @@
                                                         </template>
                                                         <template v-else-if="column.orderable && index == 5">
                                                             <input type="text" name="filter" id="filter_category" v-model="options.filter.clr_name" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
+                                                            <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                                &#8595;
+                                                            </span>
+                                                            <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                                &#8593;
+                                                            </span>
+                                                            <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
+                                                                &#8593; &#8595;
+                                                            </span>
+                                                        </template>
+                                                        <template v-else-if="column.orderable && index == 8">
+                                                            <v-select v-model="options.filter.cut_status"
+                                                                :options="cut_status"
+                                                                label="key"
+                                                                :reduce="(ct) => ct.value" id="cut_status"
+                                                                placeholder="Cut Status"
+                                                                style="font-weight: normal;color: #758489;width: 150px;height: 39px;padding: 0;">
+                                                            </v-select>
                                                             <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
                                                                 &#8595;
                                                             </span>
@@ -359,7 +377,7 @@
                             type: "text",
                             key: "cut_status",
                             isVisible: true,
-                            orderable: false,
+                            orderable: true,
                             textAlign: "center",
                         },
                     ],
@@ -387,7 +405,8 @@
                 },
                 tableData: [],
                 selectAll:false,
-                type:null
+                type:null,
+                cut_status:[{key:'Complete',value:1},{key:'Pending',value:2}]
             };
         },
 
@@ -415,6 +434,9 @@
                 this.getListData();
             },
             "options.filter.clr_name": function () {
+                this.getListData();
+            },
+            "options.filter.cut_status": function () {
                 this.getListData();
             },
         },

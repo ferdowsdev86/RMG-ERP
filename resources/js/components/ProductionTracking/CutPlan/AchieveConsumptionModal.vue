@@ -127,7 +127,7 @@
 
                                                             </tr>
                                                             <tr>
-                                                                <th>Head Cutting (25 Inch) (%)</th>
+                                                                <th>Head Cutting (37 Inch) (%)</th>
                                                                 <td>
                                                                     <input :disabled="!wastage_breakdown" type="text" @input="calculateWastageTotalPct" class="form-control text-right" v-model="wastage_data.head_cut_pct"/>
                                                                 </td>

@@ -241,7 +241,7 @@ Route::group(['middleware' => 'auth'], function(){
     include('modules/accounting.php');
     include('modules/industrial_engineering.php');
     include('modules/transport.php');
-    include('modules/cutting.php');
+    // include('modules/cutting.php');
 
 
     Route::get('/department-sections', 'Hr\Adminstrator\UserController@departmentSections')->name('department-sections');

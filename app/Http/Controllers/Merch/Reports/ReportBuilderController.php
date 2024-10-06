@@ -1829,22 +1829,29 @@ class ReportBuilderController extends Controller
                 $q->on('oc.order_id', '=', 'ac.order_id')
                   ->on('oc.clr_id', '=', 'ac.clr_id');
             })
-            ->selectRaw("o.order_id,o.order_code,ac.achieve_consumption,ac.fabric_req_qty,ac.net_consumption,ac.wastage_consumption,ac.clr_qty,ac.width,ac.fabric_rcv_qty,
+            ->selectRaw("o.order_id,o.order_code,ac.clr_id,ac.achieve_consumption,ac.fabric_req_qty,ac.net_consumption,ac.wastage_consumption,ac.clr_qty,ac.width,ac.fabric_rcv_qty,
             CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name,' (', c.clr_addt_name,')') ELSE c.clr_name END clr_name,oc.bulk_consumption")
             ->whereIn('ac.order_id', $order_ids)
-            ->get())->groupBy('order_id')->map(function($q){
-                $order = $q->first();
-                return (Object)[
-                    'order_id' => $order->order_id,
-                    'order_code' => $order->order_code,
-                    'achieve_consumption' => $q->avg('achieve_consumption'),
-                    'fabric_req_qty' => $q->sum('fabric_req_qty'),
-                    'colors' => $q
-                ];
-            })
-            ->keyBy('order_id');
+            ->get())
+            ->groupBy('order_id')->map(function($q){
+                // $order = $q->first();
+                // return (Object)[
+                //     'order_id' => $order->order_id,
+                //     'order_code' => $order->order_code,
+                //     'achieve_consumption' => $q->avg('achieve_consumption'),
+                //     'fabric_req_qty' => $q->sum('fabric_req_qty'),
+                //     'colors' => $q
+                // ];
+                // dd($q);
+                return collect($q)->groupBy('clr_id', true)->map(function($r){
+                    return (Object)[
+                        'achieve_consumption' => $r->avg('achieve_consumption'),
+                        'fabric_req_qty' => $r->sum('fabric_req_qty'),
+                    ];
+                });
+            });
 
-
+        // dd($order_achieve_cons);
         $ord_bom_cost_bk = collect(DB::table('mr_order_bom_costing_booking')
             ->select('mr_cat_item_id', 'id as bom_cost_bk_id', 'consumption','order_id',
             'extra_percent', DB::raw('FORMAT(((consumption * IFNULL(extra_percent,0))/100) + consumption, 4) as unit_consumption'),'size')
@@ -1854,7 +1861,15 @@ class ReportBuilderController extends Controller
             ->groupBy('order_id'))->map(function($q){
                 return $q->sortByDesc('unit_consumption')->first();
             });
-
+        $cutComple = collect(DB::table('mbm_production.cut_complete')
+            ->select('order_id', 'clr_id')
+            ->whereIn('order_id', $order_ids)
+            ->get())
+            ->groupBy('order_id', true)
+                ->map(function($q){
+                    return $q->keyBy('clr_id');
+                });
+        // dd($cutComple);
 
         $booking_details = collect(DB::table('mr_booking')
             ->select('mr_order_bom_costing_booking_id as bom_cost_bk_id', 'booking_consumption', 'mr_booking_id', 'booking_qty','order_id')
@@ -1889,85 +1904,136 @@ class ReportBuilderController extends Controller
                 ];
             });
 
-        $order_received_widths = DB::table('mbm_store_inventory.st_inspection_fabric')
-        ->whereIn('order_id',$order_ids)
-        ->selectRaw("order_id,MAX(act_width) as act_width")
-        ->groupBy('order_id')
-        ->get()
-        ->keyBy('order_id');
-
+        $order_received_widths = DB::table('mbm_store_inventory.fabric_color_rolls')
+            ->whereIn('order_id',$order_ids)
+            ->selectRaw("order_id,MAX(act_width) as act_width")
+            ->groupBy('order_id')
+            ->get()
+            ->keyBy('order_id');
+        $getColor = material_color_by_id();
+        $stock_return = collect(DB::table('mbm_store_inventory.st_return_details')
+            ->select('order_id','clr_id', 'stock_qty', 'inventory_qty')
+            ->whereIn('order_id', $order_ids)
+            ->get()
+            ->groupBy('order_id'))->map(function($r){
+                return collect($r)->groupBy('clr_id', true)->map(function($q, $ck){
+                    // return (Object)[
+                    //     'total_return_qty' => $q->sum('stock_qty') + $q->sum('inventory_qty'),
+                    // ];
+                    return ($q->sum('stock_qty') + $q->sum('inventory_qty'))??0;
+                });
+            });
+        $poClrQty = collect(DB::table('mr_purchase_order')
+            ->select('mr_order_entry_order_id as order_id', 'clr_id', 'po_qty')
+            ->whereIn('mr_order_entry_order_id', $order_ids)
+            ->get()
+            ->groupBy('order_id'))->map(function($r){
+                return collect($r)->groupBy('clr_id', true)->map(function($q, $ck){
+                    return $q->sum('po_qty')??0;
+                });
+            });
         $issue_details = collect(DB::table('mbm_store_inventory.st_stocks')
-        ->select(DB::raw("COALESCE(approved_consumption,pi_consumption) as issue_consumption"),'order_id','item_id','receive_qty',
-        'receive_stock','issued_qty','issued_stock','qty','stock')
-        ->whereIn('order_id', $order_ids)
-        ->whereIn('item_id', collect($ord_bom_cost_bk)->pluck('mr_cat_item_id')->unique()->all())
-        ->get()
-        ->groupBy('order_id'))->map(function($q){
-            return (Object)[
-                'issue_consumption' => number_format($q->where('issue_consumption', '>', 0)->max('issue_consumption'),4,'.',''),
-                'total_receive' => $q->sum('receive_qty') + $q->sum('receive_stock'),
-                'total_issue' => $q->sum('issued_qty') + $q->sum('issued_stock'),
-                'balance' => $q->sum('qty') + $q->sum('stock'),
-                'item_id' => $q->first()->item_id??23
-            ];
-        });
+            ->select(DB::raw("COALESCE(approved_consumption,pi_consumption) as issue_consumption"),'order_id','item_id','receive_qty', 'receive_stock','issued_qty','issued_stock','qty','stock', 'clr_id',
+                DB::raw("CONCAT(order_id, '-', IFNULL (clr_id, '')) as order_clr")
+            )
+            ->whereIn('order_id', $order_ids)
+            ->whereIn('item_id', collect($ord_bom_cost_bk)->pluck('mr_cat_item_id')->unique()->all())
+            ->get()
+            ->groupBy('order_id'))->map(function($r, $ordKey)use($getColor, $stock_return, $poClrQty, $order_achieve_cons, $cutComple){
+                return collect($r)->groupBy('clr_id', true)->map(function($q, $ck)use($ordKey, $getColor, $stock_return, $poClrQty, $order_achieve_cons, $cutComple){
+                    $returnStock = $stock_return[$ordKey]??'';
+                    $poClr = $poClrQty[$ordKey]??'';
+                    $achData = $order_achieve_cons[$ordKey]??'';
+                    $cutComplate = $cutComple[$ordKey]??[];
+                    $clrStatus = isset($cutComplate[$ck])?'Close':'Running';
+                    $returnQty = 0;
+                    $clrQty = 0;
+                    $achCon = 0;
+                    $fabReqQty = 0;
+                    if($returnStock != ''){
+                        $returnQty = $returnStock[$ck]??0;
+                    }
+                    if($poClr != ''){
+                        $clrQty = $poClr[$ck]??0;
+                    }
+                    if($achData != ''){
+                        $achCon = $achData[$ck]->achieve_consumption??0;
+                        $fabReqQty = $achData[$ck]->fabric_req_qty??0;
+                    }
+                    $clrName = '';
+                    if(isset($getColor[$ck])){
+                        $addClr = $getColor[$ck]->clr_addt_name??null;
+                        if($addClr != null){
+                            $clrName = $addClr;
+                        }else{
+                            $clrName = $getColor[$ck]->clr_name??'';
+                        }
+                    }
+                    
+                    return (Object)[
+                        'clr_name' => $clrName,
+                        'issue_consumption' => number_format($q->where('issue_consumption', '>', 0)->max('issue_consumption'),4,'.',''),
+                        'total_receive' => $q->sum('receive_qty') + $q->sum('receive_stock'),
+                        'total_issue' => $q->sum('issued_qty') + $q->sum('issued_stock'),
+                        'balance' => $q->sum('qty') + $q->sum('stock'),
+                        'return_qty' => $returnQty,
+                        'item_id' => $q->first()->item_id??23,
+                        'clr_qty' => $clrQty,
+                        'ach_cons' => $achCon,
+                        'fab_req_qty' => $fabReqQty,
+                        'cut_complete' => $clrStatus,
+                    ];
+                });
+            });
+        // dd($issue_details);
 
-        $stock_return = DB::table('mbm_store_inventory.st_return_details')
-        ->select(
-            'order_id',
-            DB::raw('SUM(stock_qty + inventory_qty) as total_return_qty')
-        )
-        ->whereIn('order_id', $order_ids)
-        ->groupBy('order_id')
-        ->get()->keyBy('order_id');
-
-
-        $uniqueLineTargets = DB::table('daily_productions')
-        ->select('order_id', 'pt_daily_line_target_id')
-        ->whereIn('order_id',$order_ids)
-        ->where('mr_operation_type_id',2)
-        ->where('status','Out')
-        ->distinct()
-        ->groupBy('order_id', 'pt_daily_line_target_id');
+        // $uniqueLineTargets = DB::table('daily_productions')
+        // ->select('order_id', 'pt_daily_line_target_id')
+        // ->whereIn('order_id',$order_ids)
+        // ->where('mr_operation_type_id',2)
+        // ->where('status','Out')
+        // ->distinct()
+        // ->groupBy('order_id', 'pt_daily_line_target_id');
 
         // Main query to sum hours and workers
-        $order_productions = DB::table('pt_sewing_daily_line_targets as lt')
-        ->joinSub($uniqueLineTargets, 'unique_line_targets', function ($join) {
-            $join->on('lt.id', '=', 'unique_line_targets.pt_daily_line_target_id');
-        })
-        ->select(
-            'unique_line_targets.order_id',
-            DB::raw('SUM(lt.total_man_hrs) as working_hour'),
-            // DB::raw('SUM(lt.mo+lt.helper+lt.iron_man) as manpower')
-        )
-        ->groupBy('unique_line_targets.order_id')
-        ->get()->keyBy('order_id');
+        $order_productions = [];
+        // $order_productions = DB::table('pt_sewing_daily_line_targets as lt')
+        // ->joinSub($uniqueLineTargets, 'unique_line_targets', function ($join) {
+        //     $join->on('lt.id', '=', 'unique_line_targets.pt_daily_line_target_id');
+        // })
+        // ->select(
+        //     'unique_line_targets.order_id',
+        //     DB::raw('SUM(lt.total_man_hrs) as working_hour'),
+        //     // DB::raw('SUM(lt.mo+lt.helper+lt.iron_man) as manpower')
+        // )
+        // ->groupBy('unique_line_targets.order_id')
+        // ->get()->keyBy('order_id');
 
 
-        $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
-        ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
-        ->orderBy('a.amend_no', 'desc')
-        ->get();
-        $sales_contact_amend = collect($sales_contact_amend)
-        ->groupBy('cm_sales_contract_id', true)
-        ->map(function($q){
-            return $q->pluck('id')->first();
-        });
+        // $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
+        // ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
+        // ->orderBy('a.amend_no', 'desc')
+        // ->get();
+        // $sales_contact_amend = collect($sales_contact_amend)
+        // ->groupBy('cm_sales_contract_id', true)
+        // ->map(function($q){
+        //     return $q->pluck('id')->first();
+        // });
 
-        $file_info = DB::table('cm_file')->get()->pluck('file_no','id');
-
-        $sales_contact_info = DB::table('cm_sales_contract_order as a')
-        ->leftJoin('cm_sales_contract as c','a.cm_sales_contract_id','c.id')
-        ->select('a.mr_order_entry_order_id', 'c.lc_contract_no', 'c.file_no_id')
-        ->whereIn('a.cm_sales_contract_amend_id', $sales_contact_amend)
-        ->get();
-        $sales_contact_info = collect($sales_contact_info)
-        ->groupBy('mr_order_entry_order_id', true)
-        ->map(function($q) use($file_info){
-            $p = $q->first();
-            $p->file_no =isset($file_info[$p->file_no_id])? $file_info[$p->file_no_id] : '';
-            return $p;
-        });
+        // $file_info = DB::table('cm_file')->get()->pluck('file_no','id');
+        $sales_contact_info = [];
+        // $sales_contact_info = DB::table('cm_sales_contract_order as a')
+        // ->leftJoin('cm_sales_contract as c','a.cm_sales_contract_id','c.id')
+        // ->select('a.mr_order_entry_order_id', 'c.lc_contract_no', 'c.file_no_id')
+        // ->whereIn('a.cm_sales_contract_amend_id', $sales_contact_amend)
+        // ->get();
+        // $sales_contact_info = collect($sales_contact_info)
+        // ->groupBy('mr_order_entry_order_id', true)
+        // ->map(function($q) use($file_info){
+        //     $p = $q->first();
+        //     $p->file_no =isset($file_info[$p->file_no_id])? $file_info[$p->file_no_id] : '';
+        //     return $p;
+        // });
 
 
         // dd($salesContract);
@@ -1999,6 +2065,7 @@ class ReportBuilderController extends Controller
         //     ->get()->keyBy('mr_order_entry_order_id');
 
         $orderPoQty = PurchaseOrder::orderWisePoQty();
+        
         // $queries = DB::getQueryLog();
         // dd($queries);
         $unitsSortingOrder = ['MBM' => 1,'CEIL'=>2,'AQL'=>3,'GSL'=>4];
@@ -2030,9 +2097,9 @@ class ReportBuilderController extends Controller
             $q->cpm = $q->smv > 0 ? $q->cm/$q->smv : 0;
             $q->total_order_cpm = $q->order_qty * $q->cpm;
             $q->ex_fty = ($q->ex_factory_date != null && $q->ex_factory_date != '')?date('Y-m-d', strtotime($q->ex_factory_date)):'';
-            $erp_file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
-            $q->sales_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
-            $q->file_no = !empty($erp_file_no)  ? $erp_file_no : $oracleOrdersFile[$q->order_id] ??'';
+            // $erp_file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
+            // $q->sales_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
+            // $q->file_no = !empty($erp_file_no)  ? $erp_file_no : $oracleOrdersFile[$q->order_id] ??'';
 
             $available_minute = 60 * ($order_productions[$q->order_id]->working_hour ?? 0);
             $epm = $available_minute > 0 ? (float)$q->total_order_cm/(float)$available_minute : 0;
@@ -2050,30 +2117,95 @@ class ReportBuilderController extends Controller
             $q->marker_type = null;
             // $q->booking_required_qty = round($q->booking_cons*$q->order_qty);
             $q->b_cons = number_format($pi_details[$q->order_id]->pi_consumption ?? 0,4,'.','') ?? 0;
+            $q->style = Str::limit($q->style, 11);
             $q->b_qty = $pi_details[$q->order_id]->garment_qty??0;
             $q->f_qty = $pi_details[$q->order_id]->pi_qty??0;
-            $q->iss_cons = number_format($issue_details[$q->order_id]->issue_consumption ?? 0,4,'.','') ?? 0;
-            $q->bulk_cons = $q->bulk_consumption ?? 0;
-
-            $q->recv_qty = isset($issue_details[$q->order_id]) ? round($issue_details[$q->order_id]->total_receive) : 0;
             $q->received_width = isset($order_received_widths[$q->order_id]) ? round($order_received_widths[$q->order_id]->act_width) : null;
-            $q->req_qty = round($q->bulk_cons * $q->order_qty);
-            $q->iss_qty = isset($issue_details[$q->order_id]) ? round($issue_details[$q->order_id]->total_issue) : 0;
-
-            $q->item_id = isset($issue_details[$q->order_id]) && isset($issue_details[$q->order_id]->item_id)?$issue_details[$q->order_id]->item_id:23;
-
-            $q->return = isset($stock_return[$q->order_id]->total_return_qty) ? round($stock_return[$q->order_id]->total_return_qty) : 0;
-
-            $q->act_return_qty = $q->iss_qty > $q->req_qty ? $q->iss_qty - $q->req_qty : 0;
-            $q->return_diff = $q->return > 0 ? ($q->return != $q->act_return_qty ? ($q->act_return_qty - $q->return) : 0) : 0;
-            $q->balance = isset($issue_details[$q->order_id]) ? round($issue_details[$q->order_id]->balance) : 0;
-            $q->saved_access = $q->req_qty > 0 ? ($q->f_qty - $q->req_qty) : 0;
             $q->order_status = $q->order_status == 'Closed' ? 'Closed' : 'Running';
+            $q->bulk_cons = $q->bulk_consumption ?? 0;
+            // clr wise group
+            $color = $issue_details[$q->order_id]??'';
+            
+            if($color == ''){
+                $color = collect([
+                    'cut_complete' => '-',
+                    'clr_name' => '-',
+                    'clr_qty' => '-',
+                    'iss_cons' => '-',
+                    'bulk_cons' => '-',
+                    'recv_qty' => '-',
+                    'issue_req_qty' => '-',
+                    'iss_qty' => '-',
+                    'item_id' => '-',
+                    'return' => '-',
+                    'act_return_qty' => '-',
+                    'return_diff' => '-',
+                    'balance' => '-',
+                    'saved_access' => '-',
+                    'achieve_cons_data' => [],
+                    'achieve_cons' => '-',
+                    'fab_req_qty' => '-',
+                    'achieve_saved_access' => '-',
+                ])->toArray();
+                $q->clr_data = [$color];
+            }else{
+                $color = collect($color)->map(function($clr)use($q){
+                    $reqQty = round($q->bulk_consumption * $clr->clr_qty)??0;
+                    $actReturnQty = $clr->total_issue > $reqQty ? round($clr->total_issue) - $reqQty : 0;
+                    $returnDiffQty = $clr->return_qty > 0 ? ($clr->return_qty != $actReturnQty ? ($actReturnQty - round($clr->return_qty)) : 0) : 0;
+                    $achSaveAcc = ($clr->fab_req_qty ?? 0) > 0 ? ($clr->fab_req_qty -  $reqQty) : 0;
+                    return [
+                        'clr_name' => $clr->clr_name,
+                        'cut_complete' => $clr->cut_complete,
+                        'clr_qty' => $clr->clr_qty,
+                        'iss_cons' => number_format($clr->issue_consumption ?? 0,4,'.',''),
+                        'bulk_cons' => $q->bulk_consumption,
+                        'recv_qty' => round($clr->total_receive)??0,
+                        'issue_req_qty' => $reqQty,
+                        'iss_qty' => round($clr->total_issue)??0,
+                        'item_id' => $clr->item_id??23,
+                        'return' => round($clr->return_qty)??0,
+                        'act_return_qty' => $actReturnQty,
+                        'return_diff' => $returnDiffQty,
+                        'balance' => round($clr->balance)??0,
+                        'saved_access' => '',
+                        'achieve_cons_data' => [],
+                        'achieve_cons' => $clr->ach_cons??0,
+                        'fab_req_qty' => $clr->fab_req_qty??0,
+                        'achieve_saved_access' => $achSaveAcc,
+                    ];
+                });
+                $q->clr_data = $color;
+            }
 
-            $q->achieve_cons_data = $order_achieve_cons[$q->order_id]->colors ?? [];
-            $q->achieve_cons = $order_achieve_cons[$q->order_id]->achieve_consumption ?? null;
-            $q->fab_req_qty = $order_achieve_cons[$q->order_id]->fabric_req_qty ?? null;
-            $q->achieve_saved_access = ($order_achieve_cons[$q->order_id]->fabric_req_qty ?? 0) > 0 ? ($order_achieve_cons[$q->order_id]->fabric_req_qty -  $q->req_qty) : 0;
+            $q->clr_length = count($q->clr_data)+1??1;
+            $q->recv_qty = collect($color)->sum('recv_qty')??0;
+            $q->iss_qty = collect($color)->sum('iss_qty')??0;
+            $q->return = collect($color)->sum('return')??0;
+            $q->balance = collect($color)->sum('balance')??0;
+
+            // $q->iss_cons = number_format($issue_details[$q->order_id]->issue_consumption ?? 0,4,'.','') ?? 0;
+            // 
+            // $q->recv_qty = isset($issue_details[$q->order_id]) ? round($issue_details[$q->order_id]->total_receive) : 0;
+            
+            $q->req_qty = round($q->bulk_cons * $q->order_qty);
+            // $q->iss_qty = isset($issue_details[$q->order_id]) ? round($issue_details[$q->order_id]->total_issue) : 0;
+
+            // $q->item_id = isset($issue_details[$q->order_id]) && isset($issue_details[$q->order_id]->item_id)?$issue_details[$q->order_id]->item_id:23;
+
+            // $q->return = isset($stock_return[$q->order_id]->total_return_qty) ? round($stock_return[$q->order_id]->total_return_qty) : 0;
+            // $q->return = isset($issue_details[$q->order_id]) ? round($issue_details[$q->order_id]->total_receive) : 0;
+
+            // $q->act_return_qty = $q->iss_qty > $q->req_qty ? $q->iss_qty - $q->req_qty : 0;
+            // $q->return_diff = $q->return > 0 ? ($q->return != $q->act_return_qty ? ($q->act_return_qty - $q->return) : 0) : 0;
+            // $q->balance = isset($issue_details[$q->order_id]) ? round($issue_details[$q->order_id]->balance) : 0;
+            // $q->saved_access = $q->req_qty > 0 ? ($q->f_qty - $q->req_qty) : 0;
+            
+
+            // $q->achieve_cons_data = $order_achieve_cons[$q->order_id]??[];
+            // $q->achieve_cons = $order_achieve_cons[$q->order_id]->achieve_consumption ?? null;
+            // $q->fab_req_qty = $order_achieve_cons[$q->order_id]->fabric_req_qty ?? null;
+            // $q->achieve_saved_access = ($order_achieve_cons[$q->order_id]->fabric_req_qty ?? 0) > 0 ? ($order_achieve_cons[$q->order_id]->fabric_req_qty -  $q->req_qty) : 0;
 
 
             // dd(($order_productions[$q->order_id]->manpower ?? 0),($order_productions[$q->order_id]->working_hour ?? 0), $q->total_order_cm,$available_minute);

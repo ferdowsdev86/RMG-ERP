@@ -1696,6 +1696,7 @@ export default {
 
 
                     { sl: 15, name: "color_name" },
+                    { sl: 15, name: "color_qty" },
                     { sl: 15, name: "recv_qty" },
                     { sl: 15, name: "issue_req_qty" },
                     { sl: 16, name: "iss_cons" },
@@ -1731,6 +1732,7 @@ export default {
 
 
                     { sl: 15, name: "color_name" },
+                    { sl: 15, name: "color_qty" },
                     { sl: 15, name: "recv_qty" },
                     { sl: 15, name: "issue_req_qty" },
                     { sl: 16, name: "iss_cons" },

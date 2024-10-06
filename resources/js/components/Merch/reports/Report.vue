@@ -3945,7 +3945,7 @@
                                                 <th class="bg-primary text-white" colspan="6" style="text-align: center;">Order Details</th>
                                                 <th class="bg-primary text-white" colspan="4" style="text-align: center;">Booking</th>
                                                 <th class="bg-primary text-white" colspan="4" style="text-align: center;">CAD</th>
-                                                <th class="bg-primary text-white" colspan="8" style="text-align: center;">Store</th>
+                                                <th class="bg-primary text-white" colspan="9" style="text-align: center;">Store</th>
                                                 <th class="bg-primary text-white" colspan="3" style="text-align: center;">Achieve</th>
                                             </tr>
 
@@ -3985,6 +3985,7 @@
                                                             <td :rowspan="d.clr_length">{{ d.marker_type }}</td>
                                                             <template v-if="d.clr_length == 1" v-for="dr in d.clr_data">
                                                                 <td>{{ dr.clr_name }}</td>
+                                                                <td>{{ dr.clr_qty }}</td>
                                                                 <td>{{ dr.recv_qty }}</td>
                                                                 <td>{{ dr.issue_req_qty }}</td>
                                                                 <td>{{ dr.iss_cons }}</td>
@@ -3996,7 +3997,7 @@
                                                                 <td>{{ dr.achieve_cons }}</td>
                                                                 <td>{{ dr.fab_req_qty }}</td>
                                                                 <td>
-                                                                    <span :class="dr.achieve_saved_access >= 0?'text-success':'text-red'">
+                                                                    <span :class="dr.achieve_saved_access <= 0?'text-success':'text-red'">
                                                                         {{ Math.abs(dr.achieve_saved_access) }}
                                                                     </span>
                                                                 </td>
@@ -4004,6 +4005,7 @@
                                                         </tr>
                                                         <tr v-if="d.clr_length > 1" v-for="dr in d.clr_data" class="text-center">
                                                             <td>{{ dr.clr_name }}</td>
+                                                            <td>{{ dr.clr_qty }}</td>
                                                             <td>{{ dr.recv_qty }}</td>
                                                             <td>{{ dr.issue_req_qty }}</td>
                                                             <td>{{ dr.iss_cons }}</td>
@@ -4015,7 +4017,7 @@
                                                             <td>{{ dr.achieve_cons }}</td>
                                                             <td>{{ dr.fab_req_qty }}</td>
                                                             <td>
-                                                                <span :class="dr.achieve_saved_access >= 0?'text-success':'text-red'">
+                                                                <span :class="dr.achieve_saved_access <= 0?'text-success':'text-red'">
                                                                     {{ Math.abs(dr.achieve_saved_access) }}
                                                                 </span>
                                                             </td>

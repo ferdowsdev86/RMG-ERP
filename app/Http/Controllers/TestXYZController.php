@@ -66,7 +66,7 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        return $this->aqlBillCheck();
+        return $this->outTimeSecUpdate();
 
         // return $this->_convertPlanSMV2NewStyle2();
         // $d = $this->attSyn->mbmLineDeviceSyn();
@@ -7667,22 +7667,7 @@ class TestXYZController extends Controller
 
     public function outTimeSecUpdate($value='')
     {
-        $data = [1797,
-            1799,
-            1793,
-            1802,
-            1798,
-            8241,
-            10267,
-            12407,
-            29972,
-            30991,
-            32580,
-            33024,
-            33051,
-            33194,
-            33471,
-        ];
+        $data = [];
         $unit = 1;
         $tableName = get_att_table($unit);
         $monthYear = '2024-09';
@@ -9122,11 +9107,6 @@ class TestXYZController extends Controller
         }
         dd(count($getPoSize));
         
-    }
-
-    public function FunctionName($value='')
-    {
-        // code...
     }
 } 
 

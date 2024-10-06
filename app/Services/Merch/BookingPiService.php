@@ -2861,7 +2861,7 @@ class BookingPiService
                                     'booking_id' => $id,
                                     'po_id' => $po->po_id,
                                     'size_id' => $po->size_id,
-                                    'clr_id' => $po->clr_id??null,
+                                    'crl_id' => $po->clr_id??null,
                                     'unit_consumption' => $po->bk_unit_consumption,
                                     'qty' => $po->bk_qty,
                                     'garment_qty' => $po->garment_qty,

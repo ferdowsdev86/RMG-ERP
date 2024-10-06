@@ -252,7 +252,7 @@
                                                 <td class="text-right"> {{ item.pi_value }}</td>
                                             </tr>
                                         </template>
-                                        <template v-if="details.depends_on === '2' || details.depends_on === '6'" v-for="(item,k) in details.po_size_details">
+                                        <template v-if="details.depends_on === '2' || details.depends_on === '6' || details.depends_on === '5'" v-for="(item,k) in details.po_size_details">
                                             <tr>
                                                 <td>
                                                     <p>
@@ -281,7 +281,7 @@
                                                 <td class="text-right"> {{ item.pi_value }}</td>
                                             </tr>
                                         </template>
-                                        <template v-if="details.depends_on === '3' || details.depends_on === '5'" v-for="(po,k) in details.po_size_details">
+                                        <template v-if="details.depends_on === '3'" v-for="(po,k) in details.po_size_details">
                                             <tr class="type-active top_fixed_area">
                                                 <td colspan="8">
                                                     <h4 class="capilize" >
@@ -296,7 +296,7 @@
                                                     <td>
                                                         <p>
                                                             <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Garments Size"  class="number fwb">
-                                                                {{ item.size }}
+                                                                {{ item.size?item.size:null }}
                                                             </a>
                                                         </p>
                                                     </td>

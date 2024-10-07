@@ -102,6 +102,7 @@ class CashIncentiveController extends Controller
             4=>'Waiting For Certificate',
             5=>'Certificate Received',
             6=>'Submitted To Bangladesh Bank',
+            7=>'Payment Received',
         ];
 
         $filename = 'cash-incentive-list.xlsx';

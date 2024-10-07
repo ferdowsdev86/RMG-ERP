@@ -2,9 +2,9 @@
     <div class="container-fluid px-0">
         <div class="panel panel-info">
             <div class="panel-head">
-                <div class="form-group d-flex p-2 mb-0">
+                <div class="form-group d-flex py-2 mb-0 pl-3" style="border-bottom: 1px solid #dee2e6;">
                     <div class="form-check" v-for="(unit,i) in attributes.units" :key="i">
-                        <input class="form-check-input" type="radio" name="exampleRadios" :id="`unit_${i}`" v-model="fields.unit_id" :value="i" checked>
+                        <input class="form-check-input" type="radio" name="exampleRadios" :id="`unit_${i}`" v-model="fields.unit_id" :value="i" @change="fetchAll()">
                         <label class="form-check-label mr-3" :for="`unit_${i}`"><b>{{ unit }}</b></label>
                     </div>
                 </div>
@@ -348,18 +348,16 @@ export default {
 
     },
     mounted() {
-        this.storeSummaryData();
-        this.cutStartData();
-        this.cutCompleteData();
+        this.fetchAll();
     },
-    watch:{
-        "fields.unit_id":function(){
+
+    methods:{
+        fetchAll()
+        {
             this.storeSummaryData();
             this.cutStartData();
             this.cutCompleteData();
-        }
-    },
-    methods:{
+        },
         storeSummaryData()
         {
             if(this.fields.summary_month)

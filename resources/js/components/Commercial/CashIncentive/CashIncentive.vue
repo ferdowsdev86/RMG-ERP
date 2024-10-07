@@ -185,7 +185,7 @@
                                         </thead>
                                         <tbody>
                                             <loader v-if="options.loader" :columns="options.columns" />
-                                            <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index" :style="parseInt(row.lc_type_id) == 4 ? 'background:#ffe3b0;' : ''">
+                                            <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index" :style="parseInt(row.status) === 7 ? 'background: #d6ffd6;' : ''">
                                                 <td v-if="attributes.permission" :key="row_index+'_checkbox'" class="text-center">
                                                     <div class="custom-control custom-checkbox">
                                                         <input type="checkbox" class="custom-control-input" :id="`select_all_${row.order_id+'_'+row.clr_id}`" @change="select_single_item()" v-model="order_colors" :value="row">
@@ -1059,6 +1059,7 @@ data() {
                 {name:'Waiting For Certificate',value:4},
                 {name:'Certificate Received',value:5},
                 {name:'Submitted To Bangladesh Bank',value:6},
+                {name:'Received',value:7}
             ]
     };
 },

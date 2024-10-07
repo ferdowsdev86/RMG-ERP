@@ -35,7 +35,7 @@
             </a>
         </li>
         @endif
-        @if($user->can('PI List') || $user->hasRole('Super Admin'))
+        @if($user->can('PI List'))
             <li class="@if($segment2 == 'proforma_invoice') active @endif">
                 <a href="{{url('store_inventory/proforma_invoice')}}"><i class="las la-list-ol"></i> &nbsp;PI List</a>
             </li>
@@ -47,7 +47,7 @@
                 aria-expanded="false"><i class="las la-share-square"></i><span>Requisition</span><i
                     class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="store_requisition" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-                @if($user->can('Store Inventory Create Requisition') || $user->hasRole('Super Admin'))
+                @if($user->can('Store Inventory Create Requisition'))
                 <!-- <li class="@if($segment2 == 'raw-material' && $segment3 == 'requisition-create') active @endif"><a
                         href="{{ url('store_inventory/raw-material/requisition-create') }}"><i class="las la-folder-plus"></i>Create</a></li> -->
                 @endif
@@ -55,12 +55,15 @@
                 <li class="@if($segment2 == 'raw-material' && $segment4 == 'create') active @endif"><a
                         href="{{ url('production/raw-material/requisitions/create') }}"><i class="las la-folder-plus"></i>Create</a></li>
                 @endif
-                @if($user->can('Store Inventory Requisition List') || $user->hasRole('Super Admin'))
+                @if($user->can('Store Inventory Requisition List'))
                 <li class="@if($segment2 == 'requisition' && $segment3 == 'requisition-operation') active @endif"><a
                         href="{{ url('store_inventory/requisition/requisition-operation') }}"><i class="las la-folder-plus"></i> List</a></li>
                 @endif
-
-                @if($user->can('Sub Store Requisition') || $user->hasRole('Super Admin'))
+                <!-- @if($user->can('Store Inventory Relaxation'))
+                <li class="@if($segment2 == 'requisition' && $segment3 == 'relaxation') active @endif"><a
+                        href="{{ url('store_inventory/requisition/relaxation') }}"><i class="las la-list-ol"></i> Relaxation</a></li>
+                @endif -->
+                @if($user->can('Sub Store Requisition'))
                 <li class="@if($segment2 == 'requisition' && $segment3 == 'sub-store') active @endif"><a
                         href="{{ url('store_inventory/requisition/sub-store') }}"><i class="las la-folder-plus"></i> Sub Store</a></li>
 
@@ -70,7 +73,7 @@
             </ul>
         </li>
         @endif
-        @if($user->can('Store Inventory Requisition Approval') || $user->hasRole('Super Admin'))
+        @if($user->can('Store Inventory Requisition Approval'))
         <li class="{{ $segment2 == 'requisition-approval-list'?'active':'' }}">
             <a href="{{ url('/store_inventory/requisition-approval-list') }}" class="iq-waves-effect"><i
                     class="las la-radiation-alt"></i><span>Requisition Approval</span></a>
@@ -437,30 +440,30 @@
 
         {{-- @endif --}}
 
-        @if (auth()->user()->canany(['Store Inventory Setup']) || $user->hasRole('Super Admin'))
+        @if (auth()->user()->canany(['Store Inventory Setup']))
         <li class="menu-level @if ($segment2 == 'setup') active @endif">
             <a href="#setup" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-tools"></i><span>Setup</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="setup" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-                @if ($user->hasRole('Super Admin') || auth()->user()->canany(['Defect Point']))
+                @if (auth()->user()->canany(['Defect Point']))
                 <li class="@if ($segment2 == 'setup' && $segment3 == 'defect_point') active @endif">
                     <a href="{{ url('store_inventory/setup/defect_point') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Defect Point</a>
                 </li>
-                @endif @if ($user->hasRole('Super Admin') || auth()->user()->canany(['Warehouse']))
+                @endif @if (auth()->user()->canany(['Warehouse']))
                 <li class="@if ($segment2 == 'setup' && $segment3 == 'warehouse') active @endif">
                     <a href="{{ url('store_inventory/setup/warehouse') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Warehouse</a>
                 </li>
                 @endif
-                @if ($user->hasRole('Super Admin') || auth()->user()->canany(['Bin']))
+                @if (auth()->user()->canany(['Bin']))
                 <li class="@if ($segment2 == 'setup' && $segment3 == 'bin') active @endif">
                     <a href="{{ url('store_inventory/setup/bin') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Bin</a>
                 </li>
                 @endif
-                @if ($user->hasRole('Super Admin') || auth()->user()->canany(['Bin']))
+                @if (auth()->user()->canany(['Bin']))
                 <li class="@if ($segment2 == 'setup' && $segment3 == 'shrinkage-group') active @endif">
                     <a href="{{ url('store_inventory/setup/shrinkage-group') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Shrinkage Group</a>
                 </li>
                 @endif
-                @if ($user->hasRole('Super Admin') || auth()->user()->canany(['Accessories Check Point']))
+                @if (auth()->user()->canany(['Accessories Check Point']))
                 <li class="@if ($segment2 == 'setup' && $segment3 == 'accessories_check_point') active @endif">
                     <a href="{{ url('store_inventory/setup/accessories_check_point') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Accessories Check Point</a>
                 </li>

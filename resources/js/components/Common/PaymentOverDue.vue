@@ -13,18 +13,18 @@
                         <thead>
                             <tr>
                                 <th class="text-center">Buyer</th>
-                                <th class="text-center">Total Value</th>
+                                <th class="text-center">Total Value ($)</th>
                             </tr>
                         </thead>
                         <tbody>
                             <template v-if="buyerData.length > 0">
                                 <tr v-for="(buyer,i) in buyerData" :key="i">
                                     <td class="text-center">{{ buyer.b_name }}</td>
-                                    <td class="text-right text-primary" style="cursor: pointer;" @click="showDetails(buyer,1)">$ {{ numberFormat(buyer.total_value) }}</td>
+                                    <td class="text-right text-primary" style="cursor: pointer;" @click="showDetails(buyer,1)">{{ numberFormat(buyer.total_value) }}</td>
                                 </tr>
                                 <tr>
                                     <td class="text-center font-weight-bold">Total</td>
-                                    <td class="text-right text-primary font-weight-bold" style="cursor: pointer;" @click="showDetails(buyerData,2)">$ {{ numberFormat(buyerData.reduce((total,b) => parseInt(total)+parseInt(b.total_value),0)) }}</td>
+                                    <td class="text-right text-primary font-weight-bold" style="cursor: pointer;" @click="showDetails(buyerData,2)">{{ numberFormat(buyerData.reduce((total,b) => parseFloat(total)+parseFloat(b.total_value||0),0)) }}</td>
                                 </tr>
                             </template>
                         </tbody>
@@ -186,8 +186,8 @@
                                                         <td class="text-center">{{po.po_no}}</td>
                                                         <td class="text-center">{{po.qty}}</td>
                                                         <td class="text-right">{{po.unit_price}}</td>
-                                                        <td class="text-right">{{po.po_value}}</td>
-                                                        <td v-if="j===0" :rowspan="invoice.po_list.length" class="text-right">{{invoice.value}}</td>
+                                                        <td class="text-right">{{parseFloat(po.po_value).toFixed(2)}}</td>
+                                                        <td v-if="j===0" :rowspan="invoice.po_list.length" class="text-right">{{parseFloat(invoice.value).toFixed(2)}}</td>
                                                     </tr>
                                                 </template>
 
@@ -207,7 +207,7 @@
 
 <script>
 export default {
-    name:"BuyerWisePOShipmentDateFailed",
+    name:"BuyerPaymentOverdue",
     data() {
         return {
             buyerData:[],

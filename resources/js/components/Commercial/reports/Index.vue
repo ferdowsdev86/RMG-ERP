@@ -2240,10 +2240,12 @@ export default {
                         { sl: 65, name: "cd_amount" },
                         { sl: 66, name: "fcy_amount" },
                         { sl: 67, name: "fcc_charge" },
-                        { sl: 68, name: "ex_rate" },
-                        { sl: 69, name: "rdt" },
+                        { sl: 68, name: "tax_at_source" },
+                        { sl: 69, name: "rmg_fund" },
+                        { sl: 70, name: "ex_rate" },
+                        { sl: 71, name: "rdt" },
                     ];
-                this.fields.columns = this.availableColumn.filter(column => [1,2,3,4,5,6,14,18,19,20,21,22,23,35,36,40,49,50,51,52,63,69].includes(column.sl));
+                this.fields.columns = this.availableColumn.filter(column => [1,2,3,4,5,6,14,18,19,20,21,22,23,35,36,40,49,50,51,52,63,69,70,71].includes(column.sl));
             }
             if(['export_epp_charge'].includes(this.fields.report_type))
             {
@@ -2263,8 +2265,8 @@ export default {
                         { sl: 12, name: "value" },
                         { sl: 13, name: "ram" },
                         { sl: 14, name: "epp_charge" },
-                        { sl: 14, name: "fcc_charge" },
-                        { sl: 15, name: "rdt" },
+                        { sl: 15, name: "fcc_charge" },
+                        { sl: 18, name: "rdt" },
                     ];
                 this.fields.columns = this.availableColumn;
             }

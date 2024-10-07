@@ -94,8 +94,13 @@ class LedgerStatementController extends Controller
             })
             ->whereHas('costCentre', function($query) use($hr_unit_id){
                 return $query->whereIn('hr_unit_id', $hr_unit_id);
-            })
-            ->get();
+            });
+
+            if(request()->cash_point_ledger == 'on'){
+                $entryItems = $entryItems->where('created_by', Auth::id());
+            }
+
+            $entryItems = $entryItems->get();
 
             //return $entryItems;
 
@@ -137,14 +142,18 @@ class LedgerStatementController extends Controller
             })
             ->whereHas('items.costCentre.unit', function($query) use($hr_unit_id){
                 return $query->whereIn('hr_unit_id', $hr_unit_id);
-            })
+            });
             // ->when($hr_unit_id > 0, function($q) use ($hr_unit_id){
             //     $q->whereHas('items.costCentre.unit', function($query) use($hr_unit_id){
             //         return $query->where('hr_unit_id', $hr_unit_id);
             //     });
             // })
-            ->orderBy('date','asc')
-            ->get();
+
+            if(request()->cash_point_ledger == 'on'){
+                $entries = $entries->where('created_by', Auth::id());
+            }
+
+            $entries = $entries->orderBy('date','asc')->get();
 
             // $entries1 = [];
             // foreach($entries as $entry){

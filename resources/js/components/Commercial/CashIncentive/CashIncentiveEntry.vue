@@ -606,7 +606,7 @@ export default {
                 {name:'Waiting For Certificate',value:4},
                 {name:'Certificate Received',value:5},
                 {name:'Submitted To Bangladesh Bank',value:6},
-                {name:'Received',value:7}
+                {name:'Payment Received',value:7}
             ]
         };
     },

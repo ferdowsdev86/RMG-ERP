@@ -89,7 +89,6 @@ class IncentiveExport implements FromView, WithHeadingRow, ShouldAutoSize, WithE
 
     public function view(): View
     {
-        // dd($this->type,$this->data);
         $fields = $this->data;
         if($this->type == 1){
             return view('commercial.cash-incentive.excel-report',$fields);

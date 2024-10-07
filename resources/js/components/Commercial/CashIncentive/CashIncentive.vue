@@ -1,361 +1,341 @@
 <template>
     <div class="row">
-
         <div class="col-sm-12">
             <div class="panel panel-info">
-                <div class="col-md-12 text-right">
-                    <a href="/commercial/cash-incentive/entry" class="btn btn-primary btn-sm"><i class="las la-plus-circle"></i> Apply New</a>
-                </div>
-                <v-app>
-                        <v-main>
-                            <!-- <v-container> -->
-                                    <v-row>
-                                        <v-col>
-                                            <!-- <v-card> -->
-
-                                                <div class="panel-heading">
-                                                    <v-card-title class="custom-header">
-
-                                                            Cash Incentive List
-                                                        <v-spacer></v-spacer>
-                                                        <v-text-field class="search-modify"
-                                                            v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details
-                                                        ></v-text-field>
-                                                    </v-card-title>
-                                                </div>
-
-
-                                                <div class="panel-body approval-panel-body web-view">
-
-                                                    <v-data-table
-                                                    :headers="headers"
-                                                    :options.sync="options"
-                                                    :items="filteredData"
-                                                    :items-per-page="10"
-                                                    :search="search"
-                                                    :server-items-length="totalDesserts"
-                                                    :loading="loading"
-                                                    class="elevation-2"
-                                                    >
-
-                                                    <template v-slot:header.file_no="{ header }">
-                                                        {{ header.text }}
-                                                        <v-menu offset-y :close-on-content-click="false">
-                                                        <template v-slot:activator="{ on, attrs }">
-                                                            <v-btn icon v-bind="attrs" v-on="on">
-                                                            <v-icon small :color="filterFileInput ? '#089bab' : ''">
-                                                                mdi-filter
-                                                            </v-icon>
-                                                            </v-btn>
-                                                        </template>
-                                                        <div style="background-color: white; width: 280px">
-                                                            <v-text-field
-                                                            v-model="filterFileInput"
-                                                            autofocus
-                                                            class="pa-4"
-                                                            type="text"
-                                                            label="Enter the search term"
-                                                            ></v-text-field>
-                                                            <v-btn
-                                                            @click="filterFileInput = ''"
-                                                            small
-                                                            text
-                                                            color="primary"
-                                                            class="ml-2 mb-2"
-                                                            >Clean</v-btn>
-                                                        </div>
-                                                        </v-menu>
-                                                    </template>
-                                                    <template v-slot:header.unit_name="{ header }">
-                                                        {{ header.text }}
-                                                        <v-menu offset-y :close-on-content-click="false">
-                                                        <template v-slot:activator="{ on, attrs }">
-                                                            <v-btn icon v-bind="attrs" v-on="on">
-                                                            <v-icon small :color="filterUnitInput ? '#089bab' : ''">
-                                                                mdi-filter
-                                                            </v-icon>
-                                                            </v-btn>
-                                                        </template>
-                                                        <div style="background-color: white; width: 280px">
-                                                            <v-text-field
-                                                            v-model="filterUnitInput"
-                                                            autofocus
-                                                            class="pa-4"
-                                                            type="text"
-                                                            label="Enter the search term"
-                                                            ></v-text-field>
-                                                            <v-btn
-                                                            @click="filterUnitInput = ''"
-                                                            small
-                                                            text
-                                                            color="primary"
-                                                            class="ml-2 mb-2"
-                                                            >Clean</v-btn>
-                                                        </div>
-                                                        </v-menu>
-                                                    </template>
-
-                                                    <template v-slot:header.bank_name="{ header }">
-                                                        {{ header.text }}
-                                                        <v-menu offset-y :close-on-content-click="false">
-                                                        <template v-slot:activator="{ on, attrs }">
-                                                            <v-btn icon v-bind="attrs" v-on="on">
-                                                            <v-icon small :color="filterBankInput ? '#089bab' : ''">
-                                                                mdi-filter
-                                                            </v-icon>
-                                                            </v-btn>
-                                                        </template>
-                                                        <div style="background-color: white; width: 280px">
-                                                            <v-text-field
-                                                            v-model="filterBankInput"
-                                                            autofocus
-                                                            class="pa-4"
-                                                            type="text"
-                                                            label="Enter the search term"
-                                                            ></v-text-field>
-                                                            <v-btn
-                                                            @click="filterBankInput = ''"
-                                                            small
-                                                            text
-                                                            color="primary"
-                                                            class="ml-2 mb-2"
-                                                            >Clean</v-btn>
-                                                        </div>
-                                                        </v-menu>
-                                                    </template>
-
-                                                    <template #item.index="{ item }">
-                                                        {{ tableData.indexOf(item) +1 }}
-                                                    </template>
-                                                    <template v-slot:item.actions="{ item }">
-                                                        <div class="btn-group">
-                                                            <a type="button" class="action-btn dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Action">
-                                                                <i class="las la-cog action-icon-group"></i>
-                                                            </a>
-                                                            <div class="dropdown-menu">
-
-                                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                    :href="`/commercial/cash-incentive/edit/${item.id}`"><i class="text-primary fa fa-edit bigger-120"></i> <span class="text-black">Edit</span>
-                                                                </a>
-                                                                <!-- <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                    @click="view(item)"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">View</span>
-                                                                </a> -->
-                                                                <template v-if="[0.5,1].includes(parseFloat(item.incentive_type))">
-                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                        @click="viewFormKaaOnePrcnt(item)"><i class="text-info fa fa-file-o bigger-120"></i> <span class="text-black">Form Kaa {{ item.incentive_type }}%</span>
-                                                                    </a>
-                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                        @click="viewFormKaaOnePrcnt2p(item)"><i class="text-info fa fa-file-o bigger-120"></i> <span class="text-black">Form Kaa {{item.incentive_type}}% 2P</span>
-                                                                    </a>
-                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                        @click="viewFormKhaOnePrcnt(item)"><i class="text-warning fa fa-file-o bigger-120"></i> <span class="text-black">Form Kha {{item.incentive_type}}%</span>
-                                                                    </a>
-                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                        @click="viewFormKhaOnePrcnt2p(item)"><i class="text-warning fa fa-file-o bigger-120"></i> <span class="text-black">Form Kha {{item.incentive_type}}% 2P</span>
-                                                                    </a>
-                                                                </template>
-                                                                <template v-if="[3,4].includes(parseInt(item.incentive_type))">
-                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                        @click="viewFormKaaFourPrcnt(item)"><i class="text-info fa fa-file-o bigger-120"></i> <span class="text-black">Form Kaa {{ item.incentive_type }}%</span>
-                                                                    </a>
-                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                        @click="viewFormKaaFourPrcnt2p(item)"><i class="text-info fa fa-file-o bigger-120"></i> <span class="text-black">Form Kaa {{ item.incentive_type }}% 2P</span>
-                                                                    </a>
-                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                        @click="viewFormGhaFourPrcnt(item)"><i class="text-warning fa fa-file-o bigger-120"></i> <span class="text-black">Form Gha {{ item.incentive_type }}%</span>
-                                                                    </a>
-                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                        @click="viewFormGhaFourPrcnt2p(item)"><i class="text-warning fa fa-file-o bigger-120"></i> <span class="text-black">Form Gha {{ item.incentive_type }}% 2P</span>
-                                                                    </a>
-                                                                </template>
-                                                                <a :href="`/commercial/cash-incentive/download-excel?id=${item.id}&&type=1`" target="_blank" class="dropdown-item btn btn-sm btn-secondary hidden-print">
-                                                                    <i class="text-success fa fa-file-excel-o bigger-120"></i> <span class="text-black">Download Destination</span>
-                                                                </a>
-                                                                <a :href="`/commercial/cash-incentive/download-excel?id=${item.id}&&type=2`" target="_blank" class="dropdown-item btn btn-sm btn-secondary hidden-print">
-                                                                    <i class="text-success fa fa-file-excel-o bigger-120"></i> <span class="text-black">Download Invoices</span>
-                                                                </a>
-                                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                    @click="viewOthersReport(item,1)"><i class="text-primary fa fa-file-o bigger-120"></i> <span class="text-black">BTB Certificate</span>
-                                                                </a>
-                                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                    @click="viewOthersReport(item,2)"><i class="text-primary fa fa-file-o bigger-120"></i> <span class="text-black">PRC Certificate</span>
-                                                                </a>
-                                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                    @click="viewOthersReport(item,3)"><i class="text-primary fa fa-file-o bigger-120"></i> <span class="text-black">BGMEA Letter</span>
-                                                                </a>
-                                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                    @click="viewOthersReport(item,4)"><i class="text-primary fa fa-file-o bigger-120"></i> <span class="text-black">Bank Forwarding</span>
-                                                                </a>
-                                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                    @click="lineForwardingReport(item)"><i class="text-info fa fa-file-o bigger-120"></i> <span class="text-black">Line Forwarding Report</span>
-                                                                </a>
-                                                                <a :href="`/commercial/cash-incentive/others-report?id=${item.id}&&report_type=MATERIAL&&excel=download`" target="_blank" class="dropdown-item btn btn-sm btn-secondary hidden-print">
-                                                                    <i class="text-success fa fa-file-excel-o bigger-120"></i> <span class="text-black">Materials Excel</span>
-                                                                </a>
-                                                            </div>
-                                                        </div>
-
-                                                    </template>
-                                                    </v-data-table>
-                                                </div>
-
-                                            <!-- </v-card> -->
-                                        </v-col>
-
-                                    </v-row>
-                                    <!-- edit-modal -->
-
-                            <!-- </v-container> -->
-                        </v-main>
-                        <!-- export button -->
-                            <div class="table-footer-prepend d-flex pl-2 align-center">
-
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="col-sm-12 col-md-5">
+                            <div class="btn-group" role="group">
+                                <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
+                                </button>
+                                <div class="dropdown-menu" aria-labelledby="btnGroupDrop1" style="">
+                                    <a v-for="(show_per_page, show_per_page_index) in showPerPage" :key="show_per_page_index" class="dropdown-item" @click.prevent="loadPerPageData(show_per_page)">{{ show_per_page }}</a>
+                                </div>
                             </div>
-                            <!-- export button -->
-                    </v-app>
-
-
-            </div>
-        </div>
-
-        <div id="right_modal_item" v-if="viewModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
-            <div class="modal-dialog modal-lg right-modal-width" role="document" >
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <a class="view prev_btn-job" @click="viewModal = false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
-                            <i class="las la-chevron-left"></i>
-                        </a>
-                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"> {{ viewData.code }} Details</h5>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                        </button>
-                    </div>
-                    <div class="modal-body" style="padding-top: 0;">
-                        <form id="sampleModal">
-                            <div class="modal-body" style="padding: 10px 0 0 0;">
-                                <div class="container-fluid pt-3">
-                                    <div class="row">
-                                        <div class="col-md-12">
-                                            <table class="table table-bordered table-sm">
-                                                <tbody>
-                                                    <tr>
-                                                        <td><b>Code: </b>{{ viewData.code }}</td>
-                                                        <td><b>Receive Amount BDT:</b>{{ viewData.rcv_amount_bdt }}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td><b>File No.: </b>{{ viewData.file_no }}</td>
-                                                        <td><b>Bank Submit Date:</b>{{ viewData.bs_dt }}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td><b>Unit: </b>{{ viewData.unit_name }}</td>
-                                                        <td><b>Bank Certi. Rcv. Date:</b>{{ viewData.bcr_dt }}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td><b>Bank: </b>{{ viewData.bank }}</td>
-                                                        <td><b>Bgmea Certi. Rcv. Date:</b>{{viewData.bgcr_dt}}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td><b>Buyer: </b>{{ viewData.b_shortname }}</td>
-                                                        <td><b>Audit Party Certi. Date:</b>{{ viewData.apc_dt }}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td><b>Audit Credit Date:</b>{{ viewData.ac_dt }}</td>
-                                                        <td><b>Responsible Person:</b>{{ viewData.res_person }}</td>
-                                                    </tr>
-                                                </tbody>
-                                            </table>
-                                        </div>
-
-                                        <div class="col-md-12 py-0">
-                                            <div class="card" style="margin-top:10px;">
-                                                <div class="card-body bordered">
-                                                    <h5 class="floating-title">
-                                                        Incentive Child
-                                                    </h5>
-                                                    <div class="row py-0">
-
-                                                        <div class="col-md-12 py-0">
-                                                            <table class="table table-bordered">
-                                                                <tbody>
-                                                                    <tr>
-                                                                        <td class="text-center sticky-head">SL</td>
-                                                                        <td class="text-center sticky-head">Invoice No.</td>
-                                                                        <td class="text-center sticky-head">Buyer</td>
-                                                                        <td class="text-center sticky-head">Bank</td>
-                                                                        <td class="text-center sticky-head">Country</td>
-                                                                        <td class="text-center sticky-head">Ex. Fty</td>
-                                                                        <td class="text-center sticky-head">Vsl Sail</td>
-                                                                        <td class="text-center sticky-head">RDT</td>
-                                                                        <td class="text-center sticky-head">Rim Value</td>
-                                                                        <td class="text-center sticky-head">Freight Charge</td>
-                                                                        <td class="text-center sticky-head">Insurance Amount</td>
-                                                                        <td class="text-center sticky-head">Net FOB Value</td>
-                                                                        <td class="text-center sticky-head">Incentive Value</td>
-                                                                    </tr>
-
-                                                                    <tr v-show="viewData.invoices.length" v-for="(invoice, i) in viewData.invoices" :key="i">
-                                                                        <td class="text-center">
-                                                                            {{ i+1 }}
-                                                                        </td>
-                                                                        <td class="text-center">
-                                                                            {{ invoice.invno }}
-                                                                        </td>
-                                                                        <td class="text-center">
-                                                                            {{ invoice.byr }}
-                                                                        </td>
-                                                                        <td class="text-center">
-                                                                            {{ invoice.bnk }}
-                                                                        </td>
-                                                                        <td class="text-center">
-                                                                            {{ invoice.dest }}
-                                                                        </td>
-                                                                        <td class="text-center">{{ invoice.ex_fty }}</td>
-                                                                        <td class="text-center">{{ invoice.vsl_sail }}</td>
-                                                                        <td class="text-center">{{ invoice.rdt }}</td>
-                                                                        <td class="text-right">{{ invoice.rim_value }}</td>
-                                                                        <td class="text-right">
-                                                                            {{ invoice.actual_fread_amo }}
-                                                                        </td>
-                                                                        <td class="text-right">
-                                                                            {{ invoice.insurance_charge }}
-                                                                        </td>
-                                                                        <td class="text-right">
-                                                                            {{ invoice.net_fob_value }}
-                                                                        </td>
-                                                                        <td class="text-right">
-                                                                            {{ invoice.incentive_value }}
-                                                                        </td>
-
-                                                                    </tr>
-                                                                    <tr class="sticky-footer" v-show="viewData.invoices.length > 0">
-                                                                        <td class="sticky-footer text-right font-weight-bold" colspan="8">Total</td>
-                                                                        <td class="sticky-footer text-right font-weight-bold">{{ viewData.total_rim_value > 0 ? viewData.total_rim_value : '' }}</td>
-                                                                        <td class="sticky-footer text-right font-weight-bold">{{ viewData.total_fread_value > 0 ? viewData.total_fread_value : '' }}</td>
-                                                                        <td class="sticky-footer text-right font-weight-bold">{{ viewData.total_insurance_value > 0 ? viewData.total_insurance_value : '' }}</td>
-                                                                        <td class="sticky-footer text-right font-weight-bold">{{ viewData.total_net_fob_value > 0 ? viewData.total_net_fob_value : '' }}</td>
-                                                                        <td class="sticky-footer text-right font-weight-bold">{{ viewData.total_incentive_value > 0 ? viewData.total_incentive_value : '' }}</td>
-                                                                    </tr>
-                                                                </tbody>
-                                                            </table>
-                                                        </div>
-                                                    </div>
+                            <div class="btn-group column-hide-show" role="group">
+                                <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    <i class="lar la-eye-slash"></i>
+                                </button>
+                                <div class="dropdown-menu hide-show-column" aria-labelledby="btnGroupDrop1" style="padding: 25px;">
+                                    <div class="dropdown-item">
+                                        <h6 class="bold">
+                                            You can show or hide your specific column
+                                        </h6>
+                                    </div>
+                                    <hr />
+                                    <div class="dropdown-item scroll">
+                                        <div class="row pt-2">
+                                            <div class="col-12 d-flex justify-content-between" v-for="(column, column_index) in options.columns" :key="column_index" style="padding-bottom: 0px; padding-top: 3px;">
+                                                <h6>{{ column.title }}</h6>
+                                                <div class="custom-control custom-switch custom-switch-color custom-control-inline m-0">
+                                                    <input type="checkbox" class="custom-control-input bg-primary float-right" @change="column.isVisible = !column.isVisible" :id="column_index" :checked="column.isVisible" />
+                                                    <label class="custom-control-label" style="min-width: 0px;" :for="column_index"></label>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
+                                    <hr />
+                                    <div class="dropdown-item">
+                                        <button class="btn btn-sm btn-default float-right" type="button" @click="resetColumnHide">Clear</button>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="modal-footer">
-                                <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="viewModal = false"><i class="las la-times"></i> Close</button>
+                            <button @click="exportData('excel')" type="button" class="btn btn-outline-success btn-sm">Excel</button>
+                            <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm"> <i class="la la-refresh"></i> Refresh </a>
+                        </div>
+                        <div class="col-sm-12 col-md-7 d-flex justify-content-end">
+                            <div class="form-group">
+                                <a href="/commercial/cash-incentive/entry" class="btn btn-primary btn-sm mr-3"><i class="las la-plus-circle"></i> Apply New</a>
                             </div>
-                        </form>
+                            <div class="form-group has-search">
+                                <span class="fa fa-search form-control-feedback"></span>
+                                <input type="search" class="form-control border-primary search-input" v-model.trim="options.request.search" autofocus placeholder="Type here to search..." />
+                            </div>
+                        </div>
                     </div>
+                    <br />
+                    <template>
+                        <div class="row">
+                            <div class="col-sm-12 col-md-12">
+                                <div class="table-container">
+                                    <table class="table table-bordered table-sm" id="app-table">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center table-title" v-for="(column, index) in options.columns" v-if="column.isVisible" :key="index">
+                                                    <template v-if="column.orderable && index == 1">
+                                                        <input type="text" name="filter" id="filter_category" v-model="options.filter.code" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;width:100px;" />
+                                                        <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                            &#8595;
+                                                        </span>
+                                                        <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                            &#8593;
+                                                        </span>
+                                                        <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
+                                                            &#8593; &#8595;
+                                                        </span>
+                                                    </template>
+                                                    <template v-else-if="column.orderable && index == 2">
+                                                        <v-select v-model="options.filter.unit_id"
+                                                            :options="Object.values(attributes.units)"
+                                                            label="name"
+                                                            :reduce="(item) => item.id" id="unit_id"
+                                                            placeholder="Unit"
+                                                            style="font-weight: normal;color: #758489;width: 100px;height: 39px;padding: 0;">
+                                                        </v-select>
+                                                        <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                            &#8595;
+                                                        </span>
+                                                        <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                            &#8593;
+                                                        </span>
+                                                        <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
+                                                            &#8593; &#8595;
+                                                        </span>
+                                                    </template>
+                                                    <template v-else-if="column.orderable && index == 3">
+                                                        <v-select v-model="options.filter.buyer_id"
+                                                            :options="Object.values(attributes.buyers)"
+                                                            label="name"
+                                                            :reduce="(item) => item.id" id="buyer_id"
+                                                            placeholder="Buyer"
+                                                            style="font-weight: normal;color: #758489;width: 100px;height: 39px;padding: 0;">
+                                                        </v-select>
+                                                        <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                            &#8595;
+                                                        </span>
+                                                        <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                            &#8593;
+                                                        </span>
+                                                        <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
+                                                            &#8593; &#8595;
+                                                        </span>
+                                                    </template>
+                                                    <template v-else-if="column.orderable && index == 4">
+                                                        <v-select v-model="options.filter.lean_bank_id"
+                                                            :options="Object.values(attributes.banks)"
+                                                            label="name"
+                                                            :reduce="(item) => item.id" id="lean_bank_id"
+                                                            placeholder="Bank"
+                                                            style="font-weight: normal;color: #758489;width: 100px;height: 39px;padding: 0;">
+                                                        </v-select>
+                                                        <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                            &#8595;
+                                                        </span>
+                                                        <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                            &#8593;
+                                                        </span>
+                                                        <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
+                                                            &#8593; &#8595;
+                                                        </span>
+                                                    </template>
+
+                                                    <template v-else-if="column.orderable && index == 5">
+                                                        <input type="text" name="filter" id="filter_category" v-model="options.filter.file_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;width:100px;" />
+                                                        <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                            &#8595;
+                                                        </span>
+                                                        <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                            &#8593;
+                                                        </span>
+                                                        <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
+                                                            &#8593; &#8595;
+                                                        </span>
+                                                    </template>
+                                                    <template v-else-if="column.orderable && index == 6">
+                                                        <v-select v-model="options.filter.incentive_type"
+                                                            :options="incentives"
+                                                            placeholder="Incentive"
+                                                            style="font-weight: normal;color: #758489;width: 100px;height: 39px;padding: 0;">
+                                                        </v-select>
+                                                        <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                            &#8595;
+                                                        </span>
+                                                        <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                            &#8593;
+                                                        </span>
+                                                        <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
+                                                            &#8593; &#8595;
+                                                        </span>
+                                                    </template>
+                                                    <template v-else-if="column.orderable && index == 12">
+                                                        <v-select v-model="options.filter.status"
+                                                            :options="status"
+                                                            label="name"
+                                                            :reduce="(item) => item.value" id="status"
+                                                            placeholder="Status"
+                                                            style="font-weight: normal;color: #758489;width: 200px;height: 39px;padding: 0;">
+                                                        </v-select>
+                                                        <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                            &#8595;
+                                                        </span>
+                                                        <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                            &#8593;
+                                                        </span>
+                                                        <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
+                                                            &#8593; &#8595;
+                                                        </span>
+                                                    </template>
+
+                                                    <template v-else>
+                                                        {{ column.title }}
+                                                    </template>
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <loader v-if="options.loader" :columns="options.columns" />
+                                            <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index" :style="parseInt(row.status) === 7 ? 'background: #d6ffd6;' : ''">
+                                                <td v-if="attributes.permission" :key="row_index+'_checkbox'" class="text-center">
+                                                    <div class="custom-control custom-checkbox">
+                                                        <input type="checkbox" class="custom-control-input" :id="`select_all_${row.order_id+'_'+row.clr_id}`" @change="select_single_item()" v-model="order_colors" :value="row">
+                                                        <label class="custom-control-label" :for="`select_all_${row.order_id+'_'+row.clr_id}`"></label>
+                                                    </div>
+                                                </td>
+                                                <td :style="`text-align:${column.textAlign}`" v-if="column.isVisible" v-for="(column, column_index) in options.columns" :key="column_index">
+                                                    <template v-if="column.type === 'sl'">
+                                                        {{ parseInt(options.meta.from) + parseInt(row_index+1) }}
+                                                    </template>
+                                                    <template v-else-if="column.type === 'text'">
+                                                        <template v-if="column.key === 'unit_id'">
+                                                            {{ attributes.units[row.unit_id]?.name }}
+                                                        </template>
+                                                        <template v-else-if="column.key === 'buyer_id'">
+                                                            {{ attributes.buyers[row.buyer_id]?.name }}
+                                                        </template>
+                                                        <template v-else-if="column.key === 'lean_bank_id'">
+                                                            {{ attributes.banks[row.lean_bank_id]?.name }}
+                                                        </template>
+                                                        <template v-else-if="column.key === 'status'">
+                                                            {{ status.find(s => parseInt(s.value) === parseInt(row.status))?.name }}
+                                                        </template>
+                                                        <template v-else>
+                                                            {{ row[column.key] }}
+                                                        </template>
+                                                    </template>
+                                                    <template v-else-if="column.type === 'link'">
+                                                        <a :href="column.url">{{ row[column.key] }}</a>
+                                                    </template>
+                                                    <template v-else-if="column.type === 'object'">
+                                                        {{ column.modifier(row[column.key], row) }}
+                                                    </template>
+
+                                                    <template v-else-if="column.type === 'action'">
+                                                        <div class="btn-group">
+                                                            <a type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true" title="Action">
+                                                                <i class="las la-cog icon-action action-icon-group"></i>
+                                                            </a>
+                                                            <div class="dropdown-menu dropdown-button-menu">
+                                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                    :href="`/commercial/cash-incentive/edit/${row.id}`"><i class="text-primary fa fa-edit bigger-120"></i> <span class="text-black">Edit</span>
+                                                                </a>
+                                                                <template v-if="[0.3,0.5,1].includes(parseFloat(row.incentive_type))">
+                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="viewFormKaaOnePrcnt(row)"><i class="text-info fa fa-file-o bigger-120"></i> <span class="text-black">Form Kaa {{ row.incentive_type }}%</span>
+                                                                    </a>
+                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="viewFormKaaOnePrcnt2p(row)"><i class="text-info fa fa-file-o bigger-120"></i> <span class="text-black">Form Kaa {{row.incentive_type}}% 2P</span>
+                                                                    </a>
+                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="viewFormKhaOnePrcnt(row)"><i class="text-warning fa fa-file-o bigger-120"></i> <span class="text-black">Form Kha {{row.incentive_type}}%</span>
+                                                                    </a>
+                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="viewFormKhaOnePrcnt2p(row)"><i class="text-warning fa fa-file-o bigger-120"></i> <span class="text-black">Form Kha {{row.incentive_type}}% 2P</span>
+                                                                    </a>
+                                                                </template>
+                                                                <template v-else>
+                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="viewFormKaaFourPrcnt(row)"><i class="text-info fa fa-file-o bigger-120"></i> <span class="text-black">Form Kaa {{ row.incentive_type }}%</span>
+                                                                    </a>
+                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="viewFormKaaFourPrcnt2p(row)"><i class="text-info fa fa-file-o bigger-120"></i> <span class="text-black">Form Kaa {{ row.incentive_type }}% 2P</span>
+                                                                    </a>
+                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="viewFormGhaFourPrcnt(row)"><i class="text-warning fa fa-file-o bigger-120"></i> <span class="text-black">Form Gha {{ row.incentive_type }}%</span>
+                                                                    </a>
+                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="viewFormGhaFourPrcnt2p(row)"><i class="text-warning fa fa-file-o bigger-120"></i> <span class="text-black">Form Gha {{ row.incentive_type }}% 2P</span>
+                                                                    </a>
+                                                                </template>
+                                                                <a :href="`/commercial/cash-incentive/download-excel?id=${row.id}&&type=1`" target="_blank" class="dropdown-item btn btn-sm btn-secondary hidden-print">
+                                                                    <i class="text-success fa fa-file-excel-o bigger-120"></i> <span class="text-black">Download Destination</span>
+                                                                </a>
+                                                                <a :href="`/commercial/cash-incentive/download-excel?id=${row.id}&&type=2`" target="_blank" class="dropdown-item btn btn-sm btn-secondary hidden-print">
+                                                                    <i class="text-success fa fa-file-excel-o bigger-120"></i> <span class="text-black">Download Invoices</span>
+                                                                </a>
+                                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                    @click="viewOthersReport(row,1)"><i class="text-primary fa fa-file-o bigger-120"></i> <span class="text-black">BTB Certificate</span>
+                                                                </a>
+                                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                    @click="viewOthersReport(row,2)"><i class="text-primary fa fa-file-o bigger-120"></i> <span class="text-black">PRC Certificate</span>
+                                                                </a>
+                                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                    @click="viewOthersReport(row,3)"><i class="text-primary fa fa-file-o bigger-120"></i> <span class="text-black">BGMEA Letter</span>
+                                                                </a>
+                                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                    @click="viewOthersReport(row,4)"><i class="text-primary fa fa-file-o bigger-120"></i> <span class="text-black">Bank Forwarding</span>
+                                                                </a>
+                                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                    @click="lineForwardingReport(row)"><i class="text-info fa fa-file-o bigger-120"></i> <span class="text-black">Line Forwarding Report</span>
+                                                                </a>
+                                                                <a :href="`/commercial/cash-incentive/others-report?id=${row.id}&&report_type=MATERIAL&&excel=download`" target="_blank" class="dropdown-item btn btn-sm btn-secondary hidden-print">
+                                                                    <i class="text-success fa fa-file-excel-o bigger-120"></i> <span class="text-black">Materials Excel</span>
+                                                                </a>
+                                                            </div>
+                                                        </div>
+                                                        <!-- </center> -->
+                                                    </template>
+                                                    <template v-else-if="column.type === 'custom-html'">
+                                                        <span :class="column.className" v-html="column.modifier(row[column.key], row)"></span>
+                                                    </template>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row row-pagination pt-3" v-if="options.loader === false">
+                            <div class="col-sm-12 col-md-12 d-flex justify-content-center">
+                                <nav aria-label="Page navigation example">
+                                    <ul class="pagination justify-content-end">
+                                        <li class="page-item" :class="options.meta.current_page === 1 ? 'disabled' : ''">
+                                            <a class="page-link" @click.prevent="getListData(options.links.first)"> <i class="las la-angle-double-left"></i> First </a>
+                                        </li>
+                                        <li class="page-item" :class="options.meta.current_page === 1 ? 'disabled' : ''">
+                                            <a class="page-link" @click.prevent="getListData(options.links.prev)" title="Previous">
+                                                <i class="las la-angle-left"></i>
+                                            </a>
+                                        </li>
+
+                                        <template v-for="(pagination, pagination_index) in options.links.pagination_links">
+                                            <li class="page-item" :class="[pagination.active === true ? 'active' : (pagination.url === null ? 'disabled' : '')]">
+                                                <a class="page-link" @click.prevent="getListData(pagination.url)">
+                                                    {{ pagination.label }}
+                                                </a>
+                                            </li>
+                                        </template>
+
+                                        <li class="page-item" :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
+                                            <a class="page-link" title="Next" @click.prevent="getListData(options.links.next)">
+                                                <i class="las la-angle-right"></i>
+                                            </a>
+                                        </li>
+                                        <li class="page-item" :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
+                                            <a class="page-link" @click.prevent="getListData(options.links.last)"> Last <i class="las la-angle-double-right"></i> </a>
+                                        </li>
+                                    </ul>
+                                </nav>
+                            </div>
+                        </div>
+                    </template>
                 </div>
             </div>
         </div>
-
+        <!--Start :: BTB,PRC,BGMEA,BANK Forwarding Report-->
         <div id="right_modal_item" v-if="othersReportModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
-            <div class="modal-dialog modal-lg right-modal-width" role="document" >
+            <div class="modal-dialog modal-lg" role="document" style="width: 100% !important;">
                 <div class="modal-content">
                     <div class="modal-header">
                         <div class="row">
@@ -462,7 +442,7 @@
                                                         <td colspan="6" style="height:20px;"></td>
                                                     </tr>
 
-                                                    <template v-if="[0.5,1].includes(parseFloat(viewData.incentive_type))">
+                                                    <template v-if="[0.3,0.5,1].includes(parseFloat(viewData.incentive_type))">
                                                         <tr>
                                                             <td colspan="6" style="text-align:center;">
                                                                 <h5 style="font-weight:bold;">
@@ -596,8 +576,8 @@
                                                             উত্তরা, ধাকা-১২৩০।
                                                         </p>
                                                         <br>
-                                                        <p v-if="[0.5,1].includes(parseFloat(viewData.incentive_type))" style="text-align:justify;">
-                                                            বিষয়ঃ  {{ parseInt(viewData.incentive_type) == 1 ? '১' : '০.৫' }}% বিশেষ নগদ সহায়তা গ্রহনের জন্য সুপারিশ পত্রের আবেদন।
+                                                        <p v-if="[0.3,0.5,1].includes(parseFloat(viewData.incentive_type))" style="text-align:justify;">
+                                                            বিষয়ঃ  {{ incentive_type_bangla[viewData.incentive_type.toString()] }}% বিশেষ নগদ সহায়তা গ্রহনের জন্য সুপারিশ পত্রের আবেদন।
                                                             <br><br>
                                                             জনাব,<br><br>
                                                             বিনীত নিবেদন এই যে, বিশ্ব মন্দা মকাবেলায় বাংলাদেশ ব্যাংকের সার্কুলার নং-{{[1].includes(parseInt(viewData.incentive_type)) ? '২৯ তারিখ ২০-০৯-২০২১' : '০৫ তারিখ ১২-০২-২০২৪'}} অনুযায়ী
@@ -608,7 +588,7 @@
                                                             সহায়তা পাইবার জন্য আপনার দপ্তরে দাখিল কৃত বাংলাদেশ ব্যাংকের নির্ধারিত ফরমে বিজিএমইএ সনদপত্র প্রদান করার বাবস্থা করিতে আপনার অশেষ মর্জি হয়।
                                                         </p>
                                                         <p v-else  style="text-align:justify;">
-                                                            বিষয়ঃ {{ parseInt(viewData.incentive_type) == 4 ? '৪' : '৩' }}% বাজার সম্প্রসারণ সহায়তা গ্রহনের জন্য সুপারিশ পত্রের আবেদন।
+                                                            বিষয়ঃ {{ incentive_type_bangla[viewData.incentive_type.toString()] }}% বাজার সম্প্রসারণ সহায়তা গ্রহনের জন্য সুপারিশ পত্রের আবেদন।
                                                             <br><br>
                                                             জনাব,<br><br>
                                                             বিনীত নিবেদন এই যে, বিশ্ব মন্দা মকাবেলায় বাংলাদেশ ব্যাংকের সার্কুলার নং-{{[4].includes(parseInt(viewData.incentive_type)) ? '২১ তারিখ ০৯-১১-২০১১' : '০৫ তারিখ ১২-০২-২০২৪'}} অনুযায়ী
@@ -708,7 +688,7 @@
                                                             <br>
                                                             <br>
                                                             Dear Sir, <br><br>
-                                                            With reference to the FE Circular No. {{[1,4].includes(parseInt(viewData.incentive_type)) ? '21 dated 09th November, 2010' : '05 dated 12th February, 2024'}} issued by the foreign
+                                                            With reference to the FE Circular No. {{[1,2,4].includes(parseInt(viewData.incentive_type)) ? '21 dated 09th November, 2010' : '05 dated 12th February, 2024'}} issued by the foreign
                                                             Currency Regulations Department of Bangladesh Bank Head Office, Dhaka on above, we enclose
                                                             the certified true Copies of the following documents for Export File No. {{ viewData.file_no+'/'+viewData.b_shortname }}
                                                             (Contract No. {{ viewData.sales_contract_text }} ({{ viewData.sc_code }}) {{ viewData.erp_code }}) support of our Claim for US$ {{ viewData.total_incentive_value }}
@@ -764,9 +744,11 @@
                 </div>
             </div>
         </div>
+        <!--End :: BTB,PRC,BGMEA,BANK Forwarding Report-->
 
+        <!--Start :: Line Forwarding Report-->
         <div id="right_modal_item" v-if="lineForwardingReportModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
-            <div class="modal-dialog modal-lg right-modal-width" role="document" >
+            <div class="modal-dialog modal-lg" role="document" style="width: 100% !important;">
                 <div class="modal-content">
                     <div class="modal-header">
                         <div class="col-md-6 d-flex">
@@ -802,7 +784,7 @@
                                             <b style="font-size:18px;text-transform:uppercase;">Line Forwarding</b><br>
                                             <b>File No.: {{ viewData.file_no }}</b>
                                         </div>
-                                        <table class="table table-bordered table-sm" style="width:100%;">
+                                        <table class="table table-bordered table-sm line-forwarding-table" style="width:100%;">
                                             <thead>
                                                 <tr>
                                                     <td style="text-align:center;font-weight:bold;">SL</td>
@@ -847,6 +829,7 @@
                 </div>
             </div>
         </div>
+        <!--End :: Line Forwarding Report-->
 
          <OracleFormKaaFourPercentModal v-if="viewOracleFormKaaFourPercentModal" :item="viewData" @hideModal="viewOracleFormKaaFourPercentModal = false" />
          <OracleFormKaaFourPercent2pModal v-if="viewOracleFormKaaFourPercent2pModal" :item="viewData" @hideModal="viewOracleFormKaaFourPercent2pModal = false" />
@@ -886,11 +869,11 @@ components:{
     OracleFormKhaOnePercent2pModal,
 
 },
+props:['attributes'],
 data() {
     return {
         url: window.location.origin,
         loading: true,
-        viewModal: false,
         othersReportModal: false,
         lineForwardingReportModal: false,
         viewOracleFormKaaFourPercentModal:false,//4%
@@ -906,25 +889,159 @@ data() {
         filterFileInput: '',
         filterUnitInput: '',
         filterBankInput: '',
-        search:"",
+
         location:'',
-        headers: [
-            { ntext: 'SL',align: 'center',sortable: false,value: 'index',width: '3%',divider: true,class: 'custom-header' },
-            { text: 'Code', value: 'code', align: 'center', filterable: false ,divider: true},
-            { text: 'File No', value: 'file_no', align: 'center', filterable: true ,divider: true},
-            { text: 'Unit',  value: 'unit_name', align: 'center',filterable: true ,divider: true, },
-            { text: 'Buyer',  value: 'b_shortname', align: 'center',filterable: true ,divider: true, },
-            { text: 'Bank Sub Dt', value: 'bs_dt', align: 'center', filterable: true ,divider: true, },
-            { text: 'Bank Cert Rcv Dt', value: 'bcr_dt', align: 'center', filterable: true ,divider: true, },
-            { text: 'Bgmea Cert Rcv Dt', value: 'bgcr_dt', align: 'center', filterable: true ,divider: true, },
-            { text: 'Rcv Amt BDT', value: 'rcv_amount_bdt', align: 'center', filterable: true ,divider: true, },
-            { text: 'Bank Sub Dt', value: 'bs_dt', align: 'center', filterable: true ,divider: true, },
-            { text: 'Rim Value', value: 'total_rim_value', align: 'right', divider: true, sortable: false},
-            { text: 'Incentive Value', value: 'total_incentive_value', align: 'right', divider: true, sortable: false},
-            { text: 'Incentive Per', value: 'incentive_type', align: 'center', divider: true},
-            { text: 'Actions', value: 'actions',align: 'center', sortable: false ,divider: true},
-        ],
-        tableData:[],
+        search: "",
+        top: "0px",
+        left: "0px",
+        defaultOrder: "",
+        checkPerPage: "",
+        oldRowIndex: "",
+        showPerPage: [10,15, 20, 25, 30, 50, 100, "All"],
+        dataUrl: window.location.origin + "/commercial/cash-incentive/percentage-list-data",
+        options: {
+            loader: false,
+            title: "Custom Datatable",
+            responseData: [],
+            columns: [
+                {
+                    title: "SL",
+                    type: "sl",
+                    isVisible: true,
+                    orderable: true,
+                    textAlign: "center",
+                },
+                {
+                    title: "ERP Code",
+                    type: "text",
+                    key: "code",
+                    isVisible: true,
+                    orderable: true,
+                    textAlign: "center",
+                },
+                {
+                    title: "Unit",
+                    type: "text",
+                    key: "unit_id",
+                    isVisible: true,
+                    orderable: true,
+                    textAlign: "center",
+                },
+                {
+                    title: "Buyer",
+                    type: "text",
+                    key: "buyer_id",
+                    isVisible: true,
+                    orderable: true,
+                    textAlign: "center",
+                },
+                {
+                    title: "Bank",
+                    type: "text",
+                    key: "lean_bank_id",
+                    isVisible: true,
+                    orderable: true,
+                    textAlign: "center",
+                },
+                {
+                    title: "File No.",
+                    type: "text",
+                    key: "file_no",
+                    isVisible: true,
+                    orderable: true,
+                    textAlign: "center",
+                },
+                {
+                    title: "Incentive Type",
+                    type: "text",
+                    key: "incentive_type",
+                    isVisible: true,
+                    orderable: true,
+                    textAlign: "center",
+                },
+                {
+                    title: "Total RIM Value ($)",
+                    type: "text",
+                    key: "total_rim_value",
+                    isVisible: true,
+                    orderable: true,
+                    textAlign: "right",
+                },
+                {
+                    title: "Total Incentive Value ($)",
+                    type: "text",
+                    key: "total_incentive_value",
+                    isVisible: true,
+                    orderable: true,
+                    textAlign: "right",
+                },
+                {
+                    title: "Bank Sub. Date",
+                    type: "text",
+                    key: "bs_dt",
+                    isVisible: true,
+                    orderable: false,
+                    textAlign: "center",
+                },
+                {
+                    title: "Cert. Rcv. Date",
+                    type: "text",
+                    key: "cr_dt",
+                    isVisible: true,
+                    orderable: false,
+                    textAlign: "center",
+                },
+                {
+                    title: "Fund Cr. Date",
+                    type: "text",
+                    key: "fc_dt",
+                    isVisible: true,
+                    orderable: false,
+                    textAlign: "center",
+                },
+                {
+                    title: "Status",
+                    type: "text",
+                    key: "status",
+                    isVisible: true,
+                    orderable: true,
+                    textAlign: "center",
+                },
+                {
+                    title: "Action",
+                    type: "action",
+                    key: "actions",
+                    isVisible: true,
+                    orderable: false,
+                    componentName: "action-button",
+                    textAlign:'center'
+                },
+            ],
+            meta: {},
+            links: {},
+            request: {
+                per_page: 15,
+                search: "",
+                orderBy: "",
+                orderDir: "",
+            },
+            exports: {
+                csv: "",
+                excel: "",
+                pdf: "",
+                print: "",
+            },
+            filter: {
+                code: "",
+                file_no: "",
+                buyer_id: "",
+                unit_id: "",
+                lean_bank_id: "",
+                incentive_type: "",
+                status: "",
+            },
+        },
+        tableData: [],
         viewData:{
             total_rim_value:0,
             total_fread_value:0,
@@ -932,131 +1049,139 @@ data() {
             total_net_fob_value:0,
             total_incentive_value:0,
         },
-        loader:false
+        loader:false,
+        incentive_type_bangla: {'0.3': '০.৩', '0.5': '০.৫', '1': '১', '2': '২', '3': '৩', '4': '৪'},
+        incentives:['0.3','0.5','1','2','3','4'],
+        status:[
+                {name:'Work In Progress',value:1},
+                {name:'At Bank',value:2},
+                {name:'Observation Received',value:3},
+                {name:'Waiting For Certificate',value:4},
+                {name:'Certificate Received',value:5},
+                {name:'Submitted To Bangladesh Bank',value:6},
+                {name:'Payment Received',value:7}
+            ]
     };
 },
 
 mounted() {
     this.location =  window.location.origin;
-    // console.log('hi');
-        // console.log(this.approvedlist);
-
+    this.getListData();
 },
-// created() {
-//     // this.tableData = this.dbdata;
-//     this.getDataLoad()
-// },
+
 watch: {
-    options: {
-        handler () {
-          this.getDataLoad()
-        },
-        deep: true,
+    "options.request.per_page": function () {
+        this.getListData();
+    },
+    "options.request.search": function () {
+        clearTimeout(this.delayTimeout);
+        this.delayTimeout = setTimeout(() => {
+            this.getListData();
+        }, 1000);
+    },
+    "options.filter.code": function () {
+        this.getListData();
+    },
+    "options.filter.file_no": function () {
+        this.getListData();
+    },
+    "options.filter.buyer_id": function () {
+        this.getListData();
+    },
+    "options.filter.unit_id": function () {
+        this.getListData();
+    },
+    "options.filter.lean_bank_id": function () {
+        this.getListData();
+    },
+    "options.filter.incentive_type": function () {
+        this.getListData();
+    },
+    "options.filter.status": function () {
+        this.getListData();
     },
 },
-computed: {
-    filteredData() {
-        let conditions = [];
 
-        if (this.filterUnitInput) {
-            conditions.push(this.filterUnit);
-        }
-        if (this.filterBankInput) {
-            conditions.push(this.filterBank);
-        }
-        if (this.filterFileInput) {
-            conditions.push(this.filterFile);
-        }
-
-        if (conditions.length > 0) {
-            return this.tableData.filter((data) => {
-                return conditions.every((condition) => {
-                    return condition(data);
-                })
-            })
-        }
-
-        return this.tableData;
-    },
-
-},
 methods: {
-    getDataLoad(){
-        this.loading = true;
-        let self = this;
-        const { sortBy, sortDesc, page, itemsPerPage } = this.options;
-        axios.get(this.url+'/commercial/cash-incentive/percentage-list-data',{
-            params: {
-                sortBy: sortBy[0],
-                sortDesc: sortDesc[0],
-                page: page,
-                itemsPerPage: itemsPerPage,
+    //Start::DataTable
+    async getListData(url) {
+        this.options.loader = true;
+        this.options.responseData = [];
+        this.options.meta = {};
+        this.options.links = {};
+        await axios
+            .get(url ?? this.dataUrl, { params: Object.assign(this.options.request, this.options.filter, this.options.exports) })
+            .then((res) => {
+                this.options.responseData = res.data.data;
+                this.options.links = res.data.links;
+                this.options.meta = res.data.meta;
+                this.options.loader = false;
+            })
+            .catch((err) => {
+                console.log(err);
+            });
+    },
+    setOrderable(orderBy, orderDir) {
+        this.options.request.orderBy = orderBy;
+        this.options.request.orderDir = orderDir;
+        this.getListData();
+    },
+    loadPerPageData(value) {
+        this.checkPerPage = value;
+        this.options.request.per_page = value === "All" ? this.options.meta.total : value;
+    },
+    resetColumnHide() {
+        this.options.columns.map((item) => {
+            return (item.isVisible = true);
+        });
+    },
+    async exportData(type) {
+        this.options.exports.excel = type === 'excel';
+        this.options.exports.csv = type === 'csv';
+        await axios.get("/commercial/cash-incentive/percentage-list-data", { params: Object.assign(this.options.request, this.options.filter, this.options.exports) })
+            .then((response) => {
+                if (response.data.download) {
+                    window.open(response.data.download, '_blank');
+                    this.options.exports.excel = "";
+                    this.options.exports.csv = "";
+                }
+            })
+            .catch((error) => {
+                $(".app-loader").hide();
+                $.notify("Something wrong, please try again!", "error");
+                console.log(error);
+            });
+    },
+    printFunction(url) {
+        window.open(url, "_blank", "height=600,width=800");
+    },
+    refreshTable() {
+        this.options.request.search = "";
+        for (let keyIndex in this.options.filter) {
+            if (this.options.filter.hasOwnProperty(keyIndex)) {
+                if (keyIndex === "status") {
+                    this.options.filter[keyIndex] = 1;
+                } else {
+                    this.options.filter[keyIndex] = "";
+                }
             }
-        })
-        .then(response => {
-            // console.log(response.data);
-            self.tableData = response.data.data;
-            self.totalDesserts = response.data.total;
-            self.loading = false
-        })
-        .catch(error => {
-            $('.app-loader').hide();
-            $.notify("Something wrong, please try again!", 'error');
-            console.log(error)
-        })
-    },
-
-
-    filterUnit(item) {
-        return item.unit_name.toLowerCase().includes(this.filterUnitInput.toLowerCase());
-    },
-    filterBank(item) {
-        return item.bank_name.toLowerCase().includes(this.filterBankInput.toLowerCase());
-    },
-    filterFile(item) {
-        return item.file_no.toLowerCase().includes(this.filterFileInput.toLowerCase());
-    },
-
-
-    view(item)
-    {
-        this.loader = true;
-        this.viewData = {};
-        try {
-            axios
-                .get(`/commercial/cash-incentive/show/${item.id}`)
-                .then((response) => {
-                    this.viewData = response.data;
-                    let total_rim_value = 0;
-                    let total_fread_value = 0;
-                    let total_insurance_value = 0;
-                    let total_net_fob_value = 0;
-                    let total_incentive_value = 0;
-                    Object.values(this.viewData.invoices).forEach((item) => {
-                        total_rim_value += item.rim_value > 0 ? parseFloat(item.rim_value) : 0;
-                        let actual_fread_amo = item.actual_fread_amo ? parseFloat(item.actual_fread_amo) : 0;
-                        let insurance_charge = item.insurance_charge ? parseFloat(item.insurance_charge) : 0;
-                        item.net_fob_value = ( item.rim_value > 0 ? parseFloat(item.rim_value) : 0) - parseFloat(actual_fread_amo + insurance_charge);
-                        item.incentive_value = parseFloat(item.net_fob_value * (parseInt(this.viewData.incentive_type)/100)).toFixed(2);
-                        total_fread_value += parseFloat(actual_fread_amo);
-                        total_insurance_value += parseFloat(insurance_charge);
-                        total_net_fob_value += parseFloat(item.net_fob_value);
-                        total_incentive_value += parseFloat(item.incentive_value);
-                    });
-                    this.viewData.total_rim_value = parseFloat(total_rim_value).toFixed(2);
-                    this.viewData.total_fread_value = parseFloat(total_fread_value).toFixed(2);
-                    this.viewData.total_insurance_value = parseFloat(total_insurance_value).toFixed(2);
-                    this.viewData.total_net_fob_value = parseFloat(total_net_fob_value).toFixed(2);
-                    this.viewData.total_incentive_value = parseFloat(total_incentive_value).toFixed(2);
-                    this.viewModal = true;
-                    setTimeout(() => {
-                        this.loader = false;
-                    }, 500);
-                });
-        } catch (e) {
-            console.log(e);
         }
     },
+    orderable(column) {
+        if (this.defaultOrder === "") {
+            this.defaultOrder = "desc";
+            this.setOrderable(column.key, this.defaultOrder);
+        } else if (this.defaultOrder === "desc") {
+            this.defaultOrder = "asc";
+            this.setOrderable(column.key, this.defaultOrder);
+        } else {
+            this.defaultOrder = "";
+            this.setOrderable(column.key, this.defaultOrder);
+        }
+    },
+
+    //End::DataTable
+
     viewOthersReport(item,type){ //1=BTB,2=PRC
         this.viewData = {};
         try {
@@ -1221,7 +1346,9 @@ methods: {
     },
     printReport(){
         var base_url = window.location.origin;
-        const reports = ['BGMEA LETTER','BANK FORWARDING'];
+        const reports = ['BGMEA LETTER','BANK FORWARDING','PRC'];
+        console.log(this.viewData.type);
+
         if(reports.includes(this.viewData.type))
         {
             var print = new SimplePrint({
@@ -1243,16 +1370,16 @@ methods: {
         print.render(document.getElementById("printArea"));
     },
     printLineForwardingReport() {
-            var base_url = window.location.origin;
-            var print = new SimplePrint({
-                styles: [
-                    // base_url + "/assets/css/bootstrap-5-2-0.css",
-                    base_url + "/assets/css/print/commercial/import-monitoring.css",
-                ],
-            });
+        var base_url = window.location.origin;
+        var print = new SimplePrint({
+            styles: [
+                // base_url + "/assets/css/bootstrap-5-2-0.css",
+                base_url + "/assets/css/print/commercial/import-monitoring.css",
+            ],
+        });
 
-            print.render(document.getElementById("printLineForwardingArea"));
-        },
+        print.render(document.getElementById("printLineForwardingArea"));
+    },
 }
 };
 </script>
@@ -1282,35 +1409,7 @@ methods: {
   background-color: inherit;
   z-index: 1055;
 }
-.modal-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  padding: 1rem 1rem;
-  border-bottom: 1px solid #dee2e6;
-  border-top-left-radius: calc(0.3rem - 1px);
-  border-top-right-radius: calc(0.3rem - 1px);
-}
-.modal-footer {
-  position: fixed;
-  bottom: 0;
-  right: 0;
-  width:100%;
-  background-color: inherit;
-  z-index: 1055;
-  background: #fff;
-}
-.modal-footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  padding: 0.75rem;
-  border-top: 1px solid #dee2e6;
-  border-bottom-right-radius: calc(0.3rem - 1px);
-  border-bottom-left-radius: calc(0.3rem - 1px);
-  z-index: 99999;
-}
+
 .bt-1 {
     border-top: 1px solid #000;
     width: 137px !important;
@@ -1339,5 +1438,416 @@ methods: {
     border-right: 3px solid #000;
     margin-top: 5px;
 }
+
+.report-header {
+        display: none;
+    }
+    .wd100 {
+        width: 100px !important;
+    }
+    .form-control {
+        height: 35px !important;
+    }
+    .form-group label {
+        color: black !important;
+    }
+
+    .vs__search {
+        height: 16px !important;
+    }
+    .modal-header {
+        position: sticky;
+        top: 0;
+        background-color: inherit;
+        z-index: 1055;
+    }
+    .modal-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        padding: 1rem 1rem;
+        border-bottom: 1px solid #dee2e6;
+        border-top-left-radius: calc(0.3rem - 1px);
+        border-top-right-radius: calc(0.3rem - 1px);
+    }
+    .modal-footer {
+        position: fixed;
+        bottom: 0;
+        right: 0;
+        width: 100%;
+        background-color: inherit;
+        z-index: 1055;
+        background: #fff;
+        z-index: 99999;
+    }
+    .modal-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        padding: 0.75rem;
+        border-top: 1px solid #dee2e6;
+        border-bottom-right-radius: calc(0.3rem - 1px);
+        border-bottom-left-radius: calc(0.3rem - 1px);
+    }
+    #amendment_section td {
+        vertical-align: middle !important;
+    }
+    #amendment_section th,
+    #amendment_section td {
+        font-size: 11px;
+    }
+    #amendment_section th,
+    #charge_section td {
+        vertical-align: baseline !important;
+    }
+    .cancel_section {
+        border: 1px solid #eee;
+    }
+    .cursor-pointer {
+        cursor: pointer;
+    }
+    .font12 {
+        font-size: 12px !important;
+    }
+    .v-data-table > .v-data-table__wrapper > table > tbody > tr > td,
+    .v-data-table > .v-data-table__wrapper > table > tfoot > tr > td,
+    .v-data-table > .v-data-table__wrapper > table > thead > tr > td {
+        font-size: 12px !important;
+    }
+    .delete_title {
+        width: 400px;
+        margin: 0 auto;
+        font-weight: bold;
+    }
+    .action-btn::after {
+        display: none !important;
+    }
+    .card {
+        z-index: 0;
+        border: none;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        word-wrap: break-word;
+        background-color: #fff;
+        background-clip: border-box;
+        border-radius: 0.25rem;
+    }
+    .card-body {
+        flex: 1 1 auto;
+        min-height: 1px;
+        padding-top: 20px !important;
+        padding-bottom: 0px !important;
+    }
+    .bordered {
+        border: 1px #ccc solid;
+    }
+    .floating-title {
+        position: absolute;
+        top: -13px;
+        left: 15px;
+        background: white;
+        padding: 0px 5px 5px 5px;
+        font-weight: 500;
+    }
+    .form-group {
+        margin-bottom: 0px !important;
+    }
+    .float-span {
+        position: absolute;
+        top: 0px;
+        right: 16px;
+        background: white;
+        width: 35px;
+        height: 35px;
+        border-radius: 0 6px 6px 0;
+        padding: 9px 0;
+        font-size: 10px;
+        text-align: center;
+        border: 1px solid #d7dbda;
+    }
+    .w-80px {
+        width: 80px !important;
+    }
+    .icon-input {
+        position: relative;
+    }
+    .icon-input i {
+        position: absolute;
+        top: 0;
+        right: 0px;
+        width: 30px;
+        height: 35px;
+        background: #0796a5;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 0 6px 6px 0;
+        color: white;
+    }
+    .remove-icon {
+        position: absolute;
+        left: -5px;
+        top: -5px;
+        z-index: 99;
+        font-size: 17px;
+        color: red;
+        background: white;
+        border-radius: 50%;
+    }
+
+    /* This bridges the gap so you can mouse into the tooltip without it disappearing */
+    .tooltip-wrapper {
+        position: relative;
+    }
+
+    .tooltip-wrapper .toolTip {
+        background: #ff6f00;
+        bottom: 100%;
+        color: #fff;
+        display: block;
+        left: -65px;
+        margin-bottom: 5px;
+        opacity: 0;
+        padding: 5px;
+        pointer-events: none;
+        position: absolute;
+        width: 250px;
+        transform: translateY(10px);
+        transition: all 0.25s ease-out;
+        -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);
+        -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);
+        box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);
+        border-radius: 5px;
+        text-align: center;
+        z-index: 999;
+    }
+
+    .tooltip-wrapper .toolTip:before {
+        bottom: -20px;
+        content: " ";
+        display: block;
+        height: 20px;
+        left: 0;
+        position: absolute;
+        width: 100%;
+    }
+
+    /* CSS Triangles - see Trevor's post */
+    .tooltip-wrapper .toolTip:after {
+        border-left: solid transparent 10px;
+        border-right: solid transparent 10px;
+        border-top: solid #ff6f00 10px;
+        bottom: -10px;
+        content: " ";
+        height: 0;
+        left: 50%;
+        margin-left: -13px;
+        position: absolute;
+        width: 0;
+    }
+
+    .tooltip-wrapper:hover .toolTip {
+        opacity: 1;
+        pointer-events: auto;
+        -webkit-transform: translateY(0px);
+        -moz-transform: translateY(0px);
+        -ms-transform: translateY(0px);
+        -o-transform: translateY(0px);
+        transform: translateY(0px);
+    }
+    .custom-bg {
+        background: #e9ecef;
+    }
+    .sticky-head {
+        position: sticky;
+        top: 0;
+        background: #fff;
+    }
+    .c-table td {
+        white-space: nowrap;
+    }
+    .custom-input-div {
+        border: 1px solid #d7dbda;
+        height: 35px;
+        border-radius: 5px;
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+        padding-left: 10px;
+    }
+    .icon-input {
+        position: relative;
+    }
+    .icon-input i {
+        position: absolute;
+        top: 0;
+        right: 0px;
+        width: 30px;
+        height: 35px;
+        background: #0796a5;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 0 6px 6px 0;
+        color: white;
+    }
+    .sticky-head {
+        position: sticky;
+        top: 0;
+        background: #fff;
+    }
+    .table-title {
+        background-color: #089bab;
+        color: #ffffff;
+    }
+
+    .per_page {
+        border: 1px solid #089bab;
+    }
+
+    .has-search {
+        margin-bottom: -5px !important;
+    }
+
+    .has-search .form-control-feedback {
+        position: absolute;
+        width: 25px;
+        height: 25px;
+        pointer-events: none;
+        color: #aaa;
+        background: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-top: 5px;
+        margin-left: 2px;
+        border-radius: 50%;
+    }
+
+    .has-search .form-control-clear {
+        position: relative;
+        /*z-index: 2;*/
+        display: block;
+        width: 27.375rem;
+        height: 0;
+        text-align: center;
+        pointer-events: none;
+        color: #aaa;
+    }
+
+    .search-input {
+        border-radius: 5px !important;
+        padding-left: 30px !important;
+    }
+
+    #per-page-dropdown:hover {
+        background-color: #089bab !important;
+        color: #ffffff !important;
+    }
+
+    .scroll {
+        height: 140px;
+        width: 100%;
+        overflow-y: auto;
+    }
+
+    .scroll:active::-webkit-scrollbar-thumb,
+    .scroll:focus::-webkit-scrollbar-thumb,
+    .scroll:hover::-webkit-scrollbar-thumb {
+        visibility: visible;
+    }
+
+    .scroll::-webkit-scrollbar-thumb {
+        background-color: darkgrey;
+        visibility: hidden;
+    }
+
+    .scroll::-webkit-scrollbar {
+        width: 4px;
+        height: 4px;
+    }
+
+    .row-pagination {
+        margin-top: 0px;
+    }
+
+    .dropdown-button-menu {
+        left: -50px !important;
+    }
+
+    /*Scrollable and fixed column table*/
+    .table-container {
+        width: 100%;
+        height: 550px;
+        overflow: scroll;
+    }
+
+    table#app-table th,
+    table#app-table td {
+        white-space: nowrap;
+    }
+
+    table#app-table tr th:last-child {
+        position: sticky;
+        width: 10px !important;
+        right: 0;
+        z-index: 11;
+        /* background: #089bab; */
+    }
+
+    table#app-table td:last-child {
+        position: sticky;
+        width: 10px !important;
+        right: 0;
+        z-index: 10;
+        background: #fff;
+    }
+
+    table#app-table tr th {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: #089bab;
+    }
+    .custom-label-warning {
+        background: orange !important;
+        color: #fff !important;
+    }
+    .custom-label-success {
+        background: #2fa360 !important;
+        color: #fff !important;
+    }
+    .c-table {
+    }
+
+    table.c-table thead th {
+        white-space: nowrap !important;
+        vertical-align: middle !important;
+    }
+
+    table.c-table thead th span {
+        position: absolute;
+        right: 0;
+    }
+
+    table.c-table th {
+        white-space: nowrap !important;
+    }
+    table.c-table td {
+        white-space: nowrap !important;
+    }
+    span.pull-right.cursor-pointer {
+        position: absolute;
+        right: 0;
+    }
+    th.text-center.table-title {
+        vertical-align: middle;
+    }
+    table th input {
+        width: 100%;
+    }
 
 </style>

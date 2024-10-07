@@ -358,6 +358,15 @@
         </li>
         @endif
 
+        @if (auth()->user()->canany(['Roll Unbin']))
+        <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'roll-unbin' ? 'active' : '' }}">
+            <a href="{{ url('/store_inventory/roll-unbin') }}" class="iq-waves-effect">
+                <i class="las la-list-ol"></i>
+                <span>Roll Unbin</span>
+            </a>
+        </li>
+        @endif
+
         @if (auth()->user()->canany(['Store Final Inventory']))
         <li class="@if($segment2 == 'final_inventory') active @endif">
             <a href="#final_inventory" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-truck-loading"></i><span>Final Inventory</span><i class="las la-angle-right iq-arrow-right"></i></a>

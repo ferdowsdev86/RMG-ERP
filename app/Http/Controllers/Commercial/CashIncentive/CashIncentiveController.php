@@ -65,7 +65,6 @@ class CashIncentiveController extends Controller
                 $q->where('m.incentive_type', $request->incentive_type);
             })
             ->when(isset($request->status) && !empty($request->status), function ($q) use ($request) {
-                dd($request->status);
                 $q->where('m.status', $request->status);
             })
             ->when(isset($request->orderBy) && !empty($request->orderBy), function ($q) use ($request) {

@@ -323,26 +323,35 @@ function accountGroupOptions($groups, $chosen = 0, $step = 0, $all = []){
     return $data;
 }
 
-function chartOfAccountsOptions($groups, $chosen = 0, $step = 0, $all = []){
+function chartOfAccountsOptions($groups, $chosen = 0, $step = 0, $all = [], $unit_id = null){
     if($step == 0){
         $groups = $all['groups']->where('parent_id', 0)->sortBy('code');
     }
 
     $data = '';
     if($groups->count() > 0){
-        foreach ($groups as $key => $group) {
+        foreach ($groups as $key => $group) {            
             $data .= '<option disabled style="color: red !important">'.spaces($step).'['.$group->code.'] '.$group->name.'</option>';
 
             $accounts = $all['accounts']->where('account_group_id', $group->id);
             if($accounts->count() > 0){
                 foreach($accounts as $key => $account){
-                    $data .=    '<option data-closing-balance="0" value="'.$account->id.'" '.($chosen == $account->id ? 'selected' : '').'>'.spaces($step+2).'['.$account->code.'] '.$account->name.'</option>';
+                    //get unit wise bank accounts in custom journal entry module
+                    if($unit_id){
+                        if(in_array($account->account_group_id, [157,211]) && $account->unit_id == $unit_id){
+                            $data .=    '<option data-closing-balance="0" value="'.$account->id.'" '.($chosen == $account->id ? 'selected' : '').'>'.spaces($step+2).'['.$account->code.' - U'.$account->unit_id.' - G'.$account->account_group_id.'] '.$account->name.'</option>';
+                        } else if(!in_array($group->id, [157,211])) {
+                            $data .=    '<option data-closing-balance="0" value="'.$account->id.'" '.($chosen == $account->id ? 'selected' : '').'>'.spaces($step+2).'['.$account->code.'] '.$account->name.'</option>';
+                        }    
+                    } else {
+                        $data .=    '<option data-closing-balance="0" value="'.$account->id.'" '.($chosen == $account->id ? 'selected' : '').'>'.spaces($step+2).'['.$account->code.'] '.$account->name.'</option>';
+                    }
                 }
             }
 
             $childrenGroups = $all['groups']->where('parent_id', $group->id);
             if($childrenGroups->count() > 0){
-                $data .= chartOfAccountsOptions($childrenGroups, $chosen, $step+1, $all);
+                $data .= chartOfAccountsOptions($childrenGroups, $chosen, $step+1, $all, $unit_id);
             }
         }
     }

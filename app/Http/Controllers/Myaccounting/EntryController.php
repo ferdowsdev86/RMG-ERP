@@ -343,7 +343,7 @@ class EntryController extends Controller
                 'currencyTypes' => CurrencyType::with(['currencies'])->get(),
                 'costCentres' => getUnitCostCentres(false, $unit->hr_unit_id, 'yes'),
                 'subCostCentres' => getUnitCostCentres(true, $unit->hr_unit_id),
-                'chartOfAccountsOptions' => chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers()),
+                'chartOfAccountsOptions' => chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers(), request()->get('unit')),
                 'purchaseOrders' => $purchaseOrders,
                 'suppliers' => Suppliers::whereHas('relQuotations.relPurchaseOrder', function($query) use($purchaseOrders){
                     return $query->whereIn('id', isset($purchaseOrders[0]) ? $purchaseOrders->pluck('id')->toArray() : []);

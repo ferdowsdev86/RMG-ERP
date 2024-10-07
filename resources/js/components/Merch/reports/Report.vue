@@ -3992,7 +3992,9 @@
                                                                 <td>{{ dr.iss_qty }}</td>
                                                                 <td>{{ dr.return }}</td>
                                                                 <td>{{ dr.balance }}</td>
-                                                                <td>{{ dr.cut_complete }}</td>
+                                                                <td>
+                                                                    <span class="badge " :class="dr.cut_complete == 'Closed'?'badge-danger':dr.cut_complete == 'Running'?'badge-primary':'badge-warning'">{{ dr.cut_complete }}</span>
+                                                                </td>
 
                                                                 <td>{{ dr.achieve_cons }}</td>
                                                                 <td>{{ dr.fab_req_qty }}</td>
@@ -4012,7 +4014,9 @@
                                                             <td>{{ dr.iss_qty }}</td>
                                                             <td>{{ dr.return }}</td>
                                                             <td>{{ dr.balance }}</td>
-                                                            <td>{{ dr.cut_complete }}</td>
+                                                            <td>
+                                                                <span class="badge " :class="dr.cut_complete == 'Closed'?'badge-danger':dr.cut_complete == 'Running'?'badge-primary':'badge-warning'">{{ dr.cut_complete }}</span>
+                                                            </td>
 
                                                             <td>{{ dr.achieve_cons }}</td>
                                                             <td>{{ dr.fab_req_qty }}</td>

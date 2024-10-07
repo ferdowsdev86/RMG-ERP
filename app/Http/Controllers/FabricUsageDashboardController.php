@@ -33,7 +33,6 @@ class FabricUsageDashboardController extends Controller
 
     public function storeSummaryData($request)
     {
-
         $from_date = date('Y-m-01',strtotime($request->summary_month));
         $to_date = date('Y-m-t',strtotime($request->summary_month));
         $data = [];
@@ -47,7 +46,7 @@ class FabricUsageDashboardController extends Controller
         ->selectRaw("o.order_id,o.order_code,o.order_qty,s.stl_no,o.mr_buyer_b_id as b_id,c.clr_id,si.issue_date as date,si.unit_id,o.order_delivery_date,
         CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name, ' (', c.clr_addt_name, ')') ELSE c.clr_name END as clr_name,sid.qty,sid.approved_consumption")
         ->get();
-        $data['total_issue_qty'] = number_format(collect($data['issue_data'])->sum('qty'),2,'.',',');
+        $data['total_issue_qty'] = round(collect($data['issue_data'])->sum('qty'));
 
 
         $data['return_data'] = DB::table('mbm_store_inventory.st_return_details as rid')
@@ -72,7 +71,7 @@ class FabricUsageDashboardController extends Controller
         // ->groupBy('o.order_id', 'rid.clr_id')
         // ->havingRaw('SUM(IFNULL(rid.stock_qty, 0) + IFNULL(rid.inventory_qty, 0)) > 0') // Ensure no 0 or NULL sum
         ->get();
-        $data['total_return_qty'] = number_format(collect($data['return_data'])->sum('qty'),2,'.',',');
+        $data['total_return_qty'] = round(collect($data['return_data'])->sum('qty'));
 
         $received_data = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
         ->join('mbm_store_inventory.gate_in as g','fcr.gi_id','g.id')
@@ -102,10 +101,10 @@ class FabricUsageDashboardController extends Controller
                     ->get()->groupBy('import_id');
         $data['receive_data'] = collect($received_data)->map(function($q) use ($local_pis,$foreign_pis){
             $q->reference_no = $q->import_master_id ? $q->reference_no : (isset($local_pis[$q->id]) ? implode(', ',collect($local_pis[$q->id])->pluck('pi_no')->all()) : null);
-            $q->stl_no = $q->import_master_id ? (isset($foreign_pis[$q->id]) ? implode(', ',collect($foreign_pis[$q->id])->pluck('stl_no')->all()) : null) : (isset($local_pis[$q->id]) ? implode(', ',collect($local_pis[$q->id])->pluck('stl_no')->all()) : null);
+            $q->stl_no = $q->import_master_id ? (isset($foreign_pis[$q->import_master_id]) ? implode(', ',collect($foreign_pis[$q->import_master_id])->pluck('stl_no')->all()) : null) : (isset($local_pis[$q->id]) ? implode(', ',collect($local_pis[$q->id])->pluck('stl_no')->all()) : null);
             return $q;
         })->sortBy('receive_date')->values();
-        $data['total_receive_qty'] = number_format(collect($data['receive_data'])->sum('qty'),2,'.',',');
+        $data['total_receive_qty'] = round(collect($data['receive_data'])->sum('qty'));
 
         return $data;
 
@@ -211,13 +210,13 @@ class FabricUsageDashboardController extends Controller
         $data['total_order_qty'] = round(collect($data['requisition_data'])->groupBy('order_color')->map(function($q){
             return $q->first()->clr_qty;
         })->sum());
-        $data['total_required_qty'] = number_format(collect($data['requisition_data'])
+        $data['total_required_qty'] = round(collect($data['requisition_data'])
         ->groupBy('order_color')->map(function($q){
             return $q->first()->required_qty;
         })->sum());
-        $data['total_requisition_qty'] = number_format(collect($data['requisition_data'])->sum('qty'),2,'.',',');
-        $data['total_issue_qty'] = number_format(collect($data['requisition_data'])->sum('issue_qty'),2,'.',',');
-// dd($data['total_issue_qty']);
+        $data['total_requisition_qty'] = round(collect($data['requisition_data'])->sum('qty'));
+        $data['total_issue_qty'] = round(collect($data['requisition_data'])->sum('issue_qty'));
+
         return $data;
 
     }
@@ -227,26 +226,6 @@ class FabricUsageDashboardController extends Controller
         $from_date = date('Y-m-01',strtotime($request->cut_complete_month)).' 00:00:01';
         $to_date = date('Y-m-t',strtotime($request->cut_complete_month)).' 23:59:59';
 
-        // $data['cut_complete'] = collect(DB::table('mbm_production.cut_complete as cc')
-        // ->join('mr_order_entry as o','cc.order_id','o.order_id')
-        // ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
-        // ->join('mr_material_color as c','cc.clr_id','c.clr_id')
-        // ->whereBetween('cc.created_at',[$from_date,$to_date])
-        // ->where('o.unit_id',$request->unit_id)
-        // ->selectRaw("o.order_id,o.order_code,o.order_qty,s.stl_no,o.mr_buyer_b_id as b_id,c.clr_id,DATE_FORMAT(cc.created_at,'%Y-%m-%d') as complete_date,o.unit_id,o.order_delivery_date,
-        // CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name, ' (', c.clr_addt_name, ')') ELSE c.clr_name END as clr_name,
-        // (SELECT SUM(po_qty) FROM mr_purchase_order as dp WHERE dp.mr_order_entry_order_id = cc.order_id AND dp.clr_id = cc.clr_id) as clr_qty,
-        // (SELECT MAX(sid.approved_consumption) FROM mbm_store_inventory.st_issue as si INNER JOIN mbm_store_inventory.st_issue_details as sid ON si.id = sid.issue_id
-        //  WHERE si.ref_order_id = o.order_id AND sid.clr_id = c.clr_id AND sid.qty > 0) as consumption,
-        //  (SELECT SUM(sid.qty) FROM mbm_store_inventory.st_issue as si INNER JOIN mbm_store_inventory.st_issue_details as sid ON si.id = sid.issue_id
-        //  WHERE si.ref_order_id = o.order_id AND sid.clr_id = c.clr_id AND sid.qty > 0) as issue_qty
-        //  ")
-        //  ->get())->map(function($q){
-        //     $q->used_qty = number_format(($q->consumption ?? 0) * ($q->clr_qty ?? 0),2,'.','');
-        //     $q->short_qty = $q->used_qty > 0 && $q->issue_qty ? number_format($q->issue_qty - $q->used_qty,2,'.','') : 0;
-        //     return $q;
-        //  })->values();
-        //  dd($data['cut_complete']);
         $data['cut_complete'] = DB::table('mbm_production.cut_complete as cc')
     ->join('mr_order_entry as o', 'cc.order_id', 'o.order_id')
     ->join('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')

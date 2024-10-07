@@ -13,6 +13,8 @@ use App\Exports\Commercial\IncentiveExport;
 use App\Models\Commercial\CashIncentiveBTB;
 use App\Models\Commercial\CashIncentiveChild;
 use App\Models\Commercial\CashIncentiveMaster;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use Rap2hpoutre\FastExcel\FastExcel;
 
 class CashIncentiveController extends Controller
 {
@@ -26,16 +28,105 @@ class CashIncentiveController extends Controller
 
     public function incentive_percentage_list()
     {
-        return view('commercial.cash-incentive.index');
+        $data['units'] = DB::table('hr_unit')->select('hr_unit_id as id','hr_unit_short_name as name')->where('hr_unit_id','<>',5)->get()->keyBy('id');
+        $data['buyers'] = DB::table('mr_buyer')->select('b_id as id','b_shortname as name')->get()->keyBy('id');
+        $data['banks'] = DB::table('bank')->whereNotIn('id',[1,2])->where('type',1)->select('id','short_code as name')->get()->keyBy('id');
+        return view('commercial.cash-incentive.index',compact('data'));
     }
-    public function incentive_percentage_list_data(Request $request)
+    public function dataTable(Request $request)
     {
-        $query = DB::table('mbmcomm.cm_cash_incentive_master as cim')
-            ->leftJoin('cm_file as f', 'cim.file_id', 'f.id')
-            ->leftJoin('hr_unit as u', 'cim.unit_id', 'u.hr_unit_id')
-            ->leftJoin('mr_buyer as b', 'cim.buyer_id', 'b.b_id')
-            ->select('cim.*', 'f.file_no', 'u.hr_unit_short_name as unit_name', 'b.b_shortname');
-        return $this->commService->sortPaginate($query, $request);
+        // DB::enableQueryLog();
+        $query = DB::table('mbmcomm.cm_cash_incentive_master as m')
+            ->join('cm_file as f', 'm.file_id', 'f.id')
+            ->select('m.id','m.code','m.unit_id','m.file_id','m.buyer_id','m.lean_bank_id','m.total_rim_value','m.total_incentive_value',
+            'm.bs_dt','m.cr_dt','m.fc_dt','m.status','m.incentive_type', 'f.file_no')
+            ->when(isset($request->search) && !empty($request->search), function ($q) use ($request) {
+                $q->where(function ($o) use ($request) {
+                    $o->where('m.code', 'like', "%{$request->search}%")
+                    ->orWhere('f.file_no', 'like', "%{$request->search}%");
+                });
+            })
+            ->when(isset($request->code) && !empty($request->code), function ($q) use ($request) {
+                $q->where('m.code', 'like', "%{$request->code}%");
+            })
+            ->when(isset($request->file_no) && !empty($request->file_no), function ($q) use ($request) {
+                $q->where('f.file_no', 'like', "%{$request->file_no}%");
+            })
+            ->when(isset($request->unit_id) && !empty($request->unit_id), function ($q) use ($request) {
+                $q->where('m.unit_id', $request->unit_id);
+            })
+            ->when(isset($request->buyer_id) && !empty($request->buyer_id), function ($q) use ($request) {
+                $q->where('m.buyer_id', $request->buyer_id);
+            })
+            ->when(isset($request->lean_bank_id) && !empty($request->lean_bank_id), function ($q) use ($request) {
+                $q->where('m.lean_bank_id', $request->lean_bank_id);
+            })
+            ->when(isset($request->incentive_type) && !empty($request->incentive_type), function ($q) use ($request) {
+                $q->where('m.incentive_type', $request->incentive_type);
+            })
+            ->when(isset($request->status) && !empty($request->status), function ($q) use ($request) {
+                dd($request->status);
+                $q->where('m.status', $request->status);
+            })
+            ->when(isset($request->orderBy) && !empty($request->orderBy), function ($q) use ($request) {
+                $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
+            })
+            ->when(!isset($request->orderBy) && empty($request->orderBy), function ($q) use ($request) {
+                $q->orderByDesc('m.id');
+            });
+
+            if (isset($request->excel) && $request->excel == true) {
+                return $this->exportToExcel($query);
+            }
+            if ($request->per_page == 'All' && $query->count() > 0) {
+                $per_page = $query->count();
+            } else if ($request->per_page == 'All' && $query->count() == 0) {
+                $per_page = 1;
+            } else {
+                $per_page = $request->per_page;
+            }
+            $query = $query->paginate($per_page);
+            // dd(DB::getQueryLog());
+
+            return new QueryBuilderBaseDataTableCollection($query);
+    }
+
+    private function exportToExcel($query)
+    {
+        $units = DB::table('hr_unit')->pluck('hr_unit_short_name','hr_unit_id')->where('hr_unit_id','<>',5)->toArray();
+        $buyers = DB::table('mr_buyer')->pluck('b_shortname','b_id')->toArray();
+        $banks = DB::table('bank')->whereNotIn('id',[1,2])->where('type',1)->pluck('short_code','id')->toArray();
+        $status = [
+            1=>'Work In Progress',
+            2=>'At Bank',
+            3=>'Observation Received',
+            4=>'Waiting For Certificate',
+            5=>'Certificate Received',
+            6=>'Submitted To Bangladesh Bank',
+        ];
+
+        $filename = 'cash-incentive-list.xlsx';
+
+        $exportedFilePath = (new FastExcel($query->get()))->export($filename, function($row) use ($units, $buyers, $banks,$status) {
+            return [
+                'ERP Code' => $row->code,
+                'Unit' => $units[$row->unit_id] ?? "",
+                'Buyer' => $buyers[$row->buyer_id] ?? "",
+                'Bank' => $banks[$row->lean_bank_id] ?? "",
+                'File No.' => $row->file_no ?? "",
+                'Incentive' => $row->incentive_type ?? "",
+                'Total RIM Value ($)' => $row->total_rim_value,
+                'Total Incentive Value ($)' => $row->total_incentive_value,
+                'Bank Sub. Date' => $row->bs_dt,
+                'Cert. Rcv. Date' => $row->cr_dt,
+                'Fund Cr. Date' => $row->fc_dt,
+                'Status' => $status[$row->status] ?? null,
+            ];
+        });
+
+        // $explodedPath = explode('/', $exportedFilePath);
+        // $fileName = end($explodedPath);
+        return response()->json(['download' => url('/').'/'.$filename]);
     }
 
     public function create()
@@ -56,6 +147,10 @@ class CashIncentiveController extends Controller
             if($incentive_type == 1)
             {
                 $opposite_incentive = 4;
+            }elseif ($incentive_type == 0.3) {
+                $opposite_incentive = 2;
+            }elseif ($incentive_type == 2) {
+                $opposite_incentive = 0.3;
             }elseif ($incentive_type == 0.5) {
                 $opposite_incentive = 3;
             }elseif ($incentive_type == 3) {
@@ -677,16 +772,16 @@ class CashIncentiveController extends Controller
             ->get();
         $oracle_invoices = collect([]);
         $exp_containers  = collect([]);
-        if (collect($invoices)->where('invoice_source', '2')->count() > 0) {
-            $oracleDB = oracle_db();
-            $containers = $oracleDB->table('export_container')->where('fno', $ci_master->file_no)->whereIn('invno', collect($invoices)->where('invoice_source', '2')->pluck('invoice_no')->all())->select('invno as invoice_no', 'contn as container_no')->get();
-            $exp_containers = collect($exp_containers)->merge($containers);
-            $oracle_invoices = collect($oracleDB->table('EXPORT_CASH_INCENTIVE')->where('fno', $ci_master->file_no)->whereIn('invno', collect($invoices)->where('invoice_source', '2')->pluck('invoice_no')->all())
-                ->select('invno', 'smode as shipping_mode', 'sco1 as forwarder_name', 'tdn1 as bl_no', 'sco2 as ship_company_name')->get())
-                ->groupBy('invno')->map(function ($q) {
-                    return collect($q)->first();
-                });
-        }
+        // if (collect($invoices)->where('invoice_source', '2')->count() > 0) {
+        //     $oracleDB = oracle_db();
+        //     $containers = $oracleDB->table('export_container')->where('fno', $ci_master->file_no)->whereIn('invno', collect($invoices)->where('invoice_source', '2')->pluck('invoice_no')->all())->select('invno as invoice_no', 'contn as container_no')->get();
+        //     $exp_containers = collect($exp_containers)->merge($containers);
+        //     $oracle_invoices = collect($oracleDB->table('EXPORT_CASH_INCENTIVE')->where('fno', $ci_master->file_no)->whereIn('invno', collect($invoices)->where('invoice_source', '2')->pluck('invoice_no')->all())
+        //         ->select('invno', 'smode as shipping_mode', 'sco1 as forwarder_name', 'tdn1 as bl_no', 'sco2 as ship_company_name')->get())
+        //         ->groupBy('invno')->map(function ($q) {
+        //             return collect($q)->first();
+        //         });
+        // }
 
         $containers = DB::table("mbmcomm.export_child_container as ecc")
             ->join('mbmcomm.export_master as em', 'ecc.export_master_id', 'em.id')
@@ -698,10 +793,10 @@ class CashIncentiveController extends Controller
         })->all();
 
         $ci_master->invoices = collect($invoices)->map(function ($q) use ($exp_containers, $oracle_invoices) {
-            $q->bl_no = isset($oracle_invoices[$q->invoice_no]) ? $oracle_invoices[$q->invoice_no]->bl_no : $q->bl_no;
-            $q->ship_company_name = isset($oracle_invoices[$q->invoice_no]) ? $oracle_invoices[$q->invoice_no]->ship_company_name : $q->ship_company_name;
-            $q->forwarder_name = isset($oracle_invoices[$q->invoice_no]) ? $oracle_invoices[$q->invoice_no]->forwarder_name : $q->forwarder_name;
-            $q->shipping_mode = isset($oracle_invoices[$q->invoice_no]) ? $oracle_invoices[$q->invoice_no]->shipping_mode : $q->shipping_mode;
+            // $q->bl_no = isset($oracle_invoices[$q->invoice_no]) ? $oracle_invoices[$q->invoice_no]->bl_no : $q->bl_no;
+            // $q->ship_company_name = isset($oracle_invoices[$q->invoice_no]) ? $oracle_invoices[$q->invoice_no]->ship_company_name : $q->ship_company_name;
+            // $q->forwarder_name = isset($oracle_invoices[$q->invoice_no]) ? $oracle_invoices[$q->invoice_no]->forwarder_name : $q->forwarder_name;
+            // $q->shipping_mode = isset($oracle_invoices[$q->invoice_no]) ? $oracle_invoices[$q->invoice_no]->shipping_mode : $q->shipping_mode;
             $q->container_no = isset($exp_containers[$q->invoice_no]) ? $exp_containers[$q->invoice_no] : '';
             return $q;
         });

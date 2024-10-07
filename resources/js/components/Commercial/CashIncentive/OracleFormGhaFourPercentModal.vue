@@ -1,6 +1,6 @@
 <template>
     <div id="right_modal_item" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
-              <div class="modal-dialog modal-lg right-modal-width" role="document" >
+              <div class="modal-dialog modal-lg" role="document" style="width: 100% !important;">
                   <div class="modal-content">
                       <div class="modal-header">
                           <div class="row">
@@ -34,7 +34,8 @@
                                   <tbody>
                                       <tr>
                                           <td width="70%" v-if="parseInt(item.incentive_type) == 4">সার্কুলার নং ২১/২০১০ এর ০৪(ক) অনুচ্ছেদ দ্রষ্টব্য</td>
-                                          <td width="70%" v-else>সার্কুলার নং ০৫/২০২৪</td>
+                                          <td width="70%" v-else-if="parseFloat(item.incentive_type) == 3">সার্কুলার নং ০৫/২০২৪</td>
+                                          <td width="70%" v-else>সার্কুলার নং ১২/২০২৪</td>
                                           <td width="30%" style="text-align:right;">ফরম ”ঘ”</td>
                                       </tr>
                                       <tr>

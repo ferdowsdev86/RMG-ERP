@@ -672,7 +672,7 @@
                                     </tr>
                                     <tr>
                                         <td colspan="2" style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
-                                            <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Notify:</b></p>
+                                            <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{parseInt(item.country_id) === 229 ? 'Delivery Address and Notify' : 'Notify'}}:</b></p>
                                             <p style="margin:0;"><b v-html="item.np_address"></b></p>
                                         </td>
                                         <td style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="25%">
@@ -992,7 +992,7 @@
                                         </tr>
                                         <tr>
                                             <td :colspan="weightReportData.total_column+4" style="text-transform:uppercase;vertical-align:top !important;padding: 5px; border-bottom: 0px;" width="50%">
-                                                <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Notify:</b></p>
+                                                <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{parseInt(item.country_id) === 229 ? 'Delivery Address and Notify' : 'Notify'}}:</b></p>
                                                 <p style="margin:0;"><b v-html="item.np_address"></b></p>
                                             </td>
                                         </tr>

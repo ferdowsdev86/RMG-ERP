@@ -241,7 +241,7 @@ Route::group(['prefix' => 'commercial/cash-incentive', 'namespace' => 'Commercia
     Route::post('update', 'CashIncentiveController@update');
     Route::get('invoice-list/{file_no}/{incentive_type}', 'CashIncentiveController@invoice_list');
     Route::get('percentage-list', 'CashIncentiveController@incentive_percentage_list');
-    Route::get('percentage-list-data', 'CashIncentiveController@incentive_percentage_list_data');
+    Route::get('percentage-list-data', 'CashIncentiveController@dataTable');
     Route::get('report-data/{id}', 'CashIncentiveController@report_data');
     Route::get('download-excel', 'CashIncentiveController@download_excel');
     Route::get('others-report', 'CashIncentiveController@others_report');

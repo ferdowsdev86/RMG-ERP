@@ -367,6 +367,15 @@
         </li>
         @endif
 
+        @if (auth()->user()->canany(['Order Wise Req. Iss Rolls']))
+        <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'owrni-rolls' ? 'active' : '' }}">
+            <a href="{{ url('/store_inventory/owrni-rolls') }}" class="iq-waves-effect">
+                <i class="las la-list-ol"></i>
+                <span>Order Wise Req. Iss Rolls</span>
+            </a>
+        </li>
+        @endif
+
         @if (auth()->user()->canany(['Store Final Inventory']))
         <li class="@if($segment2 == 'final_inventory') active @endif">
             <a href="#final_inventory" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-truck-loading"></i><span>Final Inventory</span><i class="las la-angle-right iq-arrow-right"></i></a>

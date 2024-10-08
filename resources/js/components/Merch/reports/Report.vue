@@ -3632,9 +3632,13 @@
                                         >
                                             <i class="las la-print"></i>
                                         </button>
-
-                                        <a
-                                            :href="urldata+'&show_details='+showDetails"
+                                        <button v-if="fields.report_type === 'order_consumption_monitoring'" type="button" class="btn btn-sm btn-success hidden-print"
+                                            @click="excelDownloadConsumption()" data-toggle="tooltip" data-placement="top"
+                                            title="Download Details" data-original-title="Excel Download"
+                                            style="font-size: 14px">
+                                            <i class="fa fa-file-excel-o"></i>
+                                        </button>
+                                        <a v-else :href="urldata+'&show_details='+showDetails"
                                             target="_blank"
                                             class="btn btn-sm btn-info hidden-print"
                                             id="excel"
@@ -3865,10 +3869,7 @@
                                 </div>
                             </div>
 
-                            <div
-                                class="report-section-fixed"
-                                v-on:scroll="onScroll"
-                            >
+                            <div class="report-section-fixed" v-on:scroll="onScroll" id="areaSection">
                                 <template v-if="!showDetails && fields.report_type === 'order_details'">
                                     <table class="table table-bordered table-sm">
                                         <thead>
@@ -5999,7 +6000,16 @@ export default {
             var link = window.URL.createObjectURL(blob);
             window.location = link;
         },
-
+        excelDownloadConsumption(){
+            var myBlob =  new Blob( [$("#areaSection").html()] , {type:'application/vnd.ms-excel'});
+            var url = window.URL.createObjectURL(myBlob);
+            var a = document.createElement("a");
+            document.body.appendChild(a);
+            a.href = url;
+            a.download = "oroder-consumption-monitoring.xls";
+            a.click();
+            setTimeout(function() {window.URL.revokeObjectURL(url);},0);
+        },
         showTrafficLightReport(item) {
             // console.log(item);
             let stl_id = "";

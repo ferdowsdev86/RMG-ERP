@@ -742,7 +742,7 @@
                                                 <i class="las la-sitemap"></i>
                                               </div>
                                               <div class="feature-icon">
-                                                  <h5>Journal Monitoring Report</h5>
+                                                  <h5 style="font-size:13px;">Journal Monitoring</h5>
                                                   <p>Report</p>
                                               </div>
                                           </div>

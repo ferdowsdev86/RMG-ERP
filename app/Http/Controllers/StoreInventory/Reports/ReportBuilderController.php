@@ -576,17 +576,17 @@ class ReportBuilderController extends Controller
         $from_date = isset($input['from_date']) && !empty($input['from_date']) ? $input['from_date'] : '';
         $to_date = isset($input['to_date']) && !empty($input['to_date']) ? $input['to_date'] : '';
         $query = DB::table('mbm_store_inventory.st_inventory as si')
-             ->leftJoin('mr_order_entry as o', 'si.order_id', 'o.order_id')
-             ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
-             ->leftJoin('mr_buyer as b', 'o.mr_buyer_b_id','b.b_id')
-             ->leftJoin('mbm_store_inventory.st_warehouse as w', 'si.ware_house_id','w.id')
-             ->leftJoin('hr_unit as u', 'w.unit_id','u.hr_unit_id')
-             ->leftJoin('mr_cat_item as mci','si.item_id','mci.id')
-             ->leftJoin('uom','si.uom_id','uom.id')
-             ->selectRaw("u.hr_unit_short_name as unit_name,b.b_name,s.stl_no,o.order_code,mci.item_name,si.qty,
+            ->leftJoin('mr_order_entry as o', 'si.order_id', 'o.order_id')
+            ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+            ->leftJoin('mr_buyer as b', 'o.mr_buyer_b_id','b.b_id')
+            ->leftJoin('mbm_store_inventory.st_warehouse as w', 'si.ware_house_id','w.id')
+            ->leftJoin('hr_unit as u', 'w.unit_id','u.hr_unit_id')
+            ->leftJoin('mr_cat_item as mci','si.item_id','mci.id')
+            ->leftJoin('uom','si.uom_id','uom.id')
+            ->selectRaw("u.hr_unit_short_name as unit_name,b.b_name,s.stl_no,o.order_code,mci.item_name,si.qty,
              uom.measurement_short_name as uom,DATE_FORMAT(si.created_at,'%d-%b-%y') as receive_date,si.inspection_type as category,
              CONCAT(si.order_id,'_',CONCAT(si.item_id,'_',REPLACE(DATE_FORMAT(si.created_at,'%d-%b-%y'),'-','_'))) as item_date")
-             ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
+            ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
                 $q->whereIn('w.unit_id', $input['unit']);
             })
              ->when(isset($input['buyers']) && count($input['buyers']), function ($q) use ($input) {

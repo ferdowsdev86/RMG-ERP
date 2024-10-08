@@ -2755,7 +2755,7 @@ class BookingPiService
                 $this->bookingPiRepository->piFileSore($pi_master_id, $filePath, 'PI');
             }
             $contractId = '';
-            // dd($pi_details);
+            
             foreach($pi_details as $details){
                 if($details->pi_qty > 0){
                     if($contractId != ''){
@@ -2852,7 +2852,7 @@ class BookingPiService
                             }
 
                         }
-                    }else if($details->depends_on == '2'){
+                    }else if($details->depends_on == '2' || $details->depends_on == '6'){
                         foreach ($details->po_size_details as $key => $po) {
                             if($po->pi_qty > 0){
                                 $poids[] = $po->po_id;
@@ -2861,6 +2861,7 @@ class BookingPiService
                                     'booking_id' => $id,
                                     'po_id' => $po->po_id,
                                     'size_id' => $po->size_id,
+                                    'crl_id' => $po->clr_id??null,
                                     'unit_consumption' => $po->bk_unit_consumption,
                                     'qty' => $po->bk_qty,
                                     'garment_qty' => $po->garment_qty,
@@ -2873,6 +2874,7 @@ class BookingPiService
                                     'garment_qty' => $po->garment_qty,
                                     'po_id' => $po->po_id,
                                     'size_id' => $po->size_id,
+                                    'clr_id' => $po->clr_id??null,
                                     'bk_unit_consumption' => $po->bk_unit_consumption,
                                     'pi_unit_consumption' => $po->pi_unit_consumption,
                                     'bk_unit_price' =>  $po->bk_unit_price,

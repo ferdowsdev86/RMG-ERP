@@ -22,6 +22,8 @@
                         FABRICS
                     @elseif ($item->item == 'ACC')
                         ACCESSORIES
+                    @elseif ($item->item == 'FAB & ACC')
+                    FABRICS,ACCESSORIES
                     @elseif ($item->item == 'CHE')
                         CHEMICALS
                     @endif
@@ -114,12 +116,10 @@
             <td colspan="6" style="height:20px;"></td>
         </tr>
 
-        @if($data->incentive_type == 1)
+        @if(in_array($data->incentive_type, [0.3,0.5,1]))
             <tr>
-                <td colspan="6" style="text-align:center;">
-                    <h5 style="font-weight:bold;">
-                        (FOR USE WITH APPLICATION FOR  1% SPECIAL CASH ASSISTANCE PURPOSE ONLY).
-                    </h5>
+                <td colspan="6" style="text-align:center;font-size:12px;font-weight:bold;">
+                    (FOR USE WITH APPLICATION FOR  {{$data->incentive_type}}% SPECIAL CASH ASSISTANCE PURPOSE ONLY).
                 </td>
             </tr>
             <tr>
@@ -133,7 +133,7 @@
                     260326210128919
                     @endif
                      being the proceeds of export against
-                    EXP Form numbers  as mentioned below and Export Contract {{$data->sales_contract_text}} ({{$data->sc_code}}-1% SPECIAL CASH ASSISTANCE)
+                    EXP Form numbers  as mentioned below and Export Contract {{$data->sales_contract_text}} ({{$data->sc_code}})
 
                 </td>
             </tr>
@@ -142,8 +142,13 @@
             </tr>
             <tr>
                 <td colspan="6" style="height:80px;">
-                    This is also certify that our records reveal that there is no discount allowed to them against repatriation <br>of export proceds as per
-                    <b>F.E. Circular No. 01/2020 dated 07.01.2020 or there is no unrepatriated export proceds <br>against export made by them during last 2 (two) years.</b>
+                    <p>This is also certify that our records reveal that there is no discount allowed to them against repatriation of export proceds as per
+                    @if($data->incentive_type == 1)
+                    <b> F.E. Circular No. 01/2020 dated 07.01.2020 or there is no unrepatriated export proceds against export made by them during last 2 (two) years.</b>
+                    @else
+                    <b> F.E. Circular No. 05/2024 dated 12.02.2024 or there is no unrepatriated export proceds against export made by them during last 2 (two) years.</b>
+                    @endif
+                    </p>
                 </td>
             </tr>
             <tr>
@@ -151,15 +156,13 @@
             </tr>
             <tr>
                 <td colspan="6" style="height:60px;">
-                    The transaction has been/will be reported to the foreign exchange policy department, Bangladesh Bank, Dhaka <br>in schudule A-1/0-1 summary statement S-1 for the month of as under of realization.
+                    The transaction has been/will be reported to the foreign exchange policy department, Bangladesh Bank, Dhaka in schudule A-1/0-1 summary statement S-1 for the month of as under of realization.
                 </td>
             </tr>
         @else
             <tr>
-                <td colspan="6" style="text-align:center;">
-                    <h5 style="font-weight:bold;">
-                        (FOR USE WITH APPLICATION FOR  NEW MARKET EXPLORATION CASH ASSISTANCE PURPOSE ONLY).
-                    </h5>
+                <td colspan="6" style="text-align:center;font-size:12px;font-weight:bold;">
+                    (FOR USE WITH APPLICATION FOR NEW MARKET EXPLORATION CASH ASSISTANCE PURPOSE ONLY).
                 </td>
             </tr>
             <tr>
@@ -173,7 +176,7 @@
                     260326210128919
                     @endif
                      being the proceeds of export against
-                    EXP Form numbers as mentioned below and Export Contract {{$data->sales_contract_text}} ({{$data->sc_code}}-4% NEW MARKET)
+                    EXP Form numbers as mentioned below and Export Contract {{$data->sales_contract_text}} ({{$data->sc_code}})
 
                 </td>
             </tr>
@@ -182,8 +185,13 @@
             </tr>
             <tr>
                 <td colspan="6" style="height:80px;">
-                    This is also certify that our records reveal that there is no discount allowed to them against repatriation <br>of export proceds as per
-                    <b>F.E. Circular No. 21/2010 dated 09.11.2010 or there is no unrepatriated export proceds <br>against export made by them during last 2 (two) years.</b>
+                    <p>This is also certify that our records reveal that there is no discount allowed to them against repatriation of export proceds as per
+                    @if($data->incentive_type == 4)
+                    <b> F.E. Circular No. 21/2010 dated 09.11.2010 or there is no unrepatriated export proceds against export made by them during last 2 (two) years.</b>
+                    @else
+                    <b v-else> F.E. Circular No. 05/2024 dated 12.02.2024 or there is no unrepatriated export proceds against export made by them during last 2 (two) years.</b>
+                    @endif
+                    </p>
                 </td>
             </tr>
             <tr>
@@ -191,7 +199,7 @@
             </tr>
             <tr>
                 <td colspan="6" style="height:60px;">
-                    The transaction has been/will be reported to the foreign exchange policy department, Bangladesh Bank, Dhaka <br>in schudule A-1/0-1 summary statement S-1 for the month of as under of realization.
+                    The transaction has been/will be reported to the foreign exchange policy department, Bangladesh Bank, Dhaka in schudule A-1/0-1 summary statement S-1 for the month of as under of realization.
                 </td>
             </tr>
         @endif

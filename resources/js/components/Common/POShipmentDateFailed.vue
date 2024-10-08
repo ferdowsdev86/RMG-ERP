@@ -2,7 +2,7 @@
     <div>
         <div class="card border flex-grow-1 m-2" style="min-width: 300px;">
             <div class="card-header bg-primary">
-                <h5 class="font-weight-bold text-white">PO Shipment Date Failed (Last 3 Month)</h5>
+                <h5 class="font-weight-bold text-white">PO Shipment Date Failed (Last 6 Month)</h5>
             </div>
             <div class="card-body" style="align-items: center;display: flex;justify-content: center;">
             <template v-if="loader">

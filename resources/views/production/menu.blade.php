@@ -342,6 +342,13 @@ $segment5 = request()->segment(5);
             </a>
         </li>
         @endif
+        @if (auth()->user()->canany(['Cut Complete']))
+        <li class="{{ $segment2 == 'cut-plan' ? 'active' : '' }}">
+            <a href="{{ url('production/cut-complete') }}" class="iq-waves-effect">
+                <i class="las la-file"></i><span>Cut Complete</span>
+            </a>
+        </li>
+        @endif
         @if (auth()->user()->canany(['Laysheet']))
         <li class="{{ $segment2 == 'laysheet' ? 'active' : '' }}">
             <a href="{{ url('production/laysheet') }}" class="iq-waves-effect">

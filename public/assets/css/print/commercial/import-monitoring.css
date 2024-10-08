@@ -37,6 +37,10 @@
     .sub-head b{
         font-size: 10pt;
     }
+    .line-forwarding-table th,
+    .line-forwarding-table td{
+        font-size: 6.2pt !important;
+    }
 
 }
 

@@ -2373,9 +2373,15 @@ class CutPlanController extends Controller
                                             $shadSizeFirst = array_values($shadSizeData)[0];
                                             $bundle_qty = collect($shadSizeData)->sum('shade_qty');
                                             $total_bundle = count($shadSizeData);
+                                            if(in_array(strtoupper($shadSizeFirst['actual_size']), ['ECH', 'CH', 'G', 'EG', 'EEG'])){
+                                                $actualSize = $this->spanishSizeReplace(strtoupper($shadSizeFirst['actual_size']));
+                                            }else{
+                                                $actualSize = $shadSizeFirst['actual_size'];
+                                            }
+                                            
                                             $size_data = BundleCutSize::create([
                                                 'bcm_id' => $master_data->id,
-                                                'size_no' => $shadSizeFirst['actual_size'],
+                                                'size_no' => $actualSize,
                                                 'no_of_size' => $shadSizeFirst['ratio'],
                                                 'bundle_qty' => $bundle_qty,
                                                 'total_bundle' => $total_bundle,
@@ -2425,9 +2431,15 @@ class CutPlanController extends Controller
                                     }
                                     $bundle_qty = collect($item['bundles'])->sum('shade_qty');
                                     $total_bundle = collect($item['bundles'])->count();
+                                    if(in_array(strtoupper($item['actual_size']), ['ECH', 'CH', 'G', 'EG', 'EEG'])){
+                                        $itemActualSize = $this->spanishSizeReplace(strtoupper($item['actual_size']));
+                                    }else{
+                                        $itemActualSize = $item['actual_size'];
+                                    }
+                                    
                                     $size_data = BundleCutSize::create([
                                         'bcm_id' => $master_data->id,
-                                        'size_no' => $item['actual_size'],
+                                        'size_no' => $itemActualSize,
                                         'no_of_size' => $item['ratio'],
                                         'bundle_qty' => $bundle_qty,
                                         'total_bundle' => $total_bundle,
@@ -2532,6 +2544,18 @@ class CutPlanController extends Controller
             $data['message'] = $th->getMessage();
         }
         return response()->json($data);
+    }
+
+    public function spanishSizeReplace($size)
+    {
+        $sizeData = [
+            'ECH' => 'XS',
+            'CH' => 'S',
+            'G' => 'L',
+            'EG' => 'XL',
+            'EEG' => 'XXL',
+        ];
+        return $sizeData[$size]??$size;
     }
 
     public function shadeWiseDataFormat($shade_data, $maxSize, $shades_data)

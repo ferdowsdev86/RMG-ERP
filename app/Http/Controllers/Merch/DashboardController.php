@@ -1144,7 +1144,7 @@ class DashboardController extends Controller
                 return $invoice;
 
             })->values()->all();
-            $buyer->total_value = number_format(collect($buyer->invoices)->sum('value'),2,'.','');
+            $buyer->total_value = collect($buyer->invoices)->sum('value');
             return $buyer;
         })->sortByDesc('total_value')->values()->all();
         return response()->json($data);

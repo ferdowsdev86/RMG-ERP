@@ -1201,6 +1201,7 @@ class RollUpdateController extends Controller
                         'stock_qty' => 0,
                         'remaining_qty' => $row['act_yds'],
                         'inspection_type' => 'Fabric',
+                        'unit_id' => $input['unit_id'],
                         'created_by' => auth()->user()->id
                     ];
                     $invInsert[] = $p;
@@ -1210,7 +1211,7 @@ class RollUpdateController extends Controller
                     $p['garment_qty'] = $row['garment_qty']; // group qty
                     $p['order_qty'] = $qmtQty > 0?$qmtQty:$row['clr_qty']; // clr qty
                     $p['bom_id'] = $bom_id;
-                    $p['unit_id'] = $input['unit_id'];
+                    // $p['unit_id'] = $input['unit_id'];
                     $stInvData[] = $p;
                 }
             }

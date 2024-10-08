@@ -342,7 +342,7 @@
                                                 <label for="coa_id">Debit Ledger Head</label>
                                             </div>
                                         </div>
-                                        <div class="col-12" v-if="[2].includes(fieldsConfirm.payment_method)">
+                                        <div class="col-12" v-if="parseFloat(fieldsConfirm.payment_method) == 2 || parseFloat(fieldsConfirm.payment_method) == 4">
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                 <v-select @input="calculateTotalBill" v-model="fieldsConfirm.bank_id"
                                                             :options="attributes.banks.filter(item => parseInt(item.unit_id) === parseInt(fieldsConfirm.unit_id))" label="bank" id="bank_id" :reduce="(bank) => bank.id"
@@ -480,15 +480,26 @@
                                                     </div>
                                                 </div>
                                             </fieldset>
-                                            <fieldset class="p-2 aliceblue radius-5 border-1" v-if="parseFloat(fieldsConfirm.payment_method) == 1">
-                                                <legend class="mb-0">Cash Adjustment</legend>
-                                                <div class="row align-items-center mt-0">
+                                            <fieldset class="p-2 aliceblue radius-5 border-1" v-if="parseFloat(fieldsConfirm.payment_method) == 1 || parseFloat(fieldsConfirm.payment_method) == 4">
+                                                <legend class="mb-0">Adjustment</legend>
+                                                <div class="row align-items-center mt-0" v-if="parseFloat(fieldsConfirm.payment_method) == 1 || parseFloat(fieldsConfirm.payment_method) == 4">
                                                     <div class="col-lg-6 pt-0 font-weight-bold text-right">Cash Payment</div>
                                                     <div class="col-lg-6 pt-0">
                                                         <div class="input-group">
                                                             <div class="input-group-prepend">
                                                                 <div class="input-group-text bg-transparent">{{ fieldsConfirm.currency.currency_name }}</div>
                                                                 <input type="number" class="form-control px-0 bg-white text-right" v-model="fieldsConfirm.payable_amount" min="0">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row align-items-center mt-1" v-if="parseFloat(fieldsConfirm.payment_method) == 4">
+                                                    <div class="col-lg-6 pt-0 font-weight-bold text-right">Cheque Payment</div>
+                                                    <div class="col-lg-6 pt-0">
+                                                        <div class="input-group">
+                                                            <div class="input-group-prepend">
+                                                                <div class="input-group-text bg-transparent">{{ fieldsConfirm.currency.currency_name }}</div>
+                                                                <input type="number" class="form-control px-0 bg-white text-right" v-model="fieldsConfirm.cheque_amount" min="0">
                                                             </div>
                                                         </div>
                                                     </div>
@@ -644,6 +655,14 @@
                                             <td><b>Submission Date</b></td>
                                             <td>{{ dateFormat(viewData.created_at) }}</td>
                                             <td colspan="2"></td>
+                                        </tr>
+                                        <tr>
+                                            <td><b>IOU Adjustment</b></td>
+                                            <td>
+                                                <span v-if="viewData.iou_adjustment == 1">Yes</span>
+                                                <span v-else>No</span>
+                                            </td>
+                                            <td colspan="4"></td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -803,7 +822,12 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                 viewDialog: false,
                 dialogView: true,
                 dialog: false,
-                payments_types:[{key:'Cash',value:1},{key:'Bank',value:2},{key:'IOU Adjustment',value:3}],
+                payments_types:[
+                    {key:'Cash',value:1},
+                    {key:'Bank',value:2},
+                    {key:'IOU Adjustment',value:3},
+                    {key:'Cash & Bank',value:4}                    
+                ],
                 modalType: "Add",
                 modalTitle: "",
                 fields: {
@@ -843,6 +867,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     payment_method:'',
                     iou_id:'',
                     payable_amount:'',
+                    cheque_amount:'',
                     receivable_amount:'',
                     total_iou_amount:'',
                     currency:'',
@@ -1190,7 +1215,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                 console.log('adj: '+adjustment+', tax: '+tax_amount+', vat: '+vat_amount+', rcv: '+receive_amount+', iou amount: '+total_iou_amount+', bill amount: '+amount+', cash: '+cash_amount+', amount paid: '+amount_paid+', iou balance: '+iou_balance);
 
                 if(parseFloat(cash_amount) < 0){
-                    this.fieldsConfirm.payable_amount = Math.abs(cash_amount);// parseFloat(cash_amount.replace(/-/g, '')).toFixed(2) ;
+                    this.fieldsConfirm.payable_amount = Math.abs(cash_amount);
                     this.fieldsConfirm.receivable_amount = "";
                 } else if(parseFloat(cash_amount) >= 0){
                     this.fieldsConfirm.receivable_amount = parseFloat(adjustment).toFixed(2);
@@ -1378,6 +1403,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                 this.fieldsConfirm.created_by = data.subject.author_id;
                 this.fieldsConfirm.receivable_amount = '';
                 this.fieldsConfirm.payable_amount = '';
+                this.fieldsConfirm.cheque_amount = '';
                 this.fieldsConfirm.total_iou_amount = '';
                 this.fieldsConfirm.iou_adjust = parseInt(data.subject.iou_adjust);
                 this.fieldsConfirm.payment_method = parseInt(data.subject.iou_adjust) == 2 ? 3 : '';
@@ -1407,12 +1433,14 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                 this.fieldsConfirm.coa_id = '';
                 this.fieldsConfirm.receivable_amount = '';
                 this.fieldsConfirm.payable_amount = '';
+                this.fieldsConfirm.cheque_amount = '';
                 this.fieldsConfirm.total_iou_amount = '';
             },
             setIOUData()
             {
                 this.fieldsConfirm.receivable_amount = '';
                 this.fieldsConfirm.payable_amount = '';
+                this.fieldsConfirm.cheque_amount = '';
                 this.fieldsConfirm.total_iou_amount = '';
 
                 const iou = this.iou_list.find(item => parseInt(item.id) === parseInt(this.fieldsConfirm.iou_id));
@@ -1449,7 +1477,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                             flag = true;
                             $.notify('Please select IOU','error');
                         }
-                    }else if(this.fieldsConfirm.payment_method === 2 && !this.fieldsConfirm.bank_id)
+                    }else if((this.fieldsConfirm.payment_method === 2 || this.fieldsConfirm.payment_method === 4) && !this.fieldsConfirm.bank_id)
                     {
                         flag = true;
                         $.notify('Please select bank','error');

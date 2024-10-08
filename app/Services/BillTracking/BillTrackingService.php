@@ -25,7 +25,7 @@ use App\Models\PmsModels\SupplierLedgers;
 class BillTrackingService
 {
     protected $financeService;
-    protected const PAYMENT_TYPE = [1 => 'cash',2=>'bank-transfer',3=>'others-gl'];
+    protected const PAYMENT_TYPE = [1 => 'cash',2=>'bank-transfer',3=>'others-gl',4=>'cash-and-cheque'];
     protected const SUPPLIER_TYPE = [
         1 => 'App\Models\Merch\Supplier',
         2 => 'App\Models\PmsModels\Suppliers',
@@ -81,7 +81,7 @@ class BillTrackingService
             $vat_amount = $billReceive->vat_amount > 0 && $exchangeRate > 0 ? number_format($billReceive->vat_amount *  $exchangeRate,2,'.','') : $billReceive->vat_amount;
             $tax_amount = $billReceive->tax_amount > 0 && $exchangeRate > 0 ? number_format($billReceive->tax_amount *  $exchangeRate,2,'.','') : $billReceive->tax_amount;
             $bill_amount =  $exchangeRate > 0 ? number_format(($billReceive->amount - ($vat_amount + $tax_amount)) *  $exchangeRate,2,'.','') : ($billReceive->amount - ($vat_amount + $tax_amount));
-            $bill_rcv_credit_acc_id = $bill_rcv_credit_account =  '';
+            $bill_rcv_credit_acc_id = $bill_rcv_credit_account = $bill_rcv_credit_acc_id2 = '';
             $employee_name = $billReceive->submitted_by->name;
             $employee_id = $billReceive->submitted_by->associate_id;
             $vat_acc_id  = $default_coa['vat_payable'];
@@ -97,6 +97,11 @@ class BillTrackingService
                 $pms_bank = DB::table('pms.bank_accounts')->select('bank_name','number','chart_of_account_id')->where('id',$billReceive->bank_id)->first();
                 $bill_rcv_credit_acc_id  = $pms_bank->chart_of_account_id;
                 $bill_rcv_credit_account =  $pms_bank->bank_name.' ('.$pms_bank->number.')'." for bill settlement :: [Bill NO:: ".$billReceive->invoice_no."]";
+            }elseif($billReceive->payment_method == 4){
+                $bill_rcv_credit_acc_id  = $default_coa['cash_in_hand_account'];
+                $pms_bank = DB::table('pms.bank_accounts')->select('bank_name','number','chart_of_account_id')->where('id',$billReceive->bank_id)->first();
+                $bill_rcv_credit_acc_id2 = $pms_bank->chart_of_account_id;
+                $bill_rcv_credit_account = 'Bill Settlement through Bank and Cash :: Bank - '.$pms_bank->bank_name.' ('.$pms_bank->number.')'.", [Bill NO:: ".$billReceive->invoice_no."]";
             }else{
 
                 $bill_rcv_credit_acc_id  = $default_coa['emp_adv_coa'];
@@ -204,8 +209,6 @@ class BillTrackingService
                     ];
 
                     $item_data = [];
-
-
                     array_push($item_data, [
                         'cost_centre_id' => $cost_center ? $cost_center->id : null,
                         'chart_of_account_id' => $debit_acc_id,
@@ -501,7 +504,10 @@ class BillTrackingService
                     $data['vat_tax_entry'] = $vat_tax_journal['entry'];
                 }
 
-                BillReceive::find($billReceive->id)->update(['coa_id' => $bill_rcv_credit_acc_id]);
+                BillReceive::find($billReceive->id)->update([
+                    'coa_id' => $bill_rcv_credit_acc_id, 
+                    'coa_id2' => $bill_rcv_credit_acc_id2
+                ]);
                 if($journal['success'] == true){
                     $data['status'] = true;
                     $data['entry'] = $journal['entry'];
@@ -568,18 +574,29 @@ class BillTrackingService
                         'source' => $billReceive->id
                     ]);
 
-                    if($billReceive->payable_amount > 0)
-                    {
-
-                        array_push($item_data, [
-                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                            'chart_of_account_id' =>  $credit_acc_id,
-                            'debit' => 0,
-                            'credit' => $bill_amount - $billReceive->payable_amount,
-                            'narration' => $bill_rcv_credit_account,
-                            'type' => 'Bill Settlement',
-                            'source' => $billReceive->id,
-                        ]);
+                    if($billReceive->payable_amount > 0){
+                        if($bill_rcv_credit_acc_id2){
+                            array_push($item_data, [
+                                'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                                'chart_of_account_id' =>  $bill_rcv_credit_acc_id2,
+                                'debit' => 0,
+                                'credit' => $billReceive->cheque_amount,
+                                'narration' => $bill_rcv_credit_account,
+                                'type' => 'Bill Settlement',
+                                'source' => $billReceive->id,
+                            ]);
+                        } else {
+                            array_push($item_data, [
+                                'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                                'chart_of_account_id' =>  $credit_acc_id,
+                                'debit' => 0,
+                                'credit' => $bill_amount - $billReceive->payable_amount,
+                                'narration' => $bill_rcv_credit_account,
+                                'type' => 'Bill Settlement',
+                                'source' => $billReceive->id,
+                            ]);
+                        }
+                        
                         array_push($item_data, [
                             'cost_centre_id' => $cost_center ? $cost_center->id : null,
                             'chart_of_account_id' => $default_coa['cash_in_hand_account'],

@@ -59,10 +59,10 @@
                 <li class="@if($segment2 == 'requisition' && $segment3 == 'requisition-operation') active @endif"><a
                         href="{{ url('store_inventory/requisition/requisition-operation') }}"><i class="las la-folder-plus"></i> List</a></li>
                 @endif
-                <!-- @if($user->can('Store Inventory Relaxation'))
-                <li class="@if($segment2 == 'requisition' && $segment3 == 'relaxation') active @endif"><a
-                        href="{{ url('store_inventory/requisition/relaxation') }}"><i class="las la-list-ol"></i> Relaxation</a></li>
-                @endif -->
+                @if($user->can('Store Inventory Relaxation'))
+                <!-- <li class="@if($segment2 == 'requisition' && $segment3 == 'relaxation') active @endif"><a
+                        href="{{ url('store_inventory/requisition/relaxation') }}"><i class="las la-list-ol"></i> Relaxation</a></li> -->
+                @endif
                 @if($user->can('Sub Store Requisition'))
                 <li class="@if($segment2 == 'requisition' && $segment3 == 'sub-store') active @endif"><a
                         href="{{ url('store_inventory/requisition/sub-store') }}"><i class="las la-folder-plus"></i> Sub Store</a></li>
@@ -354,15 +354,6 @@
             <a href="{{ url('/store_inventory/roll-update') }}" class="iq-waves-effect">
                 <i class="las la-list-ol"></i>
                 <span>Roll Distribution</span>
-            </a>
-        </li>
-        @endif
-
-        @if (auth()->user()->canany(['Roll Unbin']))
-        <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'roll-unbin' ? 'active' : '' }}">
-            <a href="{{ url('/store_inventory/roll-unbin') }}" class="iq-waves-effect">
-                <i class="las la-list-ol"></i>
-                <span>Roll Unbin</span>
             </a>
         </li>
         @endif

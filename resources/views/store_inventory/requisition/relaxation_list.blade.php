@@ -1,4 +1,4 @@
-@extends('production.layout')
+@extends('store_inventory.layout')
 @section('title', 'Create Requisition')
 @section('main-content')
 <div class="main-content">
@@ -18,7 +18,7 @@
             </ul>
         </div>
         <div class="page-content"> 
-            
+            <requisition-relaxation-list :attributes="{{ json_encode($data)}}"></requisition-relaxation-list>
         </div><!-- /.page-content -->
     </div>
 </div>

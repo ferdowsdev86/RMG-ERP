@@ -710,9 +710,39 @@ class PoRepository implements PoInterface
             }
         }
         if($flag == 1){
-            $mail["btn_link"] = url('/');
-            $mail["subject"] = "PO(".$po->po_no.") Information update";
-            $mail['body'] = 'This is to inform you that <b>PO('.$po->po_no.')</b>, PO No/PO qty/PO Ex-factory changed by '.auth()->user()->name.'('.auth()->user()->associate_id.')<br></br>PO NO - '.$po->po_no.' - '.$params['summery']['po_no'].'<br> PO Qty - '.$po->po_qty.' - '.$totalPoQty.'<br> PO Ex-factory - '.$po->po_ex_fty.' - '.$params['summery']['po_ex_fty'];
+            // $mail["btn_link"] = url('/');
+            // $mail["subject"] = "PO(".$po->po_no.") Information update";
+            // $mail['body'] = 'This is to inform you that <b>PO('.$po->po_no.')</b>, PO No/PO qty/PO Ex-factory changed by '.auth()->user()->name.'('.auth()->user()->associate_id.')<br></br>PO NO - '.$po->po_no.' - '.$params['summery']['po_no'].'<br> PO Qty - '.$po->po_qty.' - '.$totalPoQty.'<br> PO Ex-factory - '.$po->po_ex_fty.' - '.$params['summery']['po_ex_fty'];
+            if($po->po_qty != $totalPoQty){
+                $mailHead = 'PO Qty';
+            }else if($po->po_ex_fty != $params['summery']['po_ex_fty']){
+                $mailHead = 'Ex-Factory';
+            }else if($po->po_no != $params['summery']['po_no']){
+                $mailHead = 'PO No';
+            }else{
+                $mailHead = 'PO Information';
+            }
+            $mailHeadLine = $mailHead.' Changed Of PO-'.$po->po_no;
+            $mail["subject"] = $mailHeadLine;
+            $body = 'This is to inform you that PO No -'.$po->po_no.' information updated by '.auth()->user()->name.'('.auth()->user()->associate_id.'). <br> Here are the details:';
+            $body .= '<table style="width: 100%; border-collapse: collapse; font-size: 12px;">';
+            $body .= '<thead><tr><th style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Factors</th><th style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Previous Information</th><th style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Current/Updated Information</th></tr></thead>';
+            $body .= '<tbody><tr>';
+            $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">PO No</td>';
+            $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">'.$po->po_no.'</td>';
+            $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">'.$params['summery']['po_no'].'</td>';
+            $body .= '</tr><tr>';
+            $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Ex-Factory</td>';
+            $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">'.$po->po_ex_fty.'</td>';
+            $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">'.$params['summery']['po_ex_fty'].'</td>';
+            $body .= '</tr><tr>';
+            $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">PO Qty</td>';
+            $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">'.$po->po_qty.'</td>';
+            $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">'.$totalPoQty.'</td>';
+            $body .= '</tr>';
+            $body .= '</tbody></table>';
+            $mail['body'] = $body;
+
             $users = User::whereIn('email',['ferdows.alam@mbm.group', 'reyad@cuttingedgebd.com', 'sium@cuttingedgebd.com', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com', 'abu.sayid@aql-bd.com', 'ashiqur.rahman@mbm.group', 'zobayear@mbmdhaka.com', 'mamun.mia@cuttingedgebd.com', 'cutting.section@aql-bd.com', 'samiul.alim@mbmdhaka.com', 'cutting.section@cuttingedgebd.com', 'cutting@mbmdhaka.com'])->get();
             // dd($users);
             foreach ($users as $user) {

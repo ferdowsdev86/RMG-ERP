@@ -329,6 +329,7 @@ class ServiceBillingAdjustmentController extends BaseController{
                             $billReceive->tax_pct = $request->tax_percentage;
                             $billReceive->tax_amount = $request->tax_amount;
                             $billReceive->payable_amount = $request->payable_amount > 0 ? $request->payable_amount : 0;
+                            $billReceive->cheque_amount = $request->cheque_amount ? $request->cheque_amount : 0;
                             $billReceive->receivable_amount = $request->receivable_amount > 0 ? $request->receivable_amount : 0;
                             $billReceive->total_iou_amount = $request->total_iou_amount > 0 ? $request->total_iou_amount : 0;
                             $comment = 'Fiance Settlement Done';
@@ -432,11 +433,13 @@ class ServiceBillingAdjustmentController extends BaseController{
                             }
                         }
 
-                        //Update Courier Sample Document Payment Information
-                        MrSampleCourier::where('invoice_number', $billReceive->invoice_no)->update([
-                            'status' => 9,
-                            'payment_status' => 1
-                        ]);
+                        if($billReceive->bill_receive_type == 115){
+                            //Update Courier Sample Document Payment Information
+                            MrSampleCourier::where('invoice_number', $billReceive->invoice_no)->update([
+                                'status' => 9,
+                                'payment_status' => 1
+                            ]);    
+                        }
 
                         $journal = $this->billTrackingService->journal($billReceive,$approval);
 

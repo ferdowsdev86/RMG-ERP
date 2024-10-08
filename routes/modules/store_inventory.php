@@ -305,6 +305,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::resource('roll-unbin', RollUnbinController::class)->only(['index', 'store']);
     Route::get('roll-lookup', 'RollUnbinController@rollLookUp');
 
+    Route::resource('owrni-rolls', RollReqIssController::class)->only(['index', 'show']);
+
     Route::get('get-roll-details', 'RollUpdateController@rollDetails');
     Route::get('challan-invoice-seach', 'RollUpdateController@challanSearch');
     Route::get('challan-roll-info', 'RollUpdateController@challanRolls');

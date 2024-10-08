@@ -1204,28 +1204,28 @@ class StoreController extends Controller
                                 $requisitionItem->update();
                             }
 
-                            $totalPrice = number_format($unit_price * $item['issue_qty'],2,'.','');
-
-                            array_push($ledgerItems, [
-                                'sub_cost_center_id' =>  $item['sub_cost_center_id'],
-                                'cost_centre_id' => $item['cost_center_id'],
-                                'chart_of_account_id' => $item['cc_coa_id'],
-                                'debit' => $totalPrice,
-                                'credit' => 0,
-                                'narration' => 'Requistion Delivery ['.$request->reference_no.'] :: '.($coaList[$item['cc_coa_id']]->name).' Debit',
-                                'type' => 'product-delivery',
-                                'source' => $requisitionDeliveryItem->id
-                            ]);
-                            array_push($ledgerItems, [
-                                'sub_cost_center_id' =>  $item['sub_cost_center_id'],
-                                'cost_centre_id' => $item['cost_center_id'],
-                                'chart_of_account_id' => $inv_coa_id ? $inv_coa_id :  $cwip_coa_id,
-                                'debit' => 0,
-                                'credit' => $totalPrice,
-                                'narration' => 'Requistion Delivery ['.$request->reference_no.'] :: '.($coaList[($inv_coa_id ? $inv_coa_id :  $cwip_coa_id)]->name).' Credit',
-                                'type' => 'product-delivery',
-                                'source' => $requisitionDeliveryItem->id
-                            ]);
+                            //$totalPrice = number_format($unit_price * $item['issue_qty'],2,'.','');
+                            //these journal codes transfer in the time of creating journal for inventory as per meeting with finance as on September 30, 2024, reference: GRNStockInController > runLedgerQueries()
+                            // array_push($ledgerItems, [
+                            //     'sub_cost_center_id' =>  $item['sub_cost_center_id'],
+                            //     'cost_centre_id' => $item['cost_center_id'],
+                            //     'chart_of_account_id' => $item['cc_coa_id'],
+                            //     'debit' => $totalPrice,
+                            //     'credit' => 0,
+                            //     'narration' => 'Requistion Delivery ['.$request->reference_no.'] :: '.($coaList[$item['cc_coa_id']]->name).' Debit',
+                            //     'type' => 'product-delivery',
+                            //     'source' => $requisitionDeliveryItem->id
+                            // ]);
+                            // array_push($ledgerItems, [
+                            //     'sub_cost_center_id' =>  $item['sub_cost_center_id'],
+                            //     'cost_centre_id' => $item['cost_center_id'],
+                            //     'chart_of_account_id' => $inv_coa_id ? $inv_coa_id :  $cwip_coa_id,
+                            //     'debit' => 0,
+                            //     'credit' => $totalPrice,
+                            //     'narration' => 'Requistion Delivery ['.$request->reference_no.'] :: '.($coaList[($inv_coa_id ? $inv_coa_id :  $cwip_coa_id)]->name).' Credit',
+                            //     'type' => 'product-delivery',
+                            //     'source' => $requisitionDeliveryItem->id
+                            // ]);
 
                         }
                     }
@@ -1248,27 +1248,27 @@ class StoreController extends Controller
                     $requisition->update(['delivery_status' => $status]);
                 }
 
-                $optional_data = (Object)[
-                    'subject_id' => $requisitionDelivery->id,
-                    'subject_type' => 'App\Models\PmsModels\RequisitionDelivery',
-                    'source_point' => 'Product Delivery'
-                ];
-                $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
-                $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
-                $company_id = $request->unit['company_id'];
+                // $optional_data = (Object)[
+                //     'subject_id' => $requisitionDelivery->id,
+                //     'subject_type' => 'App\Models\PmsModels\RequisitionDelivery',
+                //     'source_point' => 'Product Delivery'
+                // ];
+                // $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
+                // $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
+                // $company_id = $request->unit['company_id'];
 
-                $entry = saveLedgerEntries(5, date('Y-m-d H:i:s', strtotime($request->delivery_date.' '.date('H:i:s'))), 1, '', 'Product Delivery', $ledgerItems,
-                $exchangeRateId, 0, 0, 0, $company_id,$optional_data);
-                if($entry['success'] == false)
-                {
-                    DB::rollback();
-                    $dataq['message'] = 'Failed to create journal';
-                    return response()->json($data);
-                }else{
+                // $entry = saveLedgerEntries(5, date('Y-m-d H:i:s', strtotime($request->delivery_date.' '.date('H:i:s'))), 1, '', 'Product Delivery', $ledgerItems,
+                // $exchangeRateId, 0, 0, 0, $company_id,$optional_data);
+                // if($entry['success'] == false)
+                // {
+                //     DB::rollback();
+                //     $dataq['message'] = 'Failed to create journal';
+                //     return response()->json($data);
+                // }else{
                     DB::commit();
                     $data['status'] = 'success';
                     $data['message'] = 'Successfully delivered';
-                }
+                //}
             }else{
                 $data['message'] = "Please enter data correctly!";
             }

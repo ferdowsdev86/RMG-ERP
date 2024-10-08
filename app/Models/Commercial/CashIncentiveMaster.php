@@ -9,6 +9,7 @@ class CashIncentiveMaster extends Model
 	protected $table = 'mbmcomm.cm_cash_incentive_master';
 	protected $primaryKey = 'id';
 	protected const VESSEL_SAIL_DATE = '2024-02-01';
+	protected const VESSEL_SAIL_DATE2 = '2024-07-01';
     protected $guarded = [];
 
     protected $dates = [
@@ -75,11 +76,11 @@ class CashIncentiveMaster extends Model
             ->select('oc.invoice_no','oc.invoice_source','om.incentive_type','f.file_no')
             ->where('f.file_no',$file_no)
             ->when($incentive_type,function($q) use ($incentive_type){
-                if(in_array($incentive_type,[0.5,1]))
+                if(in_array($incentive_type,[0.3,0.5,1]))
                 {
-                    $q->whereIn('om.incentive_type',[0.5,1]);
+                    $q->whereIn('om.incentive_type',[0.3,0.5,1]);
                 }else{
-                    $q->whereIn('om.incentive_type',[3,4]);
+                    $q->whereIn('om.incentive_type',[2,3,4]);
                 }
 
             })
@@ -162,11 +163,14 @@ class CashIncentiveMaster extends Model
              )
         ->where('f.file_no',$file_no)
         ->whereNotNull('bac.rim_value')
-        ->when(in_array($incentive_type,[3,4]),function($q){
+        ->when(in_array($incentive_type,[2,3,4]),function($q){
             $q->where('des.incentive_type',4);
         })
         ->when(in_array($incentive_type,[0.5,3]),function($q){
             $q->where('em.vessel_sail','>=',self::VESSEL_SAIL_DATE);
+        })
+        ->when(in_array($incentive_type,[0.3,2]),function($q){
+            $q->where('em.vessel_sail','>=',self::VESSEL_SAIL_DATE2);
         })
         ->when(collect($already_submitted_invoice_list)->where('invoice_source',1)->count() > 0,function($q) use ($already_submitted_invoice_list){
             $q->whereNotIn('em.invoice_no',collect($already_submitted_invoice_list)->where('invoice_source',1)->pluck('invoice_no')->all());
@@ -188,11 +192,14 @@ class CashIncentiveMaster extends Model
         DB::raw("SUBSTR(a.expno,5,6) as exp_number"),'a.ship_bill_no',DB::raw("to_char(a.ship_bill_dt,'yyyy-mm-dd') AS ship_bill_date"))
         ->where('a.fno',$file_no)
         ->whereNotNull('a.ram')
-        ->when(in_array($incentive_type,[3,4]),function($q){
+        ->when(in_array($incentive_type,[2,3,4]),function($q){
             $q->where('a.pct',4);
         })
         ->when(in_array($incentive_type,[0.5,3]),function($q){
             $q->where('a.vsl_sail','>=',self::VESSEL_SAIL_DATE);
+        })
+        ->when(in_array($incentive_type,[0.3,0.5,3]),function($q){
+            $q->where('a.vsl_sail','>=',self::VESSEL_SAIL_DATE2);
         })
         ->when(collect($already_submitted_invoice_list)->where('invoice_source',2)->count() > 0,function($q) use ($already_submitted_invoice_list){
             $q->whereNotIn('a.invno',collect($already_submitted_invoice_list)->where('invoice_source',2)->pluck('invoice_no')->all());

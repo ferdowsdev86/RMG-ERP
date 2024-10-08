@@ -9,9 +9,11 @@
                     </div>
                 </div>
                 <div class="col-md-4 d-flex py-0">
-                    <label>Incentive Percent</label>
-                    <div class="form-group" :class="i == 0 ? 'mx-3' : ''"  v-for="(inc,i) in incentive_types" :key="i">
-                        <input type="radio"  :checked="fields.incentive_type == inc ? true : false" :disabled="fields.incentive_type == inc ? false : true" :id="`incentive_type_${inc}`"  /> {{ inc }}%
+                    <div class="form-group has-required has-float-label w-100 d-flex pt-2" style="border: 1px solid #d7dbda;border-radius: 5px;">
+                        <div class="w-100" :class="i === 0 ? 'mx-1' : 'mr-1'"  v-for="(inc,i) in incentive_types" :key="i">
+                            <input type="radio"  :checked="fields.incentive_type == inc ? true : false" :disabled="fields.incentive_type == inc ? false : true" :id="`incentive_type_${inc}`" @change="setType(inc)" /> {{ inc }}%
+                        </div>
+                        <label>Incentive Percent</label>
                     </div>
                 </div>
             </div>
@@ -541,7 +543,7 @@ export default {
             },
             invoiceListDataModal:false,
             btnLoader:false,
-            incentive_types:[0.5,1,3,4],
+            incentive_types:[0.3,0.5,1,2,3,4],
             fields:{
                 id:'',
                 code:'',
@@ -588,6 +590,7 @@ export default {
                     {name:'Waiting For Certificate',value:4},
                     {name:'Certificate Received',value:5},
                     {name:'Submitted To Bangladesh Bank',value:6},
+                    {name:'Payment Received',value:7}
                 ]
         };
     },

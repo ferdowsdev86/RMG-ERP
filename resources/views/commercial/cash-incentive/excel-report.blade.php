@@ -43,10 +43,10 @@
                 @endforeach
             @else
                 <tr>
-                    <td colspan="7" style="border:1px solid white;font-weight:bold;font-size:14px;">{{ $ci_master->sales_contract_text }}</td>
+                    <td colspan="8" style="border:1px solid white;font-weight:bold;font-size:14px;">{{ $ci_master->sales_contract_text }}</td>
                 </tr>
                 <tr>
-                    <td colspan="7" style="font-weight:bold;font-size:14px;border-top:1px solid white;border-left:1px solid white;border-right:1px solid white;">({{ $ci_master->sc_code }})</td>
+                    <td colspan="8" style="font-weight:bold;font-size:14px;border-top:1px solid white;border-left:1px solid white;border-right:1px solid white;">({{ $ci_master->sc_code }})</td>
                 </tr>
                 <tr>
                     <td style="text-align: center;font-weight:bold;border:1px solid black;">SL No.</td>
@@ -56,16 +56,18 @@
                     <td style="text-align: center;font-weight:bold;border:1px solid black;">Realization Date</td>
                     <td style="text-align: center;font-weight:bold;border:1px solid black;">Shipment Date</td>
                     <td style="text-align: center;font-weight:bold;border:1px solid black;">Destination</td>
+                    <td style="text-align: center;font-weight:bold;border:1px solid black;">Net FOB Value ($)</td>
                 </tr>
                 @foreach ($invoices as $key => $item)
                 <tr>
                     <td style="text-align: center;border:1px solid black;">{{$key+1}}</td>
-                <td style="text-align: center;border:1px solid black;">{{$item->export_number}}</td>
-                <td style="text-align: right;border:1px solid black;">{{$item->invoice_value}}</td>
-                <td style="text-align: right;border:1px solid black;">{{$item->rim_value}}</td>
-                <td style="text-align: center;border:1px solid black;">{{$item->rdt}}</td>
-                <td style="text-align: center;border:1px solid black;">{{$item->vsl_sail}}</td>
-                <td style="text-align: center;border:1px solid black;">{{Str::upper($item->country)}}</td>
+                    <td style="text-align: center;border:1px solid black;">{{$item->export_number}}</td>
+                    <td style="text-align: right;border:1px solid black;">{{$item->invoice_value}}</td>
+                    <td style="text-align: right;border:1px solid black;">{{$item->rim_value}}</td>
+                    <td style="text-align: center;border:1px solid black;">{{$item->rdt}}</td>
+                    <td style="text-align: center;border:1px solid black;">{{$item->vsl_sail}}</td>
+                    <td style="text-align: center;border:1px solid black;">{{Str::upper($item->country)}}</td>
+                    <td style="text-align: right;border:1px solid black;">{{$item->net_fob_value}}</td>
                 </tr>
                 @endforeach
             @endif

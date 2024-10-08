@@ -99,6 +99,10 @@ class RollUnbinController extends Controller
         try {
             $rolls = collect($request->rolls)->pluck('roll')->unique()->toArray(); 
 
+            if (DB::table('mbm_store_inventory.st_issue_roll')->whereIn('roll_no', $rolls)->count() > 0) {
+                throw new UserDisplayableException("One or more roll already been issued");
+            }
+
             $invs  = DB::table('mbm_store_inventory.st_inventory as i')->whereIn('roll', $rolls)->get();
 
             $invs->map(function ($inv) {

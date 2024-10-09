@@ -123,9 +123,6 @@ class CashIncentiveController extends Controller
                 'Status' => $status[$row->status] ?? null,
             ];
         });
-
-        // $explodedPath = explode('/', $exportedFilePath);
-        // $fileName = end($explodedPath);
         return response()->json(['download' => url('/').'/'.$filename]);
     }
 

@@ -8763,6 +8763,7 @@ class ReportBuilderController extends Controller
                 $unit->total_value = collect($unit->banks)->sum('total_value');
                 return $unit;
             })->values();
+            $apparel_data->grand_total = collect($apparel_data->units)->sum('total_value');
             return $apparel_data;
         })->values();
 

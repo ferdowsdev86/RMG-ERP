@@ -762,15 +762,11 @@ a.dropdown-item[disabled] span, a.dropdown-item[disabled] i {
     width: 10px !important;
     right: 0;
     z-index: 11;
-}
+}*/
 
 table#app-table td:last-child {
-    position: sticky;
-    width: 10px !important;
-    right: 0;
-    z-index: 10;
-    background: #f2f2f2;
-} */
+    background: transparent;
+}
 
 table#app-table tr th {
     position: sticky;

@@ -18,6 +18,7 @@ use App\Models\PmsModels\PurchaseOrderAmend;
 use App\Models\FixedAssets\FixedAssetHistory;
 use App\Models\FixedAssets\FixedAssetLocation;
 use App\Models\FixedAssets\FixedAssetBatchItem;
+use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\Models\PmsModels\Grn\GoodsReceivedItem;
 use App\Models\PmsModels\Grn\GoodsReceivedNote;
 use App\Models\PmsModels\Purchase\PurchaseOrder;
@@ -631,6 +632,32 @@ class GRNStockInController extends Controller
                     'type' => 'grn',
                     'source' => $item->id
                 ]);
+
+                //hit on grn expense ledger as per meeting with finance as on September 30, 2024
+                // $debit_account1 = '';
+                // $dr_acc = ChartOfAccount::find($debit_account1);
+                // array_push($items, [
+                //     //'sub_cost_center_id' =>  $item['sub_cost_center_id'],
+                //     'cost_centre_id' => $cost_centre_id,
+                //     'chart_of_account_id' => '',
+                //     'debit' => $item->total_amount,
+                //     'credit' => 0,
+                //     'narration' => 'Requistion Delivery ['.$item->reference_no.'] :: '. $dr_acc->name .' Debit',
+                //     'type' => 'product-delivery',
+                //     'source' => $item->id
+                // ]);
+
+                // $cr_acc = ChartOfAccount::find($debit_account);
+                // array_push($items, [
+                //     //'sub_cost_center_id' =>  $item['sub_cost_center_id'],
+                //     'cost_centre_id' => $cost_centre_id,
+                //     'chart_of_account_id' => $debit_account,
+                //     'debit' => 0,
+                //     'credit' => $item->total_amount,
+                //     'narration' => 'Requistion Delivery ['.$item->reference_no.'] :: '. $cr_acc->name .' Credit',
+                //     'type' => 'product-delivery',
+                //     'source' => $item->id
+                // ]);
 
                 // array_push($items, [
                 //     'cost_centre_id' => 2,

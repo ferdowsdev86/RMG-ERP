@@ -1046,7 +1046,6 @@
                 this.filter_modal.loader = false;
             },
 
-
             toggleSelectAll(event, category, value = null) {
                 if(category == 'single'){
                     if (event.target.checked) {

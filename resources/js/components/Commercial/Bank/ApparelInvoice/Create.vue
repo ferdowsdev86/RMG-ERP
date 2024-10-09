@@ -4,16 +4,21 @@
         <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:100% !important;">
             <div class="modal-content">
                 <div class="modal-header">
-                    <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal"
-                        data-placement="top" title="" data-original-title="Back to BTB List">
-                        <i class="las la-chevron-left"></i>
-                    </a>
-                    <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
-                        Apparel Invoice
-                    </h5>
-                    <button type="button" style="float: right;" id="splTrackDone"
+                    <div class="col-md-6 d-flex py-0">
+                        <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal"
+                            data-placement="top" title="" data-original-title="Back to BTB List">
+                            <i class="las la-chevron-left"></i>
+                        </a>
+                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
+                            Apparel Invoice
+                        </h5>
+                    </div>
+                    <div class="col-md-6 py-0">
+                        <button type="button" style="float: right;" id="splTrackDone"
                         class="btn btn-primary btn-sm text-white" @click="save()" :disabled="$parent.btnDisable"><i v-if="$parent.btnLoader"
                             class="fa fa-spinner fa-spin"></i><i v-else class="las la-check"></i> Save</button>
+                    </div>
+
                 </div>
                 <form id="sampleModal">
                     <div class="modal-body" style="padding: 10px 0 0 0;">
@@ -41,10 +46,10 @@
 
                             </div>
                             <div class="row">
-                                <div class="col-md-12">
-                                    <table class="table table-sm table-bordered" style="width: 100% !important;">
+                                <div class="col-md-12 py-0" style="height: 550px;overflow: scroll;">
+                                    <table class="table table-sm table-bordered m-0" style="width: 100% !important;">
                                         <thead>
-                                            <tr>
+                                            <tr class="text-center sticky-head">
                                                 <th>SL</th>
                                                 <th>Unit</th>
                                                 <th>Buyer</th>
@@ -76,9 +81,9 @@
                                                 </td>
                                                 <td colspan="2"></td>
                                                 <td class="sticky-head2">
-                                                    <input type="text" class="form-control bg-white" style="width:100%;"
-                                                        id="invoice_no" v-model="search_params.invoice_no"
-                                                        autocomplete="off" />
+                                                    <textarea rows="1" style="height: 30px;width:100%;overflow: hidden;" @keydown.enter="checkGivenInvoices()"
+                                                        id="invoice_no" v-model="invoice_no"
+                                                        autocomplete="off" class="form-control styled-textarea bg-white"></textarea>
                                                 </td>
                                                 <td></td>
                                                 <td class="sticky-head2">
@@ -87,7 +92,7 @@
                                                         autocomplete="off" />
                                                 </td>
                                                 <td class="sticky-head2"><b>Total</b></td>
-                                                <td class="sticky-head2"><b></b></td>
+                                                <td class="sticky-head2 text-right"><b>{{ totalSelectedValue }}</b></td>
                                             </tr>
                                             <template v-if="$parent.loader">
                                                 <tr>
@@ -114,7 +119,7 @@
                                                             <td class="text-center">{{ inv.invoice_date }}</td>
                                                             <td class="text-center">{{ inv.cnt_name }}</td>
                                                             <td class="text-center">{{ inv.ex_factory_date }}</td>
-                                                            <td class="text-center">{{ inv.total_invoice_value }}</td>
+                                                            <td class="text-right">{{ inv.total_invoice_value }}</td>
                                                         </tr>
                                                     </template>
                                                 </template>
@@ -149,57 +154,80 @@ export default {
                 invoices:[],
             },
             search_params:{
-                invoice_no:null,
                 unit:null,
                 b_shortname:null,
                 bank_name:null,
                 cnt_name:null,
-            }
+            },
+            invoice_no:null,
         }
     },
     computed:{
         invoiceListData()
-            {
-                if (this.invoices.length > 0) {
-                    let invoices = this.invoices.filter((item) => {
-                        const anyConditionNonEmpty = Object.values(this.search_params).some(value => {
-                            if(value) {
-                                return value.trim() !== ''
-                            }
-                            return false;
-                        });
-                        if (!anyConditionNonEmpty) {
-                            // If all conditions are empty, return true for all items
+        {
+            if (this.invoices.length > 0) {
+                let invoices = this.invoices.filter((item) => {
+                    const anyConditionNonEmpty = Object.values(this.search_params).some(value => {
+                        if(value) {
+                            return value.trim() !== ''
+                        }
+                        return false;
+                    });
+                    if (!anyConditionNonEmpty) {
+                        // If all conditions are empty, return true for all items
+                        return true;
+                    }
+                    return Object.entries(this.search_params).every(([key, conditionValue]) => {
+
+                        const itemValue = (item[key] || '').toString().toLowerCase(); // Ensure item[key] is a string
+                        // Check if condition is non-empty before filtering
+                        if (conditionValue && conditionValue.trim() === '') {
                             return true;
                         }
-                        return Object.entries(this.search_params).every(([key, conditionValue]) => {
-
-                            const itemValue = (item[key] || '').toString().toLowerCase(); // Ensure item[key] is a string
-                            // Check if condition is non-empty before filtering
-                            if (conditionValue && conditionValue.trim() === '') {
-                                return true;
-                            }
-                            return conditionValue ? itemValue.includes(conditionValue.toLowerCase().trim()) : true;
-                        });
+                        return conditionValue ? itemValue.includes(conditionValue.toLowerCase().trim()) : true;
                     });
+                });
 
-                    this.totalDisplay = invoices.length;
-                    this.checkedInvoices = invoices.filter(inv => inv.checked);
-                    this.checkAll = this.checkedInvoices.length == invoices.length;
+                this.totalDisplay = invoices.length;
+                this.checkedInvoices = invoices.filter(inv => inv.checked);
+                this.checkAll = this.checkedInvoices.length == invoices.length;
 
-                    return _.chunk(invoices,100);
-                }
-                return [];
-            },
+                return _.chunk(invoices,100);
+            }
+            return [];
+        },
+        totalSelectedValue()
+        {
+            return this.checkedInvoices.length > 0 ? this.checkedInvoices.reduce((total,{total_invoice_value}) => parseFloat(total)+parseFloat(total_invoice_value||0),0).toFixed(2) : '0.00';
+        }
     },
     mounted() {
-        this.getInvoices();
         this.fields.payment_due_date = this.item?.payment_due_date ?? this.$parent.attributes.current_date;
         this.fields.id =  this.item?.id;
         this.fields.code =  this.item?.code;
         this.fields.total_value =  this.item?.total_value;
+        this.fields.invoices =  [];
+        this.getInvoices();
     },
     methods: {
+        checkGivenInvoices()
+        {
+            const invoices = this.invoice_no.split(/\r?\n/).filter(line => line.trim() !== '');
+            if(this.invoices.length > 0 && invoices.length > 0)
+            {
+                this.invoices.map(inv => {
+                    inv.checked = false;
+                    return inv;
+                });
+                this.invoices.filter(inv => invoices.includes(inv.invoice_no)).map(inv => {
+                    inv.checked = true;
+                    return inv;
+                });
+                this.checkedInvoices = this.invoices.length > 0 ? this.invoices.filter(inv => inv.checked) : [];
+                this.checkAll = this.checkedInvoices.length == this.invoices.length ? true : false;
+                this.invoice_no = null;
+            }
+        },
         async getInvoices()
         {
             this.$parent.loader = true;
@@ -247,7 +275,7 @@ export default {
                     return inv;
                 });
 
-                this.checkedInvoices = invoices.length > 0 ? invoices.filter(item => inv.checked) : [];
+                this.checkedInvoices = invoices.length > 0 ? invoices.filter(inv => inv.checked) : [];
                 this.checkAll = this.checkedInvoices.length == invoices.length ? true : false;
 
                 return _.chunk(rolls,100);
@@ -293,7 +321,7 @@ export default {
                 .then((response) => {
                     this.$parent.btnDisable = this.$parent.btnLoader = false;
                     $.notify(response.data.message,response.data.status);
-                    if(response.status === 'success')
+                    if(response.data.status === 'success')
                     {
                         this.$parent.getListData();
                         this.$emit('hideModal');
@@ -308,18 +336,31 @@ export default {
 
 <style scoped>
  .modal-header {
-        position: sticky;
-        top: 0;
-        background-color: inherit;
-        z-index: 1055;
-    }
-    .modal-header {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        padding: 1rem 1rem;
-        border-bottom: 1px solid #dee2e6;
-        border-top-left-radius: calc(0.3rem - 1px);
-        border-top-right-radius: calc(0.3rem - 1px);
-    }
+    position: sticky;
+    top: 0;
+    background-color: inherit;
+    z-index: 1055;
+}
+.modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 1rem 1rem;
+    border-bottom: 1px solid #dee2e6;
+    border-top-left-radius: calc(0.3rem - 1px);
+    border-top-right-radius: calc(0.3rem - 1px);
+}
+.sticky-head{
+    position: sticky;
+    top: 0;
+    background: white;
+    z-index: 999;
+}
+.sticky-head2{
+    position: sticky;
+    top: 30px;
+    background: white;
+    z-index: 999;
+}
+
 </style>

@@ -49,6 +49,7 @@
     .unit_name{font-size: 16pt;}
     .report_name{font-size: 12pt;}
     .date_range,.date_time{font-size: 10pt;}
+    .heading-title{width: 100% !important;text-align: center;}
 }
 
 .report-header{display:block;}

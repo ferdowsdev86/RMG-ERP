@@ -24,6 +24,7 @@
                                  && fields.report_type !== 'export_monitoring'
                                  && fields.report_type !== 'sales_contract_monitoring'
                                  && fields.report_type !== 'export_prc'
+                                 && fields.report_type !== 'export_apparel_payment_monitoring'
                             "
                         >
                             <div class="col-sm-3">
@@ -201,6 +202,7 @@
                                  && fields.report_type !== 'cash_incentive_monitoring'
                                  && fields.report_type !== 'sales_contract_monitoring'
                                  && fields.report_type !== 'import_export_performance'
+                                 && fields.report_type !== 'export_apparel_payment_monitoring'
                             "
                         >
                             <div class="col-sm-3">
@@ -284,6 +286,29 @@
                             </div>
                         </div>
                         <!-- End :: Invoice No. Select Box -->
+
+                        <!-- Start :: Apparel Reference Code -->
+                        <div class="row" v-if="['export_apparel_payment_monitoring'].includes(fields.report_type)">
+                            <div class="col-sm-3">
+                                <button
+                                    class="btn btn-sm w-100p btn-outline-primary"
+                                    @click="openNav('reference_code', 'click')"
+                                    @mouseover="openNav('reference_code', 'mouseover')"
+                                    @mouseleave="openNav('reference_code', 'mouseleave')"
+                                >
+                                    Ref. Code
+                                </button>
+                            </div>
+                            <div class="col-sm-9 input-col z-index-1">
+                                <div
+                                    class="form-group has-float-label"
+                                    v-if="showAttributes.reference_code.show"
+                                >
+                                <input type="text" class="form-control" v-model="fields.reference_code" />
+                                </div>
+                            </div>
+                        </div>
+                        <!-- End :: Apparel Reference Code -->
 
                     </div>
 
@@ -1197,6 +1222,7 @@ export default {
                 supplier: { show: false },
                 bank: { show: false },
                 export_invoice: { show: false },
+                reference_code: { show: false },
             },
             files: [],
             suppliers: [],
@@ -1240,6 +1266,7 @@ export default {
                 ie_from_date:"",
                 ie_to_date:"",
                 licence_no:"",
+                reference_code:"",
                 columns: [
                     { sl: 1, name: "file_no" },
                     { sl: 2, name: "import_l_c_number" },
@@ -1395,6 +1422,7 @@ export default {
                 { key: "PO Wise Ex-BD", value: "po_wise_ex_bd" },
                 { key: "Cash Incentive Monitoring", value: "cash_incentive_monitoring" },
                 { key: "Import & Export Performance ", value: "import_export_performance" },
+                { key: "Export Apparel Payment Monitoring ", value: "export_apparel_payment_monitoring" },
                 // { key: "Export Bill Receive Summary", value: "export_bill_receive_summary" },
                 { key: "Bank Advise Monitoring", value: "bank_advise_monitoring" },
                 { key: "Fund Position Summary", value: "fund_position_summary" },
@@ -2129,6 +2157,11 @@ export default {
 
                     ];
                 this.fields.columns = this.availableColumn;
+            }
+            if(this.fields.report_type ==='export_apparel_payment_monitoring')
+            {
+                this.columnSection = false;
+                this.showAttributes.reference_code.show = true;
             }
             if(this.fields.report_type ==='export_monitoring')
             {

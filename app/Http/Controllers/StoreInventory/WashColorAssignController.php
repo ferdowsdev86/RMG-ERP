@@ -313,7 +313,7 @@ class WashColorAssignController extends Controller
                 $addtClr = $q->first()['addt_clr_name'] != null?' ('.$q->first()['addt_clr_name'].')':null;
                 $p->qty = $q->sum('qty')??0;
                 $p->clr_name = $q->first()['clr_name'].$addtClr;
-                $p->order_code = implode($q->pluck('order_code')->unique()->toArray());
+                $p->order_code = implode(', ', $q->pluck('order_code')->unique()->toArray());
                 $p->order_qty = $q->first()['order_qty'];
                 $p->consumption = $q->first()['consumption'];
                 $p->po_id = implode($q->pluck('po_id')->unique()->toArray());

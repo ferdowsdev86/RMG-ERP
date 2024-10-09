@@ -102,7 +102,7 @@
                 </div>
                 <div v-if="summary_expand" class="panel-body">
                     <div class="row">
-                        <div class="col-7">
+                        <div class="col-8 pr-0">
                             <div class="panel border-1 p-1 m-0 mb-1">
                                 <div class="panel-heading p-1"><b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="pi_expand = !pi_expand" :class="pi_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>PI Info</b></div>
                                 <div class="panel-body p-0" v-if="pi_expand">
@@ -111,6 +111,7 @@
                                             <th>PI</th>
                                             <th>Style</th>
                                             <th>Order</th>
+                                            <th>Ex-factory</th>
                                             <th>Color</th>
                                             <th>Gmt Qty</th>
                                             <th>Cons.</th>
@@ -120,6 +121,7 @@
                                             <td>{{ pi.pi_no }}</td>
                                             <td>{{ pi.stl_no }}</td>
                                             <td>{{ pi.order_no }}</td>
+                                            <td>{{ pi.delivery_date }}</td>
                                             <td>
                                                 {{ pi.clr_name }} ({{ pi.addt_clr_name }})
                                             </td>
@@ -159,7 +161,7 @@
                             </div>
 
                         </div>
-                        <div class="col-5">
+                        <div class="col-4">
                             <table class="table table-bordered table-sm" id="app-table" >
                                 <tr>
                                     <th>Challan No</th>

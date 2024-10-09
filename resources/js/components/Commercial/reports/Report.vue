@@ -161,6 +161,11 @@
                 <ImportPaymentMonitoring  :item="getData.data" :fields="fields" />
             </div>
             <!-- End :: Import Due Summary Report -->
+            <!-- Start :: Export Apparel Payment Monitoring Report -->
+            <div v-else-if="fields.report_type === 'export_apparel_payment_monitoring'">
+                <ExportApparelPaymentMonitoring  :item="getData.data" :fields="fields" />
+            </div>
+            <!-- End :: Export Apparel Payment Monitoring Report -->
             <!-- Start :: Import Export Performance Report -->
             <div v-else-if="fields.report_type === 'import_export_performance'">
                 <ImportExportPerformance  :item="getData.data" :fields="fields" />
@@ -4257,6 +4262,7 @@ import ExportElcDetailsReport from "./ExportElcDetailsReport.vue";
 import ExportPRCDetailsReport from "./ExportPRCDetailsReport.vue";
 import ImportPaymentMonitoring from "./ImportPaymentMonitoring.vue";
 import ImportExportPerformance from "./ImportExportPerformance.vue";
+import ExportApparelPaymentMonitoring from "./ExportApparelPaymentMonitoring.vue";
 // import { xhrReq } from "../../../http";
 
 export default {
@@ -4280,7 +4286,7 @@ export default {
         BFDetailsReport,
         ExportMonitoringDetailsReport,
         ExportElcDetailsReport,
-        ExportPRCDetailsReport,ImportPaymentMonitoring,ImportExportPerformance
+        ExportPRCDetailsReport,ImportPaymentMonitoring,ImportExportPerformance,ExportApparelPaymentMonitoring
     },
     data() {
         return {
@@ -4351,7 +4357,8 @@ export default {
                 'export_elc_monitoring',
                 'erp_oracle_export_monitoring',
                 'import_payment_monitoring',
-                'import_export_performance'
+                'import_export_performance',
+                'export_apparel_payment_monitoring'
             ],
             previous_balance: 0,
             current_balance: 0,
@@ -4479,7 +4486,7 @@ export default {
                                 self.getData.input.report_type ===
                                 "certificate_of_origin"
                             ) {
-                                console.log(self.resultData);
+                                // console.log(self.resultData);
                                 self.calculateTotalCartons(self.resultData);
                             }
                             if (
@@ -4806,7 +4813,7 @@ export default {
             this.total_po = sum_pcs_value;
             this.total_value = sum_price_value;
 
-            console.log(data);
+            // console.log(data);
         },
 
         printDadReport() {

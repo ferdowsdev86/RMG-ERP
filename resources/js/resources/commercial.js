@@ -105,3 +105,5 @@ Vue.component('pi-revision', require('./../components/Commercial/import/pi/Revis
 
 //import insurance submission
 Vue.component('import-insurance-submission', require('./../components/Commercial/import/insurance_submission/Index.vue').default);
+
+Vue.component('apparel-invoice', require('./../components/Commercial/Bank/ApparelInvoice/Index.vue').default);

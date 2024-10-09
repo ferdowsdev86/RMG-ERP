@@ -644,7 +644,7 @@
                                     </tr>
                                     <tr>
                                         <td colspan="2" rowspan="6" style="text-transform:uppercase;text-align:left;vertical-align:top !important;padding: 5px;" width="50%">
-                                            <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;">For Accounts & Risk Of:</b></p>
+                                            <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;">{{parseInt(item.country_id) === 229 ? 'For Accounts & Risk Of/Consignee:' : 'For Accounts & Risk Of:'}}</b></p>
                                             <p style="margin:0;"><b v-html="item.address"></b></p>
                                         </td>
                                         <td width="25%" style="text-align:left;border-left:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>Exp No.</b></td>

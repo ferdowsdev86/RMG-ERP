@@ -61,6 +61,8 @@ Vue.component('store-inv-issue-pending', require('./../components/Store-Inventor
 Vue.component('store-inv-issue-list', require('./../components/Store-Inventory/Issue/StoreIssueList.vue').default);
 Vue.component('store-inv-issue-pending-create', require('./../components/Store-Inventory/Issue/IPendingCreate.vue').default);
 
+Vue.component('requisition-relaxation-list', require('./../components/Store-Inventory/Requisition/RelaxationList.vue').default);
+
 Vue.component('store-inv-return-list', require('./../components/Store-Inventory/Return/StoreIssueList.vue').default);
 
 Vue.component("store-inventory-stock-list",require("../components/Store-Inventory/StoreStockList.vue").default);
@@ -115,6 +117,7 @@ Vue.component("transfer-inventory",require("../components/Store-Inventory/Transf
 Vue.component("wash-color",require("../components/Store-Inventory/InitialInventory/WashColor/Assign.vue").default);
 Vue.component("roll-update",require("../components/Store-Inventory/StoreUpdate/RollUpdate.vue").default);
 Vue.component("roll-unbin",require("../components/Store-Inventory/StoreUpdate/RollUnbin.vue").default);
+Vue.component("owrni-rolls",require("../components/Store-Inventory/reports/OwrniRolls.vue").default);
 Vue.component("fabric-initial-inventory",require("../components/Store-Inventory/InitialInventory/Fabric/Index.vue").default);
 Vue.component("store-wash-challan",require("../components/Store-Inventory/Wash-Challan/Index.vue").default);
 Vue.component("cad-bulk-consumption",require("../components/Store-Inventory/CadBulkConsumption/Index.vue").default);

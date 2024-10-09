@@ -268,7 +268,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/filter_data', 'RequisitionController@filterData');
         Route::get('/stock-item-list', 'RequisitionController@orderStockItemList');
         Route::get('requisition-list', 'RequisitionController@list');
-
+        Route::resource('/relaxation', 'FabricRelaxationController');
+        Route::get('relaxation-list-data', 'FabricRelaxationController@list');
         // sub store requisition
         Route::post('/sub-store/get-available-lines', 'SubStoreRequisitionController@getAvailableLines');
         Route::post('/sub-store/get-requisitionables', 'SubStoreRequisitionController@getRequisitionables');
@@ -303,6 +304,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::resource('roll-update', RollUpdateController::class)->only(['index', 'store']);
     Route::resource('roll-unbin', RollUnbinController::class)->only(['index', 'store']);
     Route::get('roll-lookup', 'RollUnbinController@rollLookUp');
+
+    Route::resource('owrni-rolls', RollReqIssController::class)->only(['index', 'show']);
 
     Route::get('get-roll-details', 'RollUpdateController@rollDetails');
     Route::get('challan-invoice-seach', 'RollUpdateController@challanSearch');

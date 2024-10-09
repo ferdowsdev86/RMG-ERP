@@ -3632,9 +3632,13 @@
                                         >
                                             <i class="las la-print"></i>
                                         </button>
-
-                                        <a
-                                            :href="urldata+'&show_details='+showDetails"
+                                        <button v-if="fields.report_type === 'order_consumption_monitoring'" type="button" class="btn btn-sm btn-success hidden-print"
+                                            @click="excelDownloadConsumption()" data-toggle="tooltip" data-placement="top"
+                                            title="Download Details" data-original-title="Excel Download"
+                                            style="font-size: 14px">
+                                            <i class="fa fa-file-excel-o"></i>
+                                        </button>
+                                        <a v-else :href="urldata+'&show_details='+showDetails"
                                             target="_blank"
                                             class="btn btn-sm btn-info hidden-print"
                                             id="excel"
@@ -3865,10 +3869,7 @@
                                 </div>
                             </div>
 
-                            <div
-                                class="report-section-fixed"
-                                v-on:scroll="onScroll"
-                            >
+                            <div class="report-section-fixed" v-on:scroll="onScroll" id="areaSection">
                                 <template v-if="!showDetails && fields.report_type === 'order_details'">
                                     <table class="table table-bordered table-sm">
                                         <thead>
@@ -3951,7 +3952,7 @@
 
                                             <tr class="">
                                                 <th v-for="(col, key) in columnSequence" :key="key" class="capitalize cursor-pointer text-center bg-primary text-white">
-                                                    <div style="white-space:nowrap; text-wrap: nowrap; display:flex; padding: 5px 10px;" :style="col.name=='color_name'?'width:140px;':''">
+                                                    <div style="white-space:nowrap; text-wrap: nowrap; display:flex; padding: 5px 10px;" :style="col.name=='color_name'?'width:100px;':''">
                                                         {{ columnNameNoSpace(col) }} &nbsp;
                                                         
                                                     </div>
@@ -3967,38 +3968,38 @@
                                                     </tr>
                                                     <template v-for="(d,key) in buyer">
                                                         <tr :key="bkey+'_'+key" class="text-center">
-                                                            <td :rowspan="d.clr_length"><a @click="orderHistory(d)" style="cursor: pointer" class="text-success">{{ d.order_no }}</a></td>
-                                                            <td :rowspan="d.clr_length">{{ d.style }}</td>
-                                                            <td :rowspan="d.clr_length">{{ d.gmt_qty }}</td>
-                                                            <td :rowspan="d.clr_length">{{ d.c_cons }}</td>
-                                                            <td :rowspan="d.clr_length">{{ d.order_req_qty }}</td>
-                                                            <td :rowspan="d.clr_length">{{ d.ex_fty }}</td>
+                                                            <td nowrap :rowspan="d.clr_length"><a @click="orderHistory(d)" style="cursor: pointer" class="text-success">{{ d.order_no }}</a></td>
+                                                            <td nowrap :rowspan="d.clr_length">{{ d.style }}</td>
+                                                            <td nowrap :rowspan="d.clr_length">{{ d.gmt_qty }}</td>
+                                                            <td nowrap :rowspan="d.clr_length">{{ d.c_cons }}</td>
+                                                            <td nowrap :rowspan="d.clr_length">{{ d.order_req_qty }}</td>
+                                                            <td nowrap :rowspan="d.clr_length">{{ d.ex_fty }}</td>
 
-                                                            <td :rowspan="d.clr_length">{{ d.b_qty }}</td>
-                                                            <td :rowspan="d.clr_length">{{ d.b_cons }}</td>
-                                                            <td :rowspan="d.clr_length">{{ d.f_qty }}</td>
-                                                            <td :rowspan="d.clr_length">{{ d.width }}</td>
+                                                            <td nowrap :rowspan="d.clr_length">{{ d.b_qty }}</td>
+                                                            <td nowrap :rowspan="d.clr_length">{{ d.b_cons }}</td>
+                                                            <td nowrap :rowspan="d.clr_length">{{ d.f_qty }}</td>
+                                                            <td nowrap :rowspan="d.clr_length">{{ d.width }}</td>
 
-                                                            <td :rowspan="d.clr_length">{{ d.bulk_cons }}</td>
-                                                            <td :rowspan="d.clr_length">{{ d.req_qty }}</td>
-                                                            <td :rowspan="d.clr_length">{{ d.act_width }}</td>
-                                                            <td :rowspan="d.clr_length">{{ d.marker_type }}</td>
+                                                            <td nowrap :rowspan="d.clr_length">{{ d.bulk_cons }}</td>
+                                                            <td nowrap :rowspan="d.clr_length">{{ d.req_qty }}</td>
+                                                            <td nowrap :rowspan="d.clr_length">{{ d.act_width }}</td>
+                                                            <td nowrap :rowspan="d.clr_length">{{ d.marker_type }}</td>
                                                             <template v-if="d.clr_length == 1" v-for="dr in d.clr_data">
-                                                                <td>{{ dr.clr_name }}</td>
-                                                                <td>{{ dr.clr_qty }}</td>
-                                                                <td>{{ dr.recv_qty }}</td>
-                                                                <td>{{ dr.issue_req_qty }}</td>
-                                                                <td>{{ dr.iss_cons }}</td>
-                                                                <td>{{ dr.iss_qty }}</td>
-                                                                <td>{{ dr.return }}</td>
-                                                                <td>{{ dr.balance }}</td>
-                                                                <td>
+                                                                <td nowrap class="text-left">{{ dr.clr_name }}</td>
+                                                                <td nowrap>{{ dr.clr_qty }}</td>
+                                                                <td nowrap>{{ dr.recv_qty }}</td>
+                                                                <td nowrap>{{ dr.issue_req_qty }}</td>
+                                                                <td nowrap>{{ dr.iss_cons }}</td>
+                                                                <td nowrap>{{ dr.iss_qty }}</td>
+                                                                <td nowrap>{{ dr.return }}</td>
+                                                                <td nowrap>{{ dr.balance }}</td>
+                                                                <td nowrap>
                                                                     <span class="badge " :class="dr.cut_complete == 'Closed'?'badge-danger':dr.cut_complete == 'Running'?'badge-primary':'badge-warning'">{{ dr.cut_complete }}</span>
                                                                 </td>
 
-                                                                <td>{{ dr.achieve_cons }}</td>
-                                                                <td>{{ dr.fab_req_qty }}</td>
-                                                                <td>
+                                                                <td nowrap>{{ dr.achieve_cons }}</td>
+                                                                <td nowrap>{{ dr.fab_req_qty }}</td>
+                                                                <td nowrap>
                                                                     <span :class="dr.achieve_saved_access <= 0?'text-success':'text-red'">
                                                                         {{ Math.abs(dr.achieve_saved_access) }}
                                                                     </span>
@@ -4006,21 +4007,21 @@
                                                             </template>
                                                         </tr>
                                                         <tr v-if="d.clr_length > 1" v-for="dr in d.clr_data" class="text-center">
-                                                            <td>{{ dr.clr_name }}</td>
-                                                            <td>{{ dr.clr_qty }}</td>
-                                                            <td>{{ dr.recv_qty }}</td>
-                                                            <td>{{ dr.issue_req_qty }}</td>
-                                                            <td>{{ dr.iss_cons }}</td>
-                                                            <td>{{ dr.iss_qty }}</td>
-                                                            <td>{{ dr.return }}</td>
-                                                            <td>{{ dr.balance }}</td>
-                                                            <td>
+                                                            <td nowrap class="text-left">{{ dr.clr_name }}</td>
+                                                            <td nowrap>{{ dr.clr_qty }}</td>
+                                                            <td nowrap>{{ dr.recv_qty }}</td>
+                                                            <td nowrap>{{ dr.issue_req_qty }}</td>
+                                                            <td nowrap>{{ dr.iss_cons }}</td>
+                                                            <td nowrap>{{ dr.iss_qty }}</td>
+                                                            <td nowrap>{{ dr.return }}</td>
+                                                            <td nowrap>{{ dr.balance }}</td>
+                                                            <td nowrap>
                                                                 <span class="badge " :class="dr.cut_complete == 'Closed'?'badge-danger':dr.cut_complete == 'Running'?'badge-primary':'badge-warning'">{{ dr.cut_complete }}</span>
                                                             </td>
 
-                                                            <td>{{ dr.achieve_cons }}</td>
-                                                            <td>{{ dr.fab_req_qty }}</td>
-                                                            <td>
+                                                            <td nowrap>{{ dr.achieve_cons }}</td>
+                                                            <td nowrap>{{ dr.fab_req_qty }}</td>
+                                                            <td nowrap>
                                                                 <span :class="dr.achieve_saved_access <= 0?'text-success':'text-red'">
                                                                     {{ Math.abs(dr.achieve_saved_access) }}
                                                                 </span>
@@ -5999,7 +6000,16 @@ export default {
             var link = window.URL.createObjectURL(blob);
             window.location = link;
         },
-
+        excelDownloadConsumption(){
+            var myBlob =  new Blob( [$("#areaSection").html()] , {type:'application/vnd.ms-excel'});
+            var url = window.URL.createObjectURL(myBlob);
+            var a = document.createElement("a");
+            document.body.appendChild(a);
+            a.href = url;
+            a.download = "oroder-consumption-monitoring.xls";
+            a.click();
+            setTimeout(function() {window.URL.revokeObjectURL(url);},0);
+        },
         showTrafficLightReport(item) {
             // console.log(item);
             let stl_id = "";

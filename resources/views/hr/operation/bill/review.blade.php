@@ -84,6 +84,8 @@
                                         লাঞ্চ বিল
                                         @elseif($input['bill_type'] == 4)
                                         ইফতার বিল
+                                        @elseif($input['bill_type'] == 5)
+                                        নাইট বিল 
                                         @endif 
                                         
                                         <br/>

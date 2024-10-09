@@ -46,7 +46,7 @@
                         </div>
                         <div class="col-sm-12 col-md-7 d-flex justify-content-end">
                             <div class="form-group">
-                                <button type="button" @click="createModal = true" class="btn btn-primary btn-sm mr-3"><i class="las la-plus-circle"></i> Add New</button>
+                                <button type="button" @click="addNew()" class="btn btn-primary btn-sm mr-3"><i class="las la-plus-circle"></i> Add New</button>
                             </div>
                             <div class="form-group has-search">
                                 <span class="fa fa-search form-control-feedback"></span>
@@ -128,6 +128,9 @@
                                                                 <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                     @click="edit(row)"><i class="text-primary fa fa-edit bigger-120"></i> <span class="text-black">Edit</span>
                                                                 </a>
+                                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                    @click="view(row)"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">View</span>
+                                                                </a>
 
                                                             </div>
                                                         </div>
@@ -181,20 +184,20 @@
                 </div>
             </div>
         </div>
-
+        <ApparelView v-if="viewModal" :item="viewData" @hideModal="viewModal = false" />
          <Create v-if="createModal" :item="viewData" @hideModal="createModal = false" />
-         <View v-if="viewModal" :item="viewData" @hideModal="viewModal = false" />
+
     </div>
 </template>
 
 <script>
 import Create from './Create.vue';
-import View from './View.vue';
+import ApparelView from './ApparelView.vue';
 export default {
     name:"ApparelInvoice",
     props:['attributes'],
     components:{
-        Create,View
+        Create,ApparelView
     },
     data() {
         return {
@@ -254,7 +257,7 @@ export default {
                         key: "invoices",
                         isVisible: true,
                         orderable: true,
-                        textAlign: "center",
+                        textAlign: "justify",
                     },
                     {
                         title: "Action",
@@ -344,7 +347,7 @@ export default {
         async exportData(type) {
             this.options.exports.excel = type === 'excel';
             this.options.exports.csv = type === 'csv';
-            await axios.get("/commercial/cash-incentive/percentage-list-data", { params: Object.assign(this.options.request, this.options.filter, this.options.exports) })
+            await axios.get("/commercial/bank/apparel-invoice-datatable", { params: Object.assign(this.options.request, this.options.filter, this.options.exports) })
                 .then((response) => {
                     if (response.data.download) {
                         window.open(response.data.download, '_blank');
@@ -386,10 +389,20 @@ export default {
             }
         },
         //End::DataTable
+        addNew()
+        {
+            this.createModal = true;
+            this.viewData = {};
+        },
         edit(row)
         {
             this.createModal = true;
             this.viewData = row;
+        },
+        view(row)
+        {
+            this.viewData = row;
+            this.viewModal = true;
         },
         addNewLine(invoices)
         {
@@ -398,7 +411,7 @@ export default {
 
             // Define the threshold for new line insertion
             // let threshold = containsMBLorHBL ? 2 : 3;
-            let threshold = 7;
+            let threshold = 9;
 
             // Join the parts array, adding a newline after every threshold element
             let result = parts.reduce((acc, cur, index) => {

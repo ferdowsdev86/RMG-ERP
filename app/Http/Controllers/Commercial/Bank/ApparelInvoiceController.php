@@ -72,7 +72,7 @@ class ApparelInvoiceController extends Controller
             return [
                 'ERP Code' => $row->code,
                 'TTL Value ($)' => $row->total_value,
-                'Submission Date' => $row->submission_date,
+                'Date' => $row->payment_due_date,
                 'Invoices' => $row->invoices,
             ];
         });
@@ -126,12 +126,12 @@ class ApparelInvoiceController extends Controller
             $q->where(function($q) use ($id) {
                 $q->where('e.ait_id', $id)
                   ->orWhereNull('e.ait_id');
-            })->where('e.lsa_status', 1);
+            })->where('e.lsa_status', 1)->orderByDesc('e.ait_id');
         })
         ->when(empty($id),function($q){
-            $q->whereNull('e.ait_id')->where('e.lsa_status',1);
+            $q->whereNull('e.ait_id')->where('e.lsa_status',1)->orderBy('e.id','asc');
         })
-        ->orderBy('e.id')
+
         ->get();
         if(!$invoices->isEmpty())
         {
@@ -142,5 +142,33 @@ class ApparelInvoiceController extends Controller
         }
         return response()->json($invoices);
 
+    }
+
+    public function show(int $id)
+    {
+        $data = DB::table('mbmcomm.export_master as e')
+        ->join('mbmcomm.apparel_invoice_tracking as a', 'e.ait_id','a.id')
+        ->join('cm_sales_contract as s', 'e.cm_sales_contract_id','s.id')
+        ->join('bank as bn', 's.lc_open_bank_id', 'bn.id')
+        ->join('cm_file as f', 'e.file_id','f.id')
+        ->join('hr_unit as u', 'f.hr_unit','u.hr_unit_id')
+        ->leftJoin('mr_country as des', 'e.country_id', '=', 'des.cnt_id')
+        ->selectRaw("a.id,a.code,a.total_value,a.payment_due_date,u.hr_unit_short_name as unit,bn.short_code as bank,e.invoice_no,e.elc_no,
+        e.elc_date,e.invoice_date,e.total_invoice_value,des.cnt_name")
+        ->where('e.ait_id',$id)
+        ->get()->groupBy('unit')->map(function($u,$ukey){
+            $unit = (Object)[];
+            $unit->name = $ukey;
+            $unit->banks = collect($u)->groupBy('bank')->map(function($b,$bkey){
+                $bank = (Object)[];
+                $bank->name = $bkey;
+                $bank->invoices = collect($b)->values();
+                $bank->total_value = collect($b)->sum('total_invoice_value');
+                return $bank;
+            })->values();
+            $unit->total_value = collect($unit->banks)->sum('total_value');
+            return $unit;
+        })->values();
+        return response()->json($data);
     }
 }

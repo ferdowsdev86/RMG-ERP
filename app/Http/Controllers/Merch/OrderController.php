@@ -2955,7 +2955,8 @@ class OrderController extends Controller
                                 'order_id' => $bucket['order_id'],
                                 'qty' => $bucket['qty'],
                                 'master_order_id' => $request->master_order_id,
-                                'meta_data' => json_encode($meta)
+                                'meta_data' => json_encode($meta),
+                                'created_by' => auth()->user()->id,
                             ];
                         }else{
                             $bucket['order_qty'] = $bucket['qty'];
@@ -2970,7 +2971,8 @@ class OrderController extends Controller
                                 'order_id' => $childOrder['order_id'],
                                 'qty' => $bucket['qty'],
                                 'master_order_id' => $request->master_order_id,
-                                'meta_data' => json_encode($meta)
+                                'meta_data' => json_encode($meta),
+                                'created_by' => auth()->user()->id,
                             ];
                         }
                         // child po assign

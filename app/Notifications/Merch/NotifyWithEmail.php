@@ -69,7 +69,7 @@ class NotifyWithEmail extends Notification implements ShouldQueue
     {
         return [
             'title' => $this->data['subject'],
-            'url' => $this->data['btn_link'],
+            'url' => $this->data['btn_link']??'https://erp.mbm.group/',
         ];
     }
 }

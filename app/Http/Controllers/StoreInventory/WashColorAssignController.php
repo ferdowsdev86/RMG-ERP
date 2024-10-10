@@ -164,6 +164,7 @@ class WashColorAssignController extends Controller
 
             $piInfo = collect($pi)->map(function($q)use($getColor, $getOrder){
                 $q->order_no = $getOrder[$q->order_id]->order_code??null;
+                $q->delivery_date = $getOrder[$q->order_id]->delivery_date??null;
                 $q->stl_no = $getOrder[$q->order_id]->stl_no??null;
                 $q->clr_name = $getColor[$q->clr_id]->clr_name??null;
                 $q->addt_clr_name = $getColor[$q->clr_id]->clr_addt_name??null;

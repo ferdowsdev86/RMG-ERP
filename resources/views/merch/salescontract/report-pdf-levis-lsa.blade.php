@@ -125,7 +125,7 @@
                 
                 <tr>
                     <td style="border-bottom:0 !important;width:100px;border-right:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>Contract No.</b></td>
-                    <td style="border-bottom:0 !important;border-left:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>: </b><b># {{ $sales->lc_contract_no }}</</b></td>
+                    <td style="border-bottom:0 !important;border-left:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>: </b><b> {{ $sales->lc_contract_no }}</</b></td>
                     <td rowspan="{{ $sales->last_amend_no != 0 ? '3' : '2' }}" style="text-align:right;">
                         
                     </td>
@@ -334,11 +334,11 @@
             <table class="table table-borderless table-authorize" style="margin-top:20px;width:100%;">
                <tbody>
                   <tr>
-                     <td style="width:80%">
-                        <div  style="width: 100px;  height: 50px; " >
-                            <img src="{{ public_path('assets/commercial/images/signature/mbm_zahead.png')}}" width="100" height="50" alt="No Image">
-                        </div>
-              
+                     <td style="width:80%; align-content: end;">
+                        <br />
+                        <br />
+                        <br />
+                        <br />
                         <div ><b style="border-top: 1px solid black; ">Authorized Signature</b> </div>
                     </td>
 

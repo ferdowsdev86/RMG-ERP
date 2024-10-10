@@ -1,8 +1,6 @@
 <?php
 namespace App\Models\Commercial;
-
 use Illuminate\Database\Eloquent\Model;
-
 class ApparelInvoiceTracking extends Model
 {
 	protected $table = 'mbmcomm.apparel_invoice_tracking';

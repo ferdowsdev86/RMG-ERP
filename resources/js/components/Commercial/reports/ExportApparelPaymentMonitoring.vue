@@ -38,17 +38,19 @@
                                         <i class="fa fa-file-excel-o"></i>
                                     </button>
                                 </div>
-                                <div class="col-sm-6" style="width: 50%; float: left">
+                                <div class="col-sm-6 heading-title" style="width: 50%; float: left;text-align: center;">
                                     <h4 style="
-                                                    margin: 4px 10px;
+                                                    margin: 0 auto;
                                                     font-weight: bold;
                                                     text-align: center;
                                                     text-transform: capitalize;
                                                 ">
                                         Export Apparel Payment Monitoring Report
                                     </h4>
+                                    <p v-if="fields.from_date && fields.to_date" style="margin:0 auto;color: black;"><b style="color: black;">Date: {{ fields.from_date }} To {{ fields.to_date }}</b></p>
                                 </div>
-                                <div class="col-md-3"></div>
+                                <div class="col-md-3" style="width: 25%; float: left"></div>
+
                             </div>
                         </div>
                         <div class="report-section-fixed" v-on:scroll="onScroll">
@@ -79,6 +81,7 @@
                                     </template>
                                     <template v-else>
                                         <template v-for="(report,i) in item">
+                                            <tr v-if="i !== 0"><td colspan="9" style="height: 28px;"></td></tr>
                                             <tr :key="i" style="background: #d6f2d6;">
                                                 <td colspan="3" style="text-align: left;white-space: nowrap;"><b>Ref. Code: {{ report.code }}</b></td>
                                                 <td colspan="3" style="text-align: center;white-space: nowrap;"><b>TTL Value: {{ numberFormat(report.total_value) }}</b></td>
@@ -94,7 +97,7 @@
                                                         <td style="text-align: center;white-space: nowrap;">{{ dateFormat(data.invoice_date) }}</td>
                                                         <td style="text-align: center;white-space: nowrap;">{{ data.elc_no }}</td>
                                                         <td style="text-align: center;white-space: nowrap;">{{ dateFormat(data.elc_date) }}</td>
-                                                        <td style="text-align: right;white-space: nowrap;">{{ data.cnt_name }}</td>
+                                                        <td style="text-align: center;white-space: nowrap;">{{ data.cnt_name }}</td>
                                                         <td style="text-align: right;white-space: nowrap;">{{ parseFloat(data.total_invoice_value).toFixed(2) }}</td>
                                                     </tr>
                                                     <tr :key="`${i}_${j}_${k}`">
@@ -108,7 +111,20 @@
                                                     <td style="text-align: right;"><b>{{ numberFormat(unit.total_value) }}</b></td>
                                                 </tr>
                                             </template>
+                                            <tr :key="`${i}_${j}`" style="background: #b6edff;">
+                                                <td colspan="8">
+                                                    <b v-if="item.length > 1">Ref. Code: {{ report.code }} Total</b>
+                                                    <b v-else>Grand Total</b>
+                                                </td>
+                                                <td style="text-align: right;"><b>{{ numberFormat(report.grand_total) }}</b></td>
+                                            </tr>
 
+                                        </template>
+                                        <template v-if="item.length > 1">
+                                            <tr style="    background: #ffe6b9;">
+                                                <td colspan="8"><b>Grand Total</b></td>
+                                                <td style="text-align: right;"><b>{{ numberFormat(item.reduce((total,{grand_total}) => parseFloat(total)+parseFloat(grand_total||0),0)) }}</b></td>
+                                            </tr>
                                         </template>
                                     </template>
                                 </tbody>

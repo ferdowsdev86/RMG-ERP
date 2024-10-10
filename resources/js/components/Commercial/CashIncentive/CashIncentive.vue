@@ -672,7 +672,7 @@
                                                         </p>
                                                         <p style="margin:0;text-transform:capitalize;" v-html="viewData.lean_bank_address"></p>
                                                         <br>
-                                                        <p v-if="[0.5,1].includes(parseFloat(viewData.incentive_type))" style="text-align:justify;">
+                                                        <p v-if="[0.3,0.5,1].includes(parseFloat(viewData.incentive_type))" style="text-align:justify;">
                                                             <b style="text-decoration:underline;">Sub : Special Exploration assistance ({{ viewData.incentive_type }}%) (Unit: {{ viewData.unit_name }})</b>
                                                             <br>
                                                             <br>

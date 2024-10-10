@@ -246,29 +246,60 @@
                         <div v-else class="item_section" id="printArea">
                             <div class="panel">
                                 <div class="panel-body pl-0 pr-0">
+                                    
                                     <div class="headline">
                                         <h4>Requisition - {{ attributes.requisition.requisition_no }}, Order - {{ attributes.requisition.order_code }}, Requisition Qty - {{ attributes.requisition.requisition_qty }}, Group Qty - {{ attributes.requisition.group_qty }}</h4>
                                     </div>
                                     <hr>
+                                    <table class="table table-bordered table-fixed table-head table-quick mb-0" id="itemList" style= "width:100%">
+                                        <tr>
+                                            <td><b>Requisition Date: </b></td>
+                                            <td>{{ attributes.requisition.requisition_date }}</td>
+                                            <td><b>Printed Date: </b></td>
+                                            <td>{{ attributes.current_date }}</td>
+                                        </tr>
+                                    </table>
                                     <div class="panel" v-for="details in attributes.requisition.details">
                                         <div class="panel-headline">
                                             <table class="table table-bordered table-fixed table-head table-quick mb-0" id="itemList" style= "width:100%">
                                                 <tr>
-                                                    <th width="50%">Color</th>
-                                                    <th width="10%">Garment Qty</th>
-                                                    <th width="10%">Required Roll</th>
-                                                    <th width="10%">Required Qty</th>
-                                                    <th width="10%">Shrinkage</th>
-                                                    <th width="10%">Width</th>
-                                                    <th width="10%">Partial Issue</th>
+                                                    <th><b>Order: </b></th>
+                                                    <td>{{  details.order  }}</td>
+                                                    <th><b>Package: </b></th>
+                                                    <td>{{ details.package }}</td>
+                                                    <th><b>Invoice: </b></th>
+                                                    <td>{{ details.challan }}</td>
                                                 </tr>
                                                 <tr>
-                                                    <td>{{ details.description }}</td>
+                                                    <th><b>Supplier:</b></th>
+                                                    <td>{{ details.supplier }}</td>
+                                                    <th><b>PC9/ Style:</b></th>
+                                                    <td>{{ details.aw_clr_name }}</td>
+                                                    <th><b>Color:</b></th>
+                                                    <td>{{ details.color }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <th><b>Group Qty:</b></th>
+                                                    <td>{{ attributes.requisition.group_qty }}</td>
+                                                    <th><b>Garments Qty:</b></th>
                                                     <td>{{ details.garment_qty }}</td>
-                                                    <td>{{ details.roll_qty }}</td>
-                                                    <td>{{ details.total_require_qty }}</td>
-                                                    <td>SG#{{ details.shrinkage }}</td>
-                                                    <td>W#{{ details.width }}</td>
+                                                    <th><b>Article:</b></th>
+                                                    <td>{{ details.article }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <th><b>Shrinkage:</b></th>
+                                                    <td>{{ details.shrinkage }}</td>
+                                                    <th><b>Width:</b></th>
+                                                    <td>{{ details.width }}</td>
+                                                    <th><b>Required Roll: </b></th>
+                                                    <td>{{  details.roll_qty  }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <th><b>Balance Qty.: </b></th>
+                                                    <td>{{ details.total_require_qty - details.already_issue }}</td>
+                                                    <th><b>Required Qty.: </b></th>
+                                                    <td>{{  details.total_require_qty  }}</td>
+                                                    <th><b>Partial Issue: </b></th>
                                                     <td>{{ details.already_issue }}</td>
                                                 </tr>
                                             </table>
@@ -278,11 +309,12 @@
                                                 <thead>
                                                     <tr>
                                                         <th width="10%">Cutting request</th>
-                                                        <th width="30%">Roll</th>
+                                                        <th width="10%">ERP Roll</th>
+                                                        <th width="10%">Sup Roll</th>
+                                                        <th width="10%">Qty</th>
                                                         <th width="10%">Shrinkage</th>
                                                         <th width="10%">Width</th>
                                                         <th width="10%">Shade</th>
-                                                        <th width="10%">Qty</th>
                                                         <th width="10%">BIn</th>
                                                     </tr>
                                                 </thead>
@@ -291,19 +323,21 @@
                                                         
                                                         <td>{{ roll.cutting_selected }}</td>
                                                         <td>{{ roll.roll }}</td>
+                                                        <td>{{ details.roll_details[roll.roll].sup_roll_no }}</td>
+                                                        <td>{{ roll.remaining_qty }}</td>
                                                         <td>{{ roll.shrinkage_group }}</td>
                                                         <td>{{ roll.fab_width }}</td>
                                                         <td>{{ roll.shade }}</td>
-                                                        <td>{{ roll.remaining_qty }}</td>
                                                         <td>Inventory</td>
                                                     </tr>
                                                     <tr v-for="roll in details.stock_roll">
                                                         
                                                         <td>{{ roll.roll }}</td>
+                                                        <td>{{ details.roll_details[roll.roll].sup_roll_no }}</td>
+                                                        <td>{{ roll.remaining_qty }}</td>
                                                         <td>{{ roll.shrinkage_group }}</td>
                                                         <td>{{ roll.fab_width }}</td>
                                                         <td>{{ roll.shade }}</td>
-                                                        <td>{{ roll.remaining_qty }}</td>
                                                         <td>{{ roll.cutting_selected }}</td>
                                                         <td>Stock</td>
                                                     </tr>

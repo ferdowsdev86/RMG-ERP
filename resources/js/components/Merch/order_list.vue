@@ -1204,7 +1204,7 @@ export default {
             const maxPcd = moment(exMaxDate).format("YYYY-MM-DD");
 
             const exMinDate = new Date(cd);
-            exMinDate.setDate(cd.getDate() - 75);
+            exMinDate.setDate(cd.getDate() - 60);
             const minPcd = moment(exMinDate).format("YYYY-MM-DD");
 
             // Get current and previous month-year
@@ -1244,7 +1244,7 @@ export default {
             const maxPcd = moment(maxPcdDate).format("YYYY-MM-DD");
 
             const minPcdDate = new Date(date);
-            minPcdDate.setDate(cd.getDate() - 75);
+            minPcdDate.setDate(cd.getDate() - 60);
             const minPcd = moment(minPcdDate).format("YYYY-MM-DD");
 
             // Format month-year values

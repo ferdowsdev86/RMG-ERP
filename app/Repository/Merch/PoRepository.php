@@ -32,9 +32,15 @@ class PoRepository implements PoInterface
         $result['type'] = 'error';
         // check buyer
         $getOrd = DB::table('mr_order_entry')
-            ->select('order_id', 'mr_buyer_b_id', 'order_qty')
+            ->select('order_id', 'mr_buyer_b_id', 'order_qty', 'pcd')
             ->where('order_id', $params['summery']['order_id'])
             ->first();
+        $poPcdSet = date('Y-m-d', strtotime('+21 days', strtotime($getOrd->pcd)));
+        if($params['summery']['po_ex_fty'] != null && $poPcdSet > $params['summery']['po_ex_fty']){
+            $result['message'] = "PO No - ".$params['summery']['po_no'].", PO Ex-factory date(".$params['summery']['po_ex_fty'].") PCD date (".$getOrd->pcd.") must be at least 21 days(".$poPcdSet.")";
+            return $result; 
+        }
+        
         $buyerId = $getOrd->mr_buyer_b_id;
         // $getPo = PurchaseOrder::getPOCheckOrderUniqueWiseExists($params['summery']);
         if((int)$buyerId == 68){

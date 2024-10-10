@@ -5,6 +5,7 @@ namespace App\Http\Controllers\StoreInventory;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Support\Collection;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use DB;
 
 class FabricRelaxationController extends Controller
@@ -46,22 +47,20 @@ class FabricRelaxationController extends Controller
     public function list(Request $request)
     {
         $buyer = buyer_by_id();
-        $getRequisition = DB::table('mbm_store_inventory.requisition_relaxation as r')
+        $query = DB::table('mbm_store_inventory.requisition_relaxation as r')
             ->select('r.*')
-            ->whereIn('r.unit_id', auth()->user()->unit_permissions())
-            ->get();
+            ->whereIn('r.unit_id', auth()->user()->unit_permissions());
         
         $itemCat = item_category_by_id();
         $user = DB::table('users')->pluck('name', 'id');
-        $getRequisition = collect($getRequisition)
-            ->map(function($q)use($buyer, $itemCat, $user){
-                $q->buyer_name = $buyer[$q->buyer_id]->b_shortname??'';
-                $q->item_category = $itemCat[$q->item_type]->mcat_name??'';
-                return $q;
-            });
-        $perPage = $request->itemsPerPage??10;
-        // dd($getRequisition);
-        return (new Collection($getRequisition))->paginate($perPage);
+        $perPage = $request->input('per_page', 20);
+        $results = $perPage === 'All' ? $query->get() : $query->paginate($perPage);
+        $results->getCollection()->transform(function ($q) use($buyer, $itemCat, $user){
+            $q->buyer_name = $buyer[$q->buyer_id]->b_shortname??'';
+            $q->item_category = $itemCat[$q->item_type]->mcat_name??'';
+            return $q;
+        });
+        return new QueryBuilderBaseDataTableCollection($results);
     }
 
     /**

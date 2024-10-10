@@ -708,7 +708,7 @@
                         </tbody>
                     </table>
                     <div v-if="orderNArticleAssignable" class="row mb-1">
-                        <div class="col-sm-5 pr-0 pb-0">
+                        <div class="col-sm-3 pr-0 pb-0">
                             <div class="form-group has-float-label has-required">
                                 <v-select v-model="assignable.order_id" :filterable="false" :options="fixableData.pi_orders" label="label"
                                     :reduce="(item) => item.value" id="order" placeholder="Order">
@@ -716,7 +716,15 @@
                                 <label for="order">Order</label>
                             </div>
                         </div>
-                        <div class="col-sm-4 pl-0 pb-0">
+                        <div class="col-sm-3 pl-0 pb-0">
+                            <div class="form-group has-float-label has-required">
+                                <v-select v-model="assignable.clr_id" :options="fixableData.order_colors" label="label" 
+                                    :reduce="(item) =>item.value" id="clr_id" placeholder="Select a Color">
+                                </v-select>
+                                <label for="clr_id">Color</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-3 pl-0 pb-0">
                             <div class="form-group has-float-label has-required">
                                 <v-select v-model="assignable.art_id" :options="fixableData.supplier_articles" label="label" 
                                     :reduce="(item) =>item.value" id="art_id" placeholder="Select an Article">
@@ -868,6 +876,7 @@
                 displayFixModal: false,
                 assignable: {
                     order_id: null,
+                    clr_id: null,
                     art_id: null,
                 },
                 loadingFixNowModal: false,

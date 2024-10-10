@@ -776,6 +776,14 @@ class GateIn2InventoryController extends Controller
                                 ->leftJoin('mr_order_entry as o', 'o.order_id', 'd.order_id')
                                 ->whereIn('m.id', $invPis)->get();
 
+                $orderIds = $piOrders->pluck('value')->unique()->toArray();
+
+                $orderColors = DB::table('mr_purchase_order as o')
+                    ->select('c.clr_id as value', DB::raw("CONCAT_WS('-', c.clr_name, c.clr_addt_name) as label"))
+                    ->whereIn('o.mr_order_entry_order_id', $orderIds)
+                    ->leftJoin('mr_material_color as c', 'c.clr_id', 'o.clr_id')
+                    ->get();
+
                 $invArticles = DB::table('mr_article')
                                     ->select('id as value', 'art_name as label')
                                     ->whereIn('mr_supplier_sup_id', $invSuppliers)
@@ -814,7 +822,8 @@ class GateIn2InventoryController extends Controller
                         'inv' => $invGrps->toArray(), 
                         'stock' => $stock,
                         'pi_orders' => $piOrders,
-                        'supplier_articles' => $invArticles
+                        'supplier_articles' => $invArticles,
+                        'order_colors' => $orderColors,
                     ]
                 ]);
             }
@@ -838,17 +847,25 @@ class GateIn2InventoryController extends Controller
                 throw new UserDisplayableException("Article required!");
             }
 
+            if (is_null($request->data['assignable']['clr_id'])) {
+                throw new UserDisplayableException("Color required!");
+            }
+
             $checkedRolls = collect($request->data['rolls'])->filter(function($roll) {
                 return $roll['checked'];
             })->pluck('roll')->unique()->toArray();
 
             DB::table('mbm_store_inventory.fabric_color_rolls')->whereIn('roll_no', $checkedRolls)->update([
                 'order_id' => $request->data['assignable']['order_id'],
-                'art_id' => $request->data['assignable']['art_id']
+                'art_id' => $request->data['assignable']['art_id'],
+                'aw_clr_id' => $request->data['assignable']['clr_id'],
+                'aw_clr_name' => $this->_getClrName($request->data['assignable']['clr_id']),
+                'aw_clr_addt_name' => $this->_getClrAddtName($request->data['assignable']['clr_id']),
             ]);
 
             DB::table('mbm_store_inventory.st_inventory')->whereIn('roll', $checkedRolls)->update([
                 'order_id' => $request->data['assignable']['order_id'],
+                'clr_id' => $request->data['assignable']['clr_id'],
                 'art_id' => $request->data['assignable']['art_id']
             ]); 
 
@@ -861,6 +878,14 @@ class GateIn2InventoryController extends Controller
             return response()->json(['status' => 'error', 'message' => $exception->getMessage()], 400);
         }
         
+    }
+
+    private function _getClrName($clrId) {
+        return DB::table('mr_material_color')->select('clr_name')->where('clr_id', $clrId)->first()->clr_name;
+    }
+
+    private function _getClrAddtName($clrId) {
+        return DB::table('mr_material_color')->select('clr_addt_name')->where('clr_id', $clrId)->first()->clr_addt_name;
     }
 
     public function openTimeLine(Request $request)

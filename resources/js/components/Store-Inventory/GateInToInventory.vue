@@ -106,7 +106,10 @@
                                             </div>
                                         </div>
 
-                                        <div class="col-md-1">&nbsp;</div>
+                                        <div class="col-md-1"><button type="button" class="btn btn-primary btn-sm" v-if="displayFixNow" @click="fixNow">
+                                            <i class="las la-spinner" v-if="loadingFixNowModal"></i>
+                                            Fix Now
+                                        </button></div>
 
                                         <div class="col-md-3 pb-0">
                                             <div class="form-group text-center pull-right">
@@ -660,6 +663,82 @@
             </div>
           </div>
         </div>
+        <div v-if="displayFixModal" class="modal fade bd-example-modal-xl show" tabindex="-1" aria-modal="true" role="dialog" style="display: block; background: #00000075">
+            <div class="modal-dialog modal-xl">
+                <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Roll Information</h5>
+                    <button type="button" class="btn-close text-danger" data-bs-dismiss="modal" aria-label="Close" @click="displayFixModal = false">
+                        <i class="las la-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body" style="height: 70vh; overflow: auto;">
+                    <table class="table table-bordered table-sm">
+                        <thead>
+                            <tr>
+                                <th>&nbsp;</th>
+                                <th><b>Serial</b></th>
+                                <th><b>Supplier Roll No.</b></th>
+                                <th><b>ERP Roll No.</b></th>
+                                <th><b>Order</b></th>
+                                <th><b>Color</b></th>
+                                <th><b>Article</b></th>
+                                <th><b>Qty</b></th>
+                                <th><b>Inventory</b></th>
+                                <th><b>Stock</b></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- <template v-for="data in fixableData.inv"> -->
+                                <tr v-for="(row, rk) in fixableData.inv_raw" :key="rk">
+                                    <td>
+                                        <input type="checkbox" name="check" :id="`check_${rk}`" v-model="row.checked" :disabled="row.disabled">
+                                    </td>
+                                    <td>{{ rk + 1 }}</td>
+                                    <td>{{ row.sup_roll_no }}</td>
+                                    <td>{{ row.roll }}</td>
+                                    <td>{{ row.order_code }}</td>
+                                    <td>{{ row.aw_clr_name }}</td>
+                                    <td>{{ row.art_name }}</td>
+                                    <td>{{ row.qty }}</td>
+                                    <td>{{ row.remaining_qty }}</td>
+                                    <td>{{ fixableData.stock[row.grp_key] }}</td>
+                                </tr>
+                            <!-- </template> -->
+                        </tbody>
+                    </table>
+                    <div v-if="orderNArticleAssignable" class="row mb-1">
+                        <div class="col-sm-5 pr-0 pb-0">
+                            <div class="form-group has-float-label has-required">
+                                <v-select v-model="assignable.order_id" :filterable="false" :options="fixableData.pi_orders" label="label"
+                                    :reduce="(item) => item.value" id="order" placeholder="Order">
+                                </v-select>
+                                <label for="order">Order</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-4 pl-0 pb-0">
+                            <div class="form-group has-float-label has-required">
+                                <v-select v-model="assignable.art_id" :options="fixableData.supplier_articles" label="label" 
+                                    :reduce="(item) =>item.value" id="art_id" placeholder="Select an Article">
+                                </v-select>
+                                <label for="art_id">Article</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-3 pl-0 pb-0">
+                            <button type="button" class="btn btn-sm btn-success" @click="fixNowPost">
+                                <i class="las la-spinner" v-if="loadingFixNowPost"></i>
+                                Save
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <!-- <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary">Save changes</button>
+                </div> -->
+                </div>
+            </div>
+        </div>
     </div>
     <!-- /.page-content -->
 </template>
@@ -784,6 +863,15 @@
                     { sl: 21, name: "Leftover", isVisible: true, isDisabled: false },
                 ],
                 inprocessingRolls: {},
+                displayFixNow: false,
+                fixableData: null,
+                displayFixModal: false,
+                assignable: {
+                    order_id: null,
+                    art_id: null,
+                },
+                loadingFixNowModal: false,
+                loadingFixNowPost: false,
             };
         },
         props: ["attributes"],
@@ -794,6 +882,11 @@
                 }
 
                 return 'Please fill up the form and click on generate button to view report!'
+            },
+            orderNArticleAssignable() {
+                let rolls = this.fixableData.inv_raw.filter(inv => inv.checked);
+                
+                return rolls.length > 0;
             }
         },
         methods: {
@@ -870,6 +963,10 @@
                                     })
                                     .then(res => {
                                         if (res.data.data) {
+                                            console.log(res.data.data.data);
+                                            if (res.data.data.data.length == 0 && (this.search.order_code != null || this.search.order_code != '')) {
+                                                this.displayFixNow = true;
+                                            }
                                             this.tableData = res.data.data.data;
                                             this.summary = res.data.summary;
                                             this.prev_request = res.data.prev_request;
@@ -886,6 +983,59 @@
                     }
                 }  
             },
+
+            async fixNow() {
+                this.loadingFixNowModal = true;
+
+                let data = {unit: this.fields.unit, category: this.fields.category}
+
+                data.page = this.page;
+                data.search = this.search;
+                data.has_incomplete = this.fields.has_incomplete;
+                data.has_inventory = this.fields.has_inventory;
+                data.has_stock = this.fields.has_stock;
+                data.has_leftover = this.fields.has_leftover;
+
+                // const query = decodeURI($.param(data));
+
+                await http.get("/store_inventory/fix-order-stock", { params: data })
+                    .then(res => {
+                        $.notify(res.data.message, res.data.status ?? 'success')
+                        this.fixableData = Object.assign({}, res.data.data)
+                        this.displayFixModal = true;
+                    })
+                    .catch(err => {
+                        if (err && err.response && err.response.data && err.response.data.message) {
+                            $.notify(err.response.data.message, err.response.data.status ?? 'error')
+                        }
+                    })
+                    .finally(() => {
+                        this.loadingFixNowModal = false;
+                    });
+            },
+
+            async fixNowPost() {
+                this.loadingFixNowPost = true;
+                let data = {unit: this.fields.unit, category: this.fields.category}
+
+                data.search = this.search;
+                data.assignable = this.assignable;
+                data.rolls = this.fixableData.inv_raw
+
+                await http.post("/store_inventory/fix-order-stock", { data })
+                    .then(res => {
+                        $.notify(res.data.message, res.data.status ?? 'success')
+                    })
+                    .catch(err => {
+                        if (err && err.response && err.response.data && err.response.data.message) {
+                            $.notify(err.response.data.message, err.response.data.status ?? 'error')
+                        }
+                    })
+                    .finally(() => {
+                        this.loadingFixNowPost = false;
+                    });
+            },
+
             async openTimeLine(data) {
                 if (data.incomplete_stock_qty) {
                     this.dialogOpenFor = data;

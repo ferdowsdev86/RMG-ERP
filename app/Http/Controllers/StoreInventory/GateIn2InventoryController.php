@@ -753,7 +753,8 @@ class GateIn2InventoryController extends Controller
                             ->leftJoin('mbm_store_inventory.fabric_color_rolls as f', 'f.roll_no', 'i.roll')
                             ->leftJoin('cm_pi_details as pd', 'pd.id', 'i.pi_details_id')
                             ->leftJoin('cm_pi_master as p', 'p.id', 'pd.pi_id')
-                            ->where('o.order_code', 'LIKE', '%'.$orderCode.'%');
+                            ->where('o.order_code', 'LIKE', '%'.$orderCode.'%')
+                            ->where('i.unit_id', $request->unit);
 
             $inventoryFound = $invQuery->exists();
 
@@ -794,9 +795,9 @@ class GateIn2InventoryController extends Controller
                     $article = $invRow->art_id;
 
                     if (!is_null($order) && !is_null($color) && !is_null($article)) {
-                        $stock[$invRow->grp_key] = DB::table('mbm_store_inventory.st_stock')
+                        $stock[$invRow->grp_key] = DB::table('mbm_store_inventory.st_stocks')
                                                             ->select('qty')
-                                                            ->where('order_in', $order)
+                                                            ->where('order_id', $order)
                                                             ->where('clr_id', $color)
                                                             ->where('art_id', $article)
                                                             ->get()->first()->qty;

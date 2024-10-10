@@ -3,14 +3,16 @@
 namespace App\Http\Controllers\StoreInventory;
 
 use App\User;
-use DB, Validator;
+use Validator;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
-use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\StoreInventory\StoreInventoryRequisition;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\StoreInventory\StoreInventoryRequisitionDetails;
-use App\Notifications\StoreInventory\InvRequisitionApprovalNotification;
 use App\Notifications\StoreInventory\InvRequisitionAlertNotification;
+use App\Notifications\StoreInventory\InvRequisitionApprovalNotification;
 
 class RequisitionController extends Controller
 {
@@ -1127,13 +1129,37 @@ class RequisitionController extends Controller
             $userIds = [$requisition->created_by, $requisition->approve_by];
             $users = DB::table('users')->whereIn('id', $userIds)->pluck('name', 'id');
             $stockIds = collect($requisition->details)->pluck('stock_id')->unique();
+            $_rolls = [];
+            collect($requisition->details)->pluck('qty_seg')->unique()->map(function ($rolls) use (&$_rolls) {
+                collect(json_decode($rolls, true))->pluck('roll')->unique()->map(function ($_r) use (&$_rolls) {
+                    $_rolls[] = $_r;
+                });
+            });
+
+            $_rollDetails = DB::table('mbm_store_inventory.fabric_color_rolls as f')
+                ->select('s.sup_name', 'b.b_shortname', 'g.package', 'f.roll_no', 'f.sup_roll_no', 'g.challan_no', 'o.order_code', 'o.order_qty', 'o.order_delivery_date', 'a.art_name', 'a.composition', 'a.construction', 'f.aw_clr_id', 'f.aw_clr_name', 'aw_clr_addt_name')
+                ->leftJoin('mbm_store_inventory.gate_in as g', 'g.id', 'f.gi_id')
+                ->leftJoin('mr_article as a', 'a.id', 'f.art_id')
+                ->leftJoin('mr_order_entry as o', 'o.order_id', 'f.order_id')
+                ->leftJoin('mr_supplier as s', 's.sup_id', 'g.mr_supplier_id')
+                ->leftJoin('mr_buyer as b', 'b.b_id', 'g.mr_buyer_b_id')
+                ->whereIn('f.roll_no', $_rolls)
+                ->get()->map(function ($roll) {
+                    $roll->color = $roll->aw_clr_name;
+                    $roll->color .= (strlen(!is_null($roll->aw_clr_addt_name) && $roll->aw_clr_addt_name) > 0) ? ' ('.$roll->aw_clr_addt_name.')' : '';
+                    $roll->order = $roll->order_code . ' | Ex. Fty. Date: ' . Carbon::parse($roll->order_delivery_date)->toFormattedDateString();
+
+                    return $roll;
+                })->keyBy('roll_no');
+            // dd($_rollDetails);
+            // dd($_rolls);
             $getStock= [];
             if(count($stockIds) > 0){
                 $getStock = DB::table('mbm_store_inventory.st_stocks')->select('id', 'leftover_qty', 'receive_stock', 'receive_qty', 'stock', 'issued_stock', 'qty', 'issued_qty')->whereIn('id', $stockIds)->get()->keyBy('id');
             }
             $requisitionIds = collect($requisition->details)->pluck('id')->unique();
             $inventoryQuery = DB::table('mbm_store_inventory.st_inventory as inv')
-                ->select('inv.id', 'inv.roll','inv.remaining_qty','inv.qty', 'fab.shade', 'fab.shrinkage_group', DB::raw('CASE WHEN fab.act_width > 0 THEN fab.act_width ELSE fab.inv_width END as fab_width'),'inv.roll_stage',
+                ->select('inv.gate_in_id','inv.id', 'inv.roll','inv.remaining_qty','inv.qty', 'fab.shade', 'fab.shrinkage_group', DB::raw('CASE WHEN fab.act_width > 0 THEN fab.act_width ELSE fab.inv_width END as fab_width'),'inv.roll_stage',
                     DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(inv.item_id, '-', inv.clr_id), '-', IFNULL (fab.art_id, '')), '-', IFNULL (fab.shrinkage_group, '')), '-',(CASE WHEN fab.act_width > 0 THEN fab.act_width ELSE fab.inv_width END)) as item_shirnk",
                     DB::raw("'' as cutting_selected")
                 ),
@@ -1143,8 +1169,13 @@ class RequisitionController extends Controller
                 ->where('inv.order_id', $requisition->order_id)
                 ->where('inv.remaining_qty', '>', 0)
                 ->whereIn('inv.roll_stage', [1,2])
-                ->get()
-                ->groupBy('item_shirnk', true);
+                ->get();
+                $gateIns = $inventoryQuery->pluck('gate_in_id')->unique()->values()->toArray();
+                // dump($gateIns);
+                $inventoryQuery = $inventoryQuery->groupBy('item_shirnk', true);
+                DB::enableQueryLog();
+                // $gateIns = DB::table("mbm_store_inventory.gate_in")->select('id as gi_id', 'challan_no', 'package')->whereIn('id', $gateIns)->get()->keyBy('gi_id');
+                // dd(DB::getQueryLog(), $gateIns);
             // dd($requisition->details, $inventoryQuery); 
             $getIssue = DB::table('mbm_store_inventory.st_issue_details')
                 ->select('requisition_details_id as details_id', DB::raw('SUM(qty+stock) as issued_qty'))
@@ -1156,7 +1187,22 @@ class RequisitionController extends Controller
             // dd($requisitionIds, $getIssue);
             $requisition->created_name = $users[$requisition->created_by]??null;
             $requisition->approve_name = $users[$requisition->approve_by]??null;
-            $requisition->details = collect($requisition->details)->map(function($q)use($items, $colors, $articles, $uoms, $shades, $texs, $tapes, $sizes, $getStock, $getIssue, $inventoryQuery, $requisitionType){
+            $requisition->details = collect($requisition->details)->map(function($q)use($_rollDetails, $items, $colors, $articles, $uoms, $shades, $texs, $tapes, $sizes, $getStock, $getIssue, $inventoryQuery, $requisitionType){
+
+                $requisitionRolls = collect(json_decode($q->qty_seg, true))->pluck('roll')->unique()->values();
+                $requisitionRollDetails = [];
+                $requisitionRolls->map(function ($roll) use ($_rollDetails, &$requisitionRollDetails) {
+                    $requisitionRollDetails[] = isset($_rollDetails[$roll]) ? $_rollDetails[$roll] : null;
+                });
+                $q->supplier = implode(', ',collect($requisitionRollDetails)->pluck('sup_name')->unique()->toArray());
+                $q->buyer = implode(', ',collect($requisitionRollDetails)->pluck('b_shortname')->unique()->toArray());
+                $q->package = implode(', ',collect($requisitionRollDetails)->pluck('package')->unique()->toArray());
+                $q->challan = implode(', ',collect($requisitionRollDetails)->pluck('challan_no')->unique()->toArray());
+                $q->order = implode(', ',collect($requisitionRollDetails)->pluck('order')->unique()->toArray());
+                $q->aw_clr_name = implode(', ',collect($requisitionRollDetails)->pluck('aw_clr_name')->unique()->toArray());
+                $q->color = implode(', ',collect($requisitionRollDetails)->pluck('color')->unique()->toArray());
+                $q->article = implode(', ',collect($requisitionRollDetails)->pluck('art_name')->unique()->toArray());
+                // dd($q, $requisitionRollDetails, $_rollDetails);
                 $q->item_name = $items[$q->item_id]->item_name;
                 $clr_name = '';
                 $q->require_qty = $q->qty;
@@ -1188,6 +1234,12 @@ class RequisitionController extends Controller
                 $q->receive_qty = $q->receive_qty+$q->receive_stock;
                 $keys = $q->item_id.'-'.$q->clr_id.'-'.$q->art_id.'-'.$q->shrinkage.'-'.$q->width;
                 $q->roll_qty = null;
+
+                // additional info
+                // dd($q);
+
+
+
                 if($requisitionType == 4){
                     $rolls = $inventoryQuery[$keys]??[];
                     if(count($rolls) > 0){
@@ -1208,9 +1260,10 @@ class RequisitionController extends Controller
                         } 
                     }
                 }
-                
-                $q->inventory_roll = collect($rolls)->where('roll_stage', 1)->map(function ($item) {
+                $q->roll_details = $_rollDetails;
+                $q->inventory_roll = collect($rolls)->where('roll_stage', 1)->map(function ($item) use($_rollDetails) {
                     $item->checked = $item->checked ? true : false;
+                    // $item->sup_roll = $_rollDetails[1]
                     return $item;
                 })->all()??[];
                 // $q->inventory_roll_select = [];

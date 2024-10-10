@@ -248,11 +248,16 @@ $segment5 = request()->segment(5);
         </li>
         @endif
 
-         @if (auth()->user()->canany(['RTGS', 'Discounting', 'Payment Planning', 'Bank Advice']))
+         @if (auth()->user()->canany(['RTGS', 'Discounting', 'Payment Planning', 'Bank Advice','Apparel Invoice']))
         <li class="menu-level @if ($segment2 == 'bank') active @endif">
             <a href="#bank" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-university"></i><span>Bank</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="bank" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
 
+                @if (auth()->user()->can('Apparel Invoice'))
+                <li class="@if ($segment1 == 'commercial' && $segment2 == 'bank' && $segment3 == 'apparel-invoice') active @endif">
+                    <a href="{{ url('commercial/bank/apparel-invoice') }}"> <i class="las la-folder-plus"></i>Apparel Invoice </a>
+                </li>
+                @endif
                 @if (auth()->user()->can('RTGS'))
                 <li class="@if ($segment1 == 'commercial' && $segment2 == 'bank' && $segment3 == 'rtgs') active @endif">
                     <a href="{{ url('commercial/bank/rtgs') }}"> <i class="las la-folder-plus"></i>RTGS List </a>

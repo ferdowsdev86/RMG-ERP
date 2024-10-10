@@ -1844,10 +1844,41 @@ class POController extends Controller
                 if(isset($input['po_plan']) && $input['po_plan'] != 0){
                     $logActivity = 2;
                     $orderInfo = DB::table('mr_order_entry as o')->select('order_code', 'mr_buyer_b_id', 'b_name')->leftJoin('mr_buyer as b', 'o.mr_buyer_b_id', 'b.b_id')->where('order_id', $request->order_id)->first();
-                    $mail["btn_link"] = url('/');
-                    $mail["subject"] = "PO(".$getPo->po_no.") Information update";
-                    $mail['body'] = 'This is to inform you that <b>PO('.$getPo->po_no.')</b>, PO No/PO qty/PO Ex-factory changed by '.auth()->user()->name.'('.auth()->user()->associate_id.')<br></br>PO NO - '.$getPo->po_no.' - '.$input['po_no'].'<br> PO Qty - '.$getPo->po_qty.' - '.$input['po_qty'].'<br> PO Ex-factory - '.$getPo->po_ex_fty.' - '.$input['po_ex_fty'].'<br> Order No - '.$orderInfo->order_code.'<br> Buyer - '.$orderInfo->b_name;
-                    $users = User::whereIn('email',['ferdows.alam@mbm.group', 'reyad@cuttingedgebd.com', 'sium@cuttingedgebd.com', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com', 'abu.sayid@aql-bd.com', 'ashiqur.rahman@mbm.group', 'zobayear@mbmdhaka.com', 'mamun.mia@cuttingedgebd.com', 'cutting.section@aql-bd.com', 'samiul.alim@mbmdhaka.com', 'cutting.section@cuttingedgebd.com', 'cutting@mbmdhaka.com'])->get();
+                    // $mail["btn_link"] = url('/');
+                    // $mail["subject"] = "PO(".$getPo->po_no.") Information update";
+                    // $mail['body'] = 'This is to inform you that <b>PO('.$getPo->po_no.')</b>, PO No/PO qty/PO Ex-factory changed by '.auth()->user()->name.'('.auth()->user()->associate_id.')<br></br>PO NO - '.$getPo->po_no.' - '.$input['po_no'].'<br> PO Qty - '.$getPo->po_qty.' - '.$input['po_qty'].'<br> PO Ex-factory - '.$getPo->po_ex_fty.' - '.$input['po_ex_fty'].'<br> Order No - '.$orderInfo->order_code.'<br> Buyer - '.$orderInfo->b_name;
+
+
+                    if($getPo->po_qty != $input['po_qty']){
+                        $mailHead = 'PO Qty';
+                    }else if($getPo->po_ex_fty != $input['po_ex_fty']){
+                        $mailHead = 'Ex-Factory';
+                    }else if($getPo->po_no != $input['po_no']){
+                        $mailHead = 'PO No';
+                    }else{
+                        $mailHead = 'PO Information';
+                    }
+                    $mailHeadLine = $mailHead.' Changed Of PO-'.$getPo->po_no;
+                    $mail["subject"] = $mailHeadLine;
+                    $body = 'This is to inform you that PO No -'.$getPo->po_no.',<br>Order No -'.$orderInfo->order_code.' information updated by '.auth()->user()->name.'('.auth()->user()->associate_id.'). <br> Here are the details:';
+                    $body .= '<table style="width: 100%; border-collapse: collapse; font-size: 12px;">';
+                    $body .= '<thead><tr><th style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Factors</th><th style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Previous Information</th><th style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Current/Updated Information</th></tr></thead>';
+                    $body .= '<tbody><tr>';
+                    $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">PO No</td>';
+                    $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">'.$getPo->po_no.'</td>';
+                    $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">'.$input['po_no'].'</td>';
+                    $body .= '</tr><tr>';
+                    $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Ex-Factory</td>';
+                    $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">'.$getPo->po_ex_fty.'</td>';
+                    $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">'.$input['po_ex_fty'].'</td>';
+                    $body .= '</tr><tr>';
+                    $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">PO Qty</td>';
+                    $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">'.$getPo->po_qty.'</td>';
+                    $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">'.$input['po_qty'].'</td>';
+                    $body .= '</tr>';
+                    $body .= '</tbody></table>';
+                    $mail['body'] = $body;
+                    $users = User::whereIn('email',['ali.zinnah@mbm.group', 'ferdows.alam@mbm.group', 'reyad@cuttingedgebd.com', 'sium@cuttingedgebd.com', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com', 'abu.sayid@aql-bd.com', 'ashiqur.rahman@mbm.group', 'zobayear@mbmdhaka.com', 'mamun.mia@cuttingedgebd.com', 'cutting.section@aql-bd.com', 'samiul.alim@mbmdhaka.com', 'cutting.section@cuttingedgebd.com', 'cutting@mbmdhaka.com'])->get();
                     // dd($users);
                     foreach ($users as $user) {
                         $user->notify(

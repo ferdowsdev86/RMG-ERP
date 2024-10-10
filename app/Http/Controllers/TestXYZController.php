@@ -66,7 +66,7 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        return $this->outTimeSecUpdate();
+        return $this->buyerAttProcessWithSalary();
 
         // return $this->_convertPlanSMV2NewStyle2();
         // $d = $this->attSyn->mbmLineDeviceSyn();
@@ -1430,18 +1430,18 @@ class TestXYZController extends Controller
     }
     public function aqlBillCheck()
     {
-        $date = '2024-09-';
+        $date = '2024-10-';
         $data = [];
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2024-09-01', '2024-09-30'])
+            ->whereBetween('bill_date', ['2024-10-02', '2024-10-2'])
             ->where('bill_type', 5)
             ->get()
             ->keyBy('asdate')
             ->toArray();
         
-        for ($i=01; $i <= 30; $i++) { 
+        for ($i=02; $i <= 2; $i++) { 
             $day = date('Y-m-d', strtotime($date.$i));
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
             $getatt = DB::table('hr_attendance_aql AS m')
@@ -1453,10 +1453,10 @@ class TestXYZController extends Controller
             //     $q->on('s.hr_shift_code', 'm.hr_shift_code');
             // })
             ->where('m.in_date', $day)
-            // ->where('m.out_time', '>', $addEndDate.' 00:59:59')
-            ->where('m.out_time', '>', $day.' 23:59:59')
+            ->where('m.out_time', '>', $addEndDate.' 00:59:59')
+            // ->where('m.out_time', '>', $day.' 23:59:59')
             // ->where('m.out_time', '<=', $day.' 23:59:59')
-            ->where('m.shift_start', '=', $day.' 09:00:00')
+            ->where('m.shift_start', '=', $day.' 08:00:00')
             // ->where('s.hr_shift_night_flag', 0)
             ->whereIn('b.as_location', [9])
             //->whereNotIn('b.as_location', [12,13])
@@ -1483,7 +1483,7 @@ class TestXYZController extends Controller
             }
 
         }
-        dd($data);
+        // dd($data);
         if(count($insert) > 0){
             $chunk = collect($insert)->chunk(200);
             foreach ($chunk as $key => $n) {        
@@ -3900,9 +3900,9 @@ class TestXYZController extends Controller
     public function buyerAttProcessWithSalary($value='')
     {
         // 
-        $buyerId = 5; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
+        $buyerId = 7; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
 
-        $start_date = '2024-08-01';
+        $start_date = '2024-09-01';
         // $end_date = '2023-09-30';
         $end_date = date('Y-m-t', strtotime($start_date));
         /*$start_date = '2023-09-26';

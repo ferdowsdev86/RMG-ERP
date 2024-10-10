@@ -127,6 +127,19 @@ class ReportBuilderController extends Controller
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
                 return response()->json($result);
+            } elseif ($input['report_type'] == 'export_apparel_payment_monitoring') {
+                $data = $this->export_apparel_payment_monitoring($input);
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
             } elseif ($input['report_type'] == 'lcaf') {
                 $data = $this->lcafReport($input);
                 $result['data']     = $data;
@@ -3146,7 +3159,7 @@ class ReportBuilderController extends Controller
             DB::raw("(REPLACE(FORMAT(IFNULL(ba.fcy_amount,0),2),',','')) as fcy_amount"),
             DB::raw("(REPLACE(FORMAT(IFNULL(ba.tax_at_source,0),2),',','')) as tax_at_source"),
             DB::raw("(REPLACE(FORMAT(IFNULL(ba.rmg_fund,0),2),',','')) as rmg_fund"),
-            DB::raw("(REPLACE(FORMAT(IFNULL(ba.fcc_charge,0),2),',','')) as fcc_charge"),            
+            DB::raw("(REPLACE(FORMAT(IFNULL(ba.fcc_charge,0),2),',','')) as fcc_charge"),
             DB::raw("(REPLACE(FORMAT(IFNULL(ba.rate,0),2),',','')) as ex_rate"),
             DB::raw("DATE_FORMAT(ba.rdt,'%d-%b-%y') as rdt"),'e.fcr_no','e.courier_no',DB::raw("DATE_FORMAT(e.fcr_date,'%d-%b-%y') as fcr_date"),
             DB::raw("DATE_FORMAT(e.courier_date,'%d-%b-%y') as courier_date"),
@@ -8708,5 +8721,52 @@ class ReportBuilderController extends Controller
         }
         // dd($file_data[0]['ud_list']);
         return $file_data;
+    }
+
+    public function export_apparel_payment_monitoring($input)
+    {
+        $code = isset($input['reference_code']) ? $input['reference_code'] : null;
+        $from_date = isset($input['from_date']) ? $input['from_date'] : null;
+        $to_date = isset($input['to_date']) ? $input['to_date'] : null;
+
+        $data = DB::table('mbmcomm.export_master as e')
+        ->join('mbmcomm.apparel_invoice_tracking as a', 'e.ait_id','a.id')
+        // ->join('mr_buyer as b', 'e.buyer_id','b.b_id')
+        ->join('cm_sales_contract as s', 'e.cm_sales_contract_id','s.id')
+        // ->join('bank as bn', 's.lc_open_bank_id', 'bn.id')
+        ->join('cm_file as f', 'e.file_id','f.id')
+        ->leftJoin('mr_country as des', 'e.country_id', '=', 'des.cnt_id')
+        ->selectRaw("a.id,a.code,a.total_value,a.payment_due_date,f.hr_unit as unit_id,s.lc_open_bank_id as bank_id,e.invoice_no,e.elc_no,
+        e.elc_date,e.invoice_date,e.total_invoice_value,des.cnt_name")
+        ->when(!empty($code),function($q) use ($code){
+            $q->where('a.code','LIKE',"%{$code}%");
+        })
+        ->when(!empty($from_date) && !empty($to_date),function($q) use ($from_date,$to_date){
+            $q->whereBetween('a.payment_due_date',[$from_date,$to_date]);
+        })
+        ->get()->groupBy('id')->map(function($q){
+            $apparel = collect($q)->first();
+            $apparel_data = (Object)[];
+            $apparel_data->code = $apparel->code;
+            $apparel_data->total_value = $apparel->total_value;
+            $apparel_data->payment_due_date = date('d-m-Y',strtotime($apparel->payment_due_date));
+            $apparel_data->units = collect($q)->groupBy('unit_id')->map(function($u,$ukey){
+                $unit = (Object)[];
+                $unit->unit_id = $ukey;
+                $unit->banks = collect($u)->groupBy('bank_id')->map(function($b,$bkey){
+                    $bank = (Object)[];
+                    $bank->bank_id = $bkey;
+                    $bank->invoices = collect($b)->values();
+                    $bank->total_value = collect($b)->sum('total_invoice_value');
+                    return $bank;
+                })->values();
+                $unit->total_value = collect($unit->banks)->sum('total_value');
+                return $unit;
+            })->values();
+            $apparel_data->grand_total = collect($apparel_data->units)->sum('total_value');
+            return $apparel_data;
+        })->values();
+
+        return $data;
     }
 }

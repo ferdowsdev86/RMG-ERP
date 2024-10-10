@@ -59,10 +59,10 @@
                 <li class="@if($segment2 == 'requisition' && $segment3 == 'requisition-operation') active @endif"><a
                         href="{{ url('store_inventory/requisition/requisition-operation') }}"><i class="las la-folder-plus"></i> List</a></li>
                 @endif
-                <!-- @if($user->can('Store Inventory Relaxation'))
-                <li class="@if($segment2 == 'requisition' && $segment3 == 'relaxation') active @endif"><a
-                        href="{{ url('store_inventory/requisition/relaxation') }}"><i class="las la-list-ol"></i> Relaxation</a></li>
-                @endif -->
+                @if($user->can('Store Inventory Relaxation'))
+                <!-- <li class="@if($segment2 == 'requisition' && $segment3 == 'relaxation') active @endif"><a
+                        href="{{ url('store_inventory/requisition/relaxation') }}"><i class="las la-list-ol"></i> Relaxation</a></li> -->
+                @endif
                 @if($user->can('Sub Store Requisition'))
                 <li class="@if($segment2 == 'requisition' && $segment3 == 'sub-store') active @endif"><a
                         href="{{ url('store_inventory/requisition/sub-store') }}"><i class="las la-folder-plus"></i> Sub Store</a></li>
@@ -375,7 +375,6 @@
             </a>
         </li>
         @endif
-
         @if (auth()->user()->canany(['Store Final Inventory']))
         <li class="@if($segment2 == 'final_inventory') active @endif">
             <a href="#final_inventory" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-truck-loading"></i><span>Final Inventory</span><i class="las la-angle-right iq-arrow-right"></i></a>

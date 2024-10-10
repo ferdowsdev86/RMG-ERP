@@ -76,7 +76,7 @@ class ImportPaymentDataOracleTransfer extends Command
                 $data->tdno1 = implode(', ',collect($q)->pluck('tdno1')->all());
                 $data->value = number_format(collect($q)->sum('value'),2,'.','');
                 return $data;
-            });
+            })->where('amt_pd','>',0);
 
             $invoices = [];
             foreach ($imports as $key => $value) {

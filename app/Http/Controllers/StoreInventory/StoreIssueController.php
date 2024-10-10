@@ -754,16 +754,104 @@ class StoreIssueController extends Controller
                 } else {
                     $q->where('r.requisition_no', 'like', '%' . $request->search . '%');
                 }
+            })
+            ->when($request->filled('range'), function ($q) use ($request) {
+                $range = json_decode($request->range, true);
+        
+                if ($range && isset($range['from']) && isset($range['to']) && !empty($range['from']) && !empty($range['to'])) {
+                    $q->whereBetween('r.requisition_date', [$range['from'], $range['to']]);
+                }
+            })
+            ->when($request->filled('filter'), function ($q) use ($request) {
+                $filter = json_decode($request->filter, true);
+                $getUser = DB::table('users')->pluck('name', 'id');
+                if ($filter) {
+                    foreach ($filter as $name => $value) {
+                        $value = trim($value);
+                        if (!empty($value)) {
+                            switch ($name) {
+                                case 'requisition_no':
+                                    $q->where('r.requisition_no', $value);
+                                    break;
+                                case 'approval_name':
+                                $filteredBuyerIds = $getUser->filter(function ($shortname) use ($value) {
+                                    return stripos($shortname, $value) !== false;
+                                })->keys()->toArray();
+                                $q->whereIn('r.approve_by', $filteredBuyerIds);
+                                    break;
+                                case 'item_category':
+                                    if($value == 1){
+                                        $q->where('r.item_type', 1);
+                                    }else{
+                                        $q->where('r.item_type', 2);
+                                    }
+                                case 'requisition_category':
+                                    if($value == 4){
+                                        $q->where('r.requisition_type', 4);
+                                    }elseif($value == 3){
+                                        $q->where('r.requisition_type', 3);
+                                    }else{
+                                        $q->whereIn('r.requisition_type', '!=', [3,4]);
+                                    }
+                                    break;
+                                case 'delivery_status':
+                                    if($value == 2){
+                                        $q->where('r.delivery_status', '=', 0);
+                                    }else{
+                                        $q->where('r.delivery_status', '!=', 0);
+                                    }
+                                    break;
+                                default:
+                                    $q->where($name, 'like', "%{$value}%");
+                                    break;
+                            }
+                        }
+                    }
+                }
             });
+
+            // Fetch additional data
+            $buyer = buyer_by_id();
+            $itemCat = item_category_by_id();
+            $user = DB::table('users')->pluck('name', 'id');
+
+            if($request->export == 'excel'){
+                $filename = 'Pending-issue-list.xlsx';
+                $exportedFilePath = (new FastExcel($query->get()))->export($filename, function($row) use ($buyer, $itemCat, $user) {
+                    $requisition_category = 'Bulk';
+                    if ($row->requisition_type == 4) {
+                        $requisition_category = 'FTL';
+                    }else if ($row->requisition_type == 3) {
+                        $requisition_category = 'Size Side';
+                    } else {
+                        $requisition_category = 'Bulk';
+                    }
+                    return [
+                        'Req. No' => $row->requisition_no,
+                        'Item' => $itemCat[$row->item_type]->mcat_name ?? '',
+                        'Style' => $row->stl_no,
+                        'Order' => $row->order_code,
+                        'Group Qty' => $row->order_qty,
+                        'Buyer' => $buyer[$row->buyer_id]->b_shortname ?? '',
+                        'Req. Date' => $row->requisition_date,
+                        'Review By' => $user[$row->approve_by] ?? '',
+                        'Category' => $requisition_category,
+                        'Req. Qty' => $row->requisition_qty,
+                        'Issue' => $row->issue_qty,
+                        'Status' => $row->delivery_status == 0 ? 'Pending' : 'Partial'
+                    ];                
+                });
+                $explodedPath = explode('/', $exportedFilePath);
+                $fileName = $explodedPath[count($explodedPath) - 1];
+                return response()->json(['download' => config('app.url').'/'.$fileName]);
+            }    
+            
         
         // Pagination handling
         $perPage = $request->input('per_page', 20);
         $results = $perPage === 'All' ? $query->get() : $query->paginate($perPage);
 
-        // Fetch additional data
-        $buyer = buyer_by_id();
-        $itemCat = item_category_by_id();
-        $user = DB::table('users')->pluck('name', 'id');
+        
 
         // Transform the results to include additional details
         $results->getCollection()->transform(function ($q) use ($buyer, $itemCat, $user) {

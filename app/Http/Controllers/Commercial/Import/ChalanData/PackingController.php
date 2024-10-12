@@ -19,9 +19,10 @@ class PackingController extends Controller
             $orders = DB::table('mbmcomm.import_child_pi as icp')
             ->join('mbmcomm.import_child as ic', 'icp.import_child_id', 'ic.id')
             ->join('mr_order_entry as o', 'icp.order_id', 'o.order_id')
+            ->leftJoin('mr_material_color as c','icp.clr_id','c.clr_id')
             ->where('ic.import_id', $request->import_id)
-            ->select('icp.order_id','o.order_code','ic.cm_pi_master_id','icp.clr_id','icp.qty',
-            DB::raw("CONCAT_WS('_',icp.order_id,icp.clr_id) as order_color"))
+            ->select('icp.order_id','o.order_code','ic.cm_pi_master_id','icp.cm_pi_details_id as details_id','icp.clr_id','icp.qty','icp.pi_qty',
+            DB::raw("CONCAT_WS('_',icp.order_id,icp.clr_id) as order_color"),DB::raw("CONCAT_WS(' | ',REPLACE(REPLACE(c.clr_name, ',', ''),'+',''),REPLACE(REPLACE(c.clr_addt_name, ',', ''),'+','')) as clr_combine_name"))
             ->get();
             $piIds = collect($orders)->pluck('cm_pi_master_id')->unique()->toArray();
             $orderIds = collect($orders)->pluck('order_id')->unique()->toArray();
@@ -61,18 +62,18 @@ class PackingController extends Controller
                 })->unique('clr_name')->all();
             }
 
-            $import_order_colors = collect($orders)->groupBy('order_color')->map(function($q){
-                return collect($q)->sum('qty');
-            });
-            $pi_wise_order_color = collect([]);
-            $pi_clr_order = DB::table('cm_pi_details as pid')
-            ->leftJoin('mr_material_color as c','pid.clr_id','c.clr_id')
-            ->leftJoin('mr_order_entry as o','pid.order_id','o.order_id')
-            ->selectRaw("pid.id,pid.order_id,o.order_code,pid.clr_id,pid.pi_qty,o.order_delivery_date,CASE WHEN pid.clr_id = 0 THEN 'NO COLOR' ELSE CONCAT_WS(' | ',REPLACE(REPLACE(c.clr_name, ',', ''),'+',''),REPLACE(REPLACE(c.clr_addt_name, ',', ''),'+','')) END as clr_combine_name")
-            ->whereIn('pid.order_id',$orderIds)
-            ->whereIn('pid.pi_id',$piIds)
-            ->where('pid.mr_cat_item_mcat_id',1)
-            ->get();
+            // $import_order_colors = collect($orders)->groupBy('order_color')->map(function($q){
+            //     return collect($q)->sum('qty');
+            // });
+            // $pi_wise_order_color = collect([]);
+            // $pi_clr_order = DB::table('cm_pi_details as pid')
+            // ->leftJoin('mr_material_color as c','pid.clr_id','c.clr_id')
+            // ->leftJoin('mr_order_entry as o','pid.order_id','o.order_id')
+            // ->selectRaw("pid.id,pid.order_id,o.order_code,pid.clr_id,pid.pi_qty,o.order_delivery_date,CASE WHEN pid.clr_id = 0 THEN 'NO COLOR' ELSE CONCAT_WS(' | ',REPLACE(REPLACE(c.clr_name, ',', ''),'+',''),REPLACE(REPLACE(c.clr_addt_name, ',', ''),'+','')) END as clr_combine_name")
+            // ->whereIn('pid.order_id',$orderIds)
+            // ->whereIn('pid.pi_id',$piIds)
+            // ->where('pid.mr_cat_item_mcat_id',1)
+            // ->get();
 
 
             $order_store_received = DB::table('mbm_store_inventory.fabric_color_rolls')
@@ -82,45 +83,45 @@ class PackingController extends Controller
             ->get()
             ->keyBy('order_color');
 
-            if(collect($pi_clr_order)->where('clr_id',0)->count() > 0)
-            {
-                $pi_size_clr_order = DB::table('cm_pi_details as pid')
-                ->leftJoin('cm_pi_size_details as cs','pid.id','cs.cm_pi_details_id')
-                ->leftJoin('mr_material_color as c','cs.clr_id','c.clr_id')
-                ->leftJoin('mr_order_entry as o','pid.order_id','o.order_id')
-                ->selectRaw("pid.id,pid.order_id,o.order_code,cs.clr_id,cs.pi_qty,o.order_delivery_date,CASE WHEN cs.clr_id = 0 THEN 'NO COLOR' ELSE CONCAT_WS(' | ',REPLACE(REPLACE(c.clr_name, ',', ''),'+',''),REPLACE(REPLACE(c.clr_addt_name, ',', ''),'+','')) END as clr_combine_name")
-                ->whereIn('pid.order_id',$orderIds)
-                ->whereIn('pid.pi_id',$piIds)
-                ->where('pid.mr_cat_item_mcat_id',1)
-                ->get()->groupBy('id');
+            // if(collect($pi_clr_order)->where('clr_id',0)->count() > 0)
+            // {
+            //     $pi_size_clr_order = DB::table('cm_pi_details as pid')
+            //     ->leftJoin('cm_pi_size_details as cs','pid.id','cs.cm_pi_details_id')
+            //     ->leftJoin('mr_material_color as c','cs.clr_id','c.clr_id')
+            //     ->leftJoin('mr_order_entry as o','pid.order_id','o.order_id')
+            //     ->selectRaw("pid.id,pid.order_id,o.order_code,cs.clr_id,cs.pi_qty,o.order_delivery_date,CASE WHEN cs.clr_id = 0 THEN 'NO COLOR' ELSE CONCAT_WS(' | ',REPLACE(REPLACE(c.clr_name, ',', ''),'+',''),REPLACE(REPLACE(c.clr_addt_name, ',', ''),'+','')) END as clr_combine_name")
+            //     ->whereIn('pid.order_id',$orderIds)
+            //     ->whereIn('pid.pi_id',$piIds)
+            //     ->where('pid.mr_cat_item_mcat_id',1)
+            //     ->get()->groupBy('id');
 
-                if(count($pi_size_clr_order) > 0)
-                {
-                    foreach ($pi_clr_order as $pi_order) {
-                        if($pi_order->clr_id == 0)
-                        {
-                            if(isset($pi_size_clr_order[$pi_order->id]))
-                            {
-                                foreach ($pi_size_clr_order[$pi_order->id] as $size_clr) {
-                                    $pi_wise_order_color = collect($pi_wise_order_color)->merge([$size_clr]);
-                                }
-                            }
+            //     if(count($pi_size_clr_order) > 0)
+            //     {
+            //         foreach ($pi_clr_order as $pi_order) {
+            //             if($pi_order->clr_id == 0)
+            //             {
+            //                 if(isset($pi_size_clr_order[$pi_order->id]))
+            //                 {
+            //                     foreach ($pi_size_clr_order[$pi_order->id] as $size_clr) {
+            //                         $pi_wise_order_color = collect($pi_wise_order_color)->merge([$size_clr]);
+            //                     }
+            //                 }
 
-                        }else{
-                            $pi_wise_order_color = collect($pi_wise_order_color)->merge([$pi_order]);
-                        }
-                    }
-                }
-            }else{
-                $pi_wise_order_color = collect($pi_wise_order_color)->merge([$pi_clr_order]);
-            }
+            //             }else{
+            //                 $pi_wise_order_color = collect($pi_wise_order_color)->merge([$pi_order]);
+            //             }
+            //         }
+            //     }
+            // }else{
+            //     $pi_wise_order_color = collect($pi_wise_order_color)->merge([$pi_clr_order]);
+            // }
 
-            $data['pi_clr_order']  = collect($pi_wise_order_color)->groupBy('clr_id')->map(function($q) use ($import_order_colors,$order_store_received){
+            $data['pi_clr_order']  = collect($orders)->groupBy('clr_id')->map(function($q) use ($order_store_received){
                 $clr = (Object)[];
                 $clr->clr_id = $q->first()->clr_id;
                 $clr->clr_name = $q->first()->clr_combine_name;
-                $clr->orders = $q->map(function($o) use ($import_order_colors,$order_store_received){
-                    $o->import_qty = isset($import_order_colors[$o->order_id.'_'.$o->clr_id]) ? $import_order_colors[$o->order_id.'_'.$o->clr_id] : 0;
+                $clr->orders = $q->map(function($o) use ($order_store_received){
+                    $o->import_qty = $o->qty;
                     $o->received_qty = isset($order_store_received[$o->order_id.'_'.$o->clr_id]) ? $order_store_received[$o->order_id.'_'.$o->clr_id]->qty : 0;
                     $o->remaining_qty = $o->import_qty - $o->received_qty > 0 ? ($o->import_qty - $o->received_qty) : 0;
                     return $o;
@@ -165,7 +166,7 @@ class PackingController extends Controller
                     'total_inv_mtr' => collect($value['rolls'])->sum('inv_mtr'),
                     'created_by' => $user_id,
                     'updated_by' => $user_id,
-                    'order_color' => json_encode($value['pi_colors'])
+                    'order_color' => isset($value['pi_colors']) ? json_encode($value['pi_colors']) : null
                 ]);
                 if($color)
                 {

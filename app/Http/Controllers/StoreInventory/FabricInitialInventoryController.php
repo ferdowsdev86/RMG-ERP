@@ -414,8 +414,8 @@ class FabricInitialInventoryController extends Controller
                         if($gateIn->import_master_id)
                         {
                             $orders = DB::table('mbmcomm.import_child_pi as icp')
-                            ->join('mbmcomm.import_child as ic', 'icp.import_child_id', 'ic.id')
-                            ->join('mr_order_entry as o', 'icp.order_id', 'o.order_id')
+                            ->leftJoin('mbmcomm.import_child as ic', 'icp.import_child_id', 'ic.id')
+                            ->leftJoin('mr_order_entry as o', 'icp.order_id', 'o.order_id')
                             ->where('ic.import_id',  $gateIn->import_master_id)
                             ->selectRaw("icp.order_id,o.order_code,ic.cm_pi_master_id as pi_id,icp.clr_id,SUM(icp.qty) as import_qty,CONCAT_WS('_',icp.order_id,icp.clr_id) as order_color")
                             ->groupBy('icp.order_id','icp.clr_id')
@@ -425,10 +425,10 @@ class FabricInitialInventoryController extends Controller
 
                         }else{
                             $orders = DB::table('mbm_store_inventory.direct_gate_in_child as dgi')
-                            ->join('cm_pi_master as pi','dgi.pi_id','pi.id')
-                            ->join('cm_pi_details as pd','pi.id','pd.pi_id')
-                            ->join('mr_order_entry as o', 'pd.order_id', 'o.order_id')
-                            ->where('dgi.gate_in_id',$request->id)
+                            ->leftJoin('cm_pi_master as pi','dgi.pi_id','pi.id')
+                            ->leftJoin('cm_pi_details as pd','pi.id','pd.pi_id')
+                            ->leftJoin('mr_order_entry as o', 'pd.order_id', 'o.order_id')
+                            ->where('dgi.gate_in_id',$request->gi_id)
                             ->selectRaw("pd.order_id,o.order_code,dgi.pi_id,pd.clr_id,SUM(pd.pi_qty) as import_qty,CONCAT_WS('_',pd.order_id,pd.clr_id) as order_color")
                             ->groupBy('pd.order_id','pd.clr_id')
                             ->orderBy('o.order_delivery_date','asc')
@@ -457,7 +457,6 @@ class FabricInitialInventoryController extends Controller
                                 return response()->json($data);
                             }
                         }
-
                         $currentIndex = array_key_first($orderData);
                         $lastIndex = array_key_last($orderData);
                     }

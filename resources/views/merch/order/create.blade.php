@@ -601,7 +601,7 @@
 		exMaxDate.setDate(exMaxDate.getDate() - 21);
 		let maxPcd = moment(exMaxDate).format("YYYY-MM-DD");
 		let exMinDate = new Date(date);
-		exMinDate.setDate(exMinDate.getDate() - 75);
+		exMinDate.setDate(exMinDate.getDate() - 60);
 		let minPcd = moment(exMinDate).format("YYYY-MM-DD");
 		let cMy = moment(new Date(date)).format("YYYY-MM");
 		let pd = subtractMonths(new Date(date), 1);

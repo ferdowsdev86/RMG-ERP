@@ -700,10 +700,11 @@ class POController extends Controller
                 "clr_id"
             );
             $getCountry = collect(country_by_id())->pluck("cnt_name", "cnt_id");
+            $getUnit = unit_by_id();
             $getBuyer = buyer_by_id();
             $getPort = port_by_id();
             $getSeason = season_by_id();
-            return view("merch.po.create", compact("input","order","getSizeGroup","sizeValue","totalPoQty","polist","getColor","getCountry","getBuyer","getPort","getSeason","orderOtherCosting"));
+            return view("merch.po.create", compact("input","order","getSizeGroup","sizeValue","totalPoQty","polist","getColor","getCountry","getBuyer","getPort","getSeason","orderOtherCosting", "getUnit"));
         } catch (\Exception $e) {
             $bug = $e->getMessage();
             toastr()->error($bug);
@@ -726,9 +727,15 @@ class POController extends Controller
         DB::beginTransaction();
         try {
             $getOrd = DB::table('mr_order_entry')
-            ->select('order_id', 'mr_buyer_b_id', 'order_qty')
+            ->select('order_id', 'mr_buyer_b_id', 'order_qty', 'pcd')
             ->where('order_id', $input['order_id'])
             ->first();
+            $poPcdSet = date('Y-m-d', strtotime('+21 days', strtotime($getOrd->pcd)));
+            if($input['po_ex_fty'] != null && $poPcdSet > $input['po_ex_fty']){
+                $data['message'] = "PO No - ".$input['po_no'].", PO Ex-factory date(".$input['po_ex_fty'].") PCD date (".$getOrd->pcd.") must be at least 21 days(".$poPcdSet.")";
+                return $data; 
+            }
+            
             // PO create
             if((int)$getOrd->mr_buyer_b_id == 49 || (int)$getOrd->mr_buyer_b_id == 68 ){
                 $getPo = PurchaseOrder::getPOCheckOrderUniqueWiseExists($input);

@@ -634,7 +634,7 @@ class ReportBuilderController extends Controller
                 ->whereIn('dgic.gate_in_id', $dirGateIn)
                 ->select('cpd.id as cm_pi_details_id', 'cpd.order_id', 'cpd.garments_qty as qty',
                     DB::raw('COALESCE(cpsd.clr_id, cpd.clr_id) as clr_id'), 
-                    'cpd.consumption', 'cpd.mr_cat_item_id as item_id', 'cpd.pi_id', 'cpd.pi_qty', DB::raw("CONCAT_WS('-',cpd.order_id, COALESCE(cpsd.clr_id, cpd.clr_id)) as group_key"), 'bm.lc_number', 'bm.file_id')
+                    'cpd.consumption', 'cpd.mr_cat_item_id as item_id', 'cpd.pi_id', DB::raw('COALESCE(cpsd.pi_qty, cpd.pi_qty) as pi_qty'), DB::raw("CONCAT_WS('-',cpd.order_id, COALESCE(cpsd.clr_id, cpd.clr_id)) as group_key"), 'bm.lc_number', 'bm.file_id')
                 ->groupBy(DB::raw('COALESCE(cpsd.id, cpd.id)'))
                 ->get()
                 ->toArray();

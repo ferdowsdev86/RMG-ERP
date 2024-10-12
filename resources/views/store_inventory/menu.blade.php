@@ -60,8 +60,8 @@
                         href="{{ url('store_inventory/requisition/requisition-operation') }}"><i class="las la-folder-plus"></i> List</a></li>
                 @endif
                 @if($user->can('Store Inventory Relaxation'))
-                <!-- <li class="@if($segment2 == 'requisition' && $segment3 == 'relaxation') active @endif"><a
-                        href="{{ url('store_inventory/requisition/relaxation') }}"><i class="las la-list-ol"></i> Relaxation</a></li> -->
+                <li class="@if($segment2 == 'requisition' && $segment3 == 'relaxation') active @endif"><a
+                        href="{{ url('store_inventory/requisition/relaxation') }}"><i class="las la-list-ol"></i> Relaxation</a></li>
                 @endif
                 @if($user->can('Sub Store Requisition'))
                 <li class="@if($segment2 == 'requisition' && $segment3 == 'sub-store') active @endif"><a

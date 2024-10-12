@@ -323,23 +323,23 @@
                                                         
                                                         <td>{{ roll.cutting_selected }}</td>
                                                         <td>{{ roll.roll }}</td>
-                                                        <td>{{ details.roll_details[roll.roll].sup_roll_no }}</td>
+                                                        <td>{{ roll.sup_roll_no }}</td>
                                                         <td>{{ roll.remaining_qty }}</td>
                                                         <td>{{ roll.shrinkage_group }}</td>
                                                         <td>{{ roll.fab_width }}</td>
                                                         <td>{{ roll.shade }}</td>
-                                                        <td>Inventory</td>
+                                                        <td>{{ roll.relaxation_status == '2'?'Already Issued for Relaxation':'Inventory' }}</td>
                                                     </tr>
                                                     <tr v-for="roll in details.stock_roll">
                                                         
                                                         <td>{{ roll.roll }}</td>
-                                                        <td>{{ details.roll_details[roll.roll].sup_roll_no }}</td>
+                                                        <td>{{ roll.sup_roll_no }}</td>
                                                         <td>{{ roll.remaining_qty }}</td>
                                                         <td>{{ roll.shrinkage_group }}</td>
                                                         <td>{{ roll.fab_width }}</td>
                                                         <td>{{ roll.shade }}</td>
                                                         <td>{{ roll.cutting_selected }}</td>
-                                                        <td>Stock</td>
+                                                        <td>{{ roll.relaxation_status == '2'?'Already Issued for Relaxation':'Stock' }}</td>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -393,18 +393,20 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr v-for="roll in roll_info.data">
-                                            <td>
-                                                <input type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.id" style="width:20px; height: 20px;" @change="onChangeCheckRoll('single')">
-                                            </td>
-                                            <td>{{ roll.roll }}</td>
-                                            <td>{{ roll.shrinkage_group }}</td>
-                                            <td>{{ roll.fab_width }}</td>
-                                            <td>{{ roll.shade }}</td>
-                                            <td>{{ roll.qty }}</td>
-                                            <td>{{ roll.remaining_qty }}</td>
-                                            <td>{{ roll.cutting_selected }}</td>
-                                        </tr>
+                                        <template v-for="roll in roll_info.data">
+                                            <tr :class="roll.relaxation_status == '2'?'table-warning':''">
+                                                <td>
+                                                    <input type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.id" style="width:20px; height: 20px;" @change="onChangeCheckRoll('single')">
+                                                </td>
+                                                <td>{{ roll.roll }}</td>
+                                                <td>{{ roll.shrinkage_group }}</td>
+                                                <td>{{ roll.fab_width }}</td>
+                                                <td>{{ roll.shade }}</td>
+                                                <td>{{ roll.qty }}</td>
+                                                <td>{{ roll.remaining_qty }}</td>
+                                                <td>{{ roll.cutting_selected }} {{ roll.relaxation_status == '2'?' - relaxation':''}}</td>
+                                            </tr>
+                                        </template>
                                         <tr v-if="roll_info.data.length === 0">
                                             <td colspan="8" class="text-center">No roll found!</td>
                                         </tr>

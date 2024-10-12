@@ -310,7 +310,8 @@ class FabricInitialInventoryController extends Controller
         $data['colors'] = $colors;
 
         $import_order_colors = collect($orders)->whereNotNull('import_id')->groupBy('order_color')->map(function($q){
-            return $q->import_id ? collect($q)->sum('qty') : 0;
+
+            return collect($q)->sum('qty');
         });
 
         $pi_wise_order_color = collect([]);

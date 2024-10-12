@@ -323,6 +323,8 @@ class GRNStockInController extends Controller
         // "opening_balance_date": null,
         // "opening_balance_time": null
 
+        $date = date('Y-m-d', (strtotime('-1 day', strtotime(date('Y-m-d')))));
+
         $arr = GoodsReceivedNote::with([
             'relPurchaseOrder',
             'relGoodsReceivedItems',
@@ -333,7 +335,7 @@ class GRNStockInController extends Controller
         })
         ->where('grn_status', 1)
         ->whereNull('grn_expense_entry')
-        ->whereDate('grn_date', date('Y-m-d'))
+        ->whereDate('grn_date', $date)
         ->get();
 
         $qry = [];

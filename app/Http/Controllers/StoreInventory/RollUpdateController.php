@@ -548,7 +548,7 @@ class RollUpdateController extends Controller
 
             // Remove trailing commas from $giInIds and retrieve rolls
             $rolls = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
-                ->select('fcr.id as fab_id', 'fcr.unit_id', 'fcr.gi_id as gate_in_id', 'fcr.gi_details_id', 'fcr.inspection_result_id as inspection_id', 'fcr.sup_roll_no', 'fcr.roll_no', 'fcr.shrinkage_group', 'fcr.shade', 'fcr.remarks', 'fcr.aw_clr_id', 'fcr.aw_clr_name', 'fcr.aw_clr_addt_name', 'fcr.inv_width', 'fcr.inv_yds', 'fcr.stl_id', 'fcr.order_id', 'fcr.po_id', 'fcr.art_id', 'fcr.lot_no', 'fcr.group_name','fcr.act_width',
+                ->select('fcr.id as fab_id', 'fcr.unit_id', 'fcr.gi_id as gate_in_id', 'fcr.gi_details_id', 'fcr.inspection_result_id as inspection_id', 'fcr.sup_roll_no', 'fcr.roll_no', 'fcr.shrinkage_group', 'fcr.shade', 'fcr.remarks', 'fcr.aw_clr_id', 'fcr.aw_clr_name', 'fcr.aw_clr_addt_name', 'fcr.inv_width', 'fcr.inv_yds', 'fcr.stl_id', 'fcr.order_id', 'fcr.po_id', 'fcr.art_id', 'fcr.lot_no', 'fcr.group_name','fcr.act_width','fcr.relaxation_status',
                     'fcr.act_yds', 'fcr.avg_shrinkage_length', 'fcr.avg_shrinkage_width',
                     DB::raw("CONCAT(aw_clr_name, '-', IFNULL (aw_clr_addt_name, '')) as color_name")
                 )
@@ -723,6 +723,12 @@ class RollUpdateController extends Controller
                 $roll->full_color = $roll->color_filter.$addColorName;
                 $roll->act_width = ($roll->act_width == '' || $roll->act_width == null)?null:$roll->act_width;
                 $roll->width_filter = $roll->act_width ?? '(Blank)';
+                $roll->relaxation = '';
+                if($roll->relaxation_status == 1){
+                    $roll->relaxation = 'requested for relaxation';
+                }elseif($roll->relaxation_status == 2){
+                    $roll->relaxation = 'issued for relaxation';
+                }
                 
                 $order = $orderPoData->get($roll->order_id, '');
                 $roll->clr_code = $roll->aw_clr_name;

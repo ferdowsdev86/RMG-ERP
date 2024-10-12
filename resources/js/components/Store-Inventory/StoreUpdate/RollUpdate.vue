@@ -27,7 +27,7 @@
                     </div>
                     <div class="col-sm-4 pl-0 pb-0" v-if="base_result.colorList && base_result.colorList.length > 0">
                         <div class="form-group has-float-label has-required">
-                            <v-select v-model="search.colors" multiple @input="onChangeSearch()" :options="base_result.colorList" label="label" :reduce="(clr) =>clr.value" id="clr_id" placeholder="Search Color ...">
+                            <v-select v-model="search.colors" multiple @input="getAllRolls()" :options="base_result.colorList" label="label" :reduce="(clr) =>clr.value" id="clr_id" placeholder="Search Color ...">
                                 <template slot="no-options">
                                     Type to search color ...
                                 </template>
@@ -223,16 +223,23 @@
             <div class="panel panel-info border-panel">
                 <div class="panel-heading">
                     <div class="row">
-                        <div class="col">
+                        <div class="col-2">
                             Details
                         </div>
-                        <div class="col text-center">
+                        <div class="col-4 p-0">
+                            <ul class="color-bar m-0 pl-0 pr-0">
+                                <li><span class="color-label bg-default border-1"></span><span class="lib-label"> Not&nbsp;Approved </span></li>
+                                <li><span class="color-label color-success"></span><span class="lib-label"> Approved</span></li>
+                                <li><span class="color-label color-warning"></span><span class="lib-label"> Relaxation</span></li>
+                            </ul>
+                        </div>
+                        <div class="col-2 text-center">
                             <b class="text-success">Total Rolls: {{ result.rolls.length }}, Total yds: {{ total_filter_yds }}</b>
                         </div>
-                        <div class="col text-center" >
+                        <div class="col-3 text-center" >
                             <b class="text-red">Selected Rolls: {{ roll_ids.length }}, Total selected yds: {{ total_selected_yds }}</b>
                         </div>
-                        <div class="col text-right pa-7">
+                        <div class="col-1 text-right pa-7">
                             <button v-if="roll_ids.length > 0" type="button" class="btn btn-sm btn-outline-success" @click="approvedUpdate"> <i class="fa fa-check"></i> Approved</button>
                         </div>
                     </div>
@@ -247,24 +254,24 @@
                                             <input type="checkbox" id="check_all" v-model="isCheckAll" style="width:20px; height: 20px;" @click="checkAll($event)">
                                         </th>
                                         
-                                        <th class="vertical-align" width="120">
+                                        <th nowrap class="vertical-align" width="120">
                                             <!-- <v-select v-model="search.rolls" @input="onChangeSearch()" multiple :options="result.rollList" :reduce="item=>item" id="factory_rolls" placeholder="Roll"></v-select> -->
                                             <b :class="search.rolls != null && search.rolls.length > 0?'text-success':'text-default'">
                                                 Roll
                                                 <i @click="toggleFilterModal('rolls', result.rollList, $event)" class="las la-filter f-16"></i>
                                             </b>
                                         </th>
-                                        <th class="vertical-align" width="80">
+                                        <th nowrap class="vertical-align" width="80">
                                             Sup&nbsp;Roll
                                         </th>
-                                        <th class="vertical-align" width="120">
+                                        <th nowrap class="vertical-align" width="120">
                                             <!-- <v-select v-model="search.orders" @input="onChangeSearch()" multiple :options="result.orderList" :reduce="item=>item" id="orders" placeholder="Order"></v-select> -->
                                             <b :class="search.orders != null && search.orders.length > 0?'text-success':'text-default'">
                                                 Order
                                                 <i @click="toggleFilterModal('orders', result.orderList, $event)" class="las la-filter f-16"></i>
                                             </b>
                                         </th>
-                                        <th class="vertical-align" width="110">
+                                        <th nowrap class="vertical-align" width="110">
                                             <!-- <v-select v-model="search.shrinkages" @input="onChangeSearch()" multiple :options="result.shrinkageList" :reduce="item=>item" id="shrinkages" placeholder="Shrinkage"></v-select> -->
                                             
                                             <b :class="search.shrinkages != null && search.shrinkages.length > 0?'text-success':'text-default'">
@@ -272,7 +279,7 @@
                                                 <i @click="toggleFilterModal('shrinkages', result.shrinkageList, $event)" class="las la-filter f-16"></i>
                                             </b>
                                         </th>
-                                        <th class="vertical-align" width="100">
+                                        <th nowrap class="vertical-align" width="100">
                                             <!-- <v-select v-model="search.shades" @input="onChangeSearch()" multiple :options="result.shadeList" :reduce="item=>item" id="shades" placeholder="Shade"></v-select> -->
                                             
                                             <b :class="search.shades != null && search.shades.length > 0?'text-success':'text-default'">
@@ -280,10 +287,10 @@
                                                 <i @click="toggleFilterModal('shades', result.shadeList, $event)" class="las la-filter f-16"></i>
                                             </b>
                                         </th>
-                                        <th class="vertical-align" width="50">Yds</th>
-                                        <th class="vertical-align" width="80">B/Width</th>
+                                        <th nowrap class="vertical-align" width="50">Yds</th>
+                                        <th nowrap class="vertical-align" width="80">B/Width</th>
                                         <!-- <th class="vertical-align" width="80">C/Width</th> -->
-                                        <th class="vertical-align" width="100">
+                                        <th nowrap class="vertical-align" width="100">
                                             <!-- <v-select v-model="search.widths" multiple @input="onChangeSearch()" :options="result.widthList" label="label" :reduce="(wid) =>wid.value" id="widths" placeholder="A/Width"></v-select> -->
                                             
                                             <b :class="search.widths != null && search.widths.length > 0?'text-success':'text-default'">
@@ -292,11 +299,11 @@
                                             </b>
                                         </th>
                                         <!-- <th class="vertical-align" width="150">Color</th> -->
-                                        <th class="vertical-align" width="180">
+                                        <th nowrap class="vertical-align" width="220">
                                             <v-select v-model="search.child_colors" multiple @input="onChangeSearch()" :options="result.colorList" label="label" :reduce="(clr) =>clr.value" id="child_clr_id" placeholder="Color"></v-select>
                                         </th>
                                         <th class="vertical-align" width="80">Article</th>
-                                        <th class="vertical-align" width="100">
+                                        <th nowrap class="vertical-align" width="100">
                                             <!-- <v-select v-model="search.groups" @input="onChangeSearch()" multiple :options="result.groupList" :reduce="item=>item" id="groups" placeholder="Group"></v-select> -->
                                             
                                             <b :class="search.groups != null && search.groups.length > 0?'text-success':'text-default'">
@@ -304,7 +311,7 @@
                                                 <i @click="toggleFilterModal('groups', result.groupList, $event)" class="las la-filter f-16"></i>
                                             </b>
                                         </th>
-                                        <th class="vertical-align" width="100">
+                                        <th nowrap class="vertical-align" width="100">
                                             <!-- <v-select v-model="search.approved" @input="onChangeSearch()" multiple :options="result.approvalList" :reduce="item=>item" id="approved" placeholder="Approved"></v-select> -->
                                             
                                             <b :class="search.approved != null && search.approved.length > 0?'text-success':'text-default'">
@@ -312,9 +319,9 @@
                                                 <i @click="toggleFilterModal('approved', result.approvalList, $event)" class="las la-filter f-16"></i>
                                             </b>
                                         </th>
-                                        <th class="vertical-align" width="80">A/W&nbsp;Shrin<br> % Length</th>
-                                        <th class="vertical-align" width="80">A/W&nbsp;Shrin<br> % Width</th>
-                                        <th class="vertical-align" width="150">
+                                        <th nowrap class="vertical-align" width="80">A/W&nbsp;Shrin<br> % Length</th>
+                                        <th nowrap class="vertical-align" width="80">A/W&nbsp;Shrin<br> % Width</th>
+                                        <th nowrap class="vertical-align" width="150">
                                             <!-- <v-select v-model="search.remarks" @input="onChangeSearch()" multiple :options="result.remarksList" :reduce="item=>item" id="remarks" placeholder="Remarks"></v-select> -->
                                             
                                             <b :class="search.remarks != null && search.remarks.length > 0?'text-success':'text-default'">
@@ -327,7 +334,7 @@
                                 </thead>
                                 <tbody class="xyz-body">
                                     <template v-if="result.rolls && result.rolls.length > 0" v-for="(roll, r) in result.rolls">
-                                        <tr :class="roll.is_bin == 'Yes'?'table-success':''">
+                                        <tr :class="roll.relaxation_status == '2'?'table-warning':roll.is_bin == 'Yes'?'table-success':''">
                                             <td class="text-center">
                                                 <input v-if="roll.is_bin === 'No'" type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.roll_no" @change="onChangeRoll($event, roll)" style="width:20px; height: 20px;">
                                             </td>
@@ -583,17 +590,6 @@
         computed: {
             filteredOptions() {
               let options = [];
-
-              // if (this.filterColumn === "orderId") {
-              //   options = [...new Set(this.items.map(item => item.orderId))];
-              // } else if (this.filterColumn === "customerId") {
-              //   options = [...new Set(this.items.map(item => item.customerId))];
-              // } else if (this.filterColumn === "freight") {
-              //   options = [...new Set(this.items.map(item => item.freight))];
-              // } else if (this.filterColumn === "orderDate") {
-              //   options = [...new Set(this.items.map(item => item.orderDate))];
-              // }
-
               const searchQuery = this.filter_modal.search.toLowerCase();
               return this.filter_modal.items.filter(option => option.item.toString().toLowerCase().includes(searchQuery));
             },
@@ -608,16 +604,6 @@
 
             },
             total_filter_yds() {
-                // if (typeof this.result.rolls !== 'undefined' && this.result.rolls.length > 0) {
-                //     return this.result.rolls.reduce((yds, val) => {
-                //         if (val.is_bin === 'No') {
-                //             yds += parseFloat(val.act_yds) || 0;  // Ensure act_yds is a number
-                //         }
-                //         return yds; // Always return yds
-                //     }, 0).toFixed(2);
-                // } else {
-                //     return '0.00';
-                // }
                 if (typeof this.result.rolls !== 'undefined' && this.result.rolls.length > 0) {
                     return this.result.rolls.reduce((yds, val) => {
                         yds += parseFloat(val.act_yds) || 0;  // Ensure act_yds is a number
@@ -711,6 +697,7 @@
                         this.resultFlag = true;
                         if(response.data.type === 'success'){
                             this.disableGetRollBtn = false;
+                            this.roll_ids = [];
                             this.base_result = response.data.values;
                             this.shrinkage_sheet = response.data.shrinkage_sheet;
                             this.pi_info = response.data.pi_info;
@@ -825,7 +812,7 @@
                         $.notify(response.data.message, response.data.type);
                         if(response.data.type == 'success'){
                             this.rolls = [];
-                            this.roll_ids = [];
+                            // this.roll_ids = [];
                             this.getAllRolls();
                         }
                     })
@@ -1205,5 +1192,15 @@
 
     .filter-option label{
         margin-bottom: 0px;
+    }
+    .color-success{
+        background:#c7eed8;
+        color: #fff;
+        border-color: #98dfb6;
+    }
+    .color-warning{
+        background:#ffed4a;
+        color: #fff;
+        border-color: #ffed4a;
     }
 </style>

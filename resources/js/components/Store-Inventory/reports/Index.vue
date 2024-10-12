@@ -190,7 +190,7 @@
                             </div>
                             <div
                                 class="form-group has-float-label select-search-group"
-                                v-if="this.fields.report_type == 'erp_stock'"
+                                v-if="this.fields.report_type == 'erp_stock' || this.fields.report_type == 'erp_received'"
                             >
                                 <v-select
                                     v-model="fields.category"
@@ -259,7 +259,7 @@
                                 </v-select>
                                 <label for="article_id">Article no.</label>
                             </div>
-                            <div class="form-group has-float-label select-search-group" v-if="['erp_issue','erp_received','direct_issue','direct_received'].includes(fields.report_type)">
+                            <div class="form-group has-float-label select-search-group" v-if="['erp_issue','direct_issue','direct_received'].includes(fields.report_type)">
                                 <v-select
                                     v-model="fields.items"
                                     :options="items"

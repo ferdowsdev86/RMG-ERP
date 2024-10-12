@@ -2218,7 +2218,7 @@
                                                         <i class="las la-print"></i>
                                                     </button>
 
-                                                    <a :href="urldata" target="_blank"
+                                                    <button @click="downloadERPOracleExcel()" target="_blank"
                                                         type="button"
                                                         class="btn btn-sm btn-success hidden-print"
                                                         data-toggle="tooltip"
@@ -2228,7 +2228,7 @@
                                                         style="font-size: 14px"
                                                     >
                                                         <i class="fa fa-file-excel-o"></i>
-                                                    </a>
+                                                    </button>
                                         </div>
                                         <div class="col-sm-6 report-title w-100 text-center" style="width: 50%; float: left;">
                                             <h4 style="
@@ -2253,7 +2253,7 @@
                                     </div>
                                 </div>
                                 <div class="report-section-fixed" v-on:scroll="onScroll">
-                                    <table class="table table-bordered" style="width:100%;margin:0 !important;">
+                                    <table class="table table-bordered" border="1" style="width:100%;margin:0 !important;">
                                         <thead>
                                             <tr>
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>SL</b></td>
@@ -4787,6 +4787,18 @@ export default {
                 encodeURIComponent($("#printarea").html());
             location.href = url;
             return false;
+        },
+
+        downloadERPOracleExcel()
+        {
+            var myBlob =  new Blob( [$("#printExportMonitoringArea").html()] , {type:'application/vnd.ms-excel'});
+            var url = window.URL.createObjectURL(myBlob);
+            var a = document.createElement("a");
+            document.body.appendChild(a);
+            a.href = url;
+            a.download = "erp-oracle-exportmonitoring-report.xls";
+            a.click();
+            setTimeout(function() {window.URL.revokeObjectURL(url);},0);
         },
 
         calculateTotalCartons(data) {

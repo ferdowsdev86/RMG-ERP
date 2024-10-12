@@ -3115,19 +3115,20 @@ class ReportBuilderController extends Controller
         $hs_codes = DB::table('mbmcomm.garment_hs_code')->select('id','hs_code')->get();
 
         $buyers = DB::table('mr_buyer')->pluck('b_name','b_id')->toArray();
-        $files = DB::table('cm_file')->select('file_no','id','hr_unit')->get()->keyBy('id');
+        // $files = DB::table('cm_file')->select('file_no','id','hr_unit')->get()->keyBy('id');
         $banks = DB::table('bank')->where('type',1)->pluck('short_code','id')->toArray();
         $units = DB::table('hr_unit')->pluck('hr_unit_short_name','hr_unit_id')->toArray();
         $shipping_modes = DB::table('mbmcomm.setup_shipping_mode')->pluck('shipping_mode_name','id')->toArray();
         $shipping_companies = DB::table('mbmcomm.setup_shipping_company_name')->pluck('ship_company_name','id')->toArray();
 
         $exports = DB::table('mbmcomm.export_master as e')
+            ->leftJoin('cm_file as f', 'e.file_id', '=', 'f.id')
             ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
             ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
             ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
             ->leftJoin('mbmcomm.setup_export_hub_name as h', 'e.hub_id', '=', 'h.id')
             ->leftJoin('mbmcomm.cm_bank_advice_child as ba', 'e.id', '=', 'ba.export_master_id')
-            ->select('e.id','e.file_id','e.buyer_id','e.ship_mode_id','e.shipping_company_id',
+            ->select('e.id','f.file_no','f.hr_unit as unit_id','e.buyer_id','e.ship_mode_id','e.shipping_company_id',
            'e.invoice_no','e.exp_no',DB::raw("COALESCE(s.lc_open_bank_id,elc.lean_bank_id) as bank_id"),'e.elc_no',
             'e.item','e.garment_description','e.fabric_description',
             DB::raw("(REPLACE(FORMAT(e.total_invoice_value,2),',','')) as value"),
@@ -3215,16 +3216,16 @@ class ReportBuilderController extends Controller
                 }
             }
             $exports = collect($exports->orderBy('e.id','asc')
-            ->get())->map(function($p) use ($exp_po,$hs_codes,$buyers,$files,$banks,$units,$shipping_modes,$shipping_companies){
+            ->get())->map(function($p) use ($exp_po,$hs_codes,$buyers,$banks,$units,$shipping_modes,$shipping_companies){
                     $po_list = isset($exp_po[$p->id]) ?  $exp_po[$p->id] : [];
                     $p->hs_code = "";
                     $p->gross_weight = 0;
                     $p->net_weight = 0;
                     $p->cbm = 0;
-                    $p->file_no = $files[$p->file_id]->file_no ?? null;
+                    // $p->file_no = $files[$p->file_id]->file_no ?? null;
                     $p->buyer   = $buyers[$p->buyer_id] ?? null;
                     $p->bank    = $banks[$p->bank_id] ?? null;
-                    $p->unit = $units[$files[$p->file_id]->hr_unit] ?? null;
+                    $p->unit = $units[$p->unit_id] ?? null;
                     $p->shipping_mode = $shipping_modes[$p->ship_mode_id] ?? null;
                     $p->shipping_company = $shipping_companies[$p->shipping_company_id] ?? null;
                     $p->pkg = collect($po_list)->sum('carton_qty') ?? 0;

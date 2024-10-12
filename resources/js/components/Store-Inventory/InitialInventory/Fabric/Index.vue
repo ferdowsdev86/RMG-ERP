@@ -263,7 +263,7 @@
                                                                                         </div>
                                                                                     </div>
                                                                                 </div>
-                                                                                <div class="row">
+                                                                                <div class="row" v-if="parseInt(fields.packing_status) !== 2">
                                                                                     <div class="col-md-12">
                                                                                         <table class="table table-bordered table-sm" style="width:auto;margin: 0 auto;">
                                                                                             <thead>
@@ -1553,7 +1553,6 @@ export default {
 }
 table tbody td{
     height: 28px !important;
-    padding: 0 !important;
 }
 table tbody td .form-control{
     height: 25px !important;

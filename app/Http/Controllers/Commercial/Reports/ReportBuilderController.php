@@ -487,6 +487,7 @@ class ReportBuilderController extends Controller
                             <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>INVOICE VALUE (USD)</b></td>
                             <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>RDT</b></td>
                             <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>RAM (USD)</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>Rate</b></td>
                             <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>INCENTIVE (%)</b></td>
                             <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>PO NO</b></td>
                             <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>PO SHIPPED QTY</b></td>
@@ -515,6 +516,7 @@ class ReportBuilderController extends Controller
                                 <td style='text-align:right;white-space: nowrap;border:1px solid black;'>". $invoice['value'] ."</td>
                                 <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". Str::upper($invoice['rdt']) ."</td>
                                 <td style='text-align:right;white-space: nowrap;border:1px solid black;'>". ($invoice['ram'] ?? 0) ."</td>
+                                <td style='text-align:right;white-space: nowrap;border:1px solid black;'>". ($invoice['ex_rate'] ?? 0) ."</td>
                                 <td style='text-align:right;white-space: nowrap;border:1px solid black;'>". ($invoice['pct'] == 4 ? 4 : 1) ."</td>
                                 <td style='text-align:center;white-space: nowrap;border:1px solid black;'>".$invoice['po_list'][0]['po_no'] ."</td>
                                 <td style='text-align:center;white-space: nowrap;border:1px solid black;'>".$invoice['po_list'][0]['inv_qty'] ."</td>
@@ -545,6 +547,7 @@ class ReportBuilderController extends Controller
                                         <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:right;border:1px solid black;'>". $invoice['value'] ."</td>
                                         <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:center;border:1px solid black;'>". Str::upper($invoice['rdt']) ."</td>
                                         <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:right;border:1px solid black;'>". ($invoice['ram'] ?? 0) ."</td>
+                                        <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:right;border:1px solid black;'>". ($invoice['ex_rate'] ?? 0) ."</td>
                                         <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:right;border:1px solid black;'>". ($invoice['pct'] == 4 ? 4 : 1) ."</td>
                                         <td style='text-align:center;white-space: nowrap;text-align:center;border:1px solid black;'>".$po['po_no'] ."</td>
                                         <td style='text-align:center;white-space: nowrap;text-align:center;border:1px solid black;'>".$po['inv_qty'] ."</td>
@@ -580,6 +583,7 @@ class ReportBuilderController extends Controller
                                     <td style='text-align:right;white-space: nowrap;border:1px solid black;'>". $invoice['value'] ."</td>
                                     <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". Str::upper($invoice['rdt']) ."</td>
                                     <td style='text-align:right;white-space: nowrap;border:1px solid black;'>". ($invoice['ram'] ?? 0) ."</td>
+                                    <td style='text-align:right;white-space: nowrap;border:1px solid black;'>". ($invoice['ex_rate'] ?? 0) ."</td>
                                     <td style='text-align:right;white-space: nowrap;border:1px solid black;'>". ($invoice['pct'] == 4 ? 4 : 1) ."</td>
                                     <td style='text-align:center;white-space: nowrap;border:1px solid black;'></td>
                                     <td style='text-align:center;white-space: nowrap;border:1px solid black;'></td>
@@ -2901,7 +2905,8 @@ class ReportBuilderController extends Controller
             DB::raw("DATE_FORMAT(e.ex_factory_date,'%d-%b-%Y') as ex_factory_date"),
             DB::raw("DATE_FORMAT(e.vessel_sail,'%d-%b-%Y') as vessel_sail"),
             DB::raw("(REPLACE(FORMAT(IFNULL(ba.rim_value,0),2),',','')) as ram"),
-            DB::raw("DATE_FORMAT(ba.rdt,'%d-%b-%y') as rdt"),'c.incentive_type as pct'
+            DB::raw("DATE_FORMAT(ba.rdt,'%d-%b-%y') as rdt"),'c.incentive_type as pct',
+            DB::raw("(REPLACE(FORMAT(IFNULL(ba.rate,0),2),',','')) as ex_rate"),
             )
             ->whereIn('e.lc_type',[1,2])//1=Sales Contract,2=ELC
             ->when(isset($input['export_invoices']) && !empty($input['export_invoices']),function($q) use ($input){

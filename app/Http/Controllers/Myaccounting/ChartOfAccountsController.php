@@ -151,8 +151,8 @@ class ChartOfAccountsController extends Controller
             'notes' => 'required',
 
             'currency_id' => 'required',
-            'date' => 'required',
-            'time' => 'required',
+            'opening_balance_date' => 'required',
+            'opening_balance_time' => 'required',
             'unit_id'=> 'nullable'
         ]);
 

@@ -377,7 +377,7 @@
 
                                                         <p :style="['2', '3'].some(unit => fields.unit.includes(unit)) ? 'margin-top: 100px;' : 'margin-top: 50px;'" style="width:200px;border-top: 1px dashed black;margin: 0 auto;font-weight: bold;">Fabric Responsible</p>
 
-                                                        <p :style="['2', '3'].some(unit => fields.unit.includes(unit)) ? 'margin-top: 100px;' : 'margin-top: 50px;'" style="width:200px;border-top: 1px dashed black;margin: 0 auto;font-weight: bold;">Merchandiser</p>
+                                                        <p :style="['2', '3'].some(unit => fields.unit.includes(unit)) ? 'margin-top: 100px;' : 'margin-top: 50px;'" style="width:200px;border-top: 1px dashed black;margin: 0 auto;font-weight: bold;">Quality Department</p>
                                                         </div>
                                                     </td>
                                                 </tr>

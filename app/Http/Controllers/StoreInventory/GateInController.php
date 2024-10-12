@@ -498,6 +498,7 @@ class GateInController extends Controller
         }
         DB::beginTransaction();
         try {
+
             $master_data = DB::table('mbmcomm.import_master as a')
                 ->join('mbmcomm.btb_master as b', 'a.btb_master_id', 'b.id')
                 ->leftJoin('mbmcomm.import_child as c', 'a.id', 'c.import_id')
@@ -547,7 +548,7 @@ class GateInController extends Controller
                     'unit_id' => $master_data->unit_id ?? null,
                     'receiver_unit_id' => auth()->user()->unit_permissions()[0]??1,
                     // 'pi_id' => $master_data->pi_id ?? null,
-                    'package' => $master_data->package ?? null,
+                    'package' => $request->package ?? $master_data->package,
                     'inv_no' => $master_data->inv_no ?? null,
                     'inv_date' => $master_data->inv_date ?? null,
                     'delivery' => $master_data->delivery ?? null,
@@ -639,21 +640,78 @@ class GateInController extends Controller
                             if(!in_array($key,$color_keys))
                             {
                                 $color = FabricColor::create(collect($value)->except(['id','created_by','updated_by','article_id','import_master_id','rolls',
-                                "aw_clr_id","aw_clr_name","aw_clr_addt_name","aw_clr_code"])->merge([
+                                    "aw_clr_id","aw_clr_name","aw_clr_addt_name","aw_clr_code"])->merge([
                                     'gi_id' => $gate_in_id,
                                     'art_id' => $value['article_id'],
                                     'created_by' => $createdBy
                                 ])->all());
                                 if($color)
                                 {
+                                    $importOrderData = DB::table('mbmcomm.import_child_pi as icp')
+                                        ->join('mbmcomm.import_child as ic', 'icp.import_child_id', 'ic.id')
+                                        ->join('mr_order_entry as o', 'icp.order_id', 'o.order_id')
+                                        ->where('ic.import_id', $id)
+                                        ->selectRaw("icp.order_id,icp.clr_id,o.order_delivery_date,SUM(icp.qty) as import_qty, CONCAT_WS('_',icp.order_id,icp.clr_id) as order_color")
+                                        ->groupBy('icp.order_id','icp.clr_id')
+                                        ->orderBy('o.order_delivery_date','asc')
+                                        ->orderByRaw('SUM(icp.qty) asc')
+                                        ->get();
+                                    $order_store_received = DB::table('mbm_store_inventory.fabric_color_rolls')
+                                    ->whereIn('gi_order_id',collect($importOrderData)->pluck('order_id')->unique()->all())
+                                    ->selectRaw("gi_order_id,gi_clr_id,SUM(inv_yds) as received_qty,CONCAT_WS('_',gi_order_id,gi_clr_id) as order_color")
+                                    ->groupBy('gi_order_id','gi_clr_id')
+                                    ->get()
+                                    ->keyBy('order_color');
+
+                                    $orderData = collect($importOrderData)->map(function($q) use ($order_store_received){
+                                        $q->received_qty = isset($order_store_received[$q->order_color]) ? $order_store_received[$q->order_color]->received_qty : 0;
+                                        $q->remaining_qty = $q->import_qty - $q->received_qty;
+                                        return collect($q)->all();
+                                    })->where('remaining_qty','>',0)->all();
+
+                                    if(collect($orderData)->sum('remaining_qty') > 0)
+                                    {
+                                        if((collect($orderData)->sum('remaining_qty')+100) < collect($value->rolls)->sum('inv_yds'))
+                                        {
+                                            $data['type'] = 'error';
+                                            $data['message'] = $color['pm_clr_name']." total challan receivable qty ".collect($orderData)->sum('remaining_qty')." is less then total roll qty ".collect($value->rolls)->sum('inv_yds');
+                                            return $data;
+                                        }
+                                    }
+
+                                    $currentIndex = array_key_first($orderData);
+                                    $lastIndex = array_key_last($orderData);
+
                                     $supplier_rolls[$color->id] = [];
                                     $color_keys[] = $key;
                                     $count_color++;
                                     $chunk = collect($value->rolls)->chunk(50);
                                     foreach ($chunk as $n) {
+                                        // dd(collect($n)->toArray());
                                         foreach (collect($n)->toArray() as $rollInfo) {
+
+
+
                                             if(!in_array($rollInfo['sup_roll_no'].'_'.$rollInfo['inv_yds'],$supplier_rolls[$color->id]))
                                             {
+                                                $gi_order_id = $gi_clr_id = null;
+                                                if($orderData[$currentIndex]['remaining_qty'] < $rollInfo['inv_yds'])
+                                                {
+                                                    $currentIndex++;
+                                                }
+                                                if(isset($orderData[$currentIndex]))
+                                                {
+                                                    if($orderData[$currentIndex]['remaining_qty'] >= $rollInfo['inv_yds'])
+                                                    {
+                                                        $orderData[$currentIndex]['remaining_qty'] -= $rollInfo['inv_yds'];
+                                                        $gi_order_id =  $orderData[$currentIndex]['order_id'];
+                                                        $gi_clr_id =  $orderData[$currentIndex]['clr_id'];
+                                                    }
+                                                }
+                                                if ($gi_order_id === null && isset($orderData[$lastIndex])) {
+                                                    $gi_order_id = $orderData[$lastIndex]['order_id'];
+                                                    $gi_clr_id = $orderData[$lastIndex]['clr_id'];
+                                                }
                                                 $rollMonthYear = date('ym');
                                                 $maxUniqueNumber = (int)(FabricColorRoll::query()
                                                     ->where('roll_no_year_month', $rollMonthYear)
@@ -674,6 +732,8 @@ class GateInController extends Controller
                                                     'aw_clr_name' => $color->pm_clr_name,
                                                     'aw_clr_addt_name' => $color->pm_clr_addt_name,
                                                     'aw_clr_code' => $color->pm_clr_code,
+                                                    'gi_order_id' => $gi_order_id,
+                                                    'gi_clr_id' => $gi_clr_id,
                                                 ])->all();
                                                 $roll = FabricColorRoll::create($rollData);
                                                 if($roll)

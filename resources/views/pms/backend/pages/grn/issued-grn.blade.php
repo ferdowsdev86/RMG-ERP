@@ -163,7 +163,7 @@ input::placeholder {
                                                                             <td rowspan="2">
                                                                                 <select name="sub_cost_center_id[]" class="form-control sub_cost_center_id d-none"></select>
                                                                             </td>
-                                                                            <td rowspan="2" class="text-left">{{ $ldgr->item_name }}</td>
+                                                                            <td rowspan="2" class="text-left">{{ $ldgr->item_name }}</td> 
                                                                             <td>
                                                                                 <select name="dr_coa_id[]" class="form-control select2">
                                                                                 @foreach($coa as $choa)

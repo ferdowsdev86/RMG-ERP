@@ -420,7 +420,6 @@ class GRNStockInController extends Controller
 
         ///return $qry;
         
-
         return view('pms.backend.pages.grn.issued-grn', [
             'title' => "GRN List",
             'qry' => $qry,

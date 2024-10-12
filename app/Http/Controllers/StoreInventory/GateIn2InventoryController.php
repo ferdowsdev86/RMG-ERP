@@ -97,7 +97,7 @@ class GateIn2InventoryController extends Controller
             if ($request->category == 1) {
                 $now = Carbon::now()->format('Y-m-d');
                 
-                // DB::enableQueryLog();
+                DB::enableQueryLog();
                 $data = DB::table("mbm_store_inventory.fabric_color_rolls as f")
                             ->select(
                                 "gi.package",
@@ -145,7 +145,6 @@ class GateIn2InventoryController extends Controller
                 }
 
                 $data = $data->get();
-                // dd($data);
 
                 $maxDate = [];
                 $data->groupBy('gi_id')->map(function ($grp, $key) use (&$maxDate) {
@@ -729,6 +728,164 @@ class GateIn2InventoryController extends Controller
         } catch (Exception $e) {
             return response()->json(['type' => 'error', 'message' => $e->getMessage()], 400);
         }
+    }
+
+    public function fixNow(Request $request)
+    {
+        try {
+            if (!$request->has('unit')) {
+                throw new UserDisplayableException("Unit required");
+            }
+
+            if (!$request->has('category')) {
+                throw new UserDisplayableException("Category required");
+            }
+
+            $orderCode = json_decode($request->search, true)['order_code'];
+            if ($orderCode == '' || is_null($orderCode) || $orderCode == 'null') {
+                throw new UserDisplayableException("Order Code required!");
+            }
+
+            $invQuery = DB::table("mbm_store_inventory.st_inventory as i")
+                            ->select('i.sup_id', 'p.id as pi_id', 'f.sup_roll_no', 'i.roll', 'i.order_id', 'i.clr_id', 'i.art_id', 'o.order_code', 'f.aw_clr_name', 'f.aw_clr_addt_name', 'a.art_name', 'i.qty', 'i.remaining_qty', DB::raw("CONCAT_WS('-', i.order_id, i.clr_id, i.art_id) as grp_key"))
+                            ->leftJoin('mr_order_entry as o', 'o.order_id', 'i.order_id')
+                            ->leftJoin('mr_article as a', 'a.id', 'i.art_id')
+                            ->leftJoin('mbm_store_inventory.fabric_color_rolls as f', 'f.roll_no', 'i.roll')
+                            ->leftJoin('cm_pi_details as pd', 'pd.id', 'i.pi_details_id')
+                            ->leftJoin('cm_pi_master as p', 'p.id', 'pd.pi_id')
+                            ->where('o.order_code', 'LIKE', '%'.$orderCode.'%')
+                            ->where('i.unit_id', $request->unit);
+
+            $inventoryFound = $invQuery->exists();
+
+            if ($inventoryFound) {
+                $inv = $invQuery->get()->map(function ($i) {
+                    $i->disabled = !is_null($i->order_id) && !is_null($i->clr_id) && !is_null($i->art_id);
+                    $i->checked = false;
+
+                    return $i;
+                });
+
+                $invPis = $inv->pluck('pi_id')->unique()->toArray();
+
+                $invSuppliers = $inv->pluck('sup_id')->unique()->toArray();
+
+                $piOrders = DB::table('cm_pi_details as d')
+                                ->select('o.order_id as value', 'o.order_code as label')
+                                ->leftJoin('cm_pi_master as m', 'm.id', 'd.pi_id')
+                                ->leftJoin('mr_order_entry as o', 'o.order_id', 'd.order_id')
+                                ->whereIn('m.id', $invPis)->get();
+
+                $orderIds = $piOrders->pluck('value')->unique()->toArray();
+
+                $orderColors = DB::table('mr_purchase_order as o')
+                    ->select('c.clr_id as value', DB::raw("CONCAT_WS('-', c.clr_name, c.clr_addt_name) as label"))
+                    ->whereIn('o.mr_order_entry_order_id', $orderIds)
+                    ->leftJoin('mr_material_color as c', 'c.clr_id', 'o.clr_id')
+                    ->get();
+
+                $invArticles = DB::table('mr_article')
+                                    ->select('id as value', 'art_name as label')
+                                    ->whereIn('mr_supplier_sup_id', $invSuppliers)
+                                    ->get();
+
+                $invGrps = $inv->groupBy('grp_key');
+                $stock = [
+                    'details' => [
+                        'stock' => 0,
+                    ]
+                ];
+                $stock = [];
+                $invGrps->map(function ($grp) use (&$stock) {
+                    $invRow = $grp->first();
+                    $order = $invRow->order_id;
+                    $color = $invRow->clr_id;
+                    $article = $invRow->art_id;
+
+                    if (!is_null($order) && !is_null($color) && !is_null($article)) {
+                        $stock[$invRow->grp_key] = DB::table('mbm_store_inventory.st_stocks')
+                                                            ->select('qty')
+                                                            ->where('order_id', $order)
+                                                            ->where('clr_id', $color)
+                                                            ->where('art_id', $article)
+                                                            ->get()->first()->qty;
+                    } else {
+                        $stock[$invRow->grp_key] = 'n/a';
+                    }
+                });
+                
+                return response()->json([
+                    'status' => 'success', 
+                    'message' => 'Roll information found!', 
+                    'data' => [
+                        'inv_raw' => $inv,
+                        'inv' => $invGrps->toArray(), 
+                        'stock' => $stock,
+                        'pi_orders' => $piOrders,
+                        'supplier_articles' => $invArticles,
+                        'order_colors' => $orderColors,
+                    ]
+                ]);
+            }
+
+            throw new UserDisplayableException('No record found in the inventory.');
+        } catch (Exception $exception) {
+            return response()->json(['status' => 'error', 'message' => $exception->getMessage()], 400);
+        }
+        
+    }
+
+    public function postFixNow(Request $request)
+    {
+        DB::beginTransaction();
+        try {
+            if (is_null($request->data['assignable']['order_id'])) {
+                throw new UserDisplayableException('order required!');
+            }
+
+            if (is_null($request->data['assignable']['art_id'])) {
+                throw new UserDisplayableException("Article required!");
+            }
+
+            if (is_null($request->data['assignable']['clr_id'])) {
+                throw new UserDisplayableException("Color required!");
+            }
+
+            $checkedRolls = collect($request->data['rolls'])->filter(function($roll) {
+                return $roll['checked'];
+            })->pluck('roll')->unique()->toArray();
+
+            DB::table('mbm_store_inventory.fabric_color_rolls')->whereIn('roll_no', $checkedRolls)->update([
+                'order_id' => $request->data['assignable']['order_id'],
+                'art_id' => $request->data['assignable']['art_id'],
+                'aw_clr_id' => $request->data['assignable']['clr_id'],
+                'aw_clr_name' => $this->_getClrName($request->data['assignable']['clr_id']),
+                'aw_clr_addt_name' => $this->_getClrAddtName($request->data['assignable']['clr_id']),
+            ]);
+
+            DB::table('mbm_store_inventory.st_inventory')->whereIn('roll', $checkedRolls)->update([
+                'order_id' => $request->data['assignable']['order_id'],
+                'clr_id' => $request->data['assignable']['clr_id'],
+                'art_id' => $request->data['assignable']['art_id']
+            ]); 
+
+            DB::commit();
+
+            return response()->json(['status' => 'success', 'message' => 'Order and article update successful!']);
+        } catch (Exception $exception) {
+            DB::rollBack();
+
+            return response()->json(['status' => 'error', 'message' => $exception->getMessage()], 400);
+        }
+        
+    }
+
+    private function _getClrName($clrId) {
+        return DB::table('mr_material_color')->select('clr_name')->where('clr_id', $clrId)->first()->clr_name;
+    }
+
+    private function _getClrAddtName($clrId) {
+        return DB::table('mr_material_color')->select('clr_addt_name')->where('clr_id', $clrId)->first()->clr_addt_name;
     }
 
     public function openTimeLine(Request $request)

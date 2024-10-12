@@ -16,17 +16,17 @@ class PackingController extends Controller
         $data['type'] = 'error';
         try {
             $data['import_master'] = DB::table("mbmcomm.import_master")->where('id', $request->import_id)->first();
+            $orders = DB::table('mbmcomm.import_child_pi as icp')
+            ->join('mbmcomm.import_child as ic', 'icp.import_child_id', 'ic.id')
+            ->join('mr_order_entry as o', 'icp.order_id', 'o.order_id')
+            ->where('ic.import_id', $request->import_id)
+            ->select('icp.order_id','o.order_code','ic.cm_pi_master_id','icp.clr_id','icp.qty',
+            DB::raw("CONCAT_WS('_',icp.order_id,icp.clr_id) as order_color"))
+            ->get();
+            $piIds = collect($orders)->pluck('cm_pi_master_id')->unique()->toArray();
+            $orderIds = collect($orders)->pluck('order_id')->unique()->toArray();
             if($request->color_source == 1)
             {
-                $orderIds = DB::table('mbmcomm.import_child_pi as icp')
-                ->join('mbmcomm.import_child as ic', 'icp.import_child_id', '=', 'ic.id')
-                ->where('ic.import_id', $request->import_id)
-                ->select('icp.order_id')
-                ->distinct()
-                ->pluck('icp.order_id')
-                ->toArray();
-
-
                 $colors = DB::table('mr_purchase_order as po')
                 ->join('mr_material_color as c','po.clr_id','c.clr_id')
                 ->whereIn('po.mr_order_entry_order_id',$orderIds)
@@ -61,6 +61,41 @@ class PackingController extends Controller
                 })->unique('clr_name')->all();
             }
 
+            $import_order_colors = collect($orders)->groupBy('order_color')->map(function($q){
+                return collect($q)->sum('qty');
+            });
+
+            $pi_clr_order = DB::table('cm_pi_details as pid')
+            ->leftJoin('mr_material_color as c','pid.clr_id','c.clr_id')
+            ->leftJoin('mr_order_entry as o','pid.order_id','o.order_id')
+            ->selectRaw("pid.order_id,o.order_code,pid.clr_id,pid.pi_qty,o.order_delivery_date,CASE WHEN pid.clr_id = 0 THEN 'NO COLOR' ELSE CONCAT_WS(' | ',REPLACE(REPLACE(c.clr_name, ',', ''),'+',''),REPLACE(REPLACE(c.clr_addt_name, ',', ''),'+','')) END as clr_combine_name")
+            ->whereIn('pid.order_id',$orderIds)
+            ->whereIn('pid.pi_id',$piIds)
+            ->where('pid.mr_cat_item_mcat_id',1)
+            ->get();
+            // dd($pi_clr_order);
+
+            $order_store_received = DB::table('mbm_store_inventory.fabric_color_rolls')
+            ->whereIn('gi_order_id',$orderIds)
+            ->selectRaw("gi_order_id,gi_clr_id,SUM(inv_yds) as qty,CONCAT_WS('_',gi_order_id,gi_clr_id) as order_color")
+            ->groupBy('gi_order_id','gi_clr_id')
+            ->get()
+            ->keyBy('order_color');
+
+
+            $data['pi_clr_order']  = collect($pi_clr_order)->groupBy('clr_id')->map(function($q) use ($import_order_colors,$order_store_received){
+                $clr = (Object)[];
+                $clr->clr_id = $q->first()->clr_id;
+                $clr->clr_name = $q->first()->clr_combine_name;
+                $clr->orders = $q->map(function($o) use ($import_order_colors,$order_store_received){
+                    $o->import_qty = isset($import_order_colors[$o->order_id.'_'.$o->clr_id]) ? $import_order_colors[$o->order_id.'_'.$o->clr_id] : 0;
+                    $o->received_qty = isset($order_store_received[$o->order_id.'_'.$o->clr_id]) ? $order_store_received[$o->order_id.'_'.$o->clr_id]->qty : 0;
+                    $o->remaining_qty = $o->import_qty - $o->received_qty > 0 ? ($o->import_qty - $o->received_qty) : 0;
+                    return $o;
+                });
+                return $clr;
+            })->values();
+
             $data['type'] = 'success';
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
@@ -73,7 +108,6 @@ class PackingController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
-
             $total_color        = count($request->colors);
             $count_color        = 0;
             $old_colors         = FabricColor::where('import_master_id',$request->import_master_id)->pluck('id')->toArray();
@@ -99,6 +133,7 @@ class PackingController extends Controller
                     'total_inv_mtr' => collect($value['rolls'])->sum('inv_mtr'),
                     'created_by' => $user_id,
                     'updated_by' => $user_id,
+                    'order_color' => json_encode($value['pi_colors'])
                 ]);
                 if($color)
                 {
@@ -144,11 +179,13 @@ class PackingController extends Controller
         ->get()->groupBy('fc_id');
         $colors = collect(DB::table('mbmcomm.fabric_colors')
         ->selectRaw("id,pm_clr_id as clr_id,pm_clr_name as clr_name,pm_clr_addt_name as clr_addt_name,CONCAT_WS(' | ',pm_clr_name,pm_clr_addt_name) as clr_combine_name,
-        article_id,null as width,total_roll")
+        article_id,null as width,total_roll,order_color")
         ->where('import_master_id',$request->import_id)
         ->orderBy('id','asc')
         ->get())->map(function($q) use ($rolls){
             $q->rolls = isset($rolls[$q->id]) ?  collect($rolls[$q->id])->values()->all() : [];
+            $q->pi_colors = $q->order_color ? json_decode($q->order_color) : [];
+            unset($q->order_color);
             return $q;
         })->values()->all();
         return response()->json($colors);

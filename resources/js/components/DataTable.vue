@@ -264,6 +264,13 @@
                                                 </template>
                                             </span>
                                         </template>
+                                        <template v-else-if="column.type === 'custom-click'">
+                                            <span :class="column.className">
+                                                <template v-if="typeof column.render === 'function'">
+                                                    <span :class="[column.className, column.key]" v-html="column.render(row)" @click="handleClickRow($event, row)"></span>
+                                                </template>
+                                            </span>
+                                        </template>
                                         <template v-else-if="column.type === 'custom-btn'">
                                             <div v-html="column.render(row)"></div>
                                         </template>
@@ -631,6 +638,15 @@ export default {
                 let item = dropdownCollection[i];
                 item.classList.remove("show");
             }
+        },
+        handleClickRow(event, row) {
+            this.$emit('clicked', row)
+            // const target = event.target;
+            // if (target.matches('.your-clickable-class')) {
+            //     // Your click handler logic here
+            //     const rowId = target.getAttribute('data-id'); // Adjust as needed
+            //     this.onClickAction(rowId);
+            // }
         },
     }
 };

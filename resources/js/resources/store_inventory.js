@@ -62,6 +62,7 @@ Vue.component('store-inv-issue-list', require('./../components/Store-Inventory/I
 Vue.component('store-inv-issue-pending-create', require('./../components/Store-Inventory/Issue/IPendingCreate.vue').default);
 
 Vue.component('requisition-relaxation-list', require('./../components/Store-Inventory/Requisition/RelaxationList.vue').default);
+Vue.component('issue-relaxation-list', require('./../components/Store-Inventory/Issue/RelaxationList.vue').default);
 
 Vue.component('store-inv-return-list', require('./../components/Store-Inventory/Return/StoreIssueList.vue').default);
 

@@ -1137,7 +1137,7 @@ class RequisitionController extends Controller
             });
 
             $_rollDetails = DB::table('mbm_store_inventory.fabric_color_rolls as f')
-                ->select('s.sup_name', 'b.b_shortname', 'g.package', 'f.roll_no', 'f.sup_roll_no', 'g.challan_no', 'o.order_code', 'o.order_qty', 'o.order_delivery_date', 'a.art_name', 'a.composition', 'a.construction', 'f.aw_clr_id', 'f.aw_clr_name', 'aw_clr_addt_name')
+                ->select('s.sup_name', 'b.b_shortname', 'g.package', 'f.roll_no', 'f.sup_roll_no', 'g.challan_no', 'o.order_code', 'o.order_qty', 'o.order_delivery_date', 'a.art_name', 'a.composition', 'a.construction', 'f.aw_clr_id', 'f.aw_clr_name', 'aw_clr_addt_name', 'f.relaxation_status')
                 ->leftJoin('mbm_store_inventory.gate_in as g', 'g.id', 'f.gi_id')
                 ->leftJoin('mr_article as a', 'a.id', 'f.art_id')
                 ->leftJoin('mr_order_entry as o', 'o.order_id', 'f.order_id')
@@ -1159,7 +1159,7 @@ class RequisitionController extends Controller
             }
             $requisitionIds = collect($requisition->details)->pluck('id')->unique();
             $inventoryQuery = DB::table('mbm_store_inventory.st_inventory as inv')
-                ->select('inv.gate_in_id','inv.id', 'inv.roll','inv.remaining_qty','inv.qty', 'fab.shade', 'fab.shrinkage_group', DB::raw('CASE WHEN fab.act_width > 0 THEN fab.act_width ELSE fab.inv_width END as fab_width'),'inv.roll_stage',
+                ->select('inv.gate_in_id','inv.id', 'inv.roll','inv.remaining_qty','inv.qty', 'fab.shade', 'fab.shrinkage_group', 'fab.relaxation_status', DB::raw('CASE WHEN fab.act_width > 0 THEN fab.act_width ELSE fab.inv_width END as fab_width'),'inv.roll_stage',
                     DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(inv.item_id, '-', inv.clr_id), '-', IFNULL (fab.art_id, '')), '-', IFNULL (fab.shrinkage_group, '')), '-',(CASE WHEN fab.act_width > 0 THEN fab.act_width ELSE fab.inv_width END)) as item_shirnk",
                     DB::raw("'' as cutting_selected")
                 ),

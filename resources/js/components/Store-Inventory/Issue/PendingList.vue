@@ -133,12 +133,15 @@ export default {
                 },
                 {
                     title: "Req. No",
-                    type: "text",
+                    type: "custom-html",
                     key: "requisition_no",
                     isVisible: true,
                     isFilter: true,
                     orderable: true,
                     textAlign: 'center',
+                    render: row => {
+                        return '<a class="text-success" target="_blank" href="'+window.location.origin+'/store_inventory/requisition/requisition-operation/'+row.id+'?send=requisition">'+row.requisition_no+'</a>';
+                    }
                 },
                 {
                     title: "Item",
@@ -147,12 +150,13 @@ export default {
                         { value: 1, label: 'Fabric' },
                         { value: 2, label: 'Acc' },
                     ],
+                    // type: "text",
                     key: "item_category",
                     isVisible: true,
                     isFilter: true,
                     orderable: true,
                     textAlign: 'center',
-                    width: '100px',
+                    width: '50px',
                 },
                 {
                     title: "Style",
@@ -180,6 +184,7 @@ export default {
                     isFilter: true,
                     orderable: true,
                     textAlign: 'center',
+                    width: '45px'
                 },
                 {
                     title: "Buyer",
@@ -189,6 +194,7 @@ export default {
                     isFilter: true,
                     orderable: true,
                     textAlign: 'center',
+                    width: '50px'
                 },
                 {
                     title: "Req. Date",
@@ -229,7 +235,7 @@ export default {
                     orderable: true,
                     textAlign: 'center',
                     render: this.renderCategory,
-                    width: '120px'
+                    width: '60px'
                 },
                 {
                     title: "Req. Qty",
@@ -261,7 +267,7 @@ export default {
                     isFilter: true,
                     orderable: true,
                     textAlign: 'center',
-                    width: '110px',
+                    width: '90px',
                     render: row => {
                         if(row.delivery_status == 0){
                             return '<span class="badge badge-warning">Pending</span>';

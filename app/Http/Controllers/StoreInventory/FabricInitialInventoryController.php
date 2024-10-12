@@ -538,6 +538,8 @@ class FabricInitialInventoryController extends Controller
                                         }
                                     }
                                 }
+                            }else{
+                                $pi_wise_order_color = collect($pi_wise_order_color)->merge($orders);
                             }
                         }
 

@@ -12,6 +12,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('get-way-bills', 'Commercial\Setup\CourierServiceNameController@get_way_bills');
     
 
+    Route::post('grn-issue','Pms\Grn\GRNStockInController@post_grn_issue');
     Route::get('supplier-grn-ledger','Myaccounting\GrnController@unbilled');
 
     Route::resource('/','Myaccounting\DashboardController');

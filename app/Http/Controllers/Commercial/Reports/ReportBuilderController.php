@@ -516,7 +516,7 @@ class ReportBuilderController extends Controller
                                 <td style='text-align:right;white-space: nowrap;border:1px solid black;'>". $invoice['value'] ."</td>
                                 <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". Str::upper($invoice['rdt']) ."</td>
                                 <td style='text-align:right;white-space: nowrap;border:1px solid black;'>". ($invoice['ram'] ?? 0) ."</td>
-                                <td style='text-align:right;white-space: nowrap;border:1px solid black;'>". ($invoice['ex_rate'] ?? 0) ."</td>
+                                <td style='text-align:right;white-space: nowrap;border:1px solid black;'>". $invoice['ex_rate'] ."</td>
                                 <td style='text-align:right;white-space: nowrap;border:1px solid black;'>". ($invoice['pct'] == 4 ? 4 : 1) ."</td>
                                 <td style='text-align:center;white-space: nowrap;border:1px solid black;'>".$invoice['po_list'][0]['po_no'] ."</td>
                                 <td style='text-align:center;white-space: nowrap;border:1px solid black;'>".$invoice['po_list'][0]['inv_qty'] ."</td>

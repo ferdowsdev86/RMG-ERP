@@ -154,6 +154,42 @@
                                                                     </div>
                                                                 </div>
                                                                 <div class="row">
+                                                                    <div class="col-md-12">
+                                                                        <table class="table table-bordered table-sm" style="width:auto;margin: 0 auto;">
+                                                                            <thead>
+                                                                                <tr class="font-weight-bold text-center">
+                                                                                    <td>Check</td>
+                                                                                    <td>PI Color</td>
+                                                                                    <td>Order</td>
+                                                                                    <td>PI Qty</td>
+                                                                                    <td>Import Qty</td>
+                                                                                    <td>Prev. Rcvd. Qty</td>
+                                                                                    <td>Remaining Qty</td>
+                                                                                </tr>
+                                                                            </thead>
+                                                                            <tbody>
+                                                                                <template v-if="pi_colors.length > 0">
+                                                                                    <template v-for="(pi_clr,i) in pi_colors">
+                                                                                        <tr v-for="(order,j) in pi_clr.orders" :key="i+'_'+j">
+                                                                                            <td v-if="j === 0" :rowspan="pi_clr.orders.length">
+                                                                                                <input type="checkbox" :id="`bci_id_${pi_clr.clr_id}`"
+                                                                                                    :name="`inv_id_${pi_clr.clr_id}`" v-model="color.pi_colors" class="mx-3"
+                                                                                                :value="pi_clr" />
+                                                                                                </td>
+                                                                                            <td v-if="j === 0" :rowspan="pi_clr.orders.length">{{ pi_clr.clr_name }}</td>
+                                                                                            <td class="text-center">{{ order.order_code }}</td>
+                                                                                            <td class="text-center">{{ order.pi_qty }}</td>
+                                                                                            <td class="text-center">{{ order.import_qty }}</td>
+                                                                                            <td class="text-center">{{ order.received_qty }}</td>
+                                                                                            <td class="text-center">{{ order.remaining_qty }}</td>
+                                                                                        </tr>
+                                                                                    </template>
+                                                                                </template>
+                                                                            </tbody>
+                                                                        </table>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="row">
                                                                     <table
                                                                         class="table table-bordered table-sm table-hovered">
                                                                         <thead>
@@ -360,7 +396,7 @@ export default {
             data_colors: [],
             fields: {},
             color_index: 0,
-            colors: [{ id:'',clr_id: '', clr_name: '',clr_addt_name:'',clr_combine_name:'',article_id:'', width: '', total_roll: 0, rolls: []}],
+            colors: [{ id:'',clr_id: '', clr_name: '',clr_addt_name:'',clr_combine_name:'',article_id:'', width: '', total_roll: 0, rolls: [],pi_colors:[]}],
             total_yds: 0,
             total_mtr:0,
             filter_supplier_roll_no: [],
@@ -400,7 +436,9 @@ export default {
             supplier_roll:'',
             roll_yards:'',
             roll_lot:'',
-            color_source:1
+            color_source:1,
+            pi_colors:[],
+            checkAll:false,
         };
     },
 
@@ -473,6 +511,7 @@ export default {
         },
     },
     methods: {
+
         setSupplierRoll(color)
         {
             const rolls = this.supplier_roll.split(/\r?\n/).filter(line => line.trim() !== '');
@@ -535,6 +574,7 @@ export default {
                         this.fields = response.data;
                         this.data_colors = Object.values(response.data.colors);
                         this.data = response.data.import_master;
+                        this.pi_colors = response.data.pi_clr_order;
                         this.get_supplier_article_list(this.row_data.mr_supplier_id);
                         this.package_roll_list();
                     } else {
@@ -559,7 +599,7 @@ export default {
 
                         this.colors = response.data;
                     }else{
-                        this.colors = [{ id:'',clr_id: '', clr_name: '',clr_addt_name:'',clr_combine_name:'',article_id:'', width: '', total_roll: 0, rolls: []}];
+                        this.colors = [{ id:'',clr_id: '', clr_name: '',clr_addt_name:'',clr_combine_name:'',article_id:'', width: '', total_roll: 0, rolls: [],pi_colors:[]}];
                     }
                     this.color_index = 0;
                     this.package_color = parseInt(this.data.packing_status) === 2 ? true : false;
@@ -570,7 +610,7 @@ export default {
 
         addMoreColor() {
             this.color_index = this.colors.length;
-            this.colors.push({ id:'',clr_id: '', clr_name: '',clr_addt_name:'',clr_combine_name:'',article_id:'', width: '', total_roll: 0, rolls: []});
+            this.colors.push({ id:'',clr_id: '', clr_name: '',clr_addt_name:'',clr_combine_name:'',article_id:'', width: '', total_roll: 0, rolls: [],pi_colors:[]});
         },
         removeColor(index) {
             this.colors.splice(index, 1);
@@ -739,18 +779,22 @@ export default {
                 let flag = false;
                 let clr_counter = 0;
                 let art_counter = 0;
+                let pi_color = 0;
                 let sup_roll_counter = 0;
                 let sup_roll_qty = 0;
                 this.colors.forEach(color => {
                     if(!color.clr_id)
                     {
                         clr_counter++;
-
                     }
                     if(!color.article_id)
                     {
                         art_counter++;
                         $.notify('Please select article','error');
+                    }
+                    if(color.pi_colors.length === 0)
+                    {
+                        pi_color++;
                     }
                     if(color.rolls.filter(roll => !roll.sup_roll_no).length > 0)
                     {
@@ -770,6 +814,11 @@ export default {
                 {
                     flag = true;
                     $.notify('Please select article','error');
+                }
+                if(pi_color > 0)
+                {
+                    flag = true;
+                    $.notify('Please select PI Color','error');
                 }
                 if(sup_roll_counter > 0)
                 {
@@ -930,7 +979,6 @@ export default {
 }
 table tbody td{
     height: 28px !important;
-    padding: 0 !important;
 }
 table tbody td .form-control{
     height: 25px !important;

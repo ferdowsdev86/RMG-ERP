@@ -104,9 +104,9 @@
                            </a>
                             <a href="/store_inventory/gate_in/download-details"
                                 target="_blank"
-                                class="btn btn-outline-dark btn-sm rounded-pill" 
+                                class="btn btn-outline-dark btn-sm rounded-pill"
                                 @click="downloanDetails">
-                                <i class="las la-cloud-download-alt"></i> 
+                                <i class="las la-cloud-download-alt"></i>
                                 EXCEL DETAILS
                             </a>
                        </div>
@@ -208,14 +208,14 @@
                                                     </td>
                                                 </tr>
                                             </template>
-                                            
+
                                             <template v-if="records.length > 0">
                                                 <tr v-for="record in records">
                                                     <td class="text-center" style="background: #fefed2; padding: 10px 8px;" :colspan="options.columns.length" v-html="record"></td>
                                                 </tr>
                                             </template>
                                         </template>
-                                       
+
                                        </tbody>
                                    </table>
                                </div>
@@ -323,7 +323,6 @@
                                                     class="form-control"
                                                     id="package"
                                                     autocomplete="off"
-                                                    readonly="readonly"
                                                 />
 
                                                 <label for="package"
@@ -707,7 +706,7 @@ export default {
                     this.inputField.images = this.imageData;
                     axios.put(this.url+"/store_inventory/gate_in/" + this.selectedItem.id, this.inputField)
                         .then(function (response) {
-                            
+
                             // console.log(response.data);
                             $.notify(response.data.message, response.data.type);
                             if (response.data.type === "success") {

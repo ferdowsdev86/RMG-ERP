@@ -304,12 +304,23 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::post('wash-color-update', 'WashColorAssignController@update');
     Route::post('fabric-wash-challan-generate', 'WashColorAssignController@update');
 
-    Route::resource('roll-update', RollUpdateController::class)->only(['index', 'store']);
-    Route::resource('roll-unbin', RollUnbinController::class)->only(['index', 'store']);
+    Route::group(['middleware' => ['can:Roll Update']], function () {
+        Route::resource('roll-update', RollUpdateController::class)->only(['index', 'store']);
+    });
+
+    Route::group(['middleware' => ['can:Roll Unbin']], function () {
+        Route::resource('roll-unbin', RollUnbinController::class)->only(['index', 'store']);
+    });
     Route::get('roll-lookup', 'RollUnbinController@rollLookUp');
 
-    Route::resource('owrni-rolls', RollReqIssController::class)->only(['index', 'show']);
+    Route::group(['middleware' => ['can:Order Wise Req. Iss Rolls']], function () {
+        Route::resource('owrni-rolls', RollReqIssController::class)->only(['index', 'show']);
+    });
 
+    Route::group(['middleware' => ['can:Roll back From Manual Issue']], function () {
+        Route::resource('rollback-from-manual-issue', RollbackFromManualIssueController::class)->only(['index', 'store']);
+    });
+    
     Route::get('get-roll-details', 'RollUpdateController@rollDetails');
     Route::get('challan-invoice-seach', 'RollUpdateController@challanSearch');
     Route::get('challan-roll-info', 'RollUpdateController@challanRolls');
@@ -336,6 +347,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
     Route::get('gate-in-to-inventory', 'GateIn2InventoryController@index');
     Route::get('gate-in-to-inventory-report', 'GateIn2InventoryController@getReport');
+    Route::get('fix-order-stock', 'GateIn2InventoryController@fixNow');
+    Route::post('fix-order-stock', 'GateIn2InventoryController@postFixNow');
 
     Route::get('open-time-line', 'GateIn2InventoryController@openTimeLine');
     Route::get('details-from-inspection', 'GateIn2InventoryController@detailsFromInspection');

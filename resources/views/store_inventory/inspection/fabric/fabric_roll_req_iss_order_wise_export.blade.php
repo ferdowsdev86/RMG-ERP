@@ -3,7 +3,7 @@
         <tr>
             <th rowspan="2" style="background-color: #405e93; color: #ffffff; text-align: center; border: 1px solid #111; vertical-align: center;"><b>Serial</b></th>
             <th rowspan="2" style="background-color: #405e93; color: #ffffff; text-align: center; border: 1px solid #111; vertical-align: center;"><b>REQ. NO.</b></th>
-            <th rowspan="2" style="background-color: #405e93; color: #ffffff; text-align: center; border: 1px solid #111; vertical-align: center;"><b>REQ. Date</b></th>
+            <th rowspan="2" style="background-color: #405e93; color: #ffffff; text-align: center; border: 1px solid #111; vertical-align: center;"><b>REQ. DATE</b></th>
             <th rowspan="2" style="background-color: #405e93; color: #ffffff; text-align: center; border: 1px solid #111; vertical-align: center;"><b>STYLE</b></th>
             <th rowspan="2" style="background-color: #405e93; color: #ffffff; text-align: center; border: 1px solid #111; vertical-align: center;"><b>ORDER</b></th>
             <th rowspan="2" style="background-color: #405e93; color: #ffffff; text-align: center; border: 1px solid #111; vertical-align: center;"><b>REQ. QTY</b></th>
@@ -40,8 +40,8 @@
             <td rowspan="{{ $rowSpan }}" style="text-align: center; border: 2px thick #111;  vertical-align: center;">{{ $data['style'] }}</td>
             <td rowspan="{{ $rowSpan }}" style="text-align: center; border: 2px thick #111;  vertical-align: center;">{{ $data['order'] }}</td>
             <td rowspan="{{ $rowSpan }}" style="text-align: center; border: 2px thick #111;  vertical-align: center;">{{ $data['total_require_qty'] }}</td>
-            <td rowspan="{{ $rowSpan }}" style="text-align: center; border: 2px thick #111;  vertical-align: center;">{{ $data['issue_date'] }}</td>
             <td rowspan="{{ $rowSpan }}" style="text-align: center; border: 2px thick #111;  vertical-align: center;">{{ $data['issue_no'] }}</td>
+            <td rowspan="{{ $rowSpan }}" style="text-align: center; border: 2px thick #111;  vertical-align: center;">{{ $data['issue_date'] }}</td>
 
             <td style="text-align: center; border: 1px solid #111; background-color: #fff3d1;">{{ isset($data['requisition_rolls'][0]) ? $data['requisition_rolls'][0]['roll'] : '' }}</td>
             <td style="text-align: center; border: 1px solid #111; background-color: #fff3d1;">{{ isset($data['requisition_rolls'][0]) ? $data['requisition_rolls'][0]['shade'] : '' }}</td>

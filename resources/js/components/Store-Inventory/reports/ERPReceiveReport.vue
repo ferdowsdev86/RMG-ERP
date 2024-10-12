@@ -22,6 +22,17 @@
                                     >
                                         <i class="las la-print"></i>
                                     </button>
+                                    <a
+                                        @click="excelDownload"
+                                        class="btn btn-sm btn-info hidden-print"
+                                        id="excel"
+                                        data-toggle="tooltip"
+                                        data-placement="top"
+                                        title=""
+                                        data-original-title="Excel Download 1"
+                                        
+                                        ><i class="fa fa-file-excel-o"></i
+                                    ></a>
                                 </div>
                             </div>
                         </div>
@@ -34,20 +45,35 @@
                         <h6 style=" font-weight: bold; text-align: center; text-transform: capitalize;" v-if="fields.from_date">
                             Total Qty: {{ new Intl.NumberFormat('en-IN').format(totalQuantity) }}
                         </h6>
-                        <div class="report-gsp-fixed" id="printArea">
+                        <div class="report-gsp-fixed table-container" id="printArea">
                             <table class="table table-bordered table-sm">
                                 <thead class="bg-primary">
                                     <tr class="text-center">
                                         <th>SL</th>
-                                        <th>Unit</th>
-                                        <th>Buyer</th>
-                                        <th>Style</th>
-                                        <th>Order</th>
-                                        <th>Category</th>
-                                        <th>Item</th>
-                                        <th>UOM</th>
-                                        <th>Qty</th>
                                         <th>Receive Date</th>
+                                        <th>Supplier</th>
+                                        <th>Buyer</th>
+                                        <th>Invoice/Challan</th>
+                                        <th>Style</th>
+                                        <th>PO/PI</th>
+                                        <th>LC Number</th>
+                                        <th>Season</th>
+                                        <th>Order</th>
+                                        <th>Garments Qty</th>
+                                        <th>PCD</th>
+                                        <th>DCD</th>
+                                        <th>Booking Consumption</th>
+                                        <th>Booking Qty</th>
+                                        <th>File No</th>
+                                        <th>GRN No</th>
+                                        <th>Item</th>
+                                        <th>Description</th>
+                                        <th>Color</th>
+                                        <th>Fabric Article</th>
+                                        <th>Roll</th>
+                                        <th>PKG</th>
+                                        <th>UOM</th>
+                                        <th>Receive Qty</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -57,15 +83,30 @@
                                     <template v-else>
                                         <tr v-for="(item,i) in data" :key="i">
                                             <td class="text-center">{{ i+1 }}</td>
-                                            <td class="text-center">{{ item.unit_name }}</td>
-                                            <td class="text-center">{{ item.b_name }}</td>
-                                            <td class="text-center">{{ item.stl_no }}</td>
-                                            <td class="text-center">{{ item.order_code }}</td>
-                                            <td class="text-center">{{ item.category }}</td>
-                                            <td class="text-center">{{ item.item_name }}</td>
-                                            <td class="text-center">{{ item.uom }}</td>
-                                            <td class="text-center">{{ new Intl.NumberFormat('en-IN').format(item.qty) }}</td>
                                             <td class="text-center">{{ item.receive_date }}</td>
+                                            <td class="text-center">{{ item.supplier }}</td>
+                                            <td class="text-center">{{ item.buyer }}</td>
+                                            <td class="text-center">{{ item.challan_no }}</td>
+                                            <td class="text-center">{{ item.stl_no }}</td>
+                                            <td class="text-center">{{ item.pi_no }}</td>
+                                            <td class="text-center">{{ item.lc_number }}</td>
+                                            <td class="text-center">{{ item.se_id }}</td>
+                                            <td class="text-center">{{ item.order_code }}</td>
+                                            <td class="text-center">{{ item.order_qty }}</td>
+                                            <td class="text-center">{{ item.pcd }}</td>
+                                            <td class="text-center">{{ item.order_delivery_date }}</td>
+                                            <td class="text-center">{{ item.consumption }}</td>
+                                            <td class="text-center">{{ item.pi_qty }}</td>
+                                            <td class="text-center">{{ item.file_no }}</td>
+                                            <td class="text-center">{{ item.gate_in_code }}</td>
+                                            <td class="text-center">{{ item.item_name }}</td>
+                                            <td class="text-center"></td>
+                                            <td class="text-center">{{ item.color }}</td>
+                                            <td class="text-center">{{ item.art_name }}</td>
+                                            <td class="text-center">{{  item.roll  }}</td>
+                                            <td class="text-center">{{  item.package  }}</td>
+                                            <td class="text-center">{{  item.uom  }}</td>
+                                            <td class="text-center">{{  item.receive_qty  }}</td>
                                         </tr>
                                     </template>
                                 </tbody>
@@ -116,10 +157,16 @@ export default {
         },
 
         excelDownload() {
-            var url =
-                "data:application/vnd.ms-excel," +
-                encodeURIComponent($("#printarea").html());
-            location.href = url;
+            var location = 'data:application/vnd.ms-excel;base64,';
+            var excelTemplate = '<html> ' +
+                '<head> ' +
+                '<meta http-equiv="content-type" content="text/plain; charset=UTF-8"/> ' +
+                '</head> ' +
+                '<body> ' +
+                document.getElementById("printArea").innerHTML +
+                '</body> ' +
+                '</html>'
+            window.location.href = location + window.btoa(excelTemplate);
             return false;
         },
 
@@ -142,4 +189,20 @@ export default {
     },
 };
 </script>
-<style scoped></style>
+<style scoped>
+    .report-gsp-fixed th, .report-gsp-fixed td {
+    text-wrap: nowrap;
+}
+.table-container {
+    overflow-x: auto; /* Enable horizontal scroll */
+    width: 100%;
+}
+
+table.table.table-bordered.table-sm {
+    width: 100%;
+    min-width: 800px; /* Adjust this value based on your table's content */
+    /* Optional for a cleaner UI */
+    table-layout: auto; /* Or fixed, depending on your content */
+    white-space: nowrap; /* Prevent text wrapping */
+}
+</style>

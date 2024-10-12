@@ -177,6 +177,257 @@ class GRNStockInController extends Controller
 
     }
 
+    public function runLedgerQueries2($ids, $grn, $dacc, $cost_centers, $sub_cost_centers)
+    {
+        $stockIns = GoodsReceivedItemStockIn::whereIn('id', $ids)->where('is_grn_complete', 'yes')->get();
+        $items = [];
+        if(isset($stockIns[0])){
+            foreach($stockIns as $key => $item){
+                $credit_account = accountDefaultSettings()['inventory_account'];
+                if(isset($item->relGoodsReceivedItems->relProduct->id)){
+                    if($item->relGoodsReceivedItems->relProduct->is_service == 1){
+                        $credit_account = accountDefaultSettings()['cogs_account'];
+                        if($item->relGoodsReceivedItems->relProduct->cogs_account_id > 0){
+                            $credit_account = $item->relGoodsReceivedItems->relProduct->cogs_account_id;
+                        }
+                    }else{
+                        // dd($item,$item->relGoodsReceivedItems);
+                        $po_item = PurchaseOrderItem::where(['po_id' => $item->purchase_order_id,
+                        'product_id' => $item->relGoodsReceivedItems->product_id])->first();
+                        if($po_item->coa_type == 1)
+                        {
+                            $credit_account = $po_item->inventory_account_id;
+                        }else {
+                            $credit_account = $po_item->cwip_asset_account_id;
+                        }
+                        if(!$credit_account)
+                        {
+                            if($item->relGoodsReceivedItems->relProduct->inventory_account_id > 0){
+                                $credit_account = $item->relGoodsReceivedItems->relProduct->inventory_account_id;
+                            }
+                        }
+                    }
+                }
+
+                array_push($items, [
+                    'sub_cost_center_id' => @$sub_cost_centers[$key],
+                    'cost_centre_id' => $cost_centers[$key],
+                    'chart_of_account_id' => $dacc[$key],
+                    'debit' => $item->total_amount,
+                    'credit' => 0,
+                    'narration' => 'GRN Expense',
+                    'type' => 'grn',
+                    'source' => $item->id
+                ]);
+
+                array_push($items, [
+                    'sub_cost_center_id' => @$sub_cost_centers[$key],
+                    'cost_centre_id' => $cost_centers[$key],
+                    'chart_of_account_id' => $credit_account,
+                    'debit' => 0,
+                    'credit' => $item->total_amount,
+                    'narration' => 'GRN Expense :: Inventory Credit',
+                    'type' => 'grn',
+                    'source' => $item->id
+                ]);
+            }
+        }
+
+        $json_data = (object)[
+            'subject_id' => $grn->id,
+            'subject_type' => 'pms_grn',
+            'source_point' => 'pms_grn',
+        ];
+
+        return saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'GRN Expense', $items, $grn->relPurchaseOrder->relQuotation->exchange_rate_id, 0, 0, 0,
+        getCostCentreCompany($grn->relPurchaseOrder->cost_centre_id),$json_data);
+    }
+
+    public function post_grn_issue(Request $e){
+        //hit on grn expense ledger as per meeting with finance as on September 30, 2024
+        $dr_coa_id = $e->dr_coa_id;
+        $data['status'] = 'error';
+        try {
+            $dacc = []; $cost_centers = []; $sub_cost_centers = []; $stockIns = [];
+            for($i = 0; $i < count($dr_coa_id); $i++){
+                $cost_center = DB::table('pms.cost_centres')->where("name", $e->cost_centre[$i])->where('hr_unit_id', $e->unit_id)->first();
+                $sub_cost_center = DB::table('pms.cost_centres')->where("name", $e->sub_cost_center_id[$i])->where('hr_unit_id', $e->unit_id)->first();
+                if($cost_center && $cost_center->id){
+                    $stock_in_id = GoodsReceivedItemStockIn::where('goods_received_item_id', $e->good_rcv_item_id[$i])->where('purchase_order_id', $e->po_id)->latest()->first();
+                    array_push($stockIns, $stock_in_id->id);
+                    array_push($dacc, $dr_coa_id[$i]);
+                    array_push($cost_centers, $cost_center->id);
+                    if($sub_cost_center){
+                        array_push($sub_cost_centers, $sub_cost_center->id);
+                    }                    
+                }                
+            }
+
+            $grn = GoodsReceivedNote::with('relPurchaseOrder.relQuotation')->find($e->grn_id);
+            $entry = $this->runLedgerQueries2($stockIns, $grn, $dacc, $cost_centers, $sub_cost_centers);
+
+            if($entry['success'] == true){
+                GoodsReceivedNote::where('id', $e->grn_id)->update([
+                    'grn_expense_entry' => $entry['entry']->id
+                ]);
+
+                DB::commit();
+                $data['status'] = 'success';
+                $data['message'] = 'Journal Successfully Created';
+            }else{
+                DB::rollback();
+                return $this->backWithError('Failed to create journal!');
+            }
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+
+        return response()->json($data);
+    }
+
+    public function grn_issue(){
+        $groups_n = DB::table('pms.account_groups')->whereIn('id', [165, 176, 177, 178, 179, 181, 183, 184, 185, 186, 187, 188, 217])->select('id', 'name', 'code')->get();
+        $coa_ledger = [];
+        foreach($groups_n as $group_n){
+            $coacc_n = ChartOfAccount::where('account_group_id', $group_n->id)->select('id', 'name', 'code')->get();
+            $coa_ledger[] = [
+                'code' => $group_n->code,
+                'name' => $group_n->name,
+                'coacc' => $coacc_n
+            ];
+        }
+        //$coa = ChartOfAccount::whereIn('account_group_id', [165, 176, 177, 178, 179, 181, 183, 184, 185, 186, 187, 188, 217])->select('id', 'name', 'code', 'account_group_id')->get();
+        
+
+        // "id": 292,
+        // "account_group_id": "177",
+        // "code": "5010101",
+        // "name": "Direct materials consumed",
+        // "type": "D",
+        // "cwip_coa_id": null,
+        // "exchange_rate_id": "9",
+        // "opening_balance": "0",
+        // "bank_or_cash": "0",
+        // "reconciliation": "0",
+        // "notes": "na",
+        // "is_reviewed": "approved",
+        // "is_assessed": "approved",
+        // "is_approved": "approved",
+        // "created_by": "18",
+        // "updated_by": "367",
+        // "created_at": "2023-07-15T02:45:27.000000Z",
+        // "updated_at": "2023-12-26T09:27:32.000000Z",
+        // "deleted_at": null,
+        // "unit_id": null,
+        // "opening_balance_date": null,
+        // "opening_balance_time": null
+
+        $arr = GoodsReceivedNote::with([
+            'relPurchaseOrder',
+            'relGoodsReceivedItems',
+            'relGoodsReceivedItems.relGoodsReceivedItemStockIn'
+        ])
+        ->whereHas('relGoodsReceivedItems.relGoodsReceivedItemStockIn', function($query){
+            return $query->where('is_grn_complete', 'yes');
+        })
+        ->where('grn_status', 1)
+        ->whereNull('grn_expense_entry')
+        ->whereDate('grn_date', date('Y-m-d'))
+        ->get();
+
+        $qry = [];
+        foreach($arr as $ftc){
+            $items = [];
+            foreach($ftc->relGoodsReceivedItems as $item){
+                $item_info = Product::find($item->product_id);
+                $coa = '';
+                if($item_info->cwip_asset_account_id){
+                    $coa = ChartOfAccount::find($item_info->cwip_asset_account_id);
+                } else if($item_info->inventory_account_id){
+                    $coa = ChartOfAccount::find($item_info->inventory_account_id);
+                }
+                $items[] = (object) [
+                    'good_rcv_item_id' => $item->id,
+                    'item_id'   => $item->product_id,
+                    'item_name' => $item_info->name,
+                    'price'     => $item->total_amount,
+                    'coa'    => $coa ? $coa->name : '',
+                    'coa_code'    => $coa ? $coa->code : '',
+                    'coa_id'    => $coa ? $coa->id : ''
+                ];
+            }
+
+            //supplier info
+            $supplier = DB::table('pms.suppliers')->where('id', $ftc->relPurchaseOrder->relQuotation->supplier_id);
+            $supplier = $supplier->exists() ? $supplier->first()->name : '';
+
+            //department info
+            $dept = DB::table('pms.purchase_order_requisitions as por')
+                ->join('pms.requisitions as rq', 'rq.id', 'por.requisition_id')
+                ->join('hr_as_basic_info as hba', 'hba.as_id', 'rq.author_id')
+                ->join('hr_department as dp', 'dp.hr_department_id', 'hba.as_department_id')
+                ->select(
+                    'dp.hr_department_name as dept',
+                    'rq.reference_no as req_ref'
+                )
+                ->where('por.purchase_order_id', $ftc->relPurchaseOrder->id)
+                ->first();
+
+            // $larr = DB::table('pms.entries as e')
+            //     ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
+            //     ->select(
+            //         'ei.amount',
+            //         'ei.debit_credit as drcr',
+            //         'ei.chart_of_account_id as coa_id'
+            //     )
+            //     ->where('e.subject_id', $ftc->id)
+            //     ->where('e.subject_type', 'pms_grn')
+            //     //->where('ei.debit_credit', 'D')
+            //     ->groupBy('ei.debit_credit', 'ei.chart_of_account_id')
+            //     ->get();
+            // $ledger = [];
+            // foreach($larr as $lftc){
+            //     $cr_ledger = $lftc->drcr == 'C' ? ChartOfAccount::find($lftc->coa_id) : '';
+            //     $dr_ledger = $lftc->drcr == 'D' ? ChartOfAccount::find($lftc->coa_id) : '';
+            //     $cr_ledger_group = $cr_ledger ? DB::table('pms.account_groups')->find($cr_ledger->account_group_id) : '';
+            //     $dr_ledger_group = $dr_ledger ? DB::table('pms.account_groups')->find($dr_ledger->account_group_id) : ''; 
+            //     $ledger[] = (object) [
+            //         'amount' => $lftc->amount,
+            //         'drcr' => $lftc->drcr,
+            //         'cr_ledger' => $cr_ledger,
+            //         'dr_ledger' => $dr_ledger,
+            //         'cr_ledger_group' => $cr_ledger_group,
+            //         'dr_ledger_group' => $dr_ledger_group,
+            //     ];   
+            // }            
+
+            $qry[] = (object) [
+                'grn_reference_no' => $ftc->grn_reference_no,
+                'grn_id'        => $ftc->id,
+                'gross_price'   => $ftc->gross_price,
+                'unit_id'       => $ftc->relPurchaseOrder->hr_unit_id,
+                'grn_date'      => $ftc->grn_date,
+                'po_id'         => $ftc->relPurchaseOrder->id,
+                'po_ref_no'     => $ftc->relPurchaseOrder->reference_no,
+                'items'         => $items,
+                'supplier'      => $supplier,
+                'dept'          => $dept ? $dept->dept : '',
+                'req_ref'       => $dept ? $dept->req_ref : ''
+                //'ledgers'     => $ledger,
+            ];
+        }
+
+        ///return $qry;
+        
+
+        return view('pms.backend.pages.grn.issued-grn', [
+            'title' => "GRN List",
+            'qry' => $qry,
+            'coa' => $coa_ledger, //chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers())
+        ]);
+    }
+
     public function grnList()
     {
         try {
@@ -608,7 +859,6 @@ class GRNStockInController extends Controller
                                 $debit_account = $item->relGoodsReceivedItems->relProduct->inventory_account_id;
                             }
                         }
-
                     }
                 }
 
@@ -632,32 +882,6 @@ class GRNStockInController extends Controller
                     'type' => 'grn',
                     'source' => $item->id
                 ]);
-
-                //hit on grn expense ledger as per meeting with finance as on September 30, 2024
-                // $debit_account1 = '';
-                // $dr_acc = ChartOfAccount::find($debit_account1);
-                // array_push($items, [
-                //     //'sub_cost_center_id' =>  $item['sub_cost_center_id'],
-                //     'cost_centre_id' => $cost_centre_id,
-                //     'chart_of_account_id' => '',
-                //     'debit' => $item->total_amount,
-                //     'credit' => 0,
-                //     'narration' => 'Requistion Delivery ['.$item->reference_no.'] :: '. $dr_acc->name .' Debit',
-                //     'type' => 'product-delivery',
-                //     'source' => $item->id
-                // ]);
-
-                // $cr_acc = ChartOfAccount::find($debit_account);
-                // array_push($items, [
-                //     //'sub_cost_center_id' =>  $item['sub_cost_center_id'],
-                //     'cost_centre_id' => $cost_centre_id,
-                //     'chart_of_account_id' => $debit_account,
-                //     'debit' => 0,
-                //     'credit' => $item->total_amount,
-                //     'narration' => 'Requistion Delivery ['.$item->reference_no.'] :: '. $cr_acc->name .' Credit',
-                //     'type' => 'product-delivery',
-                //     'source' => $item->id
-                // ]);
 
                 // array_push($items, [
                 //     'cost_centre_id' => 2,

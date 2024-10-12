@@ -393,18 +393,20 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr v-for="roll in roll_info.data">
-                                            <td>
-                                                <input type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.id" style="width:20px; height: 20px;" @change="onChangeCheckRoll('single')">
-                                            </td>
-                                            <td>{{ roll.roll }}</td>
-                                            <td>{{ roll.shrinkage_group }}</td>
-                                            <td>{{ roll.fab_width }}</td>
-                                            <td>{{ roll.shade }}</td>
-                                            <td>{{ roll.qty }}</td>
-                                            <td>{{ roll.remaining_qty }}</td>
-                                            <td>{{ roll.cutting_selected }} {{ roll.relaxation_status == '2'?' - relaxation':''}}</td>
-                                        </tr>
+                                        <template v-for="roll in roll_info.data">
+                                            <tr :class="roll.relaxation_status == '2'?'table-warning':''">
+                                                <td>
+                                                    <input type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.id" style="width:20px; height: 20px;" @change="onChangeCheckRoll('single')">
+                                                </td>
+                                                <td>{{ roll.roll }}</td>
+                                                <td>{{ roll.shrinkage_group }}</td>
+                                                <td>{{ roll.fab_width }}</td>
+                                                <td>{{ roll.shade }}</td>
+                                                <td>{{ roll.qty }}</td>
+                                                <td>{{ roll.remaining_qty }}</td>
+                                                <td>{{ roll.cutting_selected }} {{ roll.relaxation_status == '2'?' - relaxation':''}}</td>
+                                            </tr>
+                                        </template>
                                         <tr v-if="roll_info.data.length === 0">
                                             <td colspan="8" class="text-center">No roll found!</td>
                                         </tr>

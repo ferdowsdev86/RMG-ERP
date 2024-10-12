@@ -11,6 +11,7 @@ use App\Jobs\PoShipmentMonitoringEmail;
 use App\Console\Commands\OrderChangeLog;
 use App\Jobs\RollLaysheetMonitoringEmail;
 use App\Console\Commands\DailyStockReport;
+use App\Console\Commands\DailyStoreReceiveReport;
 use App\Console\Commands\StlSmvIncomplete;
 use Illuminate\Console\Scheduling\Schedule;
 use App\Console\Commands\AttDeviceToDataSyn;
@@ -35,6 +36,7 @@ class Kernel extends ConsoleKernel
         // Commands\pullpo::class,
         // Commands\pullproduction::class,
         // Commands\EmailTnaReport::class,
+        Commands\DailyStoreReceiveReport::class,
         Commands\DailyStockReport::class,
         Commands\OrderChangeLog::class,
         Commands\StlSmvIncomplete::class,
@@ -152,6 +154,8 @@ class Kernel extends ConsoleKernel
         // $schedule->command('loan:ltl-provision-payment')->lastDayOfMonth('07:00');
 
         $schedule->command('complaints:check-unsatisfied')->daily();
+
+        $schedule->command('email:store-receive-report')->dailyAt('5:00');
 
         // salary provisions
         // $schedule->command('provisions:salary')->monthlyOn(1, '15:00');

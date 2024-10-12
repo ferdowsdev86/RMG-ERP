@@ -121,7 +121,7 @@
                                             <td>{{ pi.pi_no }}</td>
                                             <td>{{ pi.stl_no }}</td>
                                             <td>{{ pi.order_no }}</td>
-                                            <td>{{ pi.delivery_date }}</td>
+                                            <td nowrap>{{ pi.delivery_date }}</td>
                                             <td>
                                                 {{ pi.clr_name }} ({{ pi.addt_clr_name }})
                                             </td>

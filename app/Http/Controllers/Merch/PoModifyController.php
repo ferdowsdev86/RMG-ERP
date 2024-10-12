@@ -105,7 +105,7 @@ class PoModifyController extends Controller
         try {
             $modifyPO = json_decode($request->modify_po);
             $modifyPO->po_no = trim($modifyPO->po_no);
-
+            // dd($modifyPO);
             $getPo = PurchaseOrder::findOrFail($modifyPO->po_id);
             
             if ($getPo->sent_commercial == 1) {
@@ -282,7 +282,12 @@ class PoModifyController extends Controller
                 // check mail eligible or not
                 if(isset($input['po_plan']) && $input['po_plan'] != 0){
                     $logActivity = 2;
-                    $orderInfo = DB::table('mr_order_entry as o')->select('order_code', 'mr_buyer_b_id', 'b_name')->leftJoin('mr_buyer as b', 'o.mr_buyer_b_id', 'b.b_id')->where('order_id', $input['order_id'])->first();
+                    $orderInfo = DB::table('mr_order_entry as o')->select('order_code', 'mr_buyer_b_id', 'b_name', 'pcd')->leftJoin('mr_buyer as b', 'o.mr_buyer_b_id', 'b.b_id')->where('order_id', $input['order_id'])->first();
+                    $poPcdSet = date('Y-m-d', strtotime('+21 days', strtotime($orderInfo->pcd)));
+                    if($input['po_ex_fty'] != null && $poPcdSet > $input['po_ex_fty']){
+                        $data['message'] = "PO No - ".$input['po_no'].", PO Ex-factory date(".$input['po_ex_fty'].") PCD date (".$orderInfo->pcd.") must be at least 21 days(".$poPcdSet.")";
+                        return $data; 
+                    }
 
                     if($getPo->po_qty != $input['po_qty']){
                         $mailHead = 'PO Qty';
@@ -396,7 +401,7 @@ class PoModifyController extends Controller
         $data['type'] = 'error';
         try {
             $getOrd = DB::table('mr_order_entry')
-            ->select('order_id', 'mr_buyer_b_id', 'order_qty')
+            ->select('order_id', 'mr_buyer_b_id', 'order_qty', 'pcd')
             ->where('order_id', $input['order_id'])
             ->first();
             // PO create
@@ -426,6 +431,12 @@ class PoModifyController extends Controller
                 $input["order_id"]
             );
             // dd($request->all());
+
+            $poPcdSet = date('Y-m-d', strtotime('+21 days', strtotime($getOrd->pcd)));
+            if($input['po_ex_fty'] != null && $poPcdSet > $input['po_ex_fty']){
+                $result['message'] = "PO No - ".$input['po_no'].", PO Ex-factory date(".$input['po_ex_fty'].") PCD date (".$getOrd->pcd.") must be at least 21 days(".$poPcdSet.")";
+                return $result; 
+            }
             // PO create
             $input["country_fob"] = $orderOtherCosting->agent_fob;
             $input["selling_fob"] = $input["selling_fob"];

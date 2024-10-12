@@ -647,6 +647,7 @@ class GateInController extends Controller
                                 ])->all());
                                 if($color)
                                 {
+                                    $color_pi_clr = $color->order_color ? json_decode($color->order_color) : [];
                                     $importOrderData = DB::table('mbmcomm.import_child_pi as icp')
                                         ->join('mbmcomm.import_child as ic', 'icp.import_child_id', 'ic.id')
                                         ->join('mr_order_entry as o', 'icp.order_id', 'o.order_id')
@@ -667,7 +668,9 @@ class GateInController extends Controller
                                         $q->received_qty = isset($order_store_received[$q->order_color]) ? $order_store_received[$q->order_color]->received_qty : 0;
                                         $q->remaining_qty = $q->import_qty - $q->received_qty;
                                         return collect($q)->all();
-                                    })->where('remaining_qty','>',0)->all();
+                                    })->where('remaining_qty','>',0)
+                                    ->whereIn('clr_id',collect($color_pi_clr)->pluck('clr_id')->unique()->all())
+                                    ->values()->all();
 
                                     if(collect($orderData)->sum('remaining_qty') > 0)
                                     {

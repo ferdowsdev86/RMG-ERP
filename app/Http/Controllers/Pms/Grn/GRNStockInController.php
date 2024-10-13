@@ -298,6 +298,8 @@ class GRNStockInController extends Controller
         }
 
         $date = date('Y-m-d', (strtotime('-1 day', strtotime(date('Y-m-d')))));
+        $fdt = isset($_GET['fdt']) ? $_GET['fdt'] : $date;
+        $tdt = isset($_GET['tdt']) ? $_GET['tdt'] : $date;
         $arr = GoodsReceivedNote::with([
             'relPurchaseOrder',
             'relGoodsReceivedItems',
@@ -308,8 +310,8 @@ class GRNStockInController extends Controller
         })
         ->where('grn_status', 1)
         ->whereNull('grn_expense_entry')
-        ->whereDate('grn_date', $date)
-        ->get();
+        ->whereBetween('grn_date', [$fdt.' 00:00:01', $tdt.' 23:59:59'])
+        ->paginate(25);
 
         $qry = [];
         foreach($arr as $ftc){
@@ -402,6 +404,9 @@ class GRNStockInController extends Controller
             'title' => "GRN Expense Process List",
             'qry' => $qry,
             'coa' => $coa_ledger,
+            'links' => $arr->links(),
+            'fdt' => $fdt,
+            'tdt' => $tdt,
         ]);
     }
 

@@ -78,7 +78,7 @@ class FabricUsageDashboardController extends Controller
         ->leftJoin('mbmcomm.import_master as m','g.import_master_id','m.id')
         ->selectRaw('g.id,g.challan_no,g.mr_buyer_b_id as b_id,g.import_master_id,g.receive_date as date,m.transp_doc_no1 as reference_no,g.direct_status,fcr.unit_id,SUM(fcr.inv_yds) as qty')
         ->whereBetween('g.receive_date',[$from_date,$to_date])
-        ->where('fcr.unit_id',$request->unit_id)
+        ->where([['fcr.unit_id',$request->unit_id],['g.packing_status',2]])
         ->groupBy('g.id')
         ->get();
 

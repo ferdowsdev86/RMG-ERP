@@ -661,7 +661,7 @@ class RollUpdateController extends Controller
             // Retrieve order IDs and related data
             $getOrdIds = $rolls->pluck('order_id')->unique();
             $getArticle = article_by_id();
-            $piInfo = collect($pi)->map(function($q)use($getColor, $getOrder){
+            $piInfo = collect($pi)->whereIn('pi_id', $piIds)->map(function($q)use($getColor, $getOrder){
                 $q->order_no = $getOrder[$q->order_id]->order_code??null;
                 $q->stl_no = $getOrder[$q->order_id]->stl_no??null;
                 $q->clr_name = $getColor[$q->clr_id]->clr_name??null;

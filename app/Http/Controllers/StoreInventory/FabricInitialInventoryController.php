@@ -598,7 +598,7 @@ class FabricInitialInventoryController extends Controller
                                 $gi_order_id = $gi_clr_id = null;
                                 if($request->type == 1)
                                 {
-                                    if($orderData[$currentIndex]['remaining_qty'] < $rollInfo['inv_yds'])
+                                    if($lastIndex >= $currentIndex && $orderData[$currentIndex]['remaining_qty'] < $rollInfo['inv_yds'])
                                     {
                                         $currentIndex++;
                                     }

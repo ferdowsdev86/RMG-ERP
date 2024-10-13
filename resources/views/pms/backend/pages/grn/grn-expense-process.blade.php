@@ -68,7 +68,7 @@ input::placeholder {
         <div class="page-content">
             <div class="card mb-3">
                 <div class="card-header py-2">
-                    <h3 class="card-title mb-0 font-weight-bold">GRN List</h3>
+                    <h3 class="card-title mb-0 font-weight-bold">GRN Expense Process List</h3>
                 </div>
                 <div class="card-body">
                     <div class="form-group row">
@@ -252,66 +252,6 @@ input::placeholder {
         </div>
     </div>
 </div>
-
-{{--
-<div class="modal fade2" id="grn_issue_modal" role="dialog" aria-labelledby="grn_issue_modalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-xl" role="document">
-    <div class="modal-content">
-        <div class="modal-header py-2 bg-lightblue align-items-center">
-            <h3 class="modal-title font-weight-bold" id="grn_issue_modalLabel">
-                <i class="fa fa-send"></i> GRN Issue
-            </h3>
-            <i class="fa fa-times-circle text-danger close fa-2x cursor-pointer opacity-1" data-dismiss="modal" aria-label="Close"></i>
-        </div>
-      <div class="modal-body mloader"></div>
-      <div class="modal-body cont p-5 d-none">
-        <form method="post" action="{{ url('accounting/grn-issue') }}" id="<?= uniqid();?>">
-            <div class="form-group row mb-4">
-                <div class="col-md-6">
-                    <div id="cost_centers">
-                        <select name="cost_centre" id="cost_center_id" class="form-control cost_center_id"></select>
-                        <label class="custom-input-label"><strong>Cost Center</strong></label>
-                    </div>
-                </div>
-                <div class="col-md-6 sub-cost-center-toggle d-none">
-                    <div id="sub_cost_centers">
-                        <select name="sub_cost_center_id" id="sub_cost_center_id" class="form-control sub_cost_center_id"></select>
-                        <label for="sub_cost_center_id" class="custom-input-label"><strong>Sub Cost Center</strong></label>
-                    </div>
-                </div>
-            </div>
-            <div class="bg-aliceblue p-4">
-                <div class="form-group row mb-4">
-                    <div class="col-lg-9">
-                        <select name="dr_coa_id" class="form-control select2">{!! $coa !!}</select>
-                        <label class="custom-input-label"><strong>Debit Ledger</strong></label>
-                    </div>
-                    <div class="col-lg-3">
-                        <input type="text" class="ledger_amount form-control bg-white text-right" readonly disabled>
-                    </div>
-                </div>
-                <div class="form-group row mb-0">
-                    <div class="col-lg-1"></div>
-                    <div class="col-lg-8 ml-auto">
-                        <input type="hidden" name="cr_coa_id" class="credit_ledger">
-                        <input type="text" id="credit_ledger" class="form-control pl-5 bg-white" readonly disabled>
-                        <label class="custom-input-label"><strong>Credit Ledger</strong></label>
-                    </div>
-                    <div class="col-lg-3">
-                        <input type="text" class="ledger_amount form-control bg-white text-right" readonly disabled>
-                    </div>
-                </div>
-            </div>
-            <div class="form-group row mb-0 mt-4 text-right">
-                <div class="col-md-12">
-                    <button class="btn btn-primary btn-submit">Submit</button>
-                </div>
-            </div>
-        </form>
-      </div>
-    </div>
-  </div>
-</div> --}}
 @endsection
 @section('page-script')
 <script>
@@ -423,19 +363,6 @@ $(document).on("click", ".grn_issue_modal", function(){
             $(".cost_center_id").append('<option value="COMMON">COMMON</option>');
             idn.parent('td').find(".modal .modal-body.cont").removeClass('d-none');
             idn.parent('td').find(".modal .modal-body.mloader").addClass('d-none');
-
-            // $("#credit_ledger").val(idn.data('cr-ledger'));
-            // $(".credit_ledger").val(idn.data('cr-ledger-id'));
-            // $(".ledger_amount").val(idn.data('price'));
-
-            // var cont = idn.next('div').html();
-            // cont += 
-            // '<div class="form-group row mb-0 mt-4 text-right">\
-            //     <div class="col-md-12">\
-            //         <button class="btn btn-primary btn-submit">Submit</button>\
-            //     </div>\
-            // </div>';
-            //idn.parent('td').find('.modal .modal-body.cont').html(cont);
         },
         error: function(err){
             console.log(err);

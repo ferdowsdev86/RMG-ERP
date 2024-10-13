@@ -378,7 +378,7 @@ class GRNStockInController extends Controller
             // }
 
             //get cost centers
-            $cc = DB::table('pms.cost_centres')->whereIn("hr_unit_id", $ftc->relPurchaseOrder->hr_unit_id)->orderBy('name', 'asc')->where('name', '!=', 'COMMON')->pluck('name')->toArray();
+            $cc = DB::table('pms.cost_centres')->whereIn("hr_unit_id", [$ftc->relPurchaseOrder->hr_unit_id])->orderBy('name', 'asc')->where('name', '!=', 'COMMON')->pluck('name')->toArray();
             $cost_centers = array_values(array_unique($cc));
 
 

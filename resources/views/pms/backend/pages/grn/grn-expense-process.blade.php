@@ -106,9 +106,9 @@ input::placeholder {
                                     <td width="200">{{ $ftc->dept }}</td>
                                     <td width="300">{{ $ftc->supplier }}</td>
                                     <td class="text-center">
-                                        <label data-price="{{ number_format($ftc->gross_price) }}" data-unit-id="{{ $ftc->unit_id }}" class="btn btn-sm bg-success grn_issue_modal"><i class="fa fa-send"></i></label>
+                                        <label data-price="{{ number_format($ftc->gross_price) }}" data-unit-id="{{ $ftc->unit_id }}" class="btn btn-sm bg-success" data-toggle="modal" data-target="#grn_issue_modal_{{$kk}}"><i class="fa fa-send"></i></label>
 
-                                        <div class="modal fade2" id="grn_issue_modal_{{$kk}}" role="dialog" aria-labelledby="grn_issue_modalLabel" aria-hidden="true" style="margin-top: 5rem !important;">
+                                        <div class="modal fade2" id="grn_issue_modal_{{$kk}}" role="dialog" aria-labelledby="grn_issue_modalLabel" aria-hidden="true">
                                             <div class="modal-dialog modal-xl" role="document">
                                                 <div class="modal-content">
                                                     <div class="modal-header py-2 bg-lightblue align-items-center">
@@ -117,8 +117,7 @@ input::placeholder {
                                                         </h3>
                                                         <i class="fa fa-times-circle text-danger close fa-2x cursor-pointer opacity-1" data-dismiss="modal" aria-label="Close"></i>
                                                     </div>
-                                                    <div class="modal-body mloader"></div>
-                                                    <div class="modal-body cont p-5 d-none">
+                                                    <div class="modal-body p-5">
                                                         <form method="post" action="{{ url('accounting/grn-issue') }}" id="<?= uniqid();?>">@csrf 
                                                             <input type="hidden" name="grn_reference_no" value="{{ $ftc->grn_reference_no }}">
                                                             <input type="hidden" name="grn_id" value="{{ $ftc->grn_id }}">
@@ -158,10 +157,21 @@ input::placeholder {
                                                                         @foreach($ftc->items as $ldgr)
                                                                         <tr>
                                                                             <td rowspan="2">
-                                                                                <select name="cost_centre[]" class="form-control cost_center_id"></select>
+                                                                                <select name="cost_centre[]" class="form-control cost_center_id" required>
+                                                                                    <option value="">Select</option>
+                                                                                @foreach($ftc->cost_centers as $cost_center)
+                                                                                    <option value="{{ $cost_center }}">{{ $cost_center }}</option>
+                                                                                @endforeach
+                                                                                    <option value="COMMON">COMMON</option>
+                                                                                </select>
                                                                             </td>
                                                                             <td rowspan="2">
-                                                                                <select name="sub_cost_center_id[]" class="form-control sub_cost_center_id d-none"></select>
+                                                                                <select name="sub_cost_center_id[]" class="form-control sub_cost_center_id d-none">
+                                                                                    <option value="">Select</option>
+                                                                                @foreach($ftc->cost_centers as $sub_cost_center)
+                                                                                    <option value="{{ $sub_cost_center }}">{{ $sub_cost_center }}</option>
+                                                                                @endforeach
+                                                                                </select>
                                                                             </td>
                                                                             <td rowspan="2" class="text-left">{{ $ldgr->item_name }}</td> 
                                                                             <td>
@@ -338,36 +348,11 @@ $(document).on("change", ".cost_center_id", function(){
 });
 
 $(document).on("click", ".grn_issue_modal", function(){
-    //$("#grn_issue_modal .modal-body.cont").addClass('d-none');
-    var val = $(this).data('unit-id');
     var idn = $(this);
-    console.log(val);
-    $.ajax({
-        url: "{{ url('accounting/get-cost-centers') }}",
-        type: "post",
-        data: {
-            unit_ids: [val]
-        },
-        beforeSend: function(){
-            idn.parent('td').find('.modal').modal('show');
-            idn.parent('td').find('.modal .modal-body.mloader').html(loaderContent).removeClass('d-none');
-        },
-        success: function(rsp){
-            console.log(rsp);
-            var cost_centers_html = '<option value="">Select</option>';
-            $(rsp).each(function(){
-                cost_centers_html += '<option value="'+this+'">'+ this +'</option>';
-            });
-
-            $(".cost_center_id, .sub_cost_center_id").html(cost_centers_html);
-            $(".cost_center_id").append('<option value="COMMON">COMMON</option>');
-            idn.parent('td').find(".modal .modal-body.cont").removeClass('d-none');
-            idn.parent('td').find(".modal .modal-body.mloader").addClass('d-none');
-        },
-        error: function(err){
-            console.log(err);
-        }
-    });
+    idn.parent('td').find('.modal').modal('show');
+    idn.parent('td').find('.modal .modal-body.mloader').html(loaderContent).removeClass('d-none');
+    idn.parent('td').find(".modal .modal-body.cont").removeClass('d-none');
+    idn.parent('td').find(".modal .modal-body.mloader").addClass('d-none');
 });
 
 $.ajaxSetup({

@@ -1,4 +1,4 @@
-@extends('pms.backend.layouts.master-layout')
+@extends('accounting.backend.layouts.master-layout')
 @section('title', config('app.name', 'laravel'). ' | '.$title)
 @section('page-css')
 <style type="text/css">

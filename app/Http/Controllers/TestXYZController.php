@@ -37,6 +37,7 @@ use App\Repository\Hr\AttendacneSynRepository;
 use App\Repository\Hr\AttDataProcessRepository;
 use App\Repository\Hr\AttendanceProcessRepository;
 use App\Services\ProductionTracking\DailyLineTargetSetupService;
+use App\Services\StoreInventory\StoreService;
 
 class TestXYZController extends Controller
 {
@@ -50,8 +51,9 @@ class TestXYZController extends Controller
     public $recruit;    
     public $attSyn;
     public $dailyLineTarget;
+    public $storeService;
 
-    public function __construct(AttendanceProcessRepository $attProcess, SalaryRepository $salary, ShiftRepository $shiftRepository, AttDataProcessRepository $attDataProcess, RecruitmentRepository $recruit, AttendacneSynRepository $attSyn, LeaveRepository $leave, DailyLineTargetSetupService $dailyLineTarget)
+    public function __construct(AttendanceProcessRepository $attProcess, SalaryRepository $salary, ShiftRepository $shiftRepository, AttDataProcessRepository $attDataProcess, RecruitmentRepository $recruit, AttendacneSynRepository $attSyn, LeaveRepository $leave, DailyLineTargetSetupService $dailyLineTarget, StoreService $storeService)
     {
         $this->attProcess = $attProcess;
         $this->salary = $salary;
@@ -61,13 +63,17 @@ class TestXYZController extends Controller
         $this->attSyn = $attSyn;
         $this->leave = $leave;
         $this->dailyLineTarget = $dailyLineTarget;
+        $this->storeService = $storeService;
         // $this->att = $att;
     }
 
     public function rfidUpdate()
     {
-        return $this->buyerAttProcessWithSalary();
-
+        // return $this->buyerAttProcessWithSalary();
+        $input['from_date'] = date('Y-m-d', strtotime('-1 days'));
+        $input['to_date'] = $input['from_date'];
+        $d = $this->storeService->sendMailReceiveReport($input);
+        dd($d);
         // return $this->_convertPlanSMV2NewStyle2();
         // $d = $this->attSyn->mbmLineDeviceSyn();
         // dd($d);

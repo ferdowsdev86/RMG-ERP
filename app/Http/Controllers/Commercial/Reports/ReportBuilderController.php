@@ -2988,13 +2988,14 @@ class ReportBuilderController extends Controller
         $oracle_invoices = $oracleDB->table('EXPORT123_ERP_INT as e')
             ->select('e.fno as file_no',
             DB::raw("CASE WHEN e.unit = 'CEG' THEN 'CEIL' ELSE e.unit END as unit"),
-            'e.bnk as bank','e.qty_pcs as qty','e.value','e.ram','e.invdt as invoice_date','e.invno as invoice_no','e.expno as exp_no','e.elcno as elc_no','e.dest as destination',
+            'e.bnk as bank','e.qty_pcs as qty','e.value','e.ram','e.invdt as invoice_date',
+            'e.invno as invoice_no','e.expno as exp_no','e.elcno as elc_no','e.dest as destination',
             DB::raw("to_char(e.invdt,'DD-MON-YYYY') AS invoice_date"),
             DB::raw("to_char(e.expdt,'DD-MON-YYYY') AS exp_date"),
             DB::raw("to_char(e.ex_fty,'DD-MON-YYYY') AS ex_factory_date"),
             DB::raw("to_char(e.vsl_sail,'DD-MON-YYYY') AS vessel_sail"),
             DB::raw("to_char(e.td1dt,'DD-MON-YYYY') AS bl_date"),
-            DB::raw("to_char(e.rdt,'DD-MON-YYYY') AS rdt"),
+            DB::raw("to_char(e.rdt,'DD-MON-YYYY') AS rdt"),'e.exrate as ex_rate',
             DB::raw("(CASE WHEN e.byr = 'LVI' THEN 'LEVIS'
             WHEN e.byr = 'HNM' THEN 'H&M'
             WHEN e.byr = 'GST' THEN 'G-STAR'

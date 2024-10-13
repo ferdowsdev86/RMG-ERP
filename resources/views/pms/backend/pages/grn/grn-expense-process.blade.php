@@ -175,7 +175,8 @@ input::placeholder {
                                                                             </td>
                                                                             <td rowspan="2" class="text-left">{{ $ldgr->item_name }}</td> 
                                                                             <td>
-                                                                                <select name="dr_coa_id[]" class="form-control select2">
+                                                                                <select name="dr_coa_id[]" class="form-control" required>
+                                                                                <option value="">Select</option>
                                                                                 @foreach($coa as $choa)
                                                                                     @if(count($choa['coacc']) > 0)
                                                                                     <optgroup label="[{{ $choa['code'] }}] {{ $choa['name'] }}">
@@ -345,14 +346,6 @@ $(document).on("change", ".cost_center_id", function(){
         idn.find(".sub_cost_center_id").next('.select2-container').addClass("d-none");
         idn.find(".sub_cost_center_id").val('').change();
     }
-});
-
-$(document).on("click", ".grn_issue_modal", function(){
-    var idn = $(this);
-    idn.parent('td').find('.modal').modal('show');
-    idn.parent('td').find('.modal .modal-body.mloader').html(loaderContent).removeClass('d-none');
-    idn.parent('td').find(".modal .modal-body.cont").removeClass('d-none');
-    idn.parent('td').find(".modal .modal-body.mloader").addClass('d-none');
 });
 
 $.ajaxSetup({

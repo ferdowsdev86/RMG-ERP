@@ -177,8 +177,7 @@ class GRNStockInController extends Controller
 
     }
 
-    public function runLedgerQueries2($ids, $grn, $dacc, $cost_centers, $sub_cost_centers)
-    {
+    public function runLedgerQueries2($ids, $grn, $dacc, $cost_centers, $sub_cost_centers){
         $stockIns = GoodsReceivedItemStockIn::whereIn('id', $ids)->where('is_grn_complete', 'yes')->get();
         $items = [];
         if(isset($stockIns[0])){
@@ -243,7 +242,7 @@ class GRNStockInController extends Controller
         getCostCentreCompany($grn->relPurchaseOrder->cost_centre_id),$json_data);
     }
 
-    public function post_grn_issue(Request $e){
+    public function post_grn_expense_process(Request $e){
         //hit on grn expense ledger as per meeting with finance as on September 30, 2024
         $dr_coa_id = $e->dr_coa_id;
         $data['status'] = 'error';
@@ -286,7 +285,7 @@ class GRNStockInController extends Controller
         return response()->json($data);
     }
 
-    public function grn_issue(){
+    public function grn_expense_process(){
         $groups_n = DB::table('pms.account_groups')->whereIn('id', [165, 176, 177, 178, 179, 181, 183, 184, 185, 186, 187, 188, 217])->select('id', 'name', 'code')->get();
         $coa_ledger = [];
         foreach($groups_n as $group_n){
@@ -297,34 +296,8 @@ class GRNStockInController extends Controller
                 'coacc' => $coacc_n
             ];
         }
-        //$coa = ChartOfAccount::whereIn('account_group_id', [165, 176, 177, 178, 179, 181, 183, 184, 185, 186, 187, 188, 217])->select('id', 'name', 'code', 'account_group_id')->get();
-        
-
-        // "id": 292,
-        // "account_group_id": "177",
-        // "code": "5010101",
-        // "name": "Direct materials consumed",
-        // "type": "D",
-        // "cwip_coa_id": null,
-        // "exchange_rate_id": "9",
-        // "opening_balance": "0",
-        // "bank_or_cash": "0",
-        // "reconciliation": "0",
-        // "notes": "na",
-        // "is_reviewed": "approved",
-        // "is_assessed": "approved",
-        // "is_approved": "approved",
-        // "created_by": "18",
-        // "updated_by": "367",
-        // "created_at": "2023-07-15T02:45:27.000000Z",
-        // "updated_at": "2023-12-26T09:27:32.000000Z",
-        // "deleted_at": null,
-        // "unit_id": null,
-        // "opening_balance_date": null,
-        // "opening_balance_time": null
 
         $date = date('Y-m-d', (strtotime('-1 day', strtotime(date('Y-m-d')))));
-
         $arr = GoodsReceivedNote::with([
             'relPurchaseOrder',
             'relGoodsReceivedItems',
@@ -402,7 +375,12 @@ class GRNStockInController extends Controller
             //         'cr_ledger_group' => $cr_ledger_group,
             //         'dr_ledger_group' => $dr_ledger_group,
             //     ];   
-            // }            
+            // }
+
+            //get cost centers
+            $cc = DB::table('pms.cost_centres')->whereIn("hr_unit_id", [$ftc->relPurchaseOrder->hr_unit_id])->orderBy('name', 'asc')->where('name', '!=', 'COMMON')->pluck('name')->toArray();
+            $cost_centers = array_values(array_unique($cc));
+
 
             $qry[] = (object) [
                 'grn_reference_no' => $ftc->grn_reference_no,
@@ -415,17 +393,15 @@ class GRNStockInController extends Controller
                 'items'         => $items,
                 'supplier'      => $supplier,
                 'dept'          => $dept ? $dept->dept : '',
-                'req_ref'       => $dept ? $dept->req_ref : ''
-                //'ledgers'     => $ledger,
+                'req_ref'       => $dept ? $dept->req_ref : '',
+                'cost_centers'  => $cost_centers
             ];
         }
-
-        ///return $qry;
         
-        return view('pms.backend.pages.grn.issued-grn', [
-            'title' => "GRN List",
+        return view('pms.backend.pages.grn.grn-expense-process', [
+            'title' => "GRN Expense Process List",
             'qry' => $qry,
-            'coa' => $coa_ledger, //chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers())
+            'coa' => $coa_ledger,
         ]);
     }
 

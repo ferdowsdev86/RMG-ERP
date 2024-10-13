@@ -698,8 +698,7 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
     //GRN stock in controller
     Route::get('qce-list','Grn\GRNStockInController@index')
     ->name('stockin.grn.list')
-    ->middleware('permission:grn-stock-in-list');
-    Route::get('grn-issue', 'Grn\GRNStockInController@grn_issue');
+    ->middleware('permission:grn-stock-in-list');    
     Route::get('grn-list','Grn\GRNStockInController@grnList')
     ->name('grn.list')
     ->middleware('permission:grn-stock-in-list');

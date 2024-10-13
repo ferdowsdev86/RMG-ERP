@@ -598,7 +598,7 @@ class FabricInitialInventoryController extends Controller
                                 $gi_order_id = $gi_clr_id = null;
                                 if($request->type == 1)
                                 {
-                                    if($orderData[$currentIndex]['remaining_qty'] < $rollInfo['inv_yds'])
+                                    if($lastIndex >= $currentIndex && $orderData[$currentIndex]['remaining_qty'] < $rollInfo['inv_yds'])
                                     {
                                         $currentIndex++;
                                     }
@@ -757,13 +757,13 @@ class FabricInitialInventoryController extends Controller
         DB::beginTransaction();
         try {
 
-            // $checkBin = DB::table('mbm_store_inventory.st_inventory')
-            //     ->where('gate_in_id', $request->id)
-            //     ->exists();
-            // if($checkBin){
-            //     $data['message'] = 'This challan already bin';
-            //     return $data;
-            // }
+            $checkBin = DB::table('mbm_store_inventory.st_inventory')
+                ->where('gate_in_id', $request->id)
+                ->exists();
+            if($checkBin){
+                $data['message'] = 'This challan already bin';
+                return $data;
+            }
             $gi_update =  DB::table('mbm_store_inventory.gate_in')
                 ->where('id', $request->id)
                 ->update(['packing_status'=>1]);

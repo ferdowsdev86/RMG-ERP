@@ -2273,6 +2273,7 @@
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>INVOICE VALUE</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>RDT</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>RAM</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>EXCHANGE RATE</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>INCENTIVE (%)</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>PO NO</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>PO SHIPPED QTY</b></td>
@@ -2303,6 +2304,7 @@
                                                         <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:right;">{{ invoice.value }}</td>
                                                         <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;text-transform:uppercase;">{{ invoice.rdt }}</td>
                                                         <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:right;">{{ invoice.ram ? invoice.ram : '0.00' }}</td>
+                                                        <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:right;">{{ invoice.ex_rate ? invoice.ex_rate : '0.00' }}</td>
                                                         <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;">{{ parseInt(invoice.pct) === 4 ? 4 : 1 }}</td>
                                                         <td style="white-space: nowrap;text-align:center;">{{ po.po_no }}</td>
                                                         <td style="white-space: nowrap;text-align:center;">{{ po.inv_qty }}</td>
@@ -2312,7 +2314,7 @@
                                                 </template>
                                             </template>
                                             <template v-else>
-                                                <td colspan="20" style="border:1px solid black;">
+                                                <td colspan="21" style="border:1px solid black;">
                                                     <p class="text-center">
                                                         No Data Found!
                                                     </p>

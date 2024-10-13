@@ -757,13 +757,13 @@ class FabricInitialInventoryController extends Controller
         DB::beginTransaction();
         try {
 
-            // $checkBin = DB::table('mbm_store_inventory.st_inventory')
-            //     ->where('gate_in_id', $request->id)
-            //     ->exists();
-            // if($checkBin){
-            //     $data['message'] = 'This challan already bin';
-            //     return $data;
-            // }
+            $checkBin = DB::table('mbm_store_inventory.st_inventory')
+                ->where('gate_in_id', $request->id)
+                ->exists();
+            if($checkBin){
+                $data['message'] = 'This challan already bin';
+                return $data;
+            }
             $gi_update =  DB::table('mbm_store_inventory.gate_in')
                 ->where('id', $request->id)
                 ->update(['packing_status'=>1]);

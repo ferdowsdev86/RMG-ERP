@@ -97,11 +97,11 @@
                                     </div>
                                     <div class="col-md-3">
                                         <label for="date"><strong>{{ __('Balance Date') }}:<span class="text-danger">&nbsp;*</span></strong></label>
-                                        <input type="date" name="opening_balance_date" value="{{ date('Y-m-d', strtotime($account->exchangeRate->datetime)) }}" class="form-control">
+                                        <input type="date" name="opening_balance_date" value="{{ $account->opening_balance_date ? $account->opening_balance_date : '2024-06-30' }}" class="form-control">
                                     </div>
                                     <div class="col-md-3">
                                         <label for="time"><strong>{{ __('Balance Time') }}:<span class="text-danger">&nbsp;*</span></strong></label>
-                                        <input type="time" name="opening_balance_time" value="{{ date('H:i:s', strtotime($account->exchangeRate->datetime)) }}" class="form-control">
+                                        <input type="time" name="opening_balance_time" value="{{ $account->opening_balance_time ? $account->opening_balance_time : date('H:i') }}" class="form-control">
                                     </div>
                                 </div>
                                 <div class="row">

@@ -11,8 +11,8 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::post('courier-bill-payment', 'Merch\SampleCourierController@courier_bill_settlement');
     Route::get('get-way-bills', 'Commercial\Setup\CourierServiceNameController@get_way_bills');
     
-
-    Route::post('grn-issue','Pms\Grn\GRNStockInController@post_grn_issue');
+    Route::get('grn-expense-process', 'Pms\Grn\GRNStockInController@grn_expense_process');
+    Route::post('grn-expense-process','Pms\Grn\GRNStockInController@post_grn_expense_process');
     Route::get('supplier-grn-ledger','Myaccounting\GrnController@unbilled');
 
     Route::resource('/','Myaccounting\DashboardController');

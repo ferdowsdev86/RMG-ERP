@@ -591,6 +591,8 @@ class RollUpdateController extends Controller
                 ->keyBy('order_id');
 
             $piIds = collect($orderInfo)->pluck('pi_id')->unique()->values();
+            $itemIds = collect($orderInfo)->pluck('item_id')->unique()->values();
+            
             $pi = DB::table('cm_pi_master as p')
                 ->select(
                     'p.id as pi_id', 
@@ -606,10 +608,12 @@ class RollUpdateController extends Controller
                 )
                 ->leftJoin('cm_pi_details as pd', 'p.id', '=', 'pd.pi_id')
                 ->leftJoin('cm_pi_size_details as psd', 'pd.id', '=', 'psd.cm_pi_details_id')
-                ->whereIn('p.id', $piIds)
+                // ->whereIn('p.id', $piIds)
+                ->whereIn('pd.mr_cat_item_id', $itemIds)
                 ->whereIn('pd.order_id', $ordIds)
                 ->get();
             $orderWisePi = collect($pi)->groupBy('order_id', true);
+            
             $orderPoData = collect($getOrder)->map(function ($order) use ($getPO, $orderWisePi, $getColor, $pi) {
                 $poData = $getPO[$order->order_id]??'';
                 $piData = $orderWisePi->get($order->order_id, collect());

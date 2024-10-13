@@ -35,6 +35,7 @@ class GateInController extends Controller
     public function __construct(CommonService $commService)
     {
         $this->commService = $commService;
+        ini_set('max_execution_time', 800);
     }
     /**
      * Display a listing of the resource.
@@ -693,12 +694,10 @@ class GateInController extends Controller
                                         // dd(collect($n)->toArray());
                                         foreach (collect($n)->toArray() as $rollInfo) {
 
-
-
                                             if(!in_array($rollInfo['sup_roll_no'].'_'.$rollInfo['inv_yds'],$supplier_rolls[$color->id]))
                                             {
                                                 $gi_order_id = $gi_clr_id = null;
-                                                if($orderData[$currentIndex]['remaining_qty'] < $rollInfo['inv_yds'])
+                                                if($lastIndex >= $currentIndex && $orderData[$currentIndex]['remaining_qty'] < $rollInfo['inv_yds'])
                                                 {
                                                     $currentIndex++;
                                                 }
@@ -798,7 +797,6 @@ class GateInController extends Controller
 
                 GateIn::findOrFail($gate_in_id)->update(['gi_type' => 1, 'status' => 2]);
             }
-
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Receive data Has Been Updated Successfully';

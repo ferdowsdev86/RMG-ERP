@@ -1,5 +1,5 @@
 <?php
-namespace App\Http\Controllers\StoreInventory;
+namespace App\Http\Controllers\Production;
 
 use Illuminate\Http\Request;
 use App\Models\Merch\OrderEntry;
@@ -13,11 +13,13 @@ class CADBulkConsumptionAssignController extends Controller
 {
     public function index()
     {
+        // \App\Jobs\RollLaysheetMonitoringEmail::dispatch();
+        // \App\Jobs\PoShipmentMonitoringEmail::dispatch()->onQueue('po_shipment_failed');
         $buyers = DB::table('mr_buyer')->select('b_id','b_name')->get()->keyBy('b_id');
         $units = DB::table('hr_unit')->whereIn('hr_unit_id',[1,2,3])->select('hr_unit_id','hr_unit_short_name')->get()->keyBy('hr_unit_id');
         $brands = DB::table('mr_brand')->select('br_id','br_name')->get()->keyBy('br_id');
         $seasons = DB::table('mr_season')->select('se_id','se_name')->get()->keyBy('se_id');
-        return view('store_inventory/cad-bulk-consumptrion', compact('buyers','units','brands','seasons'));
+        return view('production.cad-bulk-consumptrion', compact('buyers','units','brands','seasons'));
     }
 
     public function dataTable(Request $request)

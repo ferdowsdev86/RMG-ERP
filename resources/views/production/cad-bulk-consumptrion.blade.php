@@ -1,4 +1,4 @@
-@extends('store_inventory.layout')
+@extends('production.layout')
 @section('title', 'CAD Bulk Consumption Assign')
 @section('main-content')
     <div class="main-content">

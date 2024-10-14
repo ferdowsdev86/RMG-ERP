@@ -27,10 +27,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::post('internal-roll-transfer-store', 'RollTransferController@store');
     Route::get('internal-transfer-roll-list/{id}', 'RollTransferController@rollList');
 
-    Route::get('cad-bulk-consumption', 'CADBulkConsumptionAssignController@index');
-    Route::get('cad-bulk-consumption-data', 'CADBulkConsumptionAssignController@dataTable');
-    Route::post('cad-bulk-consumption-update', 'CADBulkConsumptionAssignController@update');
-    Route::get('cad-bulk-consumption-order-data/{order_id}', 'CADBulkConsumptionAssignController@orderData');
+
     //Reports
     Route::group(['prefix' => 'reports', 'namespace' => 'Reports'], function () {
         Route::get('builder', 'ReportBuilderController@index');
@@ -226,7 +223,6 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         /* End :: Fabric Weight Record */
     });
 
-
     Route::group(['prefix' => 'final_inventory'], function () {
         Route::resource('/fabric', FinalInventoryController::class);
         Route::get('/fabric_final_inventory-roll', 'FinalInventoryController@rollList');
@@ -260,7 +256,6 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/issue-pending/{id}', 'RequisitionController@issuePending');
         Route::post('/issue-store', 'StoreIssueController@issueRawMaterial');
     });
-
 
     Route::group(['prefix' => 'requisition'], function () {
         Route::get('/requisition-pending', 'RequisitionPendingController@index');
@@ -320,7 +315,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::group(['middleware' => ['can:Roll back From Manual Issue']], function () {
         Route::resource('rollback-from-manual-issue', RollbackFromManualIssueController::class)->only(['index', 'store']);
     });
-    
+
     Route::get('get-roll-details', 'RollUpdateController@rollDetails');
     Route::get('challan-invoice-seach', 'RollUpdateController@challanSearch');
     Route::get('challan-roll-info', 'RollUpdateController@challanRolls');
@@ -426,6 +421,14 @@ Route::group(['prefix' => 'store_inventory','namespace' => 'StoreInventory'], fu
     Route::get('store-return-list', 'StoreReturnController@issueList');
 
     Route::get('issue-return-list','StoreReturnController@dataTable');
+
+    // cutting end bils
+    Route::get('cutting-end-bits', 'StoreReturnController@endBitIndex'); 
+    Route::get('cutting-end-bits-list-data', 'StoreReturnController@endBitList'); 
+    Route::get('cutting-end-bits-rolls', 'StoreReturnController@endBitRoll'); 
+    Route::post('cutting-end-bits-return', 'StoreReturnController@endBitRollReturn'); 
+    Route::post('cutting-end-bits-return-store', 'StoreReturnController@endBitRollReturnStore'); 
+    Route::get('search-store-roll-autocomplete', 'StoreReturnController@rollSearch'); 
 });
 
 // direct issue

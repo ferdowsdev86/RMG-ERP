@@ -13,3 +13,4 @@ Vue.component('loan-ltl', require('./../components/Finance/Loan/LTL/Index.vue').
 Vue.component('service-bill-adjustment', require('./../components/Finance/ServiceBillAdjustment/index.vue').default);
 Vue.component('vat-tax-payment', require('./../components/Finance/VatTax/Index.vue').default);
 Vue.component('product-coa-setup', require('./../components/Finance/ProductCOA/Index.vue').default);
+Vue.component('monthly-budget-report', require('./../components/Finance/MonthlyBudgetReport/Index.vue').default);

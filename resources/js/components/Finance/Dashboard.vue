@@ -148,17 +148,24 @@
 </template>
 
 <script>
-// import POShipmentDateFailed from "../Common/POShipmentDateFailed.vue";
-// import PaymentOverDue from "../Common/PaymentOverDue.vue";
+import ReceivablePayable from "../Common/ReceivablePayable.vue";
+import SixMonthReceivedPaid from "../Common/SixMonthReceivedPaid.vue";
+import CurrentMonthReceivedPaid from "../Common/CurrentMonthReceivedPaid.vue";
+import POShipmentDateFailed from "../Common/POShipmentDateFailed.vue";
+import PaymentOverDue from "../Common/PaymentOverDue.vue";
 export default {
     name: "FinanceDashboard",
     components: {
-        // POShipmentDateFailed
-        // PaymentOverDue
+        ReceivablePayable,
+        SixMonthReceivedPaid,
+        POShipmentDateFailed,
+        PaymentOverDue,
+        CurrentMonthReceivedPaid
     },
     data() {
         return {
-
+            from_date:null,
+            to_date:null,
         };
     },
     props: ['banks', 'total_bank_dr', 'total_bank_cr', 'fdr', 'total_fdr_deposit', 'iou', 'stls', 'total_stl', 'ltls', 'total_ltl'],

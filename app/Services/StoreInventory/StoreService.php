@@ -118,11 +118,12 @@ class StoreService extends BaseService
         if (!empty($importMasterIds)) {
             $consignmentOrderInfo = DB::table('mbmcomm.import_child as ic')
                 ->leftJoin('mbmcomm.import_child_pi as pi', 'ic.id', 'pi.import_child_id')
+                ->leftJoin('mbmcomm.import_child_item_details as pid', 'ic.id', 'pid.import_child_id')
                 ->leftJoin('mbmcomm.btb_child_pi as bcp', 'pi.cm_pi_master_id', 'bcp.cm_pi_master_id')
                 ->leftJoin('mbmcomm.btb_master as bm', 'bcp.btb_master_id', 'bm.id')
                 ->whereIn('ic.import_id', $importMasterIds)
-                ->select('pi.cm_pi_details_id', 'pi.order_id', 'pi.garment_qty as qty', 'pi.clr_id', 'pi.consumption', 'pi.mr_cat_item_id as item_id', 'pi.cm_pi_master_id as pi_id', 'pi.pi_qty', DB::raw("CONCAT_WS('-',pi.order_id, pi.clr_id) as group_key"), 'bm.lc_number', 'bm.file_id')
-                ->groupBy('pi.cm_pi_details_id')
+                ->select('pi.cm_pi_details_id', 'pi.order_id', 'pi.garment_qty as qty', DB::raw('COALESCE(pid.clr_id, pi.clr_id) as clr_id'), 'pi.consumption', 'pi.mr_cat_item_id as item_id', 'pi.cm_pi_master_id as pi_id', DB::raw('COALESCE(pid.pi_qty, pi.pi_qty) as pi_qty'), DB::raw("CONCAT_WS('-',pi.order_id, COALESCE(pid.clr_id, pi.clr_id)) as group_key"), 'bm.lc_number', 'bm.file_id')
+                ->groupBy(DB::raw('COALESCE(pid.id, pi.id)'))
                 ->get()
                 ->toArray();
             $orderInfo = array_merge($orderInfo, $consignmentOrderInfo);
@@ -169,11 +170,11 @@ class StoreService extends BaseService
                     "lc_number" => isset($pi_details[0])?$pi_details[0]->lc_number:null,
                     "se_id" => $order_details->se_id != null?($seasons[$order_details->se_id]??null):null,
                     "order_code" =>  $order_details->order_code ?? null,
-                    "order_qty" =>  $order_details->order_qty ?? null,
+                    "order_qty" =>  $order_details->order_qty ?? $q->receive_qty,
                     "pcd" =>  $order_details->pcd ?? null,
                     "order_delivery_date" =>  $order_details->order_delivery_date ?? null,
                     "consumption" => isset($pi_details[0]) && $pi_details[0]->consumption?$pi_details[0]->consumption:null,
-                    "pi_qty" => isset($pi_details[0]) && $pi_details[0]->pi_qty?$pi_details[0]->pi_qty:0,
+                    "pi_qty" => isset($pi_details[0]) && $pi_details[0]->pi_qty?$pi_details[0]->pi_qty:$q->receive_qty,
                     "file_no" => (isset($pi_details[0]) && isset($pi_details[0]->file_id) && $file[$pi_details[0]->file_id])?$file[$pi_details[0]->file_id]:null,
                     "item_name" => isset($pi_details[0]) && $pi_details[0]->item_id?$items[$pi_details[0]->item_id]->item_name:'',
                     'description' => null,

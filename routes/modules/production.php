@@ -8,6 +8,11 @@ Route::group(['prefix' => 'production'], function () {
                 Route::get('data', 'Reports\ManagementReportBuilderController@report_data');
             });
         });
+
+        Route::get('cad-bulk-consumption', 'CADBulkConsumptionAssignController@index');
+        Route::get('cad-bulk-consumption-data', 'CADBulkConsumptionAssignController@dataTable');
+        Route::post('cad-bulk-consumption-update', 'CADBulkConsumptionAssignController@update');
+        Route::get('cad-bulk-consumption-order-data/{order_id}', 'CADBulkConsumptionAssignController@orderData');
         //
         Route::get('/reports/po-wise-production-history','Reports\ManagementReportBuilderController@poBaseProduction');
         Route::post('/reports/po-wise-production-update','Reports\ManagementReportBuilderController@poProdUpdate');

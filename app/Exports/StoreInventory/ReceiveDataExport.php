@@ -11,6 +11,7 @@ class ReceiveDataExport implements FromCollection, WithHeadings
 {
     protected $input;
     protected $storeService;
+    protected $hasData = false;
 
     // Inject StoreService via the constructor
     public function __construct($input, StoreService $storeService)
@@ -26,10 +27,64 @@ class ReceiveDataExport implements FromCollection, WithHeadings
     {
         // Use the StoreService to fetch the data
         $data = $this->storeService->receivedReport($this->input);
-        return collect($data['values']); 
-        // WithHeadings
-        // Ensure that data is in a valid Collection format
-        // return collect($data['values']); // Assuming $data is array-like
+        $collection = collect($data['values']);
+        $this->hasData = $collection->isNotEmpty(); // Set the flag if data exists
+        if($data['total_qty'] > 0){
+            $collection->push([
+                "unit_name" => '',
+                "receive_date" => '',
+                "supplier" => '',
+                "buyer" => '',
+                "challan_no" => '',
+                "stl_no" => '',
+                "pi_no" => '',
+                "lc_number" => '',
+                "se_id" => '',
+                "order_code" => '',
+                "order_qty" => '',
+                "pcd" =>  '',
+                "order_delivery_date" =>  '',
+                "consumption" => '',
+                "pi_qty" => '',
+                "file_no" => '',
+                "item_name" => '',
+                'description' => '',
+                "color" => '',
+                "art_name" => '',
+                "roll" => '',
+                "package" => '',
+                "uom" => 'Total Yds',
+                "receive_qty" => $data['total_qty'],
+            ]);
+        }else{
+            $collection->push([
+                "unit_name" => '',
+                "receive_date" => '',
+                "supplier" => '',
+                "buyer" => '',
+                "challan_no" => '',
+                "stl_no" => '',
+                "pi_no" => '',
+                "lc_number" => '',
+                "se_id" => '',
+                "order_code" => '',
+                "order_qty" => 'No',
+                "pcd" => 'Data',
+                "order_delivery_date" => 'Found',
+                "consumption" => '',
+                "pi_qty" => '',
+                "file_no" => '',
+                "item_name" => '',
+                'description' => '',
+                "color" => '',
+                "art_name" => '',
+                "roll" => '',
+                "package" => '',
+                "uom" => '',
+                "receive_qty" => '',
+            ]);
+        }
+        return $collection; // Return the collection 
     }
     
     public function headings(): array

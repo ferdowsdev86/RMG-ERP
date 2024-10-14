@@ -41,3 +41,12 @@
 </div>
 @endsection
 @include('accounting.backend.pages.scripts')
+
+@push('js')
+<script type="text/javascript">
+    $(document).ready(function(){
+        $('body').addClass('sidebar-main');
+    });
+</script>
+@endpush
+

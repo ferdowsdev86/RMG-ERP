@@ -8,12 +8,12 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
 
     Route::get('courier-document-approval', 'Merch\SampleCourierController@courier_document_approval_list');
     Route::get('courier-bill', 'Merch\SampleCourierController@courier_document_bill');
-    
+
     Route::get('courier-bill-payment', 'Merch\SampleCourierController@courier_payments');
     Route::get('courier-bill-payment/{courier_id}', 'Merch\SampleCourierController@courier_payments');
     Route::post('courier-bill-payment', 'Merch\SampleCourierController@courier_bill_settlement');
     Route::get('get-way-bills', 'Commercial\Setup\CourierServiceNameController@get_way_bills');
-    
+
     Route::get('grn-expense-process', 'Pms\Grn\GRNStockInController@grn_expense_process');
     Route::post('grn-expense-process','Pms\Grn\GRNStockInController@post_grn_expense_process');
     Route::get('supplier-grn-ledger','Myaccounting\GrnController@unbilled');
@@ -88,6 +88,9 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
 
     Route::get('trial-balance','Myaccounting\TrialBalanceController@index')->middleware('permission:trial-balance');
     Route::post('trial-balance-data','Myaccounting\TrialBalanceController@report_data')->middleware('permission:trial-balance');
+    //Monthly Budget Report
+    Route::get('monthly-budget','Myaccounting\MonthlyBudgetController@index');
+    Route::post('monthly-budget-data','Myaccounting\MonthlyBudgetController@report_data');
 
     //Only closing balance
     Route::get('trial-balance-with-balance','Myaccounting\TrialBalanceController@onlyWithClosingBalance');//->middleware('permission:trial-balance-with-balance|trial-balance-print|trial-balance-pdf|trial-balance-excel');
@@ -232,7 +235,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('iou-list', 'Myaccounting\IOUController@index')->middleware('permission:Finance IOU List');
     Route::get('iou/{id}', 'Myaccounting\IOUController@show')->middleware('permission:Finance IOU View');
     Route::get('iou/{id}/edit', 'Myaccounting\IOUController@edit')->middleware('permission:Finance IOU Edit');
-    Route::post('iou-data', 'Myaccounting\IOUController@dataTable');    
+    Route::post('iou-data', 'Myaccounting\IOUController@dataTable');
     Route::post('iou-update', 'Myaccounting\IOUController@update');
     Route::get('iou-cancel/{id}', 'Myaccounting\IOUController@cancel_iou');
     Route::get('iou-approval-status/{id}', 'Myaccounting\IOUController@approval_iou');

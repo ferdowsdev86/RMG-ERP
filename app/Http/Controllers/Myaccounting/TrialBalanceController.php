@@ -53,9 +53,10 @@ class TrialBalanceController extends Controller
             ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
             ->where('e.date', '<', $startDate)
             ->when(!empty($unit_id) && $unit_id != -1, function ($q) use ($unit_id) {
-                $q->where('cc.hr_unit_id', $unit_id);
+                //$q->where('cc.hr_unit_id', $unit_id);
+                $q->where('coa.unit_id', $unit_id);
             })
-            ->selectRaw('COALESCE(SUM(IF(ei.debit_credit = "D", ei.amount, -ei.amount)), 0) as opening_balance')
+            ->selectRaw('COALESCE(IF(coa.type = "D", coa.opening_balance, -coa.opening_balance) + SUM(IF(ei.debit_credit = "D", ei.amount, -ei.amount)), 0) as opening_balance')
             ->groupBy('coa.id', 'coa.name', 'coa.code')
             ->get()
             ->keyBy('id');

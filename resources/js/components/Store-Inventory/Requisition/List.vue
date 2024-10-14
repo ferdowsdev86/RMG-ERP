@@ -192,34 +192,41 @@
                         type: "text",
                         key: "requisition_no",
                         isVisible: true,
-                        isFilter: false,
+                        isFilter: true,
                         orderable: true,
                         textAlign: 'center',
                     },
                     {
                         title: "Item",
-                        type: "text",
+                        type: "select",
+                        options: [
+                            { value: 1, label: 'Fab' },
+                            { value: 2, label: 'Acc' },
+                        ],
                         key: "item",
                         isVisible: true,
-                        isFilter: false,
+                        isFilter: true,
                         orderable: true,
                         textAlign: 'center',
+                        width: '97px',
                     },
                     {
                         title: "Unit",
-                        type: "text",
+                        type: "select",
+                        options: [],
                         key: "unit_name",
                         isVisible: true,
-                        isFilter: false,
+                        isFilter: true,
                         orderable: true,
                         textAlign: 'center',
+                        width: '97px',
                     },
                     {
                         title: "Style",
                         type: "text",
                         key: "stl_no",
                         isVisible: true,
-                        isFilter: false,
+                        isFilter: true,
                         orderable: true,
                         textAlign: 'center',
                     },
@@ -228,7 +235,7 @@
                         type: "text",
                         key: "order_code",
                         isVisible: true,
-                        isFilter: false,
+                        isFilter: true,
                         orderable: true,
                         textAlign: 'center',
                     },
@@ -237,26 +244,32 @@
                         type: "text",
                         key: "buyer_name",
                         isVisible: true,
-                        isFilter: false,
+                        isFilter: true,
                         orderable: true,
                         textAlign: 'center',
                     },
                     {
                         title: "Category",
-                        type: "text",
+                        type: "select",
+                        options: [
+                            { value: 4, label: 'FTL' },
+                            { value: 3, label: 'Size Side' },
+                            { value: 2, label: 'Bulk' },
+                        ],
                         key: "requisition_category",
                         isVisible: true,
-                        isFilter: false,
+                        isFilter: true,
                         orderable: true,
                         textAlign: 'center',
-                        render: this.renderCategory
+                        render: this.renderCategory,
+                        width: '105px',
                     },
                     {
                         title: "Qty",
                         type: "text",
                         key: "requisition_qty",
                         isVisible: true,
-                        isFilter: false,
+                        isFilter: true,
                         orderable: true,
                         textAlign: 'center',
                     },
@@ -274,29 +287,40 @@
                         type: "text",
                         key: "creator_name",
                         isVisible: true,
-                        isFilter: false,
+                        isFilter: true,
                         orderable: false,
                         textAlign: 'center',
                     },
                     {
                         title: "Review Status",
-                        type: "custom-html",
+                        type: "select",
+                        options: [
+                            { value: 1, label: 'Pending' },
+                            { value: 2, label: 'Approved' },
+                        ],
                         key: "req_status",
                         isVisible: true,
-                        isFilter: false,
+                        isFilter: true,
                         orderable: false,
                         textAlign: 'center',
-                        render: this.renderStatus
+                        render: this.renderStatus,
+                        width: '120px',
                     },
                     {
                         title: "Delivery Status",
-                        type: "custom-html",
-                        key: "req_status",
+                        type: "select",
+                        options: [
+                            { value: 1, label: 'Completed' },
+                            { value: 2, label: 'Partial' },
+                            { value: 3, label: 'Pending' },
+                        ],
+                        key: "delivery_status",
                         isVisible: true,
-                        isFilter: false,
+                        isFilter: true,
                         orderable: false,
                         textAlign: 'center',
-                        render: this.renderDeliveryStatus
+                        render: this.renderDeliveryStatus,
+                        width: '120px',
                     },
                     {
                         title: "Action",
@@ -325,7 +349,7 @@
                 ],
                 exports: {
                     csv: "",
-                    excel: false,
+                    excel: true,
                     pdf: "",
                     print: false,
                 },
@@ -355,6 +379,10 @@
         },
         created() {
             this.tableData = this.attributes.requisition;
+            const unitColumn = this.columns.find(column => column.key === 'unit_name');
+            if (unitColumn) {
+                unitColumn.options = Object.keys(this.attributes.units).map(key => ({ value: key, label: this.attributes.units[key] }));
+            }
         },
         watch: {
             options: {
@@ -409,12 +437,14 @@
                 }
             },
             renderCategory(row) {
-                if (row.requisition_type == 4) {
+                if (row.requisition_type == '4') {
                     return `<span class="badge badge-success">FTL</span>`;
-                }else if (row.requisition_type == 3) {
+                }else if (row.requisition_type == '3') {
                     return `<span class="badge badge-warning">Size Side</span>`;
-                } else {
+                }else if (row.requisition_type == '2') {
                     return `<span class="badge badge-primary">Bulk</span>`;
+                } else {
+                    return `<span class="badge badge-primary">Others</span>`;
                 }
             },
             renderDeliveryStatus(row) {

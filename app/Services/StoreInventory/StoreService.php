@@ -174,7 +174,7 @@ class StoreService extends BaseService
                     "order_delivery_date" =>  $order_details->order_delivery_date ?? null,
                     "consumption" => isset($pi_details[0]) && $pi_details[0]->consumption?$pi_details[0]->consumption:null,
                     "pi_qty" => isset($pi_details[0]) && $pi_details[0]->pi_qty?$pi_details[0]->pi_qty:0,
-                    "file_no" => isset($pi_details[0]) && $file[$pi_details[0]->file_id]?$file[$pi_details[0]->file_id]:null,
+                    "file_no" => (isset($pi_details[0]) && isset($pi_details[0]->file_id) && $file[$pi_details[0]->file_id])?$file[$pi_details[0]->file_id]:null,
                     "item_name" => isset($pi_details[0]) && $pi_details[0]->item_id?$items[$pi_details[0]->item_id]->item_name:'',
                     'description' => null,
                     "color" => $colors[$q->gi_clr_id]->clr_name ?? '',

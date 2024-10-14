@@ -44,6 +44,9 @@ input::placeholder {
 .modal-backdrop {
   z-index: -1;
 }
+.pagination{
+    justify-content: center
+}
 </style>
 @endsection
 @section('main-content')
@@ -71,9 +74,28 @@ input::placeholder {
                     <h3 class="card-title mb-0 font-weight-bold">GRN Expense Process List</h3>
                 </div>
                 <div class="card-body">
+                    <div class="bg-aliceblue p-5 mt-1 mb-4">
+                        <form method="get">
+                            <div class="form-group row align-items-center mb-0">
+                                <div class="col-lg-1">Date Filter</div>
+                                <div class="col-lg-2">
+                                    <input class="form-control" type="date" name="fdt" value="{{ $fdt ?? date('Y-m-d') }}" max="{{ date('Y-m-d') }}">
+                                    <label class="custom-input-label">From Date</label>
+                                </div>
+                                <div class="col-lg-2">
+                                    <input class="form-control" type="date" name="tdt" value="{{ $tdt ?? date('Y-m-d') }}" max="{{ date('Y-m-d') }}">
+                                    <label class="custom-input-label">To Date</label>
+                                </div>
+                                <div class="col-lg-2">
+                                    <button type="button" class="btn btn-primary search">Search</button>
+                                </div>
+                            </div>    
+                        </form>                        
+                    </div>
+                    
                     <div class="form-group row">
                         <div class="col-lg-12">
-                            <table class="table table-bordered mb-0 dataTable">
+                            <table class="table table-bordered mb-0">
                                 <thead>
                                     <tr class="text-center bg-primary">
                                         <th>Sl</th>
@@ -118,7 +140,7 @@ input::placeholder {
                                                         <i class="fa fa-times-circle text-danger close fa-2x cursor-pointer opacity-1" data-dismiss="modal" aria-label="Close"></i>
                                                     </div>
                                                     <div class="modal-body p-5">
-                                                        <form method="post" action="{{ url('accounting/grn-issue') }}" id="<?= uniqid();?>">@csrf 
+                                                        <form method="post" action="{{ url('accounting/grn-expense-process') }}" id="<?= uniqid();?>">@csrf 
                                                             <input type="hidden" name="grn_reference_no" value="{{ $ftc->grn_reference_no }}">
                                                             <input type="hidden" name="grn_id" value="{{ $ftc->grn_id }}">
                                                             <input type="hidden" name="po_id" value="{{ $ftc->po_id }}">
@@ -240,7 +262,10 @@ input::placeholder {
                                 </tbody>
                             </table>
                         </div>
-                    </div>    
+                    </div>
+                    <div class="form-group row mb-0">
+                        <div class="col-lg-12 text-center">{!! $links !!}</div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -267,10 +292,6 @@ input::placeholder {
 @section('page-script')
 <script>
 $(function(){
-    $(".dataTable").dataTable({
-        lengthMenu: [50, 250, 1000, 'all']
-    });
-
     $(".sub_cost_center_id").next(".select2-container").addClass("d-none");
 });
 
@@ -348,6 +369,11 @@ $(document).on("change", ".cost_center_id", function(){
     }
 });
 
+$(document).on("click", ".search", function(){
+    var data = $(this).parents('form').serialize();
+    window.location = "{{ url('accounting/grn-expense-process') }}?"+data;
+});
+
 $.ajaxSetup({
     headers: {
         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -408,6 +434,37 @@ $("form").on("submit", function(e){
             ts.find(".submit-btn").prop("disabled", false).html(btn_txt);
         }
     });
+});
+
+var fullUrl = "<?= url()->full(); ?>";
+var fullUrl2 = fullUrl.split("?");
+var baseUrl = "<?= url('/'); ?>";
+var getPage = "<?=isset($_GET['page']) ? $_GET['page'] : ''?>";
+var str3 = "page";
+$(".pagination .page-link").each(function(){
+	var href = fullUrl2[0];
+  var str2 = "?";
+  var setUrl = "";
+  var page_no = isNaN($(this).text()) ? 2 : parseFloat($(this).text());
+  if(fullUrl.indexOf(str2) != -1){
+    var fullUrl4 = fullUrl2[1];
+    if(fullUrl4.indexOf(str3) != -1){
+      if(getPage){
+        if($(this).attr("rel") == 'next'){
+          page_no = parseFloat(getPage) + 1;
+        } else if($(this).attr("rel") == 'prev'){
+          page_no = parseFloat(getPage) - 1;
+        }
+        //console.log('1: '+"&page="+getPage);
+          var fullUrl3 = fullUrl4.replace("page="+getPage, "page="+page_no);
+        setUrl = href + "?" + fullUrl3;
+        //console.log('2: '+"&page="+page_no);
+      }
+    } else {
+      setUrl = fullUrl + "&page="+page_no;
+    }
+    $(this).attr("href", setUrl);
+  }
 });
 </script>
 @endsection

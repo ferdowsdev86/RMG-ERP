@@ -57,10 +57,13 @@ class LedgerStatementController extends Controller
             if($report_type == 'pdf'){
                 $hr_unit_id = explode(",", $hr_unit_id);
             }
-            if(count($hr_unit_id) > 0 && $cost_center){
+            
+            if(count($hr_unit_id) > 0){
                 for($i = 0; $i < count($hr_unit_id); $i++){
                     $unit_ids .= $hr_unit_id[$i].',';
-                    $cost_centres[] = DB::table('pms.cost_centres')->where('hr_unit_id', $hr_unit_id[$i])->where('name', $cost_center)->first()->id;
+                    if($cost_center){
+                        $cost_centres[] = DB::table('pms.cost_centres')->where('hr_unit_id', $hr_unit_id[$i])->where('name', $cost_center)->first()->id;
+                    }
                 }
             }
 

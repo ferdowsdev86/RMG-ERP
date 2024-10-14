@@ -16,6 +16,7 @@ use App\Services\Finance\FinanceService;
 use DB;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
+use App\Models\Hr\Unit;
 
 class SalaryRepository implements SalaryInterface
 {
@@ -257,15 +258,17 @@ class SalaryRepository implements SalaryInterface
         if(isset($params['emp_status']) && $params['emp_status'][0] == 25){
             $params['emp_status'] = [2,5];
         }else{
-            $params['emp_status'] = $params['emp_status']??[1];
+            $params['emp_status'] = $params['emp_status'] ?? [1];
         }
         
-        $yearMonthExp = explode('-', $params['year_month']);
+        //$yearMonthExp = explode('-', $params['year_month']);
         $tableName = 'hr_monthly_salary';
         $checkTempLog = DB::table('hr_salary_modify_log')
             ->where('unit_id', $params['unit_id'])
-            ->where('s_year', $yearMonthExp[0])
-            ->where('s_month', $yearMonthExp[1])
+            ->where('s_year', $params['year'])
+            ->where('s_month', $params['month'])
+            //->where('s_year', $yearMonthExp[0])
+            //->where('s_month', $yearMonthExp[1])
             ->where('status', 1)
             ->exists();
 
@@ -283,8 +286,8 @@ class SalaryRepository implements SalaryInterface
         ->select('as_id', 'gross', 'salary_payable', 'tiffin_adjust', 'night_adjust', 'iftar_adjust', 'dinner_adjust', 'incentive_adjust', 'stamp', 'partial_amount', 'total_payable', 'cash_payable', 'bank_payable', 'tds', DB::raw('round(ot_hour * ot_rate,2) AS ot_amount'), DB::raw('tiffin_adjust + night_adjust + dinner_adjust + incentive_adjust + iftar_adjust as others_adjust'), 'attendance_bonus', 'ot_hour', 'ot_rate', 'ot_status', 'subsec.hr_subsec_department_id as department_id', 'pay_status')
         ->leftJoin('hr_subsection as subsec', 's.sub_section_id', 'subsec.hr_subsec_id')
         ->whereIn('emp_status', $params['emp_status'])
-        ->where('year', $yearMonthExp[0])
-        ->where('month', $yearMonthExp[1])
+        ->where('year', $params['year'])//$yearMonthExp[0])
+        ->where('month', $params['month'])//$yearMonthExp[1])
         ->whereIn('unit_id', $params['unit_id'])
         ->whereNotIn('as_id', config('base.ignore_salary'))
         ->orderBy('gross', 'desc')
@@ -821,9 +824,10 @@ class SalaryRepository implements SalaryInterface
     public function makeHrSalaryProvisionJournal($request='')
     {
         $getSalary = $this->getSalaryByMonthForUnitJournal($request);
+        //return $request;
         $sum = $this->summaryForAllJournal($getSalary);
         // 
-        $getUnit = unit_by_id();
+        $getUnit = Unit::orderBy('hr_unit_name','DESC')->get()->keyBy('hr_unit_id')->toArray(); //unit_by_id();
         // check already exists
         $getProvision = DB::table('pms.entries')
             ->select('debit', 'credit', 'notes')
@@ -837,6 +841,8 @@ class SalaryRepository implements SalaryInterface
             'hr' => $this->financeService->cost_center_by_unit_dept($request['unit_id'], 52),
             'mkt' => $this->financeService->cost_center_by_unit_dept($request['unit_id'], 53),
         ];
+
+        //return $costCenters;
 
         foreach ($costCenters as $key => $costCenter) {
             if ($costCenter === null) {
@@ -858,18 +864,31 @@ class SalaryRepository implements SalaryInterface
         ];
 
         $provisions = $this->setProvisionData($sum, $costCenters);
+        $arr = [];
         foreach ($provisions as $name => $provision) {
+            // $arr[] = [
+            //     'debit' => 'debit_amount - '. $provision['amount'].', '.coa_info($provision['debit_account_id'])->id,
+            //     'credit' => 'credit_amount - '. $provision['amount'].', '.coa_info($provision['credit_account_id'])->id,
+            //     'name' => $name,
+            //     'amount' => $provision['amount'],
+            //     'cost_centre_id' => $provision['cost_center'] ? $provision['cost_center']->id : 1,
+            //     'company_id' => $provision['cost_center'] ? $provision['cost_center']->company_id : 0,
+            // ];
             if (!isset($getProvision[$name]) && $provision['amount'] > 0) {
-                $journalInfo['debit'] = [['debit_account_id' => coa_info($provision['debit_account_id'])->id, 'debit_amount' => $provision['amount']]];
-                $journalInfo['credit'] = [['credit_account_id' => coa_info($provision['credit_account_id'])->id, 'credit_amount' => $provision['amount']]];
-                $journalInfo['name'] = $name;
-                $journalInfo['amount'] = $provision['amount'];
-                $journalInfo['cost_centre_id'] = $provision['cost_center']->id;
-                $journalInfo['company_id'] = $provision['cost_center']->company_id ?? 0;
-                $this->processHrSalaryJournal($journalInfo);
+                if(isset($provision['cost_center']->id)){
+                    //$arr[] = 'id: '. @$provision['cost_center']->id .', co id: '. @$provision['cost_center']->company_id;
+                    $journalInfo['debit'] = [['debit_account_id' => coa_info($provision['debit_account_id'])->id, 'debit_amount' => $provision['amount']]];
+                    $journalInfo['credit'] = [['credit_account_id' => coa_info($provision['credit_account_id'])->id, 'credit_amount' => $provision['amount']]];
+                    $journalInfo['name'] = $name;
+                    $journalInfo['amount'] = $provision['amount'];
+                    $journalInfo['cost_centre_id'] = $provision['cost_center'] ? $provision['cost_center']->id : 1;
+                    $journalInfo['company_id'] = $provision['cost_center'] ? $provision['cost_center']->company_id : 0;
+                    $arr[] = $this->processHrSalaryJournal($journalInfo);    
+                }
             }
         }
-        return 'success';
+
+        return $arr;
     }
     public function setProvisionData($sum, $costCenters)
     {
@@ -1096,7 +1115,7 @@ class SalaryRepository implements SalaryInterface
     public function processHrSalaryJournal($journalInfo)
     {
         $data['type'] = 'success';
-        // dd($journalInfo);
+        //dd($journalInfo);
         try {
             $description = $journalInfo['unit_name'].' Month of '.$journalInfo['year_month'].' ';
             $journalInfo['des'] = $description.$journalInfo['name'];
@@ -1128,6 +1147,7 @@ class SalaryRepository implements SalaryInterface
                 'subject_id' => '',
                 'subject_type' => 'hr_monthly_salary',
             ];
+
             foreach ($journalInfo['debit'] as $key => $debit) {
                 array_push($item_data, [
                     'cost_centre_id' => $journalInfo['cost_centre_id'],
@@ -1152,10 +1172,10 @@ class SalaryRepository implements SalaryInterface
                 ]);
             }
             
-            // dd($item_data);
-            $result = $this->financeService->saveLedgerEntries(5, $journalInfo['date'], 1, '', $journalInfo['name'], $item_data, $journalInfo['exchange_rate_id'], 0, 0, 0, $journalInfo['company_id'], $json_data);
+            $result = $this->financeService->saveLedgerEntries(5, $journalInfo['date'], 1, '', $journalInfo['name'], $item_data, $journalInfo['exchange_rate_id'], 0, 0, 0, $journalInfo['company_id'], $json_data, '', 1);
             
             $data['message'] = 'Successfully journal created';
+            $data['journal'] = $result;
         } catch (\Exception $e) {
             $data['type'] = 'error';
             $data['message'] = $e->getMessage();

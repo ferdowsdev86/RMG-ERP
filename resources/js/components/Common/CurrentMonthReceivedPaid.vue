@@ -1,6 +1,6 @@
 <template>
     <div>
-        <div class="card border flex-grow-1 m-2" style="min-width: 350px;">
+        <div class="card border flex-grow-1 m-2" style="width: 350px;">
             <div class="card-header bg-primary">
                 <h5 class="font-weight-bold text-white">{{ currentMonth }} Received VS Paid</h5>
             </div>
@@ -158,7 +158,7 @@ export default {
                     {
                         name: 'Data',
                         type: 'pie',
-                        radius: ['40%', '70%'],
+                        radius: ['35%', '55%'],
                         center: ['50%', '50%'],
                         data: this.pieChartData.map(item => ({
                             value: item.value,
@@ -169,13 +169,16 @@ export default {
                         })),
                         label: {
                             show: true,
-
-                            formatter: params => `${params.name}: ${params.value} (${params.percent}%)`,
-                            // params => {
-                            //     return `${params.value}`;
-                            // },
-                            position: 'inside',
+                            formatter: params => `${params.name}: ${this.numberFormat(params.value)} (${params.percent}%)`,
+                            position: 'outside',
+                            color: '#000',
+                            fontWeight: 'bold',
+                            overflow: 'break',       // Allow the label to wrap to a new line if necessary
+                            align: 'center',         // Align text properly outside the chart
+                            padding: [5,8],
+                            fontSize: 10,
                         },
+
                         itemStyle: {
                             emphasis: {
                                 shadowBlur: 10,

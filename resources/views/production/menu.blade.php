@@ -28,7 +28,7 @@ $segment5 = request()->segment(5);
             <a href="{{ url('/production/export-invoice') }}" class="iq-waves-effect"><i class="las la-file-export"></i><span>Export Invoice</span></a>
         </li>
         @endif
-        @if(auth()->user()->canany(['Daily Production Operation']))
+        <!-- @if(auth()->user()->canany(['Daily Production Operation']))
         <li class="@if($segment2 == 'operation') active @endif">
          <a href="#operation" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-money-check-alt"></i><span>Operation</span><i class="las la-angle-right iq-arrow-right"></i></a>
          <ul id="operation" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
@@ -39,7 +39,7 @@ $segment5 = request()->segment(5);
             @endif
          </ul>
         </li>
-        @endif
+        @endif -->
         @if(auth()->user()->canany(['Production Packing Entry','Production Packing List']))
         <li class="@if($segment1=='production'&&$segment2 == 'packing') active @endif">
             <a href="#packing" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-box" ></i><span>Packing</span><i class="las la-angle-right iq-arrow-right"></i></a>
@@ -67,21 +67,29 @@ $segment5 = request()->segment(5);
                 <a href="{{ url('/production/challan/list') }}" class="iq-waves-effect"><i class="las la-truck"></i><span>Challan List</span></a>
             </li>
         @endif
-        @if($user->can('Sub Contract Wash Challan List'))
-            <li class="@if($segment1=='production' && $segment2 == 'sub-contract-wash-challan') active @endif">
-                <a href="{{ url('/production/sub-contract-wash-challan') }}" class="iq-waves-effect"><i class="las la-truck"></i><span>Sub Contract Wash Challan</span></a>
-            </li>
+        @if(auth()->user()->canany(['Sub Contract Wash Challan List', 'Wash Balance Update', 'Production Challan Receive List']))
+        <li class="@if($segment1=='production' && $segment2 == 'packing') active @endif">
+            <a href="#wash-operation" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-dumpster"></i><span>Wash</span><i class="las la-angle-right iq-arrow-right"></i></a>
+            <ul id="wash-operation" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                @if($user->can('Sub Contract Wash Challan List'))
+                    <li class="@if($segment1=='production' && $segment2 == 'sub-contract-wash-challan') active @endif">
+                        <a href="{{ url('/production/sub-contract-wash-challan') }}" class="iq-waves-effect"><i class="las la-truck"></i><span>Sub Contract Wash Challan</span></a>
+                    </li>
+                @endif
+                @if($user->can('Wash Balance Update'))
+                    <li class="@if($segment1=='production' && $segment2 == '/wash-balance') active @endif">
+                        <a href="{{ url('/production/wash-balance') }}" class="iq-waves-effect"><i class="las la-truck"></i><span>Wash Balance Update</span></a>
+                    </li>
+                @endif
+                @if($user->can('Production Challan Receive List'))
+                    <li class="@if($segment1=='production' && $segment2 == 'challan' && $segment3 == 'receive-list') active @endif">
+                        <a href="{{ url('/production/challan/receive-list') }}" class="iq-waves-effect"><i class="las la-truck"></i><span>Challan Receive List</span></a>
+                    </li>
+                @endif
+            </ul>
+        </li>
         @endif
-        @if($user->can('Wash Balance Update'))
-            <li class="@if($segment1=='production' && $segment2 == '/wash-balance') active @endif">
-                <a href="{{ url('/production/wash-balance') }}" class="iq-waves-effect"><i class="las la-truck"></i><span>Wash Balance Update</span></a>
-            </li>
-        @endif
-        @if($user->can('Production Challan Receive List'))
-            <li class="@if($segment1=='production' && $segment2 == 'challan' && $segment3 == 'receive-list') active @endif">
-                <a href="{{ url('/production/challan/receive-list') }}" class="iq-waves-effect"><i class="las la-truck"></i><span>Challan Receive List</span></a>
-            </li>
-        @endif
+        
 
         @if($user->can('Production Challan Report'))
             <li class="@if($segment1=='production' && $segment2 == 'challan' && $segment3 == 'report') active @endif">

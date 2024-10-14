@@ -1,8 +1,18 @@
 <template>
     <div>
         <div class="panel">
-            <div class="panel-body">
+            <div class="panel-body p-0">
                 <div class="d-flex flex-wrap justify-content-start">
+                    <CurrentMonthReceivedPaid />
+                    <ReceivablePayable />
+                    <div class="card border flex-grow-1 m-2" style="max-width: 330px;">
+                        <div class="card-header bg-primary">
+                            <h5 class="font-weight-bold text-white">Monthly Receivable As Per Plan Report</h5>
+                        </div>
+                        <div class="card-body" style="align-items: center;display: flex;justify-content: center;">
+                            <a target="_blank" class="btn btn-md btn-outline-success" :href="`/commercial/management-reports/builder?report_type=monthly_receivable_as_per_plan&date_type=1&from_date=${this.from_date}&to_date=${this.to_date}`"><i class="fa fa-money fa-3x" aria-hidden="true"></i> <br>Click To See Details</a>
+                        </div>
+                    </div>
                     <POShipmentDateFailed />
                     <PaymentOverDue />
                 </div>
@@ -12,27 +22,45 @@
 </template>
 
 <script>
+import ReceivablePayable from "../Common/ReceivablePayable.vue";
+import CurrentMonthReceivedPaid from "../Common/CurrentMonthReceivedPaid.vue";
 import POShipmentDateFailed from "../Common/POShipmentDateFailed.vue";
 import PaymentOverDue from "../Common/PaymentOverDue.vue";
 export default {
     name: "CommercialDashboard",
     components: {
+        ReceivablePayable,
         POShipmentDateFailed,
-        PaymentOverDue
+        PaymentOverDue,
+        CurrentMonthReceivedPaid
     },
     data() {
         return {
-
+            from_date:null,
+            to_date:null,
         };
     },
 
     computed: {},
     methods: {
-
+        dateFormat(date)
+        {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0'); // Add leading zero
+            const day = String(date.getDate()).padStart(2, '0'); // Add leading zero
+            return `${year}-${month}-${day}`;
+        }
 
     },
     mounted() {
-        console.log("hoi");
+        const currentDate = new Date();
+        // Get the start of the month (first day)
+        const startOfMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+        this.from_date = this.dateFormat(startOfMonth);
+
+        // Get the end of the month (last day)
+        const endOfMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0);
+        this.to_date = this.dateFormat(endOfMonth);
     }
 };
 </script>

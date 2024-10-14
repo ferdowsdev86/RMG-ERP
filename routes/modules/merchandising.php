@@ -11,6 +11,8 @@ Route::group(['prefix' => 'merchandising', 'namespace' => 'Merch'], function () 
 });
 Route::get('dashboard/po-shipment-date-failed','Merch\DashboardController@poShipmentDateFailedList');
 Route::get('dashboard/buyer-payment-overdue','Merch\DashboardController@buyerPaymentOverdue');
+Route::get('dashboard/receivable-payable-monitoring','Merch\DashboardController@receivable_and_payable_monitoring');
+Route::get('dashboard/current-month-received-paid','Merch\DashboardController@current_month_received_and_paid');
 
 Route::group(['prefix' => 'dashboard', 'namespace' => 'Merch'], function () {
     Route::get('unit-wise-summary', 'DashboardController@unit_wise_summary_data');

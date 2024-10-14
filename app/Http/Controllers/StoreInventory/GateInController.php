@@ -35,7 +35,7 @@ class GateInController extends Controller
     public function __construct(CommonService $commService)
     {
         $this->commService = $commService;
-        ini_set('max_execution_time', 800);
+        // ini_set('max_execution_time', 800);
     }
     /**
      * Display a listing of the resource.

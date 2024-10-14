@@ -198,7 +198,7 @@ export default {
             modalTitle:'',
             selectedOrderID:'',
             fields: {sizes:[],bulk_consumption:''},
-            dataUrl: "/store_inventory/cad-bulk-consumption-data",
+            dataUrl: "/production/cad-bulk-consumption-data",
             columns: [
                 {
                     title: "SL",
@@ -410,7 +410,7 @@ export default {
             this.loader = true;
             this.btnDisable = this.btnLoader = false;
             await axios
-                .get(`/store_inventory/cad-bulk-consumption-order-data/${order.order_id}`)
+                .get(`/production/cad-bulk-consumption-order-data/${order.order_id}`)
                 .then((response) => {
                     this.index = index;
                     this.fields = {...order,bulk_consumption:order.bulk_consumption,cost_cons:response.data.cost_cons,colors:response.data.colors,booking_width:response.data.booking_width,total_po:response.data.total_po};
@@ -432,7 +432,7 @@ export default {
                 $.notify('Please enter consumption','error');
             }else{
                 await axios
-                .post(`/store_inventory/cad-bulk-consumption-update`,{order_id:this.fields.order_id,bulk_consumption:this.fields.bulk_consumption,colors:this.fields.colors.map(item => ({clr_id:item.clr_id,bulk_consumption:item.bulk_consumption}))})
+                .post(`/production/cad-bulk-consumption-update`,{order_id:this.fields.order_id,bulk_consumption:this.fields.bulk_consumption,colors:this.fields.colors.map(item => ({clr_id:item.clr_id,bulk_consumption:item.bulk_consumption}))})
                 .then((response) => {
                     this.btnDisable = this.btnLoader = false;
                     $.notify(response.data.message,response.data.status);

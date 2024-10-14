@@ -124,7 +124,7 @@
                     </a>
                 </li>
                 @endif
-                
+
                 @if($user->can('Fabric Defect Instruction Point'))
                 <li class="@if($segment3 == 'fabric-defect-instruction-point') active @endif">
                     <a href="{{ url('store_inventory/inspection/fabric-defect-instruction-point') }}"><i class="lab la-leanpub"></i>Fabric Defect Instruction Point</a>
@@ -149,7 +149,7 @@
         <li class="@if($segment3 == 'aql-one-point-five-inspection' || $segment3 == 'non-countable-inspection') active @endif">
             <a href="#inspection-accessories" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="lab la-readme"></i><span>Accessories Inspection</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="inspection-accessories" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-                
+
                 @if($user->can('AQL One Point Five Inspection'))
                 <li class="@if($segment3 == 'aql-one-point-five-inspection') active @endif">
                     <a href="{{ url('store_inventory/inspection/aql-one-point-five-inspection') }}"><i class="lab la-leanpub"></i>AQL 1.5 Inspection</a>
@@ -205,7 +205,7 @@
                 <li class="@if($segment2 == 'requisition' && $segment3 == 'requisition-operation') active @endif"><a
                         href="{{ url('store_inventory/requisition/requisition-operation') }}"><i class="las la-folder-plus"></i> List</a></li>
                 @endif
-                
+
                 @if($user->can('Sub Store Requisition'))
                 <li class="@if($segment2 == 'requisition' && $segment3 == 'sub-store') active @endif"><a
                         href="{{ url('store_inventory/requisition/sub-store') }}"><i class="las la-folder-plus"></i> Sub Store</a></li>
@@ -222,8 +222,8 @@
                     class="las la-radiation-alt"></i><span>Requisition Approval</span></a>
         </li>
         @endif -->
-        
-        
+
+
         @if(auth()->user()->canany(['Manage Store Issue','Create Store Issue','Store Issue List','Store Pending Issue']))
         <li class="menu-level @if($segment2 == 'store_inventory') active @endif">
             <a href="#store_inventory_return" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-share-square"></i><span>Return</span><i class="las la-angle-right iq-arrow-right"></i></a>
@@ -241,17 +241,8 @@
             </ul>
         </li>
         @endif
-        @if ($user->can(['CAD Bulk Consumption Assign']))
-        <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'cad-bulk-consumption' ? 'active' : '' }}">
-            <a href="{{ url('/store_inventory/cad-bulk-consumption') }}" class="iq-waves-effect">
-                <i class="las la-th"></i>
-                <span>
-                    CAD Bulk Consumption Assign
-                </span>
-            </a>
-        </li>
-        @endif
-        <!-- @if ($user->can(['Fabric Internal Roll Transfer']))
+
+         @if ($user->can(['Fabric Internal Roll Transfer']))
         <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'internal-roll-transfer' ? 'active' : '' }}">
             <a href="{{ url('/store_inventory/internal-roll-transfer') }}" class="iq-waves-effect">
                 <i class="las la-boxes"></i>
@@ -260,7 +251,7 @@
                 </span>
             </a>
         </li>
-        @endif -->
+        @endif
         <!-- @if ($user->can(['Store Inventory Gate In']))
         <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'direct_gate_in' ? 'active' : '' }}">
             <a href="{{ url('/store_inventory/direct_gate_in') }}" class="iq-waves-effect">
@@ -281,7 +272,7 @@
             </a>
         </li>
         @endif -->
-        
+
         <!-- @if ($user->can(['Transfer Receive List']))
         <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'transfer-receives' ? 'active' : '' }}">
             <a href="{{ url('/store_inventory/transfer-receives') }}" class="iq-waves-effect">
@@ -302,7 +293,7 @@
             </a>
         </li>
         @endif -->
-        
+
         <!-- @if (auth()->user()->canany(['Store Inspection']))
         <li class="@if($segment2 == 'inspection') active @endif">
             <a href="#inspection" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="lab la-readme"></i><span>Inspection</span><i class="las la-angle-right iq-arrow-right"></i></a>
@@ -472,7 +463,7 @@
         </li>
         @endif
 
-        
+
         @if (auth()->user()->canany(['Store Final Inventory', 'Fabric Internal Roll Transfer', 'Roll Unbin']))
         <li class="@if($segment2 == 'final_inventory') active @endif">
             <a href="#final_inventory" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-tools"></i><span>Operation</span><i class="las la-angle-right iq-arrow-right"></i></a>
@@ -541,7 +532,7 @@
                 </span>
             </a>
         </li> -->
-        
+
         {{-- <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'thread-stock-format' ? 'active' : '' }}">
             <a href="{{ url('/store_inventory/thread-stock-format') }}" class="iq-waves-effect">
             <i class="las la-list-ol"></i>
@@ -550,11 +541,9 @@
                 </span>
             </a>
         </li> --}}
-        
-        @endif
-        {{-- @if (auth()->user()->can('Gate in to Inventory')) --}}
 
-        {{-- @endif --}}
+        @endif
+
 
         @if (auth()->user()->canany(['Store Inventory Setup']))
         <li class="menu-level @if ($segment2 == 'setup') active @endif">

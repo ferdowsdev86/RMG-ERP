@@ -1157,13 +1157,12 @@ class DashboardController extends Controller
             ->leftJoin('currencies as c', 'b.lc_currency', 'c.id')
             ->selectRaw("ba.id, b.lc_number as lc_no, ba.value, ba.acceptance_date,ba.days, ba.due_date, ba.supplier_due_date,
                 (ba.acceptance_date + INTERVAL COALESCE(ba.days, 0) DAY) as payment_date,DATE_FORMAT((ba.acceptance_date + INTERVAL COALESCE(ba.days, 0) DAY),'%b-%y') as payment_month,
-                 ba.dad_date as paid_date,ba.exchange_rate, ba.days_of_int, ba.interest_rate, ba.interest_amount, ba.dad_amount as paid_amount,ba.value,
+                 ba.dad_date as paid_date,DATE_FORMAT(ba.dad_date,'%b-%y') as paid_month,ba.exchange_rate, ba.days_of_int, ba.interest_rate, ba.interest_amount, ba.dad_amount as paid_amount,ba.value,
                 b.file_id, b.bank_id, b.mr_supplier_id, c.currency_name as currency,
                 GROUP_CONCAT(m.transp_doc_no1 SEPARATOR ', ') as bl_no")
             ->groupBy('ba.id');
         if ($conditionType == 'payable') {
             $query->whereNotNull('ba.acceptance_date')
-                ->whereNull('ba.dad_date')
                 ->whereRaw("ba.acceptance_date + INTERVAL COALESCE(ba.days, 0) DAY BETWEEN ? AND ?", [$from_date, $to_date]);
         } elseif ($conditionType == 'paid') {
             $query->whereNotNull('ba.dad_date')
@@ -1693,5 +1692,59 @@ class DashboardController extends Controller
             "interest_rate","interest_amount","paid_amount","paid_date"
         ];
         return response()->json($data);
+    }
+
+    public function last_six_month_received_and_paid(Request $request)
+    {
+        $to_date   = date('Y-m-t');
+        $from_date = date('Y-m-01', strtotime($to_date . ' -6 months'));
+
+        $buyers       = DB::table('mr_buyer')->pluck('b_name','b_id')->toArray();
+        $banks        = DB::table('bank')->where('type',1)->pluck('short_code','id')->toArray();
+        $files        = DB::table('cm_file')->select('file_no','id','hr_unit')->get()->keyBy('id');
+        $units        = DB::table('hr_unit')->pluck('hr_unit_short_name','hr_unit_id')->toArray();
+        $suppliers    = DB::table('mr_supplier')->pluck('sup_name','sup_id')->toArray();
+
+        $paid_data    = collect($this->getBankPaymentData('paid',$from_date,$to_date))->map(function($q) use ($banks,$files,$units,$suppliers){
+            $q->supplier = $suppliers[$q->mr_supplier_id] ?? null;
+            $q->bank = $banks[$q->bank_id] ?? null;
+            $q->file_no = $files[$q->file_id]->file_no ?? null;
+            $q->unit = $units[$files[$q->file_id]->hr_unit] ?? null;
+            return $q;
+        })->groupBy('paid_month');
+
+        $received_data = collect(DB::table('mbmcomm.export_master as e')
+        ->join('mbmcomm.cm_bank_advice_child as a', 'e.id', 'a.export_master_id')
+        ->whereBetween("a.rdt", [$from_date, $to_date])
+        ->whereIn("e.lc_type", [1,2])
+        ->selectRaw("e.id as export_id, e.invoice_no,e.invoice_date,e.elc_no,e.ex_factory_date,e.bl_date,a.rdt,DATE_FORMAT(a.rdt,'%b-%y') as received_month, a.rim_value as rim, a.bank_id,e.file_id,
+        e.buyer_id,a.rate as exchange_rate,e.total_invoice_value as value")
+        ->get())->map(function($q)  use ($buyers,$banks,$files,$units){
+            $q->buyer = $buyers[$q->buyer_id] ?? null;
+            $q->bank = $banks[$q->bank_id] ?? null;
+            $q->file_no = $files[$q->file_id]->file_no ?? null;
+            $q->unit = $units[$files[$q->file_id]->hr_unit] ?? null;
+            return $q;
+        })->groupBy('received_month');
+
+        $months = [];
+        $current_date = $from_date;
+        while (strtotime($current_date) <= strtotime($to_date)) {
+            $start_of_month = date('Y-m-01', strtotime($current_date)); // Start of the month
+            $end_of_month = date('Y-m-t', strtotime($current_date));    // End of the month
+            $month = date('M-y',strtotime($start_of_month));
+            $months[] = [
+                'start' => $start_of_month,
+                'end' => $end_of_month,
+                'month' => $month,
+                'paid_data' => isset($paid_data[$month]) ? collect($paid_data[$month])->values()->sortBy('paid_date') : [],
+                'total_paid' => isset($paid_data[$month]) ? collect($paid_data[$month])->sum('paid_amount') : 0,
+                'received_data' => isset($received_data[$month]) ? collect($received_data[$month])->values()->sortBy('rdt') : [],
+                'total_received' => isset($received_data[$month]) ? collect($received_data[$month])->sum('rim') : 0
+            ];
+            $current_date = date('Y-m-01', strtotime($current_date . ' +1 month'));
+        }
+        return response()->json($months);
+
     }
 }

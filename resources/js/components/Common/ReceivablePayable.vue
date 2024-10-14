@@ -4,7 +4,7 @@
             <div class="card-header bg-primary">
                 <h5 class="font-weight-bold text-white">Bank Wise Receivable VS Payable {{months.length > 0 ? '('+months[0].month+' To '+months[2].month+')': null}}</h5>
             </div>
-            <div class="card-body" style="align-items: center;display: flex;justify-content: center;">
+            <div class="card-body" style="align-items: center;display: flex;justify-content: center;min-height: 340px;">
                 <template v-if="loader">
                         <div style="width:100%;margin: 0 auto;text-align: center;"><i class="fa fa-spinner fa-spin fa-3x fa-fw text-primary"></i></div>
                 </template>

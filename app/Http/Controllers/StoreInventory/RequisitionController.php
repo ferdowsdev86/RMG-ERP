@@ -13,17 +13,17 @@ use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\StoreInventory\StoreInventoryRequisitionDetails;
 use App\Notifications\StoreInventory\InvRequisitionAlertNotification;
 use App\Notifications\StoreInventory\InvRequisitionApprovalNotification;
+use Rap2hpoutre\FastExcel\FastExcel;
 
 class RequisitionController extends Controller
 {
     public function index()
     {
-        //
         $data["requisition"] = StoreInventoryRequisition::orderBy(
             "id",
             "desc"
         )->get();
-
+        $data["units"] = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
         return view("store_inventory.requisition_list", compact("data"));
     }
 
@@ -32,6 +32,12 @@ class RequisitionController extends Controller
         $searchStyleId = collect();
         $searchOrderId = collect();
         $searchUserId = collect();
+        $orderList = collect(order_by_id())->pluck('order_code', 'order_id');
+        $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+        $itemCat = item_category_by_id();
+        $unitList = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+        $styleList = collect(style_by_id())->pluck('stl_no', 'stl_id');
+        $getUser = DB::table('users')->pluck('name', 'id');
 
         if ($request->search) {
             $searchStyleId = DB::table('mr_style')
@@ -64,12 +70,112 @@ class RequisitionController extends Controller
             })
             ->when($request->filled('range'), function ($q) use ($request) {
                 $range = json_decode($request->range, true);
-        
+                // dd($range);
                 if ($range && isset($range['from']) && isset($range['to']) && !empty($range['from']) && !empty($range['to'])) {
-                    $q->whereBetween('requisition_date', [$range['from'], $range['to']]);
+                    $q->whereBetween('sr.requisition_date', [$range['from'], $range['to']]);
+                }
+            })
+            ->when($request->filled('filter'), function ($q) use ($request, $orderList, $buyerList, $styleList, $getUser) {
+                $filter = json_decode($request->filter, true);
+                if ($filter) {
+                    foreach ($filter as $name => $value) {
+                        $value = trim($value);
+                        if (!empty($value)) {
+                            switch ($name) {
+                                case 'requisition_no':
+                                    $q->where('sr.requisition_no', $value);
+                                    break;
+                                case 'stl_no':
+                                    $filteredStyleIds = $styleList->filter(function ($shortname) use ($value) {
+                                        return stripos($shortname, $value) !== false;
+                                    })->keys()->toArray();
+                                    $q->whereIn('sr.style_id', $filteredStyleIds);
+                                    break;
+                                case 'order_code':
+                                    $filteredOrderIds = $orderList->filter(function ($shortname) use ($value) {
+                                        return stripos($shortname, $value) !== false;
+                                    })->keys()->toArray();
+                                    $q->whereIn('sr.order_id', $filteredOrderIds);
+                                    break;
+                                case 'buyer_name':
+                                    $filteredBuyerIds = $buyerList->filter(function ($shortname) use ($value) {
+                                        return stripos($shortname, $value) !== false;
+                                    })->keys()->toArray();
+                                    $q->whereIn('sr.buyer_id', $filteredBuyerIds);
+                                    break;
+                                case 'unit_name':
+                                    $q->where('sr.unit_id', $value);
+                                    break;
+                                case 'item':
+                                    $q->where('sr.item_type', $value);
+                                    break;
+                                case 'requisition_category':
+                                    if($value == 4){
+                                        $q->where('sr.requisition_type', 4);
+                                    }elseif($value == 3){
+                                        $q->where('sr.requisition_type', 3);
+                                    }elseif($value == 2){
+                                        $q->where('sr.requisition_type', 2);
+                                    }
+                                    break;
+                                case 'req_status':
+                                    if($value == 1){
+                                        $q->where('sr.status', 0);
+                                    }elseif($value == 2){
+                                        $q->where('sr.status', "!=", 0);
+                                    }
+                                    break;
+                                case 'delivery_status':
+                                    if($value == 1){
+                                        $q->where('sr.delivery_status', 1);
+                                    }elseif($value == 2){
+                                        $q->where('sr.delivery_status', 2);
+                                    }else{
+                                        $q->whereIn('sr.delivery_status', '!=', [1,2]);
+                                    }
+                                    break;
+                                case 'creator_name':
+                                    $filteredBuyerIds = $getUser->filter(function ($shortname) use ($value) {
+                                        return stripos($shortname, $value) !== false;
+                                    })->keys()->toArray();
+                                    $q->whereIn('sr.created_by', $filteredBuyerIds);
+                                        break;
+                                default:
+                                    $q->where($name, 'like', "%{$value}%");
+                                    break;
+                            }
+                        }
+                    }
                 }
             });
-
+            if($request->export == 'excel'){
+                $filename = 'Requisition-list.xlsx';
+                $exportedFilePath = (new FastExcel($query->get()))->export($filename, function($row) use ($orderList, $buyerList, $itemCat, $unitList, $styleList, $getUser) {
+                    $delivery_status = 'Pending';
+                    if ($row->delivery_status == '1'){
+                        $delivery_status = 'Completed';
+                    } else if ($row->delivery_status == '2'){
+                        $delivery_status = 'Partial';
+                    }
+                    return [
+                        'Req. No' => $row->requisition_no,
+                        'Item' => $row->item_type == 1 ? 'Fabric' : 'Accessories',
+                        'Unit' => $unitList[$row->unit_id] ?? '',
+                        'Style' => $styleList[$row->style_id] ?? null,
+                        'Order' => $orderList[$row->order_id] ?? null,
+                        'Buyer' => $buyerList[$row->buyer_id] ?? '',
+                        'Category' => $itemCat[$row->item_type]->mcat_name ?? '',
+                        'Qty' => $row->requisition_qty,
+                        'Req. Date' => $row->requisition_date,
+                        'Created By' => $getUser[$row->created_by] ?? '',
+                        'Review Status' => $row->status == 0 ? 'Pending' : 'Approved',
+                        'Delivery Status' => $delivery_status
+                    ];                
+                });
+                $explodedPath = explode('/', $exportedFilePath);
+                $fileName = $explodedPath[count($explodedPath) - 1];
+                return response()->json(['download' => config('app.url').'/'.$fileName]);
+            }   
         // Pagination handling
         $perPage = $request->input('per_page', 20);
         $results = $perPage === 'All' ? $query->get() : $query->paginate($perPage);
@@ -89,10 +195,8 @@ class RequisitionController extends Controller
         }
 
         // Fetch unit details
-        $unitList = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
         $buyer = buyer_by_id();
         $users = DB::table("users")->pluck('name','id');
-        $itemCat = item_category_by_id();
 
         // Transform the results to include additional details
         $results->getCollection()->transform(function ($q) use ($unitList, $getOrder, $getStyle, $buyer, $itemCat, $users) {
@@ -102,6 +206,7 @@ class RequisitionController extends Controller
             $q->unit_name = $unitList[$q->unit_id] ?? '';
             $q->buyer_name = $buyer[$q->buyer_id]->b_shortname ?? '';
             $q->item_category = $itemCat[$q->item_type]->mcat_name ?? '';
+            $q->item_type = $q->item_type;
             $q->creator_name = isset($users[$q->created_by]) ? $users[$q->created_by] : "";
             return $q;
         });
@@ -1137,7 +1242,7 @@ class RequisitionController extends Controller
             });
 
             $_rollDetails = DB::table('mbm_store_inventory.fabric_color_rolls as f')
-                ->select('s.sup_name', 'b.b_shortname', 'g.package', 'f.roll_no', 'f.sup_roll_no', 'g.challan_no', 'o.order_code', 'o.order_qty', 'o.order_delivery_date', 'a.art_name', 'a.composition', 'a.construction', 'f.aw_clr_id', 'f.aw_clr_name', 'aw_clr_addt_name', 'f.relaxation_status')
+                ->select('s.sup_name', 'b.b_shortname', 'g.package', 'f.roll_no', 'f.sup_roll_no', 'g.challan_no', 'o.order_code', 'o.order_qty', 'o.order_delivery_date', 'a.art_name', 'a.composition', 'a.construction', 'f.aw_clr_id', 'f.aw_clr_name', 'aw_clr_addt_name')
                 ->leftJoin('mbm_store_inventory.gate_in as g', 'g.id', 'f.gi_id')
                 ->leftJoin('mr_article as a', 'a.id', 'f.art_id')
                 ->leftJoin('mr_order_entry as o', 'o.order_id', 'f.order_id')
@@ -1159,7 +1264,7 @@ class RequisitionController extends Controller
             }
             $requisitionIds = collect($requisition->details)->pluck('id')->unique();
             $inventoryQuery = DB::table('mbm_store_inventory.st_inventory as inv')
-                ->select('inv.gate_in_id','inv.id', 'inv.roll','inv.remaining_qty','inv.qty', 'fab.shade', 'fab.shrinkage_group', 'fab.relaxation_status', DB::raw('CASE WHEN fab.act_width > 0 THEN fab.act_width ELSE fab.inv_width END as fab_width'),'inv.roll_stage',
+                ->select('inv.gate_in_id','inv.id', 'inv.roll','inv.remaining_qty','inv.qty', 'fab.shade', 'fab.shrinkage_group', DB::raw('CASE WHEN fab.act_width > 0 THEN fab.act_width ELSE fab.inv_width END as fab_width'),'inv.roll_stage',
                     DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(inv.item_id, '-', inv.clr_id), '-', IFNULL (fab.art_id, '')), '-', IFNULL (fab.shrinkage_group, '')), '-',(CASE WHEN fab.act_width > 0 THEN fab.act_width ELSE fab.inv_width END)) as item_shirnk",
                     DB::raw("'' as cutting_selected")
                 ),

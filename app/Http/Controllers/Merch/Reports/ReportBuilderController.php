@@ -2964,7 +2964,7 @@ class ReportBuilderController extends Controller
         }
 
         $getPI = DB::table('cm_pi_details as d')
-            ->select('d.pi_id', 'm.pi_no', 'm.pi_date', 'm.mr_supplier_sup_id', 'd.order_id', 'd.mr_cat_item_id', 'd.clr_id', 'd.size', 'd.pi_qty', 'd.pi_value', 'bom.uom', 'o.order_code', 'd.garments_qty', 'stl.stl_no', 'o.mr_buyer_b_id')
+            ->select('d.pi_id', 'm.pi_no', 'm.ref_pi_id', 'm.pi_date', 'm.mr_supplier_sup_id', 'd.order_id', 'd.mr_cat_item_id', 'd.clr_id', 'd.size', 'd.pi_qty', 'd.pi_value', 'bom.uom', 'o.order_code', 'd.garments_qty', 'stl.stl_no', 'o.mr_buyer_b_id')
             ->leftJoin('cm_pi_master as m', 'd.pi_id', 'm.id')
             ->leftJoin('mr_order_bom_costing_booking as bom', 'd.mr_order_bom_costing_booking_id', 'bom.id')
             ->leftJoin('mr_order_entry as o', 'd.order_id', 'o.order_id')
@@ -2998,6 +2998,12 @@ class ReportBuilderController extends Controller
             ->whereNotNull('d.mr_cat_item_id')
             ->orderBy('m.pi_no', 'asc')
             ->get();
+
+        $refPI = collect($getPI)->pluck('ref_pi_id')->filter()->toArray();
+        if(count($refPI) > 0){
+            $getPI = collect($getPI)->whereNotIn('pi_id', $refPI)->all();
+        }
+        
         $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
             ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
             ->orderBy('a.amend_no', 'desc')

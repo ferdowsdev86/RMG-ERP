@@ -13,6 +13,8 @@
                             <a target="_blank" class="btn btn-md btn-outline-success" :href="`/commercial/management-reports/builder?report_type=monthly_receivable_as_per_plan&date_type=1&from_date=${this.from_date}&to_date=${this.to_date}`"><i class="fa fa-money fa-3x" aria-hidden="true"></i> <br>Click To See Details</a>
                         </div>
                     </div>
+
+                    <SixMonthReceivedPaid />
                     <POShipmentDateFailed />
                     <PaymentOverDue />
                 </div>
@@ -23,6 +25,7 @@
 
 <script>
 import ReceivablePayable from "../Common/ReceivablePayable.vue";
+import SixMonthReceivedPaid from "../Common/SixMonthReceivedPaid.vue";
 import CurrentMonthReceivedPaid from "../Common/CurrentMonthReceivedPaid.vue";
 import POShipmentDateFailed from "../Common/POShipmentDateFailed.vue";
 import PaymentOverDue from "../Common/PaymentOverDue.vue";
@@ -30,6 +33,7 @@ export default {
     name: "CommercialDashboard",
     components: {
         ReceivablePayable,
+        SixMonthReceivedPaid,
         POShipmentDateFailed,
         PaymentOverDue,
         CurrentMonthReceivedPaid

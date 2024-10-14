@@ -324,12 +324,30 @@ $segment5 = request()->segment(5);
             </ul>
         </li>
         @endif
-        @if($user->can('Store Inventory Requisition Approval'))
-        <li class="{{ $segment2 == 'requisition-approval-list'?'active':'' }}">
-            <a href="{{ url('/store_inventory/requisition-approval-list') }}" class="iq-waves-effect"><i
-                    class="las la-radiation-alt"></i><span>Requisition Approval</span></a>
+        @if(auth()->user()->canany(['Store Inventory Requisition Approval', 'CAD Bulk Consumption Assign']))
+        <li class="menu-level @if($segment2 == 'requisition-approval-list' || $segment2 == 'cad-bulk-consumption') active @endif">
+            <a href="#cad" class="iq-waves-effect collapsed" data-toggle="collapse"
+                aria-expanded="false"><i class="las la-share-square"></i><span>CAD</span><i class="las la-angle-right iq-arrow-right"></i></a>
+            <ul id="cad" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                @if($user->can('Store Inventory Requisition Approval'))
+                <li class="@if($segment2 == 'requisition-approval-list') active @endif">
+                <a href="{{ url('/store_inventory/requisition-approval-list') }}" class="iq-waves-effect"><i class="las la-list-ul"></i><span>Requisition Approval</span></a>
+                </li>
+                @endif
+                @if($user->can('CAD Bulk Consumption Assign'))
+                <li class="@if($segment2 == 'cad-bulk-consumption') active @endif">
+                <a href="{{ url('production/cad-bulk-consumption') }}" class="iq-waves-effect">
+                    <i class="las la-list-ul"></i>
+                    <span>
+                        CAD Bulk Consumption Assign
+                    </span>
+                </a>
+                </li>
+                @endif
+            </ul>
         </li>
         @endif
+
         @if($user->can('Review PI List'))
         <li class="@if($segment2 == 'review-pi-list') active @endif">
             <a href="{{url('production/review-pi-list')}}" class="iq-waves-effect"><i class="las la-list-ol"></i> PI List</a>

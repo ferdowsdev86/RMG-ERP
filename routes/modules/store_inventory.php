@@ -27,10 +27,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::post('internal-roll-transfer-store', 'RollTransferController@store');
     Route::get('internal-transfer-roll-list/{id}', 'RollTransferController@rollList');
 
-    Route::get('cad-bulk-consumption', 'CADBulkConsumptionAssignController@index');
-    Route::get('cad-bulk-consumption-data', 'CADBulkConsumptionAssignController@dataTable');
-    Route::post('cad-bulk-consumption-update', 'CADBulkConsumptionAssignController@update');
-    Route::get('cad-bulk-consumption-order-data/{order_id}', 'CADBulkConsumptionAssignController@orderData');
+
     //Reports
     Route::group(['prefix' => 'reports', 'namespace' => 'Reports'], function () {
         Route::get('builder', 'ReportBuilderController@index');
@@ -320,7 +317,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::group(['middleware' => ['can:Roll back From Manual Issue']], function () {
         Route::resource('rollback-from-manual-issue', RollbackFromManualIssueController::class)->only(['index', 'store']);
     });
-    
+
     Route::get('get-roll-details', 'RollUpdateController@rollDetails');
     Route::get('challan-invoice-seach', 'RollUpdateController@challanSearch');
     Route::get('challan-roll-info', 'RollUpdateController@challanRolls');

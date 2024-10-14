@@ -1051,7 +1051,7 @@ class DashboardController extends Controller
             'c.cnt_name',
             DB::raw("(CASE WHEN cl.clr_addt_name IS NOT NULL THEN CONCAT(CONCAT(cl.clr_name, ' (',cl.clr_addt_name),')') ELSE cl.clr_name END) as clr_name")
         )
-        ->where([['po.export_status', 3],['po.po_qty','>',0],['o.sample_courier_document','<>',1]])
+        ->where([['po.export_status', 3],['po.po_qty','>',0],['po.sample_courier_document','<>',1]])
         ->whereIn('o.order_type',[1,3,5])
         ->whereRaw("DATE_ADD(po.po_ex_fty,INTERVAL 7 DAY) BETWEEN ? AND ?", [$threeMonthsAgoStartFormatted, $currentMonthStartFormatted])
         ->whereNotExists(function($query) {
@@ -1163,6 +1163,7 @@ class DashboardController extends Controller
             ->groupBy('ba.id');
         if ($conditionType == 'payable') {
             $query->whereNotNull('ba.acceptance_date')
+                ->whereNull('ba.dad_date')
                 ->whereRaw("ba.acceptance_date + INTERVAL COALESCE(ba.days, 0) DAY BETWEEN ? AND ?", [$from_date, $to_date]);
         } elseif ($conditionType == 'paid') {
             $query->whereNotNull('ba.dad_date')
@@ -1682,8 +1683,8 @@ class DashboardController extends Controller
             $q->unit = $units[$files[$q->file_id]->hr_unit] ?? null;
             return $q;
         });
-        $data['total_received'] = number_format(collect($received_data)->sum('rim'),2,'.','');
-        $data['total_paid'] = number_format(collect($paid_data)->sum('paid_amount'),2,'.','');
+        $data['total_received'] = round(collect($received_data)->sum('rim'));
+        $data['total_paid'] = round(collect($paid_data)->sum('paid_amount'));
         $data['export_columns'] = [
             "unit","buyer","bank","file_no","invoice_no","invoice_date","elc_no","ex_factory_date","bl_date","value","rim","rdt","exchange_rate"
         ];
@@ -1726,24 +1727,32 @@ class DashboardController extends Controller
             $q->unit = $units[$files[$q->file_id]->hr_unit] ?? null;
             return $q;
         })->groupBy('received_month');
-
+        $other_expense = [
+            'Dec-23' => 2758850,
+            'Jan-24' => 2886481,
+            'Feb-24' => 3259685,
+            'Mar-24' => 3861567,
+            'Apr-24' => 3105922,
+            'May-24' => 3605976,
+            'Jun-24' => 4219031,
+            'Jul-24' => 2473503,
+            'Aug-24' => 3772022,
+            'Sep-24' => 3017886
+        ];
         $months = [];
         $current_date = $from_date;
         while (strtotime($current_date) <= strtotime($to_date)) {
-            $start_of_month = date('Y-m-01', strtotime($current_date)); // Start of the month
-            $end_of_month = date('Y-m-t', strtotime($current_date));    // End of the month
-            $month = date('M-y',strtotime($start_of_month));
+            $month = date('M-y',strtotime($current_date));
             $months[] = [
-                'start' => $start_of_month,
-                'end' => $end_of_month,
                 'month' => $month,
-                'paid_data' => isset($paid_data[$month]) ? collect($paid_data[$month])->values()->sortBy('paid_date') : [],
-                'total_paid' => isset($paid_data[$month]) ? collect($paid_data[$month])->sum('paid_amount') : 0,
-                'received_data' => isset($received_data[$month]) ? collect($received_data[$month])->values()->sortBy('rdt') : [],
-                'total_received' => isset($received_data[$month]) ? collect($received_data[$month])->sum('rim') : 0
+                // 'paid_data' => isset($paid_data[$month]) ? collect($paid_data[$month])->values()->sortBy('paid_date') : [],
+                'total_paid' => isset($paid_data[$month]) ? (int) round(collect($paid_data[$month])->sum('paid_amount') + ($other_expense[$month] ?? 0)) : 0,
+                // 'received_data' => isset($received_data[$month]) ? collect($received_data[$month])->values()->sortBy('rdt') : [],
+                'total_received' => isset($received_data[$month]) ? (int) round(collect($received_data[$month])->sum('rim')) : 0
             ];
             $current_date = date('Y-m-01', strtotime($current_date . ' +1 month'));
         }
+
         return response()->json($months);
 
     }

@@ -539,6 +539,10 @@ export default {
             this.fields.date_type = this.attributes.input.date_type ? this.attributes.input.date_type : 1;
             this.fields.from_date = this.attributes.input.from_date ? this.attributes.input.from_date : this.attributes.from_date;
             this.fields.to_date   = this.attributes.input.to_date ? this.attributes.input.to_date : this.attributes.to_date;
+            if(this.fields.report_type === 'monthly_receivable_as_per_plan')
+            {
+                this.reportChange(this.fields.report_type);
+            }
         }
 
         if(this.fields.report_type === 'overdue_monitoring')

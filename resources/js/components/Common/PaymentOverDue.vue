@@ -230,7 +230,7 @@ export default {
             }
         }
     },
-    created() {
+    mounted() {
         this.fetchPOShipmentFailedData();
     },
     computed:{

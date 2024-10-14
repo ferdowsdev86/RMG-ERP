@@ -65,6 +65,7 @@ Vue.component('requisition-relaxation-list', require('./../components/Store-Inve
 Vue.component('issue-relaxation-list', require('./../components/Store-Inventory/Issue/RelaxationList.vue').default);
 
 Vue.component('store-inv-return-list', require('./../components/Store-Inventory/Return/StoreIssueList.vue').default);
+Vue.component('end-bits-list', require('./../components/Store-Inventory/Return/EndBitList.vue').default);
 
 Vue.component("store-inventory-stock-list",require("../components/Store-Inventory/StoreStockList.vue").default);
 Vue.component("store-inventory-issue-view",require("../components/Store-Inventory/Issue/StoreIusseShow.vue").default);

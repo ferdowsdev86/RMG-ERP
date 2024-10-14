@@ -223,7 +223,6 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         /* End :: Fabric Weight Record */
     });
 
-
     Route::group(['prefix' => 'final_inventory'], function () {
         Route::resource('/fabric', FinalInventoryController::class);
         Route::get('/fabric_final_inventory-roll', 'FinalInventoryController@rollList');
@@ -257,7 +256,6 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/issue-pending/{id}', 'RequisitionController@issuePending');
         Route::post('/issue-store', 'StoreIssueController@issueRawMaterial');
     });
-
 
     Route::group(['prefix' => 'requisition'], function () {
         Route::get('/requisition-pending', 'RequisitionPendingController@index');
@@ -423,6 +421,14 @@ Route::group(['prefix' => 'store_inventory','namespace' => 'StoreInventory'], fu
     Route::get('store-return-list', 'StoreReturnController@issueList');
 
     Route::get('issue-return-list','StoreReturnController@dataTable');
+
+    // cutting end bils
+    Route::get('cutting-end-bits', 'StoreReturnController@endBitIndex'); 
+    Route::get('cutting-end-bits-list-data', 'StoreReturnController@endBitList'); 
+    Route::get('cutting-end-bits-rolls', 'StoreReturnController@endBitRoll'); 
+    Route::post('cutting-end-bits-return', 'StoreReturnController@endBitRollReturn'); 
+    Route::post('cutting-end-bits-return-store', 'StoreReturnController@endBitRollReturnStore'); 
+    Route::get('search-store-roll-autocomplete', 'StoreReturnController@rollSearch'); 
 });
 
 // direct issue

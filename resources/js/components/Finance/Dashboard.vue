@@ -1,10 +1,146 @@
 <template>
     <div>
-        <div class="panel">
-            <div class="panel-body">
-                <div class="d-flex flex-wrap justify-content-start">
-                    <!-- <POShipmentDateFailed /> -->
-                    <!-- <PaymentOverDue /> -->
+        <!-- <div class="d-flex flex-wrap justify-content-start"> -->
+            <!-- <POShipmentDateFailed /> -->
+            <!-- <PaymentOverDue /> -->
+        <!-- </div> -->
+        <div class="form-group row">
+            <div class="col-lg-4">
+                <div class="card flex-grow-1 border-0">
+                    <div class="card-header bg-primary">
+                        <h5 class="font-weight-bold text-white">Bank Summary</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="form-group row mb-0">
+                            <div class="col-lg-12">
+                                <table class="table table-bordered mb-0 border-0">
+                                    <thead>
+                                        <tr class="bg-aliceblue text-center">
+                                            <th class="py-1">Unit</th>
+                                            <th class="py-1">Bank Name</th>
+                                            <th class="py-1">Deposit</th>
+                                            <th class="py-1">Loan</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="(bank, b) in banks" :key="b">
+                                            <td>{{ bank.unit }}</td>
+                                            <td>{{ bank.name }}</td>
+                                            <td class="text-right">{{ do_delimiter(parseFloat(bank.dr).toFixed(0)) }}</td>
+                                            <td class="text-right">{{ do_delimiter(parseFloat(bank.cr).toFixed(0)) }}</td>
+                                        </tr>
+                                    </tbody>
+                                    <thead>
+                                        <tr class="bg-aliceblue text-center">
+                                            <th class="py-1"></th>
+                                            <th class="py-1">Total</th>
+                                            <th class="py-1 text-right">{{ total_bank_dr }}</th>
+                                            <th class="py-1 text-right">{{ total_bank_cr }}</th>
+                                        </tr>
+                                    </thead>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card flex-grow-1 border-0">
+                    <div class="card-header bg-primary">
+                        <h5 class="font-weight-bold text-white">FDR Summary</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="form-group row mb-0">
+                            <div class="col-lg-12">
+                                <table class="table table-bordered mb-0 border-0">
+                                    <thead>
+                                        <tr class="bg-aliceblue text-center">
+                                            <th class="py-1">Unit</th>
+                                            <th class="py-1">Bank Name</th>
+                                            <th class="py-1">Deposit</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="(fdrs, f) in fdr" :key="f">
+                                            <td>{{ fdrs.unit }}</td>
+                                            <td>{{ fdrs.bank_name }}</td>
+                                            <td class="text-right">{{ do_delimiter(fdrs.amount) }}</td>
+                                        </tr>
+                                    </tbody>
+                                    <thead>
+                                        <tr class="bg-aliceblue text-center">
+                                            <th class="py-1"></th>
+                                            <th class="py-1">Total</th>
+                                            <th class="py-1 text-right">{{ do_delimiter(total_fdr_deposit) }}</th>
+                                        </tr>
+                                    </thead>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card flex-grow-1 mt-4 border-0">
+                    <div class="card-header bg-primary">
+                        <h5 class="font-weight-bold text-white">IOU Summary</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="form-group row mb-0">
+                            <div class="col-lg-12">
+                                <table class="table table-bordered mb-0 border-0">
+                                    <thead>
+                                        <tr class="bg-aliceblue text-center">
+                                            <th class="py-1">Employee Advance</th>
+                                            <th class="py-1">{{ do_delimiter(iou) }}</th>
+                                        </tr>
+                                    </thead>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card flex-grow-1 border-0">
+                    <div class="card-header bg-primary">
+                        <h5 class="font-weight-bold text-white">Loan Summary</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="form-group row mb-0">
+                            <div class="col-lg-12">
+                                <table class="table table-bordered mb-0 border-0">
+                                    <thead>
+                                        <tr class="bg-aliceblue text-center">
+                                            <th class="py-1">Bank Name</th>
+                                            <th class="py-1">OutStanding</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr class="bg-aliceblue">
+                                            <th class="py-1 font-weight-bold" colspan="2">STL</th>
+                                        </tr>
+                                        <tr v-for="(stl, s) in stls" :key="s">
+                                            <td>{{ stl.bank_name }}</td>
+                                            <td class="text-right">{{ do_delimiter(stl.principal) }}</td>
+                                        </tr>
+                                        <tr class="bg-aliceblue">
+                                            <th class="py-1 font-weight-bold" colspan="2">LTL</th>
+                                        </tr>
+                                        <tr v-for="(ltl, s) in ltls" :key="s">
+                                            <td>{{ ltl.bank_name }}</td>
+                                            <td class="text-right">{{ do_delimiter(ltl.draw - ltl.paid) }}</td>
+                                        </tr>
+                                    </tbody>
+                                    <thead>
+                                        <tr class="bg-aliceblue text-center">
+                                            <th class="py-1">Total</th>
+                                            <th class="py-1 text-right">{{ do_delimiter(total_stl + total_ltl) }}</th>
+                                        </tr>
+                                    </thead>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -25,14 +161,23 @@ export default {
 
         };
     },
-
+    props: ['banks', 'total_bank_dr', 'total_bank_cr', 'fdr', 'total_fdr_deposit', 'iou', 'stls', 'total_stl', 'ltls', 'total_ltl'],
     computed: {},
     methods: {
-
-
+        do_delimiter(nStr){
+            nStr += '';
+            var x = nStr.split('.');
+            var x1 = x[0];
+            var x2 = x.length > 1 ? '.' + x[1] : '';
+            var rgx = /(\d+)(\d{3})/;
+            while (rgx.test(x1)) {
+                x1 = x1.replace(rgx, '$1' + ',' + '$2');
+            }
+            return x1 + x2;
+        }
     },
     mounted() {
-        console.log("hoi");
+        
     }
 };
 </script>

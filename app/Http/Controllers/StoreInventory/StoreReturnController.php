@@ -1361,7 +1361,7 @@ class StoreReturnController extends Controller
                 ->select('si.id as inv_id','fcr.roll_no', 'fcr.sup_roll_no', 'fcr.shrinkage_group', 'fcr.shade', DB::raw("CASE WHEN si.laysheet_remaining_qty > 0 THEN si.laysheet_remaining_qty ELSE '0' END as qty"), 'si.order_id', 'si.clr_id', 'fcr.art_id', 'si.unit_id', 'fcr.act_width')
                 ->join('mbm_store_inventory.fabric_color_rolls as fcr', 'si.roll', 'fcr.roll_no')
                 ->whereColumn('si.qty', '!=', 'si.remaining_qty')
-                ->whereIn('si.unit_id', $unitPermissions)
+                ->whereIn('fcr.unit_id', $unitPermissions)
                 ->where('si.roll', 'LIKE', '%'.$request->code.'%')
                 ->distinct()
                 ->limit(30)

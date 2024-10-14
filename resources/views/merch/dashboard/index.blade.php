@@ -10,25 +10,29 @@
                             <i class="ace-icon fa fa-home home-icon"></i>
                             <a href="#">Merchandising</a>
                         </li>
-                        
+
                         <li class="active">Dashboard</li>
                     </ul><!-- /.breadcrumb -->
-         
+
                 </div>
 
                 <div class="panel panel-success h-min-400">
                     <div class="panel-body">
                         <div class="">
                             <merch-dashboard :attributes="{{ json_encode($data) }}" />
-                        </div> 
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-   
+
 @endsection
 
 @push('js')
-      
-@endpush 
+<script type="text/javascript">
+    $(document).ready(function(){
+        $('body').addClass('sidebar-main');
+    });
+</script>
+@endpush

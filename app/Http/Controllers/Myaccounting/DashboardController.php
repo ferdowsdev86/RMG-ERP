@@ -51,6 +51,9 @@ class DashboardController extends Controller
             ->select(
                 'ba.bank_name as name',
                 'unit.hr_unit_short_name as unit',
+                'ba.id as bank_id',
+                'coa.id as coa_id',
+                'unit.hr_unit_id as unit_id',
                 DB::raw("sum(case when ei.debit_credit = 'D' then ei.amount else 0 end) as dr"),
                 DB::raw("sum(case when ei.debit_credit = 'C' then ei.amount else 0 end) as cr")
             )
@@ -113,8 +116,8 @@ class DashboardController extends Controller
             $data = [
                 'title' => $title,
                 'banks' => $banks,
-                'total_bank_dr' => number_format($banks->sum('dr')),
-                'total_bank_cr' => number_format($banks->sum('cr')),
+                'total_bank_dr' => $banks->sum('dr') - $banks->sum('cr') > 0 ? number_format($banks->sum('dr') - $banks->sum('cr')) : 0,
+                'total_bank_cr' => $banks->sum('dr') - $banks->sum('cr') < 0 ? number_format(-($banks->sum('dr') - $banks->sum('cr'))) : 0,
                 'fdr' => $fdr,
                 'total_fdr_deposit' => $fdr->sum('amount'),
                 'iou' => number_format($iou),

@@ -617,6 +617,38 @@ class PaymentPlanningController extends Controller
             </body>
             </html>
             HTML;
+        }elseif ($master_data->bank_id == 37) {//BBL
+            $invoice = rtrim(implode(', ',$dbl_invoices),', ');
+            $htmlContent = <<<HTML
+            <!DOCTYPE html>
+            <html lang="en">
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                <title>{strtoupper($master_data->bank_name)} OBJECTION CERTIFICATE</title>
+                <style>body {font-family: 'Arial', sans-serif;}</style>
+            </head>
+            <body>
+                <div>
+                    <p style="margin-top:60px;"><b style="font-size:14px;">REF:<br>DATE:</b></p>
+                    <br/><br/>
+                    <p style="text-align:center;"><b style="font-size:18px;">TO WHOM IT MAY CONCERN</b></p>
+                    <p style="text-align:justify;font-size:14px;">This is to certify that we have received payment for the value of USD {$total_value} on behalf of <b>{$master_data->hr_unit_name}</b>, {$master_data->hr_unit_address} against {$invoice}.
+                    <p style="text-align:justify;font-size:14px;">As we have received payment against this consignment, thus we have no objection if the goods delivered directly to: <b>"{$np_name}"</b>.</p>
+                    <br/><br/>
+                    <p style="text-align:center;"><b style="font-size:14px;">For Brac Bank PLC.</b></p><br><br><br><br>
+                    <table  style="width: 100%; border-collapse: collapse;">
+                    <tbody>
+                        <tr>
+                            <td style="border:1px solid white;text-align:center;font-weight:bold;padding:5px;"><p><b style="font-size:14px;">Authorized Signature</b></p></td>
+                            <td style="border:1px solid white;text-align:center;font-weight:bold;padding:5px;"><p><b style="font-size:14px;">Authorized Signature</b></p></td>
+                        </tr>
+                    </tbody>
+                    </table>
+                </div>
+            </body>
+            </html>
+            HTML;
         }
         return $htmlContent;
     }

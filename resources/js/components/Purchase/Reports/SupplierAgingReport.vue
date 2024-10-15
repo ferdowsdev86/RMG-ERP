@@ -10,7 +10,7 @@
                         <h4 class="font-weight-bold">Aging Summary</h4>
                         <table class="table table-bordered mb-0">
                             <tr>
-                                <td class="bg-aliceblue font-weight-bold">1-30</td>
+                                <td class="bg-aliceblue font-weight-bold">01-30</td>
                                 <td class="text-right">{{ total.due_30 }}</td>
                             </tr>
                             <tr>

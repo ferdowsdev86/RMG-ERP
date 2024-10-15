@@ -34,6 +34,16 @@
                             <th class="py-1"> > 90 </th>
                             <th class="py-1"></th>
                         </tr>
+                        <tr class="text-right bg-aliceblue">
+                            <th class="py-1"></th>
+                            <th class="py-1">Total</th>
+                            <th class="py-1">{{ total.total_due }}</th>
+                            <th class="py-1">{{ total.due_30 }}</th>
+                            <th class="py-1">{{ total.due_60 }}</th>
+                            <th class="py-1">{{ total.due_90 }}</th>
+                            <th class="py-1">{{ total.due_120 }}</th>
+                            <th class="py-1"></th>
+                        </tr>
                     </thead>
                     <tbody>
                         <tr v-for="(supplier, k) in suppliers" :key="k">

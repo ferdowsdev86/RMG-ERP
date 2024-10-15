@@ -898,6 +898,13 @@
                 return rolls.length > 0;
             }
         },
+        created() {
+            if(typeof this.attributes.request != 'undefined' && typeof this.attributes.request.unit != 'undefined' && this.attributes.request.unit != null){
+                this.fields.unit = parseInt(this.attributes.request.unit);
+                this.fields.category = parseInt(this.attributes.request.category);
+                this.getReport('web', 1, true);
+            }
+        },
         methods: {
             incompleteToggle() {
                 this.toggling(this.fields.has_incomplete, 17);

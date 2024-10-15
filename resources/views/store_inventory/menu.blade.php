@@ -353,78 +353,7 @@
             </ul>
         </li>
         @endif -->
-        <!-- @if (auth()->user()->canany(['Direct Inventory Receive']))
-        <li class="menu-level @if ($segment2 == 'direct-inventory') active @endif">
-            <a href="#direct-inventory" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">
-                <i class="las la-tools"></i>
-                <span>Direct Inventory</span>
-                <i class="las la-angle-right iq-arrow-right"></i>
-            </a>
-            <ul id="direct-inventory" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-
-                <li class="@if ($segment2 == 'direct-inventory' && $segment3 == 'material-receives') active @endif">
-                    <a href="{{ url('direct-inventory/material-receives') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Material Receives</a>
-                </li>
-
-                <li class="@if ($segment2 == 'direct-inventory' && $segment3 == 'material-stocks') active @endif">
-                    <a href="{{ url('direct-inventory/material-stocks') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Material Stocks</a>
-                </li>
-
-                <li class="@if ($segment2 == 'direct-inventory' && $segment3 == 'machinary-receives') active @endif">
-                    <a href="{{ url('direct-inventory/machinary-receives') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Machinery Receives</a>
-                </li>
-
-                <li class="@if ($segment2 == 'direct-inventory' && $segment3 == 'machinary-stocks') active @endif">
-                    <a href="{{ url('direct-inventory/machinary-stocks') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Machinery Stocks</a>
-                </li>
-
-                <li class="@if ($segment2 == 'direct-inventory' && $segment3 == 'stationary-receives') active @endif">
-                    <a href="{{ url('direct-inventory/stationary-receives') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Stationary Receives</a>
-                </li>
-
-                <li class="@if ($segment2 == 'direct-inventory' && $segment3 == 'stationary-stocks') active @endif">
-                    <a href="{{ url('direct-inventory/stationary-stocks') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Stationary Stocks</a>
-                </li>
-
-                 <li class="@if ($segment2 == 'direct-inventory' && $segment3 == 'stock_report') active @endif">
-                    <a href="{{ url('direct-inventory/stock_report') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Stock Report</a>
-                </li>
-
-                <li class="@if ($segment2 == 'direct-inventory' && $segment3 == 'receive_n_issue_transaction') active @endif">
-                   <a href="{{ url('direct-inventory/receive_n_issue_transaction') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Receive/ Issue Transaction</a>
-               </li>
-
-            </ul>
-        </li>
-        @endif
-        @if (auth()->user()->canany(['Direct Issue Create', 'Direct Issue Material List', 'Direct Issue Maintenance List', 'Direct Issue General Store List']))
-        <li class="@if($segment2 == 'direct_issue') active @endif">
-            <a href="#direct_issue" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-truck-loading"></i><span>Direct Issue</span><i class="las la-angle-right iq-arrow-right"></i></a>
-            <ul id="direct_issue" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-                @if($user->can('Direct Issue Create'))
-                <li class="@if($segment3 == 'direct-issue') active @endif">
-                    <a href="{{ url('/store_inventory/direct-issue/create') }}"><i class="las la-boxes"></i> Issue Create</a>
-                </li>
-                @endif
-                @if($user->can('Direct Issue Material List'))
-                <li class="@if($segment3 == 'direct-issue-list') active @endif">
-                    <a href="{{ url('/store_inventory/direct-issue-list/1') }}"><i class="las la-boxes"></i> Issue Material List</a>
-                </li>
-                @endif
-                @if($user->can('Direct Issue Maintenance List'))
-                <li class="@if($segment3 == 'direct-issue-list') active @endif">
-                    <a href="{{ url('/store_inventory/direct-issue-list/4') }}"><i class="las la-boxes"></i> Issue Maintenance List</a>
-                </li>
-                @endif
-                @if($user->can('Direct Issue General Store List'))
-                <li class="@if($segment3 == 'direct-issue-list') active @endif">
-                    <a href="{{ url('/store_inventory/direct-issue-list/3') }}"><i class="las la-boxes"></i> Issue General Store List</a>
-                </li>
-                @endif
-
-            </ul>
-        </li>
-        @endif -->
+        
         <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'gate-in-to-inventory' ? 'active' : '' }}">
             <a href="{{ url('/store_inventory/gate-in-to-inventory') }}" class="iq-waves-effect">
             <i class="las la-list-ol"></i>
@@ -502,7 +431,78 @@
             </ul>
         </li>
         @endif
+        @if (auth()->user()->canany(['Direct Inventory Receive']))
+        <li class="menu-level @if ($segment2 == 'direct-inventory') active @endif">
+            <a href="#direct-inventory" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">
+                <i class="las la-tools"></i>
+                <span>Direct Inventory</span>
+                <i class="las la-angle-right iq-arrow-right"></i>
+            </a>
+            <ul id="direct-inventory" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
 
+                <li class="@if ($segment2 == 'direct-inventory' && $segment3 == 'material-receives') active @endif">
+                    <a href="{{ url('direct-inventory/material-receives') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Material Receives</a>
+                </li>
+
+                <li class="@if ($segment2 == 'direct-inventory' && $segment3 == 'material-stocks') active @endif">
+                    <a href="{{ url('direct-inventory/material-stocks') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Material Stocks</a>
+                </li>
+
+                <li class="@if ($segment2 == 'direct-inventory' && $segment3 == 'machinary-receives') active @endif">
+                    <a href="{{ url('direct-inventory/machinary-receives') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Machinery Receives</a>
+                </li>
+
+                <li class="@if ($segment2 == 'direct-inventory' && $segment3 == 'machinary-stocks') active @endif">
+                    <a href="{{ url('direct-inventory/machinary-stocks') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Machinery Stocks</a>
+                </li>
+
+                <li class="@if ($segment2 == 'direct-inventory' && $segment3 == 'stationary-receives') active @endif">
+                    <a href="{{ url('direct-inventory/stationary-receives') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Stationary Receives</a>
+                </li>
+
+                <li class="@if ($segment2 == 'direct-inventory' && $segment3 == 'stationary-stocks') active @endif">
+                    <a href="{{ url('direct-inventory/stationary-stocks') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Stationary Stocks</a>
+                </li>
+
+                 <li class="@if ($segment2 == 'direct-inventory' && $segment3 == 'stock_report') active @endif">
+                    <a href="{{ url('direct-inventory/stock_report') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Stock Report</a>
+                </li>
+
+                <li class="@if ($segment2 == 'direct-inventory' && $segment3 == 'receive_n_issue_transaction') active @endif">
+                   <a href="{{ url('direct-inventory/receive_n_issue_transaction') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Receive/ Issue Transaction</a>
+               </li>
+
+            </ul>
+        </li>
+        @endif
+        @if (auth()->user()->canany(['Direct Issue Create', 'Direct Issue Material List', 'Direct Issue Maintenance List', 'Direct Issue General Store List']))
+        <li class="@if($segment2 == 'direct_issue') active @endif">
+            <a href="#direct_issue" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-truck-loading"></i><span>Direct Issue</span><i class="las la-angle-right iq-arrow-right"></i></a>
+            <ul id="direct_issue" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                @if($user->can('Direct Issue Create'))
+                <li class="@if($segment3 == 'direct-issue') active @endif">
+                    <a href="{{ url('/store_inventory/direct-issue/create') }}"><i class="las la-boxes"></i> Issue Create</a>
+                </li>
+                @endif
+                @if($user->can('Direct Issue Material List'))
+                <li class="@if($segment3 == 'direct-issue-list') active @endif">
+                    <a href="{{ url('/store_inventory/direct-issue-list/1') }}"><i class="las la-boxes"></i> Issue Material List</a>
+                </li>
+                @endif
+                @if($user->can('Direct Issue Maintenance List'))
+                <li class="@if($segment3 == 'direct-issue-list') active @endif">
+                    <a href="{{ url('/store_inventory/direct-issue-list/4') }}"><i class="las la-boxes"></i> Issue Maintenance List</a>
+                </li>
+                @endif
+                @if($user->can('Direct Issue General Store List'))
+                <li class="@if($segment3 == 'direct-issue-list') active @endif">
+                    <a href="{{ url('/store_inventory/direct-issue-list/3') }}"><i class="las la-boxes"></i> Issue General Store List</a>
+                </li>
+                @endif
+
+            </ul>
+        </li>
+        @endif
 
          {{--@if (auth()->user()->canany(['Warehouse Inventory']))
         <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'warehouse_inventory' ? 'active' : '' }}">

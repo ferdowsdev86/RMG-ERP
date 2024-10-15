@@ -2297,20 +2297,20 @@
                                                 </b>
                                             </p>
                                         </td>
-                                        <td style="text-align:left;border-top:0px;border-left:0px;border-right:0px;padding: 0px 5px 5px 5px;"><b>Invoice No.</b></td>
-                                        <td colspan="2" style="text-align:left;border-top:0px;border-left:0px;border-right:0px;padding: 0px 5px 5px 5px;"><b>: {{ item.invoice_no }}</b></td>
+                                        <td style="text-align:left;border-top:0px;border-left:0px;border-right:0px;padding: 0px 5px 5px 5px;white-space: nowrap;"><b>Invoice No.</b></td>
+                                        <td colspan="2" style="text-align:left;border-top:0px;border-left:0px;border-right:0px;padding: 0px 5px 5px 5px;white-space: nowrap;"><b>: {{ item.invoice_no }}</b></td>
                                         <td style="text-align:right;border-top:0px;border-left:0px;border-right:0px;padding: 0px 5px 5px 5px;"><b>Date</b></td>
                                         <td style="text-align:left;border-top:0px;border-left:0px;padding: 0px 5px 5px 5px;"><b>: {{ item.invoice_date }}</b></td>
                                     </tr>
                                     <tr>
-                                        <td style="text-align:left;border-left:0px;border-left:0px;border-right:0px;padding: 5px;"><b>Exp No.</b></td>
-                                        <td colspan="2" style="text-align:left;border-left:0px;border-right:0px;padding: 5px;"><b>: {{ item.exp_no }}</b></td>
+                                        <td style="text-align:left;border-left:0px;border-left:0px;border-right:0px;padding: 5px;white-space: nowrap;"><b>Exp No.</b></td>
+                                        <td colspan="2" style="text-align:left;border-left:0px;border-right:0px;padding: 5px;white-space: nowrap;"><b>: {{ item.exp_no }}</b></td>
                                         <td style="text-align:right;border-left:0px;border-right:0px;padding: 5px;"><b>Date</b></td>
                                         <td style="text-align:left;border-left:0px;padding: 5px;"><b>: {{ item.exp_date }}</b></td>
                                     </tr>
                                     <tr>
-                                        <td style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 5px 5px 0px 5px;"><b>{{ parseInt(item.lc_type) === 2 ?  'L/C No.':'Contract No.' }}</b></td>
-                                        <td colspan="2" style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 5px 5px 0px 5px;"><b>: {{ item.elc_no }}</b></td>
+                                        <td style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 5px 5px 0px 5px;white-space: nowrap;"><b>{{ parseInt(item.lc_type) === 2 ?  'L/C No.':'Contract No.' }}</b></td>
+                                        <td colspan="2" style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 5px 5px 0px 5px;white-space: nowrap;"><b>: {{ item.elc_no }}</b></td>
                                         <td style="text-align:right;border-bottom:0px;border-left:0px;border-right:0px;padding: 5px 5px 0px 5px;"><b>Date</b></td>
                                         <td style="text-align:left;border-bottom:0px;border-left:0px;padding: 5px 5px 0px 5px;"><b>: {{ item.elc_date }}</b></td>
                                     </tr>
@@ -2398,16 +2398,16 @@
                                         <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>PO No.</b></td>
                                         <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Material</b></td>
                                         <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Hanger</b></td>
-                                        <td style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Description Of <br>Goods</b></td>
+                                        <td style="text-align:center;border-top:0px;text-transform:uppercase;white-space:nowrap;"><b>Description Of <br>Goods</b></td>
                                         <td width="15%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Fabric Composition</b></td>
                                         <td width="7%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>HS Code</b></td>
-                                        <td width="8%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Carton Qty</b></td>
-                                        <td width="7%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Quantity <br>(Pcs)</b></td>
+                                        <td width="8%" style="text-align:center;border-top:0px;text-transform:uppercase;white-space:nowrap; "><b>Carton Qty</b></td>
+                                        <td width="7%" style="text-align:center;border-top:0px;text-transform:uppercase;white-space:nowrap;"><b>Quantity (Pcs)</b></td>
                                         <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Unit Price <br> Fob/Pc </b></td>
                                         <td width="15%" colspan="2" style="text-align:center;border-top:0px;text-transform:uppercase;width:150px !important;"><b v-if="customText">Amount {{ item.currency_name }}</b><b v-else>Amount Fob {{ item.currency_name }} </b></td>
                                     </tr>
                                     <tr v-for="(po,i) in item.po_info" :key="i">
-                                        <td style="text-align:center;" class="pt-6">{{ po.po_no }}{{ po.sl_no ? ('-'+po.sl_no) : '' }}</td>
+                                        <td style="text-align:center;" class="pt-6">{{ customText ? 'AR' : '' }}{{ po.po_no }}{{ po.sl_no ? ('-'+po.sl_no) : '' }}</td>
                                         <td style="text-align:center;" class="pt-6">{{ po.pc9}}</td>
                                         <td style="text-align:center;" class="pt-6">{{ po.hanger_status }}</td>
                                         <td style="text-align:left;padding-left:3px;padding-right:3px;" class="pt-6">{{ po.garment_description }}</td>
@@ -2451,7 +2451,7 @@
                                     </tr>
                                     <tr>
                                         <td width="20%" colspan="2" style="text-align:left;padding-left:5px;text-transform:uppercase;border-top:0px;border-bottom:0px;border-right:0px;"><b>Total CBM</b></td>
-                                        <td colspan="9" style="text-align:left;text-transform:uppercase;border-left:0px;border-top:0px;border-bottom:0px;border-left:0px;"><b>: {{ parseFloat(item.total_cbm).toFixed(2) }}</b></td>
+                                        <td colspan="9" style="text-align:left;text-transform:uppercase;border-left:0px;border-top:0px;border-bottom:0px;border-left:0px;"><b>: {{ parseFloat(item.total_cbm).toFixed(3) }}</b></td>
                                     </tr>
                                     <tr>
                                         <td width="20%" colspan="2" style="text-align:left;padding-left:5px;padding-bottom:5px;text-transform:uppercase;border-top:0px;border-right:0px;"><b>Carton Measurement</b></td>
@@ -3039,7 +3039,7 @@
                                 <template v-if="apparel_invoice === false && parseInt(item.mr_buyer_b_id) === 68 && parseInt(item.lsa_status) === 2">
                                     <tbody>
                                         <tr>
-                                            <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>PO No. 7</b></td>
+                                            <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>PO No.</b></td>
                                             <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Material</b></td>
                                             <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;width:80px !important;"><b>Hanger</b></td>
                                             <td style="text-align:center;border-top:0px;text-transform:uppercase;width:200px;"><b>Description Of Goods</b></td>
@@ -3062,18 +3062,18 @@
                                             <td style="text-align:center;" class="pt-6">{{ parseInt(po.inv_qty) }}</td>
 
                                             <td style="text-align:right;padding-right:3px;" class="pt-6">{{ item.currency_symbol }} {{ parseFloat(po.actual_unit_price).toFixed(2) }}</td>
-                                            <td style="text-align:right;padding-right:3px;" class="pt-6">{{ item.currency_symbol }} {{ (parseFloat(po.actual_unit_price).toFixed(2) * parseInt(po.inv_qty)).toFixed(2) }}</td>
+                                            <td style="text-align:right;padding-right:3px;" class="pt-6">{{ item.currency_symbol }} {{ (parseFloat(po.actual_unit_price) * parseFloat(po.inv_qty)).toFixed(2) }}</td>
                                         </tr>
                                         <tr>
                                             <td style="text-align:right;" colspan="6"><b>TOTAL</b></td>
                                             <td style="text-align:center;"><b>{{ parseInt(item.total_ctn_qty) }}</b></td>
                                             <td style="text-align:center;"><b>{{ parseInt(item.total_invoice_qty) }}</b></td>
                                             <td></td>
-                                            <td style="text-align:right;padding-right:3px;"><b>{{ item.currency_symbol }} {{ parseFloat(item.po_info.reduce((total,po) => parseFloat(total) + parseFloat((parseFloat(po.actual_unit_price).toFixed(2) * parseInt(po.inv_qty)).toFixed(2)),0)).toFixed(2) }}</b></td>
+                                            <td style="text-align:right;padding-right:3px;"><b>{{ item.currency_symbol }} {{ parseFloat(item.po_info.reduce((total,po) => parseFloat(total) + parseFloat((parseFloat(po.actual_unit_price) * parseFloat(po.inv_qty)).toFixed(2)||0),0)).toFixed(2) }}</b></td>
                                         </tr>
                                         <tr>
                                             <td colspan="10" style="text-transform:uppercase;text-align:center;">
-                                                <b>INVOICE VALUE IN WORDS: U.S. DOLLARS {{ convertNumberToWords(item.po_info.reduce((total,po) => parseFloat(total) + ((parseFloat(po.actual_unit_price).toFixed(2) * parseInt(po.inv_qty)).toFixed(2)),0),'USD') }}</b>
+                                                <b>INVOICE VALUE IN WORDS: U.S. DOLLARS {{ convertNumberToWords(item.po_info.reduce((total,po) => parseFloat(total) + parseFloat((parseFloat(po.actual_unit_price) * parseFloat(po.inv_qty)).toFixed(2)||0),0),'USD') }}</b>
                                             </td>
                                         </tr>
                                     </tbody>
@@ -3468,7 +3468,7 @@
                                     </tr>
                                     <tr>
                                         <td width="20%" style="text-align:left;padding-left:5px;text-transform:uppercase;border-top:0px;border-bottom:0px;border-right:0px;"><b>Total CBM</b></td>
-                                        <td style="text-align:left;text-transform:uppercase;border-left:0px;border-top:0px;border-bottom:0px;border-left:0px;"><b>: {{ parseFloat(item.total_cbm).toFixed(2) }}</b></td>
+                                        <td style="text-align:left;text-transform:uppercase;border-left:0px;border-top:0px;border-bottom:0px;border-left:0px;"><b>: {{ parseInt(item.mr_buyer_b_id) === 68 ? parseFloat(item.total_cbm).toFixed(3) : parseFloat(item.total_cbm).toFixed(2) }}</b></td>
                                     </tr>
                                     <tr>
                                         <td width="20%" :style="parseInt(item.mr_buyer_b_id) === 68 || parseInt(item.mr_buyer_b_id) === 47 || parseInt(item.mr_buyer_b_id) === 161 ? 'border-bottom:0px;' : ''" style="text-align:left;padding-left:5px;padding-bottom:5px;text-transform:uppercase;border-top:0px;border-right:0px;"><b>Carton Measurement</b></td>

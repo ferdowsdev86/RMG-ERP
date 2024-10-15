@@ -15,7 +15,7 @@
                         <div class="card-header bg-primary">
                             <div class="row">
                                 <div class="col-md-12 py-2">
-                                    <h5 class="m-0 font-weight-bold text-white">Fabric Stock Summary</h5>
+                                    <h6 class="m-0 font-weight-bold text-white">Fabric Stock Summary</h6>
                                 </div>
                             </div>
                         </div>
@@ -47,7 +47,7 @@
                         <div class="card-header bg-primary">
                             <div class="row">
                                 <div class="col-md-6 py-2">
-                                    <h5 class="m-0 font-weight-bold text-white">Fabric Issue & Receive Summary</h5>
+                                    <h6 class="m-0 font-weight-bold text-white">Fabric Issue & Receive Summary</h6>
                                 </div>
                                 <div class="col-md-6 py-2">
                                     <input type="month" class="form-control bg-white float-right" style="width: 150px;height: 25px;" id="cut_start_month" @change="storeSummaryData" v-model="fields.summary_month">
@@ -83,7 +83,7 @@
                         <div class="card-header bg-primary">
                             <div class="row">
                                 <div class="col-md-6 py-2">
-                                    <h5 class="m-0 font-weight-bold text-white">No Of Cutting Start</h5>
+                                    <h6 class="m-0 font-weight-bold text-white">No Of Cutting Start</h6>
                                 </div>
                                 <div class="col-md-6 py-2">
                                     <input type="month" class="form-control bg-white float-right" style="width: 150px;height: 25px;" id="cut_start_month" @change="cutStartData()" v-model="fields.cut_start_month">
@@ -122,7 +122,7 @@
 
                         <div class="card-header bg-primary"><div class="row">
                                 <div class="col-md-6 py-2">
-                                    <h5 class="m-0 font-weight-bold text-white">No Of Cutting Complete</h5>
+                                    <h6 class="m-0 font-weight-bold text-white">No Of Cutting Complete</h6>
                                 </div>
                                 <div class="col-md-6 py-2">
                                     <input type="month" class="form-control bg-white float-right" style="width: 150px;height: 25px;" id="cut_start_month" @change="cutCompleteData()" v-model="fields.cut_complete_month">

@@ -12,7 +12,7 @@
 .bg-lightblue{
     background: lightblue;
 }
-.double-uderline{
+.double-underline{
     text-decoration-line: underline;
     text-decoration-style: double;
 }

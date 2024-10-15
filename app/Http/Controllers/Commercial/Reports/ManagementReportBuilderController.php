@@ -4125,16 +4125,27 @@ class ManagementReportBuilderController extends Controller
         $rdtStageQty = $rdtPo->sum('po_qty');
         // $rdtStageValue = $rdtPo->sum('value');
         $rdtStageValue = $rdtPo->unique('invoice_no')->sum('rim_value');
-
+        // dd($rdtStageValue);
         $rdtInvNo = $rdtPo->pluck('invoice_no')->unique();
-        $totalRimValue = $received_data->unique('invoice_no')->sum('rim_value');
+        $groupReceiveData = collect($received_data)->groupBy('invoice_no')->map(function($q){
+            return $q->first();
+        });
+        // $totalRimValue = $received_data->unique('invoice_no')->sum('rim_value');
 
-        $recRimValueCurrent = collect($received_data)->whereIn('invoice_no', $rdtInvNo)->unique('invoice_no')->sum('rim_value');
-        $recRimNotCurrentData = collect($received_data)->whereNotIn('invoice_no', $rdtInvNo)->unique('invoice_no');
+        // $recRimValueCurrent = collect($received_data)->whereIn('invoice_no', $rdtInvNo)->unique('invoice_no')->sum('rim_value');
+        // $curAdvRimData = collect($received_data)->where('bl_expected_dt', '>=', $from_date)->unique('invoice_no');
+        // $recRimNotCurrentData = collect($received_data)->whereNotIn('invoice_no', $rdtInvNo)->unique('invoice_no');
+
+        $totalRimValue = $groupReceiveData->sum('rim_value');
+        // dd($totalRimValue);
+        $recRimValueCurrent = collect($groupReceiveData)->whereIn('invoice_no', $rdtInvNo)->unique('invoice_no')->sum('rim_value');
+        $curAdvRimData = collect($groupReceiveData)->where('bl_expected_dt', '>=', $from_date)->unique('invoice_no');
+        $recRimNotCurrentData = collect($groupReceiveData)->whereNotIn('invoice_no', $rdtInvNo)->unique('invoice_no');
         $currentRimValue = $recRimNotCurrentData->whereBetween('bl_expected_dt', [$from_date,$to_date])->sum('rim_value')??0;
-        $dueRimValue = $recRimNotCurrentData->where('bl_expected_dt', '<', $from_date)->sum('rim_value')??0;
-        $advanceRimValue = $recRimNotCurrentData->where('bl_expected_dt', '>', $to_date)->sum('rim_value')??0;
-        $curAdvRimData = collect($received_data)->where('bl_expected_dt', '>=', $from_date)->unique('invoice_no');
+        $dueRimValue = $recRimNotCurrentData->where('bl_expected_dt', '<', $from_date)->unique('invoice_no')->sum('rim_value')??0;
+        // $advanceRimValue = $recRimNotCurrentData->where('bl_expected_dt', '>', $to_date)->sum('rim_value')??0;
+        $advanceRimValue = $totalRimValue - ($currentRimValue + $rdtStageValue+$dueRimValue);
+        // dd($totalRimValue, $advanceRimValue, $rdtStageValue, $dueRimValue);
         // dd($curAdvRimData->sum('rim_value'), $curAdvRimData);
         // $invoiceBlStageData = array_marge($invCurrentData->toArray(), $blCurrentData->toArray());
         if(count($invCurrentData) > 0){
@@ -4158,7 +4169,7 @@ class ManagementReportBuilderController extends Controller
         // invoice wise group
         // $exportCurrExpectedData = $rdtPo->groupBy('invoice_no');
         $exportCurrExpectedData = collect($received_data)->groupBy('invoice_no');
-
+        // dd($exportCurrExpectedData->sum('rim_value'), $received_data->unique('invoice_no')->sum('rim_value'));
         // dd($exportCurrExpectedData);
         $totalInvBlCount = count($invoiceBlStageData);
         $exportReceiveData = [];

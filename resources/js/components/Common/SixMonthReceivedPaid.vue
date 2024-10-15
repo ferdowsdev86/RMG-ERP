@@ -67,6 +67,12 @@ export default {
             const options = {
                 tooltip: {
                     trigger: 'axis',
+                    axisPointer: {
+                        type: 'cross', // This will show a vertical line on hover
+                        label: {
+                            backgroundColor: '#6a7985', // Optional: Styling for the pointer's label
+                        },
+                    },
                 },
                 legend: {
                     data: ['Total Received', 'Total Paid'],
@@ -112,6 +118,16 @@ export default {
                             shadowColor: 'rgba(0, 0, 0, 0.5)', // Shadow color for text
                             shadowBlur: 4,                     // Shadow blur effect
                         },
+                        markLine: {
+                            silent: true, // Keeps it visible without hover
+                            lineStyle: {
+                                type: 'dashed',
+                                color: '#aaa', // Line color
+                            },
+                            data: this.lineChartData.map((item, index) => ({
+                                xAxis: index, // Position on each x-axis category
+                            })),
+                        },
                     },
                     {
                         name: 'Total Paid',
@@ -137,6 +153,16 @@ export default {
                             padding: [5, 10],                 // Add padding for better spacing
                             shadowColor: 'rgba(0, 0, 0, 0.5)', // Shadow color for text
                             shadowBlur: 4,                     // Shadow blur effect
+                        },
+                        markLine: {
+                            silent: true,
+                            lineStyle: {
+                                type: 'dashed',
+                                color: '#aaa',
+                            },
+                            data: this.lineChartData.map((item, index) => ({
+                                xAxis: index,
+                            })),
                         },
                     },
                 ],

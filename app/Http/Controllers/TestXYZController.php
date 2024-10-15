@@ -69,11 +69,11 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        // return $this->buyerAttProcessWithSalary();
-        $input['from_date'] = date('Y-m-d', strtotime('-1 days'));
-        $input['to_date'] = $input['from_date'];
-        $d = $this->storeService->sendMailReceiveReport($input);
-        dd($d);
+        // return $this->aqlBillCheck();
+        // $input['from_date'] = date('Y-m-d', strtotime('-1 days'));
+        // $input['to_date'] = $input['from_date'];
+        // $d = $this->storeService->sendMailReceiveReport($input);
+        // dd($d);
         // return $this->_convertPlanSMV2NewStyle2();
         // $d = $this->attSyn->mbmLineDeviceSyn();
         // dd($d);
@@ -1441,13 +1441,13 @@ class TestXYZController extends Controller
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2024-10-02', '2024-10-2'])
+            ->whereBetween('bill_date', ['2024-10-14', '2024-10-14'])
             ->where('bill_type', 5)
             ->get()
             ->keyBy('asdate')
             ->toArray();
         
-        for ($i=02; $i <= 2; $i++) { 
+        for ($i=14; $i <= 14; $i++) { 
             $day = date('Y-m-d', strtotime($date.$i));
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
             $getatt = DB::table('hr_attendance_aql AS m')

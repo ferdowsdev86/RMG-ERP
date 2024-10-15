@@ -99,6 +99,29 @@
                         </div>
                     </div>
                 </div>
+
+                <div class="card flex-grow-1 mt-4 border">
+                    <div class="card-header bg-primary">
+                        <h5 class="font-weight-bold text-white">Monthly Budget Report</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group row mb-0 mt-2 text-center">
+                            <div class="col-lg-12">
+                                <a target="_blank" class="btn btn-md btn-outline-success w-50 mx-auto" :href="`/accounting/monthly-budget`"><i class="fa fa-suitcase fa-3x" aria-hidden="true"></i> <br>Click To See Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- <div class="card border flex-grow-1 m-2" style="max-width: 330px;">
+                    <div class="card-header bg-primary">
+                        <h5 class="font-weight-bold text-white">Monthly Budget Report</h5>
+                    </div>
+                    <div class="card-body" style="align-items: center;display: flex;justify-content: center;">
+                        
+                    </div>
+                </div> -->
+
             </div>
             <div class="col-lg-4">
                 <div class="card flex-grow-1 border-0">

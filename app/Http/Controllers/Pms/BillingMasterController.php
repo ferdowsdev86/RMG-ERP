@@ -80,7 +80,7 @@ class BillingMasterController extends BaseController
                 'po.reference_no'
             )
             ->selectRaw('DATE_FORMAT(bm.created_at,"%Y-%m-%d") as bill_date')
-            ->whereBetween('bm.created_at', [$_30days.' 00:00:01', $today.' 23:23:59'])
+            ->whereDate('bm.created_at', '>=', $_30days)
             ->where('bm.supplier_id', $supplier_id)
             ->whereIn('bm.payment_status', [0, 1])
             ->where('bm.bill_amount', '>', 0)
@@ -119,7 +119,7 @@ class BillingMasterController extends BaseController
                 'po.reference_no'
             )
             ->selectRaw('DATE_FORMAT(bm.created_at,"%Y-%m-%d") as bill_date')
-            ->whereDate('bm.created_at', '<', $_90days.' 23:23:59')
+            ->whereDate('bm.created_at', '<', $_90days)
             ->where('bm.supplier_id', $supplier_id)
             ->whereIn('bm.payment_status', [0, 1])
             ->where('bm.bill_amount', '>', 0)
@@ -172,10 +172,10 @@ class BillingMasterController extends BaseController
                 's.id',
                 's.name',
                 'adrs.address',
-                DB::raw("sum(case when ss.created_at > '". $_30days ." 00:00:01' then ss.bill_amount - (case when ss.paid_amount then ss.paid_amount else 0 end) else 0 end) / 2 due_30"),
-                DB::raw("sum(case when ss.created_at > '". $_60days ." 00:00:01' and ss.created_at < '". $_30days." 23:59:59' then ss.bill_amount - (case when ss.paid_amount then ss.paid_amount else 0 end) else 0 end) / 2 due_60"),
-                DB::raw("sum(case when ss.created_at > '". $_90days ." 00:00:01' and ss.created_at < '". $_60days." 23:59:59' then ss.bill_amount - (case when ss.paid_amount then ss.paid_amount else 0 end) else 0 end) / 2 due_90"),
-                DB::raw("sum(case when ss.created_at < '". $_90days ." 00:00:01' then ss.bill_amount - (case when ss.paid_amount then ss.paid_amount else 0 end) else 0 end) / 2 due_120"),
+                DB::raw("sum(case when ss.created_at >= '". $_30days ." 00:00:01' then ss.bill_amount - (case when ss.paid_amount then ss.paid_amount else 0 end) else 0 end) / 2 due_30"),
+                DB::raw("sum(case when ss.created_at >= '". $_60days ." 00:00:01' and ss.created_at < '". $_30days." 23:59:59' then ss.bill_amount - (case when ss.paid_amount then ss.paid_amount else 0 end) else 0 end) / 2 due_60"),
+                DB::raw("sum(case when ss.created_at >= '". $_90days ." 00:00:01' and ss.created_at < '". $_60days." 23:59:59' then ss.bill_amount - (case when ss.paid_amount then ss.paid_amount else 0 end) else 0 end) / 2 due_90"),
+                DB::raw("sum(case when ss.created_at <= '". $_90days ." 23:59:59' then ss.bill_amount - (case when ss.paid_amount then ss.paid_amount else 0 end) else 0 end) / 2 due_120"),
             )
             ->where('ss.bill_amount', '>', 0)
             ->whereIn('ss.payment_status', [0, 1])

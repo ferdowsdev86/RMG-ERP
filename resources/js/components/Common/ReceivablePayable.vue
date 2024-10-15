@@ -177,7 +177,7 @@
                                                         <td style="text-align: right;">{{ data.selling_fob }}</td>
                                                         <td style="text-align: right;">{{ data.value }}</td>
                                                         <td style="text-align: center;">{{ data.po_ex_fty }}</td>
-                                                        <td style="text-align: center;">{{ data.invoice_expected_dt }}</td>
+                                                        <td style="text-align: center;">{{ data.bl_expected_dt }}</td>
                                                         <td style="text-align: center;">{{ data.invoice_ex_fty }}</td>
                                                         <td style="text-align: center;">{{ data.bl_date }}</td>
                                                         <td style="text-align: center;">{{ data.rdt }}</td>

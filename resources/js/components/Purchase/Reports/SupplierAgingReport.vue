@@ -2,15 +2,43 @@
     <div>
         <div class="card card-info">
             <div class="card-header">
-                <h3 class="card-title mb-0"><i class="fa fa-book"></i> Supplier Aging Ledger</h3>
+                <h3 class="card-title mb-0"><i class="fa fa-book"></i> Supplier Aging Ledger Report</h3>
             </div>
             <div class="card-body">
-                <div class="form-group">
-                    <div class="col-lg-4 px-0 ml-auto">
+                <div class="form-group row">
+                    <div class="col-lg-3">
+                        <h4 class="font-weight-bold">Aging Summary</h4>
+                        <table class="table table-bordered mb-0">
+                            <tr>
+                                <td class="bg-aliceblue font-weight-bold">1-30</td>
+                                <td class="text-right">{{ total.due_30 }}</td>
+                            </tr>
+                            <tr>
+                                <td class="bg-aliceblue font-weight-bold">31-60</td>
+                                <td class="text-right">{{ total.due_60 }}</td>
+                            </tr>
+                            <tr>
+                                <td class="bg-aliceblue font-weight-bold">61-90</td>
+                                <td class="text-right">{{ total.due_90 }}</td>
+                            </tr>
+                            <tr>
+                                <td class="bg-aliceblue font-weight-bold"> > 90</td>
+                                <td class="text-right">{{ total.due_120 }}</td>
+                            </tr>
+                            <tr>
+                                <td class="bg-aliceblue font-weight-bold text-center">Total</td>
+                                <td class="font-weight-bold text-right">{{ total.total_due }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-lg-6 text-center">
+                        <h1 class="font-weight-bold">Supplier Aging Ledger Report</h1>
+                    </div>
+                    <div class="col-lg-3">
                         <h4 class="font-weight-bold">Unit Summary</h4>
                         <table class="table table-bordered mb-0">
                             <tr v-for="(row, r) in unit_summary" :key="r">
-                                <td class="bg-aliceblue">{{ row.unit }}</td>
+                                <td class="bg-aliceblue font-weight-bold">{{ row.unit }}</td>
                                 <td class="text-right">{{ parseFloat(row.amount).toFixed(2) }}</td>
                             </tr>
                             <tr>
@@ -28,13 +56,13 @@
                             <th class="py-1">Sl</th>
                             <th class="py-1">Supplier Name</th>
                             <th class="py-1">Total</th>
-                            <th class="py-1">1-30</th>
+                            <th class="py-1">01-30</th>
                             <th class="py-1">31-60</th>
                             <th class="py-1">61-90</th>
                             <th class="py-1"> > 90 </th>
                             <th class="py-1"></th>
                         </tr>
-                        <tr class="text-right bg-aliceblue">
+                        <!-- <tr class="text-right bg-aliceblue">
                             <th class="py-1"></th>
                             <th class="py-1">Total</th>
                             <th class="py-1">{{ total.total_due }}</th>
@@ -43,17 +71,17 @@
                             <th class="py-1">{{ total.due_90 }}</th>
                             <th class="py-1">{{ total.due_120 }}</th>
                             <th class="py-1"></th>
-                        </tr>
+                        </tr> -->
                     </thead>
                     <tbody>
                         <tr v-for="(supplier, k) in suppliers" :key="k">
                             <td class="text-center">{{ ++k }}</td>
                             <td>{{ supplier.name }}</td>
-                            <td class="text-right">{{ supplier.total }}</td>
-                            <td class="text-right">{{ supplier.due_30 }}</td>
-                            <td class="text-right">{{ supplier.due_60 }}</td>
-                            <td class="text-right">{{ supplier.due_90 }}</td>
-                            <td class="text-right">{{ supplier.due_120 }}</td>
+                            <td class="text-right" width="175">{{ supplier.total }}</td>
+                            <td class="text-right" width="125">{{ supplier.due_30 }}</td>
+                            <td class="text-right" width="125">{{ supplier.due_60 }}</td>
+                            <td class="text-right" width="125">{{ supplier.due_90 }}</td>
+                            <td class="text-right" width="125">{{ supplier.due_120 }}</td>
                             <td class="text-center">
                                 <label @click="bill_details(supplier)" class="btn btn-primary btn-sm mb-0">
                                     <i class="fa fa-eye"></i>
@@ -155,7 +183,7 @@
                             <table class="table table-bordered mb-0">
                                 <tr class="bg-aliceblue text-center">
                                     <th class="py-1 text-left bg-aliceblue" width="250">Period</th>
-                                    <th class="py-1">1-30</th>
+                                    <th class="py-1">01-30</th>
                                     <th class="py-1">31-60</th>
                                     <th class="py-1">61-90</th>
                                     <th class="py-1">> 91</th>

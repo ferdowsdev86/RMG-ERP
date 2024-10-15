@@ -29,10 +29,9 @@ class GateIn2InventoryController extends Controller
      *
      * @return \Illuminate\Http\Response|\Illuminate\Contracts\View\Factory|\Illuminate\View\View 
      */
-    public function index()
+    public function index(Request $request)
     {
         $units = [];
-
         unit_by_id()->map(function ($unit) use (&$units) {
             if (in_array($unit['hr_unit_id'], [1, 2, 3])) {
                 $units[] = [
@@ -57,6 +56,7 @@ class GateIn2InventoryController extends Controller
             ],
             'inventory_modify' => auth()->user()->can('Store Inventory Modify'),
         ];
+        $data['request'] = $request->all();
 
         return view("store_inventory.gate-in-to-inventory.list", compact('data'));
     }

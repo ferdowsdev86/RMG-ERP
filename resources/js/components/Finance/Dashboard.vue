@@ -34,8 +34,8 @@
                                         <tr class="bg-aliceblue text-center">
                                             <th class="py-1"></th>
                                             <th class="py-1">Total</th>
-                                            <th class="py-1 text-right">{{ total_bank_dr }}</th>
-                                            <th class="py-1 text-right">{{ total_bank_cr }}</th>
+                                            <th class="py-1 text-right double-underline">{{ total_bank_dr }}</th>
+                                            <th class="py-1 text-right double-underline">{{ total_bank_cr }}</th>
                                         </tr>
                                     </thead>
                                 </table>

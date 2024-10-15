@@ -51,6 +51,9 @@ class DashboardController extends Controller
             ->select(
                 'ba.bank_name as name',
                 'unit.hr_unit_short_name as unit',
+                'ba.id as bank_id',
+                'coa.id as coa_id',
+                'unit.hr_unit_id as unit_id',
                 DB::raw("sum(case when ei.debit_credit = 'D' then ei.amount else 0 end) as dr"),
                 DB::raw("sum(case when ei.debit_credit = 'C' then ei.amount else 0 end) as cr")
             )

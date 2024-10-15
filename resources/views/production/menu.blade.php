@@ -23,9 +23,110 @@ $segment5 = request()->segment(5);
              <a href="{{ url('production/reports/builder')}}" class="iq-waves-effect"><i class="las la-search"></i><span>Search</span></a>
             </li>
         @endif
-        @if($user->can('Manage Export Invoice'))
-        <li class="{{ $segment3 == 'export-invoice'?'active':'' }}">
-            <a href="{{ url('/production/export-invoice') }}" class="iq-waves-effect"><i class="las la-file-export"></i><span>Export Invoice</span></a>
+        @if(auth()->user()->canany(['Store Inventory Requisition Approval', 'CAD Bulk Consumption Assign', 'Review PI List']))
+        <li class="menu-level @if($segment2 == 'requisition-approval-list' || $segment2 == 'cad-bulk-consumption') active @endif">
+            <a href="#cad" class="iq-waves-effect collapsed" data-toggle="collapse"
+                aria-expanded="false"><i class="las la-share-square"></i><span>CAD</span><i class="las la-angle-right iq-arrow-right"></i></a>
+            <ul id="cad" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                @if($user->can('Store Inventory Requisition Approval'))
+                <li class="@if($segment2 == 'requisition-approval-list') active @endif">
+                <a href="{{ url('/store_inventory/requisition-approval-list') }}" class="iq-waves-effect"><i class="las la-list-ul"></i><span>Requisition Approval</span></a>
+                </li>
+                @endif
+                @if($user->can('CAD Bulk Consumption Assign'))
+                <li class="@if($segment2 == 'cad-bulk-consumption') active @endif">
+                <a href="{{ url('production/cad-bulk-consumption') }}" class="iq-waves-effect">
+                    <i class="las la-list-ul"></i>
+                    <span>
+                        CAD Bulk Consumption Assign
+                    </span>
+                </a>
+                </li>
+                @endif
+                @if($user->can('Review PI List'))
+                <li class="@if($segment2 == 'review-pi-list') active @endif">
+                    <a href="{{url('production/review-pi-list')}}" class="iq-waves-effect"><i class="las la-list-ol"></i> Review PI</a>
+                </li>
+                @endif
+            </ul>
+        </li>
+        @endif
+        @if(auth()->user()->canany(['Store Inventory Create Requisition', 'Store Inventory Requisition List', 'Store Inventory Requisition List', 'Cut Plan', 'Cut Complete', 'Laysheet', 'Bundle Cut', 'Bundle Cut Parts']))
+        <li class="menu-level @if($segment2 == 'requisition-approval-list' || $segment2 == 'cad-bulk-consumption') active @endif">
+            <a href="#prod-cutting" class="iq-waves-effect collapsed" data-toggle="collapse"
+                aria-expanded="false"><i class="lab la-cuttlefish"></i><span>Cutting</span><i class="las la-angle-right iq-arrow-right"></i></a>
+            <ul id="prod-cutting" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                @if($user->can('Store Inventory Create Requisition'))
+                <li class="@if($segment2 == 'raw-material' && $segment4 == 'create') active @endif"><a
+                        href="{{ url('production/raw-material/requisitions/create') }}"><i class="las la-folder-plus"></i>Requisition Create</a></li>
+                @endif
+                @if($user->can('Store Inventory Requisition List'))
+                <li class="@if($segment2 == 'requisition' && $segment3 == 'requisition-operation') active @endif"><a
+                        href="{{ url('store_inventory/requisition/requisition-operation') }}"><i class="las la-list-ul"></i> Requisition List</a></li>
+                @endif
+                @if($user->can('Store Inventory Requisition List'))
+                <li class="@if($segment2 == 'requisition' && $segment3 == 'requisition-pending') active @endif">
+                    <a href="{{ url('store_inventory/requisition/requisition-pending') }}"><i class="las la-list-ul"></i> Requisition Pending</a>
+                </li>
+                @endif
+                @if (auth()->user()->canany(['Cut Plan']))
+                <li class="{{ $segment2 == 'cut-plan' ? 'active' : '' }}">
+                    <a href="{{ url('production/cut-plan') }}" class="iq-waves-effect">
+                        <i class="las la-file"></i>Cut Plan
+                    </a>
+                </li>
+                @endif
+                @if (auth()->user()->canany(['Laysheet']))
+                <li class="{{ $segment2 == 'laysheet' ? 'active' : '' }}">
+                    <a href="{{ url('production/laysheet') }}" class="iq-waves-effect">
+                        <i class="las la-file"></i>Laysheet
+                    </a>
+                </li>
+                @endif
+                @if (auth()->user()->canany(['Bundle Cut']))
+                <li class="{{ $segment2 == 'budle-cut' ? 'active' : '' }}">
+                    <a href="{{ url('production/bundle-cut') }}" class="iq-waves-effect">
+                        <i class="las la-file"></i>Bundle Cut
+                    </a>
+                </li>
+                @endif
+                @if (auth()->user()->canany(['Cut Complete']))
+                <li class="{{ $segment2 == 'cut-complete' ? 'active' : '' }}">
+                    <a href="{{ url('production/cut-complete') }}" class="iq-waves-effect">
+                        <i class="las la-file"></i>Cut Complete
+                    </a>
+                </li>
+                @endif
+                @if (auth()->user()->canany(['Bundle Cut Parts']))
+                <li class="{{ $segment2 == 'budle-cut-parts' ? 'active' : '' }}">
+                    <a href="{{ url('production/bundle-cut-parts') }}" class="iq-waves-effect">
+                        <i class="las la-file"></i>Style Parts
+                    </a>
+                </li>
+                @endif
+            </ul>
+        </li>
+        @endif
+        @if(auth()->user()->canany(['Sub Contract Wash Challan List', 'Wash Balance Update', 'Production Challan Receive List']))
+        <li class="@if($segment1=='production' && $segment2 == 'packing') active @endif">
+            <a href="#wash-operation" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-dumpster"></i><span>Wash</span><i class="las la-angle-right iq-arrow-right"></i></a>
+            <ul id="wash-operation" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                @if($user->can('Sub Contract Wash Challan List'))
+                    <li class="@if($segment1=='production' && $segment2 == 'sub-contract-wash-challan') active @endif">
+                        <a href="{{ url('/production/sub-contract-wash-challan') }}" class="iq-waves-effect"><i class="las la-truck"></i><span>Sub Contract Wash Challan</span></a>
+                    </li>
+                @endif
+                @if($user->can('Wash Balance Update'))
+                    <li class="@if($segment1=='production' && $segment2 == '/wash-balance') active @endif">
+                        <a href="{{ url('/production/wash-balance') }}" class="iq-waves-effect"><i class="las la-truck"></i><span>Wash Balance Update</span></a>
+                    </li>
+                @endif
+                @if($user->can('Production Challan Receive List'))
+                    <li class="@if($segment1=='production' && $segment2 == 'challan' && $segment3 == 'receive-list') active @endif">
+                        <a href="{{ url('/production/challan/receive-list') }}" class="iq-waves-effect"><i class="las la-truck"></i><span>Challan Receive List</span></a>
+                    </li>
+                @endif
+            </ul>
         </li>
         @endif
         <!-- @if(auth()->user()->canany(['Daily Production Operation']))
@@ -62,35 +163,17 @@ $segment5 = request()->segment(5);
             </ul>
         </li>
         @endif
+        @if($user->can('Manage Export Invoice'))
+        <li class="{{ $segment3 == 'export-invoice'?'active':'' }}">
+            <a href="{{ url('/production/export-invoice') }}" class="iq-waves-effect"><i class="las la-file-export"></i><span>Export Invoice</span></a>
+        </li>
+        @endif
         @if($user->can('Production Challan List'))
             <li class="@if($segment1=='production' && $segment2 == 'challan' && $segment3 == 'list') active @endif">
                 <a href="{{ url('/production/challan/list') }}" class="iq-waves-effect"><i class="las la-truck"></i><span>Challan List</span></a>
             </li>
         @endif
-        @if(auth()->user()->canany(['Sub Contract Wash Challan List', 'Wash Balance Update', 'Production Challan Receive List']))
-        <li class="@if($segment1=='production' && $segment2 == 'packing') active @endif">
-            <a href="#wash-operation" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-dumpster"></i><span>Wash</span><i class="las la-angle-right iq-arrow-right"></i></a>
-            <ul id="wash-operation" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-                @if($user->can('Sub Contract Wash Challan List'))
-                    <li class="@if($segment1=='production' && $segment2 == 'sub-contract-wash-challan') active @endif">
-                        <a href="{{ url('/production/sub-contract-wash-challan') }}" class="iq-waves-effect"><i class="las la-truck"></i><span>Sub Contract Wash Challan</span></a>
-                    </li>
-                @endif
-                @if($user->can('Wash Balance Update'))
-                    <li class="@if($segment1=='production' && $segment2 == '/wash-balance') active @endif">
-                        <a href="{{ url('/production/wash-balance') }}" class="iq-waves-effect"><i class="las la-truck"></i><span>Wash Balance Update</span></a>
-                    </li>
-                @endif
-                @if($user->can('Production Challan Receive List'))
-                    <li class="@if($segment1=='production' && $segment2 == 'challan' && $segment3 == 'receive-list') active @endif">
-                        <a href="{{ url('/production/challan/receive-list') }}" class="iq-waves-effect"><i class="las la-truck"></i><span>Challan Receive List</span></a>
-                    </li>
-                @endif
-            </ul>
-        </li>
-        @endif
         
-
         @if($user->can('Production Challan Report'))
             <li class="@if($segment1=='production' && $segment2 == 'challan' && $segment3 == 'report') active @endif">
                 <a href="{{ url('/production/challan/report') }}" class="iq-waves-effect"><i class="fa fa-info" aria-hidden="true"></i><span>Challan Report</span></a>
@@ -168,11 +251,11 @@ $segment5 = request()->segment(5);
                     <i class="las la-calendar-day"></i><span>Real Time Production</span>
                 </a>
             </li>
-            <li class="{{ $segment2 == 'cut-plan-statement' ? 'active' : '' }}">
+            <!-- <li class="{{ $segment2 == 'cut-plan-statement' ? 'active' : '' }}">
                 <a href="{{ url('/production-tracking/cut-plan-statement') }}" class="iq-waves-effect">
                     <i class="las la-calendar-day"></i><span>Cut Plan Statement</span>
                 </a>
-            </li>
+            </li> -->
          @endif
           <!-- @if (auth()->user()->canany(['Sewing WIP Report']))
             <li class="{{ $segment2 == 'sewing_wip_report' ? 'active' : '' }}">
@@ -332,70 +415,8 @@ $segment5 = request()->segment(5);
             </ul>
         </li>
         @endif
-        @if(auth()->user()->canany(['Store Inventory Requisition Approval', 'CAD Bulk Consumption Assign']))
-        <li class="menu-level @if($segment2 == 'requisition-approval-list' || $segment2 == 'cad-bulk-consumption') active @endif">
-            <a href="#cad" class="iq-waves-effect collapsed" data-toggle="collapse"
-                aria-expanded="false"><i class="las la-share-square"></i><span>CAD</span><i class="las la-angle-right iq-arrow-right"></i></a>
-            <ul id="cad" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-                @if($user->can('Store Inventory Requisition Approval'))
-                <li class="@if($segment2 == 'requisition-approval-list') active @endif">
-                <a href="{{ url('/store_inventory/requisition-approval-list') }}" class="iq-waves-effect"><i class="las la-list-ul"></i><span>Requisition Approval</span></a>
-                </li>
-                @endif
-                @if($user->can('CAD Bulk Consumption Assign'))
-                <li class="@if($segment2 == 'cad-bulk-consumption') active @endif">
-                <a href="{{ url('production/cad-bulk-consumption') }}" class="iq-waves-effect">
-                    <i class="las la-list-ul"></i>
-                    <span>
-                        CAD Bulk Consumption Assign
-                    </span>
-                </a>
-                </li>
-                @endif
-            </ul>
-        </li>
-        @endif
-
-        @if($user->can('Review PI List'))
-        <li class="@if($segment2 == 'review-pi-list') active @endif">
-            <a href="{{url('production/review-pi-list')}}" class="iq-waves-effect"><i class="las la-list-ol"></i> PI List</a>
-        </li>
-        @endif
-        @if (auth()->user()->canany(['Cut Plan']))
-        <li class="{{ $segment2 == 'cut-plan' ? 'active' : '' }}">
-            <a href="{{ url('production/cut-plan') }}" class="iq-waves-effect">
-                <i class="las la-file"></i><span>Cut Plan</span>
-            </a>
-        </li>
-        @endif
-        @if (auth()->user()->canany(['Cut Complete']))
-        <li class="{{ $segment2 == 'cut-complete' ? 'active' : '' }}">
-            <a href="{{ url('production/cut-complete') }}" class="iq-waves-effect">
-                <i class="las la-file"></i><span>Cut Complete</span>
-            </a>
-        </li>
-        @endif
-        @if (auth()->user()->canany(['Laysheet']))
-        <li class="{{ $segment2 == 'laysheet' ? 'active' : '' }}">
-            <a href="{{ url('production/laysheet') }}" class="iq-waves-effect">
-                <i class="las la-file"></i><span>Laysheet</span>
-            </a>
-        </li>
-        @endif
-        @if (auth()->user()->canany(['Bundle Cut']))
-        <li class="{{ $segment2 == 'budle-cut' ? 'active' : '' }}">
-            <a href="{{ url('production/bundle-cut') }}" class="iq-waves-effect">
-                <i class="las la-file"></i><span>Bundle Cut</span>
-            </a>
-        </li>
-        @endif
-        @if (auth()->user()->canany(['Bundle Cut Parts']))
-        <li class="{{ $segment2 == 'budle-cut-parts' ? 'active' : '' }}">
-            <a href="{{ url('production/bundle-cut-parts') }}" class="iq-waves-effect">
-                <i class="las la-file"></i><span>Style Parts</span>
-            </a>
-        </li>
-        @endif
+        
+        
         @if (auth()->user()->canany(['Production Scan Sewing']))
         <li class="{{ $segment2 == 'production-scan-process?opr_id=2&status=In' ? 'active' : '' }}">
             <a href="{{ url('production/production-scan-process?opr_id=2&status=In') }}" class="iq-waves-effect">

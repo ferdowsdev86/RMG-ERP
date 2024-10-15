@@ -30,10 +30,10 @@
                                     </template>
                                     <template v-else>
                                         <tr class="text-center">
-                                            <td  style="cursor: pointer;" @click="detailsModalData('store_summary_details','receive_data')"><b class="text-success"><i class="fa fa-cubes fa-2x" aria-hidden="true"></i> {{ summary_data.total_receive_qty }}</b></td>
-                                            <td  style="cursor: pointer;" @click="detailsModalData('store_summary_details','issue_data')"><b style="color: #ce8603;"><i class="fa fa-file-text-o fa-2x" aria-hidden="true"></i> {{ summary_data.total_issue_qty }}</b></td>
+                                            <td  style="cursor: pointer;" @click="detailsModalData('store_summary_details','receive_data')"><b class="text-success"><i class="fa fa-cubes fa-2x" aria-hidden="true"></i> {{ numberFormat(summary_data.total_receive_qty) }}</b></td>
+                                            <td  style="cursor: pointer;" @click="detailsModalData('store_summary_details','issue_data')"><b style="color: #ce8603;"><i class="fa fa-file-text-o fa-2x" aria-hidden="true"></i> {{ numberFormat(summary_data.total_issue_qty) }}</b></td>
 
-                                            <td  style="cursor: pointer;" @click="detailsModalData('store_summary_details','return_data')"><b class="text-primary"><i class="fa fa-retweet fa-2x" aria-hidden="true"></i> {{ summary_data.total_return_qty }}</b></td>
+                                            <td  style="cursor: pointer;" @click="detailsModalData('store_summary_details','return_data')"><b class="text-primary"><i class="fa fa-retweet fa-2x" aria-hidden="true"></i> {{ numberFormat(summary_data.total_return_qty) }}</b></td>
                                         </tr>
                                         <tr class="text-center">
                                             <td><b class="text-success">Total Receive (Yds)</b></td>
@@ -62,9 +62,9 @@
                                     </template>
                                     <template v-else>
                                         <tr class="text-center">
-                                            <td  style="cursor: pointer;"><a :href="`/store_inventory/gate-in-to-inventory?unit=${fields.unit_id}&category=1`" target="_blank" style="text-decoration: none;"><b class="text-success"><i class="fa fa-cube fa-2x" aria-hidden="true"></i> {{ stock_summary_data.inventory_qty }}</b></a></td>
-                                            <td  style="cursor: pointer;"><a :href="`/store_inventory/gate-in-to-inventory?unit=${fields.unit_id}&category=1`" target="_blank" style="text-decoration: none;"></a><b style="color: #ce8603;"><i class="fa fa-th-large fa-2x" aria-hidden="true"></i> {{ stock_summary_data.stock_qty }}</b></a></td>
-                                            <td  style="cursor: pointer;"><a :href="`/store_inventory/gate-in-to-inventory?unit=${fields.unit_id}&category=1`" target="_blank" style="text-decoration: none;"></a><b class="text-primary"><i class="fa fa-archive fa-2x" aria-hidden="true"></i> {{ stock_summary_data.leftover }}</b></a></td>
+                                            <td  style="cursor: pointer;"><a :href="`/store_inventory/gate-in-to-inventory?unit=${fields.unit_id}&category=1`" target="_blank" style="text-decoration: none;"><b class="text-success"><i class="fa fa-cube fa-2x" aria-hidden="true"></i> {{ numberFormat(stock_summary_data.inventory_qty) }}</b></a></td>
+                                            <td  style="cursor: pointer;"><a :href="`/store_inventory/gate-in-to-inventory?unit=${fields.unit_id}&category=1`" target="_blank" style="text-decoration: none;"></a><b style="color: #ce8603;"><i class="fa fa-th-large fa-2x" aria-hidden="true"></i> {{ numberFormat(stock_summary_data.stock_qty) }}</b></a></td>
+                                            <td  style="cursor: pointer;"><a :href="`/store_inventory/gate-in-to-inventory?unit=${fields.unit_id}&category=1`" target="_blank" style="text-decoration: none;"></a><b class="text-primary"><i class="fa fa-archive fa-2x" aria-hidden="true"></i> {{ numberFormat(stock_summary_data.leftover) }}</b></a></td>
                                         </tr>
                                         <tr class="text-center">
                                             <td><b class="text-success">Total Inventory (Yds)</b></td>
@@ -571,6 +571,10 @@ export default {
             a.download = this.modal_title+".xls";
             a.click();
             setTimeout(function() {window.URL.revokeObjectURL(url);},0);
+        },
+        numberFormat(value)
+        {
+            return new Intl.NumberFormat('en-IN').format(value);
         },
         addNewLine(invoices)
         {

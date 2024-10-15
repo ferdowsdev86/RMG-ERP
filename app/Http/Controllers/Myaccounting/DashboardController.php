@@ -44,13 +44,16 @@ class DashboardController extends Controller
             ->groupBy('ba.bank_name')
             ->get();
 
-        $banks = DB::table('pms.chart_of_accounts as coa')
+        $banks_arr = DB::table('pms.chart_of_accounts as coa')
             ->join('pms.bank_accounts as ba', 'ba.chart_of_account_id', 'coa.id')
             ->join('pms.entry_items as ei', 'ei.chart_of_account_id', 'coa.id')
             ->join('hr_unit as unit', 'unit.hr_unit_id', 'ba.unit_id')
             ->select(
                 'ba.bank_name as name',
                 'unit.hr_unit_short_name as unit',
+                'ba.id as bank_id',
+                'coa.id as coa_id',
+                'unit.hr_unit_id as unit_id',
                 DB::raw("sum(case when ei.debit_credit = 'D' then ei.amount else 0 end) as dr"),
                 DB::raw("sum(case when ei.debit_credit = 'C' then ei.amount else 0 end) as cr")
             )
@@ -58,6 +61,22 @@ class DashboardController extends Controller
             ->groupBy(['ba.bank_name', 'ba.unit_id'])
             ->orderBy('unit.hr_unit_name', 'asc')
             ->get();
+
+        $banks = [];
+        $total_bank_dr = $total_bank_cr = 0;
+        foreach($banks_arr as $banks_ftc){
+            $total_bank_dr += ($banks_ftc->dr - $banks_ftc->cr) > 0 ? $banks_ftc->dr - $banks_ftc->cr : 0;
+            $total_bank_cr += ($banks_ftc->dr - $banks_ftc->cr) < 0 ? $banks_ftc->dr - $banks_ftc->cr : 0;
+            $banks[] = [
+                'name' => $banks_ftc->name,
+                'unit' => $banks_ftc->unit,
+                'bank_id' => $banks_ftc->bank_id,
+                'coa_id' => $banks_ftc->coa_id,
+                'unit_id' => $banks_ftc->unit_id,
+                'dr' => $banks_ftc->dr,
+                'cr' => $banks_ftc->cr,
+            ];
+        } 
 
         $stls = DB::table('pms.loans as stl')
             ->join('pms.bank_accounts as ba', 'stl.bank_account_id', 'ba.id')
@@ -113,8 +132,8 @@ class DashboardController extends Controller
             $data = [
                 'title' => $title,
                 'banks' => $banks,
-                'total_bank_dr' => number_format($banks->sum('dr')),
-                'total_bank_cr' => number_format($banks->sum('cr')),
+                'total_bank_dr' => number_format($total_bank_dr),
+                'total_bank_cr' => number_format(-$total_bank_cr),
                 'fdr' => $fdr,
                 'total_fdr_deposit' => $fdr->sum('amount'),
                 'iou' => number_format($iou),

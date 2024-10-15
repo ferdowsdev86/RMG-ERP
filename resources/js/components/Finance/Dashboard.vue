@@ -25,17 +25,17 @@
                                     <tbody>
                                         <tr v-for="(bank, b) in banks" :key="b">
                                             <td>{{ bank.unit }}</td>
-                                            <td>{{ bank.name }}</td>
-                                            <td class="text-right">{{ do_delimiter(parseFloat(bank.dr).toFixed(0)) }}</td>
-                                            <td class="text-right">{{ do_delimiter(parseFloat(bank.cr).toFixed(0)) }}</td>
+                                            <td><label @click="bank_transactions(bank)">{{ bank.name }}</label></td>
+                                            <td class="text-right">{{ bank.dr - bank.cr > 0 ? formattedNumber(bank.dr - bank.cr) : 0 }}</td>
+                                            <td class="text-right">{{ bank.dr - bank.cr < 0 ? formattedNumber(-(bank.dr - bank.cr)) : 0 }}</td>
                                         </tr>
                                     </tbody>
                                     <thead>
                                         <tr class="bg-aliceblue text-center">
                                             <th class="py-1"></th>
                                             <th class="py-1">Total</th>
-                                            <th class="py-1 text-right">{{ total_bank_dr }}</th>
-                                            <th class="py-1 text-right">{{ total_bank_cr }}</th>
+                                            <th class="py-1 text-right double-underline">{{ total_bank_dr }}</th>
+                                            <th class="py-1 text-right double-underline">{{ total_bank_cr }}</th>
                                         </tr>
                                     </thead>
                                 </table>
@@ -64,14 +64,14 @@
                                         <tr v-for="(fdrs, f) in fdr" :key="f">
                                             <td>{{ fdrs.unit }}</td>
                                             <td>{{ fdrs.bank_name }}</td>
-                                            <td class="text-right">{{ do_delimiter(fdrs.amount) }}</td>
+                                            <td class="text-right">{{ formattedNumber(fdrs.amount) }}</td>
                                         </tr>
                                     </tbody>
                                     <thead>
                                         <tr class="bg-aliceblue text-center">
                                             <th class="py-1"></th>
                                             <th class="py-1">Total</th>
-                                            <th class="py-1 text-right">{{ do_delimiter(total_fdr_deposit) }}</th>
+                                            <th class="py-1 text-right">{{ formattedNumber(total_fdr_deposit) }}</th>
                                         </tr>
                                     </thead>
                                 </table>
@@ -91,7 +91,7 @@
                                     <thead>
                                         <tr class="bg-aliceblue text-center">
                                             <th class="py-1">Employee Advance</th>
-                                            <th class="py-1">{{ do_delimiter(iou) }}</th>
+                                            <th class="py-1">{{ iou }}</th>
                                         </tr>
                                     </thead>
                                 </table>
@@ -144,20 +144,20 @@
                                         </tr>
                                         <tr v-for="(stl, s) in stls" :key="s">
                                             <td>{{ stl.bank_name }}</td>
-                                            <td class="text-right">{{ do_delimiter(stl.principal) }}</td>
+                                            <td class="text-right">{{ formattedNumber(stl.principal) }}</td>
                                         </tr>
                                         <tr class="bg-aliceblue">
                                             <th class="py-1 font-weight-bold" colspan="2">LTL</th>
                                         </tr>
                                         <tr v-for="(ltl, s) in ltls" :key="s">
                                             <td>{{ ltl.bank_name }}</td>
-                                            <td class="text-right">{{ do_delimiter(ltl.draw - ltl.paid) }}</td>
+                                            <td class="text-right">{{ formattedNumber(ltl.draw - ltl.paid) }}</td>
                                         </tr>
                                     </tbody>
                                     <thead>
                                         <tr class="bg-aliceblue text-center">
                                             <th class="py-1">Total</th>
-                                            <th class="py-1 text-right">{{ do_delimiter(total_stl + total_ltl) }}</th>
+                                            <th class="py-1 text-right">{{ formattedNumber(total_stl + total_ltl) }}</th>
                                         </tr>
                                     </thead>
                                 </table>
@@ -194,7 +194,8 @@ export default {
     props: ['banks', 'total_bank_dr', 'total_bank_cr', 'fdr', 'total_fdr_deposit', 'iou', 'stls', 'total_stl', 'ltls', 'total_ltl'],
     computed: {},
     methods: {
-        do_delimiter(nStr){
+        formattedNumber(nStr) {
+            nStr = parseFloat(nStr).toFixed(0);
             nStr += '';
             var x = nStr.split('.');
             var x1 = x[0];
@@ -204,6 +205,10 @@ export default {
                 x1 = x1.replace(rgx, '$1' + ',' + '$2');
             }
             return x1 + x2;
+        },
+
+        bank_transactions(bank_id){
+            console.log(bank_id);
         }
     },
     mounted() {

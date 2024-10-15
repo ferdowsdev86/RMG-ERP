@@ -46,13 +46,14 @@ class BillingMasterController extends BaseController
         $supplier_id    = $e->supplier_id;
         $today          = date('Y-m-d');
         $_30days        = date('Y-m-d', strtotime('-30 days'));
+        $_30days1       = date('Y-m-d', strtotime('-31 days'));
         $_60days        = date('Y-m-d', strtotime('-60 days'));
+        $_60days1       = date('Y-m-d', strtotime('-61 days'));
         $_90days        = date('Y-m-d', strtotime('-90 days'));
 
         $data['data'] = DB::table('pms.supplier_payments as bm')
             ->join('pms.purchase_orders as po', 'po.id', 'bm.purchase_order_id')
             ->select(
-                'bm.bill_amount',
                 'po.reference_no',
                 DB::raw("sum(bm.bill_amount) as bill_amount")
             )
@@ -63,7 +64,7 @@ class BillingMasterController extends BaseController
             ->groupBy('bm.id')
             ->get();
             
-        $data['total'] = number_format($data['data']->sum('bill_amount'), 2);
+        $data['total'] = number_format($data['data']->sum('bill_amount'));
         
         $data['invoice_info'] = DB::table('pms.supplier_payments as bm')
             ->join('pms.purchase_orders as po', 'po.id', 'bm.purchase_order_id')
@@ -83,11 +84,11 @@ class BillingMasterController extends BaseController
                 'po.reference_no'
             )
             ->selectRaw('DATE_FORMAT(bm.created_at,"%Y-%m-%d") as bill_date')
-            ->whereDate('bm.created_at', '>=', $_30days)
+            ->whereDate('bm.created_at', '>', $_30days)
             ->where('bm.supplier_id', $supplier_id)
             ->whereIn('bm.payment_status', [0, 1])
             ->where('bm.bill_amount', '>', 0)
-            ->sum('bm.bill_amount'), 2);
+            ->sum('bm.bill_amount'));
 
         $data['two'] = number_format(DB::table('pms.supplier_payments as bm')
             ->join('pms.purchase_orders as po', 'po.id', 'bm.purchase_order_id')
@@ -96,11 +97,11 @@ class BillingMasterController extends BaseController
                 'po.reference_no'
             )
             ->selectRaw('DATE_FORMAT(bm.created_at,"%Y-%m-%d") as bill_date')
-            ->whereBetween('bm.created_at', [$_60days.' 00:00:01', $_30days.' 23:23:59'])
+            ->whereBetween('bm.created_at', [$_60days.' 00:00:00', $_30days1.' 23:23:59'])
             ->where('bm.supplier_id', $supplier_id)
             ->whereIn('bm.payment_status', [0, 1])
             ->where('bm.bill_amount', '>', 0)
-            ->sum('bm.bill_amount'), 2);
+            ->sum('bm.bill_amount'));
 
         $data['three'] = number_format(DB::table('pms.supplier_payments as bm')
             ->join('pms.purchase_orders as po', 'po.id', 'bm.purchase_order_id')
@@ -109,11 +110,11 @@ class BillingMasterController extends BaseController
                 'po.reference_no'
             )
             ->selectRaw('DATE_FORMAT(bm.created_at,"%Y-%m-%d") as bill_date')
-            ->whereBetween('bm.created_at', [$_90days.' 00:00:01', $_60days.' 23:23:59'])
+            ->whereBetween('bm.created_at', [$_90days.' 00:00:00', $_60days1.' 23:23:59'])
             ->where('bm.supplier_id', $supplier_id)
             ->whereIn('bm.payment_status', [0, 1])
             ->where('bm.bill_amount', '>', 0)
-            ->sum('bm.bill_amount'), 2);
+            ->sum('bm.bill_amount'));
 
         $data['four'] = number_format(DB::table('pms.supplier_payments as bm')
             ->join('pms.purchase_orders as po', 'po.id', 'bm.purchase_order_id')
@@ -126,7 +127,7 @@ class BillingMasterController extends BaseController
             ->where('bm.supplier_id', $supplier_id)
             ->whereIn('bm.payment_status', [0, 1])
             ->where('bm.bill_amount', '>', 0)
-            ->sum('bm.bill_amount'), 2);
+            ->sum('bm.bill_amount'));
             
         return $data;
     }
@@ -233,21 +234,21 @@ class BillingMasterController extends BaseController
                 'id' => $supplier->id,
                 'name' => $supplier->name,
                 'address' => $supplier->address,
-                'total' => number_format($supplier->due_30 + $supplier->due_60 + $supplier->due_90 + $supplier->due_120, 2),
-                'due_30' => number_format($supplier->due_30,2),
-                'due_60' => number_format($supplier->due_60,2),
-                'due_90' => number_format($supplier->due_90,2),
-                'due_120' => number_format($supplier->due_120,2),
+                'total' => number_format($supplier->due_30 + $supplier->due_60 + $supplier->due_90 + $supplier->due_120),
+                'due_30' => number_format($supplier->due_30),
+                'due_60' => number_format($supplier->due_60),
+                'due_90' => number_format($supplier->due_90),
+                'due_120' => number_format($supplier->due_120),
             ];
         }
         
         $data['suppliers'] = $data;
         $data['total'] = [
-            'total_due' => number_format($total_due, 2),
-            'due_30' => number_format($total_due_30, 2),
-            'due_60' => number_format($total_due_60, 2),
-            'due_90' => number_format($total_due_90, 2),
-            'due_120' => number_format($total_due_gt_90, 2),
+            'total_due' => number_format($total_due),
+            'due_30' => number_format($total_due_30),
+            'due_60' => number_format($total_due_60),
+            'due_90' => number_format($total_due_90),
+            'due_120' => number_format($total_due_gt_90),
         ];
         $data['unit_summary'] = $unit_summary;
         $data['unit_summary_total'] = $unit_summary->sum('amount');

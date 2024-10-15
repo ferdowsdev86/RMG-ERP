@@ -9,25 +9,29 @@
                     <div class="col-lg-3">
                         <h4 class="font-weight-bold">Aging Summary</h4>
                         <table class="table table-bordered mb-0">
+                            <tr class="font-weight-bold">
+                                <td class="bg-aliceblue text-center">Total</td>
+                                <td class="text-right">Amount</td>
+                            </tr>
                             <tr>
-                                <td class="bg-aliceblue font-weight-bold">01-30</td>
+                                <td class="bg-aliceblue font-weight-bold text-center">01-30</td>
                                 <td class="text-right">{{ total.due_30 }}</td>
                             </tr>
                             <tr>
-                                <td class="bg-aliceblue font-weight-bold">31-60</td>
+                                <td class="bg-aliceblue font-weight-bold text-center">31-60</td>
                                 <td class="text-right">{{ total.due_60 }}</td>
                             </tr>
                             <tr>
-                                <td class="bg-aliceblue font-weight-bold">61-90</td>
+                                <td class="bg-aliceblue font-weight-bold text-center">61-90</td>
                                 <td class="text-right">{{ total.due_90 }}</td>
                             </tr>
                             <tr>
-                                <td class="bg-aliceblue font-weight-bold"> > 90</td>
+                                <td class="bg-aliceblue font-weight-bold text-center"> > 90</td>
                                 <td class="text-right">{{ total.due_120 }}</td>
                             </tr>
-                            <tr>
-                                <td class="bg-aliceblue font-weight-bold text-center">Total</td>
-                                <td class="font-weight-bold text-right">{{ total.total_due }}</td>
+                            <tr class="font-weight-bold">
+                                <td class="bg-aliceblue text-center">Total</td>
+                                <td class="text-right double-underline">{{ total.total_due }}</td>
                             </tr>
                         </table>
                     </div>
@@ -37,15 +41,17 @@
                     <div class="col-lg-3">
                         <h4 class="font-weight-bold">Unit Summary</h4>
                         <table class="table table-bordered mb-0">
-                            <tr v-for="(row, r) in unit_summary" :key="r">
-                                <td class="bg-aliceblue font-weight-bold">{{ row.unit }}</td>
-                                <td class="text-right">{{ parseFloat(row.amount).toFixed(2) }}</td>
+                            <tr class="font-weight-bold">
+                                <td class="bg-aliceblue text-center">Unit</td>
+                                <td class="text-right">Amount</td>
                             </tr>
-                            <tr>
-                                <td class="bg-aliceblue font-weight-bold text-center">Total</td>
-                                <td class="font-weight-bold text-right">
-                                    {{ total.total_due }}
-                                </td>
+                            <tr v-for="(row, r) in unit_summary" :key="r">
+                                <td class="bg-aliceblue font-weight-bold text-center">{{ row.unit }}</td>
+                                <td class="text-right">{{ formattedNumber(row.amount) }}</td>
+                            </tr>
+                            <tr class="font-weight-bold">
+                                <td class="bg-aliceblue text-center">Total</td>
+                                <td class="text-right double-underline">{{ total.total_due }}</td>
                             </tr>
                         </table>
                     </div>
@@ -142,19 +148,19 @@
                                         <tr>
                                             <td>Invoice Amount</td>
                                             <td class="text-right">
-                                                {{ parseFloat(billingInfo.data.invoice_info.invoice_amount).toFixed(2) }}
+                                                {{ formattedNumber(billingInfo.data.invoice_info.invoice_amount) }}
                                             </td>
                                         </tr>
                                         <tr>
                                             <td>Paid Amount</td>
                                             <td class="text-right">
-                                                {{ parseFloat(billingInfo.data.invoice_info.paid_amount).toFixed(2) }}
+                                                {{ formattedNumber(billingInfo.data.invoice_info.paid_amount) }}
                                             </td>
                                         </tr>
                                         <tr class="font-weight-bold">
                                             <td>Balance</td>
-                                            <td class="text-right double-uderline">
-                                                {{ parseFloat(billingInfo.data.invoice_info.due_amount).toFixed(2) }}
+                                            <td class="text-right double-underline">
+                                                {{ formattedNumber(billingInfo.data.invoice_info.due_amount) }}
                                             </td>
                                         </tr>
                                     </table>
@@ -170,12 +176,12 @@
                                 <tr v-for="(b_data, i) in billingInfo.data.data" :key="i">
                                     <td>{{ b_data.bill_date }}</td>
                                     <td>{{ b_data.reference_no }}</td>
-                                    <td class="text-right">{{ parseFloat(b_data.bill_amount).toFixed(2) }}</td>
+                                    <td class="text-right">{{ formattedNumber(b_data.bill_amount) }}</td>
                                 </tr>
                                 <tr class="bg-aliceblue text-right">
                                     <th class="py-1"></th>
                                     <th class="py-1">Total</th>
-                                    <th class="py-1">{{ billingInfo.data.total }}</th>
+                                    <th class="py-1 double-underline">{{ billingInfo.data.total }}</th>
                                 </tr>
                             </table>
 
@@ -195,7 +201,7 @@
                                     <td class="py-1">{{ billingInfo.data.two }}</td>
                                     <td class="py-1">{{ billingInfo.data.three }}</td>
                                     <td class="py-1">{{ billingInfo.data.four }}</td>
-                                    <td class="py-1">{{ billingInfo.data.total }}</td>
+                                    <td class="py-1 double-underline">{{ billingInfo.data.total }}</td>
                                 </tr>
                             </table>
                         </template>
@@ -221,7 +227,10 @@ export default {
             billingData: false,
             supplierInfo: '',
             billingInfo: [],
-            timestamp: ""
+            timestamp: "",
+            formatLang: 'en-EN',
+            formatStyle: 'currency',
+            formatCurrency: 'USD'
         }
     },
     props: ["suppliers", "total", "unit_summary", "unit_summary_total"],
@@ -259,6 +268,19 @@ export default {
             const date = today.getFullYear()+'-'+(today.getMonth()+1)+'-'+today.getDate();
             const dateTime = date;
             this.timestamp = dateTime;
+        },
+
+        formattedNumber(nStr) {
+            nStr = parseFloat(nStr).toFixed(0);
+            nStr += '';
+            var x = nStr.split('.');
+            var x1 = x[0];
+            var x2 = x.length > 1 ? '.' + x[1] : '';
+            var rgx = /(\d+)(\d{3})/;
+            while (rgx.test(x1)) {
+                x1 = x1.replace(rgx, '$1' + ',' + '$2');
+            }
+            return x1 + x2;
         }
     }
 }

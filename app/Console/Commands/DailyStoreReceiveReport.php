@@ -55,7 +55,7 @@ class DailyStoreReceiveReport extends Command
 
             $data = [
                 'subject' => 'Store Receive Report - ' . $input['from_date'],
-                'body' => 'Store Receive Report of MBM Unit on 2024-10-14 has been shared with you via attached file.<br>File is attached to this email.'
+                'body' => 'Store Receive Report of MBM Unit on '.date('Y-m-d', strtotime('-1 days')).' has been shared with you via attached file.<br>File is attached to this email.'
             ];
             // Send email with the Excel file as an attachment
             // $users = User::whereIn('email',['ali.zinnah@mbm.group'])->get();

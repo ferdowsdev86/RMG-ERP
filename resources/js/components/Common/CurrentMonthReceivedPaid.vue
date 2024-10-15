@@ -169,7 +169,7 @@ export default {
                         })),
                         label: {
                             show: true,
-                            formatter: params => `${params.name}: ${this.numberFormat(params.value)} (${params.percent}%)`,
+                            formatter: params => `${this.numberFormat(params.value)} (${params.percent}%)`,
                             position: 'outside',
                             color: '#000',
                             fontWeight: 'bold',

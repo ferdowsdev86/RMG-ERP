@@ -168,7 +168,7 @@ class StoreService extends BaseService
                     "stl_no" =>  $order_details->stl_no ?? null,
                     "pi_no" => isset($pi_details[0]) && intval($pi_details[0]->pi_id) > 0 && isset($pis[$pi_details[0]->pi_id]) ? $pis[$pi_details[0]->pi_id]['pi_no'] : 'n/a',
                     "lc_number" => isset($pi_details[0])?$pi_details[0]->lc_number:null,
-                    "se_id" => $order_details->se_id != null?($seasons[$order_details->se_id]??null):null,
+                    "se_id" => isset($order_details->se_id) && $order_details->se_id != null?($seasons[$order_details->se_id]??null):null,
                     "order_code" =>  $order_details->order_code ?? null,
                     "order_qty" =>  $order_details->order_qty ?? $q->receive_qty,
                     "pcd" =>  $order_details->pcd ?? null,

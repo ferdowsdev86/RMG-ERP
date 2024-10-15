@@ -26,8 +26,8 @@
                                         <tr v-for="(bank, b) in banks" :key="b">
                                             <td>{{ bank.unit }}</td>
                                             <td><label @click="bank_transactions(bank)">{{ bank.name }}</label></td>
-                                            <td class="text-right">{{ formattedNumber(bank.dr) }}</td>
-                                            <td class="text-right">{{ formattedNumber(bank.cr) }}</td>
+                                            <td class="text-right">{{ bank.dr - bank.cr > 0 ? formattedNumber(bank.dr - bank.cr) : 0 }}</td>
+                                            <td class="text-right">{{ bank.dr - bank.cr < 0 ? formattedNumber(-(bank.dr - bank.cr)) : 0 }}</td>
                                         </tr>
                                     </tbody>
                                     <thead>

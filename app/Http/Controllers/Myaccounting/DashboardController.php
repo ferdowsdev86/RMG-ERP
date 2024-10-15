@@ -116,8 +116,8 @@ class DashboardController extends Controller
             $data = [
                 'title' => $title,
                 'banks' => $banks,
-                'total_bank_dr' => number_format($banks->sum('dr')),
-                'total_bank_cr' => number_format($banks->sum('cr')),
+                'total_bank_dr' => $banks->sum('dr') - $banks->sum('cr') > 0 ? number_format($banks->sum('dr') - $banks->sum('cr')) : 0,
+                'total_bank_cr' => $banks->sum('dr') - $banks->sum('cr') < 0 ? number_format(-($banks->sum('dr') - $banks->sum('cr'))) : 0,
                 'fdr' => $fdr,
                 'total_fdr_deposit' => $fdr->sum('amount'),
                 'iou' => number_format($iou),

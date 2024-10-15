@@ -49,6 +49,37 @@
                     <div class="card border flex-grow-1 m-2" style="min-width: 300px;">
                         <div class="card-header bg-primary">
                             <div class="row">
+                                <div class="col-md-12 py-2">
+                                    <h5 class="m-0 font-weight-bold text-white">Fabric Stock Summary</h5>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-borderless table-sm" style="width: 100%;">
+                                <tbody>
+                                    <template v-if="storeStockLoader">
+                                        <tr><td colspan="3" class="text-center text-primary"><i class="fa fa-spinner fa-spin fa-2x"></i></td></tr>
+                                    </template>
+                                    <template v-else>
+                                        <tr class="text-center">
+                                            <td  style="cursor: pointer;"><a href="/store_inventory/gate-in-to-inventory" target="_blank" style="text-decoration: none;"><b class="text-success"><i class="fa fa-cube fa-2x" aria-hidden="true"></i> {{ stock_summary_data.inventory_qty }}</b></a></td>
+                                            <td  style="cursor: pointer;"><a href="/store_inventory/gate-in-to-inventory" target="_blank" style="text-decoration: none;"></a><b style="color: #ce8603;"><i class="fa fa-th-large fa-2x" aria-hidden="true"></i> {{ stock_summary_data.stock_qty }}</b></a></td>
+                                            <td  style="cursor: pointer;"><a href="/store_inventory/gate-in-to-inventory" target="_blank" style="text-decoration: none;"></a><b class="text-primary"><i class="fa fa-archive fa-2x" aria-hidden="true"></i> {{ stock_summary_data.leftover }}</b></a></td>
+                                        </tr>
+                                        <tr class="text-center">
+                                            <td><b class="text-success">Total Inventory (Yds)</b></td>
+                                            <td><b style="color: #ce8603;">Total Stock (Yds)</b></td>
+
+                                            <td><b class="text-primary">Total Leftover (Yds)</b></td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="card border flex-grow-1 m-2" style="min-width: 300px;">
+                        <div class="card-header bg-primary">
+                            <div class="row">
                                 <div class="col-md-6 py-2">
                                     <h5 class="m-0 font-weight-bold text-white">No Of Cutting Start</h5>
                                 </div>
@@ -85,7 +116,7 @@
                             </table>
                         </div>
                     </div>
-                    <div class="card border flex-grow-1 m-2" style="min-width: 300px;">
+                    <div class="card border flex-grow-1 m-2" style="max-width: 465px;">
 
                         <div class="card-header bg-primary"><div class="row">
                                 <div class="col-md-6 py-2">
@@ -399,11 +430,13 @@ export default {
                 cut_complete_month:null,
             },
             summary_data:[],
+            stock_summary_data:[],
             cut_start_data:[],
             cut_complete_data:[],
             storeSummaryLoader:false,
             cutStartLoader:false,
             cutCompleteLoader:false,
+            storeStockLoader:false,
             detailsModal:false,
             detailsData:[],
             modal_title:'',
@@ -426,6 +459,7 @@ export default {
         fetchAll()
         {
             this.storeSummaryData();
+            this.storeStockData();
             this.cutStartData();
             this.cutCompleteData();
         },
@@ -449,6 +483,26 @@ export default {
                     console.error('API error:', error);
                 });
             }
+        },
+        storeStockData()
+        {
+            this.storeStockLoader = true;
+            axios.get('/store_inventory/gate-in-to-inventory-report', {
+                params: {
+                    unit: this.fields.unit_id,
+                    category: 1,
+                    has_inventory: true,
+                    has_stock: true,
+                    has_leftover: true,
+                }
+            })
+            .then(response => {
+                this.storeStockLoader = false;
+                this.stock_summary_data = response.data.summary;
+            })
+            .catch(error => {
+                console.error('API error:', error);
+            });
         },
         cutStartData()
         {

@@ -117,7 +117,7 @@ class DashboardController extends Controller
                 'total_bank_cr' => number_format($banks->sum('cr')),
                 'fdr' => $fdr,
                 'total_fdr_deposit' => $fdr->sum('amount'),
-                'iou' => $iou,
+                'iou' => number_format($iou),
                 'stls' => $stls,
                 'total_stl' => $stls->sum('principal'),
                 'ltls' => $ltls,

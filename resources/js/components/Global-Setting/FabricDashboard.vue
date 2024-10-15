@@ -149,51 +149,125 @@
                         </div>
                     </div>
                     <div class="modal-body p-3">
-                        <div  style="height: 85vh;overflow: scroll;width: 100% Im !important;">
+                        <div id="report-section-fixed" style="height: 85vh;overflow: scroll;width: 100% Im !important;">
                             <template v-if="modal_title === 'store_summary_details'">
-                                <table class="table table-striped table-sm table-bordered w-100 custom-modal-table mb-0 w-100" border="1">
-                                    <thead>
-                                        <tr class="sticky-head">
-                                            <th class="text-center bg-primary text-white">SL</th>
-                                            <th class="text-center bg-primary text-white">Unit</th>
-                                            <th class="text-center bg-primary text-white">Buyer</th>
-                                            <th class="text-center bg-primary text-white" v-if="type === 'receive_data'">Consignment/PI</th>
-                                            <th class="text-center bg-primary text-white">Style</th>
-                                            <th class="text-center bg-primary text-white" v-if="type !== 'receive_data'">Order</th>
-                                            <th class="text-center bg-primary text-white" v-if="type !== 'receive_data'">Order Qty</th>
-                                            <th class="text-center bg-primary text-white" v-if="type !== 'receive_data'">Delivery Date</th>
-                                            <th class="text-center bg-primary text-white" v-if="type !== 'receive_data'">Color</th>
-                                            <th class="text-center bg-primary text-white" v-if="type === 'issue_data'">Consumption</th>
-                                            <th class="text-center bg-primary text-white">Qty (Yds)</th>
-                                            <th class="text-center bg-primary text-white" style="white-space: nowrap;" v-if="type === 'issue_data'">Issue Date</th>
-                                            <th class="text-center bg-primary text-white" style="white-space: nowrap;" v-else-if="type === 'receive_data'">Receive Date</th>
-                                            <th class="text-center bg-primary text-white" style="white-space: nowrap;" v-else-if="type === 'return_data'">Return Date</th>
-                                        </tr>
-                                    </thead>
+                                <template v-if="type === 'receive_data'">
+                                    <table class="table table-striped table-sm table-bordered w-100 custom-modal-table mb-0 w-100 erp-received" border="1">
+                                        <thead class="bg-primary">
+                                            <tr class="text-center">
+                                                <th>SL</th>
+                                                <th>Receive Date</th>
+                                                <th>Supplier</th>
+                                                <th>Buyer</th>
+                                                <th>Invoice/Challan</th>
+                                                <th>Style</th>
+                                                <th>PO/PI</th>
+                                                <th>LC Number</th>
+                                                <th>Season</th>
+                                                <th>Order</th>
+                                                <th>Garments Qty</th>
+                                                <th>PCD</th>
+                                                <th>DCD</th>
+                                                <th>Booking Consumption</th>
+                                                <th>Booking Qty</th>
+                                                <th>File No</th>
+                                                <th>GRN No</th>
+                                                <th>Item</th>
+                                                <th>Description</th>
+                                                <th>Color</th>
+                                                <th>Fabric Article</th>
+                                                <th>Roll</th>
+                                                <th>PKG</th>
+                                                <th>UOM</th>
+                                                <th>Receive Qty</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template v-if="detailsData.length === 0">
+                                                <tr><td colspan="25" class="text-center text-danger"><b>No Data Found</b></td></tr>
+                                            </template>
+                                            <template v-else>
+                                                <tr class="sticky-head2 bg-white">
+                                                    <td colspan="24" class="text-right"><b>Total:</b></td>
+                                                    <td class="text-right"><b>{{ detailsData.reduce((total,{receive_qty}) => parseInt(total) + parseInt(receive_qty||0),0) }}</b></td>
+                                                    <td></td>
+                                                </tr>
+                                                <tr v-for="(item,i) in detailsData" :key="i">
+                                                    <td class="text-center">{{ i+1 }}</td>
+                                                    <td class="text-center">{{ item.receive_date }}</td>
+                                                    <td class="text-center">{{ item.supplier }}</td>
+                                                    <td class="text-center">{{ item.buyer }}</td>
+                                                    <td class="text-center">{{ item.challan_no }}</td>
+                                                    <td class="text-center">{{ item.stl_no }}</td>
+                                                    <td class="text-center">{{ item.pi_no }}</td>
+                                                    <td class="text-center">{{ item.lc_number }}</td>
+                                                    <td class="text-center">{{ item.se_id }}</td>
+                                                    <td class="text-center">{{ item.order_code }}</td>
+                                                    <td class="text-center">{{ item.order_qty }}</td>
+                                                    <td class="text-center">{{ item.pcd }}</td>
+                                                    <td class="text-center">{{ item.order_delivery_date }}</td>
+                                                    <td class="text-center">{{ item.consumption }}</td>
+                                                    <td class="text-center">{{ item.pi_qty }}</td>
+                                                    <td class="text-center">{{ item.file_no }}</td>
+                                                    <td class="text-center">{{ item.gate_in_code }}</td>
+                                                    <td class="text-center">{{ item.item_name }}</td>
+                                                    <td class="text-center"></td>
+                                                    <td class="text-center">{{ item.color }}</td>
+                                                    <td class="text-center">{{ item.art_name }}</td>
+                                                    <td class="text-center">{{  item.roll  }}</td>
+                                                    <td class="text-center">{{  item.package  }}</td>
+                                                    <td class="text-center">{{  item.uom  }}</td>
+                                                    <td class="text-center">{{  item.receive_qty  }}</td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </template>
+                                <template v-else>
+                                    <table class="table table-striped table-sm table-bordered w-100 custom-modal-table mb-0 w-100" border="1">
+                                        <thead>
+                                            <tr class="sticky-head">
+                                                <th class="text-center bg-primary text-white">SL</th>
+                                                <th class="text-center bg-primary text-white">Unit</th>
+                                                <th class="text-center bg-primary text-white">Buyer</th>
+                                                <th class="text-center bg-primary text-white" v-if="type === 'receive_data'">Consignment/PI</th>
+                                                <th class="text-center bg-primary text-white">Style</th>
+                                                <th class="text-center bg-primary text-white" v-if="type !== 'receive_data'">Order</th>
+                                                <th class="text-center bg-primary text-white" v-if="type !== 'receive_data'">Order Qty</th>
+                                                <th class="text-center bg-primary text-white" v-if="type !== 'receive_data'">Delivery Date</th>
+                                                <th class="text-center bg-primary text-white" v-if="type !== 'receive_data'">Color</th>
+                                                <th class="text-center bg-primary text-white" v-if="type === 'issue_data'">Consumption</th>
+                                                <th class="text-center bg-primary text-white">Qty (Yds)</th>
+                                                <th class="text-center bg-primary text-white" style="white-space: nowrap;" v-if="type === 'issue_data'">Issue Date</th>
+                                                <th class="text-center bg-primary text-white" style="white-space: nowrap;" v-else-if="type === 'receive_data'">Receive Date</th>
+                                                <th class="text-center bg-primary text-white" style="white-space: nowrap;" v-else-if="type === 'return_data'">Return Date</th>
+                                            </tr>
+                                        </thead>
 
-                                    <tbody>
-                                        <tr class="sticky-head2 bg-white">
-                                            <td :colspan="type === 'receive_data' ? 5 : (type === 'issue_data' ? 9 : 8)" class="text-right"><b>Total:</b></td>
-                                            <td class="text-right"><b>{{ detailsData.reduce((total,{qty}) => parseInt(total) + parseInt(qty||0),0) }}</b></td>
-                                            <td></td>
-                                        </tr>
-                                        <tr v-for="(item, i) in detailsData" :key="i">
-                                            <td class="text-center">{{ i + 1 }}</td>
-                                            <td class="text-center">{{ attributes.units[item.unit_id] }}</td>
-                                            <td class="text-center" style="white-space: nowrap;">{{ attributes.buyers[item.b_id] }}</td>
-                                            <td class="text-center" v-if="type === 'receive_data'" v-html="item.reference_no ? addNewLine(item.reference_no) : null"></td>
-                                            <td class="text-center" style="text-wrap: balance;" v-html="item.stl_no ? addNewLine(item.stl_no) : null"></td>
-                                            <td class="text-center" v-if="type !== 'receive_data'">{{ item.order_code || '-'   }}</td>
-                                            <td class="text-center" v-if="type !== 'receive_data'">{{ item.order_qty || '-'   }}</td>
-                                            <td class="text-center" style="white-space: nowrap;" v-if="type !== 'receive_data'">{{ item.order_delivery_date || '-'   }}</td>
-                                            <td class="text-center" style="white-space: nowrap;" v-if="type !== 'receive_data'">{{ item.clr_name || '-' }}</td>
-                                            <td class="text-center" v-if="type === 'issue_data'">{{ item.approved_consumption }}</td>
-                                            <td class="text-right">{{ Math.round(item.qty) }}</td>
-                                            <td class="text-center" style="white-space: nowrap;">{{ item.date }}</td>
-                                        </tr>
+                                        <tbody>
+                                            <tr class="sticky-head2 bg-white">
+                                                <td :colspan="type === 'receive_data' ? 5 : (type === 'issue_data' ? 9 : 8)" class="text-right"><b>Total:</b></td>
+                                                <td class="text-right"><b>{{ detailsData.reduce((total,{qty}) => parseInt(total) + parseInt(qty||0),0) }}</b></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr v-for="(item, i) in detailsData" :key="i">
+                                                <td class="text-center">{{ i + 1 }}</td>
+                                                <td class="text-center">{{ attributes.units[item.unit_id] }}</td>
+                                                <td class="text-center" style="white-space: nowrap;">{{ attributes.buyers[item.b_id] }}</td>
+                                                <td class="text-center" v-if="type === 'receive_data'" v-html="item.reference_no ? addNewLine(item.reference_no) : null"></td>
+                                                <td class="text-center" style="text-wrap: balance;" v-html="item.stl_no ? addNewLine(item.stl_no) : null"></td>
+                                                <td class="text-center" v-if="type !== 'receive_data'">{{ item.order_code || '-'   }}</td>
+                                                <td class="text-center" v-if="type !== 'receive_data'">{{ item.order_qty || '-'   }}</td>
+                                                <td class="text-center" style="white-space: nowrap;" v-if="type !== 'receive_data'">{{ item.order_delivery_date || '-'   }}</td>
+                                                <td class="text-center" style="white-space: nowrap;" v-if="type !== 'receive_data'">{{ item.clr_name || '-' }}</td>
+                                                <td class="text-center" v-if="type === 'issue_data'">{{ item.approved_consumption }}</td>
+                                                <td class="text-right">{{ Math.round(item.qty) }}</td>
+                                                <td class="text-center" style="white-space: nowrap;">{{ item.date }}</td>
+                                            </tr>
 
-                                    </tbody>
-                                </table>
+                                        </tbody>
+                                    </table>
+                                </template>
                             </template>
                             <template v-else-if="modal_title === 'cut_start_details'">
                                 <table class="table table-striped table-sm table-bordered w-100 custom-modal-table mb-0 w-100" border="1">
@@ -506,5 +580,9 @@ export default {
     background: #fff;
     color: black;
     z-index: 999;
+}
+.erp-received th,
+.erp-received td{
+    white-space: nowrap;
 }
 </style>

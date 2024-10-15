@@ -142,7 +142,7 @@
                                 <tr v-for="(b_data, i) in billingInfo.data.data" :key="i">
                                     <td>{{ b_data.bill_date }}</td>
                                     <td>{{ b_data.reference_no }}</td>
-                                    <td class="text-right">{{ b_data.bill_amount }}</td>
+                                    <td class="text-right">{{ parseFloat(b_data.bill_amount).toFixed(2) }}</td>
                                 </tr>
                                 <tr class="bg-aliceblue text-right">
                                     <th class="py-1"></th>
@@ -219,7 +219,6 @@ export default {
                 this.billingInfo = rsp;
                 this.billingData = true;
                 this.loader = false;
-                //$("#right_modal_item #content-result").html(rsp.data);
                 this.getNow;
             })
             .catch((error) => {

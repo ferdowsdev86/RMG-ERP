@@ -46,7 +46,9 @@ class BillingMasterController extends BaseController
         $supplier_id    = $e->supplier_id;
         $today          = date('Y-m-d');
         $_30days        = date('Y-m-d', strtotime('-30 days'));
+        $_30days1       = date('Y-m-d', strtotime('-31 days'));
         $_60days        = date('Y-m-d', strtotime('-60 days'));
+        $_60days1       = date('Y-m-d', strtotime('-61 days'));
         $_90days        = date('Y-m-d', strtotime('-90 days'));
 
         $data['data'] = DB::table('pms.supplier_payments as bm')
@@ -83,7 +85,7 @@ class BillingMasterController extends BaseController
                 'po.reference_no'
             )
             ->selectRaw('DATE_FORMAT(bm.created_at,"%Y-%m-%d") as bill_date')
-            ->whereDate('bm.created_at', '>=', $_30days)
+            ->whereDate('bm.created_at', '>', $_30days)
             ->where('bm.supplier_id', $supplier_id)
             ->whereIn('bm.payment_status', [0, 1])
             ->where('bm.bill_amount', '>', 0)
@@ -96,7 +98,7 @@ class BillingMasterController extends BaseController
                 'po.reference_no'
             )
             ->selectRaw('DATE_FORMAT(bm.created_at,"%Y-%m-%d") as bill_date')
-            ->whereBetween('bm.created_at', [$_60days.' 00:00:01', $_30days.' 23:23:59'])
+            ->whereBetween('bm.created_at', [$_60days.' 00:00:00', $_30days1.' 23:23:59'])
             ->where('bm.supplier_id', $supplier_id)
             ->whereIn('bm.payment_status', [0, 1])
             ->where('bm.bill_amount', '>', 0)
@@ -109,7 +111,7 @@ class BillingMasterController extends BaseController
                 'po.reference_no'
             )
             ->selectRaw('DATE_FORMAT(bm.created_at,"%Y-%m-%d") as bill_date')
-            ->whereBetween('bm.created_at', [$_90days.' 00:00:01', $_60days.' 23:23:59'])
+            ->whereBetween('bm.created_at', [$_90days.' 00:00:00', $_60days1.' 23:23:59'])
             ->where('bm.supplier_id', $supplier_id)
             ->whereIn('bm.payment_status', [0, 1])
             ->where('bm.bill_amount', '>', 0)

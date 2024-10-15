@@ -195,9 +195,12 @@ class MonthlyBudgetController extends Controller
         }
 
         usort($expense_heads, function($a, $b) {
+            // Keep 'Others' (id = 0) at the end of the array
             if ($a['id'] === 0) return 1; // Move 'Others' to the end
             if ($b['id'] === 0) return -1; // Move 'Others' to the end
-            return $a['id'] <=> $b['id'];
+
+            // Sort by total_expense in descending order
+            return $b['total_expense'] <=> $a['total_expense'];
         });
 
         $month_years = collect($months)->pluck('month_year')->all();

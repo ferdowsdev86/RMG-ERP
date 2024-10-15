@@ -14,8 +14,40 @@
                     <div class="card border flex-grow-1 m-2" style="min-width: 300px;">
                         <div class="card-header bg-primary">
                             <div class="row">
+                                <div class="col-md-12 py-2">
+                                    <h6 class="m-0 font-weight-bold text-white">Fabric Stock Summary</h6>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-borderless table-sm" style="width: 100%;">
+                                <tbody>
+                                    <template v-if="storeStockLoader">
+                                        <tr><td colspan="3" class="text-center text-primary"><i class="fa fa-spinner fa-spin fa-2x"></i></td></tr>
+                                    </template>
+                                    <template v-else>
+                                        <tr class="text-center">
+                                            <td  style="cursor: pointer;"><a :href="`/store_inventory/gate-in-to-inventory?unit=${fields.unit_id}&category=1`" target="_blank" style="text-decoration: none;"><b class="text-success"><i class="fa fa-cube fa-2x" aria-hidden="true"></i> {{ numberFormat(stock_summary_data.inventory_qty) }}</b></a></td>
+                                            <td  style="cursor: pointer;"><a :href="`/store_inventory/gate-in-to-inventory?unit=${fields.unit_id}&category=1`" target="_blank" style="text-decoration: none;"></a><b style="color: #ce8603;"><i class="fa fa-th-large fa-2x" aria-hidden="true"></i> {{ numberFormat(stock_summary_data.stock_qty) }}</b></a></td>
+                                            <td  style="cursor: pointer;"><a :href="`/store_inventory/gate-in-to-inventory?unit=${fields.unit_id}&category=1`" target="_blank" style="text-decoration: none;"></a><b class="text-primary"><i class="fa fa-archive fa-2x" aria-hidden="true"></i> {{ numberFormat(stock_summary_data.leftover) }}</b></a></td>
+                                        </tr>
+                                        <tr class="text-center">
+                                            <td><b class="text-success">Total Inventory (Yds)</b></td>
+                                            <td><b style="color: #ce8603;">Total Stock (Yds)</b></td>
+
+                                            <td><b class="text-primary">Total Leftover (Yds)</b></td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card border flex-grow-1 m-2" style="min-width: 300px;">
+                        <div class="card-header bg-primary">
+                            <div class="row">
                                 <div class="col-md-6 py-2">
-                                    <h5 class="m-0 font-weight-bold text-white">Store Fabric Summary</h5>
+                                    <h6 class="m-0 font-weight-bold text-white">Fabric Issue & Receive Summary</h6>
                                 </div>
                                 <div class="col-md-6 py-2">
                                     <input type="month" class="form-control bg-white float-right" style="width: 150px;height: 25px;" id="cut_start_month" @change="storeSummaryData" v-model="fields.summary_month">
@@ -46,42 +78,12 @@
                             </table>
                         </div>
                     </div>
-                    <div class="card border flex-grow-1 m-2" style="min-width: 300px;">
-                        <div class="card-header bg-primary">
-                            <div class="row">
-                                <div class="col-md-12 py-2">
-                                    <h5 class="m-0 font-weight-bold text-white">Fabric Stock Summary</h5>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="card-body">
-                            <table class="table table-borderless table-sm" style="width: 100%;">
-                                <tbody>
-                                    <template v-if="storeStockLoader">
-                                        <tr><td colspan="3" class="text-center text-primary"><i class="fa fa-spinner fa-spin fa-2x"></i></td></tr>
-                                    </template>
-                                    <template v-else>
-                                        <tr class="text-center">
-                                            <td  style="cursor: pointer;"><a :href="`/store_inventory/gate-in-to-inventory?unit=${fields.unit_id}&category=1`" target="_blank" style="text-decoration: none;"><b class="text-success"><i class="fa fa-cube fa-2x" aria-hidden="true"></i> {{ numberFormat(stock_summary_data.inventory_qty) }}</b></a></td>
-                                            <td  style="cursor: pointer;"><a :href="`/store_inventory/gate-in-to-inventory?unit=${fields.unit_id}&category=1`" target="_blank" style="text-decoration: none;"></a><b style="color: #ce8603;"><i class="fa fa-th-large fa-2x" aria-hidden="true"></i> {{ numberFormat(stock_summary_data.stock_qty) }}</b></a></td>
-                                            <td  style="cursor: pointer;"><a :href="`/store_inventory/gate-in-to-inventory?unit=${fields.unit_id}&category=1`" target="_blank" style="text-decoration: none;"></a><b class="text-primary"><i class="fa fa-archive fa-2x" aria-hidden="true"></i> {{ numberFormat(stock_summary_data.leftover) }}</b></a></td>
-                                        </tr>
-                                        <tr class="text-center">
-                                            <td><b class="text-success">Total Inventory (Yds)</b></td>
-                                            <td><b style="color: #ce8603;">Total Stock (Yds)</b></td>
 
-                                            <td><b class="text-primary">Total Leftover (Yds)</b></td>
-                                        </tr>
-                                    </template>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
                     <div class="card border flex-grow-1 m-2" style="min-width: 300px;">
                         <div class="card-header bg-primary">
                             <div class="row">
                                 <div class="col-md-6 py-2">
-                                    <h5 class="m-0 font-weight-bold text-white">No Of Cutting Start</h5>
+                                    <h6 class="m-0 font-weight-bold text-white">No Of Cutting Start</h6>
                                 </div>
                                 <div class="col-md-6 py-2">
                                     <input type="month" class="form-control bg-white float-right" style="width: 150px;height: 25px;" id="cut_start_month" @change="cutStartData()" v-model="fields.cut_start_month">
@@ -120,7 +122,7 @@
 
                         <div class="card-header bg-primary"><div class="row">
                                 <div class="col-md-6 py-2">
-                                    <h5 class="m-0 font-weight-bold text-white">No Of Cutting Complete</h5>
+                                    <h6 class="m-0 font-weight-bold text-white">No Of Cutting Complete</h6>
                                 </div>
                                 <div class="col-md-6 py-2">
                                     <input type="month" class="form-control bg-white float-right" style="width: 150px;height: 25px;" id="cut_start_month" @change="cutCompleteData()" v-model="fields.cut_complete_month">

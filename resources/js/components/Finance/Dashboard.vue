@@ -71,7 +71,7 @@
                                         <tr class="bg-aliceblue text-center">
                                             <th class="py-1"></th>
                                             <th class="py-1">Total</th>
-                                            <th class="py-1 text-right">{{ formattedNumber(total_fdr_deposit) }}</th>
+                                            <th class="py-1 text-right double-underline">{{ formattedNumber(total_fdr_deposit) }}</th>
                                         </tr>
                                     </thead>
                                 </table>
@@ -91,7 +91,7 @@
                                     <thead>
                                         <tr class="bg-aliceblue text-center">
                                             <th class="py-1">Employee Advance</th>
-                                            <th class="py-1">{{ iou }}</th>
+                                            <th class="py-1 double-underline">{{ iou }}</th>
                                         </tr>
                                     </thead>
                                 </table>
@@ -157,7 +157,9 @@
                                     <thead>
                                         <tr class="bg-aliceblue text-center">
                                             <th class="py-1">Total</th>
-                                            <th class="py-1 text-right">{{ formattedNumber(total_stl + total_ltl) }}</th>
+                                            <th class="py-1 text-right double-underline">
+                                                {{ formattedNumber(total_stl + total_ltl) }}
+                                            </th>
                                         </tr>
                                     </thead>
                                 </table>

@@ -326,11 +326,11 @@
                                                     {{ po_data.inv_qty }} PCS
                                                 </td>
                                                 <td style="font-weight: 600;  font-size: 10px;border-right: 1px solid;">
-                                                    {{ data.currency_symbol }} {{ po_data.unit_price }}
+                                                    {{ data.currency_symbol }} {{ parseInt(data.lsa_status) === 1 ? po_data.actual_unit_price : po_data.unit_price }}
 
                                                 </td>
                                                 <td style="font-weight: 600;  font-size: 10px;">
-                                                    {{ data.currency_symbol }} {{ po_data.po_value }}
+                                                    {{ data.currency_symbol }} {{ parseInt(data.lsa_status) === 1 ? (parseFloat(po_data.actual_unit_price ) * parseFloat( po_data.inv_qty)).toFixed(2) : po_data.po_value }}
 
                                                 </td>
                                             </tr>
@@ -426,7 +426,8 @@
 
                                                 </td>
                                                 <td style="font-size: 10px;font-weight: 600;border-bottom: 1px solid;">
-                                                    {{ data.currency_symbol }} {{ data.total_po_value }}
+                                                    {{ data.currency_symbol }} {{ parseInt(data.lsa_status) === 1 ? parseFloat(Object.values(data.po_info).reduce((total,po) =>
+                                                    parseFloat(total) + parseFloat((parseFloat(po.actual_unit_price) * parseFloat(po.inv_qty)).toFixed(2)||0),0)).toFixed(2) : data.total_po_value }}
 
                                                 </td>
                                             </tr>

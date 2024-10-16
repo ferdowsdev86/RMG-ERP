@@ -14,6 +14,10 @@
 .bg-aliceblue{
     background: aliceblue;
 }
+.double-underline{
+  text-decoration-line: underline;
+  text-decoration-style: double;
+}
 </style>
 @endsection
 @section('main-content')
@@ -33,7 +37,9 @@
 
             <div class="panel panel-success h-min-400">
                 <div class="panel-body">
-                        <finance-dashboard :banks="{{ json_encode($banks) }}" :total_bank_dr="{{ json_encode($total_bank_dr) }}" :total_bank_cr="{{ json_encode($total_bank_cr) }}" :fdr="{{ json_encode($fdr) }}" :iou="{{ json_encode($iou) }}" :total_fdr_deposit="{{ json_encode($total_fdr_deposit) }}" :stls="{{ json_encode($stls) }}" :total_stl="{{ json_encode($total_stl) }}" :ltls="{{ json_encode($ltls) }}" :total_ltl="{{ json_encode($total_ltl) }}">
+                @can('finance-dashboard')
+                    <finance-dashboard :banks="{{ json_encode($banks) }}" :total_bank_dr="{{ json_encode($total_bank_dr) }}" :total_bank_cr="{{ json_encode($total_bank_cr) }}" :fdr="{{ json_encode($fdr) }}" :iou="{{ json_encode($iou) }}" :total_fdr_deposit="{{ json_encode($total_fdr_deposit) }}" :stls="{{ json_encode($stls) }}" :total_stl="{{ json_encode($total_stl) }}" :ltls="{{ json_encode($ltls) }}" :total_ltl="{{ json_encode($total_ltl) }}">
+                @endcan
                 </div>
             </div>
         </div>

@@ -5,44 +5,34 @@
                 <h3 class="card-title mb-0"><i class="fa fa-book"></i> Supplier Aging Ledger Report</h3>
             </div>
             <div class="card-body">
-                <div class="form-group row">
-                    <div class="col-lg-3">
+                <div class="form-group row align-items-center">
+                    <div class="col-lg-9">
+                        <h1 class="font-weight-bold">Supplier Aging Ledger Report</h1>
                         <h4 class="font-weight-bold">Aging Summary</h4>
                         <table class="table table-bordered mb-0">
-                            <tr class="font-weight-bold">
-                                <td class="bg-aliceblue text-center">Total</td>
-                                <td class="text-right">Amount</td>
+                            <tr class="bg-aliceblue font-weight-bold text-center">
+                                <td>Days</td>
+                                <td>01-30</td>
+                                <td>31-60</td>
+                                <td>61-90</td>
+                                <td> > 90</td>
+                                <td>Total</td>
                             </tr>
-                            <tr>
-                                <td class="bg-aliceblue font-weight-bold text-center">01-30</td>
-                                <td class="text-right">{{ total.due_30 }}</td>
-                            </tr>
-                            <tr>
-                                <td class="bg-aliceblue font-weight-bold text-center">31-60</td>
-                                <td class="text-right">{{ total.due_60 }}</td>
-                            </tr>
-                            <tr>
-                                <td class="bg-aliceblue font-weight-bold text-center">61-90</td>
-                                <td class="text-right">{{ total.due_90 }}</td>
-                            </tr>
-                            <tr>
-                                <td class="bg-aliceblue font-weight-bold text-center"> > 90</td>
-                                <td class="text-right">{{ total.due_120 }}</td>
-                            </tr>
-                            <tr class="font-weight-bold">
-                                <td class="bg-aliceblue text-center">Total</td>
-                                <td class="text-right double-underline">{{ total.total_due }}</td>
+                            <tr class="text-center">
+                                <td class="font-weight-bold">Amount</td>
+                                <td>{{ total.due_30 }}</td>
+                                <td>{{ total.due_60 }}</td>
+                                <td>{{ total.due_90 }}</td>
+                                <td>{{ total.due_120 }}</td>
+                                <td class="font-weight-bold double-underline">{{ total.total_due }}</td>
                             </tr>
                         </table>
-                    </div>
-                    <div class="col-lg-6 text-center">
-                        <h1 class="font-weight-bold">Supplier Aging Ledger Report</h1>
                     </div>
                     <div class="col-lg-3">
                         <h4 class="font-weight-bold">Unit Summary</h4>
                         <table class="table table-bordered mb-0">
                             <tr class="font-weight-bold">
-                                <td class="bg-aliceblue text-center">Unit</td>
+                                <td class="bg-lightblue text-center">Unit</td>
                                 <td class="text-right">Amount</td>
                             </tr>
                             <tr v-for="(row, r) in unit_summary" :key="r">
@@ -50,7 +40,7 @@
                                 <td class="text-right">{{ formattedNumber(row.amount) }}</td>
                             </tr>
                             <tr class="font-weight-bold">
-                                <td class="bg-aliceblue text-center">Total</td>
+                                <td class="bg-lightblue text-center">Total</td>
                                 <td class="text-right double-underline">{{ total.total_due }}</td>
                             </tr>
                         </table>

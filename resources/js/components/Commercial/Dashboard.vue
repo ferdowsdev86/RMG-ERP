@@ -3,9 +3,9 @@
         <div class="panel">
             <div class="panel-body p-0">
                 <div class="d-flex flex-wrap justify-content-start">
-                    <CurrentMonthReceivedPaid />
-                    <ReceivablePayable />
-                    <div class="card border flex-grow-1 m-2" style="max-width: 330px;">
+                    <CurrentMonthReceivedPaid v-if="permission.monthly_received_paid" />
+                    <ReceivablePayable  v-if="permission.monthly_receivable_payable" />
+                    <div class="card border flex-grow-1 m-2" style="max-width: 330px;"  v-if="permission.monthly_receivable_as_per_plan">
                         <div class="card-header bg-primary">
                             <h5 class="font-weight-bold text-white">Monthly Receivable As Per Plan Report</h5>
                         </div>
@@ -13,10 +13,9 @@
                             <a target="_blank" class="btn btn-md btn-outline-success" :href="`/commercial/management-reports/builder?report_type=monthly_receivable_as_per_plan&date_type=1&from_date=${this.from_date}&to_date=${this.to_date}`"><i class="fa fa-money fa-3x" aria-hidden="true"></i> <br>Click To See Details</a>
                         </div>
                     </div>
-
-                    <SixMonthReceivedPaid />
-                    <POShipmentDateFailed />
-                    <PaymentOverDue />
+                    <SixMonthReceivedPaid  v-if="permission.six_month_received_paid" />
+                    <POShipmentDateFailed v-if="permission.shipment_date_failed" />
+                    <PaymentOverDue v-if="permission.payment_overdue" />
                 </div>
             </div>
         </div>
@@ -31,6 +30,7 @@ import POShipmentDateFailed from "../Common/POShipmentDateFailed.vue";
 import PaymentOverDue from "../Common/PaymentOverDue.vue";
 export default {
     name: "CommercialDashboard",
+    props:['permission'],
     components: {
         ReceivablePayable,
         SixMonthReceivedPaid,

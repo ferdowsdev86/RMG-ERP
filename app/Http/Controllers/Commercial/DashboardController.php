@@ -8,7 +8,14 @@ use App\Http\Controllers\Controller;
 class DashboardController extends Controller
 {
     public function index(){
-        // dd('ddd');
-    	return view('commercial.dashboard');
+        $data['permission'] = [
+            'monthly_received_paid' => auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Top Management') || auth()->user()->canany(['Current Month Received Vs Paid']),
+            'monthly_receivable_payable' => auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Top Management') || auth()->user()->canany(['Monthly Receivable Vs Payable']),
+            'monthly_receivable_as_per_plan' => auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Top Management') || auth()->user()->canany(['Monthly Receivable As Per Plan']),
+            'six_month_received_paid' => auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Top Management') || auth()->user()->canany(['Six Month Received Vs Paid']),
+            'shipment_date_failed' => auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Top Management') || auth()->user()->canany(['Shipment Date Failed']),
+            'payment_overdue' => auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Top Management') || auth()->user()->canany(['Payment Overdue'])
+        ];
+    	return view('commercial.dashboard',compact('data'));
     }
 }

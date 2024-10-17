@@ -32,6 +32,34 @@ class DashboardController extends Controller
         $all = getAllGroupAndLedgers();
         $types = EntryType::all();
 
+        $total_bank_dr = 0;
+        $total_bank_cr = 0;
+
+        $banks = DB::table('pms.bank_accounts as ba')
+            ->join('hr_unit as u', 'u.hr_unit_id', 'ba.unit_id')
+            ->join('bank as b', 'b.id', 'ba.bank_id')
+            ->join('pms.entry_items as ei', 'ei.chart_of_account_id', 'ba.chart_of_account_id')
+            ->select(                
+                'b.bank_name as name',
+                'ba.bank_name as bank_short_name',
+                'ba.number',
+                'ba.bank_id',
+                'ba.chart_of_account_id as coa_id',
+                'u.hr_unit_name as unit_fullname',
+                'u.hr_unit_short_name as unit',
+                'u.hr_unit_id as unit_id',
+                DB::raw("sum(CASE WHEN ei.debit_credit = 'D' THEN amount ELSE 0 END) as dr"),
+                DB::raw("sum(CASE WHEN ei.debit_credit = 'C' THEN amount ELSE 0 END) as cr")
+            )
+            ->whereIn('ba.bat_id', [1,3,4,6,7,11])
+            ->groupBy('ei.chart_of_account_id')
+            ->orderBy('u.hr_unit_short_name')
+            ->get();
+        foreach($banks as $bank_i){
+            $total_bank_dr += $bank_i->dr - $bank_i->cr > 0 ? $bank_i->dr - $bank_i->cr : 0;
+            $total_bank_cr += $bank_i->dr - $bank_i->cr < 0 ? $bank_i->dr - $bank_i->cr : 0;
+        }
+
         $ltls = DB::table('pms.ltl as ltl')
             ->join('pms.bank_accounts as ba', 'ltl.bank_id', 'ba.id')
             ->join('pms.ltl_draws as draw', 'draw.ltl_id', 'ltl.id')
@@ -40,49 +68,6 @@ class DashboardController extends Controller
                 'ba.bank_name',
                 DB::raw("sum(draw.draw_amount) as draw"),
                 DB::raw("sum(case when payment.principal_journal_master_id IS NOT NULL then payment.principal else 0 end) as paid")
-            )
-            ->groupBy('ba.bank_name')
-            ->get();
-
-        $banks_arr = DB::table('pms.chart_of_accounts as coa')
-            ->join('pms.bank_accounts as ba', 'ba.chart_of_account_id', 'coa.id')
-            ->join('pms.entry_items as ei', 'ei.chart_of_account_id', 'coa.id')
-            ->join('hr_unit as unit', 'unit.hr_unit_id', 'ba.unit_id')
-            ->select(
-                'ba.bank_name as name',
-                'unit.hr_unit_short_name as unit',
-                'ba.id as bank_id',
-                'coa.id as coa_id',
-                'unit.hr_unit_id as unit_id',
-                DB::raw("sum(case when ei.debit_credit = 'D' then ei.amount else 0 end) as dr"),
-                DB::raw("sum(case when ei.debit_credit = 'C' then ei.amount else 0 end) as cr")
-            )
-            ->where('coa.account_group_id', 157)
-            ->groupBy(['ba.bank_name', 'ba.unit_id'])
-            ->orderBy('unit.hr_unit_name', 'asc')
-            ->get();
-
-        $banks = [];
-        $total_bank_dr = $total_bank_cr = 0;
-        foreach($banks_arr as $banks_ftc){
-            $total_bank_dr += ($banks_ftc->dr - $banks_ftc->cr) > 0 ? $banks_ftc->dr - $banks_ftc->cr : 0;
-            $total_bank_cr += ($banks_ftc->dr - $banks_ftc->cr) < 0 ? $banks_ftc->dr - $banks_ftc->cr : 0;
-            $banks[] = [
-                'name' => $banks_ftc->name,
-                'unit' => $banks_ftc->unit,
-                'bank_id' => $banks_ftc->bank_id,
-                'coa_id' => $banks_ftc->coa_id,
-                'unit_id' => $banks_ftc->unit_id,
-                'dr' => $banks_ftc->dr,
-                'cr' => $banks_ftc->cr,
-            ];
-        } 
-
-        $stls = DB::table('pms.loans as stl')
-            ->join('pms.bank_accounts as ba', 'stl.bank_account_id', 'ba.id')
-            ->select(
-                'ba.bank_name',
-                DB::raw("sum(stl.principal) as principal")
             )
             ->groupBy('ba.bank_name')
             ->get();
@@ -108,25 +93,6 @@ class DashboardController extends Controller
         ->get();
 
         $iou = DB::table('pms.iou')->sum('paid_amount');
-
-        // $arr = BankAccount::whereType(1)->orderBy('name')->get();
-        // $banks = [];
-        // $total_bank_dr = $total_bank_cr = 0;
-        // foreach($arr as $ftc){
-        //     $single_dr = EntryItem::where('chart_of_account_id', $ftc->chart_of_account_id)->where('debit_credit', 'D')->sum('amount');
-        //     $single_cr = EntryItem::where('chart_of_account_id', $ftc->chart_of_account_id)->where('debit_credit', 'C')->sum('amount');
-        //     $total_bank_dr += $single_dr;
-        //     $total_bank_cr += $single_cr;
-        //     if($single_dr > 0 || $single_cr > 0){
-        //         $banks[] = [
-        //             'unit' => $ftc->unit->hr_unit_short_name,
-        //             'name' => $ftc->bank_name,
-        //             'number' => $ftc->number,
-        //             'dr' => number_format($single_dr),
-        //             'cr' => number_format($single_cr)
-        //         ];    
-        //     }
-        // }
 
         try {
             $data = [

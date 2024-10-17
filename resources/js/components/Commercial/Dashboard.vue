@@ -5,7 +5,7 @@
                 <div class="d-flex flex-wrap justify-content-start">
                     <CurrentMonthReceivedPaid v-if="permission.monthly_received_paid" />
                     <ReceivablePayable  v-if="permission.monthly_receivable_payable" />
-                    <div class="card border flex-grow-1 m-2" style="max-width: 330px;"  v-if="permission.monthly_receivable_as_per_plan">
+                    <div class="card border flex-grow-1 m-2" style="max-width: 325px;"  v-if="permission.monthly_receivable_as_per_plan">
                         <div class="card-header bg-primary">
                             <h5 class="font-weight-bold text-white">Monthly Receivable As Per Plan Report</h5>
                         </div>

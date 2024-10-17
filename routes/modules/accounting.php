@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('supplier-aging-report', 'Pms\BillingMasterController@supplier_aging_report');
     Route::get('supplier-aging-report/get-info', 'Pms\BillingMasterController@supplier_aging_report_info');
+    Route::get('get-bank-transactions', 'Pms\BillingMasterController@get_bank_transactions');
 
     Route::get('courier-document-approval', 'Merch\SampleCourierController@courier_document_approval_list');
     Route::get('courier-bill', 'Merch\SampleCourierController@courier_document_bill');

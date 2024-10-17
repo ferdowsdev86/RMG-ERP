@@ -35,9 +35,12 @@
                         </div>
                         <div class="col-sm-4 col-md-2 px-1">
                             <div class="form-group m-0 has-float-label select-search-group">
-                                 <input class="form-control float-right" type="text"
-                                v-model="query.line_no" />
-                                <label for="line_no">Line No.</label>
+                                <v-select v-model="query.line_id" :options="query.unit_id ? attributes.lines[hr_units.find(u => parseInt(u.hr_unit_id) === parseInt(query.unit_id)).hr_unit_short_name] : []" label="line_name" :reduce="line => line.line_id" id="attributes." placeholder="Type to line ...">
+                                    <template slot="no-options">
+                                        Type to line ...
+                                    </template>
+                                </v-select>
+                                <label for="attributes.">Line No</label>
                             </div>
                         </div>
                         <div class="col-sm-4 col-md-2 px-1">
@@ -96,11 +99,11 @@
                         </div>
                         <div class="col-sm-4 col-md-2 px-1">
                             <div class="form-group m-0 has-float-label select-search-group">
-                                <v-select v-model="query.process_grade" :options="pgrades" label="process_grade" id="process_grade" placeholder="Type to search grade ...">
-                                                <template slot="no-options">
-                                                    Type to search Grade ...
-                                                </template>
-                                                </v-select>
+                                <v-select v-model="query.pg_id" :options="attributes.process_grade" label="name" :reduce="pg => pg.id" id="process_grade" placeholder="Type to search grade ...">
+                                    <template slot="no-options">
+                                        Type to search Grade ...
+                                    </template>
+                                </v-select>
                                 <label for="process_grade">Process Grade</label>
                             </div>
                         </div>
@@ -215,7 +218,7 @@
                                         <td class="text-center">{{ item.name }}</td>
                                         <td class="text-center">{{ item.contact }}</td>
                                         <td class="text-center">{{ item.grade_name}}</td>
-                                        <td class="text-center">{{ item.process_grade}}</td>
+                                        <td class="text-center">{{ item.pg_id ? attributes.process_grade.find(pg => parseInt(pg.id) === parseInt(item.pg_id)).name : null}}</td>
                                         <td class="text-center">{{ item.designation }}</td>
                                         <td class="text-center">{{ item.section }}</td>
                                         <td class="text-center">{{ item.sub_section }}</td>
@@ -224,7 +227,7 @@
                                         <td class="text-center">{{ item.total_earn_point }}</td>
                                          <td class="text-center">{{ item.noom }}</td>
                                         <td class="text-center">{{ item.noop }}</td>
-                                        <td class="text-center">{{ item.line_no }}</td>
+                                        <td class="text-center">{{ item.line_id ? attributes.lines[item.unit].find(l => parseInt(l.line_id) === parseInt(item.line_id))?.line_name : null }}</td>
                                         <td class="text-center">{{ item.last_update }}</td>
                                         <td class="text-center">
 
@@ -259,7 +262,7 @@
         </div>
 
         <div id="right_modal_item" v-if="entryModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
-            <div class="modal-dialog modal-lg right-modal-width" role="document" >
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:100% !important;">
                 <div class="modal-content">
                     <div class="modal-header">
                         <a class="view prev_btn-job" @click="closeModal" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
@@ -375,9 +378,15 @@
                                         </div>
                                         <div class="col-md-2 p-1">
                                             <div class="form-group has-required has-float-label">
-                                                <input type="text" class="form-control" id="line_no" v-model="fields.line_no">
-                                                <label for="line_no">Line No.</label>
-                                                <small v-if="errors.line_no" class="text-danger">{{ errors.line_no[0] }}</small>
+                                                <!-- <input type="text" class="form-control" id="line_no" v-model="fields.line_name"> -->
+                                                <v-select v-model="fields.line_id" :options="fields.hr_unit_short_name ? attributes.lines[fields.hr_unit_short_name] : []" label="line_name"
+                                                    :reduce="l=>l.line_id" id="hr_line_id" placeholder="Type to line ...">
+                                                <template slot="no-options">
+                                                Type to line ...
+                                                </template>
+                                                </v-select>
+                                                <label for="hr_line_id">Line No.</label>
+                                                <small v-if="errors.hr_line_id" class="text-danger">{{ errors.line_no[0] }}</small>
                                             </div>
                                         </div>
                                         <div class="col-md-2 p-1">
@@ -463,13 +472,13 @@
                                                 <small v-if="errors.proposed_gross_salary" class="text-danger">{{ errors.proposed_gross_salary[0] }}</small>
                                             </div>
                                         </div>
-                                        <div class="col-md-2 p-1">
+                                        <!-- <div class="col-md-2 p-1">
                                             <div class="form-group has-float-label">
                                                 <input type="text" class="form-control " id="process_grade" v-model="fields.process_grade">
                                                 <label for="process_grade">Process Grade</label>
                                                 <small v-if="errors.process_grade" class="text-danger">{{ errors.process_grade[0] }}</small>
                                             </div>
-                                        </div>
+                                        </div> -->
                                     </div>
                                     <div class="row" v-if="loader2">
                     <div class="col">
@@ -504,6 +513,7 @@
                                                     <td class="text-center bg-primary font-weight-bold" rowspan="2">Avg. Cycle Time</td>
                                                     <td class="text-center bg-primary font-weight-bold" rowspan="2">Effeciency Level (%)</td>
                                                     <td class="text-center bg-primary font-weight-bold" rowspan="2">Earned Point</td>
+                                                    <td class="text-center bg-primary font-weight-bold" rowspan="2">Process Grade</td>
                                                     <td class="text-center bg-primary font-weight-bold" rowspan="2">Remarks</td>
                                                     <td class="text-center bg-primary font-weight-bold" rowspan="2">Action</td>
                                                 </tr>
@@ -553,6 +563,16 @@
                                                         <input type="text" :id="`earn_point_${i}`" class="form-control text-center" v-model="skill.earn_point" readonly>
                                                     </td>
                                                     <td class="text-center">
+                                                        <template v-if="fields.skills.filter(item => parseFloat(item.efficiency_level) > 0).reduce((maxIdx, item, idx, arr) => parseFloat(item.efficiency_level) > parseFloat(arr[maxIdx].efficiency_level) ? idx : maxIdx, 0) === i">
+                                                            <v-select :id="`pg_id_${i}`" style="width:120px;" class="select-data" v-model="skill.pg_id"
+                                                            :options="attributes.process_grade"
+                                                            label="name" :reduce="(gd) => gd.id"
+                                                            placeholder="Select Please ..."
+                                                        ></v-select>
+                                                        </template>
+                                                    </td>
+
+                                                    <td class="text-center">
                                                         <input type="text" :id="`remarks_${i}`" class="form-control" v-model="skill.remarks">
                                                     </td>
                                                     <td class="text-center">
@@ -584,11 +604,11 @@
                                                     <td colspan="7" class="text-right">Average</td>
                                                     <td class="text-center">{{ fields.average_efficiency }}%</td>
                                                     <td class="text-center">{{ fields.total_earn_point }}</td>
-                                                    <td colspan="2"></td>
+                                                    <td colspan="3"></td>
                                                 </tr>
                                                 <tr v-show="!fields.skills.length">
                                                     <td
-                                                        colspan="13"
+                                                        colspan="14"
                                                         class="text-center"
                                                     >
                                                         No Records
@@ -717,7 +737,9 @@ data() {
             from_date: "",
             to_date: "",
             line_no:"",
-            grade_id: ""
+            grade_id: "",
+            pg_id:'',
+            line_id:''
         },
         pagination: {
             current_page: 1
@@ -750,6 +772,7 @@ data() {
             noom:'',
             noop:'',
             line_no:'',
+            line_id:"",
             associate_id:'',
             present_salary:'',
             new_employee_salary:'',
@@ -772,6 +795,7 @@ data() {
                 cycle5:'',
                 average_cycle:'',
                 efficiency_level:'',
+                pg_id:'',
                 earn_point:'',
                 remarks:'',
             }]
@@ -982,6 +1006,7 @@ methods: {
             noom:'',
             noop:'',
             line_no:'',
+            line_id:'',
             present_salary:'',
             new_employee_salary:'',
             proposed_increment:0,
@@ -1006,6 +1031,7 @@ methods: {
                 average_cycle:'',
                 efficiency_level:'',
                 earn_point:'',
+                pg_id:'',
                 remarks:'',
             }]
         };
@@ -1033,6 +1059,7 @@ methods: {
                 average_cycle:'',
                 efficiency_level:'',
                 earn_point:'',
+                pg_id:'',
                 remarks:'',
             });
     },
@@ -1238,6 +1265,7 @@ methods: {
             noom:'',
             noop:'',
             line_no:'',
+            line_id:'',
             present_salary:'',
             new_employee_salary:'',
             proposed_increment:0,
@@ -1269,6 +1297,7 @@ methods: {
                         this.fields.noom=master.noom;
                         this.fields.noop=master.noop;
                         this.fields.line_no=master.line_no;
+                        this.fields.line_id=master.line_id;
                         this.fields.associate_id = master.associate_id;
                         this.fields.process_grade = master.process_grade;
 
@@ -1387,6 +1416,7 @@ methods: {
             this.fields.noom= '';
             this.fields.noop= '';
             this.fields.line_no= '';
+            this.fields.line_id= '';
             this.fields.associate_id= '';
             this.fields.present_salary= '';
             this.fields.new_employee_salary= '';
@@ -1410,6 +1440,7 @@ methods: {
                 average_cycle:'',
                 efficiency_level:'',
                 earn_point:'',
+                pg_id:'',
                 remarks:'',
             }];
 

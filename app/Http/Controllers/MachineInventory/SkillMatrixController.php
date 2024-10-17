@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Models\MachineInventory\SkillMatrixDetail;
 use App\Models\MachineInventory\SkillMatrixMaster;
 use App\Http\Resources\MachineInventory\SkillMatrixResource;
+use App\Models\Hr\ProcessGrade;
 use Rap2hpoutre\FastExcel\FastExcel;
 
 class SkillMatrixController extends Controller
@@ -16,56 +17,12 @@ class SkillMatrixController extends Controller
 
     public function index()
     {
-
-    //  $skillMatrixMaster = DB::table('mbm_ie.skill_matrix_master as skm')
-    //  ->leftJoin('mbm_ie.skill_matrix_details as skd','skm.id','skd.master_id')
-    //  ->leftJoin('mbm_ie.operation_list as ol','skd.operation_id','ol.id')
-    //  ->select('skm.employee_id','skm.temp_id','ol.operation_name as operation_name','skm.last_update_date','skd.operation_id as skm_operation_id')
-    //  ->whereNull('ol.operation_name')
-    //  ->whereNotNull('skd.operation_id')
-    //   ->groupBy('skm.employee_id')
-    //  ->get();
-
-    //  dd($skillMatrixMaster);
-
-
-    //    $emp = DB::table('mbm_ie.skill_matrix_master')->pluck('employee_id');
-
-    //     $hrValue = DB::table('hr_as_basic_info as h')
-    //     ->leftJoin('hr_designation as d','h.as_designation_id','d.hr_designation_id')
-    //     ->leftJoin('hr_as_adv_info as a','h.associate_id','a.emp_adv_info_as_id')
-    //     ->leftJoin('hr_section as s','h.as_section_id','s.hr_section_id')
-    //     ->leftJoin('hr_subsection as ss','h.as_subsection_id','ss.hr_subsec_id')
-    //     ->leftJoin('hr_unit as u','h.as_unit_id','u.hr_unit_id')
-    //     ->select('h.as_name as name','d.hr_designation_name as designation','h.as_doj as doj',
-    //     's.hr_section_name as section','ss.hr_subsec_name as sub_section','u.hr_unit_short_name as unit','h.as_contact as contact','h.as_contact as contact','h.as_unit_id','h.associate_id','h.as_designation_id')
-    //     ->whereIn('h.associate_id', $emp)
-    //     ->get();
-
-    //     //dd($hrValue,$emp);
-
-    //     foreach ($hrValue as $value) {
-
-    //         DB::table('mbm_ie.skill_matrix_master')->where('employee_id', $value->associate_id)
-    //         ->update(['name' => $value->name,
-    //                     'unit_id' => $value->as_unit_id,
-    //                     'contract_no' => $value->contact,
-    //                     'doj' => $value->doj,
-    //                     'designation_id' => $value->as_designation_id
-    //                ]);
-
-    //      }
-
-   //dd('succes');
-
-    //    $employeesMinus = DB::table('mbm_ie.skill_matrix_master')->whereNotNull('temp_id')->pluck('temp_id');
-        
         $data['worker_associate'] = DB::table('mbm_ie.skill_matrix_master as a')
                                     ->leftJoin('hr_as_basic_info as b','a.temp_id','b.worker_id')
                                     ->whereNotNull('a.temp_id')
                                     ->pluck('b.associate_id','a.id');
-        // return $data['worker_associate'];
-        $data['process_grade'] = DB::table('mbm_ie.skill_matrix_master')->whereNotNull('process_grade')->distinct()->pluck('process_grade');
+
+        $data['process_grade'] = DB::table('process_grades')->select('id','grade_name as name')->get();
 
         $data['employees'] = DB::table('hr_worker_recruitment as h')
                 ->leftJoin('hr_section as s','h.worker_section_id','s.hr_section_id')
@@ -92,6 +49,16 @@ class SkillMatrixController extends Controller
             ->select('op.*','pep.*','op.id as op_id','pep.id as pep_id')
             ->leftJoin('mbm_ie.process_efficiency_point as pep','op.operation_type','pep.operation_type')
             ->get();
+        $data['lines'] = DB::table('hr_line as l')
+        ->join('hr_floor as f','l.hr_line_floor_id','f.hr_floor_id')
+        ->join('hr_unit as u','l.hr_line_unit_id','u.hr_unit_id')
+        ->selectRaw("l.hr_line_id as line_id,CONCAT(CONCAT(l.hr_line_name,' (',f.hr_floor_name),')')as line_name,u.hr_unit_short_name as unit")
+        ->where('l.hr_line_unit_id','<>',5)
+        ->orderBy('l.hr_line_floor_id')
+        ->orderBy('l.hr_line_id')
+        ->get()
+        ->groupBy('unit');
+
         return view('machine_inventory.skill-matrix.index',compact('data'));
     }
 
@@ -114,9 +81,9 @@ class SkillMatrixController extends Controller
             $unit_id = $request->has('unit_id') && !empty($request->unit_id) ? $request->unit_id : '';
             $designation_id = $request->has('designation_id') && !empty($request->designation_id) ? $request->designation_id : '';
             $department_id = $request->has('department_id') && !empty($request->department_id) ? $request->department_id : '';
-            $line_no = $request->has('line_no') && !empty($request->line_no) ? $request->line_no : '';
+            $line_id = $request->has('line_id') && !empty($request->line_id) ? $request->line_id : '';
             $grade_id = $request->has('grade_id') && !empty($request->grade_id) ? $request->grade_id : '';
-            $process_grade = $request->has('process_grade') && !empty($request->process_grade) ? $request->process_grade : '';
+            $pg_id = $request->has('pg_id') && !empty($request->pg_id) ? $request->pg_id : '';
 
             if($request->has('from_date') && $request->has('to_date'))
             {
@@ -151,8 +118,8 @@ class SkillMatrixController extends Controller
             ->when($contact_no, function($q) use ($contact_no){
                 $q->where('sm.contract_no','LIKE',"%{$contact_no}%");
             })
-            ->when($line_no, function($q) use ($line_no){
-                $q->where('sm.line_no','LIKE',"%{$line_no}%");
+            ->when($line_id, function($q) use ($line_id){
+                $q->where('sm.line_id','LIKE',"%{$line_id}%");
             })
             ->when($unit_id, function($q) use ($unit_id){
                 $q->where('sm.unit_id',$unit_id);
@@ -169,8 +136,8 @@ class SkillMatrixController extends Controller
             ->when($grade_id, function($q) use ( $grade_id){
                 $q->where('g.grade_name', $grade_id);
             })
-            ->when($process_grade, function($q) use ($process_grade) {
-                $q->where('sm.process_grade', 'LIKE', "%{$process_grade}%");
+            ->when($pg_id, function($q) use ($pg_id) {
+                $q->where('sm.pg_id', 'LIKE', "%{$pg_id}%");
             })
             ->when($from_date && $to_date, function($q) use ($from_date,$to_date){
                 $q->whereBetween('sm.doj',[$from_date,$to_date]);
@@ -178,7 +145,7 @@ class SkillMatrixController extends Controller
             ->orderByDesc('sm.id');
 
             if($request->excel == 'download')
-            {   
+            {
                 $associates = DB::table('mbm_ie.skill_matrix_master as a')
                                     ->leftJoin('hr_as_basic_info as b','a.temp_id','b.worker_id')
                                     ->whereNotNull('a.temp_id')
@@ -195,7 +162,7 @@ class SkillMatrixController extends Controller
                         ->leftJoin('hr_grade as g','d.grade_id','g.id')
                         ->leftJoin('hr_unit as u','h.as_unit_id','u.hr_unit_id')
                         ->select('h.as_name as name', 'h.worker_id','d.hr_designation_name as designation','h.as_doj as doj',
-                        's.hr_section_name as section','ss.hr_subsec_name as sub_section','u.hr_unit_short_name as unit','h.as_contact as contact','g.grade_name')
+                        's.hr_section_name as section','ss.hr_subsec_name as sub_section','h.as_unit_id as unit_id','u.hr_unit_short_name as unit','h.as_contact as contact','g.grade_name')
                         ->where('h.associate_id',$row->employee_id)
                         ->first();
 
@@ -209,7 +176,7 @@ class SkillMatrixController extends Controller
                         ->leftJoin('hr_unit as u','h.worker_unit_id','u.hr_unit_id')
                         ->select('h.worker_name as name', 'h.worker_id','h.worker_contact as contact',
                         'd.hr_designation_name as designation','s.hr_section_name as section','b.hr_subsec_name as sub_section',
-                        'u.hr_unit_short_name as unit','h.worker_doj as doj','g.grade_name')
+                        'u.hr_unit_short_name as unit','h.as_unit_id as unit_id','h.worker_doj as doj','g.grade_name')
                         ->where('h.worker_id',$row->temp_id)
                         ->first();
 
@@ -270,13 +237,13 @@ class SkillMatrixController extends Controller
                         'No. Of Operation' => $row->noop,
                         'Line No.' => $row->line_no,
                         'Last Update Date' => $row->last_update_date,
-                    ];                
+                    ];
                 });
                 $explodedPath = explode('/', $exportedFilePath);
                 $fileName = $explodedPath[count($explodedPath) - 1];
                 return response()->json(['download' => config('app.url').'/'.$fileName]);
             }
-            
+
             if($limit == -1)
             {
                 $limit = $query->count();
@@ -449,9 +416,11 @@ class SkillMatrixController extends Controller
                 else{
 
                 $flag = DB::table('mbm_ie.skill_matrix_master')->where('employee_id',$request->employee_id)->whereMonth('last_update_date',date('m'))->exists();
+                $pg_id = collect($request->skills)->whereNotNull('pg_id')->count() > 0 ? collect($skills)->whereNotNull('pg_id')->first()['pg_id'] : null;
                 $collection = collect($request->all())->only(['employee_id','noom','noop','line_no','last_update_date',
-                'average_efficiency','proposed_increment','proposed_grade_id','proposed_gross_salary','total_earn_point','doj','unit_id','name','designation_id','contract_no','process_grade'])
-                ->merge(['created_by'=>auth()->user()->id])
+                'average_efficiency','proposed_increment','proposed_grade_id','proposed_gross_salary','total_earn_point','doj','unit_id',
+                'name','designation_id','contract_no','process_grade'])
+                ->merge(['pg_id' => $pg_id,'created_by'=>auth()->user()->id])
                 ->all();
             }
 
@@ -547,18 +516,17 @@ class SkillMatrixController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-
-
+            $pg_id = collect($request->skills)->whereNotNull('pg_id')->count() > 0 ? collect($request->skills)->whereNotNull('pg_id')->first()['pg_id'] : null;
             if($request->employee_type == false)
             {
-                $collection = collect($request->all())->only(['noom','noop','line_no','last_update_date',
-                'average_efficiency','proposed_increment','proposed_grade_id','proposed_gross_salary','total_earn_point','process_grade'])
-                ->merge(['updated_by'=>auth()->user()->id])
+                $collection = collect($request->all())->only(['noom','noop','line_id','last_update_date',
+                'average_efficiency','proposed_increment','proposed_grade_id','proposed_gross_salary','total_earn_point'])
+                ->merge(['pg_id' => $pg_id,'updated_by'=>auth()->user()->id])
                 ->all();
             }else{
-                $collection = collect($request->all())->only(['noom','noop','line_no','last_update_date',
-                'average_efficiency','total_earn_point','new_emp_designation_id','new_employee_salary','doj','unit_id','name','designation_id','contract_no','process_grade'])
-                ->merge(['updated_by'=>auth()->user()->id])
+                $collection = collect($request->all())->only(['noom','noop','line_id','last_update_date',
+                'average_efficiency','total_earn_point','new_emp_designation_id','new_employee_salary','doj','unit_id','name','designation_id','contract_no'])
+                ->merge(['pg_id' => $pg_id,'updated_by'=>auth()->user()->id])
                 ->all();
                 DB::table('hr_worker_recruitment')->where('worker_id',$request->associate_id)->update([
                     'worker_salary' => $request->new_employee_salary,
@@ -653,7 +621,7 @@ class SkillMatrixController extends Controller
             ->leftJoin('hr_designation as d','h.worker_designation_id','d.hr_designation_id')
             ->leftJoin('hr_unit as u','h.worker_unit_id','u.hr_unit_id')
             ->select('h.worker_id as associate_id','h.worker_name as as_name','h.worker_contact','h.worker_nid',
-            'd.hr_designation_name','s.hr_section_name','b.hr_subsec_name','u.hr_unit_name as unit_name','h.worker_doj AS as_doj',
+            'd.hr_designation_name','s.hr_section_name','b.hr_subsec_name','u.hr_unit_name as unit_name','u.hr_unit_short_name as unit','h.worker_doj AS as_doj',
             DB::raw('null as emp_adv_info_work_exp'),DB::raw('null as ben_current_salary'),'h.worker_contact as contact')
             ->where('h.worker_id',$master->temp_id)
             ->first();
@@ -664,7 +632,7 @@ class SkillMatrixController extends Controller
                 ->leftJoin('hr_as_adv_info as a','h.associate_id','a.emp_adv_info_as_id')
                 ->leftJoin('hr_benefits as b','h.associate_id','b.ben_as_id')
                 ->leftJoin('hr_unit as u','h.as_unit_id','u.hr_unit_id')
-                ->select('h.associate_id','h.as_name','d.hr_designation_name','a.emp_adv_info_work_exp','h.as_doj','b.ben_current_salary','u.hr_unit_name as unit_name','h.as_contact as contact')
+                ->select('h.associate_id','h.as_name','d.hr_designation_name','a.emp_adv_info_work_exp','h.as_doj','b.ben_current_salary','u.hr_unit_name as unit_name','u.hr_unit_short_name as unit','h.as_contact as contact')
                 ->where('h.worker_id',$master->temp_id)
                 ->first();
             }
@@ -690,7 +658,7 @@ class SkillMatrixController extends Controller
     public function show_employee_id_wise_data($employee_id)
     {
         $data['type'] = 'error';
-        try {          
+        try {
             $master = DB::table('hr_as_basic_info as h')
                         ->join('mbm_ie.skill_matrix_master as sm', function($join)
                         {
@@ -703,19 +671,19 @@ class SkillMatrixController extends Controller
                         ->leftJoin('hr_as_adv_info as a', 'h.associate_id', '=', 'a.emp_adv_info_as_id')
                         ->leftJoin('hr_benefits as b', 'h.associate_id', '=', 'b.ben_as_id')
                         ->select(
-                            'sm.id', 'h.associate_id as employee_id', 'sm.temp_id', 'sm.average_efficiency', 'sm.total_earn_point', 
+                            'sm.id', 'h.associate_id as employee_id', 'sm.temp_id', 'sm.average_efficiency', 'sm.total_earn_point',
                             'sm.noom', 'sm.noop', 'sm.line_no',
                             DB::raw('DATE_FORMAT(sm.last_update_date, "%d-%b-%Y") as last_update_date'),
                             'sm.proposed_increment', 'sm.proposed_gross_salary',
-                            'h.associate_id', 'h.as_name', 'd.hr_designation_name', 
+                            'h.associate_id', 'h.as_name', 'd.hr_designation_name',
                             'pd.hr_designation_name as proposed_designation',
-                            'a.emp_adv_info_work_exp', 
-                            DB::raw('DATE_FORMAT(h.as_doj, "%d-%b-%Y") as doj'), 
+                            'a.emp_adv_info_work_exp',
+                            DB::raw('DATE_FORMAT(h.as_doj, "%d-%b-%Y") as doj'),
                             'b.ben_current_salary', 'u.hr_unit_name as unit_name',
                             'h.as_pic', 'h.as_contact', 'h.as_gender'
                         )
                         ->where('h.associate_id', $employee_id)
-                        ->first();     
+                        ->first();
             if($master)
             {
                 if(!File::exists(public_path($master->as_pic))) {

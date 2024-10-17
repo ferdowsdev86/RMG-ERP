@@ -172,6 +172,36 @@
                 </div>
             </div>
         </div>
+
+        <div class="modal fade show" id="supplier-aging-report-modal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true" v-if="JournalModalView" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;">
+            <div class="modal-dialog modal-xl" role="document">
+                <div class="modal-content">
+                    <div class="modal-header bg-aliceblue">
+                        <h4 class="modal-title font-weight-bold" id="exampleModalLabel" v-html="journalModalTitleLabel"></h4>
+                        <button type="button" @click="JournalModalView = false; modalView = true;" class="close" data-dismiss="modal" aria-label="Close">
+                            <i class="fa fa-times-circle"></i>
+                        </button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <div v-if="jouralModalLoader" class="modal-content-loader">
+                            <div class="animationLoading">
+                                <div id="container-loader">
+                                    <div id="one"></div>
+                                    <div id="two"></div>
+                                    <div id="three"></div>
+                                </div>
+                                <div id="four"></div>
+                                <div id="five"></div>
+                                <div id="six"></div>
+                            </div>
+                        </div>
+                        <template>
+                            <div v-html="shortDetailsContent.data"></div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </div>
         
         <div class="modal fade show" id="supplier-aging-report-modal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true" v-if="modalView" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;">
             <div class="modal-dialog modal-xl" role="document">
@@ -198,32 +228,44 @@
                         <template v-if="bankData.length > 0">
                             <div class="form-group row mb-0">
                                 <div class="col-lg-12">
-                                    <table class="table table-bordered mb-0 table-striped table-hover">
-                                        <tr class="bg-aliceblue text-center">
-                                            <th class="py-1" width="100">Date</th>
-                                            <th class="py-1" width="150">Cost Center</th>
-                                            <th class="py-1">Details</th>
-                                            <th class="py-1" width="150">Journal</th>
-                                            <th class="py-1" width="100">Debit</th>
-                                            <th class="py-1" width="100">Credit</th>
-                                        </tr>
-                                        <tr v-for="(b_data, i) in bankData" :key="i">
-                                            <td class="text-center">{{ b_data.date }}</td>
-                                            <td>{{ b_data.cost_center }}</td>
-                                            <td>{{ b_data.source_point }}<br>{{ b_data.narration }}</td>
-                                            <td class="text-center">{{ b_data.code }}</td>
-                                            <td class="text-right">{{ b_data.debit }}</td>
-                                            <td class="text-right">{{ b_data.credit }}</td>
-                                        </tr>
-                                        <tr class="bg-aliceblue">
-                                            <th class="py-1"></th>
-                                            <th class="py-1"></th>
-                                            <th class="py-1"></th>
-                                            <th class="py-1 font-weight-bold text-center">Total</th>
-                                            <th class="py-1 text-right font-weight-bold">{{ totalBankDr }}</th>
-                                            <th class="py-1 text-right font-weight-bold">{{ totalBankCr }}</th>
-                                        </tr>
-                                    </table>
+                                    <div class="height-700">
+                                        <table class="table table-bordered mb-0 table-striped table-hover" id="fixedHeaderTable">
+                                            <thead>
+                                                <tr class="text-center">
+                                                    <th class="bg-aliceblue py-1" width="100">Date</th>
+                                                    <th class="bg-aliceblue py-1" width="150">Cost Center</th>
+                                                    <th class="bg-aliceblue py-1">Details</th>
+                                                    <th class="bg-aliceblue py-1" width="150">Journal</th>
+                                                    <th class="bg-aliceblue py-1" width="100">Debit</th>
+                                                    <th class="bg-aliceblue py-1" width="100">Credit</th>
+                                                </tr>    
+                                            </thead>
+                                            <tbody>
+                                                <tr v-for="(b_data, i) in bankData" :key="i">
+                                                    <td class="text-center">{{ b_data.date }}</td>
+                                                    <td>{{ b_data.cost_center }}</td>
+                                                    <td>{{ b_data.source_point }}<br>{{ b_data.narration }}</td>
+                                                    <td class="text-center">
+                                                        <a @click="getShortDetails(b_data.entry_type, b_data.code, b_data.entry_id)">
+                                                            {{ b_data.code }}
+                                                        </a>
+                                                    </td>
+                                                    <td class="text-right">{{ b_data.debit }}</td>
+                                                    <td class="text-right">{{ b_data.credit }}</td>
+                                                </tr>    
+                                            </tbody>
+                                            <tfoot>
+                                                <tr class="bg-aliceblue">
+                                                    <th class="py-1"></th>
+                                                    <th class="py-1"></th>
+                                                    <th class="py-1"></th>
+                                                    <th class="py-1 font-weight-bold text-center">Total</th>
+                                                    <th class="py-1 text-right font-weight-bold">{{ totalBankDr }}</th>
+                                                    <th class="py-1 text-right font-weight-bold">{{ totalBankCr }}</th>
+                                                </tr>    
+                                            </tfoot>                                            
+                                        </table>    
+                                    </div>
                                 </div>
                             </div>
                         </template>
@@ -254,11 +296,15 @@ export default {
             from_date:null,
             to_date:null,
             modalView: false,
+            JournalModalView: false,
             loader: false,
+            jouralModalLoader: false,
             bankData: [],
             totalBankDr: 0,
             totalBankCr: 0,
-            modalTitleLabel: ''
+            modalTitleLabel: '',
+            journalModalTitleLabel: '',
+            shortDetailsContent: ''
         };
     },
     props: ['banks', 'total_bank_dr', 'total_bank_cr', 'fdr', 'total_fdr_deposit', 'iou', 'stls', 'total_stl', 'ltls', 'total_ltl'],
@@ -300,7 +346,29 @@ export default {
             .catch((error) => {
                 console.log(error);
             });
-        }
+        },
+
+        async getShortDetails(type, code, id) {
+            this.JournalModalView = true;
+            this.jouralModalLoader = true;
+            this.modalView = false;
+            this.journal_code = code;
+            this.entry_type = type;
+            this.shortDetailsContent = '';
+            this.journalModalTitleLabel = 'Loading...';
+            let short_details_url = "/accounting/entries/"+id+"?short-details";
+            await axios
+                .get(short_details_url)
+                .then((rsp) => {
+                    console.log(rsp);
+                    this.jouralModalLoader = false;
+                    this.shortDetailsContent = rsp;
+                    this.journalModalTitleLabel = this.entry_type +'#'+ this.journal_code;
+                })
+                .catch((err) => {
+                    console.log(err);
+                });
+        },
     },
     mounted() {
         

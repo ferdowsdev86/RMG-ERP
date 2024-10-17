@@ -6,31 +6,31 @@
                     <div class="col-sm-9 report-top-section">
                         <div class="row">
                             <div class="col-sm-3">
-                                <button class="btn btn-sm w-100p" :class="fields.unit.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('unit', 'click')" @mouseover="openNav('unit', 'mouseover')" @mouseleave="openNav('unit', 'mouseleave')">Unit</button> 
+                                <button class="btn btn-sm w-100p" :class="fields.unit.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('unit', 'click')" @mouseover="openNav('unit', 'mouseover')" @mouseleave="openNav('unit', 'mouseleave')">Unit</button>
                             </div>
                             <div class="col-sm-9 input-col">
                                 <div id="unitShow" class="sidepanel">
-                                  
+
                                     <div class="row">
                                         <div class="col p-0 pr-1" v-for="(unit, key) in attributes.unitList" v-if="showAttributes.unit.show">
                                           <div class="custom-control custom-checkbox custom-checkbox-color-check text-left">
-                                            <input type="checkbox" class="custom-control-input bg-primary unit" :id="'unit-'+key" v-model="fields.unit" :value="key">
+                                            <input type="checkbox" class="custom-control-input bg-primary unit" :id="'unit-'+key" v-model="fields.unit" @change="checkUnitMultiple()" :value="key">
                                             <label class="custom-control-label" :for="'unit-'+key"> <p>{{ unit }}</p></label>
                                           </div>
                                         </div>
-                                        
+
                                     </div>
                                 </div>
                             </div>
-                                 
+
                         </div>
-                        <div class="row mt-0" v-if="fields.report_type != 'line-wise-summary'">
+                        <div class="row mt-0" v-if="!['operator-skill-summary','line-wise-summary'].includes(fields.report_type)">
                             <div class="col-sm-3">
-                                <button class="btn btn-sm w-100p" :class="fields.location.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('location', 'click')" @mouseover="openNav('location', 'mouseover')" @mouseleave="openNav('location', 'mouseleave')">location</button> 
+                                <button class="btn btn-sm w-100p" :class="fields.location.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('location', 'click')" @mouseover="openNav('location', 'mouseover')" @mouseleave="openNav('location', 'mouseleave')">location</button>
                             </div>
                             <div class="col-sm-9 input-col">
                                 <div id="locationShow" class="sidepanel">
-                                  
+
                                     <div class="row">
                                         <div class="col p-0 pr-1" v-for="(location, key) in attributes.locationList" v-if="showAttributes.location.show">
                                           <div class="custom-control custom-checkbox custom-checkbox-color-check text-left">
@@ -38,15 +38,15 @@
                                             <label class="custom-control-label" :for="'location-'+key"> <p>{{ location }}</p></label>
                                           </div>
                                         </div>
-                                        
+
                                     </div>
                                 </div>
                             </div>
-                                 
+
                         </div>
-                        <div class="row mt-0" v-if="fields.report_type != 'line-wise-summary'">
+                        <div class="row mt-0" v-if="!['operator-skill-summary','line-wise-summary'].includes(fields.report_type)">
                             <div class="col-sm-3">
-                                <button class="btn btn-sm w-100p" :class="fields.otnonot.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('ot', 'click')" @mouseover="openNav('ot', 'mouseover')" @mouseleave="openNav('ot', 'mouseleave')">OT Status</button> 
+                                <button class="btn btn-sm w-100p" :class="fields.otnonot.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('ot', 'click')" @mouseover="openNav('ot', 'mouseover')" @mouseleave="openNav('ot', 'mouseleave')">OT Status</button>
                             </div>
                             <div class="col-sm-9 input-col">
                                 <div id="otShow" class="sidepanel" v-if="showAttributes.ot.show">
@@ -66,12 +66,12 @@
                                     </div>
                                 </div>
                             </div>
-                                 
+
                         </div>
-                        
-                        <div class="row mt-0" v-if="fields.report_type != 'line-wise-summary'" >
+
+                        <div class="row mt-0" v-if="!['operator-skill-summary','line-wise-summary'].includes(fields.report_type)" >
                             <div class="col-sm-3">
-                                <button class="btn btn-sm w-100p" :class="fields.emp_type.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('empType', 'click')" @mouseover="openNav('empType', 'mouseover')" @mouseleave="openNav('empType', 'mouseleave')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Employee Type">Emp. Type</button> 
+                                <button class="btn btn-sm w-100p" :class="fields.emp_type.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('empType', 'click')" @mouseover="openNav('empType', 'mouseover')" @mouseleave="openNav('empType', 'mouseleave')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Employee Type">Emp. Type</button>
                             </div>
                             <div class="col-sm-9 input-col">
                                 <div id="empTypeShow" class="sidepanel" v-if="showAttributes.empType.show">
@@ -82,15 +82,15 @@
                                             <label class="custom-control-label" :for="'emptype-'+key"> {{ emptype }}</label>
                                           </div>
                                         </div>
-                                        
+
                                     </div>
                                 </div>
                             </div>
-                                 
+
                         </div>
-                        <div class="row mt-0" v-if="fields.report_type != 'line-wise-summary'" >
+                        <div class="row mt-0" v-if="!['operator-skill-summary','line-wise-summary'].includes(fields.report_type)" >
                             <div class="col-sm-3">
-                                <button class="btn btn-sm w-100p" :class="fields.emp_status.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('empSta', 'click')" @mouseover="openNav('empSta', 'mouseover')" @mouseleave="openNav('empSta', 'mouseleave')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Employee Status">Emp. Status</button> 
+                                <button class="btn btn-sm w-100p" :class="fields.emp_status.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('empSta', 'click')" @mouseover="openNav('empSta', 'mouseover')" @mouseleave="openNav('empSta', 'mouseleave')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Employee Status">Emp. Status</button>
                             </div>
                             <div class="col-sm-9 input-col">
                                 <div id="empStaShow" class="sidepanel" v-if="showAttributes.empSta.show">
@@ -101,16 +101,16 @@
                                             <label class="custom-control-label" :for="'empstatus-'+key"> {{ empstatus }}</label>
                                           </div>
                                         </div>
-                                        
+
                                     </div>
                                 </div>
                             </div>
-                                 
+
                         </div>
-                        
-                        <div class="row mt-0" v-if="fields.report_type != 'line-wise-summary'"  >
+
+                        <div class="row mt-0" v-if="!['operator-skill-summary','line-wise-summary'].includes(fields.report_type)"  >
                             <div class="col-sm-3">
-                                <button class="btn btn-sm w-100p" :class="fields.department.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('depart', 'click')" @mouseover="openNav('depart', 'mouseover')" @mouseleave="openNav('depart', 'mouseleave')">Department</button> 
+                                <button class="btn btn-sm w-100p" :class="fields.department.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('depart', 'click')" @mouseover="openNav('depart', 'mouseover')" @mouseleave="openNav('depart', 'mouseleave')">Department</button>
                             </div>
                             <div class="col-sm-9">
                                 <div class="row w-100">
@@ -130,11 +130,11 @@
                                     </div>
                                 </div>
                             </div>
-                                 
+
                         </div>
-                        <div class="row mt-0" v-if="fields.report_type != 'line-wise-summary'" >
+                        <div class="row mt-0" v-if="!['operator-skill-summary','line-wise-summary'].includes(fields.report_type)" >
                             <div class="col-sm-3">
-                                <button class="btn btn-sm w-100p" :class="fields.section.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('section', 'click')" @mouseover="openNav('section', 'mouseover')" @mouseleave="openNav('section', 'mouseleave')">Section</button> 
+                                <button class="btn btn-sm w-100p" :class="fields.section.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('section', 'click')" @mouseover="openNav('section', 'mouseover')" @mouseleave="openNav('section', 'mouseleave')">Section</button>
                             </div>
                             <div class="col-sm-9">
                                 <div class="row w-100">
@@ -154,12 +154,12 @@
                                     </div>
                                 </div>
                             </div>
-                                 
+
                         </div>
-                      
-                        <div class="row mt-0" v-if="fields.report_type == 'line-wise-summary'" >
+
+                        <div class="row mt-0" v-if="!['operator-skill-summary','line-wise-summary'].includes(fields.report_type)" >
                             <div class="col-sm-3">
-                                <button class="btn btn-sm w-100p" :class="fields.designation.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('designation', 'click')" @mouseover="openNav('designation', 'mouseover')" @mouseleave="openNav('designation', 'mouseleave')">Designation</button> 
+                                <button class="btn btn-sm w-100p" :class="fields.designation.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('designation', 'click')" @mouseover="openNav('designation', 'mouseover')" @mouseleave="openNav('designation', 'mouseleave')">Designation</button>
                             </div>
                             <div class="col-sm-9">
                                 <div id="designationShow" class="sidepanel z-index-1 w-100" v-if="showAttributes.designation.show">
@@ -176,7 +176,7 @@
                                                 <label for="designation"> Designation </label>
                                             </div>
                                         </div>
-                                    
+
                                         <div class="col" v-if="showAttributes.desigConShow">
                                             <div class="row" v-if="fields.report_type != 'line-wise-summary'">
                                                 <div class="col-sm-4 p-0" >
@@ -208,12 +208,12 @@
                                     </div>
                                 </div>
                             </div>
-                                 
+
                         </div>
 
                         <div class="row mt-0"  v-if="fields.report_type == 'line-wise-summary'">
                             <div class="col-sm-3">
-                                <button class="btn btn-sm w-100p" :class="fields.operation.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('operation', 'click')" @mouseover="openNav('operation', 'mouseover')" @mouseleave="openNav('operation', 'mouseleave')">Operation</button> 
+                                <button class="btn btn-sm w-100p" :class="fields.operation.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('operation', 'click')" @mouseover="openNav('operation', 'mouseover')" @mouseleave="openNav('operation', 'mouseleave')">Operation</button>
                             </div>
                             <div class="col-sm-9">
                                 <div class="row w-100">
@@ -233,12 +233,12 @@
                                     </div>
                                 </div>
                             </div>
-                                 
+
                         </div>
-                       
-                        <div class="row p-0 mt-0" v-if="fields.report_type != 'line-wise-summary'">
+
+                        <div class="row p-0 mt-0" v-if="!['operator-skill-summary','line-wise-summary'].includes(fields.report_type)">
                             <div class="col-sm-3">
-                                <button class="btn btn-sm w-100p" :class="fields.max_len !== null?'btn-outline-success':'btn-outline-primary'" @click="openNav('sol', 'click')" @mouseover="openNav('sol', 'mouseover')" @mouseleave="openNav('sol', 'mouseleave')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Employee Service Length">Service Len.</button> 
+                                <button class="btn btn-sm w-100p" :class="fields.max_len !== null?'btn-outline-success':'btn-outline-primary'" @click="openNav('sol', 'click')" @mouseover="openNav('sol', 'mouseover')" @mouseleave="openNav('sol', 'mouseleave')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Employee Service Length">Service Len.</button>
                             </div>
                             <div class="col-sm-9 input-col">
                                 <div id="solShow" class="sidepanel" v-if="showAttributes.sol.show">
@@ -248,10 +248,10 @@
                                                 <input type="number" id="min_len" v-model="fields.min_len" placeholder="Min Service Length" min="0" autocomplete="off" class="min_len form-control">
                                                 <label for="min_len">Min</label>
                                             </div>
-                                        </div> 
+                                        </div>
                                         <div class="col-1 p-0" style="line-height: 35px;">
                                             <div class="c1DHiF text-center">-</div>
-                                        </div> 
+                                        </div>
                                         <div class="col-6 pl-0">
                                             <div class="form-group has-float-label">
                                                 <input type="number" id="max_len" v-model="fields.max_len" placeholder="Max Service Length" min="0" autocomplete="off" class="report_date max_len form-control">
@@ -261,25 +261,25 @@
                                     </div>
                                 </div>
                             </div>
-                                 
+
                         </div>
-                        <div class="row p-0 mt-0" v-if="fields.report_type != 'line-wise-summary'">
+                        <div class="row p-0 mt-0" v-if="!['operator-skill-summary','line-wise-summary'].includes(fields.report_type)">
                             <div class="col-sm-3">
-                                <button class="btn btn-sm btn-outline-primary w-100p" @click="openNav('doj', 'click')" @mouseover="openNav('doj', 'mouseover')" @mouseleave="openNav('doj', 'mouseleave')">Date Of Join</button> 
+                                <button class="btn btn-sm btn-outline-primary w-100p" @click="openNav('doj', 'click')" @mouseover="openNav('doj', 'mouseover')" @mouseleave="openNav('doj', 'mouseleave')">Date Of Join</button>
                             </div>
                             <div class="col-sm-9 input-col">
                                 <div id="dojShow" class="sidepanel" v-if="showAttributes.doj.show">
                                     <div class="row">
                                         <div class="col-5 pr-0">
                                             <div class="form-group has-float-label">
-                                                <input type="month" id="from_doj" v-model="fields.from_doj" 
+                                                <input type="month" id="from_doj" v-model="fields.from_doj"
                                                 :max="attributes.yearMonth" placeholder="From DOJ" required="required"  autocomplete="off" class="report_date from_doj form-control">
                                                 <label for="from_doj">From</label>
                                             </div>
-                                        </div> 
+                                        </div>
                                         <div class="col-1 p-0" style="line-height: 35px;">
                                             <div class="c1DHiF text-center">-</div>
-                                        </div> 
+                                        </div>
                                         <div class="col-6 pl-0">
                                             <div class="form-group has-float-label">
                                                 <input type="month" id="to_doj" v-model="fields.to_doj" placeholder="Max Salary" required="required"  :max="attributes.yearMonth" autocomplete="off" class="report_date to_doj form-control">
@@ -289,7 +289,7 @@
                                     </div>
                                 </div>
                             </div>
-                                 
+
                         </div>
 
                     </div>
@@ -299,6 +299,31 @@
                               </v-select>
                             <label for="to_designation">Report Type </label>
                         </div>
+                        <div class="form-group has-float-label select-search-group capitalize"  v-if="['operator-skill-summary'].includes(fields.report_type)">
+                            <v-select v-model="fields.floor_ids" id="floor" multiple :options="floors" label="hr_floor_name" :reduce="fl => fl.hr_floor_id" placeholder="Select Please...">
+                              </v-select>
+                            <label for="floor">Floor</label>
+                        </div>
+                         <!-- Start :: Order Select Box -->
+                         <div
+                                class="form-group has-float-label select-search-group"
+                                 v-if="['day-efficiency'].includes(fields.report_type)"
+                            >
+                                <v-select
+                                    @search="onSearchOrder"
+                                    v-model="fields.order_id"
+                                    :options="orders"
+                                    label="order_code"
+                                    :reduce="(order) => order.order_id"
+                                    placeholder="Choose Order..."
+                                >
+                                    <template slot="no-options">
+                                        Type to search Order No. ...
+                                    </template>
+                                </v-select>
+                                <label for="order">Order</label>
+                            </div>
+                            <!-- End :: Order Select Box -->
                         <div class="row" id="range-form" v-if="fields.report_type == 'day-efficiency'">
                             <div class="col">
                                 <div class="form-group has-float-label">
@@ -333,21 +358,21 @@
                             <hr>
                             <div class="column_section" v-if="columnSection">
                                 <div class="form-group mb-2">
-                                    <label for="" class="m-0 fwb"><h5>Available Column </h5></label> 
-                                    <hr class="mt-2"> 
+                                    <label for="" class="m-0 fwb"><h5>Available Column </h5></label>
+                                    <hr class="mt-2">
                                     <div class="column_section_content" id="column-section">
                                         <div class="custom-control custom-checkbox custom-checkbox-color-check " v-for="column in availableColumn">
-                                            <input type="checkbox" v-model="fields.columns" :value="column" :id="'top-'+column.sl" checked="checked" class="custom-control-input bg-primary sta"> 
+                                            <input type="checkbox" v-model="fields.columns" :value="column" :id="'top-'+column.sl" checked="checked" class="custom-control-input bg-primary sta">
                                             <label :for="'top-'+column.sl" class="custom-control-label capitalize" v-html="columnName(column)"></label>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                        
+
                     </div>
                 </div>
-                
+
                 <div class="row ">
                     <div class="col">
                         <div class="form-group text-center pull-right">
@@ -355,7 +380,7 @@
                         </div>
                     </div>
                 </div>
-                
+
             </div>
         </div>
         <div class="report-section" id="report-section-container">
@@ -408,7 +433,7 @@
                     sol:{'show':false},
                     doj:{'show':false},
                     eoj:{'show':false},
-                    
+
                     desigConShow: true,
                     designationToShow: false,
                 },
@@ -436,15 +461,20 @@
                     max_len: null,
                     designation_condition: '=',
                     operation:[],
+                    floor_ids:[],
+                    order_id:null
                 },
                 getSection:[],
                 getOperation:[],
                 getDesignation:[],
+                orders:[],
+                delayTimeout:null,
 
                 availableColumn:[{'sl':1,'name':'unit'},{'sl':2,'name':'location'},{'sl':3,'name':'id'},{'sl':4,'name':'name'},{'sl':5,'name':'employee_type'},{'sl':6,'name':'gender'},{'sl':7,'name':'phone'},{'sl':8,'name':'designation'},{'sl':9,'name':'department'},{'sl':10,'name':'section'},{'sl':11,'name':'sub_section'},{'sl':12,'name':'doj'},{'sl':13,'name':'ot_nonot'},{'sl':14,'name':'service_length'},{'sl':15,'name':'grade_name'},{'sl':16,'name':'floor'},{'sl':17,'name':'line'},{'sl':18,'name':'salary'},{'sl':19,'name':'basic'},{'sl':20,'name':'nid'},{'sl':22,'name':'shift'},{'sl':23,'name':'last_education'},{'sl':32,'name':'rfid'},{'sl':33,'name':'as_status_date'},{'sl':34,'name':'last_increment'},{'sl':35,'name':'last_update'}],
-                
+
                 desigCondition:[{'label':'=', 'name':'='},{'label':'<', 'name':'<'},{'label':'>', 'name':'>'},{'label':'<=', 'name':'<='},{'label':'>=', 'name':'>='},{'label':'-', 'name':'To'}],
-                getType:['skill-matrix', 'line-wise-summary', 'day-efficiency'],
+                getType:['skill-matrix', 'line-wise-summary', 'day-efficiency','operator-skill-summary'],
+                floors:[]
             }
         },
         props:['attributes'],
@@ -460,6 +490,45 @@
             }
         },
         methods:{
+            onSearchOrder(search, loading) {
+                if (search.length) {
+                    clearTimeout(this.delayTimeout);
+                    this.delayTimeout = setTimeout(() => {
+                        loading(true);
+                        axios.get('/merch/search/get-order-search', {
+                            params: {
+                            keyword: search
+                            }
+                        })
+                        .then((response) => {
+                            // console.log(response);
+                            this.orders = response.data;
+                        })
+                        .catch((error) => {
+                            console.log(error);
+                            this.errors = true;
+                        })
+                        .finally(() => {
+                            loading(false);
+                        });
+                    }, 1000);
+                }
+            },
+            checkUnitMultiple()
+            {
+                if(this.fields.report_type === 'operator-skill-summary')
+                {
+                    this.floors = [];
+                    if(this.fields.unit.length > 1)
+                    {
+                        this.fields.unit.shift();
+                        this.floors =  this.attributes.unit_wise_floors[parseInt(this.fields.unit[0])];
+                    }else if(this.fields.unit.length === 1)
+                    {
+                        this.floors =  this.attributes.unit_wise_floors[parseInt(this.fields.unit[0])];
+                    }
+                }
+            },
             setFromDate() {
                 if (this.fields.from_date) {
                     this.fields.to_date = this.fields.from_date;
@@ -553,7 +622,7 @@
                 }else{
                     this.getDesignation = this.attributes.designation;
                 }
-                
+
             },
             desigCondiChange(){
                 this.showAttributes.designationToShow = false;
@@ -563,14 +632,40 @@
 
             },
             filter(){
-                let data = $.param(this.fields);
-                this.$router.push({ name: 'report', params: { report_type: data } });
+                let flag = false;
+                if(this.fields.report_type === 'operator-skill-summary')
+                {
+                    if(this.fields.unit.length === 0)
+                    {
+                        flag = true;
+                        $.notify('Unit is required','error');
+                    }
+                }
+                if(this.fields.report_type === 'day-efficiency')
+                {
+                    if(!this.fields.from_date && !this.fields.to_date)
+                    {
+                        flag = true;
+                        $.notify('From date and To date is required','error');
+                    }
+                }
+                if(!flag)
+                {
+                    let data = $.param(this.fields);
+                    this.$router.push({ name: 'report', params: { report_type: data } });
+                }
+
             },
             reportChange(){
                 let type = this.fields.report_type;
                 this.columnSection = true;
                 if(type === 'line-wise-summary'){
                     this.columnSection = false;
+                }
+                if(this.fields.report_type === 'operator-skill-summary')
+                {
+                    this.fields.unit = [];
+                    this.floors = [];
                 }
             },
             employeeType(){

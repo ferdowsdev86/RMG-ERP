@@ -6,6 +6,7 @@ use App\Exports\Hr\SalarySheetExport;
 use App\Http\Controllers\Controller;
 use App\Models\Hr\Benefits;
 use App\Models\Hr\Line;
+use App\Models\Hr\ProcessGrade;
 use App\Models\Merch\FactoryCapacity;
 use App\Repository\Hr\EmployeeRepository;
 use App\Repository\Hr\SalaryRepository;
@@ -13,6 +14,7 @@ use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use DB, Excel, DateInterval, DatePeriod;
 use Illuminate\Http\Request;
+use SebastianBergmann\CodeCoverage\Report\Xml\Totals;
 
 class ReportBuilderController extends Controller
 {
@@ -27,7 +29,7 @@ class ReportBuilderController extends Controller
     public function index(Request $request)
     {
         $data['input'] = $request->all();
-        $data['unitList']  = collect(unit_authorization_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+        $data['unitList']  = collect(unit_authorization_by_id())->where('hr_unit_id','<>',5)->pluck('hr_unit_short_name', 'hr_unit_id');
         $data['locationList']  = collect(location_by_id())->whereIn('hr_location_id', auth()->user()->location_permissions())->pluck('hr_location_short_name', 'hr_location_id');
         $data['areaList']  = collect(area_by_id())->pluck('hr_area_name', 'hr_area_id');
         $data['empType']  = collect(emp_type_by_id())->pluck('hr_emp_type_name', 'emp_type_id');
@@ -38,6 +40,7 @@ class ReportBuilderController extends Controller
         $data['section']  = collect(section_by_id())->values();
         $data['empStatus']  = ['1'=>'Active', '6'=>'Maternity', '2'=>'Resign', '5'=>'Left'];
         $data['reportType'] = ['employee'=>'Employees'];
+        $data['unit_wise_floors'] = DB::table('hr_floor')->select('hr_floor_id','hr_floor_unit_id','hr_floor_name')->where([['hr_floor_status',1],['hr_floor_unit_id','<>',5]])->orderBy('hr_floor_id','asc')->get()->groupBy('hr_floor_unit_id');
 
         return view('machine_inventory.reports.skill_max.index', compact('data'));
     }
@@ -57,7 +60,7 @@ class ReportBuilderController extends Controller
         if(!isset($request->emp_status)){
             $input['emp_status'] = [1,6,2,5];
         }
-        
+
         try {
             $getGrade = designation_grade_by_id();
             $getDesignation = designation_by_id();
@@ -70,19 +73,19 @@ class ReportBuilderController extends Controller
             $getSubSection = subSection_by_id();
             $getArea = area_by_id();
             $getEmpType = emp_type_by_id();
-            
+
             if(isset($input['designation']) && count($input['designation']) == 1 && isset($input['designation_condition'])){
-                
+
                 $dGradeSequence = $getDesignation[$input['designation'][0]]['grade_sequence']??0;
                 $input['designation_sequence'] = $dGradeSequence;
 
                 if($input['designation_condition'] == '-' && isset($input['to_designation'])){
-                    
+
                     $toDGradeSequence = $getDesignation[$input['to_designation']]['grade_sequence']??0;
                     $input['to_designation_sequence'] = $toDGradeSequence;
                 }
             }
-            
+
             $query = DB::table('hr_as_basic_info as b')
                 ->select('b.as_id', 'b.associate_id as id', 'b.as_name as name', 'b.as_status AS emp_status', 'b.as_status_date', 'b.as_ot AS ot_status', 'b.as_gender as gender', 'b.as_pic', 'b.as_emp_type_id', 'b.as_designation_id', 'b.as_department_id', 'b.as_section_id', 'b.as_subsection_id', 'b.as_oracle_code', 'b.as_doj', 'b.as_line_id', 'b.as_floor_id', 'b.temp_id', 'b.as_oracle_sl', 'b.as_area_id', 'b.as_unit_id', 'b.as_location', 'b.as_rfid_code as rfid', 'b.as_shift_id as shift', 'b.as_contact as phone', 'b.shift_roaster_status as roster_status', 'sm.id as sm_id', 'sm.noom as t_machine_operate', 'sm.noop as total_process', 'sm.line_no as line', 'sm.last_update_date as last_update', 'sm.average_efficiency', 'sm.proposed_increment', 'sm.proposed_gross_salary', 'sm.proposed_grade_id')
                 ->whereIn('b.as_unit_id', $input['unit'])
@@ -103,7 +106,7 @@ class ReportBuilderController extends Controller
             {
 
                 $result['designationForReport'] = DB::table('hr_designation')->whereIn('hr_designation_id', [298,374,398,414])->pluck('hr_designation_name','hr_designation_id');
-            
+
                 //For Line Wise
                 $lineWiseAllData = DB::table('mbm_ie.skill_matrix_master as m')
                                               ->select('m.*','hu.hr_unit_short_name')
@@ -111,9 +114,9 @@ class ReportBuilderController extends Controller
                                               ->whereIn('unit_id',$input['unit'])
                                               ->whereIn('designation_id', [298,374,398,414])
                                               ->get();
-                                          
+
                 $result['lineWiseAllData'] = collect($lineWiseAllData)->map(function($q) use ($lineWiseAllData)
-                                    { 
+                                    {
                                     $q->total_person = collect($lineWiseAllData)->where('line_no',$q->line_no)->where('designation_id',$q->designation_id)->count();
                                     $q->total_average_sum = collect($lineWiseAllData)->where('line_no',$q->line_no)->where('designation_id',$q->designation_id)->sum('average_efficiency');
                                     $q->average = number_format((float)($q->total_average_sum/$q->total_person), 2, '.', '');
@@ -122,7 +125,7 @@ class ReportBuilderController extends Controller
                                      ->map(function ($designation) {
                                          return $designation->groupBy('designation_id');
                                      });
-                                
+
                 //For Designation and operation Wise
                 $designationWiseAllData = DB::table('mbm_ie.skill_matrix_master as sm')
                                         ->leftJoin("mbm_ie.skill_matrix_details as smd", "sm.id", "=", "smd.master_id")
@@ -141,9 +144,9 @@ class ReportBuilderController extends Controller
                                         ->get();
 
                 $result['filterEmployeeData'] = $designationWiseAllData;
-                
+
                 $result['designationWiseAllData'] = collect($designationWiseAllData)->map(function($q) use ($designationWiseAllData)
-                { 
+                {
                 $q->total_person = collect($designationWiseAllData)->where('line_no',$q->line_no)->where('operation_id',$q->operation_id)->count();
                 $q->total_average_sum = collect($designationWiseAllData)->where('line_no',$q->line_no)->where('operation_id',$q->operation_id)->sum('average_efficiency');
                 $q->average = number_format((float)($q->total_average_sum/$q->total_person), 2, '.', '');
@@ -152,15 +155,27 @@ class ReportBuilderController extends Controller
                  ->map(function ($operation) {
                      return $operation->groupBy('operation_name');
                  });
-            
-             
+
+
                $result['lineWiseReportUnit'] = $request->unit;
                $result['lineWiseReportDesignation'] = $request->designation;
                $result['lineWiseReportOperation'] = $request->operation;
                $result['totalEmployees'] = collect($lineWiseAllData)->count();
                 $getData =[];
-            }
-            else
+            }elseif ($input['report_type'] == 'operator-skill-summary') {
+                $data = $this->operator_skill_summary_report($input);
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                // $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                // if (isset($input['export']) && $input['export'] == 'excel') {
+                //     $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                //     $filename .= '.xlsx';
+                //     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                // }
+                return response()->json($result);
+            }else
             {
                 $skillDetails = DB::table('mbm_ie.skill_matrix_details')
                     ->select('master_id', 'machine_id', 'operation_id', 'assemble', 'cycle1', 'cycle2', 'cycle3', 'cycle4', 'cycle5', 'average_cycle', 'efficiency_level', 'earn_point', 'remarks')
@@ -169,7 +184,7 @@ class ReportBuilderController extends Controller
                     ->map(function($s){
                         return collect($s)->keyBy('operation_id');
                     });
-                
+
                 $getBenefit = DB::table('hr_benefits')
                     ->select('ben_as_id', 'ben_current_salary', 'ben_basic', DB::raw('ben_food+ben_medical+ben_transport as ben_other_benefit'))
                     ->get()
@@ -179,7 +194,7 @@ class ReportBuilderController extends Controller
                 $educationDegree = DB::table('hr_education_degree_title')
                 ->select('education_degree_title', 'id')
                 ->pluck('education_degree_title', 'id');
-                
+
                 $educations = DB::table('hr_education AS e')
                     ->select('education_degree_id_1', 'education_as_id')
                     ->orderBy('education_passing_year', 'desc')
@@ -235,7 +250,7 @@ class ReportBuilderController extends Controller
                     }elseif($q->as_unit_id == 8){
                         $unitSequence = 2;
                     }
-                    
+
                     $q->unit_sequence = $unitSequence;
                     $q->ot_nonot = ($q->ot_status == 1?'OT':'Non-OT');
                     $q->doj = date('Y-m-d', strtotime($q->as_doj));
@@ -249,14 +264,14 @@ class ReportBuilderController extends Controller
                     // $q->line = $getLine[$q->as_line_id]['hr_line_name']??'';
                     $q->floor = $getFloor[$q->as_floor_id]['hr_floor_name']??'';
                     $q->employee_type = $getEmpType[$q->as_emp_type_id]['hr_emp_type_name']??'';
-                    
+
                     $q->serial = $q->as_oracle_sl.$q->temp_id;
                     $doj = date('Y-m-d', strtotime($q->as_doj));
                     $q->service_length = Carbon::createFromFormat('Y-m-d', $doj)->diff(Carbon::now())->format('%y years, %m months, %d days');
                     $q->service_count = Carbon::createFromFormat('Y-m-d', $doj)->diff(Carbon::now())->format('%y.%M%D');
                     $q->grade_sequence = $gradeSequence;
                     $q->grade_name = $gradeName;
-                    
+
                     $q->bank_no = $benefit->bank_no??'';
                     $q->bank_name = $benefit->bank_name??'';
                     $q->cash_payable = $benefit->ben_cash_amount??0;
@@ -282,26 +297,26 @@ class ReportBuilderController extends Controller
                     $q->last_increment = isset($increments[$q->id])?$increments[$q->id]:0;
 
                     return $q;
-                    
-                    
+
+
                 })->all();
                 // dd($employees);
                 $getData = collect(array_filter($employees))->sortByDesc(function ($d) {
                     return ($d->grade_sequence.$d->salary);
                 })->values();
-                
+
                 $getData = $this->getEmployeeByFilterAll($input, $getData);
                 $result['totalEmployees'] = collect($getData)->count();
             }
-            
+
 
             $urldata = http_build_query($input) . "\n";
             $input['columns'] = collect($input['columns'])->sortBy('sl');
 
             $result['data'] = $input['report_type'] == 'day-efficiency'
-                            ? $this->dayEfficiencyData($input) 
+                            ? $this->dayEfficiencyData($input)
                             : $getData;
-            
+
             $result['totalSalary'] = collect($getData)->sum('salary');
             $result['input'] = $input;
             $result['url_data'] = url("/ie/reports/builder-data?$urldata&export=excel");
@@ -315,7 +330,7 @@ class ReportBuilderController extends Controller
             $result['section']     = $getSection;
             $result['subSection']  = $getSubSection;
             $result['area']        = $getArea;
-            
+
             if(in_array($input['report_type'], ['skill-matrix'])){
                 $result['addColumnInfo'] = DB::table('mbm_ie.operation_list')->pluck('operation_name', 'id');
                 $result['addColumnSummary'] = ['average_efficiency', 'present_work', 'total_process', 't_machine_operate', 'proposed_designation', 'proposed_increment', 'proposed_increment_percent', 'proposed_gross_salary', 'remark'];
@@ -323,7 +338,7 @@ class ReportBuilderController extends Controller
                 $result['columnOprCount'] = count($result['addColumnInfo']);
                 $result['columnSumCount'] = count($result['addColumnSummary']);
             }
-            
+
             if(isset($input['export']) && $input['export'] == 'excel'){
 
                 $filename = $input['report_type'].' Report - ';
@@ -337,11 +352,11 @@ class ReportBuilderController extends Controller
             $result['message'] = $e->getMessage();
             return response()->json($result);
         }
-        
+
     }
 
     private function dayEfficiencyData($fields)
-    {   
+    {
         $startOfTheMonth = Carbon::parse($fields['from_date'])->startOfMonth()->format('Y-m-d');
         $endOfTheMonth = Carbon::parse($fields['from_date'])->endOfMonth()->format('Y-m-d');
         $month = date('m',strtotime($startOfTheMonth));
@@ -349,7 +364,7 @@ class ReportBuilderController extends Controller
 
         // Find cpm
         $cpm = FactoryCapacity::select('cpm')->where('hr_unit_id', (int)$fields['unit'])->where('month', $month)->where('year', $year)->first()->cpm;
-         
+
         // $capacity_reservation = DB::table('mr_capacity_reservation')->where([['hr_unit_id',(int)$fields['unit']],['res_month',$month],['res_year',$year]])->first();
         // $unit_cm = $capacity_reservation && isset($capacity_reservation->cpm) ? $capacity_reservation->cpm : 0;
 
@@ -402,6 +417,9 @@ class ReportBuilderController extends Controller
             ->where('d.prod_qty', '>', '0')
             // ->where('d.prod_unit_id', (int)$fields['unit'])
             ->where('a.hr_unit_id', (int)$fields['unit'])
+            ->when(isset($fields['order_id']) && !empty($fields['order_id']),function($q) use ($fields){
+                $q->where('d.order_id',$fields['order_id']);
+            })
             // ->where('a.production_date', $fields['from_date'])
             ->whereBetween('d.prod_date', [$fields['from_date'], $fields['to_date']])
             // ->orderByRaw('CAST(c.hr_line_name AS UNSIGNED) ASC')
@@ -412,7 +430,7 @@ class ReportBuilderController extends Controller
             // dd($query);
         // dd(DB::getQueryLog());
         $lineWiseGrp = $query->groupBy('hr_line_name');
-        
+
         $avg_production_smv = [];
         $production_smv_total = [];
         $count = [];
@@ -436,7 +454,7 @@ class ReportBuilderController extends Controller
         }
         // dd($production_smv_total, $count, $avg_production_smv);
 
-        // WIP Calculation        
+        // WIP Calculation
         $poIds = $query->pluck('po_id')->unique();
         // DB::enableQueryLog();
         $totalProductionsLineNStatusWise = DB::table('daily_productions as dp')
@@ -485,7 +503,7 @@ class ReportBuilderController extends Controller
 
         // dd($wips);
         // end of wip calculation
-        
+
         $count_day = DB::table('daily_productions as dp')
             ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
             // ->join('hr_line as l', 'l.hr_line_id', 'pt.hr_line_id')
@@ -531,7 +549,7 @@ class ReportBuilderController extends Controller
                         $d['man_hrs'] = isset($r[0]->man_hrs) ? unserialize($r[0]->man_hrs) : null;
                         $d['total_man_power'] = $r[0]->mo + $r[0]->helper + $r[0]->iron_man;
                         $calcResMin = collect($d['man_hrs'])->sum('calcResMin')??0;
-                        
+
                         if($calcResMin == 0 && $d['total_man_hrs'] > 0){
                             $d['day_working_hour'] = isset($d['total_man_power']) && $d['total_man_power'] > 0 ? ($d['total_man_hrs'] / $d['total_man_power']) : 0;
                         } else {
@@ -572,7 +590,7 @@ class ReportBuilderController extends Controller
                             // $production_smv += $s_item[0]->production_smv;
                         }
                         $d['avg_production_smv'] = $production_smv / $count ?? 0;
-                        
+
                         // if ($d['hr_line_name'] == '1') {
                         //     dd($d['avg_production_smv']);
                         // }
@@ -582,11 +600,11 @@ class ReportBuilderController extends Controller
                         } else {
                             $d['efficiency_percentage'] = (collect($d['man_hrs'])->sum('calcResMin') / 60) != 0 ? ((((float)$d['out_d_p_prod_qty'] * (float)$avg_production_smv[$d['hr_line_name']]) / 60) / (collect($d['man_hrs'])->sum('calcResMin') / 60)) * 100 : 0;
                         }
-                        
+
                         $d['cpm'] = $cpm;
                         $d['line_cost_as_per_cpm'] = number_format(($d['total_man_hrs'] ?? 0) * 60 * $cpm, 2, '.', '');
 
-                        
+
                         // dd($d);
                         // $d['line_cost_as_per_cpm'] =  ($r[0]->production_smv != 0 && $r[0]->production_smv != null && $r[0]->production_smv != '') ? (($r[0]->cm / $r[0]->production_smv) * (collect($d['man_hrs'])->sum('calcResMin') / 60) * 60) : 0;
                         if (isset($r[0]->po_id) && $r[0]->po_id != '') {
@@ -603,7 +621,7 @@ class ReportBuilderController extends Controller
                     })->values();
                     return $a;
                 })->values();
-                return $b;    
+                return $b;
             })->values();
             return $q;
         })->values();
@@ -631,7 +649,7 @@ class ReportBuilderController extends Controller
     public function getEmployeeByFilterAll($input, $dataRow)
     {
         $input['unit'] = collect($input['unit'])->filter()->toArray();
-        
+
         $collection = collect($dataRow);
         if(isset($input['employee']) && $input['employee'] != null && $input['report_format'] == 0){
             $collection = collect($collection)->where('as_id', 'LIKE', '%'.$input['employee'] .'%');
@@ -675,7 +693,7 @@ class ReportBuilderController extends Controller
         if(isset($input['max_len']) && $input['max_len'] != null){
             $collection = collect($collection)->where('service_length', '<=', $input['max_len']);
         }
-        
+
         if(isset($input['from_doj']) && $input['from_doj'] != null){
             $collection = collect($collection)->where('doj', '>=', date('Y-m-d', strtotime($input['from_doj'].'-01')));
         }
@@ -689,7 +707,7 @@ class ReportBuilderController extends Controller
         if(!empty(array_intersect([2,5], $input['emp_status'])) && isset($input['to_eoj']) && $input['to_eoj'] != null){
             $collection = collect($collection)->whereNotIn('as_status', [1,6])->where('as_status_date', '<=', $input['to_eoj'].'-31');
         }
-        
+
         if(isset($input['selected'])){
             if($input['selected'] == 'null'){
                 $collection = collect($collection)->whereNull($input['report_group']);
@@ -700,6 +718,86 @@ class ReportBuilderController extends Controller
 
         return $collection;
     }
-   
+
+    public function operator_skill_summary_report($input)
+    {
+        $unit_id = $input['unit'][0];
+        $floorIds = isset($input['floor_ids']) ? $input['floor_ids'] : [];
+        $floors = count($floorIds) > 0 ? collect(floor_by_id())->where('hr_floor_unit_id',$unit_id)->whereIn('hr_floor_id',$floorIds)->sortBy('hr_floor_id')->all() :  collect(floor_by_id())->where('hr_floor_unit_id',$unit_id)->sortBy('hr_floor_id')->all();
+        $lines = collect(line_by_id())->where('hr_line_unit_id',$unit_id)->sortBy('hr_line_floor_id')->groupBy('hr_line_floor_id')->all();
+        $processGrade = ProcessGrade::selectRaw("id,grade_name,type")->get()->keyBy('id');
+
+        $processGradeOperations = DB::table('mbm_ie.skill_matrix_details as smd')
+        ->join('mbm_ie.skill_matrix_master as sm','smd.master_id','sm.id')
+        ->join('mbm_ie.operation_list as ol','smd.operation_id','ol.id')
+        ->whereIn('smd.pg_id',collect($processGrade)->pluck('id')->all())
+        ->where('sm.unit_id',$unit_id)
+        ->select('smd.pg_id','smd.operation_id','ol.operation_name')
+        ->groupBy('smd.pg_id','smd.operation_id')
+        ->get()->groupBy('pg_id');
+
+        $lineProcessGradeWiseTotalEmployee = DB::table('mbm_ie.skill_matrix_master as m')
+        ->join('hr_line as l', 'm.line_id', 'l.hr_line_id')
+        ->whereIn('m.pg_id', collect($processGrade)->pluck('id')->all())
+        ->selectRaw("m.line_id, m.pg_id, COUNT(m.id) as total,CONCAT_WS('_',m.line_id, m.pg_id) as line_process")
+        ->whereNotNull('m.line_id')
+        ->whereNotNull('m.pg_id')
+        ->where('m.unit_id', $unit_id)
+        ->when(count($floorIds) > 0, function ($q) use ($floorIds) {
+            $q->whereIn('l.hr_line_floor_id', $floorIds);
+        })
+        ->groupBy('m.line_id', 'm.pg_id')
+        ->get()->keyBy('line_process');
+
+        $floorData = [];
+        foreach ($floors as $fkey => $floor) {
+            // Get lines for the current floor
+            $floorLines = $lines[$floor['hr_floor_id']] ?? [];
+
+            // Skip this floor if no lines are found
+            if (count($floorLines) === 0) {
+                continue;
+            }
+
+            // Initialize report data for this floor
+            $floorData[$fkey] = [
+                'name' => $floor['hr_floor_name'],
+                'lines' => [],
+                'process_total' => [],
+                'required_total' => []
+            ];
+
+            foreach ($floorLines as $lkey => $line) {
+                $floorData[$fkey]['lines'][$lkey] = [
+                    'name' => $line['hr_line_name'],
+                    'process_grades' => [],
+                    'total' => 0
+                ];
+
+                foreach ($processGrade as $pkey => $process) {
+                    $lineProcessKey = $line['hr_line_id'] . '_' . $pkey;
+                    $total = $lineProcessGradeWiseTotalEmployee[$lineProcessKey]->total ?? 0;
+
+                    // Store total for the process grade in the current line
+                    $floorData[$fkey]['lines'][$lkey]['process_grades'][$pkey] = $total;
+                    $floorData[$fkey]['lines'][$lkey]['total'] += $total;
+
+                    // Accumulate the total per process at the floor level
+                    $floorData[$fkey]['process_total'][$pkey] = ($floorData[$fkey]['process_total'][$pkey] ?? 0) + $total;
+
+                    // Initialize or update required_total for each process, set to 0 for now
+                    if (!isset($floorData[$fkey]['required_total'][$pkey])) {
+                        $floorData[$fkey]['required_total'][$pkey] = 0;
+                    }
+                }
+            }
+        }
+
+        $data['floor_data'] = $floorData;
+        $data['process_grades'] = collect($processGrade)->values()->sortBy('id');
+        $data['process_grade_operations'] = $processGradeOperations;
+        return $data;
+    }
+
 
 }

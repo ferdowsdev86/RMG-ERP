@@ -42,6 +42,49 @@ class BillingMasterController extends BaseController
         }
     }
 
+    public function get_bank_transactions(Request $e){
+        $data = DB::table('pms.entry_items as ei')
+            ->join('pms.entries as e', 'ei.entry_id', 'e.id')
+            ->join('pms.cost_centres as cc', 'cc.id', 'ei.cost_centre_id')
+            ->select(
+                'ei.amount',
+                'ei.debit_credit',
+                'ei.entry_id',
+                'ei.narration',
+                'e.code',
+                'e.date',
+                'e.source_point',
+                'cc.name as cost_center'
+            )
+            ->where('ei.chart_of_account_id', $e->coa_id)
+            ->get();
+
+        $arr['data'] = [];
+        $total_dr = $total_cr = 0;
+        foreach($data as $ftc){
+            $dr = $ftc->debit_credit == 'D' ? $ftc->amount : 0;
+            $cr = $ftc->debit_credit == 'C' ? $ftc->amount : 0;
+
+            $arr['data'][] = [
+                'debit' => number_format($dr),
+                'credit' => number_format($cr),
+                'entry_id' => $ftc->entry_id,
+                'narration' => $ftc->narration,
+                'code' => $ftc->code,
+                'date' => $ftc->date,
+                'source_point' => $ftc->source_point,
+                'cost_center' => $ftc->cost_center  
+            ];
+
+            $total_dr += $dr;
+            $total_cr += $cr;
+        }
+        
+        $arr['total_dr'] = number_format($total_dr);
+        $arr['total_cr'] = number_format($total_cr);
+        return $arr;
+    }
+
     public function supplier_aging_report_info(Request $e){
         $supplier_id    = $e->supplier_id;
         $today          = date('Y-m-d');
@@ -63,9 +106,9 @@ class BillingMasterController extends BaseController
             ->where('bm.bill_amount', '>', 0)
             ->groupBy('bm.id')
             ->get();
-            
+
         $data['total'] = number_format($data['data']->sum('bill_amount'));
-        
+
         $data['invoice_info'] = DB::table('pms.supplier_payments as bm')
             ->join('pms.purchase_orders as po', 'po.id', 'bm.purchase_order_id')
             ->select(
@@ -128,7 +171,7 @@ class BillingMasterController extends BaseController
             ->whereIn('bm.payment_status', [0, 1])
             ->where('bm.bill_amount', '>', 0)
             ->sum('bm.bill_amount'));
-            
+
         return $data;
     }
 
@@ -170,7 +213,7 @@ class BillingMasterController extends BaseController
         ->whereIn('ss.payment_status', [0, 1])
         ->groupBy('po.hr_unit_id')
         ->get();
-        
+
         // return '
         // 30: '.$_30days.' 00:00:00<br>
         // 60: '.$_60days.' 00:00:00 - '.$_30days1.' 23:59:59<br>
@@ -202,28 +245,7 @@ class BillingMasterController extends BaseController
 
         $data = [];
         $total_due_30 = $total_due_60 = $total_due_90 = $total_due_gt_90 = $total_due = 0;
-        foreach($suppliers as $supplier){
-            // $due_30 = DB::table('pms.billing_master as bm')
-            //     ->whereBetween('bm.bill_date', [$_30days, $today])
-            //     ->where('bm.supplier_id', $supplier->id)
-            //     ->where('bm.paid_amount', 0)
-            //     ->sum('bm.bill_amount');
-            // $due_60 = DB::table('pms.billing_master as bm')
-            //     ->whereBetween('bm.bill_date', [$_60days, $_30days])
-            //     ->where('bm.supplier_id', $supplier->id)
-            //     ->where('bm.paid_amount', 0)
-            //     ->sum('bm.bill_amount');
-            // $due_90 = DB::table('pms.billing_master as bm')
-            //     ->whereBetween('bm.bill_date', [$_90days, $_60days])
-            //     ->where('bm.supplier_id', $supplier->id)
-            //     ->where('bm.paid_amount', 0)
-            //     ->sum('bm.bill_amount');
-            // $due_120 = DB::table('pms.billing_master as bm')
-            //     ->whereDate('bm.bill_date', '<', $_90days)
-            //     ->where('bm.supplier_id', $supplier->id)
-            //     ->where('bm.paid_amount', 0)
-            //     ->sum('bm.bill_amount');
-            
+        foreach($suppliers as $supplier){            
             $total_due_30 += $supplier->due_30;
             $total_due_60 += $supplier->due_60;
             $total_due_90 += $supplier->due_90;
@@ -241,7 +263,7 @@ class BillingMasterController extends BaseController
                 'due_120' => number_format($supplier->due_120),
             ];
         }
-        
+
         $data['suppliers'] = $data;
         $data['total'] = [
             'total_due' => number_format($total_due),
@@ -772,7 +794,7 @@ class BillingMasterController extends BaseController
         }
         if(!$flag)
         {
-            $history = [];
+            $history = $bill->history ? json_encode($bill->history) : [];
             $history[] = (Object)[
                 'status' => '1',
                 'name' => auth()->user()->name.' ('.auth()->user()->associate_id.')',

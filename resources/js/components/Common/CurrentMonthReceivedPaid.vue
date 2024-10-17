@@ -1,6 +1,6 @@
 <template>
     <div>
-        <div class="card border flex-grow-1 m-2" style="width: 350px;">
+        <div class="card border flex-grow-1 m-2" style="width: 340px;">
             <div class="card-header bg-primary">
                 <h5 class="font-weight-bold text-white">{{ currentMonth }} Received VS Paid</h5>
             </div>

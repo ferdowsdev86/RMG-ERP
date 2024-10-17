@@ -7942,7 +7942,7 @@ class ReportBuilderController extends Controller
             'a.buyer_id as mr_buyer_b_id',
             'n.address',
             'dc.dc_code',
-            'j.port_name as discharge_port',
+            'j.port_name as discharge_port','a.lsa_status',
             DB::raw("COALESCE(cu.currency_English_name,'US DOLLAR') as currency_English_name"),
             DB::raw("COALESCE(cu.currency_symbol,'$') as currency_symbol"),
         )
@@ -7981,7 +7981,7 @@ class ReportBuilderController extends Controller
             'a.value as po_value',
             'a.net_weight',
             'a.clr_code',
-            'a.unit_price',
+            'a.unit_price',DB::raw("COALESCE(a.actual_unit_price,d.selling_fob) as actual_unit_price"),
             'c.stl_no as material',
             'd.po_no',
             'm.clr_name as pc9',

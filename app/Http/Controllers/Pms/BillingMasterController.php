@@ -46,6 +46,7 @@ class BillingMasterController extends BaseController
         $data = DB::table('pms.entry_items as ei')
             ->join('pms.entries as e', 'ei.entry_id', 'e.id')
             ->join('pms.cost_centres as cc', 'cc.id', 'ei.cost_centre_id')
+            ->join('pms.entry_types as et', 'et.id', 'e.entry_type_id')
             ->select(
                 'ei.amount',
                 'ei.debit_credit',
@@ -54,7 +55,8 @@ class BillingMasterController extends BaseController
                 'e.code',
                 'e.date',
                 'e.source_point',
-                'cc.name as cost_center'
+                'cc.name as cost_center',
+                'et.name as entry_type'
             )
             ->where('ei.chart_of_account_id', $e->coa_id)
             ->get();
@@ -69,6 +71,7 @@ class BillingMasterController extends BaseController
                 'debit' => number_format($dr),
                 'credit' => number_format($cr),
                 'entry_id' => $ftc->entry_id,
+                'entry_type' => $ftc->entry_type,
                 'narration' => $ftc->narration,
                 'code' => $ftc->code,
                 'date' => $ftc->date,

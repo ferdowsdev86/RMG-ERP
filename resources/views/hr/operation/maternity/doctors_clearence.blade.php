@@ -33,7 +33,7 @@
                         
                     </div>
                     <div class="col-sm-9">
-                        <h3 class="border-left-heading"> Doctor's Clearence </h3>
+                        <h3 class="border-left-heading"> Doctor's Clarence </h3>
                         @if($leave->doctors_clearence)
                             @include('hr.operation.maternity.doctor_leave_suggestion')
                         @else
@@ -50,7 +50,7 @@
                                     </div>
                                     <div class="col-sm-3">
                                         <div class="form-group has-required has-float-label">
-                                            <input id="leave_from_suggestion" type="date" name="leave_from_suggestion" class="form-control" required  value="{{\Carbon\Carbon::create($leave->medical->edd)->subDays(56)->format('Y-m-d')}}">
+                                            <input id="leave_from_suggestion" type="date" name="leave_from_suggestion" class="form-control" required  value="{{\Carbon\Carbon::create($leave->medical->edd)->subDays(59)->format('Y-m-d')}}">
                                             <label for="leave_from_suggestion">Leave From</label>
                                         </div>
                                         
@@ -77,7 +77,7 @@
 <script type="text/javascript">
     $(document).on('change', '#edd', function(){
         var v = new Date($(this).val());
-        var d = new Date( v - 56 * 24 * 60 * 60 * 1000);
+        var d = new Date( v - 59 * 24 * 60 * 60 * 1000);
         $('#leave_from_suggestion').val(JSON.stringify(d).slice(1,11));
     });
 </script>

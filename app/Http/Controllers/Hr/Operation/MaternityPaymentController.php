@@ -459,7 +459,7 @@ class MaternityPaymentController extends Controller
         	$leave->status = 'Processing';
         	$leave->save();
 
-        	return redirect('hr/operation/maternity-leave/doctors-clearence/'.$request->hr_maternity_leave_id)->with('success', 'Maternity leave clearence by doctor and proceed to HR!');
+        	return redirect('hr/operation/maternity-leave/doctors-clearence/'.$request->hr_maternity_leave_id)->with('success', 'Maternity leave clearance by doctor and proceed to HR!');
         }
 
 	}
@@ -556,7 +556,6 @@ class MaternityPaymentController extends Controller
 				$leave->employee_history = json_encode($employeeHistory);
 				$leave->save();
 				
-
 				if($leave){
 					# update employee status
 					DB::table('hr_as_basic_info')
@@ -604,7 +603,7 @@ class MaternityPaymentController extends Controller
 					$nominee->created_by = auth()->id();
 					$nominee->save();
 
-					$leave->status = 'Processing';
+					// $leave->status = 'Processing';
 					
 					
 					$salary_date = Carbon::parse($request->leave_from)->subDays(1);

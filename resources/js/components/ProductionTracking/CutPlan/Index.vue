@@ -1879,9 +1879,18 @@ export default {
         },
         addMoreMarker()
         {
-            const total_markers = Object.values(this.fields.markers).length;
+            // const total_markers = Object.values(this.fields.markers).length;
+            // let lastElement = this.fields.markers[this.fields.markers.length - 1];
+            // let lastMarkerNo = lastElement.marker_no.replace(/\D/g, '');
+            // let MarkerNo = parseInt(lastMarkerNo+1)??parseInt(total_markers+1);
+            const markersArray = Object.values(this.fields.markers); // Convert to array
+            const total_markers = markersArray.length;
+            let lastElement = markersArray[total_markers - 1];
+            let lastMarkerNo = lastElement.marker_no.replace(/\D/g, '');
+            let MarkerNo = parseInt(lastMarkerNo) + 1 || (total_markers + 1);
+            
             this.fields.markers.push({
-                marker_no:'M'+total_markers,
+                marker_no:'M'+MarkerNo,
                 cut_no:'CUT#'+(parseInt(this.fields.markers[(total_markers - 1)].cut_no.split('#')[1]) + 1),
                 total_cut_qty:'',
                 max_cut_qty:this.fields.max_marker_pcs,
@@ -2243,7 +2252,11 @@ export default {
         {
             return new Promise(resolve => {
                 Object.values(marker.sizes).forEach(item => {
-                    item.cut_qty = '';
+                    if(typeof item.cp_marker_id == 'undefined'){
+                        item.cut_qty = '';
+                    }else{
+                        item.cut_qty = item.cut_qty;
+                    }
                 });
 
                 let sizes = JSON.parse(JSON.stringify(this.fields.sizes));
@@ -2265,8 +2278,6 @@ export default {
                     this.$set(item, 'size_balance_qty', parseInt(item.size_plan_cut_qty));
                 });
 
-
-
                 // const size_sorting = JSON.parse(JSON.stringify(sizes)).sort((a, b) => b.size_balance_qty - a.size_balance_qty);
                 const plies = parseInt(marker.total_plies);
                 const mappedSizes = JSON.parse(JSON.stringify(sizes)).map(obj => ({...obj,possible_cut: Math.floor(obj.size_balance_qty/plies),remaining_qty: obj.size_balance_qty - (Math.floor(obj.size_balance_qty/plies) * plies) }))
@@ -2283,64 +2294,66 @@ export default {
                 let counter = 0;
                 Object.values(size_sorting).forEach(item => {
                         const size_index = Object.values(marker.sizes).findIndex(size => parseInt(size.size_index) === parseInt(item.size_index));
-                        if(parseInt(marker.total_plies) > 0)
-                        {
-                            // console.log(item);
-                            let cut_no =  parseInt(Math.floor(parseInt(item.size_balance_qty)/parseInt(marker.total_plies)));
-                            // console.log(`item.size_no: ${item.size_no}X${item.inseam} == Balance Qty: ${item.size_balance_qty}`);
-                            if(parseInt(cut_no) > 0)
+                        
+                        if(typeof marker.sizes[size_index].cp_marker_id == 'undefined'){
+                            if(parseInt(marker.total_plies) > 0)
                             {
-
-                                // console.log(`Counter Increase : ${counter}`);
-                                // console.log(`${parseInt(counter)} <= ${parseInt(marker.max_cut_qty)}`);
-                                if(typeof item.size_category == 'undefined' || item.size_category === marker.size_category || item.size_category === null || marker.size_category === null){
-                                    counter += parseInt(cut_no);
-                                    if(parseInt(counter) <= parseInt(marker.max_cut_qty))
-                                    {
-                                        let cut_qty = parseInt(cut_no) * parseInt(marker.total_plies);
-                                        this.$set(marker.sizes, size_index, {
-                                            ...marker.sizes[size_index],
-                                            cut_qty: parseInt(cut_no)
-                                        });
-                                        this.$set(item, 'size_balance_qty', parseInt(item.size_balance_qty) - parseInt(cut_qty));
-                                    }else{
-                                        // console.log(`Before Counter Decrease : ${counter}`);
-                                        cut_no = parseInt(cut_no) - (parseInt(counter) - parseInt(marker.max_cut_qty));
-                                        counter = parseInt(counter) - (parseInt(counter) - parseInt(marker.max_cut_qty));
-                                        // console.log(`item.size_no: ${item.size_no}X${item.inseam} Cut No Decrease: ${cut_no}`);
-                                        // console.log(`Counter Decrease : ${counter}`);
-                                        if(parseInt(cut_no) > 0)
+                                // console.log(item);
+                                let cut_no =  parseInt(Math.floor(parseInt(item.size_balance_qty)/parseInt(marker.total_plies)));
+                                // console.log(`item.size_no: ${item.size_no}X${item.inseam} == Balance Qty: ${item.size_balance_qty}`);
+                                if(parseInt(cut_no) > 0)
+                                {
+                                    // console.log(`Counter Increase : ${counter}`);
+                                    // console.log(`${parseInt(counter)} <= ${parseInt(marker.max_cut_qty)}`);
+                                    if(typeof item.size_category == 'undefined' || item.size_category === marker.size_category || item.size_category === null || marker.size_category === null){
+                                        counter += parseInt(cut_no);
+                                        if(parseInt(counter) <= parseInt(marker.max_cut_qty))
                                         {
-                                            // console.log(`item.size_no: ${item.size_no}X${item.inseam} Cut No After Decrease: ${cut_no}`);
                                             let cut_qty = parseInt(cut_no) * parseInt(marker.total_plies);
                                             this.$set(marker.sizes, size_index, {
                                                 ...marker.sizes[size_index],
                                                 cut_qty: parseInt(cut_no)
                                             });
                                             this.$set(item, 'size_balance_qty', parseInt(item.size_balance_qty) - parseInt(cut_qty));
-
                                         }else{
+                                            // console.log(`Before Counter Decrease : ${counter}`);
+                                            cut_no = parseInt(cut_no) - (parseInt(counter) - parseInt(marker.max_cut_qty));
+                                            counter = parseInt(counter) - (parseInt(counter) - parseInt(marker.max_cut_qty));
+                                            // console.log(`item.size_no: ${item.size_no}X${item.inseam} Cut No Decrease: ${cut_no}`);
+                                            // console.log(`Counter Decrease : ${counter}`);
+                                            if(parseInt(cut_no) > 0)
+                                            {
+                                                // console.log(`item.size_no: ${item.size_no}X${item.inseam} Cut No After Decrease: ${cut_no}`);
+                                                let cut_qty = parseInt(cut_no) * parseInt(marker.total_plies);
+                                                this.$set(marker.sizes, size_index, {
+                                                    ...marker.sizes[size_index],
+                                                    cut_qty: parseInt(cut_no)
+                                                });
+                                                this.$set(item, 'size_balance_qty', parseInt(item.size_balance_qty) - parseInt(cut_qty));
 
-                                            this.$set(marker.sizes, size_index, {
-                                                ...marker.sizes[size_index],
-                                                cut_qty: 0
-                                            });
+                                            }else{
+
+                                                this.$set(marker.sizes, size_index, {
+                                                    ...marker.sizes[size_index],
+                                                    cut_qty: 0
+                                                });
+                                            }
                                         }
                                     }
+                                }else{
+                                    this.$set(marker.sizes, size_index, {
+                                                    ...marker.sizes[size_index],
+                                                    cut_qty: ''
+                                                });
                                 }
+                                marker.total_cut_qty = counter;
                             }else{
                                 this.$set(marker.sizes, size_index, {
                                                 ...marker.sizes[size_index],
                                                 cut_qty: ''
                                             });
+                                marker.total_cut_qty = 0;
                             }
-                            marker.total_cut_qty = counter;
-                        }else{
-                            this.$set(marker.sizes, size_index, {
-                                            ...marker.sizes[size_index],
-                                            cut_qty: ''
-                                        });
-                            marker.total_cut_qty = 0;
                         }
                     });
 
@@ -2364,7 +2377,6 @@ export default {
         {
             if(parseInt(plies) > 0)
             {
-
                 sizes.sort((a, b) => {
                 if (a.size_balance_qty === plies && b.size_balance_qty !== plies) {
                     return -1;

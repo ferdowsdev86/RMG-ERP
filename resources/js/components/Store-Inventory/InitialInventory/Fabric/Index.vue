@@ -1288,10 +1288,10 @@ export default {
                         this.colors = response.data;
                         if(this.colors.length === 0)
                         {
-                            this.colors = [{ id:'',clr_id: '', clr_name: '',clr_addt_name:'',clr_combine_name:'',art_id:'', width: '', total_roll: 0, rolls: [],pi_colors:[]}];
+                            this.colors = [{ id:'',clr_id: '', clr_name: '',clr_addt_name:'',clr_combine_name:'',art_id:'', width: '', total_roll: 0, rolls: [],pi_colors:[],deletable:true}];
                         }
                     }else{
-                        this.colors = [{ id:'',clr_id: '', clr_name: '',clr_addt_name:'',clr_combine_name:'',art_id:'', width: '', total_roll: 0, rolls: [],pi_colors:[]}];
+                        this.colors = [{ id:'',clr_id: '', clr_name: '',clr_addt_name:'',clr_combine_name:'',art_id:'', width: '', total_roll: 0, rolls: [],pi_colors:[],deletable:true}];
                     }
                     this.color_index = 0;
                     this.calculateTotalYds();

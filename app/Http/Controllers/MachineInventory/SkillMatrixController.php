@@ -416,7 +416,7 @@ class SkillMatrixController extends Controller
                 else{
 
                 $flag = DB::table('mbm_ie.skill_matrix_master')->where('employee_id',$request->employee_id)->whereMonth('last_update_date',date('m'))->exists();
-                $pg_id = collect($request->skills)->whereNotNull('pg_id')->count() > 0 ? collect($skills)->whereNotNull('pg_id')->first()['pg_id'] : null;
+                $pg_id = collect($request->skills)->whereNotNull('pg_id')->count() > 0 ? collect($request->skills)->whereNotNull('pg_id')->first()['pg_id'] : null;
                 $collection = collect($request->all())->only(['employee_id','noom','noop','line_no','last_update_date',
                 'average_efficiency','proposed_increment','proposed_grade_id','proposed_gross_salary','total_earn_point','doj','unit_id',
                 'name','designation_id','contract_no','process_grade'])
@@ -426,7 +426,6 @@ class SkillMatrixController extends Controller
 
             if(!$flag)
             {
-
                 $master = SkillMatrixMaster::create($collection);
                 if($master)
                 {

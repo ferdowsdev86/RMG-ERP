@@ -71,6 +71,44 @@
                                     <div class="container-fluid" v-else>
 
                                         <div class="row">
+                                            <div class="col-md-12 pb-0">
+                                                <div  class="panel border-1 p-1 m-0 mb-1">
+                                                    <div class="panel-heading p-1"><b>
+                                                        <i @click="pishow = !pishow" :class="pishow ? 'fa fa-minus-square text-danger' : 'fa fa-plus-square text-success'"  style="font-size: 18px; margin-right: 20px; background: rgb(236, 236, 236);"></i>
+                                                        PI Info</b></div>
+                                                    <div class="panel-body p-2" v-if="pishow">
+                                                        <table class="table table-sm table-bordered" style="width:auto;margin:0 auto;">
+                                                            <thead>
+                                                                <tr class="text-center">
+                                                                    <th>PI NO</th>
+                                                                    <th>Style</th>
+                                                                    <th>Order</th>
+                                                                    <th>Color</th>
+                                                                    <th>Gmt Qty</th>
+                                                                    <th>Cons.</th>
+                                                                    <th>PI Qty (Yds)</th>
+                                                                    <th>Challan Qty (Yds)</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <template v-if="pi_info.length > 0">
+                                                                    <tr v-for="(pi,i) in pi_info" :key="i" class="text-center">
+                                                                        <td>{{ pi.pi_no }}</td>
+                                                                        <td>{{ pi.stl_no }}</td>
+                                                                        <td>{{ pi.order_code }}</td>
+                                                                        <td>{{ pi.clr_combine_name }}</td>
+                                                                        <td>{{ pi.garment_qty }}</td>
+                                                                        <td>{{ pi.consumption }}</td>
+                                                                        <td>{{ pi.pi_qty }}</td>
+                                                                        <td>{{ pi.qty }}</td>
+                                                                    </tr>
+                                                                </template>
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+
+                                            </div>
                                             <div class="col-md-11 px-0 pb-0 sticky-top1">
                                                 <ul class="nav nav-pills mb-2 mt-2 px-0" id="pills-tab" role="tablist">
                                                     <li v-for="(color, k) in colors" :key="k" class="nav-item"
@@ -158,8 +196,17 @@
                                                                         <table class="table table-bordered table-sm" style="width:auto;margin: 0 auto;">
                                                                             <thead>
                                                                                 <tr class="font-weight-bold text-center">
+                                                                                    <th colspan="5">Color</th>
+                                                                                    <th colspan="7">Order</th>
+                                                                                </tr>
+                                                                                <tr class="font-weight-bold text-center">
                                                                                     <td>Check</td>
-                                                                                    <td>PI Color</td>
+                                                                                    <td>Import Qty</td>
+                                                                                    <td>Prev. Rcvd. Qty</td>
+                                                                                    <td>Remaining Qty</td>
+                                                                                    <td>Color</td>
+                                                                                    <td>PI No</td>
+                                                                                    <td>Style</td>
                                                                                     <td>Order</td>
                                                                                     <td>PI Qty</td>
                                                                                     <td>Import Qty</td>
@@ -170,18 +217,23 @@
                                                                             <tbody>
                                                                                 <template v-if="pi_colors.length > 0">
                                                                                     <template v-for="(pi_clr,i) in pi_colors">
-                                                                                        <tr v-for="(order,j) in pi_clr.orders" :key="i+'_'+j">
-                                                                                            <td v-if="j === 0" :rowspan="pi_clr.orders.length">
+                                                                                        <tr v-for="(order,j) in Object.values(pi_clr.orders)" :key="i+'_'+j">
+                                                                                            <td v-if="j === 0" :rowspan="Object.values(pi_clr.orders).length">
                                                                                                 <input type="checkbox" :id="`bci_id_${pi_clr.clr_id}`"
                                                                                                     :name="`inv_id_${pi_clr.clr_id}`" v-model="color.pi_colors" class="mx-3"
                                                                                                 :value="pi_clr" />
                                                                                                 </td>
-                                                                                            <td v-if="j === 0" :rowspan="pi_clr.orders.length">{{ pi_clr.clr_name }}</td>
-                                                                                            <td class="text-center">{{ order.order_code }}</td>
-                                                                                            <td class="text-center">{{ order.pi_qty }}</td>
-                                                                                            <td class="text-center">{{ order.import_qty }}</td>
-                                                                                            <td class="text-center">{{ order.received_qty }}</td>
-                                                                                            <td class="text-center">{{ order.remaining_qty }}</td>
+                                                                                                <td style="vertical-align: top;" v-if="j === 0" :rowspan="Object.values(pi_clr.orders).length">{{ pi_clr.import_qty }}</td>
+                                                                                                <td style="vertical-align: top;" v-if="j === 0" :rowspan="Object.values(pi_clr.orders).length">{{ pi_clr.received_qty }}</td>
+                                                                                                <td style="vertical-align: top;" v-if="j === 0" :rowspan="Object.values(pi_clr.orders).length">{{ pi_clr.remaining_qty }}</td>
+                                                                                                <td style="vertical-align: top;" v-if="j === 0" :rowspan="Object.values(pi_clr.orders).length">{{ pi_clr.clr_name }}</td>
+                                                                                                <td style="vertical-align: top;" class="text-center">{{ order.pi_no }}</td>
+                                                                                                <td style="vertical-align: top;" class="text-center">{{ order.stl_no }}</td>
+                                                                                                <td style="vertical-align: top;" class="text-center">{{ order.order_code }}</td>
+                                                                                                <td style="vertical-align: top;" class="text-center">{{ order.pi_qty }}</td>
+                                                                                                <td style="vertical-align: top;" class="text-center">{{ order.import_qty }}</td>
+                                                                                                <td style="vertical-align: top;" class="text-center">{{ order.received_qty }}</td>
+                                                                                                <td style="vertical-align: top;" class="text-center">{{ order.remaining_qty }}</td>
                                                                                         </tr>
                                                                                     </template>
                                                                                 </template>
@@ -438,6 +490,8 @@ export default {
             roll_lot:'',
             color_source:1,
             pi_colors:[],
+            pi_info:[],
+            pishow:false,
             checkAll:false,
         };
     },
@@ -575,6 +629,7 @@ export default {
                         this.data_colors = Object.values(response.data.colors);
                         this.data = response.data.import_master;
                         this.pi_colors = response.data.pi_clr_order;
+                        this.pi_info = response.data.pi_info;
                         this.get_supplier_article_list(this.row_data.mr_supplier_id);
                         this.package_roll_list();
                     } else {

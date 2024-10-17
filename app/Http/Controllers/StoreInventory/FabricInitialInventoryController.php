@@ -499,7 +499,7 @@ class FabricInitialInventoryController extends Controller
                 }
             }
             $colors = collect($request->colors)->where('deletable',true)->all();
-
+            $total_color = count($colors);
             foreach ($colors as $key => $value) {
                 $color = FabricColor::updateOrCreate(['id' => $value['id']],[
                     'gi_id' => $request->gi_id,

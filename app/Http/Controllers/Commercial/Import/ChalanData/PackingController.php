@@ -17,12 +17,15 @@ class PackingController extends Controller
         try {
             $data['import_master'] = DB::table("mbmcomm.import_master")->where('id', $request->import_id)->first();
             $orders = DB::table('mbmcomm.import_child_pi as icp')
+            ->join('cm_pi_master as pi','icp.cm_pi_master_id','pi.id')
             ->join('mbmcomm.import_child as ic', 'icp.import_child_id', 'ic.id')
             ->join('mr_order_entry as o', 'icp.order_id', 'o.order_id')
+            ->join('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
             ->leftJoin('mr_material_color as c','icp.clr_id','c.clr_id')
             ->where('ic.import_id', $request->import_id)
-            ->select('icp.order_id','o.order_code','ic.cm_pi_master_id','icp.cm_pi_details_id as details_id','icp.clr_id','icp.qty','icp.pi_qty',
-            DB::raw("CONCAT_WS('_',icp.order_id,icp.clr_id) as order_color"),DB::raw("CONCAT_WS(' | ',REPLACE(REPLACE(c.clr_name, ',', ''),'+',''),REPLACE(REPLACE(c.clr_addt_name, ',', ''),'+','')) as clr_combine_name"))
+            ->select('icp.order_id','o.order_code','ic.cm_pi_master_id','pi.pi_no','icp.cm_pi_details_id as details_id','icp.clr_id','icp.qty','icp.pi_qty','s.stl_no','icp.garment_qty','icp.consumption',
+            DB::raw("CONCAT_WS('_',ic.cm_pi_master_id,icp.order_id,icp.clr_id) as order_color"),DB::raw("CONCAT_WS('_',ic.cm_pi_master_id,icp.order_id) as order_pi"),
+            DB::raw("CONCAT_WS(' | ',REPLACE(REPLACE(c.clr_name, ',', ''),'+',''),REPLACE(REPLACE(c.clr_addt_name, ',', ''),'+','')) as clr_combine_name"))
             ->get();
             $piIds = collect($orders)->pluck('cm_pi_master_id')->unique()->toArray();
             $orderIds = collect($orders)->pluck('order_id')->unique()->toArray();
@@ -78,8 +81,9 @@ class PackingController extends Controller
 
             $order_store_received = DB::table('mbm_store_inventory.fabric_color_rolls')
             ->whereIn('gi_order_id',$orderIds)
-            ->selectRaw("gi_order_id,gi_clr_id,SUM(inv_yds) as qty,CONCAT_WS('_',gi_order_id,gi_clr_id) as order_color")
-            ->groupBy('gi_order_id','gi_clr_id')
+            ->whereIn('gi_pi_id',$piIds)
+            ->selectRaw("gi_pi_id,gi_order_id,gi_clr_id,SUM(inv_yds) as qty,CONCAT_WS('_',gi_pi_id,gi_order_id,gi_clr_id) as order_color")
+            ->groupBy('gi_pi_id','gi_order_id','gi_clr_id')
             ->get()
             ->keyBy('order_color');
 
@@ -116,16 +120,42 @@ class PackingController extends Controller
             //     $pi_wise_order_color = collect($pi_wise_order_color)->merge([$pi_clr_order]);
             // }
 
+            // $data['pi_clr_order']  = collect($orders)->groupBy('clr_id')->map(function($q) use ($order_store_received){
+            //     $clr = (Object)[];
+            //     $clr->clr_id = $q->first()->clr_id;
+            //     $clr->clr_name = $q->first()->clr_combine_name;
+            //     $clr->orders = $q->map(function($o) use ($order_store_received){
+            //         $o->import_qty = $o->qty;
+            //         $o->received_qty = isset($order_store_received[$o->order_id.'_'.$o->clr_id]) ? $order_store_received[$o->order_id.'_'.$o->clr_id]->qty : 0;
+            //         $o->remaining_qty = $o->import_qty - $o->received_qty > 0 ? ($o->import_qty - $o->received_qty) : 0;
+            //         return $o;
+            //     });
+            //     return $clr;
+            // })->values();
+            $data['pi_info'] = collect($orders)->groupBy('order_color')->map(function($q){
+                return $q->first();
+            })->values();
             $data['pi_clr_order']  = collect($orders)->groupBy('clr_id')->map(function($q) use ($order_store_received){
                 $clr = (Object)[];
                 $clr->clr_id = $q->first()->clr_id;
                 $clr->clr_name = $q->first()->clr_combine_name;
-                $clr->orders = $q->map(function($o) use ($order_store_received){
-                    $o->import_qty = $o->qty;
-                    $o->received_qty = isset($order_store_received[$o->order_id.'_'.$o->clr_id]) ? $order_store_received[$o->order_id.'_'.$o->clr_id]->qty : 0;
-                    $o->remaining_qty = $o->import_qty - $o->received_qty > 0 ? ($o->import_qty - $o->received_qty) : 0;
-                    return $o;
+                $clr->orders = $q->groupBy('order_pi')->map(function($o) use ($order_store_received){
+                    $piOrder = $o->first();
+                    $order = (Object)[];
+                    $order->pi_id = $piOrder->cm_pi_master_id;
+                    $order->pi_no = $piOrder->pi_no;
+                    $order->stl_no = $piOrder->stl_no;
+                    $order->order_id = $piOrder->order_id;
+                    $order->order_code = $piOrder->order_code;
+                    $order->pi_qty = $piOrder->pi_qty;
+                    $order->import_qty = $piOrder->qty;
+                    $order->received_qty = isset($order_store_received[$piOrder->cm_pi_master_id.'_'.$piOrder->order_id.'_'.$piOrder->clr_id]) ? $order_store_received[$piOrder->cm_pi_master_id.'_'.$piOrder->order_id.'_'.$piOrder->clr_id]->qty : 0;
+                    $order->remaining_qty = $order->import_qty - $order->received_qty > 0 ? ($order->import_qty - $order->received_qty) : 0;
+                    return $order;
                 });
+                $clr->import_qty = collect($clr->orders)->sum('import_qty');
+                $clr->received_qty = collect($clr->orders)->sum('received_qty');
+                $clr->remaining_qty = collect($clr->orders)->sum('remaining_qty');
                 return $clr;
             })->values();
 

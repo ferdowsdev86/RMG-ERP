@@ -34,7 +34,7 @@ class SupportController extends Controller
     {
         $data['type'] = $type;
         if($type == 'tiffin-dinner'){
-            $data['units'] = collect(unit_authorization_by_id())->whereIn('hr_unit_id', [1,10])->sortBy('hr_unit_id')->pluck('hr_unit_name', 'hr_unit_id');
+            $data['units'] = collect(unit_authorization_by_id())->whereIn('hr_unit_id', [1,10,3])->sortBy('hr_unit_id')->pluck('hr_unit_name', 'hr_unit_id');
             $data['bill_type'] = collect(bill_type_by_id());
             /*$data['units'] = collect(unit_authorization_by_id())->whereIn('hr_unit_id', [1,2,3])->sortBy('hr_unit_id')->values();
             $data['from_date'] = date('Y-m-d');
@@ -417,7 +417,7 @@ class SupportController extends Controller
         if($params['unit'] == null){
             $data['message'] = 'Unit fields required!';
             return $data;
-        }elseif(!in_array($params['unit'], [1,10])){
+        }elseif(!in_array($params['unit'], [1,10,3])){
             $data['message'] = 'This unit process not completed!';
             return $data;
         }
@@ -472,6 +472,16 @@ class SupportController extends Controller
             //     return $this->setNightBillFCLTwo($startDate, $endDate, $date);
             // }
             else{
+                $data['message'] = 'This type of billing process is not yet developed in ERP';
+                return $data;
+            }
+        }elseif($params['unit'] == 3){
+            // if($params['bill_type'] == 1){
+            //     return $this->setTiffinBillAQL($startDate, $endDate, $date);
+            // }else
+            if($params['bill_type'] == 5){
+                return $this->setNightBillAQL($startDate, $endDate, $date);
+            }else{
                 $data['message'] = 'This type of billing process is not yet developed in ERP';
                 return $data;
             }
@@ -1132,6 +1142,68 @@ class SupportController extends Controller
         $result['type'] = 'success';
         $result['message'] = 'Successfully tiffin bill process for '.$startDate.' To '.$endDate;
         return $result;
+    }
+
+    public function setNightBillAQL($startDate, $endDate, $date)
+    {
+        $data = [];
+        $insert = [];
+
+        $start = date('d', strtotime($startDate));
+        $end = date('d', strtotime($endDate));
+
+        $getBill = DB::table("hr_bill AS t")
+        ->select('t.*', 'b.as_designation_id', 'b.as_location', 'b.as_subsection_id', 'b.as_department_id', 'b.as_unit_id', 'b.associate_id')
+        ->leftJoin('hr_as_basic_info AS b', function($q){
+            $q->on('b.as_id', 't.as_id');
+        })
+        ->whereIn('t.bill_type', [5])
+        ->whereIn('b.as_unit_id', [3])
+        ->where('t.bill_date', '>=', $startDate)
+        ->where('t.bill_date', '<=', $endDate)
+        ->delete();
+        
+        for ($i=$start; $i <= $end; $i++) { 
+            $day = date('Y-m-d', strtotime($date.$i));
+            $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
+            $getatt = DB::table('hr_attendance_aql AS m')
+            ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id', 'b.as_location')
+            ->join('hr_as_basic_info AS b', function($q){
+                $q->on('b.as_id', 'm.as_id');
+            })
+            ->where('m.in_date', $day)
+            ->where('m.out_time', '>', $addEndDate.' 00:59:59')
+            ->where('m.shift_start', '=', $day.' 08:00:00')
+            ->whereIn('b.as_location', [9])
+            ->where('b.as_subsection_id', '!=', 108)
+            // ->whereIn('m.hr_shift_code', ['THREEG']) // THREEDETHREEDE // THREEDA/U3D-2/THREEG THREEDS/U3D(S)-1
+            ->get()
+            ->keyBy('asdate')
+            ->toArray();
+            //return $getatt;
+            foreach ($getatt as $att) {
+                $insert[] = [
+                    'as_id' => $att->as_id,
+                    'bill_date' => $att->in_date,
+                    'bill_type' => 5,
+                    'amount' => 100,  // 30/45
+                    'pay_status' => 0
+                ];
+                
+            }
+
+        }
+        
+        if(count($insert) > 0){
+            $chunk = collect($insert)->chunk(200);
+            foreach ($chunk as $key => $n) {        
+                DB::table('hr_bill')->insertOrIgnore(collect($n)->toArray());
+            }
+        }
+        $result['type'] = 'success';
+        $result['message'] = 'Successfully Dinner bill process for '.$startDate.' To '.$endDate;
+        return $result;
+        
     }
 
     public function getCheckSpecialEmp($value='')

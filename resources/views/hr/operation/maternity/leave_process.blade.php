@@ -1,6 +1,15 @@
 @extends('hr.layout')
 @section('title', 'Maternity Leave Application')
 @section('main-content')
+@push('css')
+    <style>
+        @media print {
+          .pagebreak { 
+             page-break-before: always; 
+          }
+        }
+    </style>
+@endpush
 <div class="main-content">
     <div class="main-content-inner">
         <div class="breadcrumbs ace-save-state" id="breadcrumbs">
@@ -66,7 +75,7 @@
                             <div class="step d-flex mr-3">
                                 <div class="rounded-div @if($tabs['doctors_clearence']) iq-bg-primary @else iq-bg-danger @endif"><i class="las la-file-prescription f-18"></i></div> 
                                 <div class="media-support-info ml-3">
-                                  <h6><a href="{{url('hr/operation/maternity-leave/doctors-clearence/'.$leave->id)}}">Doctor's Clearence</a> </h6>
+                                  <h6><a href="{{url('hr/operation/maternity-leave/doctors-clearence/'.$leave->id)}}">Doctor's Clarence</a> </h6>
                                   <p id="line" class="mb-0">
                                       @if($tabs['doctors_clearence']) 
                                         {{$leave->medical->record->last()->checkup_date}}
@@ -138,7 +147,7 @@
                                             <label for="leave_from">Leave From</label>
                                         </div>
                                         <div class="form-group  has-float-label has-required">
-                                            <input type="date" id="leave_to" type="leave_to" name="leave_to" class="form-control"   value="{{\Carbon\Carbon::create($leave->leave_from_suggestion)->addDays(111)->format('Y-m-d')}}" required readonly> 
+                                            <input type="date" id="leave_to" type="leave_to" name="leave_to" class="form-control"   value="{{\Carbon\Carbon::create($leave->leave_from_suggestion)->addDays(119)->format('Y-m-d')}}" required readonly> 
                                             <label for="leave_to">Leave To</label>
                                         </div>
                                         <div class="form-group  has-float-label has-required">
@@ -277,7 +286,7 @@
 
     $(document).on('change', '#leave_from', function(){
         var d = new Date($(this).val());
-        d.setDate(d.getDate() + 111);
+        d.setDate(d.getDate() + 119);
         $('#leave_to').val(JSON.stringify(new Date(d)).slice(1,11));
     });
 
@@ -334,5 +343,26 @@
     });
     
 </script>
+
+<script type="text/javascript">
+    var dar = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+    String.prototype.getDigitBanglaFromEnglish = function() {
+        var retStr = this;
+        for (var x in dar) {
+             retStr = retStr.replace(new RegExp(x, 'g'), dar[x]);
+        }
+        return retStr;
+    };
+    $(document).on('change', '#pay-date', function(){
+        const d = new Date($(this).val()),
+             ye = new Intl.DateTimeFormat('en', { year: 'numeric' }).format(d),
+             mo = new Intl.DateTimeFormat('en', { month: '2-digit' }).format(d),
+             da = new Intl.DateTimeFormat('en', { day: '2-digit' }).format(d),
+             nd = da+'-'+mo+'-'+ye;
+
+        $('.pay-new-date').html(nd.getDigitBanglaFromEnglish());
+    });
+</script>
+
 @endpush
 @endsection

@@ -130,7 +130,7 @@ class MaternityRepository extends BaseRepository
 			$benefits = $this->getCurrentSalaryStructure($employee);
 			$payment = new MaternityPayment();
 			$payment->hr_maternity_leave_id = $leave->id;
-			$payment->wages_day = 112;
+			$payment->wages_day = 120;
 			$payment->benefits_day = 0;
 
 			$payment->salary = json_encode($benefits);
@@ -150,12 +150,12 @@ class MaternityRepository extends BaseRepository
 				$payment->wages_day = $total_leave;
 				$leave_payment = $payment->per_day_wages*$total_leave;
 
-				$payment->benefits_day = 112 - $total_leave;
-				$first_pay_day = 56 - $total_leave;
+				$payment->benefits_day = 120 - $total_leave;
+				$first_pay_day = 60 - $total_leave;
 				$first_ben_payment = $payment->per_day_benefit*$first_pay_day;
 
 				$payment->first_payment = ceil($leave_payment + $first_ben_payment);
-				$payment->second_payment = ceil($payment->per_day_benefit * 56);
+				$payment->second_payment = ceil($payment->per_day_benefit * 60);
 
 				// need to update earn leave
 				$payment->save();
@@ -169,7 +169,7 @@ class MaternityRepository extends BaseRepository
 				// update per day wages
 				$payment->per_day_wages  = round($totalSalary->total_amount / $totalPresent,2);
 
-				$payment->first_payment = ceil($payment->per_day_wages * 56);
+				$payment->first_payment = ceil($payment->per_day_wages * 60);
 				$payment->second_payment = $payment->first_payment;
 
 				$payment->save();
@@ -217,10 +217,13 @@ class MaternityRepository extends BaseRepository
 		$lastmonth = (clone $leave->leave_from)->subMonth()->format('Y-m');
 
 		// get last 3 months salary
-		for ($i= 1; $i <= 3 ; $i++) { 
-			$salary[$lastmonth] = $this->getSalaryBonusOfEmployee($leave->associate_id, $lastmonth);
-			$lastmonth =  Carbon::parse($lastmonth)->subMonths()->format('Y-m');
-		}
+		// for ($i= 1; $i <= 3 ; $i++) { 
+		// 	$salary[$lastmonth] = $this->getSalaryBonusOfEmployee($leave->associate_id, $lastmonth);
+		// 	$lastmonth =  Carbon::parse($lastmonth)->subMonths()->format('Y-m');
+		// }
+
+		// get last 1 month salary
+		$salary[$lastmonth] = $this->getSalaryBonusOfEmployee($leave->associate_id, $lastmonth);
 
 		$total = (object)[];
 		$total->present = collect($salary)->sum('present');

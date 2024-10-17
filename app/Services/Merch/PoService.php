@@ -3278,8 +3278,8 @@ class PoService
 
 
             }
-
-            if(count($getPo) > 0){
+            // oracle syn off (2024-10-16)
+            /*if(count($getPo) > 0){
                 // delete oracle po color
                 DB::connection('oracle')
                 ->table('order_color')
@@ -3317,8 +3317,7 @@ class PoService
                     ->table('order_color')
                     ->insert($po);
                 }
-
-            }
+            }*/
             return "success";
         } catch (\Exception $e) {
             // dd($e->getMessage());

@@ -619,15 +619,20 @@ class FabricInitialInventoryController extends Controller
                                 if(isset($rollInfo['id']) && !empty($rollInfo['id']))
                                 {
                                     $roll = FabricColorRoll::findOrFail($rollInfo['id']);
-                                    $roll->update(collect($rollInfo)->only(['cutable_width','inv_mtr','inv_width','inv_yds','lot_no','sup_roll_no'])->merge([
-                                        'art_id' => $value['art_id'],
-                                        'aw_clr_id' => $color->pm_clr_id,
-                                        'aw_clr_name' => $color->pm_clr_name,
-                                        'aw_clr_addt_name' => $color->pm_clr_addt_name,
-                                        'aw_clr_code' => $color->pm_clr_code,
-                                        'gi_order_id' => $gi_order_id,
-                                        'gi_clr_id' => $gi_clr_id,
-                                    ])->all());
+                                    if(empty($roll->order_id) && empty($roll->shrinkage_group) && empty($roll->shade))
+                                    {
+                                        $roll->update(collect($rollInfo)->only(['cutable_width','inv_mtr','inv_width','inv_yds','lot_no','sup_roll_no'])->merge([
+                                            'art_id' => $value['art_id'],
+                                            'aw_clr_id' =>  $color->pm_clr_id,
+                                            'aw_clr_name' => $color->pm_clr_name,
+                                            'aw_clr_addt_name' => $color->pm_clr_addt_name,
+                                            'aw_clr_code' => $color->pm_clr_code,
+                                            'inspection_result_id' => $inspection_result[$gateIn->receiver_unit_id][$color->pm_clr_id.'_'.$color->art_id],
+                                            'gi_order_id' => $gi_order_id,
+                                            'gi_clr_id' => $gi_clr_id,
+                                        ])->all());
+                                    }
+
                                 }else{
                                     $rollMonthYear = date('ym');
                                     $maxUniqueNumber = (int)(FabricColorRoll::query()

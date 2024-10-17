@@ -56,7 +56,7 @@
                                     </tr>
                                     <tr>
                                         <td><b>Joining Date: </b>{{ item.as_doj }}</td>
-                                        <td><b>Line No.: </b>{{ item.line_no }}</td>
+                                        <td><b>Line No.: </b>{{ item.line_id ? $parent.attributes.lines[item.unit].find(l => parseInt(l.line_id) === parseInt(item.line_id))?.line_name : null }}</td>
 
                                     </tr>
                                     <tr v-if="item.employee_id">
@@ -76,7 +76,7 @@
                                         <td><b>Salary: </b>{{ item.new_employee_salary}}</td>
                                     </tr>
                                     <tr>
-                                        <td><b>Process Grade: </b>{{ item.process_grade }}</td>
+                                        <td><b>Process Grade: </b>{{ item.pg_id ? $parent.attributes.process_grade.find(pg => parseInt(pg.id) === parseInt(item.pg_id)).name : null }}</td>
                                         <td></td>
                                     </tr>
                                 </tbody>

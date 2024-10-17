@@ -63,9 +63,9 @@ class BillingMasterController extends BaseController
             ->where('bm.bill_amount', '>', 0)
             ->groupBy('bm.id')
             ->get();
-            
+
         $data['total'] = number_format($data['data']->sum('bill_amount'));
-        
+
         $data['invoice_info'] = DB::table('pms.supplier_payments as bm')
             ->join('pms.purchase_orders as po', 'po.id', 'bm.purchase_order_id')
             ->select(
@@ -128,7 +128,7 @@ class BillingMasterController extends BaseController
             ->whereIn('bm.payment_status', [0, 1])
             ->where('bm.bill_amount', '>', 0)
             ->sum('bm.bill_amount'));
-            
+
         return $data;
     }
 
@@ -170,7 +170,7 @@ class BillingMasterController extends BaseController
         ->whereIn('ss.payment_status', [0, 1])
         ->groupBy('po.hr_unit_id')
         ->get();
-        
+
         // return '
         // 30: '.$_30days.' 00:00:00<br>
         // 60: '.$_60days.' 00:00:00 - '.$_30days1.' 23:59:59<br>
@@ -223,7 +223,7 @@ class BillingMasterController extends BaseController
             //     ->where('bm.supplier_id', $supplier->id)
             //     ->where('bm.paid_amount', 0)
             //     ->sum('bm.bill_amount');
-            
+
             $total_due_30 += $supplier->due_30;
             $total_due_60 += $supplier->due_60;
             $total_due_90 += $supplier->due_90;
@@ -241,7 +241,7 @@ class BillingMasterController extends BaseController
                 'due_120' => number_format($supplier->due_120),
             ];
         }
-        
+
         $data['suppliers'] = $data;
         $data['total'] = [
             'total_due' => number_format($total_due),
@@ -772,7 +772,7 @@ class BillingMasterController extends BaseController
         }
         if(!$flag)
         {
-            $history = [];
+            $history = $bill->history ? json_encode($bill->history) : [];
             $history[] = (Object)[
                 'status' => '1',
                 'name' => auth()->user()->name.' ('.auth()->user()->associate_id.')',

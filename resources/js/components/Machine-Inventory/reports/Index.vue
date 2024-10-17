@@ -299,11 +299,31 @@
                               </v-select>
                             <label for="to_designation">Report Type </label>
                         </div>
-                        <div class="form-group has-float-label select-search-group capitalize">
+                        <div class="form-group has-float-label select-search-group capitalize"  v-if="['operator-skill-summary'].includes(fields.report_type)">
                             <v-select v-model="fields.floor_ids" id="floor" multiple :options="floors" label="hr_floor_name" :reduce="fl => fl.hr_floor_id" placeholder="Select Please...">
                               </v-select>
                             <label for="floor">Floor</label>
                         </div>
+                         <!-- Start :: Order Select Box -->
+                         <div
+                                class="form-group has-float-label select-search-group"
+                                 v-if="['day-efficiency'].includes(fields.report_type)"
+                            >
+                                <v-select
+                                    @search="onSearchOrder"
+                                    v-model="fields.order_id"
+                                    :options="orders"
+                                    label="order_code"
+                                    :reduce="(order) => order.order_id"
+                                    placeholder="Choose Order..."
+                                >
+                                    <template slot="no-options">
+                                        Type to search Order No. ...
+                                    </template>
+                                </v-select>
+                                <label for="order">Order</label>
+                            </div>
+                            <!-- End :: Order Select Box -->
                         <div class="row" id="range-form" v-if="fields.report_type == 'day-efficiency'">
                             <div class="col">
                                 <div class="form-group has-float-label">
@@ -442,10 +462,13 @@
                     designation_condition: '=',
                     operation:[],
                     floor_ids:[],
+                    order_id:null
                 },
                 getSection:[],
                 getOperation:[],
                 getDesignation:[],
+                orders:[],
+                delayTimeout:null,
 
                 availableColumn:[{'sl':1,'name':'unit'},{'sl':2,'name':'location'},{'sl':3,'name':'id'},{'sl':4,'name':'name'},{'sl':5,'name':'employee_type'},{'sl':6,'name':'gender'},{'sl':7,'name':'phone'},{'sl':8,'name':'designation'},{'sl':9,'name':'department'},{'sl':10,'name':'section'},{'sl':11,'name':'sub_section'},{'sl':12,'name':'doj'},{'sl':13,'name':'ot_nonot'},{'sl':14,'name':'service_length'},{'sl':15,'name':'grade_name'},{'sl':16,'name':'floor'},{'sl':17,'name':'line'},{'sl':18,'name':'salary'},{'sl':19,'name':'basic'},{'sl':20,'name':'nid'},{'sl':22,'name':'shift'},{'sl':23,'name':'last_education'},{'sl':32,'name':'rfid'},{'sl':33,'name':'as_status_date'},{'sl':34,'name':'last_increment'},{'sl':35,'name':'last_update'}],
 
@@ -467,6 +490,30 @@
             }
         },
         methods:{
+            onSearchOrder(search, loading) {
+                if (search.length) {
+                    clearTimeout(this.delayTimeout);
+                    this.delayTimeout = setTimeout(() => {
+                        loading(true);
+                        axios.get('/merch/search/get-order-search', {
+                            params: {
+                            keyword: search
+                            }
+                        })
+                        .then((response) => {
+                            // console.log(response);
+                            this.orders = response.data;
+                        })
+                        .catch((error) => {
+                            console.log(error);
+                            this.errors = true;
+                        })
+                        .finally(() => {
+                            loading(false);
+                        });
+                    }, 1000);
+                }
+            },
             checkUnitMultiple()
             {
                 if(this.fields.report_type === 'operator-skill-summary')
@@ -592,6 +639,14 @@
                     {
                         flag = true;
                         $.notify('Unit is required','error');
+                    }
+                }
+                if(this.fields.report_type === 'day-efficiency')
+                {
+                    if(!this.fields.from_date && !this.fields.to_date)
+                    {
+                        flag = true;
+                        $.notify('From date and To date is required','error');
                     }
                 }
                 if(!flag)

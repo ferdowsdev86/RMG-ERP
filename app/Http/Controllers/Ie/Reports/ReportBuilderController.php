@@ -417,6 +417,9 @@ class ReportBuilderController extends Controller
             ->where('d.prod_qty', '>', '0')
             // ->where('d.prod_unit_id', (int)$fields['unit'])
             ->where('a.hr_unit_id', (int)$fields['unit'])
+            ->when(isset($fields['order_id']) && !empty($fields['order_id']),function($q) use ($fields){
+                $q->where('d.order_id',$fields['order_id']);
+            })
             // ->where('a.production_date', $fields['from_date'])
             ->whereBetween('d.prod_date', [$fields['from_date'], $fields['to_date']])
             // ->orderByRaw('CAST(c.hr_line_name AS UNSIGNED) ASC')

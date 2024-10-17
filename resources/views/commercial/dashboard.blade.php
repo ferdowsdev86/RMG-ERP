@@ -6,7 +6,7 @@
         <div class="col-sm-12">
             <div class="panel panel-success h-min-400">
                 <div class="panel-body">
-                        <commercial-dashboard />
+                    <commercial-dashboard :permission="{{json_encode($data['permission'])}}" />
                 </div>
             </div>
         </div>

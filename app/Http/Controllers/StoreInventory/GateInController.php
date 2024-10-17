@@ -653,15 +653,17 @@ class GateInController extends Controller
                                         ->join('mbmcomm.import_child as ic', 'icp.import_child_id', 'ic.id')
                                         ->join('mr_order_entry as o', 'icp.order_id', 'o.order_id')
                                         ->where('ic.import_id', $id)
-                                        ->selectRaw("icp.order_id,icp.clr_id,o.order_delivery_date,SUM(icp.qty) as import_qty, CONCAT_WS('_',icp.order_id,icp.clr_id) as order_color")
-                                        ->groupBy('icp.order_id','icp.clr_id')
+                                        ->selectRaw("icp.order_id,icp.clr_id,o.order_delivery_date,ic.cm_pi_master_id as pi_id,SUM(icp.qty) as import_qty,
+                                        CONCAT_WS('_',ic.cm_pi_master_id,icp.order_id,icp.clr_id) as order_color")
+                                        ->groupBy('ic.cm_pi_master_id','icp.order_id','icp.clr_id')
                                         ->orderBy('o.order_delivery_date','asc')
                                         ->orderByRaw('SUM(icp.qty) asc')
                                         ->get();
                                     $order_store_received = DB::table('mbm_store_inventory.fabric_color_rolls')
                                     ->whereIn('gi_order_id',collect($importOrderData)->pluck('order_id')->unique()->all())
-                                    ->selectRaw("gi_order_id,gi_clr_id,SUM(inv_yds) as received_qty,CONCAT_WS('_',gi_order_id,gi_clr_id) as order_color")
-                                    ->groupBy('gi_order_id','gi_clr_id')
+                                    ->whereIn('gi_pi_id',collect($importOrderData)->pluck('pi_id')->unique()->all())
+                                    ->selectRaw("gi_order_id,gi_clr_id,SUM(inv_yds) as received_qty,CONCAT_WS('_',gi_pi_id,gi_order_id,gi_clr_id) as order_color")
+                                    ->groupBy('gi_pi_id','gi_order_id','gi_clr_id')
                                     ->get()
                                     ->keyBy('order_color');
 
@@ -696,7 +698,7 @@ class GateInController extends Controller
 
                                             if(!in_array($rollInfo['sup_roll_no'].'_'.$rollInfo['inv_yds'],$supplier_rolls[$color->id]))
                                             {
-                                                $gi_order_id = $gi_clr_id = null;
+                                                $gi_pi_id = $gi_order_id = $gi_clr_id = null;
                                                 if($lastIndex >= $currentIndex && $orderData[$currentIndex]['remaining_qty'] < $rollInfo['inv_yds'])
                                                 {
                                                     $currentIndex++;
@@ -706,11 +708,13 @@ class GateInController extends Controller
                                                     if($orderData[$currentIndex]['remaining_qty'] >= $rollInfo['inv_yds'])
                                                     {
                                                         $orderData[$currentIndex]['remaining_qty'] -= $rollInfo['inv_yds'];
+                                                        $gi_pi_id =  $orderData[$currentIndex]['pi_id'];
                                                         $gi_order_id =  $orderData[$currentIndex]['order_id'];
                                                         $gi_clr_id =  $orderData[$currentIndex]['clr_id'];
                                                     }
                                                 }
                                                 if ($gi_order_id === null && isset($orderData[$lastIndex])) {
+                                                    $gi_pi_id = $orderData[$lastIndex]['pi_id'];
                                                     $gi_order_id = $orderData[$lastIndex]['order_id'];
                                                     $gi_clr_id = $orderData[$lastIndex]['clr_id'];
                                                 }
@@ -734,6 +738,7 @@ class GateInController extends Controller
                                                     'aw_clr_name' => $color->pm_clr_name,
                                                     'aw_clr_addt_name' => $color->pm_clr_addt_name,
                                                     'aw_clr_code' => $color->pm_clr_code,
+                                                    'gi_pi_id' => $gi_pi_id,
                                                     'gi_order_id' => $gi_order_id,
                                                     'gi_clr_id' => $gi_clr_id,
                                                 ])->all();

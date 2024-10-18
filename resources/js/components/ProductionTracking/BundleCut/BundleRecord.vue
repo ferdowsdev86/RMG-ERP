@@ -29,16 +29,16 @@
                     <table class="table table-bordered">
                         <thead>
                             <tr>
-                                <th colspan="7">{{ item.stl_remark }} | {{ item.po_remarks }}</th>
+                                <th colspan="8">{{ item.stl_remark }} | {{ item.po_remarks }}</th>
                             </tr>
                             <tr>
-                                <th colspan="6">Cut No. {{ item.cut_no }}</th>
+                                <th colspan="7">Cut No. {{ item.cut_no }}</th>
                                 <th>
                                     <button class="btn btn-sm btn-primary" @click="printAllPo(item)">Generate All QR Code</button>
                                 </th>
                             </tr>
                             <tr>
-                                <th colspan="6">
+                                <th colspan="7">
                                     <div style="display: inline-flex;">
                                         <!-- <span>Number of Layers: {{ item.total_layers }}</span> -->
                                         <template v-if="!isEdit">
@@ -63,6 +63,7 @@
                                 <th>End Ply</th>
                                 <th>No of Pieces</th>
                                 <th>Shade</th>
+                                <th width="20">Line&nbsp;Name</th>
                                 <th>Action</th>
                             </tr>
                             <template v-for="size in item.records">
@@ -81,6 +82,9 @@
                                             <td>{{ _row.end_ply }}</td>
                                             <td>{{ _row.qty }}</td>
                                             <td>{{ _row.shade }} {{ _row.shade_remarks }}</td>
+                                            <td>
+                                                <input type="text" class="form-control" v-model="_row.line_name">
+                                            </td>
                                             <td><button class="btn btn-sm btn-primary" @click="printPo(item, _row)">QR Generate</button></td>
                                         </tr>
                                     </template>
@@ -89,6 +93,7 @@
                                         <td style="height: 28.56px;" colspan="4"></td>
                                         <td style="height: 28.56px;"><strong>{{ row.reduce((a, b) =>  parseInt(a) + parseInt(b.qty), 0) }}</strong></td>
                                         <td style="height: 28.56px;"></td>
+                                        <td></td>
                                         <td>
                                             <!-- <button class="btn btn-sm btn-success pull-right" @click="printGrpPo(item, row)">QR Generate Group Wise</button> -->
                                         </td>

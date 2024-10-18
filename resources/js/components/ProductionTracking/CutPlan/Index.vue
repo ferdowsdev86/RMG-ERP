@@ -1887,6 +1887,9 @@ export default {
             const total_markers = markersArray.length;
             let lastElement = markersArray[total_markers - 1];
             let lastMarkerNo = lastElement.marker_no.replace(/\D/g, '');
+            if(isNaN(lastMarkerNo)){
+                lastMarkerNo = 0;
+            }
             let MarkerNo = parseInt(lastMarkerNo) + 1 || (total_markers + 1);
             
             this.fields.markers.push({
@@ -2251,12 +2254,15 @@ export default {
         calculateMarkerEachRowQty(marker,index)
         {
             return new Promise(resolve => {
+                let checkFlag = 0;
                 Object.values(marker.sizes).forEach(item => {
-                    if(typeof item.cp_marker_id == 'undefined'){
-                        item.cut_qty = '';
-                    }else{
-                        item.cut_qty = item.cut_qty;
+                    // Set checkFlag if cp_marker_id is defined and cut_qty is greater than 0
+                    if (typeof item.cp_marker_id !== 'undefined' && parseInt(item.cut_qty) > 0) {
+                        checkFlag = 1;
                     }
+
+                    // Update cut_qty based on the checkFlag
+                    item.cut_qty = checkFlag === 0 ? '' : item.cut_qty;
                 });
 
                 let sizes = JSON.parse(JSON.stringify(this.fields.sizes));
@@ -2295,7 +2301,7 @@ export default {
                 Object.values(size_sorting).forEach(item => {
                         const size_index = Object.values(marker.sizes).findIndex(size => parseInt(size.size_index) === parseInt(item.size_index));
                         
-                        if(typeof marker.sizes[size_index].cp_marker_id == 'undefined'){
+                        if(checkFlag === 0){
                             if(parseInt(marker.total_plies) > 0)
                             {
                                 // console.log(item);

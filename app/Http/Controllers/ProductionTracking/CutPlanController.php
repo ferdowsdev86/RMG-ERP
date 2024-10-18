@@ -400,6 +400,14 @@ class CutPlanController extends Controller
         $markers = collect(CutPlanMarker::with(['sizes','statements'])->where('cpm_id',$id)->orderBy('id','asc')->get())->map(function($q){
             $marker = (Object)[];
             $marker->old_plies = $q->total_plies - (!$q->statements->isEmpty() ? collect($q->statements)->sum('st_total_plies') : 0);
+            $marker->cut_index = 1;
+            // if($marker->old_plies > 0){
+            //     $lastStatement = end($q->statements);
+            //     if($lastStatement != null && isset($lastStatement['st_marker_no'])){
+            //         $marker->cut_index = $this->getIndexNo($lastStatement['st_marker_no']);
+            //     }
+            // }
+
             $marker->remaining_plies = $q->total_plies - (!$q->statements->isEmpty() ? collect($q->statements)->sum('st_total_plies') : 0);
             $marker->id =  $q->id;
             $marker->cpm_id =  $q->cpm_id;
@@ -526,6 +534,16 @@ class CutPlanController extends Controller
         }
 
         return response()->json($data);
+    }
+
+    public function getIndexNo($value='')
+    {
+        $data = ['', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z'];
+        // Search for the value in the array
+        $index = array_search($value, $data);
+
+        // Check if the value is found in the array, if not, return 1
+        return $index !== false ? $index + 1 : 1;
     }
 
     public function style_list(int $b_id)
@@ -1031,11 +1049,15 @@ class CutPlanController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
-            // dd($request->all());
             $statements = collect($request->statements)->whereNull('id');
-
             $counter = 0;
             foreach ($statements as $value) {
+                $check = CutPlanMarkerStatement::where('cp_marker_id', $value['cp_marker_id'])->where('st_marker_no', $value['cp_marker_id'])->exists();
+                if($check){
+                    DB::rollBack();
+                    $data['message'] = 'Cut no already exists, please reload the page and try again';
+                    return $data;
+                }
                 $markerCutting = CutPlanMarkerStatement::create(collect($value)->except(['id','sizes'])->merge(['st_date' => date('Y-m-d')])->all());
                 if($markerCutting)
                 {

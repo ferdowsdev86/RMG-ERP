@@ -61,7 +61,7 @@
                                                     {{ marker.code }}
                                                 </td>
                                                 <td class="text-center">
-                                                    {{ marker.st_marker_no }}
+                                                    {{ cut.cut_no?.replace(/\D/g, '') || '' }}{{ marker.st_marker_no }}
                                                 </td>
                                                 <td class="text-center">
                                                     {{ marker.shrinkage }}

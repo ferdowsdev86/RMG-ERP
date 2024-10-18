@@ -606,7 +606,9 @@
                                                                 </tr>
                                                                 <tr :key="i+'_mark'" v-if="parseInt(item.old_plies) > 0" style="background:rgb(255, 186, 186);">
 
-                                                                    <td class="text-center p-0"  @click="fields.id ? markerEntryModal(item) : ''">{{item.cut_no}}</td>
+                                                                    <td class="text-center p-0"  @click="fields.id ? markerEntryModal(item) : ''">
+                                                                        {{item.cut_no}}{{ marker_no[item.cut_index] }}
+                                                                    </td>
                                                                     <td v-for="(size,j) in item.sizes" :key="i+'mark_'+j" class="text-center p-0" :style="parseInt(size.cut_qty) >= 0 ? 'background:#fff;' : ''">
                                                                         {{size.cut_qty}}
                                                                     </td>
@@ -1156,7 +1158,7 @@ export default {
                 st_marker_no:'',
                 st_total_plies:''
             },
-            marker_no:['A','B','C','D','E','F','G','H','I','J','K','L','M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W','X', 'Y', 'Z']
+            marker_no:['', 'A','B','C','D','E','F','G','H','I','J','K','L','M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W','X', 'Y', 'Z']
         };
     },
     created(){
@@ -1421,11 +1423,14 @@ export default {
             this.markerData = JSON.parse(JSON.stringify(marker));
             if(parseInt(this.markerData.remaining_plies) > 0)
             {
+                let cutNo = this.markerData.cut_no.replace(/\D/g, '');
+                
                 this.markerData.statements.push({
                     id: '',
                     cpm_id: this.markerData.cpm_id,
                     cp_marker_id: this.markerData.id,
-                    st_marker_no: this.markerData.statements.length > 0 ? this.marker_no[marker.statements.length] : this.marker_no[0],
+                    // st_marker_no: this.markerData.statements.length == 0?cutNo:(this.markerData.statements.length > 0 ? this.marker_no[marker.statements.length-1] : this.marker_no[0]),
+                    st_marker_no: this.markerData.statements.length > 0 ? this.marker_no[marker.cut_index] : this.marker_no[0],
                     st_total_cut_qty: this.markerData.total_cut_qty,
                     st_max_cut_qty: this.markerData.max_cut_qty,
                     st_total_plies: '',

@@ -401,12 +401,12 @@ class CutPlanController extends Controller
             $marker = (Object)[];
             $marker->old_plies = $q->total_plies - (!$q->statements->isEmpty() ? collect($q->statements)->sum('st_total_plies') : 0);
             $marker->cut_index = 1;
-            // if($marker->old_plies > 0){
-            //     $lastStatement = end($q->statements);
-            //     if($lastStatement != null && isset($lastStatement['st_marker_no'])){
-            //         $marker->cut_index = $this->getIndexNo($lastStatement['st_marker_no']);
-            //     }
-            // }
+            if($marker->old_plies > 0){
+                $lastStatement = collect($q->statements)->sortByDesc("id")->first();
+                if($lastStatement != null && isset($lastStatement['st_marker_no'])){
+                    $marker->cut_index = $this->getIndexNo($lastStatement['st_marker_no']);
+                }
+            }
 
             $marker->remaining_plies = $q->total_plies - (!$q->statements->isEmpty() ? collect($q->statements)->sum('st_total_plies') : 0);
             $marker->id =  $q->id;
@@ -945,6 +945,7 @@ class CutPlanController extends Controller
                 'max_bundle_id' => $maxBundleId,
                 'max_bundle_size' => collect($marker_statements)->first()[0]->max_bundle_size,
                 'cuts'  => collect($marker_statements)->map(function($q)use($getBundle){
+                    $cutNoDigit = preg_replace("/[^0-9]/", '', $q[0]->cut_no)??null;
                     return [
                         'cp_marker_id'=> (int) $q[0]->cp_marker_id,
                         'total_plies' => (int) $q[0]->total_plies,
@@ -953,10 +954,10 @@ class CutPlanController extends Controller
                         'bg_lock_status' => (int) $q[0]->bg_lock_status,
                         'cut_no' => $q[0]->cut_no,
                         'total_cut' => count($q),
-                        'markers'=> collect($q)->map(function($m)use($getBundle){
+                        'markers'=> collect($q)->map(function($m)use($getBundle, $cutNoDigit){
                             return [
                                 'id'=>$m->id,
-                                'st_marker_no' => $m->st_marker_no,
+                                'st_marker_no' => $cutNoDigit.$m->st_marker_no,
                                 'st_total_plies' => (int) $m->st_total_plies,
                                 'lock_status' => (int) $m->lock_status,
                                 'shrinkage' => $m->shrinkage,

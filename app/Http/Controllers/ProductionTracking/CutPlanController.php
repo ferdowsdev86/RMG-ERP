@@ -957,7 +957,7 @@ class CutPlanController extends Controller
                         'markers'=> collect($q)->map(function($m)use($getBundle, $cutNoDigit){
                             return [
                                 'id'=>$m->id,
-                                'st_marker_no' => $cutNoDigit.$m->st_marker_no,
+                                'st_marker_no' => $m->st_marker_no,
                                 'st_total_plies' => (int) $m->st_total_plies,
                                 'lock_status' => (int) $m->lock_status,
                                 'shrinkage' => $m->shrinkage,

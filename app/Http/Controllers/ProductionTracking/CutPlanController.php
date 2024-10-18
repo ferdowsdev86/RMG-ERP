@@ -1052,7 +1052,7 @@ class CutPlanController extends Controller
             $statements = collect($request->statements)->whereNull('id');
             $counter = 0;
             foreach ($statements as $value) {
-                $check = CutPlanMarkerStatement::where('cp_marker_id', $value['cp_marker_id'])->where('st_marker_no', $value['cp_marker_id'])->exists();
+                $check = CutPlanMarkerStatement::where('cp_marker_id', $value['cp_marker_id'])->where('st_marker_no', $value['st_marker_no'])->exists();
                 if($check){
                     DB::rollBack();
                     $data['message'] = 'Cut no already exists, please reload the page and try again';

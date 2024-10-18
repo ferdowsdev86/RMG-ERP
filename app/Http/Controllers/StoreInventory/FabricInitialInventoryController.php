@@ -720,19 +720,19 @@ class FabricInitialInventoryController extends Controller
 
             if($count_color == $total_color)
             {
-                $color_removed_rolls = array_diff($color_old_rolls,$color_new_rolls);
-                if(count($color_removed_rolls) > 0)
-                {
-                    FabricColorRoll::where('gi_id',$gateIn->id)->whereIn('id',$color_removed_rolls)->delete();
-                }
-                if(count($removed_colors) > 0)
-                {
-                    FabricColor::where('gi_id',$gateIn->id)->whereIn('id',$removed_colors)->delete();
-                }
-                if(count($inspection_result) > 0)
-                {
-                    InspectionResult::where('gi_id',$gateIn->id)->whereNotIn('id',call_user_func_array('array_merge', array_values(array_map('array_values', $inspection_result))))->delete();
-                }
+                // $color_removed_rolls = array_diff($color_old_rolls,$color_new_rolls);
+                // if(count($color_removed_rolls) > 0)
+                // {
+                //     FabricColorRoll::where('gi_id',$gateIn->id)->whereIn('id',$color_removed_rolls)->delete();
+                // }
+                // if(count($removed_colors) > 0)
+                // {
+                //     FabricColor::where('gi_id',$gateIn->id)->whereIn('id',$removed_colors)->delete();
+                // }
+                // if(count($inspection_result) > 0)
+                // {
+                //     InspectionResult::where('gi_id',$gateIn->id)->whereNotIn('id',call_user_func_array('array_merge', array_values(array_map('array_values', $inspection_result))))->delete();
+                // }
                 $gateIn->update(['package' => $request->package,'pkg_uom_id' => $request->pkg_uom_id,'packing_status' => ($request->type == 2 ? 1 : 2),'color_source' => $request->color_source]);
 
                 DB::commit();

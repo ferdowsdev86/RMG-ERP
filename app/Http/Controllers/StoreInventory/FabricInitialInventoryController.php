@@ -561,7 +561,7 @@ class FabricInitialInventoryController extends Controller
                                 ->leftJoin('mr_order_entry as o','pd.order_id','o.order_id')
                                 ->where('dgi.gate_in_id',$request->gi_id)
                                 ->where('pd.mr_cat_item_mcat_id',1)
-                                ->selectRaw("pd.id,pd.order_id,o.order_code,o.order_delivery_date,cs.clr_id,cs.pi_qty as import_qty,CONCAT_WS('_',dgi.pi_id,pd.order_id,cs.clr_id) as order_color")
+                                ->selectRaw("pd.id,dgi.pi_id,pd.order_id,o.order_code,o.order_delivery_date,cs.clr_id,cs.pi_qty as import_qty,CONCAT_WS('_',dgi.pi_id,pd.order_id,cs.clr_id) as order_color")
                                 // ->groupBy('pd.order_id','cs.clr_id')
                                 ->get()->groupBy('id');
 

@@ -59,9 +59,9 @@ class LaysheetController extends Controller
         ->when(auth()->user()->can('Laysheet Approve') && !auth()->user()->hasRole('Super Admin'),function($q){
             $q->where('l.notified_ids','LIKE',"%".auth()->user()->id."%");
         })
-        ->when(!auth()->user()->can('Laysheet Approve'),function($q){
-            $q->where('l.created_by',auth()->user()->id);
-        })
+        // ->when(!auth()->user()->can('Laysheet Approve'),function($q){
+        //     $q->where('l.created_by',auth()->user()->id);
+        // })
         ->whereIn('cpm.unit_id', auth()->user()->unit_permissions())
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
@@ -286,23 +286,56 @@ class LaysheetController extends Controller
 
     public function order_color_issued_rolls(Request $request){
         $clr = DB::table('mr_material_color')->where('clr_id',$request->clr_id)->first();
+        // $inventory_rolls = DB::table('mbm_store_inventory.st_issue as s')
+        // ->join('mbm_store_inventory.st_issue_roll as sr','s.id','sr.issue_id')
+        // ->join('mbm_store_inventory.st_inventory as si','sr.roll_no','si.roll')
+        // ->join('mbm_store_inventory.fabric_color_rolls as f','si.roll','f.roll_no')
+        // ->join('mr_material_color as c','si.clr_id','c.clr_id')
+        // ->join('mr_order_entry as o','si.order_id','o.order_id')
+        // ->selectRaw("si.roll as roll_no,f.shade,f.shrinkage_group,COALESCE(si.laysheet_remaining_qty,si.qty) as qty,null as lay,
+        // null as used_qty,null as remaining_qty,null as short_qty,null as remarks,o.order_code,o.order_id")
+        // ->whereIn('s.ref_order_id',$request->order_ids)
+        // ->where(function($q) use ($clr){
+        //     $q->where('c.clr_name','LIKE',"%{$clr->clr_name}%")
+        //     ->orWhere('c.clr_name','LIKE',"%{$clr->clr_addt_name}%")
+        //     ->orWhere('c.clr_addt_name','LIKE',"%{$clr->clr_name}%")
+        //     ->orWhere('c.clr_addt_name','LIKE',"%{$clr->clr_addt_name}%");
+        // })
+        // ->whereRaw("COALESCE(si.laysheet_remaining_qty,si.qty) > 0")
+        // ->get();
+
         $inventory_rolls = DB::table('mbm_store_inventory.st_issue as s')
-        ->join('mbm_store_inventory.st_issue_roll as sr','s.id','sr.issue_id')
-        ->join('mbm_store_inventory.st_inventory as si','sr.roll_no','si.roll')
-        ->join('mbm_store_inventory.fabric_color_rolls as f','si.roll','f.roll_no')
-        ->join('mr_material_color as c','si.clr_id','c.clr_id')
-        ->join('mr_order_entry as o','si.order_id','o.order_id')
-        ->selectRaw("si.roll as roll_no,f.shade,f.shrinkage_group,COALESCE(si.laysheet_remaining_qty,si.qty) as qty,null as lay,
-        null as used_qty,null as remaining_qty,null as short_qty,null as remarks,o.order_code,o.order_id")
-        ->whereIn('s.ref_order_id',$request->order_ids)
-        ->where(function($q) use ($clr){
-            $q->where('c.clr_name','LIKE',"%{$clr->clr_name}%")
-            ->orWhere('c.clr_name','LIKE',"%{$clr->clr_addt_name}%")
-            ->orWhere('c.clr_addt_name','LIKE',"%{$clr->clr_name}%")
-            ->orWhere('c.clr_addt_name','LIKE',"%{$clr->clr_addt_name}%");
+        ->join('mbm_store_inventory.st_issue_roll as sr', function ($join) {
+            $join->on('s.id', '=', 'sr.issue_id')
+                ->whereRaw('sr.issue_id = (SELECT MAX(issue_id) FROM mbm_store_inventory.st_issue_roll WHERE roll_no = sr.roll_no)');
         })
-        ->whereRaw("COALESCE(si.laysheet_remaining_qty,si.qty) > 0")
+        ->join('mbm_store_inventory.st_inventory as si', 'sr.roll_no', '=', 'si.roll')
+        ->join('mbm_store_inventory.fabric_color_rolls as f', 'si.roll', '=', 'f.roll_no')
+        ->join('mr_material_color as c', 'si.clr_id', '=', 'c.clr_id')
+        ->join('mr_order_entry as o', 'si.order_id', '=', 'o.order_id')
+        ->selectRaw("
+            si.roll as roll_no,
+            f.shade,
+            f.shrinkage_group,
+            COALESCE(si.laysheet_remaining_qty, si.qty) as qty,
+            null as lay,
+            null as used_qty,
+            null as remaining_qty,
+            null as short_qty,
+            null as remarks,
+            o.order_code,
+            o.order_id
+        ")
+        ->whereIn('s.ref_order_id', $request->order_ids)
+        ->where(function ($q) use ($clr) {
+            $q->where('c.clr_name', 'LIKE', "%{$clr->clr_name}%")
+            ->orWhere('c.clr_name', 'LIKE', "%{$clr->clr_addt_name}%")
+            ->orWhere('c.clr_addt_name', 'LIKE', "%{$clr->clr_name}%")
+            ->orWhere('c.clr_addt_name', 'LIKE', "%{$clr->clr_addt_name}%");
+        })
+        ->whereRaw("COALESCE(si.laysheet_remaining_qty, si.qty) > 0")
         ->get();
+
         return response()->json($inventory_rolls);
     }
 

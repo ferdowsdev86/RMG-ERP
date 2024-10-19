@@ -606,7 +606,9 @@
                                                                 </tr>
                                                                 <tr :key="i+'_mark'" v-if="parseInt(item.old_plies) > 0" style="background:rgb(255, 186, 186);">
 
-                                                                    <td class="text-center p-0"  @click="fields.id ? markerEntryModal(item) : ''">{{item.cut_no}}</td>
+                                                                    <td class="text-center p-0"  @click="fields.id ? markerEntryModal(item) : ''">
+                                                                        {{item.cut_no}}{{ marker_no[item.cut_index] }}
+                                                                    </td>
                                                                     <td v-for="(size,j) in item.sizes" :key="i+'mark_'+j" class="text-center p-0" :style="parseInt(size.cut_qty) >= 0 ? 'background:#fff;' : ''">
                                                                         {{size.cut_qty}}
                                                                     </td>
@@ -1156,7 +1158,7 @@ export default {
                 st_marker_no:'',
                 st_total_plies:''
             },
-            marker_no:['A','B','C','D','E','F','G','H','I','J','K','L','M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W','X', 'Y', 'Z']
+            marker_no:['', 'A','B','C','D','E','F','G','H','I','J','K','L','M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W','X', 'Y', 'Z']
         };
     },
     created(){
@@ -1421,11 +1423,14 @@ export default {
             this.markerData = JSON.parse(JSON.stringify(marker));
             if(parseInt(this.markerData.remaining_plies) > 0)
             {
+                let cutNo = this.markerData.cut_no.replace(/\D/g, '');
+                
                 this.markerData.statements.push({
                     id: '',
                     cpm_id: this.markerData.cpm_id,
                     cp_marker_id: this.markerData.id,
-                    st_marker_no: this.markerData.statements.length > 0 ? this.marker_no[marker.statements.length] : this.marker_no[0],
+                    // st_marker_no: this.markerData.statements.length == 0?cutNo:(this.markerData.statements.length > 0 ? this.marker_no[marker.statements.length-1] : this.marker_no[0]),
+                    st_marker_no: this.markerData.statements.length > 0 ? this.marker_no[marker.cut_index] : this.marker_no[0],
                     st_total_cut_qty: this.markerData.total_cut_qty,
                     st_max_cut_qty: this.markerData.max_cut_qty,
                     st_total_plies: '',
@@ -1887,6 +1892,9 @@ export default {
             const total_markers = markersArray.length;
             let lastElement = markersArray[total_markers - 1];
             let lastMarkerNo = lastElement.marker_no.replace(/\D/g, '');
+            if(isNaN(lastMarkerNo)){
+                lastMarkerNo = 0;
+            }
             let MarkerNo = parseInt(lastMarkerNo) + 1 || (total_markers + 1);
             
             this.fields.markers.push({
@@ -2251,12 +2259,15 @@ export default {
         calculateMarkerEachRowQty(marker,index)
         {
             return new Promise(resolve => {
+                let checkFlag = 0;
                 Object.values(marker.sizes).forEach(item => {
-                    if(typeof item.cp_marker_id == 'undefined'){
-                        item.cut_qty = '';
-                    }else{
-                        item.cut_qty = item.cut_qty;
+                    // Set checkFlag if cp_marker_id is defined and cut_qty is greater than 0
+                    if (typeof item.cp_marker_id !== 'undefined' && parseInt(item.cut_qty) > 0) {
+                        checkFlag = 1;
                     }
+
+                    // Update cut_qty based on the checkFlag
+                    item.cut_qty = checkFlag === 0 ? '' : item.cut_qty;
                 });
 
                 let sizes = JSON.parse(JSON.stringify(this.fields.sizes));
@@ -2295,7 +2306,7 @@ export default {
                 Object.values(size_sorting).forEach(item => {
                         const size_index = Object.values(marker.sizes).findIndex(size => parseInt(size.size_index) === parseInt(item.size_index));
                         
-                        if(typeof marker.sizes[size_index].cp_marker_id == 'undefined'){
+                        if(checkFlag === 0){
                             if(parseInt(marker.total_plies) > 0)
                             {
                                 // console.log(item);

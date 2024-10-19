@@ -396,7 +396,7 @@ class LaysheetController extends Controller
             $markerStatemtnData = [
                 'cpm_id' => $request->cpm_id,
                 'cp_marker_id' => $request->cp_marker_id,
-                'st_marker_no' => $marker_no[$markerTotalLaysheet],
+                'st_marker_no' => $markerTotalLaysheet == 0 ? null : $marker_no[$markerTotalLaysheet-1],
                 'shrinkage' => max($shrinkage_group),
                 'shades' => json_encode($shades),
                 'st_total_plies' => $request->total_lay,

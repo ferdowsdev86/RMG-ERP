@@ -210,14 +210,14 @@ class PackingController extends Controller
             if($count_color == $total_color)
             {
                 $color_removed_rolls = array_diff($color_old_rolls,$color_new_rolls);
-                if(count($color_removed_rolls) > 0)
-                {
-                    FabricColorRoll::whereIn('id',$color_removed_rolls)->delete();
-                }
-                if(count($removed_colors) > 0)
-                {
-                    FabricColor::whereIn('id',$removed_colors)->delete();
-                }
+                // if(count($color_removed_rolls) > 0)
+                // {
+                //     FabricColorRoll::whereIn('id',$color_removed_rolls)->delete();
+                // }
+                // if(count($removed_colors) > 0)
+                // {
+                //     FabricColor::whereIn('id',$removed_colors)->delete();
+                // }
                 ImportMaster::find($request->import_master_id)->update([ 'gi_type' => 1,'packing_status' => $request->type == 2 ? 1 : 2,'color_source' => $request->color_source]);
                 DB::commit();
                 $data['status']  = 'success';

@@ -65,7 +65,7 @@ class CutCadMarkerRequisitionController extends Controller
             $statements = DB::table('mbm_production.cut_plan_marker_statement as cpms')
             ->join('mbm_production.cut_plan_marker as cpm','cpms.cp_marker_id','cpm.id')
             ->whereIn('cpms.id',$request->statement_id)
-            ->selectRaw("cpms.id,cpms.cp_marker_id,CONCAT('',cpm.cut_no,cpms.st_marker_no) as st_marker_no")
+            ->selectRaw("cpms.id,cpms.cp_marker_id,CONCAT_WS('',cpm.cut_no,cpms.st_marker_no) as st_marker_no")
             ->get();
 
             CutPlanMarkerStatement::whereIn('id',$request->statement_id)->get();

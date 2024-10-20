@@ -101,7 +101,7 @@
                                         </div>
                                     </div>
                                     <div class="row">
-                                        <div class="col-sm-3 pr-0">
+                                        <div class="col-sm-2 pr-0">
                                             <div class="form-group has-required has-float-label">
                                                 <input type="month" class="form-control" id="year-month-order" v-model="order_edit.order_info.yr_mon" placeholder=" Month-Year"required="required" autocomplete="off" @input="onChangeReservation(order_edit.order_info)" :min="order_edit.order_info.yr_mon_min" :max="order_edit.order_info.yr_mon_max" />
                                                 <label for="year-month-order" > Production Month </label>
@@ -119,17 +119,18 @@
                                                 <label for="pcd-date" > PCD </label>
                                             </div>
                                         </div>
-                                        <div class="col-sm-3 pr-0">
+                                        <div class="col-sm-2 pr-0">
                                             <div v-if="parseInt(parseInt(order_edit.other_info.garment_qty) + parseInt(order_edit.other_info.liability_qty)) > 0 && (order_edit.other_info.remaining_po_qty > 0 || order_edit.other_info.po_ids.length > 0)" class="form-group has-required has-float-label">
                                                 <div class="info-box1 has-float-text">
                                                     <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show PO" @click="onClickPoChoose('-1', order_edit.order_info, order_edit.order_info.order_code)" class="number fwb">{{ order_edit.order_info.order_qty }}</a>
-                                                    <p>Quantity</p>
+                                                    <p>PO Quantity</p>
                                                 </div>
                                             </div>
-
-                                            <div v-else class="form-group has-required has-float-label">
+                                        </div>
+                                        <div class="col-sm-2 pr-0">
+                                            <div class="form-group has-required has-float-label">
                                                 <input type="number" id="order_quantity" placeholder="Enter Quantity" class="form-control" autocomplete="off" v-model="order_edit.order_info.order_qty" onClick="this.select()" @input="onChangeQty" required />
-                                                <label for="order_quantity" > Quantity </label>
+                                                <label for="order_quantity" > Order Quantity </label>
                                             </div>
                                         </div>
 

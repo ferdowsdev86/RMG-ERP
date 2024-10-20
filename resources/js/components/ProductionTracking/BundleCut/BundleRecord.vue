@@ -83,7 +83,7 @@
                                             <td>{{ _row.qty }}</td>
                                             <td>{{ _row.shade }} {{ _row.shade_remarks }}</td>
                                             <td>
-                                                <input type="text" class="form-control" v-model="_row.line_name">
+                                                <input type="text" class="form-control" style="width: 100px;" v-model="_row.line_name">
                                             </td>
                                             <td><button class="btn btn-sm btn-primary" @click="printPo(item, _row)">QR Generate</button></td>
                                         </tr>

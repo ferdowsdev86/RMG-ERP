@@ -545,12 +545,33 @@
                                                                 </tr>
                                                             </template>
                                                             <template v-else>
+                                                                <tr :key="i+'_pm'" >
+                                                                    <td class="text-center" :rowspan="parseInt(item.remaining_plies) > 0 ? (item.statements.length + 2) : item.statements.length"></td>
+                                                                    <td class="text-center p-0" :rowspan="parseInt(item.remaining_plies) > 0 ? (item.statements.length + 2) : item.statements.length">{{item.marker_no}}</td>
+
+                                                                    <td class="text-center p-0"  style="background:#ffeedb;">
+                                                                        {{item.cut_no}}
+                                                                    </td>
+                                                                    <td v-for="(size,j) in item.sizes" :key="i+'mark_'+j" class="text-center p-0" style="background:#ffeedb;">
+                                                                        {{size.cut_qty}}
+                                                                    </td>
+                                                                    <td v-if="typeof fields.size_category !== 'undefined' && Object.values(fields.size_category).length > 1" class="text-center">{{ item.size_category }}</td>
+                                                                    <td class="text-center" style="background:#ffeedb;">{{ item.total_cut_qty }}</td>
+                                                                    <td class="text-center" style="background:#ffeedb;">{{ item.max_cut_qty }}</td>
+                                                                    <td class="text-center" style="background:#ffeedb;">
+                                                                        {{ item.total_plies }}
+                                                                    </td>
+                                                                    <td colspan="12" style="background:#ffeedb;"></td>
+                                                                </tr>
+
                                                                 <tr  v-for="(st,j) in item.statements" :key="i+'_'+j+'_mark_st'">
-                                                                    <td class="text-center" v-if="j === 0" :rowspan="parseInt(item.remaining_plies) > 0 ? (item.statements.length + 1) : item.statements.length"></td>
-                                                                    <td class="text-center p-0" v-if="j === 0" :rowspan="parseInt(item.remaining_plies) > 0 ? (item.statements.length + 1) : item.statements.length">{{item.marker_no}}</td>
-                                                                    <td class="text-center p-0">
+
+                                                                    <td class="text-center p-0" style="white-space:nowrap !important;">
                                                                         <!-- delete button -->
-                                                                        <a v-if="typeof marker_status[item.id] !== 'undefined' && typeof marker_status[item.id][st.id] !== 'undefined' && marker_status[item.id][st.id] === 0" class="btn btn-xs btn-outline-danger" @click="deleteStMarker(st.id, st.st_marker_no)">
+                                                                         <template v-if="parseInt(st.cad_status) === 0">
+                                                                            <input type="checkbox" :id="`marker_st_${i}_${j}`" v-model="cut_cad_marker_id" :value="st.id" style="float:left;margin-left:5px;">
+                                                                         </template>
+                                                                        <a v-if="typeof marker_status[item.id] !== 'undefined' && typeof marker_status[item.id][st.id] !== 'undefined' && marker_status[item.id][st.id] === 0" class="btn btn-xs btn-outline-danger ml-2" @click="deleteStMarker(st.id, st.st_marker_no)">
                                                                             <i class="fa fa-times"></i>
                                                                         </a>
                                                                         {{ st.st_marker_no }}
@@ -563,17 +584,6 @@
                                                                     <td v-if="typeof fields.size_category !== 'undefined' && Object.values(fields.size_category).length > 1" class="text-center">{{ item.size_category }}</td>
                                                                     <td class="text-center">{{st.st_total_plies}}</td>
                                                                     <td class="text-center">{{ st.st_total_item_qty }}</td>
-                                                                    <!-- <td class="text-center p-0">{{st.st_marker_cw}}</td>
-                                                                    <td class="text-center p-0">{{st.st_yds}}</td>
-                                                                    <td class="text-center p-0">{{st.st_inches}}</td>
-                                                                    <td class="text-center">{{ st.st_net_yds }}</td>
-                                                                    <td class="text-center">{{ st.st_net_yds_extra }}</td>
-                                                                    <td class="text-center p-0">{{st.st_m_eff}}</td>
-                                                                    <td class="text-center p-0">{{st.st_pattern}}</td>
-                                                                    <td class="text-center p-0">{{st.st_sg}}</td>
-                                                                    <td class="text-center p-0">{{st.st_cut_date}}</td>
-                                                                    <td class="text-center p-0">{{st.st_shade}}</td>
-                                                                    <td class="text-center p-0">{{st.st_remarks}}</td> -->
                                                                     <td class="text-center p-0">
                                                                         <input type="text" v-model="st.st_marker_cw" :id="`st_marker_cw_${i}`" class="text-center custom-input" />
                                                                     </td>
@@ -618,6 +628,9 @@
                                                                         <input type="number"  v-model="item.remaining_plies" @input="callRemainingRow(item,i)" min="0" :id="`marker_cut_qty_${i}`" class="text-center custom-input" />
                                                                     </td>
                                                                     <td class="text-center">{{ parseInt(item.total_item_qty) - parseInt(Object.values(item.statements).reduce((total,st) => parseInt(total) + parseInt(st.st_total_item_qty || 0),0)) }}</td>
+
+                                                                    <td colspan="11" style="background:rgb(255, 186, 186);"></td>
+                                                                    <!--
                                                                     <td class="text-center p-0">
                                                                         <input type="text" v-model="item.marker_cw" :id="`marker_cw_${i}`" class="text-center custom-input" />
                                                                     </td>
@@ -646,7 +659,7 @@
                                                                     </td>
                                                                     <td class="text-center p-0">
                                                                         <input type="text" v-model="item.remarks" :id="`marker_remarks_${i}`" class="text-center custom-input" />
-                                                                    </td>
+                                                                    </td> -->
                                                                 </tr>
                                                             </template>
                                                         </template>
@@ -689,6 +702,7 @@
                             </div>
                             <div class="modal-footer">
                                 <div class="col-md-12 text-right">
+                                    <button v-if="cut_cad_marker_id.length > 0" type="button" data-dismiss="modal" class="btn btn-success btn-sm text-white mr-2" @click="sendToCad()" :disabled="sendToCadBtnDisable"><i v-if="sendToCadBtnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-paper-plane-o"></i> Send To CAD</button>
                                     <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="dialog = false"><i class="las la-times"></i> Close</button>
                                     <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="save()"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="las la-check"></i> {{ modalType === 'Add' ? 'Save' : 'Update' }}</button>
                                 </div>
@@ -887,7 +901,7 @@
                                                         class="text-center w-100" style="background:#f1f1f1;" /></td>
                                                 <td class="text-center">{{ st.st_max_cut_qty }}</td>
                                                 <td><input type="number" min="1" :max="markerData.remaining_plies"
-                                                        :disabled="i !== (markerData.statements.length - 1)"
+
                                                         :id="`st_total_plies_${i}`" @input="calculateStatementQty(st,i)"
                                                         v-model="st.st_total_plies" class="text-center w-100"
                                                         style="background:#f1f1f1;" /></td>
@@ -928,7 +942,7 @@
                         <div class="col-md-12 text-right">
                             <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
                                 @click="markerModal = false"><i class="las la-times"></i> Close</button>
-                            <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
+                            <button :disabled="markerEntryDisable" type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
                                 @click="saveMarker()"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else
                                     class="las la-check"></i> Save</button>
                         </div>
@@ -974,9 +988,11 @@ export default {
     data() {
         return {
             base_url:window.location.origin,
+            cut_cad_marker_id:[],
             loading:false,
             btnLoader:false,
             dialog: false,
+            markerEntryDisable: false,
             viewModal: false,
             statementGenerateModal: false,
             bundleGenerateModal: false,
@@ -984,6 +1000,8 @@ export default {
             statementModal: false,
             markerModal:false,
             achieveConsumptionDataModal:false,
+            sendToCadBtnDisable:false,
+            sendToCadBtnLoader:false,
             consumptionData:{},
             statement_view: {},
             modalType:'Add',
@@ -1424,7 +1442,7 @@ export default {
             if(parseInt(this.markerData.remaining_plies) > 0)
             {
                 let cutNo = this.markerData.cut_no.replace(/\D/g, '');
-                
+
                 this.markerData.statements.push({
                     id: '',
                     cpm_id: this.markerData.cpm_id,
@@ -1450,19 +1468,23 @@ export default {
         },
         saveMarker()
         {
-            let counter = 0;
-            Object.values(this.markerData.statements).forEach(item => {
-                if(!item.st_total_plies)
-                {
-                    counter++;
-                }
-            });
-            if(counter === 0)
+            if(this.markerEntryDisable)
             {
-                this.btnLoader = true;
+                return;
+            }
+            // let counter = 0;
+            // Object.values(this.markerData.statements).forEach(item => {
+            //     if(!item.st_total_plies)
+            //     {
+            //         counter++;
+            //     }
+            // });
+            // if(counter === 0)
+            // {
+                this.markerEntryDisable = this.btnLoader = true;
                 axios.post('/production/cut-plan-marker-cutting-store',this.markerData)
                 .then(res => {
-                    this.btnLoader = false;
+                    this.markerEntryDisable = this.btnLoader = false;
                     $.notify(res.data.message,res.data.status);
                     if(res.data.status === 'success')
                     {
@@ -1486,9 +1508,9 @@ export default {
                 .catch(err=>{
                     console.log(err);
                 });
-            }else{
-                $.notify('The flies is required','error');
-            }
+            // }else{
+            //     $.notify('The flies is required','error');
+            // }
         },
         //Start::DataTable
         async getListData(url) {
@@ -1581,6 +1603,7 @@ export default {
         addItem(){
             this.loading = false;
             this.po_expand = false;
+            this.sendToCadBtnDisable = this.sendToCadBtnLoader = false;
             this.fields = {
                 id:"",
                 b_id:"",
@@ -1639,6 +1662,7 @@ export default {
             delete this.fields.actions;
             delete this.fields.order_id;
             delete this.fields.clr_id;
+            this.sendToCadBtnDisable = this.sendToCadBtnLoader = false;
             this.dialog = true;
             this.loading = true;
             this.po_expand = false;
@@ -1896,7 +1920,7 @@ export default {
                 lastMarkerNo = 0;
             }
             let MarkerNo = parseInt(lastMarkerNo) + 1 || (total_markers + 1);
-            
+
             this.fields.markers.push({
                 marker_no:'M'+MarkerNo,
                 cut_no:'CUT#'+(parseInt(this.fields.markers[(total_markers - 1)].cut_no.split('#')[1]) + 1),
@@ -2305,7 +2329,7 @@ export default {
                 let counter = 0;
                 Object.values(size_sorting).forEach(item => {
                         const size_index = Object.values(marker.sizes).findIndex(size => parseInt(size.size_index) === parseInt(item.size_index));
-                        
+
                         if(checkFlag === 0){
                             if(parseInt(marker.total_plies) > 0)
                             {
@@ -2864,7 +2888,7 @@ export default {
             }
             return '';
           }
-        }
+        },
         /*calculateMarkerCustomInputCutQty(marker,marker_size)
         {
             this.markerSize = [];
@@ -2941,6 +2965,30 @@ export default {
                 });
             }, 800);
         },*/
+
+        async sendToCad()
+        {
+            if(this.sendToCadBtnDisable)
+            {
+                return;
+            }
+            if(this.cut_cad_marker_id.length > 0)
+            {
+                this.sendToCadBtnDisable = this.sendToCadBtnLoader = true;
+                await axios.post(`/production/cut-cad-marker-requisition`,{cpm_id:this.fields.id,statement_id:this.cut_cad_marker_id})
+                    .then(res => {
+                        this.sendToCadBtnDisable = this.sendToCadBtnLoader = false;
+                        $.notify(res.data.message,res.data.status);
+                        if(res.data.status === 'success')
+                        {
+                            this.cut_cad_marker_id = [];
+                            this.refreshStatement();
+                        }
+                    })
+                    .catch(err => console.log(err));
+            }
+
+        }
 
     }
 }

@@ -46,4 +46,5 @@ Vue.component('production-quality-report', require('../components/ProductionTrac
 Vue.component('production-management-report', require('../components/ProductionTracking/ManagementReport/Index.vue').default);
 Vue.component('laysheet', require('../components/ProductionTracking/Laysheet/Index.vue').default);
 Vue.component('cut-complete', require('../components/ProductionTracking/CutComplete/Index.vue').default);
+Vue.component('cut-cad-marker-requistion', require('../components/ProductionTracking/CutCadMarkerRequistion/Index.vue').default);
 

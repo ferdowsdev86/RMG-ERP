@@ -610,7 +610,8 @@ class SkillMatrixController extends Controller
             ->leftJoin('hr_as_adv_info as a','h.associate_id','a.emp_adv_info_as_id')
             ->leftJoin('hr_benefits as b','h.associate_id','b.ben_as_id')
             ->leftJoin('hr_unit as u','h.as_unit_id','u.hr_unit_id')
-            ->select('h.associate_id','h.as_name','d.hr_designation_name','a.emp_adv_info_work_exp','h.as_doj','b.ben_current_salary','u.hr_unit_name as unit_name','h.as_contact as contact')
+            ->select('h.associate_id','h.as_name','d.hr_designation_name','a.emp_adv_info_work_exp','h.as_doj','b.ben_current_salary',
+            'u.hr_unit_name as unit_name','u.hr_unit_short_name as unit','h.as_contact as contact')
             ->where('h.associate_id',$master->employee_id)
             ->first();
         }else{

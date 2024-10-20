@@ -2,10 +2,6 @@
     <div class="row">
         <div class="col-md-12">
             <div class="panel panel-info">
-                <div class="col-md-12 text-right top-breadcrumbs">
-                    <button class="btn btn-primary btn-sm" @click="addItem"><i class="las la-plus-circle"></i> Add New</button>
-                    <a :href="base_url+'/production/bundle-cut'" class="btn btn-outline-primary btn-sm"><i class="fa fa-cut"></i> Bundle Cut</a>
-                </div>
                 <div class="panel panel-info">
                     <div class="panel-body">
                         <div class="row">

@@ -468,6 +468,8 @@ class CutPlanController extends Controller
                 $st->cp_table_width = $s->cp_table_width;
                 $st->st_total_cut_qty = $s->st_total_cut_qty;
                 $st->st_max_cut_qty = $s->st_max_cut_qty;
+                $st->cad_status = $s->cad_status;
+                $st->parimeter = $s->parimeter;
                 return $st;
             })->all();
             return $marker;
@@ -1050,25 +1052,47 @@ class CutPlanController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
-            $statements = collect($request->statements)->whereNull('id');
+            $statements = collect($request->statements)->where('lock_status','<>',1)->all();
+// dd($statements);
+            // $statements = collect($request->statements)->whereNull('id');
             $counter = 0;
             foreach ($statements as $value) {
-                $check = CutPlanMarkerStatement::where('cp_marker_id', $value['cp_marker_id'])->where('st_marker_no', $value['st_marker_no'])->exists();
-                if($check){
-                    DB::rollBack();
-                    $data['message'] = 'Cut no already exists, please reload the page and try again';
-                    return $data;
-                }
-                $markerCutting = CutPlanMarkerStatement::create(collect($value)->except(['id','sizes'])->merge(['st_date' => date('Y-m-d')])->all());
-                if($markerCutting)
+                if(isset($value['id']) && !empty($value['id']))
                 {
-                    $counter++;
-                    $sizes = [];
-                    foreach ($value['sizes'] as  $size) {
-                        $sizes[] = collect($size)->except(['id','size_id'])->merge(['cp_marker_st_id'=>$markerCutting->id])->all();
+                    $markerCutting = CutPlanMarkerStatement::find($value['id']);
+                    $markerCutting->update(collect($value)->except(['id','sizes','st_marker_no'])->merge(['st_date' => date('Y-m-d')])->all());
+                    if($markerCutting)
+                    {
+                        $counter++;
+                        $sizes = [];
+                        foreach ($value['sizes'] as  $size) {
+                            if(isset($size['id']) && !empty($size['id']))
+                            {
+                                CutPlanMarkerStatementSize::find($size['id'])->update(collect($size)->except(['id','size_id'])->merge(['cp_marker_st_id'=>$markerCutting->id])->all());
+                            }else{
+                                CutPlanMarkerStatementSize::create(collect($size)->except(['id','size_id'])->merge(['cp_marker_st_id'=>$markerCutting->id])->all());
+                            }
+                        }
                     }
-                    CutPlanMarkerStatementSize::insert($sizes);
+                }else{
+                    $check = CutPlanMarkerStatement::where('cp_marker_id', $value['cp_marker_id'])->where('st_marker_no', $value['st_marker_no'])->exists();
+                    if($check){
+                        DB::rollBack();
+                        $data['message'] = 'Cut no already exists, please reload the page and try again';
+                        return $data;
+                    }
+                    $markerCutting = CutPlanMarkerStatement::create(collect($value)->except(['id','sizes'])->merge(['st_date' => date('Y-m-d')])->all());
+                    if($markerCutting)
+                    {
+                        $counter++;
+                        $sizes = [];
+                        foreach ($value['sizes'] as  $size) {
+                            $sizes[] = collect($size)->except(['id','size_id'])->merge(['cp_marker_st_id'=>$markerCutting->id])->all();
+                        }
+                        CutPlanMarkerStatementSize::insert($sizes);
+                    }
                 }
+
             }
 
             $cpMarkerId = collect($request->statements)->pluck('cp_marker_id')->first();
@@ -2401,7 +2425,7 @@ class CutPlanController extends Controller
                                             }else{
                                                 $actualSize = $shadSizeFirst['actual_size'];
                                             }
-                                            
+
                                             $size_data = BundleCutSize::create([
                                                 'bcm_id' => $master_data->id,
                                                 'size_no' => $actualSize,
@@ -2459,7 +2483,7 @@ class CutPlanController extends Controller
                                     }else{
                                         $itemActualSize = $item['actual_size'];
                                     }
-                                    
+
                                     $size_data = BundleCutSize::create([
                                         'bcm_id' => $master_data->id,
                                         'size_no' => $itemActualSize,

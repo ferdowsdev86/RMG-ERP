@@ -23,8 +23,8 @@ $segment5 = request()->segment(5);
              <a href="{{ url('production/reports/builder')}}" class="iq-waves-effect"><i class="las la-search"></i><span>Search</span></a>
             </li>
         @endif
-        @if(auth()->user()->canany(['Store Inventory Requisition Approval', 'CAD Bulk Consumption Assign', 'Review PI List']))
-        <li class="menu-level @if($segment2 == 'requisition-approval-list' || $segment2 == 'cad-bulk-consumption') active @endif">
+        @if(auth()->user()->canany(['Store Inventory Requisition Approval', 'CAD Bulk Consumption Assign', 'Review PI List','Marker Requisition']))
+        <li class="menu-level @if($segment2 == 'requisition-approval-list' || $segment2 == 'cad-bulk-consumption' || $segment2 == 'review-pi-list' || $segment2 == 'cut-cad-marker-requisition') active @endif">
             <a href="#cad" class="iq-waves-effect collapsed" data-toggle="collapse"
                 aria-expanded="false"><i class="las la-share-square"></i><span>CAD</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="cad" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
@@ -46,6 +46,11 @@ $segment5 = request()->segment(5);
                 @if($user->can('Review PI List'))
                 <li class="@if($segment2 == 'review-pi-list') active @endif">
                     <a href="{{url('production/review-pi-list')}}" class="iq-waves-effect"><i class="las la-list-ol"></i> Review PI</a>
+                </li>
+                @endif
+                @if($user->can('Marker Requisition'))
+                <li class="@if($segment2 == 'cut-cad-marker-requisition') active @endif">
+                    <a href="{{url('production/cut-cad-marker-requisition')}}" class="iq-waves-effect"><i class="las la-list-ol"></i>Marker Requisition</a>
                 </li>
                 @endif
             </ul>
@@ -173,7 +178,7 @@ $segment5 = request()->segment(5);
                 <a href="{{ url('/production/challan/list') }}" class="iq-waves-effect"><i class="las la-truck"></i><span>Challan List</span></a>
             </li>
         @endif
-        
+
         @if($user->can('Production Challan Report'))
             <li class="@if($segment1=='production' && $segment2 == 'challan' && $segment3 == 'report') active @endif">
                 <a href="{{ url('/production/challan/report') }}" class="iq-waves-effect"><i class="fa fa-info" aria-hidden="true"></i><span>Challan Report</span></a>
@@ -415,8 +420,8 @@ $segment5 = request()->segment(5);
             </ul>
         </li>
         @endif
-        
-        
+
+
         @if (auth()->user()->canany(['Production Scan Sewing']))
         <li class="{{ $segment2 == 'production-scan-process?opr_id=2&status=In' ? 'active' : '' }}">
             <a href="{{ url('production/production-scan-process?opr_id=2&status=In') }}" class="iq-waves-effect">

@@ -23,6 +23,8 @@ use App\Models\BillTracking\Setup\TransportName;
 use App\Services\BillTracking\BillTrackingService;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Notifications\BillReceive\BillSubmissionNotification;
+use Carbon\Carbon;
+use Rap2hpoutre\FastExcel\FastExcel;
 
 class BillAuditController extends Controller
 {
@@ -129,6 +131,27 @@ class BillAuditController extends Controller
                 $q->orderByDesc('id');
             });
         // }
+            // return $query->get();
+            if ($request->has('type') && $request->type == 'excel') {
+                $exportedFilePath = (new FastExcel($query->get()))->export('audit-list.xlsx', function($row) {
+                    return [
+                        'Unit' => $row->subject->unit->hr_unit_short_name,
+                        'Department' => $row->subject->department->hr_department_name,
+                        'Bill Type' => $row->subject->bill->bill_type ?? '',
+                        'Invoice No' => $row->subject->invoice_no,
+                        'Amount' => $row->subject->amount,
+                        'Bill Sent By & Date' => $row->subject->author->name . ', ' . $row->subject->author->associate_id . ', ' . Carbon::parse($row->subject->bill_of_date)->format('d-M-y'),
+                        'Approved By & Date' => isset($row->creator->name) ? $row->creator->name . ', ' . $row->creator->associate_id . ', ' . Carbon::parse($row->created_at)->format('d-M-y') : '',
+                        'Audited By & Date' => isset($row->approver->name) ? $row->approver->name . ', ' . $row->approver->associate_id . ', ' . Carbon::parse($row->updated_at)->format('d-M-y') : '',
+                    ];
+                });
+            
+                $explodedPath = explode('/', $exportedFilePath);
+                $fileName = $explodedPath[count($explodedPath) - 1];
+            
+                return response()->json(['download' => config('app.url') . '/' . $fileName]);
+            }
+            
 
         if ($request->per_page == 'All' && $query->count() > 0) {
             $per_page = $query->count();

@@ -3865,9 +3865,10 @@ class ManagementReportBuilderController extends Controller
         $orderIds = collect($master_data)->pluck('order_id');
         $receiveOrderIds = collect($received_data)->pluck('order_id');
         $poExFtyOrderIds = collect($po_exfactory_data)->pluck('order_id');
+        $orderDataIds = collect($order_data)->pluck('order_id');
 
 
-        $orderIds = $orderIds->merge($receiveOrderIds)->merge($poExFtyOrderIds)->unique()->all();
+        $orderIds = $orderIds->merge($receiveOrderIds)->merge($poExFtyOrderIds)->merge($orderDataIds)->unique()->all();
 
         $order_sales_contracts = DB::table('cm_sales_contract_order as o')
             ->join('cm_sales_contract_amend as a','o.cm_sales_contract_amend_id','a.id')
@@ -3876,6 +3877,18 @@ class ManagementReportBuilderController extends Controller
             ->whereIn('o.mr_order_entry_order_id',$orderIds)
             ->orderByDesc('o.id')
             ->get()->groupBy('order_id')->toArray();
+
+        $order_data = collect($order_data)->map(function($q) use ($banks,$files,$order_sales_contracts,$units){
+            $contract_no = isset($order_sales_contracts[$q->order_id]) ? $order_sales_contracts[$q->order_id][0]->lc_contract_no : null;
+            $file_id = isset($order_sales_contracts[$q->order_id]) ? $order_sales_contracts[$q->order_id][0]->file_id : null;
+            $file_unit_id = $file_id && isset($files[$file_id]) ? $files[$file_id]->hr_unit : null;
+            $bank_id = isset($order_sales_contracts[$q->order_id]) ? $order_sales_contracts[$q->order_id][0]->bank_id : null;
+            $q->file_no = $file_id ? ($files[$file_id]->file_no ?? null) : null;
+            $q->bank = $bank_id && isset($banks[$bank_id]) ? $banks[$bank_id] : null;
+            $q->contract_no = $contract_no;
+            $q->file_unit = $file_unit_id ?  ($units[$file_unit_id] ?? null) : null;
+            return $q;
+        });
 
 
         $data['master_data'] = collect($master_data)->groupBy('po_id')->map(function($q) use ($banks,$files,$order_sales_contracts,$units, $from_date, $to_date){

@@ -103,6 +103,9 @@
                                         @click.prevent="loadPerPageData(show_per_page)">{{ show_per_page }}</a>
                                 </div>
                             </div>
+                            <button type="button" class="btn btn-outline-success btn-sm ml-2" @click="getListData(dataUrl, 'excel')">
+                                <i class="lar la-file-excel"></i> EXCEL
+                            </button>
                             <a href="javascript:void(0)" @click.prevent="refreshTable"
                                 class="btn btn-primary btn-sm  ml-2"> <i class="la la-refresh"></i> Refresh </a>
                         </div>
@@ -949,14 +952,20 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                 });
             },
             //Start::DataTable
-            async getListData(url) {
-                this.options.loader = true;
-                this.options.responseData = [];
-                this.options.meta = {};
-                this.options.links = {};
+            async getListData(url, type = 'web') {
+                if (type == 'web') {
+                    this.options.loader = true;
+                    this.options.responseData = [];
+                    this.options.meta = {};
+                    this.options.links = {};
+                }
+                this.options.request.type = type;
                 await axios
                     .get(url ?? this.dataUrl, { params: Object.assign(this.options.request, this.options.filter) })
                     .then((res) => {
+                        if (res.data.download) {
+                            window.open(res.data.download, '_blank');
+                        }
                         this.options.responseData = res.data.data;
                         this.options.links = res.data.links;
                         this.options.meta = res.data.meta;

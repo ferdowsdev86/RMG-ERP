@@ -314,7 +314,7 @@
 
                                         <div class="col-md-2 col-lg-2 pr-0 pt-0">
                                             <div class="form-group has-float-label has-required">
-                                                <v-select v-model="fields.cp_marker_id" @input="getMarkerSizeData()"
+                                                <v-select v-model="fields.cpms_id" @input="getMarkerSizeData()"
                                                     :options="markers" label="cut_no" :reduce="(marker) =>marker.id"
                                                     id="cut_plan" placeholder="Search Cut No ...">
                                                     <template slot="no-options">
@@ -1180,6 +1180,7 @@ export default {
                 id:"",
                 laysheet_date:this.attributes.current_date,
                 cpm_id:"",
+                cp_marker_id:"",
                 cpms_id:"",
                 table_no:"",
                 marker_no:"",
@@ -1317,11 +1318,26 @@ export default {
 
         getMarkerSizeData()
         {
-            if(this.fields.cpm_id && this.fields.cp_marker_id)
+            if(this.fields.cpm_id && this.fields.cpms_id)
             {
-                const marker = this.markers.find(o => parseInt(o.id) === parseInt(this.fields.cp_marker_id));
+                const marker = this.markers.find(o => parseInt(o.id) === parseInt(this.fields.cpms_id));
+                this.fields.cp_marker_id = marker.cp_marker_id;
                 this.fields.marker_total_plies = marker.total_plies;
                 this.fields.marker_total_cut_qty = marker.total_cut_qty;
+                this.fields.marker_width = marker.st_marker_cw;
+                this.fields.lay_length_yds = marker.st_yds;
+                this.fields.lay_length_inch = marker.st_inches;
+                this.fields.marker_efficiency = marker.st_m_eff;
+                this.fields.pattern_group = marker.st_pattern;
+                this.fields.parimeter = marker.parimeter;
+                // if(parseFloat(this.fields.lay_length_yds) > 0 && parseFloat(this.fields.lay_length_inch) > 0)
+                // {
+                    this.fields.marker_length_yds = parseFloat(this.fields.lay_length_yds);
+                    this.fields.marker_length_inch = parseFloat(this.fields.lay_length_inch);
+                // }
+                this.fields.lay_length = parseFloat(this.fields.lay_length_yds||0) + parseFloat(parseFloat(this.fields.lay_length_inch||0) * 0.02777778);
+
+                this.fields.marker_length = parseFloat(this.fields.marker_length_yds||0) + parseFloat(parseFloat(this.fields.marker_length_inch||0) * 0.02777778);
                 axios.get(`/production/laysheet-cut-plan-marker-size-ratio/${this.fields.cpm_id}/${this.fields.cp_marker_id}`)
                     .then((response) => {
                         this.markerData = response.data;
@@ -1490,7 +1506,7 @@ export default {
                 flag = true;
                 $.notify("Please select order",'error');
             }
-            if(!this.fields.cp_marker_id)
+            if(!this.fields.cpms_id)
             {
                 flag = true;
                 $.notify("Please select cut no",'error');

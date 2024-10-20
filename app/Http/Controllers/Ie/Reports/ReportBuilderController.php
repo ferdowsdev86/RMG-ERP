@@ -356,17 +356,29 @@ class ReportBuilderController extends Controller
     }
 
     private function dayEfficiencyData($fields)
-    {
-        $startOfTheMonth = Carbon::parse($fields['from_date'])->startOfMonth()->format('Y-m-d');
-        $endOfTheMonth = Carbon::parse($fields['from_date'])->endOfMonth()->format('Y-m-d');
-        $month = date('m',strtotime($startOfTheMonth));
-        $year = date('Y',strtotime($startOfTheMonth));
+    {   
+        $startOfTheMonth = null;
+        $endOfTheMonth = null;
+        $month = null;
+        $year = null;
+        $monthYear = null;
+        if(isset($fields['from_date'])){
+            $startOfTheMonth = Carbon::parse($fields['from_date'])->startOfMonth()->format('Y-m-d');
+            $endOfTheMonth = Carbon::parse($fields['from_date'])->endOfMonth()->format('Y-m-d');
+            $month = date('m',strtotime($startOfTheMonth));
+            $year = date('Y',strtotime($startOfTheMonth));
+            $monthYear = Carbon::parse($fields['from_date'])->format('Y-m');
+        }
 
         // Find cpm
-        $cpm = FactoryCapacity::select('cpm')->where('hr_unit_id', (int)$fields['unit'])->where('month', $month)->where('year', $year)->first()->cpm;
+        $cpm_query = FactoryCapacity::select('cpm')
+                                    ->where('hr_unit_id', (int)$fields['unit'])
+                                    ->when(isset($fields['from_date']) && !empty($fields['from_date']), function ($q) use ($month, $year) {
+                                        $q->where('month', $month)->where('year', $year);
+                                    })
+                                    ->first();
 
-        // $capacity_reservation = DB::table('mr_capacity_reservation')->where([['hr_unit_id',(int)$fields['unit']],['res_month',$month],['res_year',$year]])->first();
-        // $unit_cm = $capacity_reservation && isset($capacity_reservation->cpm) ? $capacity_reservation->cpm : 0;
+        $cpm = $cpm_query ? $cpm_query->cpm : null;
 
         $unitMap = [
             1 => 'mbm',
@@ -420,8 +432,13 @@ class ReportBuilderController extends Controller
             ->when(isset($fields['order_id']) && !empty($fields['order_id']),function($q) use ($fields){
                 $q->where('d.order_id',$fields['order_id']);
             })
+            ->when(isset($fields['stl_id']) && !empty($fields['stl_id']),function($q) use ($fields){
+                $q->where('d.stl_id',$fields['stl_id']);
+            })
             // ->where('a.production_date', $fields['from_date'])
-            ->whereBetween('d.prod_date', [$fields['from_date'], $fields['to_date']])
+            ->when(isset($fields['from_date']) && !empty($fields['from_date']), function ($q) use ($fields) {
+                $q->whereBetween('d.prod_date', [$fields['from_date'], $fields['to_date']]);
+            })
             // ->orderByRaw('CAST(c.hr_line_name AS UNSIGNED) ASC')
             ->orderBy('c.serial', 'ASC')
             // ->where('e.stl_id', 1890)
@@ -465,7 +482,9 @@ class ReportBuilderController extends Controller
                 ->where('pt.hr_unit_id', (int)$fields['unit'])
                 ->where('dp.mr_operation_type_id', $oprId)
                 // ->where('pt.production_date', '<=', $fields['from_date'])
-                ->whereBetween('pt.production_date', [$fields['from_date'], $fields['to_date']])
+                ->when(isset($fields['from_date']) && !empty($fields['from_date']), function ($q) use ($fields) {
+                    $q->whereBetween('pt.production_date', [$fields['from_date'], $fields['to_date']]);
+                })
                 // ->groupBy("pt.hr_line_id", "dp.po_id", "dp.status")
                 ->get()
                 ->groupBy(["hr_line_id", "po_id", "status"]);
@@ -522,8 +541,13 @@ class ReportBuilderController extends Controller
             ->get();
         // dd($wips);
         $countDay = $count_day->groupBy(['hr_line_id', 'stl_id', 'order_id', 'po_id', 'clr_id']);
-        $monthYear = Carbon::parse($fields['from_date'])->format('Y-m');
-        $line_loading_plan = DB::table('line_loading_plan')->where('unit_id', (int)$fields['unit'])->where('plan_month_year', $monthYear)->whereIn('line_id', $query->pluck('hr_line_id')->unique())->get();
+       
+        $line_loading_plan = DB::table('line_loading_plan')->where('unit_id', (int)$fields['unit'])
+                                ->when(isset($fields['from_date']) && !empty($fields['from_date']), function ($q) use ($monthYear) {
+                                    $q->where('plan_month_year', $monthYear);
+                                })
+                                ->whereIn('line_id', $query->pluck('hr_line_id')->unique())
+                                ->get();
         $line_loading_plan_l_p = $line_loading_plan->groupBy(['line_id', 'po_no']);
         $line_loading_plan_l_o = $line_loading_plan->groupBy(['line_id', 'order_no']);
         $buyers = buyer_by_id();
@@ -642,7 +666,7 @@ class ReportBuilderController extends Controller
         // dd($line_target_data);
         $data['value'] = $line_target_data;
         $data['unit_name'] = isset($fields['unit']) ? unit_by_id()[(int)$fields['unit']]['hr_unit_short_name'] : null;
-        $data['production_date'] = $fields['from_date'];
+        $data['production_date'] = $fields['from_date'] ?? '';
         return $data;
     }
 

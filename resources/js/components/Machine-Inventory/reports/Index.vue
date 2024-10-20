@@ -304,6 +304,21 @@
                               </v-select>
                             <label for="floor">Floor</label>
                         </div>
+                        <div class="form-group has-float-label select-search-group">
+                                    <v-select
+                                        @search="onSearchStyle"
+                                        v-model="fields.stl_id"
+                                        :options="styles"
+                                        label="stl_no"
+                                        :reduce="(style) => style.stl_id"
+                                        @input="getDependentData('style')"
+                                        placeholder="Choose Style...">
+                                        <template slot="no-options">
+                                            Type to search Style No. ...
+                                        </template>
+                                    </v-select>
+                                    <label for="style">Style</label>
+                                </div>
                          <!-- Start :: Order Select Box -->
                          <div
                                 class="form-group has-float-label select-search-group"
@@ -462,12 +477,14 @@
                     designation_condition: '=',
                     operation:[],
                     floor_ids:[],
-                    order_id:null
+                    order_id:null,
+                    stl_id:null
                 },
                 getSection:[],
                 getOperation:[],
                 getDesignation:[],
                 orders:[],
+                styles:[],
                 delayTimeout:null,
 
                 availableColumn:[{'sl':1,'name':'unit'},{'sl':2,'name':'location'},{'sl':3,'name':'id'},{'sl':4,'name':'name'},{'sl':5,'name':'employee_type'},{'sl':6,'name':'gender'},{'sl':7,'name':'phone'},{'sl':8,'name':'designation'},{'sl':9,'name':'department'},{'sl':10,'name':'section'},{'sl':11,'name':'sub_section'},{'sl':12,'name':'doj'},{'sl':13,'name':'ot_nonot'},{'sl':14,'name':'service_length'},{'sl':15,'name':'grade_name'},{'sl':16,'name':'floor'},{'sl':17,'name':'line'},{'sl':18,'name':'salary'},{'sl':19,'name':'basic'},{'sl':20,'name':'nid'},{'sl':22,'name':'shift'},{'sl':23,'name':'last_education'},{'sl':32,'name':'rfid'},{'sl':33,'name':'as_status_date'},{'sl':34,'name':'last_increment'},{'sl':35,'name':'last_update'}],
@@ -489,7 +506,51 @@
                 return current.getFullYear()+'-'+month;
             }
         },
-        methods:{
+    methods: {
+        getDependentData(type) {
+            console.log('this.fields.stl_id', this.fields.stl_id)
+            if (type === "style") {
+                this.orders = [];
+            }
+            axios
+                .post("/merch/reports/builder/get_dependent_data", {
+                    style: this.fields.stl_id,
+                    type: type,
+                    report_type: this.fields.report_type,
+                })
+                .then((response) => {
+                    if (type === "style") {
+                        this.orders = response.data.orders;
+                    }
+                })
+                .catch((error) => {
+                    console.log(error);
+                    this.errors = true;
+                });
+        },
+        onSearchStyle(search, loading){
+                if(search.length) {
+                    clearTimeout(this.delayTimeout);
+                    this.delayTimeout = setTimeout(() => {
+                        loading(true);
+                        axios.get('/merch/search/mbm-order-no', {
+                            params: {
+                                keyword: search
+                            }
+                        })
+                        .then(response => {
+                            this.styles = response.data
+                        })
+                        .catch(error => {
+                            console.log(error)
+                            this.errors = true
+                        })
+                        .finally(() => {
+                            loading(false);
+                        })
+                    }, 1000);
+                }
+            },
             onSearchOrder(search, loading) {
                 if (search.length) {
                     clearTimeout(this.delayTimeout);
@@ -641,17 +702,18 @@
                         $.notify('Unit is required','error');
                     }
                 }
-                if(this.fields.report_type === 'day-efficiency')
-                {
-                    if(!this.fields.from_date && !this.fields.to_date)
-                    {
-                        flag = true;
-                        $.notify('From date and To date is required','error');
-                    }
-                }
+                // if(this.fields.report_type === 'day-efficiency')
+                // {
+                //     if(!this.fields.from_date && !this.fields.to_date)
+                //     {
+                //         flag = true;
+                //         $.notify('From date and To date is required','error');
+                //     }
+                // }
                 if(!flag)
                 {
                     let data = $.param(this.fields);
+                    console.log('data', data);
                     this.$router.push({ name: 'report', params: { report_type: data } });
                 }
 

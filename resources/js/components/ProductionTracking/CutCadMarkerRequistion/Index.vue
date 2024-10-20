@@ -388,7 +388,7 @@
                                                             <template v-else>
                                                                 <tr :key="i+'_pm'" >
                                                                     <!-- <td class="text-center" :rowspan="parseInt(item.remaining_plies) > 0 ? (item.statements.length + 2) : item.statements.length"></td> -->
-                                                                    <td class="text-center p-0" :rowspan="parseInt(item.remaining_plies) > 0 ? (item.statements.length + 2) : item.statements.length">{{item.marker_no}}</td>
+                                                                    <td class="text-center p-0" :rowspan="parseInt(item.remaining_plies) > 0 ? (item.statements.length + 2) : (item.statements.length+1)">{{item.marker_no}}</td>
 
                                                                     <td class="text-center p-0"  style="background:#ffeedb;">
                                                                         {{item.cut_no}}

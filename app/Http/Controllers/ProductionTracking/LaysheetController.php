@@ -48,7 +48,7 @@ class LaysheetController extends Controller
         ->leftJoin('users as c','l.created_by','c.id')
         ->leftJoin('users as cc','l.causer_id','cc.id')
         ->selectRaw("cpm.order_data,cpm.clr_data,ms.stl_no,mse.se_name,cpm.clr_qty,cpmr.marker_no,
-        CONCAT(cpmr.cut_no,'',cpms.st_marker_no) as cut_no,u.hr_unit_short_name,u.hr_unit_name,u.hr_unit_logo,
+        CONCAT_WS('',cpmr.cut_no,cpms.st_marker_no) as cut_no,u.hr_unit_short_name,u.hr_unit_name,u.hr_unit_logo,
         ms.mr_buyer_b_id,cpm.stl_description,cpm.cp_table_id,
         l.id, l.unit_id, l.cpm_id,l.cp_marker_id, l.cpms_id, l.laysheet_date, l.start_time, l.end_time,
         l.marker_width, l.marker_efficiency, l.marker_length_yds, l.marker_length_inch,

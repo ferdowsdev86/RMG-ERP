@@ -182,7 +182,7 @@ input::placeholder {
                                                                             <td>Credit</td>
                                                                         </tr>
                                                                         @foreach($ftc->items as $ldgr)
-                                                                        <tr>
+                                                                        <tr class="get-sub-cost-center">
                                                                             <td rowspan="2">
                                                                                 <select name="cost_centre[]" class="form-control cost_center_id" required>
                                                                                     <option value="">Select</option>
@@ -365,7 +365,7 @@ function ShowTransactionSource(id) {
 
 $(document).on("change", ".cost_center_id", function(){
     var txt = $("option:selected", this).text();
-    var idn = $(this).parents('tr');
+    var idn = $(this).parents('.get-sub-cost-center');
     if(txt == 'COMMON'){
         idn.find(".sub_cost_center_id").removeClass("d-none");
         idn.find(".sub_cost_center_id").next('.select2-container').removeClass("d-none");

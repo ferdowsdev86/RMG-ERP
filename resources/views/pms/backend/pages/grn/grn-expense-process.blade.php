@@ -111,7 +111,6 @@ input::placeholder {
                                 @foreach($qry as $kk => $ftc)
                                 <tr>
                                     <td class="text-center sln">{{ $sl++ }}</td>
-                                    <!-- <td width="200">{{ $ftc->req_ref }}</td> -->
                                     <td>
                                         <table class='table table-bordered mb-0'>
                                         @foreach($ftc->items as $item)
@@ -128,7 +127,7 @@ input::placeholder {
                                     <td width="200">{{ $ftc->dept }}</td>
                                     <td width="300">{{ $ftc->supplier }}</td>
                                     <td class="text-center">
-                                        <label data-price="{{ number_format($ftc->gross_price) }}" data-unit-id="{{ $ftc->unit_id }}" class="btn btn-sm bg-success" data-toggle="modal" data-target="#grn_issue_modal_{{$kk}}"><i class="fa fa-send"></i></label>
+                                        <label class="btn btn-sm bg-success" data-toggle="modal" data-target="#grn_issue_modal_{{$kk}}"><i class="fa fa-send"></i></label>
 
                                         <div class="modal fade2" id="grn_issue_modal_{{$kk}}" role="dialog" aria-labelledby="grn_issue_modalLabel" aria-hidden="true">
                                             <div class="modal-dialog modal-xl" role="document">
@@ -141,7 +140,7 @@ input::placeholder {
                                                     </div>
                                                     <div class="modal-body p-5">
                                                         <form method="post" action="{{ url('accounting/grn-expense-process') }}" id="<?= uniqid();?>">@csrf 
-                                                            <input type="hidden" name="grn_reference_no" value="{{ $ftc->grn_reference_no }}">
+                                                            <input type="hidden" name="grn_reference_no" value="{{ $ftc->grn_ref }}">
                                                             <input type="hidden" name="grn_id" value="{{ $ftc->grn_id }}">
                                                             <input type="hidden" name="po_id" value="{{ $ftc->po_id }}">
                                                             <input type="hidden" name="unit_id" value="{{ $ftc->unit_id }}">
@@ -156,6 +155,12 @@ input::placeholder {
                                                                                 {{ $ftc->po_ref_no }}
                                                                             </a>
                                                                         </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td class="font-weight-bold">GRN Ref</td>
+                                                                        <td class="text-left">{{ $ftc->grn_ref }}</td>
+                                                                        <td class="font-weight-bold"></td>
+                                                                        <td class="text-left"></td>
                                                                     </tr>
                                                                     <tr>
                                                                         <td class="font-weight-bold">Supplier</td>
@@ -177,7 +182,7 @@ input::placeholder {
                                                                             <td>Credit</td>
                                                                         </tr>
                                                                         @foreach($ftc->items as $ldgr)
-                                                                        <tr>
+                                                                        <tr class="get-sub-cost-center">
                                                                             <td rowspan="2">
                                                                                 <select name="cost_centre[]" class="form-control cost_center_id" required>
                                                                                     <option value="">Select</option>
@@ -293,10 +298,12 @@ input::placeholder {
 <script>
 $(function(){
     $(".sub_cost_center_id").next(".select2-container").addClass("d-none");
+    $('select').selectpicker();
 });
 
 $(".modal").on('hide.bs.modal', function(){
     $(this).find('form').trigger('reset');
+    $('select').selectpicker();
 });
 
 function showGRNPODetails(element) {
@@ -358,7 +365,7 @@ function ShowTransactionSource(id) {
 
 $(document).on("change", ".cost_center_id", function(){
     var txt = $("option:selected", this).text();
-    var idn = $(this).parents('tr');
+    var idn = $(this).parents('.get-sub-cost-center');
     if(txt == 'COMMON'){
         idn.find(".sub_cost_center_id").removeClass("d-none");
         idn.find(".sub_cost_center_id").next('.select2-container').removeClass("d-none");

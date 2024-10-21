@@ -2633,7 +2633,12 @@
 
                                                     </p>
                                                     <p style="margin:0;">
+                                                        <template v-if="apparel_invoice === false && parseInt(item.mr_buyer_b_id) === 68 && parseInt(item.lsa_status) === 2 && [30,283].includes(parseInt(item.country_id))">
+                                                            <b>AFFARCL RESOURCE ASIA PTE. LTD <br>168 ROBINSON ROAD # 18-02 <br>CAPITAL TOWER <br>SINGAPORE (068912) <br>SELLER UEN ID: 202309043K</b>
+                                                        </template>
+                                                        <template v-else>
                                                         <b v-html="item.address"></b>
+                                                        </template>
                                                     </p>
                                                 </td>
                                                 <td style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="50%">
@@ -2659,7 +2664,12 @@
                                                         </template>
                                                     </p>
                                                     <p style="margin:0;">
+                                                        <template v-if="apparel_invoice === false && parseInt(item.mr_buyer_b_id) === 68 && parseInt(item.lsa_status) === 2 && [30,283].includes(parseInt(item.country_id))">
+                                                            <b>AFFARCL RESOURCE ASIA PTE. LTD <br>168 ROBINSON ROAD # 18-02 <br>CAPITAL TOWER <br>SINGAPORE (068912) <br>SELLER UEN ID: 202309043K</b>
+                                                        </template>
+                                                        <template v-else>
                                                         <b v-html="item.address"></b>
+                                                        </template>
                                                     </p>
                                                 </td>
                                                 <td style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="50%">
@@ -2697,7 +2707,12 @@
                                                         </template>
                                                     </p>
                                                     <p style="margin:0;">
+                                                        <template v-if="apparel_invoice === false && parseInt(item.mr_buyer_b_id) === 68 && parseInt(item.lsa_status) === 2 && [30,283].includes(parseInt(item.country_id))">
+                                                            <b>AFFARCL RESOURCE ASIA PTE. LTD <br>168 ROBINSON ROAD # 18-02 <br>CAPITAL TOWER <br>SINGAPORE (068912) <br>SELLER UEN ID: 202309043K</b>
+                                                        </template>
+                                                        <template v-else>
                                                         <b v-html="item.address"></b>
+                                                        </template>
                                                     </p>
                                                 </td>
                                                 <td rowspan="2" style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="50%">
@@ -2729,7 +2744,12 @@
                                                         </template>
                                                     </p>
                                                     <p style="margin:0;">
+                                                        <template v-if="apparel_invoice === false && parseInt(item.mr_buyer_b_id) === 68 && parseInt(item.lsa_status) === 2 && [30,283].includes(parseInt(item.country_id))">
+                                                            <b>AFFARCL RESOURCE ASIA PTE. LTD <br>168 ROBINSON ROAD # 18-02 <br>CAPITAL TOWER <br>SINGAPORE (068912) <br>SELLER UEN ID: 202309043K</b>
+                                                        </template>
+                                                        <template v-else>
                                                         <b v-html="item.address"></b>
+                                                        </template>
                                                     </p>
                                                 </td>
                                                 <td rowspan="2" style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="50%">

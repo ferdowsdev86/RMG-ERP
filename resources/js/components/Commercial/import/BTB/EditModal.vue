@@ -566,7 +566,7 @@
                                               </td>
                                               <td class="text-center font-weight-bold">
                                                   <span v-if="parseInt(pi.id_status) === 0"></span>
-                                                  <span v-else-if="parseInt(pi.id_status) === 1" class="text-danger">Removed</span>
+                                                  <span v-else-if="parseInt(pi.id_status) === 1" class="text-danger">Cancelled</span>
                                                   <span v-else-if="parseInt(pi.id_status) === 2" class="text-primary">Increased</span>
                                                   <span v-else-if="parseInt(pi.id_status) === 3" class="text-warning">Decreased</span>
                                                   <span v-else style="color:chocolate;">Others</span>
@@ -708,7 +708,7 @@
                                               </td>
                                               <td class="text-center font-weight-bold">
                                                   <span v-if="parseInt(pi.id_status) === 0"></span>
-                                                  <span v-else-if="parseInt(pi.id_status) === 1" class="text-danger">Removed</span>
+                                                  <span v-else-if="parseInt(pi.id_status) === 1" class="text-danger">Cancelled</span>
                                                   <span v-else-if="parseInt(pi.id_status) === 2" class="text-primary">Increased</span>
                                                   <span v-else-if="parseInt(pi.id_status) === 3" class="text-primary">Decreased</span>
                                                   <span v-else  style="color:chocolate;">Others</span>

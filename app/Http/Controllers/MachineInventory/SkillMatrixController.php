@@ -54,6 +54,7 @@ class SkillMatrixController extends Controller
         ->join('hr_unit as u','l.hr_line_unit_id','u.hr_unit_id')
         ->selectRaw("l.hr_line_id as line_id,CONCAT(CONCAT(l.hr_line_name,' (',f.hr_floor_name),')')as line_name,u.hr_unit_short_name as unit")
         ->where('l.hr_line_unit_id','<>',5)
+        ->where('l.opr_id',2)
         ->orderBy('l.hr_line_floor_id')
         ->orderBy('l.hr_line_id')
         ->get()

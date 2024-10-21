@@ -1053,14 +1053,14 @@ class CutPlanController extends Controller
         DB::beginTransaction();
         try {
             $statements = collect($request->statements)->where('lock_status','<>',1)->all();
-// dd($statements);
+
             // $statements = collect($request->statements)->whereNull('id');
             $counter = 0;
             foreach ($statements as $value) {
                 if(isset($value['id']) && !empty($value['id']))
                 {
                     $markerCutting = CutPlanMarkerStatement::find($value['id']);
-                    $markerCutting->update(collect($value)->except(['id','sizes','st_marker_no'])->merge(['st_date' => date('Y-m-d')])->all());
+                    $markerCutting->update(collect($value)->except(['id','sizes','st_marker_no','shades'])->merge(['st_date' => date('Y-m-d')])->all());
                     if($markerCutting)
                     {
                         $counter++;
@@ -1081,7 +1081,7 @@ class CutPlanController extends Controller
                         $data['message'] = 'Cut no already exists, please reload the page and try again';
                         return $data;
                     }
-                    $markerCutting = CutPlanMarkerStatement::create(collect($value)->except(['id','sizes'])->merge(['st_date' => date('Y-m-d')])->all());
+                    $markerCutting = CutPlanMarkerStatement::create(collect($value)->except(['id','sizes','shades'])->merge(['st_date' => date('Y-m-d')])->all());
                     if($markerCutting)
                     {
                         $counter++;

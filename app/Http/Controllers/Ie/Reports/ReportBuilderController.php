@@ -356,7 +356,7 @@ class ReportBuilderController extends Controller
     }
 
     private function dayEfficiencyData($fields)
-    {   
+    {
         $startOfTheMonth = null;
         $endOfTheMonth = null;
         $month = null;
@@ -541,7 +541,7 @@ class ReportBuilderController extends Controller
             ->get();
         // dd($wips);
         $countDay = $count_day->groupBy(['hr_line_id', 'stl_id', 'order_id', 'po_id', 'clr_id']);
-       
+
         $line_loading_plan = DB::table('line_loading_plan')->where('unit_id', (int)$fields['unit'])
                                 ->when(isset($fields['from_date']) && !empty($fields['from_date']), function ($q) use ($monthYear) {
                                     $q->where('plan_month_year', $monthYear);
@@ -748,7 +748,7 @@ class ReportBuilderController extends Controller
         $unit_id = $input['unit'][0];
         $floorIds = isset($input['floor_ids']) ? $input['floor_ids'] : [];
         $floors = count($floorIds) > 0 ? collect(floor_by_id())->where('hr_floor_unit_id',$unit_id)->whereIn('hr_floor_id',$floorIds)->sortBy('hr_floor_id')->all() :  collect(floor_by_id())->where('hr_floor_unit_id',$unit_id)->sortBy('hr_floor_id')->all();
-        $lines = collect(line_by_id())->where('hr_line_unit_id',$unit_id)->sortBy('hr_line_floor_id')->groupBy('hr_line_floor_id')->all();
+        $lines = collect(line_by_id())->where('hr_line_unit_id',$unit_id)->where('opr_id',2)->sortBy('hr_line_floor_id')->groupBy('hr_line_floor_id')->all();
         $processGrade = ProcessGrade::selectRaw("id,grade_name,type")->get()->keyBy('id');
 
         $processGradeOperations = DB::table('mbm_ie.skill_matrix_details as smd')

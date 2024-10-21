@@ -4165,7 +4165,7 @@
                                             <template v-else>
                                                 <template v-for="(d, key) in sortedData">
                                                     <tr :key="key">
-                                                        <td v-for="(
+                                                        <td nowrap v-for="(
                                                             col, key2
                                                         ) in columnSequence" :key="key2">
                                                             <template v-if="
@@ -5493,6 +5493,8 @@ export default {
                 return 'Width';
             }else if(text.name === 'achieve_cons'){
                 return 'Ach. Cons.';
+            }else if(text.name === 'pc_nine'){
+                return 'PC-9';
             }else if(text.name === 'fab_req_qty' || text.name === 'issue_req_qty'){
                 return 'Req. Qty';
             }else{
@@ -5510,6 +5512,8 @@ export default {
                 return 'CM';
             }else if(text.name === 'smv'){
                 return 'SMV';
+            }else if(text.name === 'pc_nine'){
+                return 'PC-9';
             }else if(text.name === 'cad_review'){
                 return 'CAD Review';
             }else if(text.name === 'cm_smv'){

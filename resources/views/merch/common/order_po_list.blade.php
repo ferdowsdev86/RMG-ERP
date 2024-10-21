@@ -18,6 +18,7 @@
                 @endif
                 <th>Rf Id</th>
                 <th>Hanger Status</th>
+                <th>Shipment Priority</th>
                 <th>Selling Fob</th>
                 <th>Ex-factory Date</th>
                 <th>Files</th>
@@ -116,8 +117,9 @@
                                 <a data-toggle="tooltip" data-placement="top" title="Update Lock - Because shipment schedule already sent">{{ $delayCode }}</a>
                             @endif
                         </td>
+                        <td> {{ $po->ship_priority_flag == 0?'Regular':'Hot' }} </td>
                         <td> {{ $po->selling_fob }} </td>
-                        <td>{{ $po->po_ex_fty }}</td>
+                        <td nowrap="">{{ $po->po_ex_fty }}</td>
                         <td>
                             @if(isset($po->files))
                             @foreach($po->files as $file)
@@ -140,6 +142,8 @@
                                 @if($po->sent_commercial == 1)
                                     <a data-toggle="tooltip" data-placement="top" title="PO sent to commercial" data-original-title="PO sent to commercial"><i class="las la-check-circle text-green f-25"></i></a>
                                 @else
+                                    <a class="btn btn-sm btn-success text-white po-quick-updated" data-po-id="{{ $po->id }}" data-po-qty="{{ $po->po_qty }}" data-po-no="{{ $po->po_no }}" data-hanger-status="{{ $delayCode }}" data-rfid-requirement="{{ $rfidCode }}" data-po-delaycode="{{ $po->priority_flag }}" data-po-ship-flag="{{ $po->ship_priority_flag }}" data-toggle="tooltip" data-placement="top" title="Quick Basic Modify"><i class="las la-fighter-jet"></i></a>
+
                                     <a href="{{url('merch/po-modify/').'/'.$po->id}}" class="btn btn-sm btn-primary text-white" data-toggle="tooltip" data-placement="top" title="PO Modify"><i class="fa fa-refresh"></i></a>
                                     @if(isset($po->po_plan) && $po->po_plan > 1 || $po->lock_status == 1 || $po->ref_po_no != '')
                                         @php
@@ -320,6 +324,71 @@
                                 </form>
                             </div>
                         </div>
+                    </div>
+                </div>  
+            </div>
+        </div>
+    </div>
+</div>
+
+{{-- modal quick  --}}
+<div class="modal fade apps-modal" id="po-quick-details" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content" style="height:300px;width: 400px;left: 25%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 50px;">
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+            <div class="content-area pt-4 pl-4 pb-0">
+                <h4 class="font-weight-bold text-center">PO Quick Modify <b id="po-total-qty"></b></h4>
+                <h5 class="text-center">PO No: <b id="quick-po-no"></b></h5>
+                <h5 class="text-center">Total Qty: <b id="quick-po-total-qty"></b></h5>
+            </div>
+            <div id="po-quick" class="pb-1" style="overflow:auto">
+                <div class="panel">
+                    <div class="panel-body">
+                        <form role="form" method="get" action="{{ url('merch/po-quick-status-update')}}">
+                            <input type="hidden" name="po_id" value="" id="po-updated-id">
+                            <div class="row">
+                                <div class="col">
+                                    <div class="form-group has-float-label has-required select-search-group">
+                                        <select name="priority_flag" id="quick-priority-flag">
+                                            <option value="1">D8</option>
+                                            <option value="0">Blank</option>
+                                        </select>
+                                        <label  for="quick-priority-flag"> Delay code </label>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="form-group has-float-label has-required select-search-group">
+                                        <select name="hanger_status" id="quick-hanger-status">
+                                            <option value="1">Yes</option>
+                                            <option value="0">No</option>
+                                        </select>
+                                        <label for="quick-hanger-status"> Hanger Status </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col">
+                                    <div class="form-group has-float-label has-required select-search-group">
+                                        <select name="rfid_requirement" id="quick-rfid-requirement">
+                                            <option value="1">Yes</option>
+                                            <option value="0">No</option>
+                                        </select>
+                                        <label for="quick-rfid-requirement"> RF Id </label>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="form-group has-float-label has-required select-search-group">
+                                        <select name="ship_priority_flag" id="quick-shipment-status">
+                                            <option value="1">Hot</option>
+                                            <option value="0">Regular</option>
+                                        </select>
+                                        <label for="quick-shipment-status"> Shipment Priority </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <hr>
+                            <button type="submit" class="btn btn-primary btn-sm "><i class="fa fa-save"></i> Update</button>
+                        </form>
                     </div>
                 </div>  
             </div>

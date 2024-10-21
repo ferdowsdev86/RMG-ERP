@@ -569,8 +569,7 @@
                                     <div class="custom-control custom-radio custom-control-inline" v-if="
                                             fields.report_type !=
                                             'shipment_schedule' && fields.report_type !=
-                                            'shipment_plan' &&  fields.report_type !== 'cutting_to_ship' && fields.report_type !== 'order_consumption_monitoring'
-                                        ">
+                                            'shipment_plan' &&  fields.report_type !== 'cutting_to_ship' && fields.report_type !== 'order_consumption_monitoring' &&  fields.report_type !== 'production'">
                                         <input
                                             type="radio"
                                             id="form-year"
@@ -588,7 +587,7 @@
                                     </div>
                                     <div class="custom-control custom-radio custom-control-inline"
                                         v-if="fields.report_type !=
-                                            'shipment_schedule' &&  fields.report_type != 'cutting_to_ship' && fields.report_type !== 'order_consumption_monitoring'
+                                            'shipment_schedule' &&  fields.report_type != 'cutting_to_ship' && fields.report_type !== 'order_consumption_monitoring' &&  fields.report_type !== 'production'
                                         ">
                                         <input
                                             type="radio"
@@ -621,7 +620,7 @@
                                                 'pi_details' &&
                                             fields.report_type !=
                                                 'pi_cad_review' &&
-                                            fields.report_type != 'cutting_to_ship'
+                                            fields.report_type != 'cutting_to_ship' &&  fields.report_type !== 'production'
                                         "
                                     >
                                         <input
@@ -785,7 +784,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <!-- <div class="form-group has-float-label select-search-group" v-if="exFactoryDateSection">
+                            <div class="form-group has-float-label select-search-group" v-if="productionDateSection">
                                 <input type="date"
                                     v-model="fields.ex_factory_date"
                                     class="report_date datepicker form-control"
@@ -793,8 +792,8 @@
                                     placeholder="Y-m-d"
                                     autocomplete="off"
                                 />
-                                <label for="ex_factory_date">Ex Factory Date</label>
-                            </div> -->
+                                <label for="ex_factory_date">Production Date</label>
+                            </div>
 
                             <div v-if="unitCatFlag">
                                 <hr class="mt-2" style="margin-bottom:5px;" />
@@ -999,6 +998,7 @@ export default {
             productTypeSection: false,
             garmentTypeSection: false,
             exFactoryDateSection: false,
+            productionDateSection: false,
             columnSection: true,
             poSection: false,
             unitCatFlag: false,
@@ -1093,6 +1093,7 @@ export default {
                 { key: "Order Details", value: "order_details" },
                 { key: "Order Consumption Monitoring", value: "order_consumption_monitoring" },
                 { key: "Order PO Details", value: "order_po_details" },
+                { key: "Production Report", value: "production" },
                 { key: "Shipment Schedule", value: "shipment_schedule" },
                 { key: "Shipment Plan", value: "shipment_plan" },
                 { key: "PCD Incorrect", value: "pcd_incorrect" },
@@ -1541,6 +1542,7 @@ export default {
             this.productTypeSection = false;
             this.garmentTypeSection = false;
             this.exFactoryDateSection = false;
+            this.productionDateSection = false;
             this.poSection = false;
             this.unitCatFlag = false;
             this.multipleOrderSection = false;
@@ -1608,6 +1610,7 @@ export default {
                 this.monthSection = true;
                 this.orderSection = true;
                 this.poSection = true;
+
                 this.fields.columns = [
                     { sl: 1, name: "unit" },
                     { sl: 2, name: "month" },
@@ -1855,6 +1858,60 @@ export default {
                     { sl: 22, name: "po_ex_factory_date" },
                     { sl: 23, name: "po_quantity" },
                     { sl: 24, name: "total_po" },
+                ];
+            } else if (this.fields.report_type === "production") {
+                this.unitCatFlag = true;
+                this.brandSection = true;
+                this.styleSection = true;
+                this.orderSection = true;
+                this.monthSection = true;
+                this.productionDateSection = true;
+                this.poSection = true;
+                this.styles = styles;
+                this.orders = orders;
+                this.fields.ex_factory_date = this.attributes.date;
+                this.fields.columns = [
+                    { sl: 1, name: "sales_contract_unit" },
+                    { sl: 2, name: "production_unit" },
+                    { sl: 3, name: "vendor_code" },
+                    { sl: 4, name: "buyer" },
+                    { sl: 5, name: "brand" },
+                    { sl: 6, name: "product_type" },
+                    { sl: 7, name: "pc_nine" },
+                    { sl: 8, name: "style" },
+                    { sl: 9, name: "order_no" },
+                    { sl: 10, name: "order_qty" },
+                    { sl: 11, name: "po_no" },
+                    { sl: 12, name: "color_name" },
+                    { sl: 13, name: "planed_ex_factory" },
+                    { sl: 14, name: "hod_as_per_po" },
+                    { sl: 15, name: "orginal_ex_factory" },
+                    { sl: 16, name: "po_qty" },
+                    { sl: 17, name: "line_number" },
+                    { sl: 18, name: "cutting_start_date" },
+                    { sl: 19, name: "total_cutting" },
+                    { sl: 20, name: "cutting_wip" },
+                    { sl: 21, name: "input_date" },
+                    { sl: 22, name: "total_input_qty" },
+                    { sl: 23, name: "total_sewing" },
+                    { sl: 24, name: "sewing_wip" },
+                    { sl: 25, name: "total_wash_send" },
+                    { sl: 26, name: "total_wash_rev" },
+                    { sl: 27, name: "wash" },
+                    { sl: 28, name: "wash_wip" },
+                    { sl: 29, name: "total_finishing" },
+                    { sl: 30, name: "finishing_wip" },
+                    { sl: 31, name: "packing" },
+                    { sl: 32, name: "inspection_offer_date" },
+                    { sl: 33, name: "inspection_pass_date" },
+                    { sl: 34, name: "fm_finalized_date" },
+                    { sl: 35, name: "ship_qty" },
+                    { sl: 36, name: "ship_date" },
+                    { sl: 37, name: "delay_code" },
+                    { sl: 38, name: "countries" },
+                    { sl: 39, name: "lacl_approval_date" },
+                    { sl: 40, name: "planning_input_date" },
+                    { sl: 41, name: "planning_output_end_date" },
                 ];
             } else if (this.fields.report_type === "pi_details") {
                 this.styleSection = true;

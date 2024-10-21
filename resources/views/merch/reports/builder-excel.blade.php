@@ -81,8 +81,10 @@
                         <tr>
                             <th style="border:1px solid #ccc !important;font-weight:bold;">SL</th>
                             @foreach($input['columns'] as $col)
-                                @if($input['report_type'] == 'shipment_schedule' || $input['report_type'] == 'order_details' ||  $input['report_type'] == 'order_consumption_monitoring' || $input['report_type'] == 'pcd_incorrect' || $input['report_type'] == 'style_details' || $input['report_type'] == 'pi_details')
-                                @if($col['name'] != 'wash_type')
+                                @if($input['report_type'] == 'shipment_schedule' || $input['report_type'] == 'production' || $input['report_type'] == 'order_details' ||  $input['report_type'] == 'order_consumption_monitoring' || $input['report_type'] == 'pcd_incorrect' || $input['report_type'] == 'style_details' || $input['report_type'] == 'pi_details')
+                                @if($col['name'] == 'pc_nine')
+                                <th style="border:1px solid #ccc !important;font-weight:bold;">PC-9</th>
+                                @elseif($col['name'] != 'wash_type')
                                 <th style="border:1px solid #ccc !important;font-weight:bold;">{{ ucwords(str_replace('_',' ',($col['name'] == 'saved_access'? 'Saved/Access' : $col['name']))) }}</th>
                                 @endif
                                 @endif

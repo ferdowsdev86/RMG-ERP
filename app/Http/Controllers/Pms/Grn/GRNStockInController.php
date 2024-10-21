@@ -340,17 +340,6 @@ class GRNStockInController extends Controller
             $supplier = $supplier->exists() ? $supplier->first()->name : '';
 
             //department info
-            /*$dept = DB::table('pms.purchase_order_requisitions as por')
-                ->join('pms.requisitions as rq', 'rq.id', 'por.requisition_id')
-                ->join('hr_as_basic_info as hba', 'hba.as_id', 'rq.author_id')
-                ->join('hr_department as dp', 'dp.hr_department_id', 'hba.as_department_id')
-                ->select(
-                    'dp.hr_department_name as dept',
-                    'rq.reference_no as req_ref'
-                )
-                ->where('por.purchase_order_id', $ftc->relPurchaseOrder->id)
-                ->first();*/
-
             $dept = DB::table('pms.purchase_order_requisitions as por')
                 ->join('pms.requisitions as rq', 'rq.id', 'por.requisition_id')
                 ->join('users as u', 'rq.author_id', 'u.id')

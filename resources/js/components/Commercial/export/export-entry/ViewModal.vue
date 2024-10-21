@@ -2487,7 +2487,7 @@
                                             <img v-if="parseInt(item.mr_buyer_b_id) === 47" style="height:50px;position:absolute;top:0;left:0;" :src="item.hr_unit_logo" alt="Logo" />
                                             <template v-if="apparel_invoice === false && parseInt(item.mr_buyer_b_id) === 68 && parseInt(item.lsa_status) === 2 && [30,283].includes(parseInt(item.country_id))">
                                                 <h3 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;font-size:18px;">APPAREL RESOURCE ASIA PTE. LTD</h3>
-                                                <span class="address" style="text-transform:uppercase;font-weight:bold;margin:0;color:black;">68 ROBINSON ROAD # 18-02 CAPITAL TOWER SINGAPORE (068912)</span>
+                                                <span class="address" style="text-transform:uppercase;font-weight:bold;margin:0;color:black;">168 ROBINSON ROAD # 18-02 CAPITAL TOWER SINGAPORE (068912)</span>
                                                 <h4 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;margin: 5px 0;font-size: 15px;">COMMERCIAL INVOICE</h4>
                                             </template>
                                             <template v-else>

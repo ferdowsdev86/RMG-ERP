@@ -104,8 +104,9 @@
                                 <th class="bg-primary text-white">Amend Date</th>
                                 <th class="bg-primary text-white">Amount</th>
                                 <th class="bg-primary text-white">Send By</th>
+                                @if(!auth()->user()->can('PO Amend Management Approve') && !auth()->user()->can('PO Amend HOD Approve'))
                                 <th class="bg-primary text-white">Status</th>
-
+                                @endif
                             </tr>
                         </thead>
                         <tbody>
@@ -169,7 +170,7 @@ $(document).ready(function(){
         },
         "columnDefs": [{
                 @if(auth()->user()->canany(['PO Amend HOD Approve']) || auth()->user()->canany(['PO Amend Management Approve']))
-                "targets": [0,1,2,3,4,5,6,7,8,9],
+                "targets": [0,1,2,3,4,5,6,7,8],
                 @else
                 "targets": [0,1,2,3,4,5,6,7,8],
                 @endif
@@ -177,7 +178,7 @@ $(document).ready(function(){
             },
             {
                 @if(auth()->user()->canany(['PO Amend HOD Approve']) || auth()->user()->canany(['PO Amend Management Approve']))
-                "targets": [0,1,2,5,6,8,9],
+                "targets": [0,1,2,5,6,8],
                 @else
                 "targets": [0,1,4,5,7,8],
                 @endif

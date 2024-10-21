@@ -2487,7 +2487,7 @@
                                             <img v-if="parseInt(item.mr_buyer_b_id) === 47" style="height:50px;position:absolute;top:0;left:0;" :src="item.hr_unit_logo" alt="Logo" />
                                             <template v-if="apparel_invoice === false && parseInt(item.mr_buyer_b_id) === 68 && parseInt(item.lsa_status) === 2 && [30,283].includes(parseInt(item.country_id))">
                                                 <h3 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;font-size:18px;">APPAREL RESOURCE ASIA PTE. LTD</h3>
-                                                <span class="address" style="text-transform:uppercase;font-weight:bold;margin:0;color:black;">68 ROBINSON ROAD # 18-02 CAPITAL TOWER SINGAPORE (068912)</span>
+                                                <span class="address" style="text-transform:uppercase;font-weight:bold;margin:0;color:black;">168 ROBINSON ROAD # 18-02 CAPITAL TOWER SINGAPORE (068912)</span>
                                                 <h4 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;margin: 5px 0;font-size: 15px;">COMMERCIAL INVOICE</h4>
                                             </template>
                                             <template v-else>
@@ -2633,7 +2633,12 @@
 
                                                     </p>
                                                     <p style="margin:0;">
+                                                        <template v-if="apparel_invoice === false && parseInt(item.mr_buyer_b_id) === 68 && parseInt(item.lsa_status) === 2 && [30,283].includes(parseInt(item.country_id))">
+                                                            <b>AFFARCL RESOURCE ASIA PTE. LTD <br>168 ROBINSON ROAD # 18-02 <br>CAPITAL TOWER <br>SINGAPORE (068912) <br>SELLER UEN ID: 202309043K</b>
+                                                        </template>
+                                                        <template v-else>
                                                         <b v-html="item.address"></b>
+                                                        </template>
                                                     </p>
                                                 </td>
                                                 <td style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="50%">
@@ -2659,7 +2664,12 @@
                                                         </template>
                                                     </p>
                                                     <p style="margin:0;">
+                                                        <template v-if="apparel_invoice === false && parseInt(item.mr_buyer_b_id) === 68 && parseInt(item.lsa_status) === 2 && [30,283].includes(parseInt(item.country_id))">
+                                                            <b>AFFARCL RESOURCE ASIA PTE. LTD <br>168 ROBINSON ROAD # 18-02 <br>CAPITAL TOWER <br>SINGAPORE (068912) <br>SELLER UEN ID: 202309043K</b>
+                                                        </template>
+                                                        <template v-else>
                                                         <b v-html="item.address"></b>
+                                                        </template>
                                                     </p>
                                                 </td>
                                                 <td style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="50%">
@@ -2697,7 +2707,12 @@
                                                         </template>
                                                     </p>
                                                     <p style="margin:0;">
+                                                        <template v-if="apparel_invoice === false && parseInt(item.mr_buyer_b_id) === 68 && parseInt(item.lsa_status) === 2 && [30,283].includes(parseInt(item.country_id))">
+                                                            <b>AFFARCL RESOURCE ASIA PTE. LTD <br>168 ROBINSON ROAD # 18-02 <br>CAPITAL TOWER <br>SINGAPORE (068912) <br>SELLER UEN ID: 202309043K</b>
+                                                        </template>
+                                                        <template v-else>
                                                         <b v-html="item.address"></b>
+                                                        </template>
                                                     </p>
                                                 </td>
                                                 <td rowspan="2" style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="50%">
@@ -2729,7 +2744,12 @@
                                                         </template>
                                                     </p>
                                                     <p style="margin:0;">
+                                                        <template v-if="apparel_invoice === false && parseInt(item.mr_buyer_b_id) === 68 && parseInt(item.lsa_status) === 2 && [30,283].includes(parseInt(item.country_id))">
+                                                            <b>AFFAREL RESOURCE ASIA PTE. LTD <br>168 ROBINSON ROAD # 18-02 <br>CAPITAL TOWER <br>SINGAPORE (068912) <br>SELLER UEN ID: 202309043K</b>
+                                                        </template>
+                                                        <template v-else>
                                                         <b v-html="item.address"></b>
+                                                        </template>
                                                     </p>
                                                 </td>
                                                 <td rowspan="2" style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="50%">

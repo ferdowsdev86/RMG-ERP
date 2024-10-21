@@ -95,22 +95,22 @@
                                                             <div class="row">
                                                                 <div class="col pr-0">
                                                                     <div class="form-group has-float-label has-required mb-0">
-                                                                        <input type="text" class="form-control" id="bundle_start" v-model="setBundle.bundle_no" autocomplete="off" />
-                                                                        <label for="bundle_start">Bundle Start</label>
+                                                                        <input type="text" class="form-control" :id="i+'bundle_start_'+j" v-model="setBundle.bundle_no" autocomplete="off" />
+                                                                        <label :for="i+'bundle_start_'+j">Bundle Start</label>
                                                                     </div>
                                                                 </div>
                                                                 <div class="col">
                                                                     <div class="form-group has-float-label has-required mb-0">
-                                                                        <input type="text" class="form-control" id="fly_start" v-model="setBundle.start_ply" autocomplete="off" />
-                                                                        <label for="fly_start">Fly Start</label>
+                                                                        <input type="text" class="form-control" :id="i+'fly_start_'+j" v-model="setBundle.start_ply" autocomplete="off" />
+                                                                        <label :for="i+'fly_start_'+j">Fly Start</label>
                                                                     </div>
                                                                 </div>
                                                             </div>
                                                             <div class="row">
                                                                 <div class="col">
                                                                     <div class="form-group has-float-label has-required mb-0">
-                                                                        <v-select v-model="setBundle.bundle_category" :options="bundle_categories" label="label" :reduce="(bundle_category) => bundle_category.value" id="bundle_category"> </v-select>
-                                                                        <label for="bundle_category">Bundle category</label>
+                                                                        <v-select v-model="setBundle.bundle_category" :options="bundle_categories" label="label" :reduce="(bundle_category) => bundle_category.value" :id="i+'bundle_category_'+j"> </v-select>
+                                                                        <label :for="i+'bundle_category_'+j">Bundle category</label>
                                                                     </div>
                                                                 </div>
                                                             </div>

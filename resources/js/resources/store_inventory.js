@@ -1,5 +1,8 @@
 window.Vue = require('vue');
 
+// store index
+Vue.component('store-index', require('../components/Store-Inventory/Index.vue').default);
+
 Vue.component("gate-in",require("../components/Store-Inventory/GateIn/Index.vue").default);
 Vue.component("transfer-receives",require("../components/Store-Inventory/TransferReceive/Index.vue").default);
 Vue.component("transfer-receives-print-slip",require("../components/Store-Inventory/TransferReceive/PrintSlip.vue").default);

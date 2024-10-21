@@ -2634,7 +2634,7 @@
                                                     </p>
                                                     <p style="margin:0;">
                                                         <template v-if="apparel_invoice === false && parseInt(item.mr_buyer_b_id) === 68 && parseInt(item.lsa_status) === 2 && [30,283].includes(parseInt(item.country_id))">
-                                                            <b>AFFARCL RESOURCE ASIA PTE. LTD <br>168 ROBINSON ROAD # 18-02 <br>CAPITAL TOWER <br>SINGAPORE (068912) <br>SELLER UEN ID: 202309043K</b>
+                                                            <b>AFFAREL RESOURCE ASIA PTE. LTD <br>168 ROBINSON ROAD # 18-02 <br>CAPITAL TOWER <br>SINGAPORE (068912) <br>SELLER UEN ID: 202309043K</b>
                                                         </template>
                                                         <template v-else>
                                                         <b v-html="item.address"></b>
@@ -2665,7 +2665,7 @@
                                                     </p>
                                                     <p style="margin:0;">
                                                         <template v-if="apparel_invoice === false && parseInt(item.mr_buyer_b_id) === 68 && parseInt(item.lsa_status) === 2 && [30,283].includes(parseInt(item.country_id))">
-                                                            <b>AFFARCL RESOURCE ASIA PTE. LTD <br>168 ROBINSON ROAD # 18-02 <br>CAPITAL TOWER <br>SINGAPORE (068912) <br>SELLER UEN ID: 202309043K</b>
+                                                            <b>AFFAREL RESOURCE ASIA PTE. LTD <br>168 ROBINSON ROAD # 18-02 <br>CAPITAL TOWER <br>SINGAPORE (068912) <br>SELLER UEN ID: 202309043K</b>
                                                         </template>
                                                         <template v-else>
                                                         <b v-html="item.address"></b>
@@ -2708,7 +2708,7 @@
                                                     </p>
                                                     <p style="margin:0;">
                                                         <template v-if="apparel_invoice === false && parseInt(item.mr_buyer_b_id) === 68 && parseInt(item.lsa_status) === 2 && [30,283].includes(parseInt(item.country_id))">
-                                                            <b>AFFARCL RESOURCE ASIA PTE. LTD <br>168 ROBINSON ROAD # 18-02 <br>CAPITAL TOWER <br>SINGAPORE (068912) <br>SELLER UEN ID: 202309043K</b>
+                                                            <b>AFFAREL RESOURCE ASIA PTE. LTD <br>168 ROBINSON ROAD # 18-02 <br>CAPITAL TOWER <br>SINGAPORE (068912) <br>SELLER UEN ID: 202309043K</b>
                                                         </template>
                                                         <template v-else>
                                                         <b v-html="item.address"></b>

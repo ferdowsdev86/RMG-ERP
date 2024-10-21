@@ -342,11 +342,11 @@ class GRNStockInController extends Controller
             //department info
             $dept = DB::table('pms.purchase_order_requisitions as por')
                 ->join('pms.requisitions as rq', 'rq.id', 'por.requisition_id')
-                ->join('hr_as_basic_info as hba', 'hba.as_id', 'rq.author_id')
+                ->join('users as u', 'rq.author_id', 'u.id')
+                ->join('hr_as_basic_info as hba', 'u.associate_id', 'hba.associate_id')
                 ->join('hr_department as dp', 'dp.hr_department_id', 'hba.as_department_id')
                 ->select(
-                    'dp.hr_department_name as dept',
-                    'rq.reference_no as req_ref'
+                    'dp.hr_department_name as name'
                 )
                 ->where('por.purchase_order_id', $ftc->relPurchaseOrder->id)
                 ->first();
@@ -383,9 +383,8 @@ class GRNStockInController extends Controller
             $cc = DB::table('pms.cost_centres')->whereIn("hr_unit_id", [$ftc->relPurchaseOrder->hr_unit_id])->orderBy('name', 'asc')->where('name', '!=', 'COMMON')->pluck('name')->toArray();
             $cost_centers = array_values(array_unique($cc));
 
-
             $qry[] = (object) [
-                'grn_reference_no' => $ftc->grn_reference_no,
+                'grn_ref'       => $ftc->grn_reference_no,
                 'grn_id'        => $ftc->id,
                 'gross_price'   => $ftc->gross_price,
                 'unit_id'       => $ftc->relPurchaseOrder->hr_unit_id,
@@ -394,8 +393,7 @@ class GRNStockInController extends Controller
                 'po_ref_no'     => $ftc->relPurchaseOrder->reference_no,
                 'items'         => $items,
                 'supplier'      => $supplier,
-                'dept'          => $dept ? $dept->dept : '',
-                'req_ref'       => $dept ? $dept->req_ref : '',
+                'dept'          => $dept ? $dept->name : '',
                 'cost_centers'  => $cost_centers
             ];
         }

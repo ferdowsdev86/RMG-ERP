@@ -344,6 +344,10 @@ class BTBController extends Controller
                 $pi_value = $pi->pi_value;
                 $pi->total_pi_value = $pi->cm_pi->ref_pi_id ? number_format($pi_value - $pi->cm_pi->ref_pi_value,2,'.','') : $pi_value;
                 $pi->id_status = $pi->status;
+                if($pi->id_status == 1)
+                {
+                    $pi->total_pi_value = -$pi->pi_value;
+                }
                 $pi->tt_foc_type = $pi->cm_pi->tt_foc_type;
                 $pi->block_status = $pi->cm_pi->block_status;
                 $pi->pi_type = $pi->cm_pi->pi_type;
@@ -1007,7 +1011,7 @@ class BTBController extends Controller
             ->where([['pim.tt_foc_type',3],['sc.file_no_id',$file_id],['pim.btb_status','<>',1]]);//RTGS PI
         })
         ->when($lc_type == 6, function($q) use ($file_id){
-            $q->where('pim.tt_foc_type',0)->where('pim.pi_type',4)->where([['pim.file_id',$file_id],['pim.btb_status','<>',1],['pim.tt_approval_status',1]]);//Others PI
+            $q->where('pim.tt_foc_type',0)->where('pim.pi_type',4)->where([['sc.file_no_id',$file_id],['pim.btb_status','<>',1]]);//Others PI
         })
         ->select(
             'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
@@ -1125,7 +1129,7 @@ class BTBController extends Controller
         })
         ->when($request->btb_type == 3, function($q) use ($request){
             // $q->where('pim.tt_foc_type',0)->where('pim.pi_type',2)->where('pim.file_id',$request->file_id);//2=Chemical PI
-            $q->where('pim.tt_foc_type',0)->where('pim.pi_type',2)->where('pim.btb_status','<>',1)
+            $q->where('pim.tt_foc_type',0)->where('pim.pi_type',2)
             ->where(function($p) use ($request){
                 $p->where('pim.file_id',$request->file_id)
                 ->orWhere('sc.file_no_id',$request->file_id)
@@ -1137,14 +1141,14 @@ class BTBController extends Controller
         })
         ->when($request->btb_type == 5, function($q) use ($request){
             $q->whereIn('pim.pi_type',[0,1])
-            ->where([['pim.tt_foc_type',3],['sc.file_no_id',$request->file_id],['pim.btb_status','<>',1],['pim.tt_approval_status',1]]);//RTGS PI
+            ->where([['pim.tt_foc_type',3],['sc.file_no_id',$request->file_id],['pim.tt_approval_status',1]]);//RTGS PI
         })
         ->when($request->btb_type == 6, function($q) use ($request){
-            $q->where('pim.tt_foc_type',0)->where('pim.pi_type',4)->where('pim.file_id',$request->file_id);//4=Others PI
+            $q->where('pim.tt_foc_type',0)->where('pim.pi_type',4)->where('sc.file_no_id',$request->file_id);//4=Others PI
         })
         ->select(
             'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
-            'pim.mr_supplier_sup_id','s.sup_name','s.tenor_day',
+            'pim.mr_supplier_sup_id','s.sup_name','s.tenor_day','pim.cancel_status',
             DB::raw("COALESCE(f.file_no,efile.file_no,fi.file_no) as file_no"),
             DB::raw("COALESCE(sc.lc_open_bank_id,elc.lean_bank_id,fi.bank_id) as lc_open_bank_id"),
             DB::raw("COALESCE(b.bank_name,eb.bank_name,bnk.bank_name) as bank_name"),
@@ -1160,16 +1164,23 @@ class BTBController extends Controller
             $q->pi_value = $q->revision_status == 1 ?  $q->pi_revision_value :  $q->total_pi_value;//pi value only for showing
             $pi_value =  $q->pi_value;
             $q->total_pi_value = $q->ref_pi_id ? number_format($q->pi_value - $q->ref_pi_value,2,'.','') :  $q->pi_value;
-            if($pi_value == $q->total_pi_value)
+            if($q->cancel_status == 1)
             {
-                $q->id_status = 0;//Regular
-            }else if(($q->pi_value - ($q->ref_pi_value ?? 0)) > 0){
-                $q->id_status = 2;//Increased
-            }else if(($q->pi_value - ($q->ref_pi_value ?? 0)) < 0){
-                $q->id_status = 3;//Decreased
+                $q->total_pi_value = -$q->pi_value;
+                $q->id_status = 1;
             }else{
-                $q->id_status = 4;//Others
+                if($pi_value == $q->total_pi_value)
+                {
+                    $q->id_status = 0;//Regular
+                }else if(($q->pi_value - ($q->ref_pi_value ?? 0)) > 0){
+                    $q->id_status = 2;//Increased
+                }else if(($q->pi_value - ($q->ref_pi_value ?? 0)) < 0){
+                    $q->id_status = 3;//Decreased
+                }else{
+                    $q->id_status = 4;//Others
+                }
             }
+
             return $q;
         });
 

@@ -1291,10 +1291,11 @@ class PurchaseController extends BaseController
                         'notified' => '',
                         'date' => date('d-M-Y h:i:s A')
                     ];
-                    $updateArray = ['approval_status' => $approval_status,'hod_approved_by'=>auth()->user()->id,'hod_approved_date'=> date('d-M-Y h:i:s'),'history'=>json_encode($history),'gate_in_status' => 2];
+                    $updateArray = ['approval_status' => $approval_status,'mngmt_approved_by'=>auth()->user()->id,'mngmt_approved_date'=> date('d-M-Y h:i:s'),'history'=>$history];
+
                 }elseif(!auth()->user()->hasRole('Super Admin') && auth()->user()->can('PO Amend HOD Approve'))
                 {
-                    if($amends->gross_price > 50000)
+                    if($amend->gross_price > 50000)
                     {
                         $approval_status = $request->approval_status == 1 ? 4 : 3;
                     }else{
@@ -1307,13 +1308,13 @@ class PurchaseController extends BaseController
                         $history[] = (Object)[
                             'status' => $approval_status,
                             'name' => auth()->user()->name.' ('.auth()->user()->associate_id.')',
-                            'message' => in_array($approval_status,[4,5]) ? ($amends->gross_price > 50000 ? 'Sent for management approva;' : 'Approved') : 'Rejected by HOD',
+                            'message' => in_array($approval_status,[4,5]) ? ($amend->gross_price > 50000 ? 'Sent for management approva;' : 'Approved') : 'Rejected by HOD',
                             'remarks' => '',
                             'notified' => $approval_status == 4 ? implode(', ',collect($users)->pluck('name')->all()) : '',
                             'date' => date('d-M-Y h:i:s A')
                         ];
                     }
-                    $updateArray = ['approval_status' => $approval_status,'mngmt_approved_by'=>auth()->user()->id,'mngmt_approved_date'=> date('d-M-Y h:i:s'),'history'=>$history];
+                    $updateArray = ['approval_status' => $approval_status,'hod_approved_by'=>auth()->user()->id,'hod_approved_date'=> date('d-M-Y h:i:s'),'history'=>json_encode($history),'gate_in_status' => 2];
                 }
 
                 $updated = PurchaseOrderAmend::find($amend->id)->update($updateArray);
@@ -1329,6 +1330,7 @@ class PurchaseController extends BaseController
             }else{
                 $data['message'] = 'Failed';
             }
+
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();

@@ -340,24 +340,15 @@ class GRNStockInController extends Controller
             $supplier = $supplier->exists() ? $supplier->first()->name : '';
 
             //department info
-            // $dept = DB::table('pms.purchase_order_requisitions as por')
-            //     ->join('pms.requisitions as rq', 'rq.id', 'por.requisition_id')
-            //     ->join('hr_as_basic_info as hba', 'hba.as_id', 'rq.author_id')
-            //     ->join('hr_department as dp', 'dp.hr_department_id', 'hba.as_department_id')
-            //     ->select(
-            //         'dp.hr_department_name as dept',
-            //         'rq.reference_no as req_ref'
-            //     )
-            //     ->where('por.purchase_order_id', $ftc->relPurchaseOrder->id)
-            //     ->first();
-
-            $dept = DB::table('pms.purchase_orders as po')
-                ->join('pms.cost_centres as cc', 'cc.id', 'po.cost_centre_id')
-                ->join('hr_department as dp', 'dp.hr_department_id', 'cc.hr_department_id')
+            $dept = DB::table('pms.purchase_order_requisitions as por')
+                ->join('pms.requisitions as rq', 'rq.id', 'por.requisition_id')
+                ->join('users as u', 'rq.author_id', 'u.id')
+                ->join('hr_as_basic_info as hba', 'u.associate_id', 'hba.associate_id')
+                ->join('hr_department as dp', 'dp.hr_department_id', 'hba.as_department_id')
                 ->select(
                     'dp.hr_department_name as name'
                 )
-                ->where('po.id', $ftc->relPurchaseOrder->id)
+                ->where('por.purchase_order_id', $ftc->relPurchaseOrder->id)
                 ->first();
 
             // $larr = DB::table('pms.entries as e')

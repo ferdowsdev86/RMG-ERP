@@ -11,6 +11,7 @@ use App\Http\Controllers\Controller;
 use App\Models\PmsModels\Warehouses;
 use Illuminate\Support\Facades\Mail;
 use App\Models\PmsModels\Requisition;
+use App\Models\PmsModels\QuotationsItems;
 use App\Models\PmsModels\Accounts\Entry;
 use App\Models\FixedAssets\FixedAssetBatch;
 use App\Models\PmsModels\Accounts\EntryItem;
@@ -313,6 +314,7 @@ class GRNStockInController extends Controller
         ->whereNull('grn_expense_entry')
         ->whereBetween('grn_date', [$fdt.' 00:00:01', $tdt.' 23:59:59'])
         ->paginate(25);
+        //return $arr;
 
         $qry = [];
         foreach($arr as $ftc){
@@ -341,72 +343,16 @@ class GRNStockInController extends Controller
             $supplier = $supplier->exists() ? $supplier->first()->name : '';
 
             //department info
-            // $dept = DB::table('pms.purchase_order_requisitions as por')
-            //     ->join('pms.requisitions as rq', 'rq.id', 'por.requisition_id')
-            //     ->join('users as u', 'rq.author_id', 'u.id')
-            //     ->join('hr_as_basic_info as hba', 'u.associate_id', 'hba.associate_id')
-            //     ->join('hr_department as dp', 'dp.hr_department_id', 'hba.as_department_id')
-            //     ->select(
-            //         'dp.hr_department_name as name'
-            //     )
-            //     ->where('por.purchase_order_id', $ftc->relPurchaseOrder->id)
-            //     ->first();
-
-            $po_requisitions = DB::table('pms.purchase_order_requisitions')->where('purchase_order_id', $ftc->relPurchaseOrder->id)->pluck('requisition_id');
-
-            $requisitions = Requisition::with([
-                'relUsersList.employee'
-            ])
-            ->whereIn('id', $po_requisitions)
-            ->get();
-            $departments = [];
-            if(isset($requisitions[0])){
-                foreach($requisitions as $key => $requisition){
-                    array_push($departments, $requisition->relUsersList->employee->as_department_id);
-                }
-            }
-
-            $costCentres = CostCentre::with([
-                'company'
-            ])
-            ->where('hr_unit_id', $ftc->relPurchaseOrder->hr_unit_id)
-            ->whereIn('hr_department_id', $departments)
-            ->get();
-
-            $dept = '';
-            if(isset($costCentres[0])){
-                foreach($costCentres as $key => $costCentre){
-                    $dept .= $costCentre->name.', ';
-                }
-            }
-
-            // $larr = DB::table('pms.entries as e')
-            //     ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
-            //     ->select(
-            //         'ei.amount',
-            //         'ei.debit_credit as drcr',
-            //         'ei.chart_of_account_id as coa_id'
-            //     )
-            //     ->where('e.subject_id', $ftc->id)
-            //     ->where('e.subject_type', 'pms_grn')
-            //     //->where('ei.debit_credit', 'D')
-            //     ->groupBy('ei.debit_credit', 'ei.chart_of_account_id')
-            //     ->get();
-            // $ledger = [];
-            // foreach($larr as $lftc){
-            //     $cr_ledger = $lftc->drcr == 'C' ? ChartOfAccount::find($lftc->coa_id) : '';
-            //     $dr_ledger = $lftc->drcr == 'D' ? ChartOfAccount::find($lftc->coa_id) : '';
-            //     $cr_ledger_group = $cr_ledger ? DB::table('pms.account_groups')->find($cr_ledger->account_group_id) : '';
-            //     $dr_ledger_group = $dr_ledger ? DB::table('pms.account_groups')->find($dr_ledger->account_group_id) : ''; 
-            //     $ledger[] = (object) [
-            //         'amount' => $lftc->amount,
-            //         'drcr' => $lftc->drcr,
-            //         'cr_ledger' => $cr_ledger,
-            //         'dr_ledger' => $dr_ledger,
-            //         'cr_ledger_group' => $cr_ledger_group,
-            //         'dr_ledger_group' => $dr_ledger_group,
-            //     ];   
-            // }
+            $dept = DB::table('pms.purchase_order_requisitions as por')
+                ->join('pms.requisitions as rq', 'rq.id', 'por.requisition_id')
+                ->join('users as u', 'rq.author_id', 'u.id')
+                ->join('hr_as_basic_info as hba', 'u.associate_id', 'hba.associate_id')
+                ->join('hr_department as dp', 'dp.hr_department_id', 'hba.as_department_id')
+                ->select(
+                    'dp.hr_department_name as name'
+                )
+                ->where('por.purchase_order_id', $ftc->relPurchaseOrder->id)
+                ->first();
 
             //get cost centers
             $cc = DB::table('pms.cost_centres')->whereIn("hr_unit_id", [$ftc->relPurchaseOrder->hr_unit_id])->orderBy('name', 'asc')->where('name', '!=', 'COMMON')->pluck('name')->toArray();
@@ -422,10 +368,12 @@ class GRNStockInController extends Controller
                 'po_ref_no'     => $ftc->relPurchaseOrder->reference_no,
                 'items'         => $items,
                 'supplier'      => $supplier,
-                'dept'          => rtrim($dept, ', '), // $dept ? $dept->name : '',
+                'dept'          => $dept ? $dept->name : '',
                 'cost_centers'  => $cost_centers
             ];
         }
+
+        //return $qry;
         
         return view('pms.backend.pages.grn.grn-expense-process', [
             'title' => "GRN Expense Process List",

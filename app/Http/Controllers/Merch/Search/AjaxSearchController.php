@@ -231,7 +231,7 @@ class AjaxSearchController extends Controller
 
             $search = $request->keyword;
             $data = DB::table('mr_order_entry as o')
-                ->select("o.order_id", DB::raw('CONCAT_WS(" - ", order_code, stl_no) AS order_stl'), 'stl.stl_no')
+                ->select("o.order_id", DB::raw('CONCAT_WS(" - ", order_code, stl_no) AS order_stl'), 'stl.stl_id', 'stl.stl_no')
                 ->whereIn('o.mr_buyer_b_id', auth()->user()->buyer_permissions())
                 ->join(DB::raw('(' . $styleSqlData . ') AS stl'), function ($join) use ($styleData) {
                     $join->on('stl.stl_id', "o.mr_style_stl_id")->addBinding($styleData->getBindings());
@@ -240,6 +240,7 @@ class AjaxSearchController extends Controller
                     $q->where("o.order_code", "LIKE", "%{$search}%");
                     $q->orWhere("stl.stl_no", "LIKE", "%{$search}%");
                 })
+                ->groupBy('stl_no')
                 ->take(30)
                 ->get();
         }
@@ -419,6 +420,21 @@ class AjaxSearchController extends Controller
         return response()->json($data);
     }
 
+    public function bulkOrderNo(Request $request)
+    {
+        $data = [];
+        if ($request->has('keyword')) {
+            $search = $request->keyword;
+            $data = DB::table('mr_order_entry')
+                ->select("order_id", 'order_code')
+                ->where("order_code", "LIKE", "%{$search}%")
+                ->take(30)
+                ->get();
+        }
+
+        return response()->json($data);
+    }
+    
     public function singleStlSearch(Request $request)
     {
         $id = $request->keyword;

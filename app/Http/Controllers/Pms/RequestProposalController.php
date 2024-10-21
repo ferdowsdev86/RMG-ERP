@@ -26,6 +26,7 @@ use App\Models\PmsModels\Accounts\CurrencyType;
 use App\Models\PmsModels\Purchase\PurchaseOrder;
 use App\Models\PmsModels\RequestProposalTracking;
 use App\Mail\Pms\RequestForProposalToSupplierMail;
+use App\Models\PmsModels\Accounts\CostCentre;
 use App\Models\PmsModels\Purchase\PurchaseOrderItem;
 use App\Models\PmsModels\Rfp\RequestProposalDetails;
 use App\Models\PmsModels\RequestProposalRequisitions;
@@ -1514,7 +1515,7 @@ class RequestProposalController extends Controller
 
 
     public function sendToPurchaseSubmit(Request $request){
-        //dd($request->all());
+        // dd($request->all());
         $this->validate($request, [
             'request_date' => ['required', 'date'],
             'type' => ['required'],
@@ -1527,8 +1528,11 @@ class RequestProposalController extends Controller
         DB::beginTransaction();
         try {
             // dd($request->all());
-            $requisition = Requisition::with('unit')->where(['id'=>$request->requisition_id,'status'=>1,'approved_id'=>1,'is_send_to_rfp'=>'yes','delivery_status'=>'processing'])->first();
+            $requisition = Requisition::with(['unit','relUsersList.employee'])->where(['id'=>$request->requisition_id,'status'=>1,'approved_id'=>1,'is_send_to_rfp'=>'yes','delivery_status'=>'processing'])->first();
+            $user_department_id = optional($requisition->relUsersList->employee)->as_department_id;
+            $cost_center = CostCentre::where([['hr_unit_id',$requisition->hr_unit_id],['hr_department_id',$user_department_id]])->first();
             //dd($requisition->unit->hr_unit_short_name);
+
             $prefix = $request->prefix;
             $prefix = collect(explode('-',$request->prefix))->filter()->all();
             $rprefix = $prefix[0].'-'.$prefix[1].'-'.($requisition->unit->hr_unit_short_name).'-';
@@ -1594,6 +1598,7 @@ class RequestProposalController extends Controller
             $po_data              = PurchaseOrder::create([
                 'quotation_id'    => $quotation->id,
                 'hr_unit_id'      => $requisition->hr_unit_id,
+                'cost_centre_id'  => $cost_center ? $cost_center->id : null,
                 'reference_no'    => $pprefNo,
                 'po_date'         => date('Y-m-d h:i:s'),
                 'estimate_total_price' => $request->sum_of_subtoal,

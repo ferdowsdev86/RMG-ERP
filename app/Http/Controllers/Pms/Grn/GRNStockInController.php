@@ -11,6 +11,7 @@ use App\Http\Controllers\Controller;
 use App\Models\PmsModels\Warehouses;
 use Illuminate\Support\Facades\Mail;
 use App\Models\PmsModels\Requisition;
+use App\Models\PmsModels\QuotationsItems;
 use App\Models\PmsModels\Accounts\Entry;
 use App\Models\FixedAssets\FixedAssetBatch;
 use App\Models\PmsModels\Accounts\EntryItem;
@@ -25,6 +26,7 @@ use App\Models\PmsModels\Purchase\PurchaseOrder;
 use App\Models\PmsModels\Purchase\PurchaseOrderItem;
 use App\Models\PmsModels\Grn\GoodsReceivedItemStockIn;
 use App\Models\PmsModels\InventoryModels\InventoryActionControl;
+use App\Models\PmsModels\Accounts\CostCentre;
 
 class GRNStockInController extends Controller
 {
@@ -312,6 +314,7 @@ class GRNStockInController extends Controller
         ->whereNull('grn_expense_entry')
         ->whereBetween('grn_date', [$fdt.' 00:00:01', $tdt.' 23:59:59'])
         ->paginate(25);
+        //return $arr;
 
         $qry = [];
         foreach($arr as $ftc){
@@ -342,50 +345,21 @@ class GRNStockInController extends Controller
             //department info
             $dept = DB::table('pms.purchase_order_requisitions as por')
                 ->join('pms.requisitions as rq', 'rq.id', 'por.requisition_id')
-                ->join('hr_as_basic_info as hba', 'hba.as_id', 'rq.author_id')
+                ->join('users as u', 'rq.author_id', 'u.id')
+                ->join('hr_as_basic_info as hba', 'u.associate_id', 'hba.associate_id')
                 ->join('hr_department as dp', 'dp.hr_department_id', 'hba.as_department_id')
                 ->select(
-                    'dp.hr_department_name as dept',
-                    'rq.reference_no as req_ref'
+                    'dp.hr_department_name as name'
                 )
                 ->where('por.purchase_order_id', $ftc->relPurchaseOrder->id)
                 ->first();
-
-            // $larr = DB::table('pms.entries as e')
-            //     ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
-            //     ->select(
-            //         'ei.amount',
-            //         'ei.debit_credit as drcr',
-            //         'ei.chart_of_account_id as coa_id'
-            //     )
-            //     ->where('e.subject_id', $ftc->id)
-            //     ->where('e.subject_type', 'pms_grn')
-            //     //->where('ei.debit_credit', 'D')
-            //     ->groupBy('ei.debit_credit', 'ei.chart_of_account_id')
-            //     ->get();
-            // $ledger = [];
-            // foreach($larr as $lftc){
-            //     $cr_ledger = $lftc->drcr == 'C' ? ChartOfAccount::find($lftc->coa_id) : '';
-            //     $dr_ledger = $lftc->drcr == 'D' ? ChartOfAccount::find($lftc->coa_id) : '';
-            //     $cr_ledger_group = $cr_ledger ? DB::table('pms.account_groups')->find($cr_ledger->account_group_id) : '';
-            //     $dr_ledger_group = $dr_ledger ? DB::table('pms.account_groups')->find($dr_ledger->account_group_id) : ''; 
-            //     $ledger[] = (object) [
-            //         'amount' => $lftc->amount,
-            //         'drcr' => $lftc->drcr,
-            //         'cr_ledger' => $cr_ledger,
-            //         'dr_ledger' => $dr_ledger,
-            //         'cr_ledger_group' => $cr_ledger_group,
-            //         'dr_ledger_group' => $dr_ledger_group,
-            //     ];   
-            // }
 
             //get cost centers
             $cc = DB::table('pms.cost_centres')->whereIn("hr_unit_id", [$ftc->relPurchaseOrder->hr_unit_id])->orderBy('name', 'asc')->where('name', '!=', 'COMMON')->pluck('name')->toArray();
             $cost_centers = array_values(array_unique($cc));
 
-
             $qry[] = (object) [
-                'grn_reference_no' => $ftc->grn_reference_no,
+                'grn_ref'       => $ftc->grn_reference_no,
                 'grn_id'        => $ftc->id,
                 'gross_price'   => $ftc->gross_price,
                 'unit_id'       => $ftc->relPurchaseOrder->hr_unit_id,
@@ -394,11 +368,12 @@ class GRNStockInController extends Controller
                 'po_ref_no'     => $ftc->relPurchaseOrder->reference_no,
                 'items'         => $items,
                 'supplier'      => $supplier,
-                'dept'          => $dept ? $dept->dept : '',
-                'req_ref'       => $dept ? $dept->req_ref : '',
+                'dept'          => $dept ? $dept->name : '',
                 'cost_centers'  => $cost_centers
             ];
         }
+
+        //return $qry;
         
         return view('pms.backend.pages.grn.grn-expense-process', [
             'title' => "GRN Expense Process List",

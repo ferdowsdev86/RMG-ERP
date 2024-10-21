@@ -201,7 +201,7 @@
                                                 <td><b>Consumption</b></td>
                                                 <td><b>:</b> {{ fields.order_consumption }}</td>
                                                 <td><b>Table</b></td>
-                                                <td><b>:</b> {{ cutting_tables.find(item => parseInt(item.id) === parseInt(fields.cp_table_id)).type }}</td>
+                                                <td><b>:</b> {{ fields.cp_table_id ? cutting_tables.find(item => parseInt(item.id) === parseInt(fields.cp_table_id))?.type : null }}</td>
                                                 <td><b>Table Width</b></td>
                                                 <td><b>:</b> {{ fields.cp_table_width }}</td>
                                             </tr>
@@ -2098,7 +2098,6 @@ export default {
                         let marker_item_qty = parseInt(marker.total_item_qty) - parseInt(Object.values(marker.statements).reduce((total,st) => parseInt(total) + parseInt(st.st_total_item_qty || 0),0));
                         total_marker_item_qty += parseInt(marker_item_qty) + parseInt(Object.values(marker.statements).reduce((total,st) => parseInt(total) + parseInt(st.st_total_item_qty || 0),0));
                     }else{
-
                         marker.total_cut_qty = Object.values(marker.sizes).reduce((sum, size) => parseInt(sum) + (size.cut_qty ? parseInt(size.cut_qty) : 0), 0);
                         marker.total_item_qty = parseInt(marker.total_plies) * parseInt(marker.total_cut_qty);
                         marker.net_yds = parseFloat(marker.yds) >= 0 && parseFloat(marker.inches) >= 0 ? parseInt(Math.round((parseFloat(marker.yds||0) + parseFloat(marker.inches||0)/36) * parseInt(marker.total_plies))) : 0;
@@ -2106,7 +2105,6 @@ export default {
                         total_marker_cut_qty  += parseInt(marker.total_cut_qty);
                         total_marker_plies    += parseInt(marker.total_plies || 0);
                         total_marker_item_qty += parseInt(marker.total_item_qty);
-
                     }
 
                 }else{

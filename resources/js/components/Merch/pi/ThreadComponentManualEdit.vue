@@ -59,7 +59,7 @@
                 <div class='col-sm-2'>
                     <div class="form-group has-float-label has-required">
                     <v-select v-model="pidata.unit_id" :options="units"
-                    label="hr_unit_short_name" :reduce="unit=>unit.hr_unit_id"
+                    label="hr_unit_short_name" :reduce="unit=>parseInt(unit.hr_unit_id)"
                     placeholder="Choose Unit..." id="unit">
                         <template slot="option.hr_unit_id" slot-scope="option">
                             <div style="display: flex; align-items: baseline">
@@ -104,7 +104,7 @@
                 <div class="col-xs-12 col-sm-2">
                     <div  class="form-group has-float-label has-required">
                         <v-select id="sales_contract" class="select-data" v-model="pidata.tt_foc_type" :options="tt_types"
-                            label="name" :reduce="(type) => type.value" placeholder="Choose PI Type..."></v-select>
+                            label="name" :reduce="(type) => parseInt(type.value)" placeholder="Choose PI Type..."></v-select>
 
                         <label for="sales_contract">PI Type</label>
                     </div>
@@ -112,7 +112,7 @@
                 <div class="col-xs-12 col-sm-2">
                     <div  class="form-group has-float-label has-required">
                         <v-select id="sales_contract" class="select-data" v-model="pidata.tt_payment_type" :options="tt_payment_types"
-                            label="name" :reduce="(type) => type.value" placeholder="Choose PI Payment Type..."></v-select>
+                            label="name" :reduce="(type) => parseInt(type.value)" placeholder="Choose PI Payment Type..."></v-select>
 
                         <label for="sales_contract">PI Payment Type</label>
                     </div>
@@ -395,9 +395,7 @@ export default {
     created() {
         setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
         this.calculateAll();
-        this.pidata.tt_foc_type = parseInt(this.pidata.tt_foc_type);
-        this.pidata.tt_payment_type = parseInt(this.pidata.tt_payment_type);
-        this.pidata.unit_id = parseInt(this.pidata.unit_id);
+        this.blockPI();
         axios.get("/merch/get_block_pi/", {
                 params: {
                   buyer_id: this.pidata.mr_buyer_b_id
@@ -413,6 +411,11 @@ export default {
                     this.sales_contract = [];
                 }
             });
+    },
+    mounted() {
+        this.pidata.tt_foc_type = parseInt(this.pidata.tt_foc_type);
+        this.pidata.tt_payment_type = parseInt(this.pidata.tt_payment_type);
+        this.pidata.unit_id = parseInt(this.pidata.unit_id);
     },
     methods: {
         on_load_select_block_pi() {
@@ -430,15 +433,15 @@ export default {
         {
             await axios.get("/merch/get_block_pi/", {
                 params: {
-                  buyer_id: this.booking_master.mr_buyer_b_id,
-                  booking_id: this.booking_master.mr_booking_id
+                  buyer_id: this.pidata.mr_buyer_b_id,
+                  booking_id: this.pidata.booking_master_id
                 }
             })
             .then((response) => {
                 if (response.data.type === "success") {
                     this.block_pi = Object.values(response.data.block_pi);
                     this.sales_contract = Object.values(response.data.sales_contract);
-                    this.contract_id = this.booking_master.contract_id;
+                    this.contract_id = this.pidata.contract_id;
                 } else {
                     this.block_pi = [];
                     this.sales_contract = [];
@@ -664,16 +667,16 @@ export default {
                         if ( parseInt(po.garment_qty) > 0 && po.clr_name) {
                             order_garments_qty +=  parseInt(po.garment_qty||0);
                             total_garments_qty +=  parseInt(po.garment_qty||0);
-                            bom_garments_qty +=  parseInt(po.garment_qty||0);
+                            // bom_garments_qty +=  parseInt(po.garment_qty||0);
                         }
                         Object.values(po.texes).forEach((tex) => {
                             if(tex.tex_id){
                                 order_req_qty += parseInt(tex.pi_qty||0);
                                 total_req_qty += parseInt(tex.pi_qty||0);
-                                bom_req_qty += parseInt(tex.pi_qty||0);
+                                // bom_req_qty += parseInt(tex.pi_qty||0);
                                 order_value += parseFloat(tex.pi_value||0);
                                 total_value += parseFloat(tex.pi_value||0);
-                                bom_value += parseFloat(tex.pi_value||0);
+                                // bom_value += parseFloat(tex.pi_value||0);
                             }
                         });
                     }

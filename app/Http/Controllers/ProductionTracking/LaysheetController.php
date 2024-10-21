@@ -134,7 +134,8 @@ class LaysheetController extends Controller
         ->selectRaw("cpms.id,cpms.cp_marker_id,CONCAT_WS('',cpm.cut_no,cpms.st_marker_no) as cut_no,cpm.total_cut_qty,
         (cpm.total_plies - IFNULL(cpm.used_plies,0)) as total_plies,cpms.st_marker_cw,cpms.st_yds,cpms.st_inches,cpms.st_net_yds,
                             cpms.st_net_yds_extra,cpms.st_m_eff,cpms.st_pattern,cpms.parimeter")
-        ->where([['cpms.cad_status',2],['cpms.laysheet_status','<>',1]])
+        // ->where([['cpms.cad_status',2],['cpms.laysheet_status','<>',1]])
+        ->where([['cpms.laysheet_status','<>',1],['cpms.cpm_id',$cpm_id]])
         ->orderBy('cpms.id','asc')
         ->get();
         return response()->json($data);

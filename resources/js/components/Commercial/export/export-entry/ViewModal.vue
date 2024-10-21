@@ -2485,9 +2485,17 @@
                                     <tr>
                                         <td style="text-transform:uppercase;text-align:center;position:relative;">
                                             <img v-if="parseInt(item.mr_buyer_b_id) === 47" style="height:50px;position:absolute;top:0;left:0;" :src="item.hr_unit_logo" alt="Logo" />
-                                            <h3 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;font-size:18px;">{{ item.hr_unit_name }}</h3>
-                                            <span class="address" style="text-transform:uppercase;font-weight:bold;margin:0;color:black;">{{ item.hr_unit_address }}</span>
-                                            <h4 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;margin: 5px 0;font-size: 15px;">COMMERCIAL INVOICE</h4>
+                                            <template v-if="apparel_invoice === false && parseInt(item.mr_buyer_b_id) === 68 && parseInt(item.lsa_status) === 2 && [30,283].includes(parseInt(item.country_id))">
+                                                <h3 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;font-size:18px;">APPAREL RESOURCE ASIA PTE. LTD</h3>
+                                                <span class="address" style="text-transform:uppercase;font-weight:bold;margin:0;color:black;">68 ROBINSON ROAD # 18-02 CAPITAL TOWER SINGAPORE (068912)</span>
+                                                <h4 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;margin: 5px 0;font-size: 15px;">COMMERCIAL INVOICE</h4>
+                                            </template>
+                                            <template v-else>
+                                                <h3 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;font-size:18px;">{{ item.hr_unit_name }}</h3>
+                                                <span class="address" style="text-transform:uppercase;font-weight:bold;margin:0;color:black;">{{ item.hr_unit_address }}</span>
+                                                <h4 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;margin: 5px 0;font-size: 15px;">COMMERCIAL INVOICE</h4>
+                                            </template>
+
                                         </td>
                                     </tr>
                                 </tbody>
@@ -2508,7 +2516,13 @@
                                             </p>
                                         </td>
                                         <td style="text-transform:uppercase;text-align:left;vertical-align:top !important;padding: 5px;" width="50%" v-else-if="parseInt(item.country_id) === 30">
-                                            <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;">Manufacturer / Exporter / Seller / Shipper:</b></p>
+                                            <template v-if="apparel_invoice === false && parseInt(item.mr_buyer_b_id) === 68 && parseInt(item.lsa_status) === 2 && [30,283].includes(parseInt(item.country_id))">
+                                                <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;">Manufacturer:</b></p>
+                                            </template>
+                                            <template v-else>
+                                                <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;">Manufacturer / Exporter / Seller / Shipper:</b></p>
+                                            </template>
+
                                             <p style="margin:0;">
                                                 <b>
                                                     {{ item.hr_unit_name }} <br>
@@ -2565,10 +2579,19 @@
                                                 <div style="margin:0;font-weight: bold;" v-html="item.np_address" class="custom-address"></div>
                                             </td>
                                             <td style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="50%">
-                                                <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{ parseInt(item.lc_type) === 2 ?  'L/C':'CONTRACT' }} ISSUING BANK:</b></p>
+                                                <template v-if="apparel_invoice === false && parseInt(item.mr_buyer_b_id) === 68 && parseInt(item.lsa_status) === 2 && [30,283].includes(parseInt(item.country_id))">
+                                                    <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">SELLER BANK:</b></p>
+                                                </template>
+                                                <template v-else>
+                                                    <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{ parseInt(item.lc_type) === 2 ?  'L/C':'CONTRACT' }} ISSUING BANK:</b></p>
+                                                </template>
+
                                                 <p style="margin:0;">
                                                     <b>{{ item.lc_issue_bank }}</b><br>
                                                     <b v-html="item.buyer_bank_branch_address"></b>
+                                                    <template v-if="apparel_invoice === false && parseInt(item.mr_buyer_b_id) === 68 && parseInt(item.lsa_status) === 2 && [30,283].includes(parseInt(item.country_id))">
+                                                       <br><b> ACCOUNT NO : 260-648449-178<br>SWIFT CODE :HSBCSGSG</b>
+                                                    </template>
                                                 </p>
                                                 <br>
                                                 <template v-if="parseInt(item.country_id) === 10">
@@ -2601,7 +2624,13 @@
                                             <tr>
                                                 <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
                                                     <p style="margin:0;margin-bottom:2px;">
-                                                        <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Applicant Address:</b>
+                                                        <template v-if="apparel_invoice === false && parseInt(item.mr_buyer_b_id) === 68 && parseInt(item.lsa_status) === 2 && [30,283].includes(parseInt(item.country_id))">
+                                                            <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">SELLER NAME:</b>
+                                                        </template>
+                                                        <template v-else>
+                                                            <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Applicant Address:</b>
+                                                        </template>
+
                                                     </p>
                                                     <p style="margin:0;">
                                                         <b v-html="item.address"></b>
@@ -2622,7 +2651,12 @@
                                             <tr>
                                                 <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
                                                     <p style="margin:0;margin-bottom:2px;">
-                                                        <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Applicant Address:</b>
+                                                        <template v-if="apparel_invoice === false && parseInt(item.mr_buyer_b_id) === 68 && parseInt(item.lsa_status) === 2 && [30,283].includes(parseInt(item.country_id))">
+                                                            <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">SELLER NAME:</b>
+                                                        </template>
+                                                        <template v-else>
+                                                            <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Applicant Address:</b>
+                                                        </template>
                                                     </p>
                                                     <p style="margin:0;">
                                                         <b v-html="item.address"></b>
@@ -2655,7 +2689,12 @@
                                             <tr>
                                                 <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
                                                     <p style="margin:0;margin-bottom:2px;">
-                                                        <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Applicant Address:</b>
+                                                        <template v-if="apparel_invoice === false && parseInt(item.mr_buyer_b_id) === 68 && parseInt(item.lsa_status) === 2 && [30,283].includes(parseInt(item.country_id))">
+                                                            <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">SELLER NAME:</b>
+                                                        </template>
+                                                        <template v-else>
+                                                            <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Applicant Address:</b>
+                                                        </template>
                                                     </p>
                                                     <p style="margin:0;">
                                                         <b v-html="item.address"></b>
@@ -2682,7 +2721,12 @@
                                             <tr>
                                                 <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
                                                     <p style="margin:0;margin-bottom:2px;">
-                                                        <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Applicant Address:</b>
+                                                        <template v-if="apparel_invoice === false && parseInt(item.mr_buyer_b_id) === 68 && parseInt(item.lsa_status) === 2 && [30,283].includes(parseInt(item.country_id))">
+                                                            <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">SELLER NAME:</b>
+                                                        </template>
+                                                        <template v-else>
+                                                            <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Applicant Address:</b>
+                                                        </template>
                                                     </p>
                                                     <p style="margin:0;">
                                                         <b v-html="item.address"></b>

@@ -25,6 +25,7 @@ use App\Models\PmsModels\Purchase\PurchaseOrder;
 use App\Models\PmsModels\Purchase\PurchaseOrderItem;
 use App\Models\PmsModels\Grn\GoodsReceivedItemStockIn;
 use App\Models\PmsModels\InventoryModels\InventoryActionControl;
+use App\Models\PmsModels\Accounts\CostCentre;
 
 class GRNStockInController extends Controller
 {
@@ -340,16 +341,44 @@ class GRNStockInController extends Controller
             $supplier = $supplier->exists() ? $supplier->first()->name : '';
 
             //department info
-            $dept = DB::table('pms.purchase_order_requisitions as por')
-                ->join('pms.requisitions as rq', 'rq.id', 'por.requisition_id')
-                ->join('users as u', 'rq.author_id', 'u.id')
-                ->join('hr_as_basic_info as hba', 'u.associate_id', 'hba.associate_id')
-                ->join('hr_department as dp', 'dp.hr_department_id', 'hba.as_department_id')
-                ->select(
-                    'dp.hr_department_name as name'
-                )
-                ->where('por.purchase_order_id', $ftc->relPurchaseOrder->id)
-                ->first();
+            // $dept = DB::table('pms.purchase_order_requisitions as por')
+            //     ->join('pms.requisitions as rq', 'rq.id', 'por.requisition_id')
+            //     ->join('users as u', 'rq.author_id', 'u.id')
+            //     ->join('hr_as_basic_info as hba', 'u.associate_id', 'hba.associate_id')
+            //     ->join('hr_department as dp', 'dp.hr_department_id', 'hba.as_department_id')
+            //     ->select(
+            //         'dp.hr_department_name as name'
+            //     )
+            //     ->where('por.purchase_order_id', $ftc->relPurchaseOrder->id)
+            //     ->first();
+
+            $po_requisitions = DB::table('pms.purchase_order_requisitions')->where('purchase_order_id', $ftc->relPurchaseOrder->id)->pluck('requisition_id');
+
+            $requisitions = Requisition::with([
+                'relUsersList.employee'
+            ])
+            ->whereIn('id', $po_requisitions)
+            ->get();
+            $departments = [];
+            if(isset($requisitions[0])){
+                foreach($requisitions as $key => $requisition){
+                    array_push($departments, $requisition->relUsersList->employee->as_department_id);
+                }
+            }
+
+            $costCentres = CostCentre::with([
+                'company'
+            ])
+            ->where('hr_unit_id', $ftc->relPurchaseOrder->hr_unit_id)
+            ->whereIn('hr_department_id', $departments)
+            ->get();
+
+            $dept = '';
+            if(isset($costCentres[0])){
+                foreach($costCentres as $key => $costCentre){
+                    $dept .= $costCentre->name.', ';
+                }
+            }
 
             // $larr = DB::table('pms.entries as e')
             //     ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
@@ -393,7 +422,7 @@ class GRNStockInController extends Controller
                 'po_ref_no'     => $ftc->relPurchaseOrder->reference_no,
                 'items'         => $items,
                 'supplier'      => $supplier,
-                'dept'          => $dept ? $dept->name : '',
+                'dept'          => rtrim($dept, ', '), // $dept ? $dept->name : '',
                 'cost_centers'  => $cost_centers
             ];
         }

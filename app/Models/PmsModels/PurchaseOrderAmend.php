@@ -115,7 +115,7 @@ class PurchaseOrderAmend extends BaseModel
             $query->orderBy("approval_status","asc");
         }elseif(!auth()->user()->hasRole('Super Admin') && auth()->user()->can(['PO Amend HOD Approve']))
         {
-            $query->orderBy('approval_status',1);
+            $query->orderBy('approval_status',"asc");
         }else{
             $query->orderByDesc('id');
         }

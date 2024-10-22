@@ -465,7 +465,7 @@ export default {
 
             let flag = 0;
 
-            this.pidata.contract_id = this.contract_id;
+            // this.pidata.contract_id = this.contract_id;
             if (this.pidata.block_pi_id && this.pidata.block_remaining_value<0) {
                 $.notify("The Block Remaining Value can't less than Zero!", 'error');
                 flag = 1;

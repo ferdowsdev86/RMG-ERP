@@ -32,10 +32,13 @@ class IOUController extends BaseController
     }
 
     public function iou_payment_monitoring(){
+        $uri_path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+        $uri_segments = explode('/', $uri_path);
         $data['title'] = 'IOU Payment Monitoring List';
         $data['departments'] = department_by_id();
         $data['units'] = unit_by_id();
-        $data['users'] = User::permission(['Bill Approval Settlement','Bill Approval Finance'])->get();
+        $data['users'] = User::permission(['Bill Approval Settlement','Bill Approval Finance', 'IOU List', 'IOU Monitoring'])->get();
+        $data['layout_load'] = $uri_segments[1];
         return view('accounting.backend.pages.iou.payment-monitoring',$data);
     }
 

@@ -469,16 +469,16 @@ class ReportController extends Controller{
             
             foreach($qry as $ftc){
                 $j_check = DB::table('pms.entries as e')
-                        ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
-                        ->join('pms.entry_types as et', 'et.id', 'e.entry_type_id')
-                        ->select(
-                            'e.code',
-                            'e.id',
-                            'et.name'
-                        )
-                        ->where('ei.source', $ftc->id)
-                        ->where('ei.type', 'mbmcomm.cm_bank_advice_child')
-                        ->where('e.subject_type', 'mbmcomm.cm_bank_advice_master');
+                    ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
+                    ->join('pms.entry_types as et', 'et.id', 'e.entry_type_id')
+                    ->select(
+                        'e.code',
+                        'e.id',
+                        'et.name'
+                    )
+                    ->where('ei.source', $ftc->id)
+                    ->where('ei.type', 'mbmcomm.cm_bank_advice_child')
+                    ->where('e.subject_type', 'mbmcomm.cm_bank_advice_master');
 
                 $data['data'][] = [
                     'buyer' => $ftc->buyer,

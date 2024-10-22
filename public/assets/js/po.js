@@ -121,6 +121,30 @@ $(document).on('click','.po-qty-raw', function(){
     });
 });
 
+$(document).on('click','.po-quick-updated', function(){
+    $('#po-quick-details').modal('show');
+    var poId = $(this).data('po-id');
+    var poDelayCode = $(this).data('po-delaycode');
+    var rfidRequirement = $(this).data('rfid-requirement');
+    if(rfidRequirement == 'Yes'){
+        rfidRequirement = 1;
+    }
+    var hangerStatus = $(this).data('hanger-status');
+    if(hangerStatus == 'Yes'){
+        hangerStatus = 1;
+    }
+    var shipmentStatus = $(this).data('po-ship-flag');
+    var poNo = $(this).data('po-no');
+    var poQty = $(this).data('po-qty');
+    $("#quick-po-no").html(poNo);
+    $("#quick-po-total-qty").html(poQty);
+    $("#quick-priority-flag").val(poDelayCode).change();
+    $("#quick-rfid-requirement").val(rfidRequirement).change();
+    $("#quick-hanger-status").val(hangerStatus).change();
+    $("#quick-shipment-status").val(shipmentStatus).change();
+    $("#po-updated-id").val(poId);
+});
+
 $(document).on('click','.po-priority-raw', function(){
     $('#po-priority-details').modal('show');
     var poId = $(this).data('po-id');

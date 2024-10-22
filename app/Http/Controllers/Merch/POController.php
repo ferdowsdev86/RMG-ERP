@@ -105,7 +105,7 @@ class POController extends Controller
         $query = DB::table("mr_purchase_order as po")
             ->select("po.po_no", 'po.ref_po_no', "po.po_qty", "po.remarks", "po.po_ex_fty", "po.po_delivery_country", "po.priority_flag","po.others",
             "po.country_fob", "po.clr_id", "po.po_id", "po.sent_commercial", "po.po_status", "po.port_id","po.rfid_requirement",
-            "po.selling_fob","o.order_code","o.unit_id","o.prod_unit", "o.mr_buyer_b_id", "o.order_qty", "o.lsa_status", "po.hanger_status", "po.vendor_code",
+            "po.selling_fob","o.order_code","o.unit_id","o.prod_unit", "o.mr_buyer_b_id", "o.order_qty", "o.lsa_status", "po.hanger_status", "po.vendor_code","po.ship_priority_flag",
             DB::raw("CONCAT(s.stl_no,'-', ms.se_name) AS stl_no"), "ms.se_name", "po.mr_order_entry_order_id as order_id")
             ->leftJoin("mr_order_entry as o", "po.mr_order_entry_order_id", "o.order_id")
             ->leftJoin("mr_style as s", "o.mr_style_stl_id", "s.stl_id")
@@ -648,6 +648,7 @@ class POController extends Controller
                     're_cycle_flag',
                     'rfid_requirement',
                     'hanger_status',
+                    'ship_priority_flag',
                     'vendor_code'
                 ],
                 "desc"
@@ -2336,6 +2337,36 @@ class POController extends Controller
             $po = PurchaseOrder::findOrFail($request->po_id);
             $po->update(['hanger_status'=>$request->hanger_status]);
             toastr()->success("Successfully update hanger status");
+            return back();
+        } catch (\Exception $e) {
+            toastr()->error($e->getMessage());
+            return back();
+        }
+    }
+
+    public function poQuickUpdate(Request $request)
+    {   
+        // dd($request->all());
+        try {
+            if(isset($request->hanger_status) && $request->hanger_status == ''){
+                toastr()->error('Hanger Status can not be empty!');
+                return back();
+            }
+            if(isset($request->priority_flag) && $request->priority_flag == ''){
+                toastr()->error('Delay Code can not be empty!');
+                return back();
+            }
+            if(isset($request->rfid_requirement) && $request->rfid_requirement == ''){
+                toastr()->error('RFID Status can not be empty!');
+                return back();
+            }
+            if(isset($request->ship_priority_flag) && $request->ship_priority_flag == ''){
+                toastr()->error('Shipment Priority Status can not be empty!');
+                return back();
+            }
+            $po = PurchaseOrder::findOrFail($request->po_id);
+            $po->update(['hanger_status'=>$request->hanger_status, 'priority_flag'=>$request->priority_flag, 'rfid_requirement'=>$request->rfid_requirement, 'ship_priority_flag'=>$request->ship_priority_flag]);
+            toastr()->success("Successfully update");
             return back();
         } catch (\Exception $e) {
             toastr()->error($e->getMessage());

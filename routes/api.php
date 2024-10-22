@@ -91,6 +91,9 @@ Route::get('users', 'Api\AuthController@index');
     Route::get('line-by-unit', 'Api\ProductionDashboardController@lineByUnit');
     Route::get('line-by-floor', 'Api\ProductionDashboardController@lineByFloor');
     Route::get('hourly-production-report', 'Api\ProductionDashboardController@reportUnit');
+    Route::get('store-requisition-approval-data', 'StoreInventory\RequisitionController@approvalListData');
+    Route::get('store-requisition-review', 'StoreInventory\RequisitionController@requisitionReview');
+    Route::post('store-requisition-review', 'StoreInventory\RequisitionController@requisitionUpdate');
 });
 
 

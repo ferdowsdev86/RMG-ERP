@@ -1,4 +1,4 @@
-@extends('accounting.backend.layouts.master-layout')
+@extends($layout_load.'.backend.layouts.master-layout')
 
 @section('title', config('app.name', 'laravel'). ' | '.$title)
 
@@ -112,9 +112,9 @@
                     <a href="{{  url('accounting') }}">{{ __('Home') }}</a>
                 </li>
                 <li>
-                    <a href="#">Accounting</a>
+                    <a href="#">{{ __(ucwords($layout_load)) }}</a>
                 </li>
-                <li class="active">{{__($title)}}</li>
+                <li class="active">{{ __($title) }}</li>
 
             </ul><!-- /.breadcrumb -->
 

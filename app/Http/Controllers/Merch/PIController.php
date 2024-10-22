@@ -57,6 +57,11 @@ class PIController extends Controller
         $data['date'] = date('Y-m-d');
         $data['booking_no'] = $booking_no;
         $data['carton_types'] = collect(carton_by_id())->values();
+        $color_by_id = unique_material_color_by_id();
+        $data['colors'] = collect($color_by_id)->filter(function($q){
+            return !empty($q->clr_name);
+        })->unique('clr_name')->all();
+
         return view('merch.pi.create', compact('data'));
     }
 

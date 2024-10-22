@@ -212,6 +212,7 @@ class IOUController extends BaseController
 
             $iou_data = IOU::with(['po','receiver','unit','employee'])->find($id);
             $cost_center = CostCentre::find(collect($iou_data->po)->first()->cost_centre_id);
+            //dd(collect($iou_data->po)->first()->cost_centre_id);
             $company = Company::where('id', $cost_center->company_id)->first();
             $accountDefaultSettings = accountDefaultSettings();
             $data = [

@@ -239,8 +239,7 @@ class GateIn2InventoryController extends Controller
                     }
 
                     $item->order_month = Carbon::create()->month($item->order_month)->format('F');
-                    $item->color = isset($colors[$item->aw_clr_id]) ? $colors[$item->aw_clr_id]->clr_name : 'N/A';
-
+                    $item->color = isset($colors[$item->aw_clr_id]) ? $colors[$item->aw_clr_id]->clr_name . (strlen($colors[$item->aw_clr_id]->clr_addt_name) > 0 ? ' ('. $colors[$item->aw_clr_id]->clr_addt_name . ')' : '') : 'N/A';
 
                     $item->composition = isset($item->composition) ? htmlspecialchars($item->composition) : '';
                     $item->construction = isset($item->construction) ? htmlspecialchars($item->construction) : '';
@@ -252,6 +251,7 @@ class GateIn2InventoryController extends Controller
 
                     return $item;
                 })->filter();
+                // dd($data);
                 
                 $s->map(function ($a) use (&$data, &$serial, $buyers, $units, $colors, $maxDateStock, $supplier) {
                     if ($a->used == false) {

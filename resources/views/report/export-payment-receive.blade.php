@@ -38,7 +38,7 @@
     function ShowTransactionSource(id) {
         $.dialog({
             title: 'Transaction Source',
-            content: 'url:{{ url('accounting/entries') }}/'+id+'?source',
+            content: "url:{{ url('accounting/entries') }}/"+id+"?source",
             animation: 'scale',
             columnClass: 'medium',
             closeAnimation: 'scale',

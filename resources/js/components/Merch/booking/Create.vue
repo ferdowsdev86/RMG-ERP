@@ -328,7 +328,7 @@
                         </div>
                     </div>
                     <div v-else>
-                        <bookingDetails v-if="dataLoading" :getdata="getdata" :summary="summary" :fields="fields" :suppliers="attributes.supplier"></bookingDetails>
+                        <bookingDetails v-if="dataLoading" :getdata="getdata" :summary="summary" :articles="articles" :fields="fields" :suppliers="attributes.supplier"></bookingDetails>
                     </div>
 
                 </div>
@@ -688,6 +688,7 @@
                     total_booking_qty: 0,
                     total_booking_value: 0,
                 },
+                articles:[],
                 check_garment_qty:0,
                 check_req_qty:0,
                 getdata:[],
@@ -993,12 +994,14 @@
                             this.singleBom = {};
                             this.editIndex = '';
                             this.fields.description = '';
+                            this.articles = response.data.articles;
                             if(this.fields.booking_category == 'Greige'){
                                 this.summary = response.data.summary;
                             }else{
                                 this.summary = response.data.summary.item;
                                 this.fields.supplier_type = response.data.summary.item[0].supplier_type;
                                 this.fields.shipment_date = this.attributes.date;
+
                                 if (response.data.summary.item[0].item_name === 'Thread' || response.data.summary.item[0].item_name === 'D-CORE') {
                                     this.editIndex = "";
                                     this.fields.description = response.data.summary.item_description;

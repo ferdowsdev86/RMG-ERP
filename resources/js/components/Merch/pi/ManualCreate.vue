@@ -70,7 +70,7 @@
                             <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
                             <i class="las la-chevron-left"></i>
                             </a>
-                            <h5 class="modal-title right-modal-title capitalize" id="modal-title-common"> 
+                            <h5 class="modal-title right-modal-title capitalize" id="modal-title-common">
                                 Choose Item <br>
                                 <span class="text-danger">* Last Order Ex-factory  {{ attributes.last_showing_date }}</span></h5>
                         </div>
@@ -80,7 +80,7 @@
                                 <li><span class="color-label bg-warning"></span><span class="lib-label"> Sales Contract Missing </span></li>
                                 <li><span class="color-label bg-dark"></span><span class="lib-label"> Depends On Issue </span></li>
                             </ul>
-                             
+
                         </div>
                         <div class="col-md-4 d-flex justify-content-end">
                             <div class="icon-input">
@@ -124,7 +124,7 @@
                                             <label for="brandSearch" >Style: </label>
                                         </div>
                                         </td>
-                                    
+
                                         <td>
                                         <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
                                             <input id="seasonSearch" type="text" class="text form-control" placeholder="Season" v-model="searchSeason" @input="allItemChecked">
@@ -166,7 +166,7 @@
                                     <table class="table table-bordered table-fixed table-head table-quick" id="itemList" style= "width:100%">
                                         <thead>
                                             <tr class="text-center sticky-top active">
-                                                <th style= " width:2% !important" class="text-center" > 
+                                                <th style= " width:2% !important" class="text-center" >
                                                     <div class="custom-control custom-checkbox custom-control-inline move-checkbox pr-1">
                                                             <input type="checkbox" class="custom-control-input" :id="'itemAll'" v-model="fields.all_checked" @input="allChecked($event)">
                                                             <label class="custom-control-label" :for="'itemAll'" ></label>
@@ -190,7 +190,7 @@
                                                 <!-- <th class="vertical-align">Currency</th> -->
                                                 <th class="vertical-align" style= " width:6% !important">Unit Price</th>
                                                 <th class="vertical-align" style= " width:6% !important">Required Qty</th>
-                                               
+
                                             </tr>
                                         </thead>
 
@@ -247,12 +247,12 @@
                                                 <!-- <td> {{ item.currency }}</td> -->
                                                 <td> {{ item.order_type_data}}</td>
                                                 <td :class="item.sales_contract_id == '' || item.sales_contract_id == null?'bg-warning':''">
-                                                    <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="Sales contract is not locked" data-original-title="Sales contract is not locked" v-if="item.sales_contract_id == '' || item.sales_contract_id == null">{{ item.lc_contract_no}} </a> 
+                                                    <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="Sales contract is not locked" data-original-title="Sales contract is not locked" v-if="item.sales_contract_id == '' || item.sales_contract_id == null">{{ item.lc_contract_no}} </a>
                                                     <p v-else>{{ item.lc_contract_no }}</p>
                                                 </td>
                                                 <td> {{ item.precost_unit_price }}</td>
                                                 <td> {{ item.precost_req_qty }}</td>
-                                     
+
                                             </tr>
                                             <tr v-if="orderList.length === 0" >
                                                 <td colspan="14"> <h4 class="text-center"> No item found! </h4></td>
@@ -300,7 +300,7 @@
                     </div>
                 </div>
                 <div v-else>
-                    <BookingDetailsManualCreate v-if="dataLoading" :getdata="getdata" :summary="summary" :fields="fields" :pi_categories="pi_categories" :ship_modes="ship_modes" :suppliers="attributes.supplier"></BookingDetailsManualCreate>
+                    <BookingDetailsManualCreate v-if="dataLoading" :getdata="getdata" :articles="articles" :summary="summary" :fields="fields" :pi_categories="pi_categories" :ship_modes="ship_modes" :suppliers="attributes.supplier"></BookingDetailsManualCreate>
                 </div>
             </div>
         </div>
@@ -313,7 +313,7 @@ import BookingDetailsManualCreate from './BookingDetailsManualCreate.vue';
 import ZipperComponentManualCreate from './ZipperComponentManualCreate.vue';
 
 export default {
-    name: "Booking-Create",
+    name: "ManualCreate",
     components: {
         ThreadComponentManualCreate, BookingDetailsManualCreate,ZipperComponentManualCreate
     },
@@ -361,6 +361,7 @@ export default {
             searchOrderType:"",
             errors: {},
             shades:[],
+            articles:[],
             thread_brands:[],
             tapes:[],
             editIndex:'',
@@ -505,7 +506,7 @@ export default {
                         );
 		 });
 
-       
+
         }
             return resultArray;
         },
@@ -590,8 +591,10 @@ export default {
                         this.singleBom = {};
                         this.editIndex = '';
                         this.fields.description = '';
+                        this.articles = response.data.articles;
                         if(this.fields.booking_category == 'Greige'){
                             this.summary = response.data.summary;
+
                         }else{
                             this.summary = response.data.summary.item;
                             this.fields.shipment_date = this.attributes.date;
@@ -658,8 +661,8 @@ export default {
                       checkAll = true;
                     }
                     }
-                   
-                }); 
+
+                });
 
                 if(checkAll)
                 {
@@ -669,10 +672,10 @@ export default {
                 {
                     document.getElementById('itemAll').checked = true;
                 }
-             
+
                 if(Object.values(this.orderList).length == 0)
                 {
-                    document.getElementById('itemAll').checked = false;     
+                    document.getElementById('itemAll').checked = false;
                 }
              },
         allCheckedReset()
@@ -685,15 +688,15 @@ export default {
                     if(value.id != null){
                         document.getElementById(x).checked = false;
                     }
-                  
+
                 });
                 this.selectedItems=[];
             },
         allChecked(element) {
-           
+
                 if (element.target.checked) {
 
-                    for (let i = 0; i < Object.values(this.orderList).length; i++) 
+                    for (let i = 0; i < Object.values(this.orderList).length; i++)
                     {
                         // console.log(i);
                       if(document.getElementById('item-'+this.orderList[i].id).disabled== false && document.getElementById('item-'+this.orderList[i].id).checked == false)
@@ -702,28 +705,28 @@ export default {
                          // console.log(this.orderList[i]);
                          this.selectedItems.push(this.orderList[i]);
                          // console.log(this.selectedItems);
-                      } 
+                      }
                     }
                 }
-                else 
+                else
                 {
-                    for (let i = 0; i < Object.values(this.orderList).length; i++) 
+                    for (let i = 0; i < Object.values(this.orderList).length; i++)
                     {
                       if(document.getElementById('item-'+this.orderList[i].id).disabled== false)
                       {
                          document.getElementById('item-'+this.orderList[i].id).checked = false;
                       }
 
-                      for (let j = 0; j < Object.values(this.selectedItems).length; j++) 
+                      for (let j = 0; j < Object.values(this.selectedItems).length; j++)
                         {
                         if(this.selectedItems[j].id == this.orderList[i].id)
                         {
-                         this.selectedItems.splice(j, 1);  
+                         this.selectedItems.splice(j, 1);
                         }
                         }
                     }
                 }
-               
+
             },
         selectedBom(item,index){//Arman
             this.singleBom = item;

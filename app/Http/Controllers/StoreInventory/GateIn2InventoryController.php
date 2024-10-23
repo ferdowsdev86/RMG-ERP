@@ -2,23 +2,24 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
-use App\Exports\StoreInventory\ErpStore\GateInToInventory;
 use Exception;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use App\Models\Inventory\MrCatItem;
 use App\Http\Controllers\Controller;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Models\StoreInventory\StStocks;
+use App\Packages\QueryExtra\QueryExtra;
 use App\Models\StoreInventory\Setup\Bin;
 use App\Models\StoreInventory\StInventory;
 use App\Exceptions\UserDisplayableException;
 use Illuminate\Pagination\LengthAwarePaginator;
-use App\Packages\QueryExtra\QueryExtra;
 use App\Models\StoreInventory\StoreInventoryStocks;
 use App\Exports\StoreInventory\ErpStore\ErpStockReport;
+use App\Exports\StoreInventory\ErpStore\GateInToInventory;
 use App\Exports\StoreInventory\ErpStore\InventoryTransaction;
 use App\Exports\StoreInventory\ErpStore\ReceiveIssueTransactionReport;
 
@@ -106,14 +107,19 @@ class GateIn2InventoryController extends Controller
                                 // "sup.sup_name",
                                 'gi.mr_supplier_id as sup_id',
                                 DB::raw("CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END as act_yds"),
-                                "o.unit_id", "gi.mr_buyer_b_id", "o.order_id", "o.order_code", "o.order_month", "o.order_year", 
-                                DB::raw("DATE_FORMAT(o.order_delivery_date, '%d-%m-%y') as ex_factory_date"), 
-                                "o.order_qty", 
-                                DB::raw("DATE_FORMAT(o.pcd, '%d-%m-%y') as pcd"),
+                                // "o.unit_id", 
+                                "gi.mr_buyer_b_id", 
+                                // "o.order_id", "o.order_code", "o.order_month", "o.order_year", 
+                                // DB::raw("DATE_FORMAT(o.order_delivery_date, '%d-%m-%y') as ex_factory_date"), 
+                                // "o.order_qty", 
+                                // DB::raw("DATE_FORMAT(o.pcd, '%d-%m-%y') as pcd"),
                                 DB::raw("CASE WHEN gi.id = NULL THEN 'N/A' ELSE 'Yes' END as gate_in"), 
                                 "gi.id as gi_id", "gi.gate_in_code", "gi.challan_no", "f.aw_clr_id", "pi.id as pi_id", "pi.pi_no", 
                                 DB::raw("CASE WHEN pid.id = NULL THEN 'N/A' ELSE 'Yes' END as pi"), 
-                                "o.order_id", "f.id", "a.id as art_id", "a.art_name", "a.composition", "a.construction", 
+                                // "o.order_id",
+                                DB::raw("CASE WHEN f.order_id = NULL THEN f.gi_order_id ELSE f.order_id END as order_id"),
+
+                                "f.id", "a.id as art_id", "a.art_name", "a.composition", "a.construction", 
                                 "i.id as item_id", 
                                 // "i.item_name", 
                                 DB::raw("COALESCE(i.item_name, 'Shell') AS item_name"),
@@ -122,7 +128,7 @@ class GateIn2InventoryController extends Controller
                                 // DB::raw("DATEDIFF(`f.created_at`, curdate()) AS aging")
                             )
                             // ->leftJoin("mbm_store_inventory.st_inspection_master as m", "m.id", "f.inspection_id")
-                            ->leftJoin('mr_order_entry as o', 'o.order_id', "f.order_id")
+                            // ->leftJoin('mr_order_entry as o', 'o.order_id', "f.order_id")
                             ->leftJoin("mbm_store_inventory.gate_in as gi", "gi.id", "f.gi_id")
                             ->leftJoin('mbm_store_inventory.gate_in_details as gid', "gid.id", "f.gi_child_id")
                             ->leftJoin('mr_style as s', 's.stl_id', 'f.stl_id')
@@ -140,11 +146,47 @@ class GateIn2InventoryController extends Controller
                             // ->where('gi.id', 5518)
                             ->where('f.unit_id', $request->unit);
 
-                if (isset($searchParams['order_code']) && !is_null($searchParams['order_code'])) {
-                    $data->where('o.order_code', 'LIKE', '%'.$searchParams['order_code'].'%');
-                }
+                // if (isset($searchParams['order_code']) && !is_null($searchParams['order_code'])) {
+                //     $data->where('o.order_code', 'LIKE', '%'.$searchParams['order_code'].'%');
+                // }
 
                 $data = $data->get();
+
+                $orders = $this->_pluckNGetOrderInfo($data);
+
+                // $orderIds = null_clean_array($data->pluck('order_id')->unique()->toArray());
+
+                // $orders = [];
+                // if (count($orderIds) > 0) {
+                //     $orders = DB::table("mr_order_entry as o")
+                //                 ->select('o.order_id', 'o.order_code', 'o.unit_id', 'o.order_month', 'o.order_year', DB::raw("DATE_FORMAT(o.order_delivery_date, '%d-%m-%y') as ex_factory_date"), 'o.order_qty', DB::raw("DATE_FORMAT(o.pcd, '%d-%m-%y') as pcd"), 's.stl_no')
+                //                 ->leftJoin('mr_style as s', 's.stl_id', 'o.mr_style_stl_id')
+                //                 ->whereIn('o.order_id', $orderIds)
+                //                 ->get()->keyBy('order_id')->toArray();
+                // }
+
+                $data = $data->map(function ($_data) use ($orders) {
+                    $key = $_data->order_id;
+                    
+                    $_data->order_code = !is_null($key) && isset($orders[$key]) ? $orders[$key]->order_code : null;
+                    $_data->unit_id = !is_null($key) && isset($orders[$key]) ? $orders[$key]->unit_id : null;
+                    $_data->order_month = !is_null($key) && isset($orders[$key]) ? $orders[$key]->order_month : null;
+                    $_data->order_year = !is_null($key) && isset($orders[$key]) ? $orders[$key]->order_year : null;
+                    $_data->ex_factory_date = !is_null($key) && isset($orders[$key]) ? $orders[$key]->ex_factory_date : null;
+                    $_data->order_qty = !is_null($key) && isset($orders[$key]) ? $orders[$key]->order_qty : null;
+                    $_data->pcd = !is_null($key) && isset($orders[$key]) ? $orders[$key]->pcd : null;
+                    $_data->stl_no = !is_null($key) && isset($orders[$key]) ? $orders[$key]->stl_no : $_data->stl_no;
+
+                    return $_data;
+                });
+
+                if (isset($searchParams['order_code']) && !is_null($searchParams['order_code'])) {
+                    $data = $data->filter(function ($_data) use ($searchParams) {
+                        return Str::contains($_data->order_code, $searchParams['order_code']);
+                    });
+                }
+
+                // dd($data->first());
 
                 $maxDate = [];
                 $data->groupBy('gi_id')->map(function ($grp, $key) use (&$maxDate) {
@@ -171,6 +213,9 @@ class GateIn2InventoryController extends Controller
                 }
 
                 $s = $s->get();
+
+                // $stockOrders = $this->_pluckNGetOrderInfo($s);
+                // dd($stockOrders);
                 
                 $maxDateStock = [];
                 $s->map(function ($grp, $key) use (&$maxDateStock) {
@@ -728,6 +773,27 @@ class GateIn2InventoryController extends Controller
         } catch (Exception $e) {
             return response()->json(['type' => 'error', 'message' => $e->getMessage()], 400);
         }
+    }
+
+    /**
+     * Summary of _pluckNGetOrderInfo
+     * @param \Illuminate\Support\Collection $collection
+     * @return array
+     */
+    private function _pluckNGetOrderInfo(Collection $collection)
+    {
+        $orderIds = null_clean_array($collection->pluck('order_id')->unique()->toArray());
+
+        $orders = [];
+        if (count($orderIds) > 0) {
+            $orders = DB::table("mr_order_entry as o")
+                        ->select('o.order_id', 'o.order_code', 'o.unit_id', 'o.order_month', 'o.order_year', DB::raw("DATE_FORMAT(o.order_delivery_date, '%d-%m-%y') as ex_factory_date"), 'o.order_qty', DB::raw("DATE_FORMAT(o.pcd, '%d-%m-%y') as pcd"), 's.stl_no')
+                        ->leftJoin('mr_style as s', 's.stl_id', 'o.mr_style_stl_id')
+                        ->whereIn('o.order_id', $orderIds)
+                        ->get()->keyBy('order_id')->toArray();
+        }
+
+        return $orders;
     }
 
     public function fixNow(Request $request)

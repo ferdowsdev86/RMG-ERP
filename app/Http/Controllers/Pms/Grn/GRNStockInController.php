@@ -307,16 +307,22 @@ class GRNStockInController extends Controller
             'relPurchaseOrder',
             'relGoodsReceivedItems',
             'relGoodsReceivedItems.relGoodsReceivedItemStockIn',
-            'relPurchaseOrder.relPurchaseOrderItems'
+            'relPurchaseOrder.relPurchaseOrderItems',
+            'relGoodsReceivedItems.relGoodsReceivedItemStockIn.entry_item'
         ])
         ->whereHas('relGoodsReceivedItems.relGoodsReceivedItemStockIn', function($q){
             return $q->where('is_grn_complete', 'yes');
         })
         ->whereHas('relPurchaseOrder.relPurchaseOrderItems', function($q){
-            return $q->where('inventory_account_id', '>', 0);
+            return $q->where('coa_type', 1)
+                ->where('inventory_account_id', '>', 0)
+                ->where('cwip_asset_account_id', 0);
         })
         ->whereHas('relPurchaseOrder', function($q){
             return $q->where('is_service', 0);
+        })
+        ->whereHas('relPurchaseOrder.relPurchaseOrderItems.inventory_coa', function($q){
+            return $q->whereIn('account_group_id', [165, 176, 177, 178, 179, 181, 183, 184, 185, 186, 187, 188, 217]);
         })
         ->where('grn_status', 1)
         ->whereNull('grn_expense_entry')

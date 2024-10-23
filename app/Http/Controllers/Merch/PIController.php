@@ -157,7 +157,8 @@ class PIController extends Controller
         $getSize = size_by_id();
         $countries = country_by_id();
         $pi_master = DB::table('cm_pi_master as bm')
-            ->select('bm.*', 's.sup_name', 'b.b_shortname as buyer', 'u.hr_unit_short_name as unit_name')
+            ->select('bm.*', 's.sup_name','bs.sup_name as booking_supplier', 'b.b_shortname as buyer', 'u.hr_unit_short_name as unit_name')
+            ->leftJoin('mr_supplier as bs', 'bm.booking_sup_id', '=', 'bs.sup_id')
             ->leftJoin('mr_supplier as s', 'bm.mr_supplier_sup_id', '=', 's.sup_id')
             ->leftJoin('mr_buyer as b', 'bm.mr_buyer_b_id', '=', 'b.b_id')
             ->leftJoin('hr_unit as u', 'bm.unit_id', '=', 'u.hr_unit_id')
@@ -226,6 +227,8 @@ class PIController extends Controller
             $q->construction = isset($article[$q->art_id]) ? $article[$q->art_id]->construction : '';
             $q->color_name = isset($color[$q->clr_id]) ? $color[$q->clr_id]->clr_name : '';
             $q->supplier_name = $pi_master->sup_name ?? '';
+            $q->booking_sup_id = $pi_master->booking_sup_id ?? '';
+            $q->booking_supplier_name = $pi_master->booking_supplier ?? '';
             $q->category_name = $q->mr_cat_item_mcat_id == 1 ? 'fabric' : 'trims';
             $article_id = $q->art_id == null ? 'N/A' : $q->art_id;
             $color_id = $q->clr_id == null ? 'N/A' : $q->clr_id;
@@ -411,6 +414,7 @@ class PIController extends Controller
             }
             return $q;
         })->filter();
+
         $pi_master->piDetails = $piDetails;
         // $pi_master->item_name = collect($piDetails)->first()->item_name;
         $colItem = array_column($piDetails->toArray(), 'item_name');
@@ -440,6 +444,7 @@ class PIController extends Controller
         $unit = unit_by_id();
         unset($unit[4], $unit[5]);
         $data['units'] = $unit->values();
+        $data['articles'] = collect($article)->where('mr_supplier_sup_id',$pi_master->mr_supplier_sup_id)->all();
         // dd($data);
         return view('merch.pi.edit', compact('data'));
 

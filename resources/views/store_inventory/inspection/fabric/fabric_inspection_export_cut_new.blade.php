@@ -10,13 +10,13 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td></td>
             <td colspan="5"><b>Measurement Complete Date: {{
                     isset($export['additional_info']->measurement_complete_dt)?date('Y-m-d',strtotime($export['additional_info']->measurement_complete_dt)):null }}</b></td>
-            <td></td>
+            <td colspan="6"></td>
             <td colspan="3" style="border: solid;"><b>Max Shrinkage Length(X):</b></td>
             <td style="border: solid;"><b>{{ $export['inspection_data']->min('avg_shrinkage_length') }}</b></td>
         </tr>
         <tr>
             <td colspan="10"><b>Fabric Shade &amp; Shrinkage Report</b></td>
-            <td></td>
+            <td colspan="6"></td>
             <td colspan="3" style="border: solid;"><b>Min Shrinkage Length(X):</b></td>
             <td style="border: solid;"><b>{{ $export['inspection_data']->max('avg_shrinkage_length') }}</b></td>
         </tr>
@@ -24,7 +24,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td colspan="3"><b>Rcvd Date: {{ $export['gate'][0]['receive_date'] }}</b></td>
             <td></td>
             <td colspan="8"><b>Item: Fabric</b></td>
-            <td></td>
+            <td colspan="6"></td>
             <td colspan="3" style="border: solid;"><b>Max Shrinkage Width(Y):</b></td>
             <td style="border: solid;"><b>{{ $export['inspection_data']->min('avg_shrinkage_width') }}</b></td>
         </tr>
@@ -32,7 +32,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td colspan="3"><b>Buyer Name: {{ $export['gate']->buyer_name }}</b></td>
             <td></td>
             <td colspan="8"><b>Package: {{ $export['gate'][0]['package'] }} {{ $export['gate']->pkg_uom_name }}</b></td>
-            <td></td>
+            <td colspan="6"></td>
             <td colspan="3" style="border: solid;"><b>Min Shrinkage Width (Y):</b></td>
             <td style="border: solid;"><b>{{ $export['inspection_data']->max('avg_shrinkage_width') }}</b></td>
         </tr>
@@ -40,7 +40,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td colspan="3"><b>Invoice No: {{ $export['gate'][0]['challan_no'] }}</b></td>
             <td></td>
             <td colspan="8"><b>Fabric Content: {{ $export['gate']->composition }}</b></td>
-            <td></td>
+            <td colspan="6"></td>
             <td colspan="3" style="border: solid;"><b>Average Shrinkage Length:</b></td>
             <td style="border: solid;">
                 <b>
@@ -58,8 +58,8 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
         <tr>
             <td colspan="3"><b>File No:</b></td>
             <td></td>
-            <td colspan="8"><b>Fabric Construction:</b></td>
-            <td></td>
+            <td colspan="8"><b>Fabric Construction: <?=$export['gate']->construction?></b></td>
+            <td colspan="6"></td>
             <td colspan="3" style="border: solid;"><b>Average Shrinkage Width:</b></td>
             <td style="border: solid;">
                 <b>
@@ -106,17 +106,17 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td style="border: solid; text-align: center;"><b>{{ ++$serial }}</b></td>
             @endforeach
             <td style="border: solid; text-align: center;"><b>{{ ++$serial }}</b></td>
+            {{-- <td style="border: solid; text-align: center;"><b>{{ ++$serial }}</b></td>
             <td style="border: solid; text-align: center;"><b>{{ ++$serial }}</b></td>
-            <td style="border: solid; text-align: center;"><b>{{ ++$serial }}</b></td>
-            <td style="border: solid; text-align: center;"><b>{{ ++$serial }}</b></td>
-            <td style="border: solid; text-align: center;"><b>{{ ++$serial }}</b></td>
+            <td style="border: solid; text-align: center;"><b>{{ ++$serial }}</b></td> --}}
+            {{-- <td style="border: solid; text-align: center;"><b>{{ ++$serial }}</b></td> --}}
         </tr>
         <tr>
             <td rowspan="2" colspan="8" style="border: solid; text-align: center;"><b>STORE</b></td>
             <td rowspan="2" style="border: solid;"><b>CUTTING</b></td>
             <td rowspan="2" colspan="2" style="border: solid; text-align: center;"><b>STORE</b></td>
             @foreach (range(1, $no_of_wash) as $i )
-            <td colspan="12" style="border: solid; text-align: center;"><b>QUALITY</b></td>
+            <td colspan="8" style="border: solid; text-align: center;"><b>QUALITY</b></td>
             @endforeach
             <td style="border: solid; text-align: center;"><b>CAD</b></td>
             <td style="border: solid; text-align: center;"><b>QUALITY</b></td>
@@ -126,8 +126,8 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
         </tr>
         <tr>
             @foreach (range(1, $no_of_wash) as $i )
-            <td colspan="2" style="border: solid; text-align: center;"><b>Before Wash</b></td>
-            <td colspan="10" style="border: solid; text-align: center;"><b>After Wash</b></td>
+            <td style="border: solid; text-align: center;"><b>Before Wash</b></td>
+            <td colspan="6" style="border: solid; text-align: center;"><b>After Wash</b></td>
             @endforeach
             <td style="border: solid;"></td>
             <td style="border: solid;"></td>
@@ -136,7 +136,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
         <tr>
             <td style="border: solid;"><b>Challan No</b></td>
             <td style="border: solid;"><b>Style</b></td>
-            <td style="border: solid;"><b>Order</b></td>
+            {{-- <td style="border: solid;"><b>Order</b></td> --}}
             <td style="border: solid;"><b>Invoice Roll</b></td>
             <td style="border: solid;"><b>Factory Roll No.</b></td>
             <td style="border: solid;"><b>Color</b></td>
@@ -149,11 +149,11 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td style="border: solid;"><b>Length</b></td>
             <td style="border: solid;"><b>Width</b></td>
             <td style="border: solid;"><b>Length-1</b></td>
-            <td style="border: solid;"><b>Length-2</b></td>
-            <td style="border: solid;"><b>Length-3</b></td>
+            {{-- <td style="border: solid;"><b>Length-2</b></td>
+            <td style="border: solid;"><b>Length-3</b></td> --}}
             <td style="border: solid;"><b>Width-1</b></td>
-            <td style="border: solid;"><b>Width-2</b></td>
-            <td style="border: solid;"><b>Width-3</b></td>
+            {{-- <td style="border: solid;"><b>Width-2</b></td>
+            <td style="border: solid;"><b>Width-3</b></td> --}}
             <td style="border: solid;"><b>Average Length</b></td>
             <td style="border: solid;"><b>Average width</b></td>
             <td style="border: solid;"><b>Shrinkage Length %</b></td>
@@ -173,7 +173,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
         <tr>
             <td style="border: solid;"><b>{{ $row->challan_no }}</b></td>
             <td style="border: solid;"><b>{{ $row->stl_no }}</b></td>
-            <td style="border: solid;"><b>{{ $row->order_code }}</b></td>
+            {{-- <td style="border: solid;"><b>{{ $row->order_code }}</b></td> --}}
             <td style="border: solid;"><b>{{ $row->sup_roll_no }}</b></td>
             <td style="border: solid;"><b>{{ $row->roll_no }}</b></td>
             <td style="border: solid;"><b>{{ $row->art_name }}</b><br /><b>{{ $row->aw_clr_name }} {{ $row->aw_clr_addt_name }}</b></td>
@@ -189,11 +189,11 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td style="border: solid;"><b>{{ $wash['before_wash_length'] }}</b></td>
             <td style="border: solid;"><b>{{ $wash['before_wash_width'] }}</b></td>
             <td style="border: solid;"><b>{{ $wash['length_1'] }}</b></td>
-            <td style="border: solid;"><b>{{ $wash['length_2'] }}</b></td>
-            <td style="border: solid;"><b>{{ $wash['length_3'] }}</b></td>
+            {{-- <td style="border: solid;"><b>{{ $wash['length_2'] }}</b></td>
+            <td style="border: solid;"><b>{{ $wash['length_3'] }}</b></td> --}}
             <td style="border: solid;"><b>{{ $wash['width_1'] }}</b></td>
-            <td style="border: solid;"><b>{{ $wash['width_2'] }}</b></td>
-            <td style="border: solid;"><b>{{ $wash['width_3'] }}</b></td>
+            {{-- <td style="border: solid;"><b>{{ $wash['width_2'] }}</b></td>
+            <td style="border: solid;"><b>{{ $wash['width_3'] }}</b></td> --}}
             <td style="border: solid;"><b>{{ $wash['avg_length'] }}</b></td>
             <td style="border: solid;"><b>{{ $wash['avg_width'] }}</b></td>
             <td style="border: solid;"><b>{{ $wash['shrinkage_length'] }}</b></td>

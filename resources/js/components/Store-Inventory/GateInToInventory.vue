@@ -757,7 +757,7 @@
     import Pagination from 'vue-pagination-2';
 
     export default {
-        name: "GateInToInventoryReport",
+        name: "GateInToInventory",
         components: { Pagination, FabricInspectionDetails },
         data() {
             return {
@@ -860,15 +860,15 @@
                     { sl: 12, name: "Composition", isVisible: true, isDisabled: false },
                     { sl: 13, name: "PI", isVisible: true, isDisabled: false },
                     { sl: 14, name: "Gate In", isVisible: false, isDisabled: false },
-                    { sl: 14, name: "Challan", isVisible: true, isDisabled: false },
-                    { sl: 14, name: "Package", isVisible: true, isDisabled: false },
-                    { sl: 15, name: "Item", isVisible: true, isDisabled: false },
-                    { sl: 16, name: "UOM", isVisible: true, isDisabled: false },
-                    { sl: 17, name: "Aging", isVisible: true, isDisabled: false },
-                    { sl: 18, name: "In Process", isVisible: true, isDisabled: false },
-                    { sl: 19, name: "Inventory", isVisible: true, isDisabled: false },
-                    { sl: 20, name: "Stock", isVisible: true, isDisabled: false },
-                    { sl: 21, name: "Leftover", isVisible: true, isDisabled: false },
+                    { sl: 15, name: "Challan", isVisible: true, isDisabled: false },
+                    { sl: 16, name: "Package", isVisible: true, isDisabled: false },
+                    { sl: 17, name: "Item", isVisible: true, isDisabled: false },
+                    { sl: 18, name: "UOM", isVisible: true, isDisabled: false },
+                    { sl: 19, name: "Aging", isVisible: true, isDisabled: false },
+                    { sl: 20, name: "In Process", isVisible: true, isDisabled: false },
+                    { sl: 21, name: "Inventory", isVisible: true, isDisabled: false },
+                    { sl: 22, name: "Stock", isVisible: true, isDisabled: false },
+                    { sl: 23, name: "Leftover", isVisible: true, isDisabled: false },
                 ],
                 inprocessingRolls: {},
                 displayFixNow: false,
@@ -907,16 +907,16 @@
         },
         methods: {
             incompleteToggle() {
-                this.toggling(this.fields.has_incomplete, 17);
+                this.toggling(this.fields.has_incomplete, 19);
             },
             inventoryToggle() {
-                this.toggling(this.fields.has_inventory, 18);
+                this.toggling(this.fields.has_inventory, 20);
             },
             stockToggle() {
-                this.toggling(this.fields.has_stock, 19);
+                this.toggling(this.fields.has_stock, 21);
             },
             leftoverToggle() {
-                this.toggling(this.fields.has_leftover, 20);
+                this.toggling(this.fields.has_leftover, 22);
             },
             toggling(val, key) {
                 // console.log(Object.values(Object.values(this.availableColumn)[key]), key);
@@ -925,16 +925,16 @@
 
             reflectOnCheckbox(index) {
                 switch(index) {
-                    case 17:
+                    case 19:
                         this.fields.has_incomplete = this.fields.has_incomplete ? false : true;
                         break;
-                    case 18:
+                    case 20:
                         this.fields.has_inventory = this.fields.has_inventory ? false : true;
                         break;
-                    case 19:
+                    case 21:
                         this.fields.has_stock = this.fields.has_stock ? false : true;
                         break;
-                    case 20:
+                    case 22:
                         this.fields.has_leftover = this.fields.has_leftover ? false : true;
                         break;
                 }

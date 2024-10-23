@@ -309,11 +309,14 @@ class GRNStockInController extends Controller
             'relGoodsReceivedItems.relGoodsReceivedItemStockIn',
             'relPurchaseOrder.relPurchaseOrderItems'
         ])
-        ->whereHas('relGoodsReceivedItems.relGoodsReceivedItemStockIn', function($query){
-            return $query->where('is_grn_complete', 'yes');
+        ->whereHas('relGoodsReceivedItems.relGoodsReceivedItemStockIn', function($q){
+            return $q->where('is_grn_complete', 'yes');
         })
-        ->whereHas('relPurchaseOrder.relPurchaseOrderItems', function($query){
-            return $query->where('inventory_account_id', '>', 0);
+        ->whereHas('relPurchaseOrder.relPurchaseOrderItems', function($q){
+            return $q->where('inventory_account_id', '>', 0);
+        })
+        ->whereHas('relPurchaseOrder', function($q){
+            return $q->where('is_service', 0);
         })
         ->where('grn_status', 1)
         ->whereNull('grn_expense_entry')

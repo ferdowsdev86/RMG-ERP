@@ -310,7 +310,7 @@ class LaysheetController extends Controller
         $inventory_rolls = DB::table('mbm_store_inventory.st_issue as s')
         ->join('mbm_store_inventory.st_issue_roll as sr', function ($join) {
             $join->on('s.id', '=', 'sr.issue_id')
-                ->whereRaw('sr.issue_id = (SELECT MAX(issue_id) FROM mbm_store_inventory.st_issue_roll WHERE roll_no = sr.roll_no)');
+                ->whereRaw('sr.issue_id = (SELECT MAX(issue_id) FROM mbm_store_inventory.st_issue_roll WHERE roll_no = sr.roll_no AND sr.laysheet_status <> 1)');
         })
         ->join('mbm_store_inventory.st_inventory as si', 'sr.roll_no', '=', 'si.roll')
         ->join('mbm_store_inventory.fabric_color_rolls as f', 'si.roll', '=', 'f.roll_no')
@@ -354,10 +354,7 @@ class LaysheetController extends Controller
             $unit_id    = collect($orders)->first();
             $start_time = date('H:i:s',strtotime($request->start_time));
             $end_time   = date('H:i:s',strtotime($request->end_time));
-            $cutPlanMarker = CutPlanMarker::findOrFail($request->cp_marker_id);
-            $cutPlanMarker->used_plies = ($cutPlanMarker->used_plies ?? 0) + $request->total_lay;
-            $cutPlanMarker->update();
-            $marker_no=['A','B','C','D','E','F','G','H','I','J','K','L','M', 'N', 'O', 'P', 'Q','R','S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z'];
+
             $shrinkage_group = array_column($request->rolls, 'shrinkage_group');
 
             $currentShade = '';
@@ -395,20 +392,15 @@ class LaysheetController extends Controller
                     "initial_sizes"=> []
                 ];
             }
-
-            // $markerTotalLaysheet = Laysheet::where('cp_marker_id',$request->cp_marker_id)->count();
+            $cutPlanMarker = CutPlanMarker::find($request->cp_marker_id);
             $cutPlanMarkerStatement = CutPlanMarkerStatement::find($request->cpms_id);
             $markerStatemtnData = [
-                // 'cpm_id' => $request->cpm_id,
-                // 'cp_marker_id' => $request->cp_marker_id,
-                // 'st_marker_no' => $markerTotalLaysheet == 0 ? null : $marker_no[$markerTotalLaysheet-1],
                 'shrinkage' => max($shrinkage_group),
                 'shades' => json_encode($shades),
                 'st_shade' => implode(',',collect($rolls)->pluck('shade')->unique()->all()),
                 'st_total_plies' => $request->total_lay,
                 'st_date' => $request->laysheet_date,
                 'st_cut_date' => $request->laysheet_date,
-                // 'cut_marker_no' => $cutPlanMarker->cut_no.'#'.max($shrinkage_group),
                 'st_total_item_qty' => $cutPlanMarker->total_cut_qty * $request->total_lay,
                 'st_marker_cw' => $request->marker_width,
                 'st_yds' => $request->lay_length_yds,
@@ -425,13 +417,8 @@ class LaysheetController extends Controller
             $cutPlanMarkerStatement->update($markerStatemtnData);
 
             $markerTotalUsedPlies = CutPlanMarkerStatement::where('cp_marker_id',$request->cp_marker_id)->sum('st_total_plies');
-            CutPlanMarker::find($request->cp_marker_id)->update(['used_plies'=>$markerTotalUsedPlies]);
+            $cutPlanMarker->update(['used_plies'=>$markerTotalUsedPlies]);
 
-            // $cutPlanMarkerStatementSizes = [];
-            // foreach ($request->marker_sizes as  $size) {
-            //     $cutPlanMarkerStatementSizes[] = collect($size)->except(['id','size_id'])->merge(['cp_marker_st_id'=>$cutPlanMarkerStatement->id])->all();
-            // }
-            // CutPlanMarkerStatementSize::insert($cutPlanMarkerStatementSizes);
 
             $laysheet = Laysheet::create(collect($request->all())->except([
                 "table_no","marker_no","cp_table_id","cp_table_width", "po_no","start_time","end_time","rolls",
@@ -463,6 +450,8 @@ class LaysheetController extends Controller
         }
         return response()->json($data);
     }
+
+
 
     public function sendForApproval(int $id)
     {
@@ -760,7 +749,7 @@ class LaysheetController extends Controller
 
     public function show(int $id)
     {
-        $laysheet = Laysheet::with(['cut_plan','cut_plan_marker_statement','rolls'])->findOrFail($id);
+        $laysheet = Laysheet::with(['cut_plan','cut_plan_marker','cut_plan_marker_statement','rolls'])->findOrFail($id);
         return response()->json($laysheet);
     }
 
@@ -769,39 +758,107 @@ class LaysheetController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
-            $laysheet   = Laysheet::with('rolls')->find($id);
-            if($laysheet->cpms_id != $request->cpms_id)
-            {
-                CutPlanMarkerStatement::find($request->cpms_id)->update(['laysheet_status' => 0]);
-            }
-            $cut_plan   = CutPlanMaster::find($request->cpm_id);
-            $orders     = DB::table('mr_order_entry')->whereIn('order_id',collect($cut_plan->order_data)->pluck('order_id')->unique()->values()->all())->pluck('prod_unit')->toArray();
-            $unit_id    = collect($orders)->first();
+            // dd($request->all());
+
             $end_time   = date('H:i:s',strtotime($request->end_time));
+            $shrinkage_group = array_column($request->rolls, 'shrinkage_group');
+
+            $currentShade = '';
+            $totalLay = 0;
+            $shades = [];
+            $rolls = $request->rolls;
+
+            if($request->shade_type == 1)
+            {
+                $rolls = array_reverse($request->rolls);
+            }
+
+            foreach ($rolls as $item) {
+                if ($item['shade'] !== $currentShade) {
+                    if ($currentShade !== '') {
+                        $shades[] = [
+                            'shade_no' => $currentShade,
+                            'shade_qty' => $totalLay,
+                            "shade_remarks"=> null,
+                            "initial_status"=> 0,
+                            "initial_sizes"=> []
+                        ];
+                    }
+                    $currentShade = $item['shade'];
+                    $totalLay = 0;
+                }
+                $totalLay += $item['lay'];
+            }
+            if ($currentShade !== '') {
+                $shades[] = [
+                    'shade_no' => $currentShade,
+                    'shade_qty' => $totalLay,
+                    "shade_remarks"=> null,
+                    "initial_status"=> 0,
+                    "initial_sizes"=> []
+                ];
+            }
+
+            $cutPlanMarker = CutPlanMarker::find($request->cp_marker_id);
+            $cutPlanMarkerStatement = CutPlanMarkerStatement::find($request->cpms_id);
+            $markerStatemtnData = [
+                'shrinkage' => max($shrinkage_group),
+                'shades' => json_encode($shades),
+                'st_shade' => implode(',',collect($rolls)->pluck('shade')->unique()->all()),
+                'st_total_plies' => $request->total_lay,
+                'st_date' => $request->laysheet_date,
+                'st_cut_date' => $request->laysheet_date,
+                'st_total_item_qty' => $cutPlanMarker->total_cut_qty * $request->total_lay,
+                'st_marker_cw' => $request->marker_width,
+                'st_yds' => $request->lay_length_yds,
+                'st_inches' => $request->lay_length_inch,
+                'st_net_yds' => $request->total_fabric_used_qty,
+                'st_net_yds_extra' => ceil($request->total_fabric_used_qty + ($request->total_fabric_used_qty * 0.02)),
+                'st_m_eff' => $request->marker_efficiency,
+                'st_pattern' => $request->pattern_group,
+                'st_sg' => implode('+',collect($request->sg_group)->sort()->all()),
+                'laysheet_status' => 1,
+                'st_remarks' => $request->remarks
+            ];
+
+            $cutPlanMarkerStatement->update($markerStatemtnData);
+
+            $markerTotalUsedPlies = CutPlanMarkerStatement::where('cp_marker_id',$request->cp_marker_id)->sum('st_total_plies');
+            $cutPlanMarker->update(['used_plies'=>$markerTotalUsedPlies]);
+
+
+            $laysheet = Laysheet::with('rolls')->findOrFail($request->id);
+            $previousRolls = collect($laysheet->rolls)->pluck('roll_no')->all();
+            $newRolls = collect($request->rolls)->pluck('roll_no')->all();
+            $removedRolls = array_diff($previousRolls,$newRolls);
+
             $laysheet->update(collect($request->all())->except([
-                "table_no","marker_no","cp_table_id","cp_table_width", "po_no","start_time","end_time","rolls"
-            ])->merge(["unit_id"=>$unit_id,'end_time'=> $end_time,'updated_by'=>auth()->user()->id])->all());
+                "table_no","marker_no","cut_no","cp_table_id","cp_table_width", "po_no","start_time","end_time","rolls",
+                "marker_sizes","marker_total_plies","marker_total_cut_qty","st_total_plies"
+            ])->merge([
+            'end_time'=> $end_time,'total_cut_qty' => $cutPlanMarker->total_cut_qty,
+            'total_fabric_cutting_qty' => $cutPlanMarkerStatement->st_total_item_qty,'updated_by'=>auth()->user()->id])->all());
             if($laysheet)
             {
-                CutPlanMarkerStatement::find($request->cpms_id)->update(['laysheet_status' => 1]);
+                $rolls    = [];
                 $datetime = date('Y-m-d H:i:s');
-                $old_rolls = collect($laysheet->rolls)->pluck('roll_no')->all();
-                $new_rolls = collect($request->rolls)->pluck('roll_no')->all();
-                $removed_rolls = array_diff($old_rolls,$new_rolls);
                 foreach ($request->rolls as $value) {
-                    $rolls = collect($value)->except(['total_lay'])->merge(['ls_id' => $laysheet->id,'created_at' => $datetime,'updated_at' => $datetime])->all();
-                    LaysheetRoll::updateOrCreate(['roll_no' => $value['roll_no']],$rolls);
+                    if(isset($value['id']) && !empty($value['id']))
+                    {
+                        LaysheetRoll::findOrFail($value['id'])->update(collect($value)->except(['id','ls_id','total_lay','created_at','updated_at'])->merge(['created_at' => $datetime,'updated_at' => $datetime])->all());
+                    }else{
+                        LaysheetRoll::create(collect($value)->except(['total_lay'])->merge(['ls_id' => $laysheet->id,'created_at' => $datetime,'updated_at' => $datetime])->all());
+                    }
                 }
-
-                if(count($removed_rolls) > 0)
+                if(count($removedRolls) > 0)
                 {
-                    LaysheetRoll::where('ls_id',$id)->whereIn('roll_no',$removed_rolls)->delete();
+                    LaysheetRoll::whereIn('roll_no',$removedRolls)->where('ls_id',$request->id)->delete();
                 }
                 DB::commit();
                 $data['status'] = 'success';
-                $data['message'] = 'Laysheet data saved successfully';
+                $data['message'] = 'Laysheet data updated successfully';
             }else{
-                $data['message'] = 'Failed to save data';
+                $data['message'] = 'Failed to update data';
             }
 
         } catch (\Throwable $th) {

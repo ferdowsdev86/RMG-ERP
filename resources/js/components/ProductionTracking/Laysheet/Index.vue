@@ -149,13 +149,13 @@
                                                                         class="las la-cog icon-action action-icon-group"></i>
                                                                 </a>
                                                                 <div class="dropdown-menu dropdown-button-menu">
-                                                                    <!-- <a v-if="!([1,2]).includes(parseInt(row.status)) || parseInt(row.lock_status) !== 1"
+                                                                    <a v-if="!([1,2]).includes(parseInt(row.status)) || parseInt(row.lock_status) !== 1"
                                                                         type="button"
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="editItem(row,options.responseData.indexOf(row))"><i
                                                                             class="ace-icon fa fa-pencil bigger-120 text-primary"></i>
                                                                         <span class="text-black">Edit</span>
-                                                                    </a> -->
+                                                                    </a>
                                                                     <a type="button"
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="viewItem(row)"><i
@@ -298,7 +298,7 @@
                                     <div class="row" v-else>
                                         <div class="col-md-10 col-lg-8 pr-0 pt-0">
                                             <div class="form-group has-float-label has-required">
-                                                <v-select v-model="fields.cpm_id" :filterable="true"
+                                                <v-select v-model="fields.cpm_id" :disabled="fields.id ? true : false" :filterable="true"
                                                     @input="cutPlanData()" :options="order_list"
                                                     label="order_info" :reduce="(order) =>order.cpm_id" id="order_id"
                                                     @search="onOrderSearch" placeholder="Search order No. ...">
@@ -314,13 +314,20 @@
 
                                         <div class="col-md-2 col-lg-2 pr-0 pt-0">
                                             <div class="form-group has-float-label has-required">
-                                                <v-select v-model="fields.cpms_id" @input="getMarkerSizeData()"
-                                                    :options="markers" label="cut_no" :reduce="(marker) =>marker.id"
-                                                    id="cut_plan" placeholder="Search Cut No ...">
-                                                    <template slot="no-options">
-                                                        Type to search cut no ...
-                                                    </template>
-                                                </v-select>
+                                                <template v-if="fields.id">
+                                                    <input type="text" class="form-control" id="cut_no"
+                                                    :value="fields.cut_no" readonly />
+                                                </template>
+                                                <template v-else>
+                                                    <v-select v-model="fields.cpms_id" @input="getMarkerSizeData()"
+                                                        :options="markers" label="cut_no" :reduce="(marker) =>marker.id"
+                                                        id="cut_plan" placeholder="Search Cut No ...">
+                                                        <template slot="no-options">
+                                                            Type to search cut no ...
+                                                        </template>
+                                                    </v-select>
+                                                </template>
+
                                                 <label for="cut_plan">Marker No.</label>
                                                 <small v-if="errors.cut_plan"
                                                     class="text-danger">{{errors.cut_plan[0]}}</small>
@@ -349,7 +356,7 @@
                                         </div>
                                         <div class="col-md-2 col-lg-1 pr-0 pt-0">
                                             <div class="form-group has-float-label" style="margin-bottom: 0px;">
-                                                <input type="text" class="form-control" id="consumption"
+                                                <input type="number" class="form-control" id="consumption"
                                                     v-model="fields.consumption" autocomplete="off" />
                                                 <label for="consumption">Consumption</label>
                                                 <small v-if="errors.consumption"
@@ -359,7 +366,7 @@
 
                                         <div class="col-md-2 col-lg-1 pr-0 pt-0">
                                             <div class="form-group has-float-label" style="margin-bottom: 0px;">
-                                                <input type="text" class="form-control" id="marker_width"
+                                                <input type="number" class="form-control" id="marker_width"
                                                     v-model="fields.marker_width" autocomplete="off" />
                                                 <label for="marker_width">Marker Width</label>
                                                 <small v-if="errors.marker_width"
@@ -368,7 +375,7 @@
                                         </div>
                                         <div class="col-md-2 col-lg-1 pr-0 pt-0">
                                             <div class="form-group has-float-label" style="margin-bottom: 0px;">
-                                                <input type="text" class="form-control" id="marker_efficiency"
+                                                <input type="number" class="form-control" id="marker_efficiency"
                                                     v-model="fields.marker_efficiency" autocomplete="off" />
                                                 <label for="marker_efficiency">Marker Efficiency</label>
                                                 <small v-if="errors.marker_efficiency"
@@ -381,13 +388,13 @@
                                                 <label for="marker_length">Marker Length</label>
                                                 <div class="custom-input-div">
                                                     <div style="position: relative;margin-right: 5px;">
-                                                        <input type="text" class="form-control" id="marker_length"
+                                                        <input type="number" class="form-control" id="marker_length"
                                                             v-model="fields.marker_length_yds"
                                                             @input="markerLengthCalculation" />
                                                         <span class="custom-input-tag">Yds</span>
                                                     </div>
                                                     <div style="position: relative;">
-                                                        <input type="text" class="form-control" id="marker_length"
+                                                        <input type="number" class="form-control" id="marker_length"
                                                             v-model="fields.marker_length_inch"
                                                             @input="markerLengthCalculation" />
                                                         <span class="custom-input-tag">Inch</span>
@@ -594,7 +601,7 @@
                                                         <tr v-for="(roll,i) in fields.rolls" :key="i">
                                                             <td class="text-center">
                                                                 <button type="button"
-                                                                    class="btn btn-sm btn-outline-warning" title="Reuse Roll"
+                                                                    class="btn btn-sm btn-outline-warning mr-2" title="Reuse Roll"
                                                                     @click="reuseRoll(roll,i)"><i class="fa fa-arrow-circle-o-down"></i></button>
                                                                 <button type="button" title="Remove Roll"
                                                                     class="btn btn-sm btn-outline-danger"
@@ -612,7 +619,7 @@
                                                                         @click="(roll.lay > 0 ? roll.lay-- : 0);calculateRollData(roll)"
                                                                         :disabled="parseInt(roll.lay) === 0 ? true : false"><i
                                                                             class="fa fa-chevron-down"></i></button>
-                                                                    <input type="text" v-model="roll.lay"
+                                                                    <input type="number" v-model="roll.lay"
                                                                         class="form-control text-center"
                                                                         @input="calculateRollData(roll)"
                                                                         :id="`lay_${i}`"
@@ -626,7 +633,7 @@
                                                             <td class="text-center">{{ roll.total_lay }}</td>
                                                             <td class="text-center">{{ roll.used_qty }}</td>
                                                             <td class="text-center">
-                                                                <input type="text" v-model="roll.remaining_qty"
+                                                                <input type="number" v-model="roll.remaining_qty"
                                                                         class="form-control text-center"
                                                                         @input="calculateRollUsedData(roll)"
                                                                         :id="`remaining_qty_${i}`"
@@ -634,7 +641,7 @@
 
                                                             </td>
                                                             <td class="text-center">
-                                                                <input type="text" v-model="roll.short_qty"
+                                                                <input type="number" v-model="roll.short_qty"
                                                                     class="form-control text-center w-100"
                                                                     @input="rollRemainingQty(roll)" style="width: 110px;"
                                                                     :id="`short_qty_${i}`">
@@ -1416,6 +1423,7 @@ export default {
                     roll.short_qty = null;
                     roll.remarks = null;
                 });
+                this.calculateTotal();
             }
         },
         reuseRoll(roll)
@@ -1442,6 +1450,7 @@ export default {
                 this.orderRolls[rollIndex].remaining_qty = null;
                 this.orderRolls[rollIndex].short_qty = null;
                 this.orderRolls[rollIndex].remarks = null;
+                this.calculateTotal();
             }
         },
 
@@ -1638,9 +1647,11 @@ export default {
                 id:row.id,
                 laysheet_date:row.laysheet_date,
                 cpm_id:row.cpm_id,
+                cp_marker_id:row.cp_marker_id,
                 cpms_id:row.cpms_id,
                 table_no:this.attributes.cutting_tables[row.cp_table_id].type,
                 marker_no:row.marker_no,
+                cut_no:row.cut_no,
                 marker_width:row.marker_width,
                 marker_length_yds:row.marker_length_yds,
                 marker_length_inch:row.marker_length_inch,
@@ -1676,10 +1687,13 @@ export default {
             this.roll_loader = false;
             this.btnLoader = this.btnDisable = false;
             this.startClock();
+            this.orderRolls = [];
+            this.selectedOrderRolls = [];
+            this.checkAll = false;
             this.modalType = 'Edit';
-                    this.modalTitle = `Laysheet`;
-                    this.editIndex = index;
-                    this.dialog = true;
+            this.modalTitle = `Laysheet`;
+            this.editIndex = index;
+            this.dialog = true;
 
             axios.get(`/production/laysheet/${this.fields.id}`)
                     .then(res => {
@@ -1688,6 +1702,7 @@ export default {
                         this.fields.rolls.forEach(item => {
                             total_lay  += parseInt(item.lay||0);
                             item.total_lay = parseInt(total_lay);
+                            this.selectedOrderRolls.push(item.roll_no);
                         });
                         this.fields.consumption = res.data.cut_plan.order_consumption;
                         this.fields.cp_table_width = res.data.cut_plan.cp_table_width;
@@ -1700,30 +1715,24 @@ export default {
                             cp_table_width:res.data.cut_plan.cp_table_width,
                             cp_table_id:row.cp_table_id
                         });
-                        console.log(this.order_list);
+
+                        const order = this.order_list.find(o => parseInt(o.cpm_id) === parseInt(this.fields.cpm_id));
+                        axios.post(`/production/order-color-issued-rolls`, {order_ids:[...new Set(JSON.parse(row.order_data).map(order => order.order_id))],clr_id:[...new Set(JSON.parse(row.clr_data).map(clr => clr.clr_id))]})
+                                .then((response) => {
+                                    this.orderRolls = response.data;
+                                })
+                                .catch((error) => {
+                                    console.log(error);
+                                    this.errors = true;
+                                    reject(error);
+                                });
 
                     })
                     .catch(err => console.log(err));
 
-            axios.get(`/production/laysheet-cut-list/${this.fields.cpm_id}`)
-                .then((response) => {
-                    this.markers.push({
-                        cpms_id:row.cpms_id,
-                        cut_no:row.cut_no,
-                        marker_no:row.marker_no,
-                        st_total_plies:row.st_total_plies
-                    });
-                    this.markers = [...this.markers,...response.data];
-                })
-                .catch((error) => {
-                    console.log(error);
-                    this.errors = true;
-                });
-
-            axios.get(`/production/laysheet-cut-plan-marker-statement-size-ratio/${this.fields.cpm_id}/${this.fields.cpms_id}`)
+            axios.get(`/production/laysheet-cut-plan-marker-size-ratio/${this.fields.cpm_id}/${this.fields.cp_marker_id}`)
                 .then((response) => {
                     this.markerData = response.data;
-
                     this.loading = false;
                 })
                 .catch((error) => {
@@ -1805,7 +1814,7 @@ export default {
             }
             if(!flag)
             {
-                this.fields.total_cut_qty = this.markerData.marker.statements[0].sizes.reduce((total,st) => parseInt(total) + parseInt(st.cut_qty||0),0)
+                this.fields.total_cut_qty = this.markerData.marker.sizes.reduce((total,st) => parseInt(total) + parseInt(st.cut_qty||0),0)
                 this.fields.total_fabric_cutting_qty = parseInt(this.fields.total_cut_qty) * parseInt(this.fields.total_lay);
                 this.btnDisable = this.btnLoader = true;
                 axios.patch(`/production/laysheet/${this.fields.id}`,this.fields)

@@ -376,6 +376,7 @@ $('#user_id').select2({
 var table;
 var po_list = [];
 var options = '';
+var data_arr = [];
 $(document).ready(function(){
     $('body').addClass('sidebar-main');
     table = $('#dataTable').DataTable({
@@ -539,14 +540,14 @@ $(document).ready(function(){
                             <td style="width:200px;">
                                 <div class="form-group">
                                 <div class="input-group input-group-md mb-3 d- attribute-active">
-                                    <select id="form_data_po_id_1" name="form_data[1][po_id]" onchange="setPoData(1)" class="form-control po_id select2 rounded" required>
+                                    <select id="form_data_po_id_1" name="form_data[1][po_id]" onchange="setPoData(1, this)" class="form-control po_id select2 rounded" required>
                                         <option value="">Select Please</option>
                                         ${options}
                                     </select>
                                 </div>
                             </div>
                             </td>
-                            <td><input type="text" readonly  id="form_data_po_date_1" name="form_data[1][po_date]" class="form-control text-right"/></td>
+                            <td><input type="text" readonly  id="form_data_po_date_1" name="form_data[1][po_date]" class="form-control text-right po_date"/></td>
                             <td><input type="text" readonly  id="form_data_qty_1" name="form_data[1][qty]" class="form-control text-center qty"/></td>
                             <td><input type="text" onkeyup="calculateTotal()"  id="form_data_amount_1" name="form_data[1][amount]" class="form-control text-right amount"/></td>
                             <td></td>
@@ -574,12 +575,12 @@ $(document).ready(function(){
     {
         let trhtml = `<tr id="row_${count}">
                 <td style="width:200px;">
-                    <select id="form_data_po_id_${count}" name="form_data[${count}][po_id]" onchange="setPoData(${count})" class="form-control po_id select2 rounded" required>
+                    <select id="form_data_po_id_${count}" name="form_data[${count}][po_id]" onchange="setPoData(${count}, this)" class="form-control po_id select2 rounded" required>
                         <option value="">Select Please</option>
                         ${options}
                     </select>
                 </td>
-                <td><input type="text" readonly  id="form_data_po_date_${count}" name="form_data[${count}][po_date]" class="form-control text-right"/></td>
+                <td><input type="text" readonly  id="form_data_po_date_${count}" name="form_data[${count}][po_date]" class="form-control text-right po_date"/></td>
                 <td><input type="text" readonly  id="form_data_qty_${count}" name="form_data[${count}][qty]" class="form-control text-center qty"/></td>
                 <td><input type="text"  id="form_data_amount_${count}"  onkeyup="calculateTotal()" name="form_data[${count}][amount]" class="form-control text-right amount"/></td>
                 <td class="text-center"><button type="button" class="btn btn-danger btn-sm removeRow"><i class="fa fa-minus-square"></i></button></td>
@@ -595,7 +596,13 @@ $(document).ready(function(){
         addMoreRow(count);
     });
     $(document).on('click','.removeRow',function(){
-        $(this).closest('tr').remove();
+        var idn = $(this).closest('tr');
+        var selected_ijo = idn.find('select.po_id').val();
+        data_arr = $.grep(data_arr, function(value) {
+            return value != selected_ijo;
+        });
+        
+        idn.remove();
         count--;
         calculateTotal();
     });
@@ -637,12 +644,12 @@ $(document).ready(function(){
                                             let trhtml = '';
                                             trhtml += `<tr id="row_${row}">
                                                     <td style="width:200px;">
-                                                        <select id="form_data_po_id_${row}" name="form_data[${row}][po_id]" onchange="setPoData(${row})" class="form-control po_id select2" required>
+                                                        <select id="form_data_po_id_${row}" name="form_data[${row}][po_id]" onchange="setPoData(${row}, this)" class="form-control po_id select2" required>
                                                             <option value="">Select Please</option>
                                                             ${options}
                                                         </select>
                                                     </td>
-                                                    <td><input type="text" readonly  id="form_data_po_date_${row}" name="form_data[${row}][po_date]" value="${po_date}" class="form-control text-right"/></td>
+                                                    <td><input type="text" readonly  id="form_data_po_date_${row}" name="form_data[${row}][po_date]" value="${po_date}" class="form-control text-right po_date"/></td>
                                                     <td><input type="text" readonly  id="form_data_qty_${row}" name="form_data[${row}][qty]" value="${po.pivot.qty}" class="form-control text-center qty"/></td>
                                                     <td><input type="text" onkeyup="calculateTotal()"  id="form_data_amount_${row}" name="form_data[${row}][amount]" value="${po.pivot.amount}" class="form-control text-right amount"/></td>`;
                                             if(row !== 1)
@@ -739,12 +746,42 @@ $(document).ready(function(){
     });
 
 });
-function setPoData(row)
-{
-    $(`#form_data_po_date_${row}`).val($(`#form_data_po_id_${row} option:selected`).data('po_date'));
-    $(`#form_data_qty_${row}`).val($(`#form_data_po_id_${row} option:selected`).data('qty'));
-    $(`#form_data_amount_${row}`).val($(`#form_data_po_id_${row} option:selected`).data('amount'));
-    calculateTotal();
+
+function unique(array){
+    return array.filter(function(el, index, arr) {
+        return index === arr.indexOf(el);
+    });
+}
+
+function setPoData(row, idn = null){    
+    var io_number = $(idn, ':selected').val();    
+    if(io_number){
+        if($.inArray(io_number, data_arr) != -1) {
+            alert('This IOU already listed');
+            $(idn).closest('tr').find('.removeRow').click();
+        } else {
+            var idn_amount = $(':selected', idn).data('amount');
+            var idn_date = $(':selected', idn).data('po_date');
+            var idn_qty = $(':selected', idn).data('qty');
+            console.log(idn_amount+', '+idn_date+', '+idn_qty);
+            // $(`#form_data_po_date_${row}`).val($(`#form_data_po_id_${row} option:selected`).data('po_date'));
+            // $(`#form_data_qty_${row}`).val($(`#form_data_po_id_${row} option:selected`).data('qty'));
+            // $(`#form_data_amount_${row}`).val($(`#form_data_po_id_${row} option:selected`).data('amount'));
+
+            $(idn).closest('tr').find('.po_date').val(idn_date);
+            $(idn).closest('tr').find('.qty').val(idn_qty);
+            $(idn).closest('tr').find('.amount').val(idn_amount);
+            calculateTotal();
+        }
+
+        $("#po_table tbody tr").each(function(){
+            var idn_val = $(this).find('select.po_id :selected').val();
+            data_arr.push(idn_val);
+        });
+
+        data_arr = unique(data_arr);
+        console.log(data_arr);
+    }
 }
 
 function ChangeApprovalStatus(value,id,code) {

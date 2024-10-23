@@ -1694,7 +1694,10 @@ class RequisitionController extends Controller
                                 'created_by'  =>   $requisition->created_by,
                                 'is_service'  => 1,
                             ]);
-                            $purchaseData->update(['iou_id' => $iou->id]);
+                            $purchaseData->update([
+                                'iou_id' => $iou->id, 
+                                'cost_centre_id' => $cost_center ? $cost_center->id : null
+                            ]);
                             $iou_po = IOUPO::create([
                                 'iou_id' => $iou->id,
                                 'po_id' => $po_data->id,

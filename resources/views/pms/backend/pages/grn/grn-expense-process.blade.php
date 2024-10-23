@@ -381,6 +381,25 @@ $(document).on("click", ".search", function(){
     window.location = "{{ url('accounting/grn-expense-process') }}?"+data;
 });
 
+function purchaseOrderDetails(element) {
+    $.ajax({
+        url: element.attr('data-src'),
+        type: 'get',
+        dataType: 'json',
+        data: '',
+    })
+    .done(function(response) {
+        if (response.result=='success') {
+            $('#POdetailsModel').find('#body').html(response.body);
+            $('#POdetailsModel').find('.modal-title').html(`Purchase Order Details`);
+            $('#POdetailsModel').modal('show');
+        }
+    })
+    .fail(function(response){
+        notify('Something went wrong!','error');
+    });
+}
+
 $.ajaxSetup({
     headers: {
         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')

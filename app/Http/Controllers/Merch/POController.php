@@ -1001,8 +1001,8 @@ class POController extends Controller
             }else{
                 $po->po_plan = 0;
             }
-            
-            return view("merch.po.edit", compact("polist","po","order","sizeValue","totalPoQty","totalPoValue","getPorts","getSize","poSizeQty"));
+            $getSeason = season_by_id();
+            return view("merch.po.edit", compact("polist","po","order","sizeValue","totalPoQty","totalPoValue","getPorts","getSize","poSizeQty", "getSeason"));
         } catch (\Exception $e) {
             $bug = $e->getMessage();
             toastr()->error($bug);

@@ -107,10 +107,13 @@ input::placeholder {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                @php $sl = 1; @endphp
+                                @php 
+                                $sl = 1; 
+                                $page_number = request()->has('page') ? request()->page : 1;
+                                @endphp
                                 @foreach($qry as $kk => $ftc)
                                 <tr>
-                                    <td class="text-center sln">{{ $sl++ }}</td>
+                                    <td class="text-center sln">{{ ($page_number - 1) * 25 + ($sl++) }}</td>
                                     <td>
                                         <table class='table table-bordered mb-0'>
                                         @foreach($ftc->items as $item)

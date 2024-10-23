@@ -129,6 +129,8 @@
                                 <th class="bg-primary text-white text-center">SL.</th>
                                 <th class="bg-primary text-white text-center">Unit</th>
                                 <th class="bg-primary text-white text-center">IOU No</th>
+                                <th class="bg-primary text-white text-center">Employee Name</th>
+                                <th class="bg-primary text-white text-center">Paid On</th>
                                 <th class="bg-primary text-white text-center">Request</th>
                                 <th class="bg-primary text-white text-center">Paid</th>
                                 <th class="bg-primary text-white text-center">Payable</th>
@@ -458,11 +460,11 @@
                     "className": "text-center"
                 },
                 {
-                    "targets": [0, 1, 2],
+                    "targets": [0, 1, 2, 4],
                     "className": "text-center"
                 },
                 {
-                    "targets": [3, 4, 5, 6, 7],
+                    "targets": [5, 6, 7, 8, 9],
                     "className": "text-right"
                 },
 

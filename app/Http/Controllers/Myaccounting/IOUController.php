@@ -87,6 +87,8 @@ class IOUController extends BaseController
                 $row[] = $no;
                 $row[] = $value->hr_unit_short_name;
                 $row[] = '<a class="view_item font-weight-bold" href="javascript:void(0);" data-code="'.$value->iou_code.'" data-id="'.$value->id.'">'.$value->iou_code.'</a>';
+                $row[] = $value->emp_name.'<br> ('.$value->emp_associate_id.')<br>'.(isset($departments[$value->as_department_id]) ? $departments[$value->as_department_id]['hr_department_name'] : '');
+                $row[] = $value->approval_status == 1 && $value->cr_coa_id ? date('d-M-y',strtotime($value->paid_date)).' '.date('h:i A',strtotime($value->paid_date)) : '';
                 $row[] = number_format($value->total_amount,2,'.',',');
                 $row[] = number_format($value->paid_amount,2,'.',',');
                 $row[] = number_format($value->total_amount - $value->paid_amount,2,'.',',');
@@ -96,6 +98,8 @@ class IOUController extends BaseController
             }
 
             $row1 = [];
+            $row1[] = '';
+            $row1[] = '';
             $row1[] = '';
             $row1[] = '';
             $row1[] = '<label class="font-weight-bold">Total</label>';

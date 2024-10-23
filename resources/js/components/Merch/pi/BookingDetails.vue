@@ -97,7 +97,7 @@
                         </div>
                         <div class="col-xs-12 col-sm-2 pr-0">
                             <div class="form-group has-float-label has-required mb-0">
-                                <v-select v-model="booking_master.booking_supplier_id" :options="suppliers"
+                                <v-select disabled v-model="booking_master.booking_supplier_id" :options="suppliers"
                                           label="sup_name" :reduce="sup_name=>sup_name.sup_id"
                                           placeholder="Choose Supplier..." id="supplier">
                                     <template slot="option.sup_id" slot-scope="option">
@@ -109,7 +109,7 @@
                                 <label for="supplier">PI Supplier</label>
                             </div>
                         </div>
-                        
+
                         <div class="col-xs-12 col-sm-2">
                             <div class="form-group has-float-label has-required">
                                 <div  class="form-group has-float-label has-required">
@@ -160,7 +160,7 @@
                                                     </div>
                                                 </div>
 
-                                                <div class='col-sm-2 pr-0'>
+                                                <div class='col-sm-2 pr-0' v-if="details.depends_on !== '0' && details.depends_on !== '1'">
                                                     <div class="form-group has-float-label">
                                                         <input type="text" class="form-control" id="article"
                                                                :value="detailSingle.orderBom.article_name"
@@ -224,6 +224,7 @@
                                                     <th class="vertical-align">Color</th>
                                                     <th class="vertical-align">Size</th>
                                                 </template>
+                                                <th class="vertical-align" width="120" v-if="details.depends_on === '0' || details.depends_on === '1'">Article</th>
                                                 <th class="vertical-align" width="120">Garments Qty</th>
                                                 <th class="vertical-align" width="120">Unit Consumption</th>
                                                 <th class="vertical-align" width="120">Unit Price</th>
@@ -240,8 +241,8 @@
                                             <tbody class="xyz-body " v-for="orderDeta in details.orderDetails">
                                             <tr class="type-active">
                                                 <td v-if="orderDeta.orderBom.depends_on === '' || orderDeta.orderBom.depends_on === '0'"
-                                                    colspan="2"></td>
-                                                <td v-else></td>
+                                                    colspan="3"></td>
+                                                <td v-else colspan="2"></td>
                                                 <td>
                                                     <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Garments Qty"  class="number fwb text-right">
                                                         {{ orderDeta.orderBom.garments_qty }}
@@ -275,7 +276,7 @@
                                                 <td class="text-right">
                                                     <a data-toggle="tooltip" data-placement="top" title=""
                                                        data-original-title="Requied Value" class="number fwb">
-                                                        {{ orderDeta.total_book_value }}
+                                                        {{ orderDeta.orderBom.depends_on == '0' || orderDeta.orderBom.depends_on == '' ? orderDeta.total_req_value : orderDeta.total_book_value }}
                                                     </a>
                                                 </td>
                                             </tr>
@@ -284,7 +285,14 @@
                                                 <tr>
                                                     <td class="text-right"> {{ details.color_name }}</td>
                                                     <td class="text-right"> {{ details.size }}</td>
-                                                    <td class="text-right"> 
+                                                    <td class="text-right">
+                                                            <v-select v-model="orderDeta.orderBom.art_id" :options="Object.values(articles)" label="art_name"
+                                                                        :reduce="(art) => art.id"
+                                                                        placeholder="Choose Article..."
+                                                                        style="width:180px;background:white;">
+                                                            </v-select>
+                                                        </td>
+                                                    <td class="text-right">
                                                         <!-- {{ orderDeta.orderBom.garments_qty }} -->
                                                         <input type="number" step="any" v-model="orderDeta.orderBom.booking_gatments_qty" class="form-control cursor-pointer" @input="changeSinGarmentQty(orderDeta.orderBom)">
                                                     </td>
@@ -316,7 +324,7 @@
                                                                @input="changeSinQty(orderDeta.orderBom)">
                                                     </td>
 
-                                                    <td class="text-right"> {{ orderDeta.orderBom.booking_value }}</td>
+                                                    <td class="text-right" :class="parseFloat(orderDeta.orderBom.booking_value) > parseFloat(orderDeta.total_req_value) ? 'text-danger' : ''"> {{ orderDeta.orderBom.booking_value }}</td>
                                                 </tr>
                                             </template>
                                             <template v-if="orderDeta.orderBom.depends_on === '1'"
@@ -341,7 +349,14 @@
                                                             </a>
                                                         </p>
                                                     </td>
-                                                    <td class="text-right"> 
+                                                    <td class="text-right">
+                                                            <v-select v-model="item.art_id" :options="Object.values(articles)" label="art_name"
+                                                                        :reduce="(art) => art.id"
+                                                                        placeholder="Choose Article..."
+                                                                        style="width:180px;background:white;">
+                                                            </v-select>
+                                                        </td>
+                                                    <td class="text-right">
                                                         <!-- {{ item.qty }} -->
                                                         <input type="number" step="any" v-model="item.qty" class="form-control cursor-pointer" @input="changeGarmentQty(k,orderDeta.orderPo, orderDeta.orderBom.garments_qty, orderDeta)">
                                                     </td>
@@ -506,7 +521,7 @@
                                                             </a>
                                                         </p>
                                                     </td>
-                                                    <td class="text-right"> 
+                                                    <td class="text-right">
                                                         <!-- {{ item.qty }} -->
                                                         <input type="number" step="any" v-model="item.qty" class="form-control cursor-pointer" @input="changeGarmentQty(k,orderDeta.orderPo, orderDeta.orderBom.garments_qty, orderDeta)">
                                                     </td>
@@ -550,7 +565,7 @@
                                                 </tr>
                                             </template>
                                             <tr v-if="orderDeta.orderBom.depends_on !== '' && orderDeta.orderBom.depends_on > 0 ">
-                                                <td class="tsticky-bottom"><h4 class="capilize fwb">Total</h4></td>
+                                                <td class="tsticky-bottom" :colspan="orderDeta.orderBom.depends_on == '1' ? 2  : 1"><h4 class="capilize fwb">Total</h4></td>
                                                 <td class="fwb tsticky-bottom" :class="orderDeta.orderBom.depends_on < 2?'text-left':'text-right'">
                                                     <p v-if="orderDeta.total_garments > orderDeta.orderBom.garments_qty"
                                                        class="text-red">{{ orderDeta.total_garments }}</p>
@@ -591,7 +606,7 @@
                                     </div>
                                 </div>
                             </div>
-                            
+
                         </div>
 
                     </div>
@@ -635,7 +650,7 @@
                                         <label for="total-value"> Block Remaining Value</label>
                                     </div>
                                 </div>
-                                
+
                             </div>
                             <div class="row">
                                 <div class='col-xs-12 col-sm-12 pr0'>
@@ -690,9 +705,9 @@ export default {
             tt_payment_types:[{name:'No',value:0},{name:'Yes',value:1}],
         }
     },
-    props: ['getdata', 'booking_master', 'summary', 'inputs', 'ship_modes', 'pi_categories', 'suppliers', 'cartontypes', 'units'],
+    props: ['getdata', 'booking_master', 'summary', 'inputs', 'ship_modes', 'pi_categories', 'suppliers', 'cartontypes', 'units','articles'],
     created() {
-        
+
         setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
         // this.inputs.tt_foc_type = 0;
         // this.inputs.tt_payment_type = 0;
@@ -703,11 +718,11 @@ export default {
         }, 400);
         this.summary.total_price = parseFloat(this.summary.unit_consumption * this.summary.precost_unit_price).toFixed(4);
         // this.fields.shipment_date = this.booking_master.delivery_date;
-        
+
         if (this.booking_master && this.booking_master.unit_id != undefined) {
             this.booking_master.unit_id = parseInt(this.booking_master.unit_id);
         }
-        // 
+        //
         // setTimeout(() => this.summaryChangeData(), 500);
         // this.onLoadSummary();
         this.summaryCalChange();
@@ -715,7 +730,7 @@ export default {
             params: {
               buyer_id: this.booking_master.mr_buyer_b_id,
               booking_id: this.booking_master.mr_booking_id
-            }   
+            }
         })
         .then((response) => {
             if (response.data.type === "success") {
@@ -727,7 +742,7 @@ export default {
                 this.sales_contract = [];
             }
         });
-        
+
     },
     updated(){
         // this.onLoadSummary();
@@ -774,9 +789,9 @@ export default {
             let totalVa = 0;
             let totalQty = 0;
             let garmentQty = 0;
-            let scFlag = 0; // sc = sales contract 
+            let scFlag = 0; // sc = sales contract
             let scData = '';
-            let cosFlag = 0; // cos = costing status 
+            let cosFlag = 0; // cos = costing status
             let cosData = '';
             $.each(this.getdata, function (index, details) {
                 $.each(details.orderDetails, function (index1, orderDeta) {
@@ -800,7 +815,7 @@ export default {
                         cosData = scData + details.order_code+', ';
                     }
                 }
-                
+
             });
             this.sc_data = scData;
             this.sc_flag = scFlag;
@@ -861,7 +876,7 @@ export default {
             let totalPrice = 0;
             $.each(items, function (index, val) {
                 if (val.booking_consumption !== '') {
-                    
+
                     // if (itemSum.orderBom.uom === 'Gross') {
                     //     val.booking_max_qty = parseFloat((val.booking_consumption * val.qty) / 144).toFixed(2);
                     //     val.booking_qty = val.booking_max_qty;
@@ -1024,7 +1039,7 @@ export default {
                 $.each(mitem.poSize, function (index, val) {
                     if (val.booking_consumption !== '') {
                         itemCount += 1;
-                        
+
                         total += parseFloat(parseFloat(val.booking_consumption).toFixed(4));
                         totalPrice += parseFloat(val.total_booking_price);
                         piQty += parseFloat(val.booking_qty);
@@ -1249,6 +1264,52 @@ export default {
                 $.notify("The Sales Contract is Required!", 'error');
                 flag = 1;
             }
+
+            let over_booking_value = 0;
+            let article_missing = 0;
+            Object.values(this.getdata).forEach(details => {
+                details.orderDetails.forEach(orderDeta => {
+                    if(parseInt(orderDeta.orderBom.mr_material_category_mcat_id) === 1 && (orderDeta.orderBom.depends_on !== '' && parseInt(orderDeta.orderBom.depends_on) === 1))
+                    {
+                        if(parseFloat(orderDeta.total_pi_value) > parseFloat(orderDeta.total_book_value))
+                        {
+                            over_booking_value++;
+                            $.notify(`The order ${orderDeta.orderBom.order_code} pi value ${parseFloat(orderDeta.total_pi_value)} can't be greater then required value ${parseFloat(orderDeta.total_book_value)}!`, 'error');
+                        }
+                        orderDeta.orderPo.forEach(item => {
+                            if(!item.art_id)
+                            {
+                                article_missing++;
+                                $.notify(`The order ${orderDeta.orderBom.order_code} color ${item.color_name} article is required`,'error');
+                            }
+                        });
+                    }else if (parseInt(orderDeta.orderBom.mr_material_category_mcat_id) === 1 && (orderDeta.orderBom.depends_on === '' || parseInt(orderDeta.orderBom.depends_on) === 0)){
+                        if(parseFloat(orderDeta.orderBom.booking_value) > parseFloat(orderDeta.total_req_value))
+                        {
+                            over_booking_value++;
+                            $.notify(`The order ${orderDeta.orderBom.order_code} pi value ${parseFloat(orderDeta.orderBom.booking_value)} can't be greater then required value ${parseFloat(orderDeta.total_req_value)}!`, 'error');
+                        }
+                        if(!orderDeta.orderBom.art_id)
+                        {
+                            article_missing++;
+                            $.notify(`The order ${orderDeta.orderBom.order_code} article is required`,'error');
+                        }
+
+
+                    }
+                })
+            });
+
+            if(over_booking_value > 0)
+            {
+                flag = 1;
+            }
+            if(article_missing > 0)
+            {
+                flag = 1;
+            }
+
+
             if (flag === 0) {
                 let formData = new FormData();
                 let files = this.attachments;

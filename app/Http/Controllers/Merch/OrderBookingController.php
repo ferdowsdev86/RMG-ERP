@@ -479,7 +479,6 @@ class OrderBookingController extends Controller
             ->leftJoin('mr_supplier as s', 'bm.booking_supplier_id', '=', 's.sup_id')
             ->where('bm.mr_booking_id', $id)
             ->first();
-        // dd($booking_master);
 
         $buyer = buyer_by_id();
         $supplier = supplier_by_id();
@@ -496,7 +495,7 @@ class OrderBookingController extends Controller
                     'b.qty as booking_gatments_qty', 'b.req_qty', 'b.booking_qty as booking_quantity', 'b.booking_value',
                     'b.mr_supplier_sup_id', 'b.currency', 'b.booking_unit_price', 'b.order_id', 'b.uom as uom_measurement_id',
                     'b.art_id', 'b.tex_count', 'b.booking_type', 'b.description', 'b.booking_consumption', 'c.*',
-                    'o.order_code', 'o.mr_season_se_id', 's.stl_no')
+                    'o.order_code', 'o.mr_season_se_id', 's.stl_no','b.mr_order_bom_costing_booking_id')
                 ->leftJoin('mr_order_bom_costing_booking AS c', 'b.mr_order_bom_costing_booking_id', '=', 'c.id')
                 ->leftJoin('mr_order_entry as o', 'c.order_id', 'o.order_id')
                 ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
@@ -510,7 +509,7 @@ class OrderBookingController extends Controller
                     'b.qty as booking_gatments_qty', 'b.req_qty', 'b.booking_qty as booking_quantity', 'b.booking_value',
                     'b.mr_supplier_sup_id', 'b.currency', 'b.booking_unit_price', 'b.order_id', 'b.uom as uom_measurement_id',
                     'b.art_id', 'b.tex_count', 'b.booking_type', 'b.description', 'b.booking_consumption', 'c.*',
-                    'o.order_code', 'o.mr_season_se_id', 's.stl_no', 'b.zipper_std_data')
+                    'o.order_code', 'o.mr_season_se_id', 's.stl_no', 'b.zipper_std_data','b.mr_order_bom_costing_booking_id')
                 ->leftJoin('mr_order_bom_costing_booking AS c', 'b.mr_order_bom_costing_booking_id', '=', 'c.id')
                 ->leftJoin('mr_order_entry as o', 'c.order_id', 'o.order_id')
                 ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
@@ -536,6 +535,29 @@ class OrderBookingController extends Controller
 
         $booking_details = count($items) > 0 ? DB::table('mr_booking_details')->whereIn('booking_id', collect($items)->pluck('booking_id')->all())->get() : [];
         $zipper_details = count($items) > 0 ? DB::table('mr_booking_size_details')->whereIn('booking_id', collect($items)->pluck('booking_id')->all())->get() : [];
+
+        $bookingData = DB::table('mr_booking as mb')
+            ->join('mr_booking_masters as bm','mb.mr_booking_id','bm.mr_booking_id')
+            ->whereIn('mb.mr_order_bom_costing_booking_id',collect($items)->pluck('id')->all())
+            ->whereNotIn('mb.id',collect($items)->pluck('booking_id')->all())
+            ->selectRaw("bm.id,mb.mr_order_bom_costing_booking_id as bom_id,mb.booking_type as bom_type,mb.order_id,mb.mr_cat_item_mcat_id as item_id,mb.booking_value as value,
+            CONCAT_WS('_',mb.mr_order_bom_costing_booking_id,mb.order_id,mb.booking_type,mb.mr_cat_item_mcat_id) as group_key")
+            ->get();
+        $piData = DB::table('cm_pi_details as cpd')
+            ->join('cm_pi_master as cpm','cpd.pi_id','cpm.id')
+            ->whereIn('cpm.booking_master_id',collect($bookingData)->pluck('id')->all())
+            ->whereIn('cpd.mr_order_bom_costing_booking_id',collect($bookingData)->pluck('bom_id')->all())
+            ->selectRaw("cpm.booking_master_id,cpm.id,cpd.mr_order_bom_costing_booking_id as bom_id,cpd.order_id,cpd.bom_type,cpd.mr_cat_item_mcat_id as item_id,cpd.pi_value as value,cpm.ref_pi_id,
+            CONCAT_WS('_',cpd.mr_order_bom_costing_booking_id,cpd.order_id,cpd.bom_type,cpd.mr_cat_item_mcat_id) as group_key")
+            ->get();
+
+        $regularPi = collect($piData)->whereNull('ref_pi_id');
+        $revisionPi = collect($piData)->whereNotNull('ref_pi_id');
+        $regularPi = collect($regularPi)->whereNotIn('id',collect($revisionPi)->pluck('ref_pi_id')->unique()->all());
+        $booking_items = collect($bookingData)->whereNotIn('id',collect($piData)->pluck('booking_master_id')->unique()->all());
+        $previous_value      =  collect($regularPi)->merge($revisionPi)->merge($booking_items)->groupBy('group_key')->map(function($q){
+            return collect($q)->sum('value');
+        });
 
         $getItems = collect($items)->map(function ($q) use ($supplier, $item, $color, $article, $season, $booking_master) {
             $q->item_name = isset($item[$q->mr_cat_item_id]) ? $item[$q->mr_cat_item_id]->item_name : '';
@@ -725,11 +747,15 @@ class OrderBookingController extends Controller
                         $bd->total_booking_value = number_format((float)$bd->total_booking_qty * $bd->booking_unit_price, 2, '.', '');
                         $bd->total_booking_consumption = number_format((float)$bd->booking_consumption, 4, '.', '');
 
+                        $bd->previous_booking_value = $previous_value[$bd->mr_order_bom_costing_booking_id.'_'.$bd->order_id.'_'.$bd->booking_type.'_'.$bd->mr_cat_item_id] ?? 0;
+                        $bd->remaining_value = ($bd->precost_value - $bd->previous_booking_value) > 0 ? number_format($bd->precost_value - $bd->previous_booking_value,2,'.','') : 0;
+
                         $bd_data->orderBom = $bd;
                         if ($booking_master->category == 'Assort' && $bd->depends_on != '0' && $bd->depends_on != '') {
                             $getPo = $purchaseOrder[$bd->order_id] ?? [];
                             $bd_data->po_status = 'yes';
                             $orderPo = $getPo;
+
                             if (count($getPo) == 0) {
                                 $bd_data->po_status = 'no';
                                 $orderPo = $styleColor[$bd->mr_style_stl_id] ?? [];
@@ -744,17 +770,23 @@ class OrderBookingController extends Controller
                                     $op->brand = '';
                                     $op->po_delivery_country = '';
                                     $op->po_delivery_country_name = '';
+                                    $op->art_id = collect($booking_details)->where('booking_id',$bd->booking_id)->where('crl_id',$op->clr_id)->count() > 0 ? collect($booking_details)->where('booking_id',$bd->booking_id)->where('crl_id',$op->clr_id)->first()->art_id : null;
                                     return $op;
                                 });
                             } else {
-                                $orderPo = collect($orderPo)->map(function ($op) use ($booking_details, $getColor) {
+
+                                $orderPo = collect($orderPo)->map(function ($op) use ($booking_details,$bd, $getColor) {
+                                    // dd($booking_details,$bd->booking_id,$op->clr_id,$op->po_id);
                                     $op->color_name = $getColor[$op->clr_id]->clr_name;
                                     $op->additional_color = $getColor[$op->clr_id]->clr_addt_name ?? '';
                                     $op->shade_id = '';
                                     $op->brand = '';
+                                    $op->art_id = collect($booking_details)->where('booking_id',$bd->booking_id)->where('crl_id',$op->clr_id)->where('po_id',$op->po_id)->count() > 0 ? collect($booking_details)->where('booking_id',$bd->booking_id)->where('crl_id',$op->clr_id)->where('po_id',$op->po_id)->first()->art_id : null;
                                     return $op;
                                 });
                             }
+
+                            // dd($orderPo);
 
                             if (in_array($bd->depends_on, [2, 3, 5, 6]) && count($getPo) > 0) {
 
@@ -808,6 +840,7 @@ class OrderBookingController extends Controller
                                 $cs->po_delivery_country_id = $cns[0]->po_delivery_country;
                                 $cs->color_name = $cns[0]->color_name;
                                 $cs->clr_id = $cns[0]->clr_id;
+                                $cs->art_id = isset($cns[0]->art_id) ? $cns[0]->art_id : null;
                                 $cs->remarks = $cns[0]->remarks;
                                 $cs->additional_color = $cns[0]->additional_color;
                                 $cs->size_length = '';//collect($booking_details)->where('booking_id',$bd->booking_id)->where('clr_id',$cs->clr_id)->where('po_id',$cns[0]->po_id)->value('size_length');
@@ -1210,6 +1243,7 @@ class OrderBookingController extends Controller
         $data['value'] = $bookItems;
         $data['summary'] = $summary;
         $data['carton_types'] = $carton_types;
+        $data['articles'] = collect($article)->where('mr_supplier_sup_id',$booking_master->booking_supplier_id)->all();
         return view('merch.order_booking.edit', compact('data'));
     }
 
@@ -1555,6 +1589,12 @@ class OrderBookingController extends Controller
 
             // $bookItems = $this->selectedOrdItemBook($request);
             $getBookItems = $this->selectedOrdItemBookOperation($request);
+            if($getBookItems['clr_addt_name_missing'] == true)
+            {
+                $data['type'] = 'error';
+                $data['message'] = count($getBookItems['clr_addt_name_missing_order']) > 0 ? implode(',',collect($getBookItems['clr_addt_name_missing_order'])->unique()->all()).' additional color name is missing' : 'Additional color name is missing!';
+                return response()->json($data);
+            }
             if ($getBookItems['type'] == 'error') {
                 $data['type'] = 'error';
                 $data['message'] = $getBookItems['message'];
@@ -1570,7 +1610,7 @@ class OrderBookingController extends Controller
                 $data['shades'] = collect($getBookItems['shades'])->all();
                 $data['texes'] = collect($getBookItems['texes'])->all();
             }
-
+            $data['articles'] = $getBookItems['articles'];
             $data['thread_brands'] = count($selected_data->items) > 0 ? DB::table('mr_thread_brand')->get() : [];
             $data['tapes'] = count($selected_data->items) > 0 ? DB::table('mr_tape_color')->select('id', 'tape_color')
                 ->where('supplier_id', $booking_supplier_id)->get() : [];
@@ -1816,6 +1856,8 @@ class OrderBookingController extends Controller
         // dd($request->all());
         // for booking
         try {
+            $clr_addt_name_missing = false;
+            $clr_addt_name_missing_order = [];
             $libraryType = $request->library_type;
             $buyer = buyer_by_id();
             $supplier = supplier_by_id();
@@ -1824,8 +1866,34 @@ class OrderBookingController extends Controller
             $article = article_by_id();
             $getSize = size_by_id();
             $countries = country_by_id();
+            $supplier_articles = collect($article)->where('mr_supplier_sup_id',$request->booking_supplier_id)->all();
+
             $itemDetails = json_decode(json_encode($request->items), FALSE);
             $itemDetails = collect($itemDetails)->sortBy('category_name');
+
+            $bookingData = DB::table('mr_booking as mb')
+            ->join('mr_booking_masters as bm','mb.mr_booking_id','bm.mr_booking_id')
+            ->whereIn('mb.mr_order_bom_costing_booking_id',collect($itemDetails)->pluck('id')->all())
+            ->selectRaw("bm.id,mb.mr_order_bom_costing_booking_id as bom_id,mb.booking_type as bom_type,mb.order_id,mb.mr_cat_item_mcat_id as item_id,mb.booking_value as value,
+            CONCAT_WS('_',mb.mr_order_bom_costing_booking_id,mb.order_id,mb.booking_type,mb.mr_cat_item_mcat_id) as group_key")
+            ->get();
+            $piData = DB::table('cm_pi_details as cpd')
+            ->join('cm_pi_master as cpm','cpd.pi_id','cpm.id')
+            ->whereIn('cpm.booking_master_id',collect($bookingData)->pluck('id')->all())
+            ->whereIn('cpd.mr_order_bom_costing_booking_id',collect($bookingData)->pluck('bom_id')->all())
+            ->selectRaw("cpm.booking_master_id,cpm.id,cpd.mr_order_bom_costing_booking_id as bom_id,cpd.order_id,cpd.bom_type,cpd.mr_cat_item_mcat_id as item_id,cpd.pi_value as value,cpm.ref_pi_id,
+            CONCAT_WS('_',cpd.mr_order_bom_costing_booking_id,cpd.order_id,cpd.bom_type,cpd.mr_cat_item_mcat_id) as group_key")
+            ->get();
+
+            $regularPi = collect($piData)->whereNull('ref_pi_id');
+            $revisionPi = collect($piData)->whereNotNull('ref_pi_id');
+            $regularPi = collect($regularPi)->whereNotIn('id',collect($revisionPi)->pluck('ref_pi_id')->unique()->all());
+            $booking_items = collect($bookingData)->whereNotIn('id',collect($piData)->pluck('booking_master_id')->unique()->all());
+            $previous_value      =  collect($regularPi)->merge($revisionPi)->merge($booking_items)->groupBy('group_key')->map(function($q){
+                return collect($q)->sum('value');
+            });
+
+
             $getItemNames = collect($itemDetails)->pluck('item_name')->unique()->toArray();
             $getOrderIds = collect($itemDetails)->pluck('order_id')->unique();
             $purchaseOrder = DB::table('mr_purchase_order')
@@ -1943,13 +2011,15 @@ class OrderBookingController extends Controller
             // });
 
             $data = collect($itemDetails)->groupBy('id', true)
-                ->map(function ($s,$skey) use ($purchaseOrder, $poSizes, $getSize, $getColor, $size_measurements, $booking_supplier_id, $booking_buyer_id,
-                $bookCategory, $styleColor, $byrItems, $common_shades_library, $additional_shades_library, $color_shades_texes, $color_shades, $getBooking,$libraryType) {
+                ->map(function ($s,$skey) use ($previous_value,$purchaseOrder, $poSizes, $getSize, $getColor, $size_measurements, $booking_supplier_id, $booking_buyer_id,
+                $bookCategory, $styleColor, $byrItems, $common_shades_library, $additional_shades_library, $color_shades_texes, $color_shades, $getBooking,
+                $libraryType,$request,&$clr_addt_name_missing,&$clr_addt_name_missing_order) {
                     $b = (object)[];
                     $x = array_values($s->toArray());
                     $b = clone $x[0];
                     $b->total_value = number_format((float)$s->sum('precost_value'), 4, '.', '');
                     $b->precost_req_qty = number_format((float)$s->sum('precost_req_qty'), 4, '.', '');
+
                     if ($b->uom == 'Gross') {
                         $b->precost_unit_price = number_format((float)$b->precost_unit_price * 144, 4, '.', '');
                         $b->precost_req_qty = number_format((float)$b->precost_req_qty / 144, 4, '.', '');
@@ -1993,12 +2063,15 @@ class OrderBookingController extends Controller
                     // $b->details = $s;
 
                     $b->orderDetails = collect($s)->map(function ($bd) use ($poSizes, $purchaseOrder, $getSize, $getColor, $getTexCount, $size_measurements, $b, $booking_supplier_id,
-                    $booking_buyer_id, $bookCategory, $styleColor, $byrItems, $common_shades_library, $additional_shades_library, $color_shades_texes, $color_shades, $getBooking,$libraryType) {
+                    $booking_buyer_id, $bookCategory, $styleColor, $byrItems, $common_shades_library, $additional_shades_library, $color_shades_texes, $color_shades,
+                    $getBooking,$libraryType,$request,&$clr_addt_name_missing,&$clr_addt_name_missing_order) {
 
                         /*if($bd->order_type != 1){
                             $bd->booked = $this->getItemBooked($bd);
                         }*/
                         // $mr_costing_booking = MrBooking::where(['mr_order_bom_costing_booking_id' => $bd->id, 'booking_status' => 3]);
+                        $bd->previous_booking_value = $previous_value[$bd->id.'_'.$bd->order_id.'_'.$bd->booking_type.'_'.$bd->mr_cat_item_id] ?? 0;
+                        $bd->remaining_value = ($bd->precost_value - $bd->previous_booking_value) > 0 ? number_format($bd->precost_value - $bd->previous_booking_value,2,'.','') : 0;
                         $mr_costing_booking = $getBooking[$bd->id]??collect([]);
                         if (in_array($bd->item_name, ['Thread', 'D-CORE'])) {
                             if ($mr_costing_booking->count()) {
@@ -2065,7 +2138,14 @@ class OrderBookingController extends Controller
                             $bd->global_unit_price = $bd->precost_unit_price;
                             $bd->global_qty = '';
                         }
+                        if(($bd->depends_on == '0' || $bd->depends_on == '1' || $bd->depends_on == '') && $bd->mr_material_category_mcat_id == 1 && $request->booking_supplier_id != $bd->mr_supplier_sup_id)
+                        {
+                            $bd->mr_article_id = null;
+                        }
                         $bd_data->orderBom = $bd;
+
+
+
 
                         // dd($bd);
                         if ($bookCategory == 'Assort' && $bd->depends_on != '0' && $bd->depends_on != '') {
@@ -2082,10 +2162,11 @@ class OrderBookingController extends Controller
                             // dd(count($getPo) == 0,$purchaseOrder->first());
                             $bd_data->po_status = 'yes';
                             $orderPo = $getPo;
+
                             if (count($getPo) == 0) {
                                 $bd_data->po_status = 'no';
                                 $orderPo = $styleColor[$bd->mr_style_stl_id] ?? [];
-                                $orderPo = collect($orderPo)->map(function ($op) use ($getColor, $bd) {
+                                $orderPo = collect($orderPo)->map(function ($op) use ($getColor, $bd, $request) {
                                     $op->mr_order_entry_order_id = $bd->order_id;
                                     $op->po_id = null;
                                     $op->po_qty = 0;
@@ -2099,7 +2180,7 @@ class OrderBookingController extends Controller
                                     return $op;
                                 });
                             } else {
-                                $orderPo = collect($orderPo)->map(function ($op) use ($getColor) {
+                                $orderPo = collect($orderPo)->map(function ($op) use ($getColor,$bd, $request) {
                                     $op->color_name = $getColor[$op->clr_id]->clr_name;
                                     $op->additional_color = $getColor[$op->clr_id]->clr_addt_name ?? '';
                                     $op->shade_id = '';
@@ -2107,6 +2188,7 @@ class OrderBookingController extends Controller
                                     return $op;
                                 });
                             }
+                            // dd($orderPo);
                             if (in_array($bd->depends_on, [2, 3, 5, 6]) && count($getPo) > 0) {
                                 $poId = array_column($orderPo->toArray(), 'po_id');
                                 if($bd->zipper_type == '2'){
@@ -2136,7 +2218,8 @@ class OrderBookingController extends Controller
                                 $orderPo = collect($orderPo)->groupBy('color_name', true);
                             }
                             $bd_data->orderPo = collect($orderPo)->map(function ($cn, $ck) use ($bd, $getTexCount, $booking_supplier_id, $bd_data, $poSizeData, $size_measurements, $b, $byrItems,
-                             $getColor, $booking_buyer_id, $common_shades_library, $additional_shades_library, $color_shades_texes, $color_shades, $mr_costing_booking,$libraryType) {
+                                $getColor, $booking_buyer_id, $common_shades_library, $additional_shades_library, $color_shades_texes, $color_shades,
+                                 $mr_costing_booking,$libraryType,$request,&$clr_addt_name_missing,&$clr_addt_name_missing_order) {
                                 $cs = (object)[];
                                 $cns = array_values($cn->toArray());
                                 $cs->po_delivery_country_name = $cns[0]->po_delivery_country_name;
@@ -2145,12 +2228,17 @@ class OrderBookingController extends Controller
                                 $cs->clr_id = $cns[0]->clr_id;
                                 $cs->remarks = $cns[0]->remarks;
                                 $cs->additional_color = $cns[0]->additional_color;
+                                if($booking_buyer_id == 68 && empty($cs->additional_color))
+                                {
+                                    $clr_addt_name_missing = true;
+                                    $clr_addt_name_missing_order[] = $bd->order_code;
+                                }
                                 $cs->size_length = '';
                                 $cs->tex_count = '';
                                 $cs->thread_brand = '';
                                 $cs->po_id = $cns[0]->po_id;
                                 $cs->po_no = $cns[0]->po_no??'';
-
+                                $cs->mr_article_id = (($bd->depends_on == '0' || $bd->depends_on == '1' || $bd->depends_on == '') && $bd->mr_material_category_mcat_id == 1 && $request->booking_supplier_id != $bd->mr_supplier_sup_id) ? null : $bd->mr_article_id;
                                 $cs->qty = $mr_costing_booking->count() > 0 ? 0 : collect($cn)->sum('po_qty');
                                 if ($bd->uom == 'Gross') {
                                     $cs->req_qty = number_format((float)($cs->qty * $bd->unit_consumption) / 144, 2, '.', '');
@@ -2504,6 +2592,7 @@ class OrderBookingController extends Controller
                                 $colorPo = collect($cns)->pluck('po_id');
                                 $poSizeGroup = [];
                                 if ($bd->depends_on == 3 || $bd->item_name == 'Zipper' || $bd->item_name == 'Hidden Zipper' || $bd->item_name == 'Drawcord') {
+                                    dd($poSizeData,$colorPo);
                                     $getPoSized = $poSizeData->whereIn('po_id', $colorPo);
                                     if($bd->zipper_type == '2'){
                                         $getPoSized = $poSizeData;
@@ -2534,6 +2623,8 @@ class OrderBookingController extends Controller
                                 }
                                 return $cs;
                             })->sortBy('size_name')->values();
+
+
                             // dd($bd_data);
 
                             if(in_array($bd->depends_on, [2,6]) && count($bd_data->poSize) > 0){
@@ -2596,6 +2687,10 @@ class OrderBookingController extends Controller
             $res['value'] = $data;
             $res['shades'] = $color_shades;
             $res['texes'] = $color_shades_texes;
+            $res['articles'] = $supplier_articles;
+            $res['clr_addt_name_missing'] = $clr_addt_name_missing;
+            $res['clr_addt_name_missing_order'] = $clr_addt_name_missing_order;
+
             return $res;
         } catch (\Exception $e) {
             $res['type'] = 'error';
@@ -3394,7 +3489,6 @@ class OrderBookingController extends Controller
     public function commonStore(Request $request)
     {
         $input = $request->all();
-        // dd($request->all());
         $result['type'] = 'error';
         DB::beginTransaction();
         $getUom = uom_by_id();
@@ -3564,7 +3658,7 @@ class OrderBookingController extends Controller
                                 'mr_cat_item_id'=>$bookingdetail['mr_cat_item_id'],
                                 'depends_on'=>$bookingdetail['depends_on'],
                                 'clr_id'=> $bookingdetail['clr_id'],
-                                'art_id'=>$bookingdetail['mr_article_id'],
+                                'art_id'=> $bookingdetail['mr_article_id'],
                                 'size'=>$bookingdetail['size'],
                                 'consumption'=>$bookingdetail['total_booking_consumption'],
                                 'bk_consumption'=>$bookingdetail['total_booking_consumption'],
@@ -3612,6 +3706,7 @@ class OrderBookingController extends Controller
                                         'booking_id' => $id,
                                         'po_id' => $po['po_id'],
                                         'crl_id' => $po['clr_id'],
+                                        'art_id' => $po['mr_article_id'] ?? null,
                                         'unit_consumption' => $po['booking_consumption'],
                                         'req_qty' => $reqQty,
                                         'qty' => $po['booking_qty'],
@@ -3629,6 +3724,7 @@ class OrderBookingController extends Controller
                                         'garment_qty' => $po['qty'],
                                         'po_id' => $po['po_id'],
                                         'clr_id' => $po['clr_id'],
+                                        'art_id' => $po['mr_article_id'] ?? null,
                                         'bk_unit_consumption' => $po['booking_consumption'],
                                         'pi_unit_consumption' => $po['booking_consumption'],
                                         'bk_unit_price' =>  $po['booking_unit_price'],
@@ -3808,6 +3904,7 @@ class OrderBookingController extends Controller
     public function commonUpdate(Request $request)
     {
         $input = $request->all();
+
         // dd($request->booking_master['remarks']);
         $result['type'] = 'error';
         DB::beginTransaction();
@@ -3889,6 +3986,7 @@ class OrderBookingController extends Controller
                             // dd($qty, $bookingdetail, $bookItemdetails);
                             $mr_booking->update([
                                 'qty' => $qty,
+                                'art_id' => $bookingdetail['art_id'],
                                 'req_qty' => isset($bookItemdetails['total_req_qty']) ? $bookItemdetails['total_req_qty'] : (isset($bookingdetail['total_booking_require_qty']) ? $bookingdetail['total_booking_require_qty'] : 0),
                                 'booking_qty' => isset($bookItemdetails['total_book_req_qty']) ? $bookItemdetails['total_book_req_qty'] : (isset($bookingdetail['total_booking_qty']) ? $bookingdetail['total_booking_qty'] : 0),
                                 'booking_value' => isset($bookItemdetails['total_book_value']) ? $bookItemdetails['total_book_value'] : (isset($bookingdetail['total_booking_value']) ? $bookingdetail['total_booking_value'] : 0),
@@ -3920,7 +4018,7 @@ class OrderBookingController extends Controller
                                     'delivery_date' => $request->shipment_date,
                                     'order_id' => $bookingdetail['order_id'],
                                     'currency' => $bookingdetail['currency'],
-                                    'art_id' => $bookingdetail['mr_article_id'],
+                                    'art_id' => $bookingdetail['art_id'] ?? $bookingdetail['mr_article_id'],
                                     'created_by' => auth()->user()->id,
                                     'booking_type' => $bookingdetail['booking_type'],
                                     'description' => $item_description
@@ -3936,13 +4034,14 @@ class OrderBookingController extends Controller
                         if ($bookingdetail['depends_on'] == '1') {
                             foreach ($bookItemdetails['orderPo'] as $key => $po) {
                                 // if($po['qty'] > 0 && $po['booking_qty'] > 0){
-                                
+
                                 if(isset($po['details_id']) && $po['details_id'] != ''){
                                     MrBookingDetail::where('id', $po['details_id'])
                                     ->update([
                                         'booking_id' => $id,
                                         'po_id' => $po['po_id'],
                                         'crl_id' => $po['clr_id'],
+                                        'art_id' => isset($po['art_id']) ? $po['art_id'] : null,
                                         'unit_consumption' => $po['booking_consumption'],
                                         'req_qty' => $po['booking_max_qty'],
                                         'qty' => $po['booking_qty'],
@@ -3958,6 +4057,7 @@ class OrderBookingController extends Controller
                                         'booking_id' => $id,
                                         'po_id' => $po['po_id'],
                                         'crl_id' => $po['clr_id'],
+                                        'art_id' => isset($po['art_id']) ? $po['art_id'] : null,
                                         'unit_consumption' => $po['booking_consumption'],
                                         'req_qty' => $po['booking_max_qty'],
                                         'qty' => $po['booking_qty'],
@@ -4078,7 +4178,7 @@ class OrderBookingController extends Controller
                     }
                 }
             }
-            
+
             $result['type'] = 'success';
             $result['url'] = url('merch/order_po_booking');
             $result['message'] = "Booking updated successfully!";

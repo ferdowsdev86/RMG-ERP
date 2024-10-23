@@ -83,6 +83,7 @@ class ManualPIController extends Controller
                 'item_key'=> array_key_first(collect($bookItems)->all()),
                 'item_description' => collect($bookItems)->first()->item_description
             ];
+            $data['articles'] = collect(article_by_id())->where('mr_supplier_sup_id',$request->booking_supplier_id)->all();
             if(isset($data['summary']['item']->supplier_name)){
                 $data['summary']['item']->supplier_name = collect(supplier_by_id())->where('sup_id', $request->booking_supplier_id)->pluck('sup_name')->first()??'';
             }
@@ -138,6 +139,29 @@ class ManualPIController extends Controller
 
             $itemDetails = json_decode(json_encode($request->items), FALSE);
 
+            $bookingData = DB::table('mr_booking as mb')
+            ->join('mr_booking_masters as bm','mb.mr_booking_id','bm.mr_booking_id')
+            ->whereIn('mb.mr_order_bom_costing_booking_id',collect($itemDetails)->pluck('id')->all())
+            ->selectRaw("bm.id,mb.mr_order_bom_costing_booking_id as bom_id,mb.booking_type as bom_type,mb.order_id,mb.mr_cat_item_mcat_id as item_id,mb.booking_value as value,
+            CONCAT_WS('_',mb.mr_order_bom_costing_booking_id,mb.order_id,mb.booking_type,mb.mr_cat_item_mcat_id) as group_key")
+            ->get();
+            $piData = DB::table('cm_pi_details as cpd')
+            ->join('cm_pi_master as cpm','cpd.pi_id','cpm.id')
+            ->whereIn('cpm.booking_master_id',collect($bookingData)->pluck('id')->all())
+            ->whereIn('cpd.mr_order_bom_costing_booking_id',collect($bookingData)->pluck('bom_id')->all())
+            ->selectRaw("cpm.booking_master_id,cpm.id,cpd.mr_order_bom_costing_booking_id as bom_id,cpd.order_id,cpd.bom_type,cpd.mr_cat_item_mcat_id as item_id,cpd.pi_value as value,cpm.ref_pi_id,
+            CONCAT_WS('_',cpd.mr_order_bom_costing_booking_id,cpd.order_id,cpd.bom_type,cpd.mr_cat_item_mcat_id) as group_key")
+            ->get();
+
+            $regularPi = collect($piData)->whereNull('ref_pi_id');
+            $revisionPi = collect($piData)->whereNotNull('ref_pi_id');
+            $regularPi = collect($regularPi)->whereNotIn('id',collect($revisionPi)->pluck('ref_pi_id')->unique()->all());
+            $booking_items = collect($bookingData)->whereNotIn('id',collect($piData)->pluck('booking_master_id')->unique()->all());
+            $previous_value      =  collect($regularPi)->merge($revisionPi)->merge($booking_items)->groupBy('group_key')->map(function($q){
+                return collect($q)->sum('value');
+            });
+
+
             $itemDetails = collect($itemDetails)->sortBy('category_name');
             $bookCategory = json_decode(json_encode($request->booking_category), FALSE);
             $getPoCosting = [];
@@ -156,7 +180,8 @@ class ManualPIController extends Controller
             $byrItems = DB::table('mr_buyer_items')->select('item_id', 'qty_seg')->whereNotNull('qty_seg')->where('buyer_id', $request->buyer_id)->get()->keyBy('item_id');
 
             $data = collect($itemDetails)->groupBy('item_group', true)
-                ->map(function($s)use($purchaseOrder, $poSizes, $getSize, $getColor, $getTexCount,$size_measurements,$booking_supplier_id,$booking_buyer_id, $bookCategory, $styleColor, $byrItems){
+                ->map(function($s)use($previous_value,$purchaseOrder, $poSizes, $getSize, $getColor, $getTexCount,$size_measurements,$booking_supplier_id,$booking_buyer_id,
+                 $bookCategory, $styleColor, $byrItems,$request){
                     $b = (object)[];
                     $x = array_values($s->toArray());
                     $b = clone $x[0];
@@ -175,7 +200,8 @@ class ManualPIController extends Controller
                     $b->total_booking_qty = 0;//Arman
 
                     unset($b->item_group);
-                    $b->orderDetails = collect($s)->map(function($bd)use($poSizes, $purchaseOrder, $getSize, $getColor, $getTexCount,$size_measurements,$b,$booking_supplier_id,$booking_buyer_id, $bookCategory, $styleColor, $byrItems){
+                    $b->orderDetails = collect($s)->map(function($bd)use($previous_value,$poSizes, $purchaseOrder, $getSize, $getColor, $getTexCount,$size_measurements,
+                    $b,$booking_supplier_id,$booking_buyer_id, $bookCategory, $styleColor, $byrItems,$request){
                         if($bd->booking_ref_id != null && $bd->greige_booking_status == '1'){
                             $greigeData = DB::table('mr_booking')
                                 ->select('booking_consumption', 'booking_unit_price')
@@ -223,6 +249,12 @@ class ManualPIController extends Controller
                             $bd->global_unit_consumption = $bd->unit_consumption;
                             $bd->global_unit_price = $bd->precost_unit_price;
                             $bd->global_qty = '';
+                        }
+                        $bd->previous_booking_value = $previous_value[$bd->id.'_'.$bd->order_id.'_'.$bd->booking_type.'_'.$bd->mr_cat_item_id] ?? 0;
+                        $bd->remaining_value = ($bd->precost_value - $bd->previous_booking_value) > 0 ? number_format($bd->precost_value - $bd->previous_booking_value,2,'.','') : 0;
+                        if(($bd->depends_on == '0' || $bd->depends_on == '1' || $bd->depends_on == '') && $bd->mr_material_category_mcat_id == 1 && $request->booking_supplier_id != $bd->mr_supplier_sup_id)
+                        {
+                            $bd->mr_article_id = null;
                         }
                         $bd_data->orderBom = $bd;
 
@@ -288,7 +320,8 @@ class ManualPIController extends Controller
                             } else {
                                 $orderPo = collect($orderPo)->groupBy('color_name', true);
                             }
-                            $bd_data->orderPo = collect($orderPo)->map(function ($cn, $ck)use($bd, $getTexCount,$booking_supplier_id,$bd_data, $poSizeData, $size_measurements, $b, $booking_buyer_id, $byrItems){
+                            $bd_data->orderPo = collect($orderPo)->map(function ($cn, $ck)use($bd, $getTexCount,$booking_supplier_id,$bd_data, $poSizeData, $size_measurements,
+                             $b, $booking_buyer_id, $byrItems,$request){
                                     $cs = (object)[];
                                     $cns = array_values($cn->toArray());
                                     $cs->color_name = $ck;
@@ -303,6 +336,7 @@ class ManualPIController extends Controller
                                     $cs->po_id = $cns[0]->po_id;
                                     $cs->po_no = $cns[0]->po_no??'';
                                     $cs->qty = collect($cn)->sum('po_qty');
+                                    $cs->mr_article_id = (($bd->depends_on == '0' || $bd->depends_on == '1' || $bd->depends_on == '') && $bd->mr_material_category_mcat_id == 1 && $request->booking_supplier_id != $bd->mr_supplier_sup_id) ? null : $bd->mr_article_id;
                                     if($bd->uom == 'Gross'){
                                         $cs->req_qty = number_format((float)($cs->qty * $bd->unit_consumption)/144,2, '.', '');
                                     }else if($bd->uom == 'Yard' && $booking_buyer_id == '68'){
@@ -663,7 +697,7 @@ class ManualPIController extends Controller
                 }else{
                     $ps->req_qty = round($ps->qty * $bd->unit_consumption);
                 }
-                
+
                 $ps->booking_qty = $ps->req_qty;
                 $ps->booking_max_qty = $ps->req_qty;
 
@@ -1149,7 +1183,7 @@ class ManualPIController extends Controller
                 $bookingRefId = null;
                 $refDate = null;
                 $poids = [];
-                
+
                 // dd($scAmendId, $input->data);
                 $booking_master = MrBookingMaster::create([
                     'mr_booking_id' => $bookingID,
@@ -1175,7 +1209,7 @@ class ManualPIController extends Controller
                         $input->tt_payment_type = 0;
                     }
                 }
-                
+
                 $pi_master = collect($input)->only([
                     "pi_no","ship_mode","pi_date","pi_category","remarks","tt_foc_type", "tt_payment_type"
                 ])->merge(["total_pi_qty" => $total_booking_qty,
@@ -1184,6 +1218,7 @@ class ManualPIController extends Controller
                     "booking_master_id" => $booking_master->id,
                     "mr_buyer_b_id" => $input->buyer_id,
                     "mr_supplier_sup_id" => $input->booking_supplier_id,
+                    "booking_sup_id" => $input->booking_supplier_id,
                     "block_pi_id" => $input->block_pi_id ?? null,
                     "contract_id" => $input->contract_id ?? null,
                     "sc_amend_id" => $scAmendId,
@@ -1261,7 +1296,7 @@ class ManualPIController extends Controller
                             if(($orderPoFlag == 0 && $poSizeFlag == 0) && (int)$bookingdetail->depends_on > 0){
                                 $bookingdetail->depends_on = 0;
                             }
-                            
+
                             if((int)$bookingdetail->depends_on == 0){
                                 $booking_status = $bookingdetail->garments_qty < $bookingdetail->gmt_qty?2:1;
                             }elseif(in_array((int)$bookingdetail->depends_on, [1,4])){
@@ -1286,13 +1321,13 @@ class ManualPIController extends Controller
                                 if(is_array($bookItemdetails->orderPo) && isset($bookItemdetails->orderPo) && count($bookItemdetails->orderPo) > 0){
                                     $bookingSelect = collect($bookItemdetails->orderPo)->where('po_booking_qty', '>', 0);
                                     $bookingPoSize = array_column($bookingSelect->toArray(), 'poSize');
-                                    $bookingMerge = array(); 
-                                    foreach ($bookingPoSize as $key => $value) { 
-                                        if (is_array($value)) { 
-                                            $bookingMerge = array_merge($bookingMerge, $value); 
-                                        } else { 
-                                            $bookingMerge[$key] = $value; 
-                                        } 
+                                    $bookingMerge = array();
+                                    foreach ($bookingPoSize as $key => $value) {
+                                        if (is_array($value)) {
+                                            $bookingMerge = array_merge($bookingMerge, $value);
+                                        } else {
+                                            $bookingMerge[$key] = $value;
+                                        }
                                     }
                                     $totalGmtQty = collect($bookingMerge)->where('booking_qty', '>', 0)->sum('qty')??0;
                                     $booking_status = $totalGmtQty < $bookingdetail->garments_qty?2:1;
@@ -1384,6 +1419,7 @@ class ManualPIController extends Controller
                                             'booking_id' => $id,
                                             'po_id' => $po->po_id,
                                             'crl_id' => $po->clr_id,
+                                            'art_id' => isset($po->mr_article_id) ? $po->mr_article_id : null,
                                             'unit_consumption' => $po->booking_consumption,
                                             'qty' => $po->booking_qty,
                                             'req_qty' => $reqQty,
@@ -1399,6 +1435,7 @@ class ManualPIController extends Controller
                                             'garment_qty' => $po->qty,
                                             'po_id' => $po->po_id,
                                             'clr_id' => $po->clr_id,
+                                            'art_id' => isset($po->mr_article_id) ? $po->mr_article_id : null,
                                             'bk_unit_consumption' => $po->booking_consumption,
                                             'pi_unit_consumption' => $po->booking_consumption,
                                             'bk_unit_price' =>  $po->booking_unit_price,

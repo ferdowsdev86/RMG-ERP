@@ -256,7 +256,6 @@ class BookingPiService
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-
             $input = json_decode($request->inputs);
             $scCheck = $input->contract_id??'';
             if($scCheck == ''){
@@ -310,6 +309,7 @@ class BookingPiService
                 'created_by' => auth()->id(),
                 'library_type' => $library_type
                 ])->all();
+            // dd($pi_master);
             // process pi master
             $pi_master_id = $this->bookingPiRepository->storePiMaster($pi_master);
             if($input->tt_foc_type > 0)
@@ -513,7 +513,6 @@ class BookingPiService
 
 
                     }
-
                 }
             }
             DB::commit();
@@ -536,6 +535,7 @@ class BookingPiService
             $input = json_decode($request->inputs);
             $library_type = $input->library_type;
             $scCheck = $input->contract_id??'';
+            // dd($input->contract_id);
             if($scCheck == ''){
                 $result['message'] = "This Sales Contract is required!";
                 return response()->json($result);
@@ -744,6 +744,7 @@ class BookingPiService
         DB::beginTransaction();
         try {
             $input = json_decode($request->inputs);
+
             $scCheck = $input->contract_id??'';
             if($scCheck == ''){
                 $result['message'] = "This Sales Contract is required!";
@@ -784,12 +785,13 @@ class BookingPiService
                 "booking_master_id" => $input->booking_master->id,
                 "mr_buyer_b_id" => $input->booking_master->mr_buyer_b_id,
                 "booking_sup_id" => $input->booking_master->booking_supplier_id,
-                "mr_supplier_sup_id" => $input->booking_master->mr_supplier_sup_id??$input->booking_master->booking_supplier_id,
+                "mr_supplier_sup_id" => $input->booking_master->booking_supplier_id,
                 "block_pi_id" => $input->block_pi_id ?? null,
                 "contract_id" => $input->contract_id ?? null,
                 "sc_amend_id" => $scAmendId,
                 "pi_status" => "Active",
                 'created_by'=>auth()->user()->id])->all();
+            // dd($pi_master);
             $getUom = uom_by_id();
 
             // process pi master
@@ -882,6 +884,7 @@ class BookingPiService
                                     'cm_pi_details_id'=>$pi_details_id,
                                     'po_id' => $po->po_id,
                                     'clr_id' => $po->clr_id,
+                                    'art_id' => isset($po->art_id) ? $po->art_id : null,
                                     'bk_unit_consumption' => $po->bk_unit_consumption,
                                     'pi_unit_consumption' => $po->booking_consumption,
                                     'garment_qty' => $po->qty,
@@ -997,6 +1000,7 @@ class BookingPiService
         DB::beginTransaction();
         try {
             $input = $request->all();
+
             $scCheck = $input['contract_id']??'';
             if($scCheck == ''){
                 $result['message'] = "This Sales Contract is required!";
@@ -1040,7 +1044,8 @@ class BookingPiService
                     'consumption'=>$bookingdetail['consumption'],
                     'pi_qty'=> $bookingdetail['pi_qty'],
                     'pi_unit_price'=> $bookingdetail['pi_unit_price'],
-                    'pi_value'=> $bookingdetail['pi_value']
+                    'pi_value'=> $bookingdetail['pi_value'],
+                    'art_id'=> $bookingdetail['art_id'],
                 ]);
 
                 if($bookingdetail['depends_on'] == '1'){
@@ -1053,6 +1058,7 @@ class BookingPiService
                                 'pi_price' => $po['pi_price'],
                                 'pi_qty' => $po['pi_qty'],
                                 'pi_value' => $po['pi_value'],
+                                'art_id' => isset($po['art_id']) ? $po['art_id'] : null,
                                 'updated_at' => date('Y-m-d H:i:s')
                             ]);
                         }
@@ -1129,6 +1135,7 @@ class BookingPiService
                 "pi_category" => $input['pi_category'],
                 "ship_mode" => $input['ship_mode'],
                 "mr_supplier_sup_id" => $input['mr_supplier_sup_id'],
+                "booking_sup_id" => $input['mr_supplier_sup_id'],
                 "block_pi_id" => $input['block_pi_id'] ?? null,
                 "contract_id" => $input['contract_id'] ?? null,
                 "tt_foc_type" => $input['tt_foc_type'],

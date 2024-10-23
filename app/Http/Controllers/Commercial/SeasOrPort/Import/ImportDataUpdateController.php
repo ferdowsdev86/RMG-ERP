@@ -458,6 +458,12 @@ class ImportDataUpdateController extends Controller
         DB::beginTransaction();
         try {
             // $import_master_id = $request->import_master_id;
+            if($request->delivery && empty($request->container_unstaff_date))
+            {
+                $data['type'] = 'error';
+                $data['message'] = 'Container unstaff date is required';
+                return $data;
+            }
             $import_master = ImportMaster::with(['btb_master','import_container'])->find($request->import_master_id);
             $import_master->update([
                 'doc_type' => $request->doc_type,

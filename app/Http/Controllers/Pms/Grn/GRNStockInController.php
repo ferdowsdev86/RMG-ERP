@@ -300,15 +300,20 @@ class GRNStockInController extends Controller
         }
 
         $date = date('Y-m-d', (strtotime('-1 day', strtotime(date('Y-m-d')))));
+        //$fdt = request()->has('fdt') && request()->fdt != '' ? request()->fdt : $date;
         $fdt = isset($_GET['fdt']) ? $_GET['fdt'] : $date;
         $tdt = isset($_GET['tdt']) ? $_GET['tdt'] : $date;
         $arr = GoodsReceivedNote::with([
             'relPurchaseOrder',
             'relGoodsReceivedItems',
-            'relGoodsReceivedItems.relGoodsReceivedItemStockIn'
+            'relGoodsReceivedItems.relGoodsReceivedItemStockIn',
+            'relPurchaseOrder.relPurchaseOrderItems'
         ])
         ->whereHas('relGoodsReceivedItems.relGoodsReceivedItemStockIn', function($query){
             return $query->where('is_grn_complete', 'yes');
+        })
+        ->whereHas('relPurchaseOrder.relPurchaseOrderItems', function($query){
+            return $query->where('inventory_account_id', '>', 0);
         })
         ->where('grn_status', 1)
         ->whereNull('grn_expense_entry')

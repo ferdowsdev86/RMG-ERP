@@ -2592,7 +2592,7 @@ class OrderBookingController extends Controller
                                 $colorPo = collect($cns)->pluck('po_id');
                                 $poSizeGroup = [];
                                 if ($bd->depends_on == 3 || $bd->item_name == 'Zipper' || $bd->item_name == 'Hidden Zipper' || $bd->item_name == 'Drawcord') {
-                                    dd($poSizeData,$colorPo);
+
                                     $getPoSized = $poSizeData->whereIn('po_id', $colorPo);
                                     if($bd->zipper_type == '2'){
                                         $getPoSized = $poSizeData;

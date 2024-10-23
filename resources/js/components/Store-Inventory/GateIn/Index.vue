@@ -453,7 +453,7 @@ export default {
             slip_data: {},
 
             url:window.location.origin,
-            dataUrl:window.location.origin+'/store_inventory/gate_in/list-data',
+            dataUrl: window.location.origin+'/store_inventory/gate_in/list-data',
             viewMenu: false,
             top: '0px',
             left: '0px',
@@ -606,7 +606,7 @@ export default {
             this.options.links = {};
             await axios.get(url ?? this.dataUrl, {params: Object.assign(this.options.request, this.options.filter)})
                 .then(res => {
-                    this.options.responseData = res.data.data
+                    this.options.responseData = Object.values(res.data.data)
                     this.options.links = res.data.links
                     this.options.meta = res.data.meta
                     this.options.loader = false

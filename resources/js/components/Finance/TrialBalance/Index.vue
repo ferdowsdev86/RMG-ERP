@@ -30,7 +30,7 @@
                         </div>
                         <div class="col-md-4">
                             <div class="form-group">
-                                <button type="button" class="btn btn-md btn-primary mr-3" @click="getTrialBalanceData" title="Search"><i class="fa fa-search"></i> Geenrate</button>
+                                <button type="button" class="btn btn-md btn-primary mr-3" @click="getTrialBalanceData" title="Search"><i class="fa fa-search"></i> Generate</button>
                                 <button type="button" class="btn btn-md btn-danger" @click="refreshTable" title="Reset"><i class="fa fa-undo"></i> Reset</button>
                             </div>
                         </div>

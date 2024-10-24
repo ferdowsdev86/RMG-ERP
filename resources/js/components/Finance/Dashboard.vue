@@ -318,9 +318,9 @@
                                                     <th class="sticky-head text-center" rowspan="2">Cash In Hand</th>
                                                 </tr>
                                                 <tr>
-                                                    <th class="sticky-head2 text-center bg-primary">Initial</th>
-                                                    <th class="sticky-head2 text-center bg-primary">Audit</th>
-                                                    <th class="sticky-head2 text-center bg-primary">Finance</th>
+                                                    <th class="sticky-head2 text-center bg-lightblue">Initial</th>
+                                                    <th class="sticky-head2 text-center bg-lightblue">Audit</th>
+                                                    <th class="sticky-head2 text-center bg-lightblue">Finance</th>
                                                 </tr>
                                             </thead>
 

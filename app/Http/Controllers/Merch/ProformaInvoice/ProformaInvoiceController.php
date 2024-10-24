@@ -52,24 +52,13 @@ class ProformaInvoiceController extends Controller
         $order_list = auth()->user()->can("Order List");
         $delete_pi = auth()->user()->can("Delete PI");
         $edit_block_pi = auth()->user()->can("Edit Block PI");
-        $import_child_info = DB::table("mbmcomm.import_child as i")->select('cm_pi_master_id')->get()->keyBy('cm_pi_master_id');
         $shipmode = collect(ship_mode_by_id())->pluck('shipping_mode_name', 'id');
         $buyer_list = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
         $suppliers = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
         $users = DB::table('users')->pluck('name','id');
         $super_admin = auth()->user()->hasRole("Super Admin");
         $user_id = auth()->user()->id;
-        $tt_approval = DB::table('mr_common_approval as mca')
-            ->join('cm_pi_master as cpm', 'mca.subject_id', '=', 'cpm.id')
-            ->leftJoin('users as u', function ($join) {
-                $join->on(DB::raw('FIND_IN_SET(u.id, mca.notified_id)'), '>', DB::raw('0'))->where('mca.approval_name', '!=', 'bill_approval');
-            })
-            ->whereIn('cpm.tt_foc_type', [1, 2, 3])
-            ->whereNotNull('u.name')
-            ->select('cpm.id', 'mca.approval_name', DB::raw('GROUP_CONCAT(u.name SEPARATOR ", ") as user_names'))
-            ->groupBy('mca.id')
-            ->pluck('user_names', 'cpm.id');
-        return view("merch.proforma_invoice.pi_list_new", compact('shipmode','suppliers','buyer_list','import_child_info','send_to_commercial_or_store', 'new_pi','edit_pi','view_sales_contract','view_booking','order_list','delete_pi','edit_block_pi','users','super_admin','user_id','tt_approval'));
+        return view("merch.proforma_invoice.pi_list_new", compact('shipmode','suppliers','buyer_list','send_to_commercial_or_store', 'new_pi','edit_pi','view_sales_contract','view_booking','order_list','delete_pi','edit_block_pi','users','super_admin','user_id'));
     }
 
     public function getPIListDataNew(Request $request)
@@ -351,6 +340,27 @@ class ProformaInvoiceController extends Controller
             }
         $perPage = $request->input('per_page', 20);
         $results = $perPage === 'All' ? $query->get() : $query->paginate($perPage);
+
+        $cm_pi_master_ids = collect($results->items())->pluck('id')->toArray();
+        $import_child_info = DB::table("mbmcomm.import_child")
+                                ->whereIn('cm_pi_master_id', $cm_pi_master_ids)
+                                ->get();
+        $tt_approval = DB::table('mr_common_approval as mca')
+                                ->select('cpm.id', 'mca.approval_name', DB::raw('GROUP_CONCAT(u.name SEPARATOR ", ") as user_names'))
+                                ->join('cm_pi_master as cpm', 'mca.subject_id', '=', 'cpm.id')
+                                ->leftJoin('users as u', function ($join) {
+                                    $join->on(DB::raw('FIND_IN_SET(u.id, mca.notified_id)'), '>', DB::raw('0'))->where('mca.approval_name', '!=', 'bill_approval');
+                                })
+                                ->whereIn('cpm.id', $cm_pi_master_ids)
+                                ->whereIn('cpm.tt_foc_type', [1, 2, 3])
+                                ->whereNotNull('u.name')
+                                ->groupBy('mca.id')
+                                ->pluck('user_names', 'cpm.id');
+        $results->getCollection()->transform(function ($q) use ($import_child_info, $tt_approval) {
+            $q->consignment = $import_child_info[$q->id] ?? [];
+            $q->tt_approval = $tt_approval[$q->id] ?? '';
+            return $q;
+        });
         return new QueryBuilderBaseDataTableCollection($results);
     }
 

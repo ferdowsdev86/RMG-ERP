@@ -92,8 +92,6 @@ class DashboardController extends Controller
         ->groupBy('fdr.db_id')
         ->get();
 
-        $iou = DB::table('pms.iou')->sum('paid_amount');
-
         try {
             $data = [
                 'title' => $title,
@@ -102,7 +100,6 @@ class DashboardController extends Controller
                 'total_bank_cr' => number_format(-$total_bank_cr),
                 'fdr' => $fdr,
                 'total_fdr_deposit' => $fdr->sum('amount'),
-                'iou' => number_format($iou),
                 'stls' => $stls,
                 'total_stl' => $stls->sum('principal'),
                 'ltls' => $ltls,

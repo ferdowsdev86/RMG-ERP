@@ -94,7 +94,10 @@
                                     <thead>
                                         <tr class="bg-aliceblue text-center">
                                             <th class="py-1">Employee Advance</th>
-                                            <th class="py-1 double-underline">{{ iou }}</th>
+                                            <th class="py-1 double-underline">
+                                                <i class="fa fa-spin fa-spinner" v-if="iou_advance_summary_loader"></i>
+                                                <a v-else @click="get_iou_advance" v-html="employee_advance"></a>
+                                            </th>
                                         </tr>
                                     </thead>
                                 </table>
@@ -273,6 +276,107 @@
                 </div>
             </div>
         </div>
+
+        <div class="modal fade show" id="supplier-aging-report-modal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true" v-if="iouAdavnceModalView" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;">
+            <div class="modal-dialog modal-xl" role="document">
+                <div class="modal-content">
+                    <div class="modal-header bg-aliceblue">
+                        <h4 class="modal-title font-weight-bold" id="exampleModalLabel">IOU Advance List</h4>
+                        <button type="button" @click="iouAdavnceModalView = false" class="close" data-dismiss="modal" aria-label="Close">
+                            <i class="fa fa-times-circle"></i>
+                        </button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <div v-if="iouAdavnceModalLoader" class="modal-content-loader">
+                            <div class="animationLoading">
+                                <div id="container-loader">
+                                    <div id="one"></div>
+                                    <div id="two"></div>
+                                    <div id="three"></div>
+                                </div>
+                                <div id="four"></div>
+                                <div id="five"></div>
+                                <div id="six"></div>
+                            </div>
+                        </div>
+                        <template v-if="iou_advances.length > 0">
+                            <div class="form-group row mb-0">
+                                <div class="col-lg-12">
+                                    <div class="height-700">
+                                        <table class="table table-bordered mb-0 table-striped table-hover" id="fixedHeaderTable">
+                                            <thead>
+                                                <tr class="bg-aliceblue">
+                                                    <th class="sticky-head text-center" rowspan="2">SL</th>
+                                                    <th class="sticky-head text-center" rowspan="2">Employee</th>
+                                                    <th class="sticky-head text-center" rowspan="2">Department</th>
+                                                    <th class="sticky-head text-center" rowspan="2">Designation</th>
+                                                    <th class="sticky-head text-center" rowspan="2">IOU Limit</th>
+                                                    <th class="sticky-head text-center" rowspan="2">IOU Amount</th>
+                                                    <th class="sticky-head text-center" rowspan="2">Waiting For <br>Gate In</th>
+                                                    <th class="sticky-head text-center" rowspan="2">Waiting For <br>Bill Submit</th>
+                                                    <th class="sticky-head text-center" colspan="3">Bill Submitted Stage</th>
+                                                    <th class="sticky-head text-center" rowspan="2">Cash In Hand</th>
+                                                </tr>
+                                                <tr>
+                                                    <th class="sticky-head2 text-center bg-primary">Initial</th>
+                                                    <th class="sticky-head2 text-center bg-primary">Audit</th>
+                                                    <th class="sticky-head2 text-center bg-primary">Finance</th>
+                                                </tr>
+                                            </thead>
+
+                                            <tbody>
+                                                <template v-if="iou_advances.length > 0">
+                                                    <tr v-for="(employee,i) in iou_advances" :key="i">
+                                                        <td class="text-center">{{i+1}}</td>
+                                                        <td>{{employee.name}}<br>({{ employee.associate_id }})</td>
+                                                        <td>{{employee.hr_department_name}}</td>
+                                                        <td>{{employee.hr_designation_name}}</td>
+                                                        <td class="text-right">{{ numberFormat(employee.iou_limit) }}</td>
+                                                        <td class="text-right">{{ numberFormat(employee.iou_amount) }}</td>
+                                                        <td class="text-right">
+                                                            {{ numberFormat(employee.ijo_list_sent_to_gate_in) }}
+                                                        </td>
+                                                        <td class="text-right">
+                                                            {{ numberFormat(employee.ijo_list_has_gate_in) }}
+                                                        </td>
+                                                        <td class="text-right">
+                                                            {{ numberFormat(employee.initial_stage_amount) }}
+                                                        </td>
+                                                        <td class="text-right">
+                                                            {{ numberFormat(employee.audit_stage_amount) }}
+                                                        </td>
+                                                        <td class="text-right">
+                                                            {{ numberFormat(employee.finance_stage_amount) }}
+                                                        </td>
+                                                        <td class="text-right">{{ numberFormat(employee.cash_in_hand) }}</td>
+                                                    </tr>
+                                                </template>
+                                            </tbody>
+                                            <tfoot>
+                                                <tr class="bg-aliceblue">
+                                                    <td class="text-center"></td>
+                                                    <td></td>
+                                                    <td></td>
+                                                    <td class="text-right font-weight-bold">Total</td>
+                                                    <td class="text-right"></td>
+                                                    <td class="text-right"></td>
+                                                    <td class="text-right"></td>
+                                                    <td class="text-right"></td>
+                                                    <td class="text-right"></td>
+                                                    <td class="text-right"></td>
+                                                    <td class="text-right"></td>
+                                                    <td class="text-right font-weight-bold" v-html="employee_advance"></td>
+                                                </tr>
+                                            </tfoot>
+                                        </table>    
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
@@ -297,18 +401,25 @@ export default {
             to_date:null,
             modalView: false,
             JournalModalView: false,
+            iouAdavnceModalView: false,
+            iou_advance_summary_loader: true,
             loader: false,
             jouralModalLoader: false,
+            iouAdavnceModalLoader: false,
             bankData: [],
             totalBankDr: 0,
             totalBankCr: 0,
             modalTitleLabel: '',
             journalModalTitleLabel: '',
-            shortDetailsContent: ''
+            shortDetailsContent: '',
+            employee_advance: 0,
+            iou_advances: []
         };
     },
-    props: ['banks', 'total_bank_dr', 'total_bank_cr', 'fdr', 'total_fdr_deposit', 'iou', 'stls', 'total_stl', 'ltls', 'total_ltl'],
-    computed: {},
+    props: ['banks', 'total_bank_dr', 'total_bank_cr', 'fdr', 'total_fdr_deposit', 'stls', 'total_stl', 'ltls', 'total_ltl'],
+    computed: {
+        
+    },
     methods: {
         formattedNumber(nStr) {
             nStr = parseFloat(nStr).toFixed(0);
@@ -321,6 +432,38 @@ export default {
                 x1 = x1.replace(rgx, '$1' + ',' + '$2');
             }
             return x1 + x2;
+        },
+
+        get_employee_advance(){
+            this.iou_advance_summary_loader = true;
+            axios.get('/pms/iou-monitoring-data', {
+                params: {
+                    get_summary: 1
+                }
+            })
+            .then((rsp) => {
+                this.iou_advance_summary_loader = false;
+                this.employee_advance = rsp.data;
+                console.log(rsp);
+            })
+            .catch((error) => {
+                console.log(error);
+            });
+        },
+
+        get_iou_advance(){
+            this.iouAdavnceModalView = true;
+            this.iouAdavnceModalLoader = true;
+            this.iou_advances = [];
+            axios.get('/pms/iou-monitoring-data')
+            .then((rsp) => {
+                console.log(rsp.data);
+                this.iouAdavnceModalLoader = false;
+                this.iou_advances = rsp.data;                
+            })
+            .catch((error) => {
+                console.log(error);
+            });
         },
 
         bank_transactions(bank){
@@ -369,9 +512,43 @@ export default {
                     console.log(err);
                 });
         },
+        numberFormat(value)
+        {
+            return new Intl.NumberFormat('en-IN',{
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(parseFloat(value));
+        },
     },
     mounted() {
-        
+        this.get_employee_advance();
     }
 };
 </script>
+<style scoped>
+.sticky-head{
+    position: sticky;
+    top: 0;
+    z-index: 999;
+    background: aliceblue;
+}
+.sticky-head2{
+    position: sticky;
+    top: 41px;
+    z-index: 9999;
+    background: lightblue;
+}
+.employee-table td:last-child{white-space: nowrap !important;}
+/* th.sticky-head2{
+    inset-block-end: 0 !important;
+    inset-block-start: initial !important;
+} */
+th, td{
+    vertical-align: middle !important;
+}
+@media (min-width: 1200px) {
+    .modal-xl {
+        max-width: 95% !important;
+    }
+}
+</style>

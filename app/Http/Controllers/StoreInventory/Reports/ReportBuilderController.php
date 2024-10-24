@@ -546,7 +546,7 @@ class ReportBuilderController extends Controller
             $q->b_name = $getBuyer[$q->buyer_id]->b_name??'';
             $q->uom = $getUom[$q->uom_id]->measurement_short_name??'';
             $q->item_name = $getItem[$q->item_id]->item_name??'';
-            $q->clr_name = $getColor[$q->clr_id]->clr_name??'';
+            $q->clr_name = $getColor[$q->clr_id]->clr_name . (strlen($getColor[$q->clr_id]->clr_addt_name) > 0 ? ' (' . $getColor[$q->clr_id]->clr_addt_name . ')' : '') ??'';
             $q->qty = ($q->qty+$q->stock);
             unset($q->clr_id, $q->created_by, $q->uom_id, $q->item_id, $q->buyer_id, $q->unit_id);
             return $q;

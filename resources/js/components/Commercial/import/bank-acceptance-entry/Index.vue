@@ -627,9 +627,7 @@
                                                     {{ bill.bl_no }}
                                                 </td>
                                                 <td class="text-center">
-                                                    {{
-                                                                bill.bl_date
-                                                            }}
+                                                    {{ bill.bl_date }}
                                                 </td>
                                                 <td class="text-right">
                                                     {{ bill.value }}
@@ -651,19 +649,36 @@
                                 </table>
                             </div>
                         </div>
-                        <div style="
-                                border-top: 1px solid #d7dbda;
-                                padding: 10px;
-                                text-align: right;
-                            ">
-                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
-                                @click="invoiceModal = false">
-                                Close
-                            </button>
-                            <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
-                                @click="confirmSelectedInvoice()">
-                                Confirm
-                            </button>
+                        <div style="border-top: 1px solid #d7dbda;padding: 10px;text-align: right;">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="form-group has-float-label mb-0">
+                                        <input type="text" class="form-control text-right" v-model="target">
+                                        <label>Target Value</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 text-left">
+                                    <button class="btn btn-sm btn-success" type="button" @click="findBestCombination()">Find Combination</button>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="form-group has-float-label mb-0">
+                                        <input type="text" class="form-control text-right" readonly :value="invoiceList.filter(item => checkedInvoice.includes(item.id)).reduce((total,{value}) => parseFloat(total) + parseFloat(value||0),0).toFixed(2)">
+                                        <label>Total</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                                        @click="invoiceModal = false">
+                                        Close
+                                    </button>
+                                    <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
+                                        @click="confirmSelectedInvoice()">
+                                        Confirm
+                                    </button>
+                                </div>
+                            </div>
+
+
                         </div>
                     </form>
                 </div>
@@ -894,6 +909,7 @@ export default {
             errors: {},
             search: "",
             selected_bill_payment_index: null,
+            target:null,
             headers: [
                 {
                     text: "SL",
@@ -1087,6 +1103,43 @@ export default {
     },
 
     methods: {
+        findBestCombination() {
+            // Call the function when the button is clicked
+            const bestIds = this.target && this.invoiceList.length > 0 ? this.findBestSumWithIds(this.target.replace(/,/g, ''), this.invoiceList) : [];
+            if(bestIds.length > 0)
+            {
+                this.checkedInvoice = bestIds;
+            }
+        },
+        findBestSumWithIds(target, items) {
+            let closestSum = null;
+            let bestCombination = [];
+
+            // Helper function to generate all possible sums with the corresponding IDs
+            const findSums = (currentSum, currentIds, index) => {
+                if (index === items.length) {
+                // If we find a sum that's closer or exactly the target, or if it's an equal match but has fewer items
+                if (
+                    closestSum === null ||
+                    Math.abs(target - currentSum) < Math.abs(target - closestSum) ||
+                    (Math.abs(target - currentSum) === Math.abs(target - closestSum) && currentIds.length < bestCombination.length)
+                ) {
+                    closestSum = currentSum;
+                    bestCombination = [...currentIds];
+                }
+                return;
+                }
+
+                // Include the current item in the sum
+                findSums(currentSum + parseFloat(items[index].value), [...currentIds, items[index].id], index + 1);
+
+                // Exclude the current item from the sum
+                findSums(currentSum, currentIds, index + 1);
+            };
+
+            findSums(0, [], 0); // Start from sum 0 and an empty ID array
+            return bestCombination;
+        },
         filterLCNumber(item) {
             return item.lc_number
                 ?.toLowerCase()

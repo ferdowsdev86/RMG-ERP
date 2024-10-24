@@ -1056,12 +1056,16 @@
                 if (data.incomplete_stock_qty) {
                     this.dialogOpenFor = data;
 
-                    data = {
-                        "inspection_id": data.inspection_id,
-                        "gi_child_id": data.gi_child_id,
-                        "after_clr_group_id": data.after_clr_group_id,
+                    let _data = {
+                        "unit_id": data.roll_unit_id,
                         "order_id": data.order_id,
+                        "gi_id": data.gi_id,
+                        "clr_id": data.aw_clr_id,
                         "art_id": data.art_id,
+                        // "inspection_id": data.inspection_id,
+                        // "gi_child_id": data.gi_child_id,
+                        // "after_clr_group_id": data.after_clr_group_id,
+                        // "art_id": data.art_id,
                         "item_id": data.item_id,
                         "stock": data.bin_qty ?? 0
                     }
@@ -1069,7 +1073,7 @@
                     this.dialog = true;
                     this.dialogLoading = true;
 
-                    await http.get("/store_inventory/open-time-line", { params: data })
+                    await http.get("/store_inventory/open-time-line", { params: _data })
                         .then(res => {
                             this.dialogLoading = false;
                             this.dialogData = res.data;
@@ -1092,7 +1096,8 @@
                 this.dialog = false;
             },
             async details(data) {
-                if (data.clr_id == null || data.clr_id.length == 0) {
+                console.log(data);
+                if (data.aw_clr_id == null || data.aw_clr_id.length == 0) {
                     $.notify('Color not yet defined by Fabric Inspection Team.', 'warning');
                 } else {
                     await http.get("/store_inventory/details-from-inspection", { params: data }).then(res => {

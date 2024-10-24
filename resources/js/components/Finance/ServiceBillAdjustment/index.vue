@@ -301,19 +301,19 @@
                                         <div class="col-3 text-right">
                                             <b>Finance Bill &nbsp;&nbsp;: </b>
                                         </div>
-                                        <div class="col-2 text-right mr-0 pr-1">
+                                        <div class="col-2 text-right mx-0 px-0">
                                             <b class="text-success">Approve</b>
                                         </div>
 
-                                        <div class="col-1 mt-1 ml-0 pl-0">
+                                        <div class="col-1 mt-1 ml-1">
                                             <input type="checkbox" id="passCheckbox" @input="selectBillStatus(1,$event)" />
                                         </div>
 
-                                        <div class="col-1 text-right mr-0 pr-1">
+                                        <div class="col-1 text-right mx-0 px-0">
                                             <b class="text-danger">Reject</b>
                                         </div>
 
-                                        <div class="col-1 mt-1 ml-0 pl-0">
+                                        <div class="col-1 mt-1">
                                             <input id="failCheckbox" type="checkbox" @input="selectBillStatus(2,$event)" />
                                         </div>
 

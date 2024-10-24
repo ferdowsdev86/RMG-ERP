@@ -70,7 +70,7 @@ class EntryController extends Controller
                 'items.costCentre.company'
             ])
             ->when(!datatableOrdering(), function($query){
-                return $query->orderby('date', 'desc');
+                return $query->orderBy('date', 'desc');
             });
 
             if (request()->ajax()) {

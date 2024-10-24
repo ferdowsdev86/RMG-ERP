@@ -30,110 +30,128 @@
                             <a class="prev_btn btn btn-danger btn-sm mr-3" data-toggle="tooltip" data-dismiss="modal"
                                 @click="$emit('hideModal')"><i class="las la-times"></i> Close
                             </a>
-                            <button type="button" class="btn btn-primary btn-sm" :disabled="loader" @click="save" tabindex="0">
+                            <!-- <button type="button" class="btn btn-primary btn-sm" :disabled="loader" @click="save" tabindex="0">
                                 <i v-if="btnLoader === true" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-save"></i>
                                 Save
-                            </button>
+                            </button> -->
                         </div>
                     </div>
 
 
                 </div>
                 <div class="modal-body p-0">
-                    <div v-if="loader">
-                        <div class="col">
-                            <div class="panel">
-                                <div class="panel-body pt-5">
-                                    <div class="pageload report-section-fixed">
-                                        <div class="animationLoading">
-                                            <div id="container-loader">
-                                                <div id="one"></div>
-                                                <div id="two"></div>
-                                                <div id="three"></div>
+                    <div class="row">
+                        <div v-if="loader">
+                            <div class="col">
+                                <div class="panel">
+                                    <div class="panel-body pt-5">
+                                        <div class="pageload report-section-fixed">
+                                            <div class="animationLoading">
+                                                <div id="container-loader">
+                                                    <div id="one"></div>
+                                                    <div id="two"></div>
+                                                    <div id="three"></div>
+                                                </div>
+                                                <div id="four"></div>
+                                                <div id="five"></div>
+                                                <div id="six"></div>
                                             </div>
-                                            <div id="four"></div>
-                                            <div id="five"></div>
-                                            <div id="six"></div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                    <div v-else class="w-100 table-responsive" style="max-height: calc(100vh - 150px);">
-                        <form>
-                            <table class="table table-sm table-bordered table-hover roll_table" style="display: table;">
-                                <thead class="sticky-top">
-                                    <tr>
-                                        <th scope="col" rowspan="2" class="text-center bg-primary" style="width:20px;">
-                                            Sl&nbsp;NO
-                                        </th>
-                                        <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
-                                            Roll&nbsp;No.
-                                        </th>
-                                        <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
-                                            Sup&nbsp;Roll&nbsp;No.
-                                        </th>
-                                        <!-- <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
-                                            Supplier Length (Yds.)
-                                        </th> -->
-                                        <th scope="col" rowspan="2" class="text-center bg-primary">
-                                            Style | Order
-                                        </th>
-                                        <th scope="col" rowspan="2" class="text-center bg-primary">
-                                            PO No
-                                        </th>
+                        <div v-else class="w-100 table-responsive" style="max-height: calc(100vh - 150px);">
+                            <!-- <form> -->
+                                <table class="table table-sm table-bordered table-hover roll_table" style="display: table; width: 98vw; margin: 0 auto;">
+                                    <thead class="sticky-top">
+                                        <tr>
+                                            <th scope="col" rowspan="2" class="text-center bg-primary" style="width:20px;">
+                                                Sl&nbsp;NO
+                                            </th>
+                                            <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
+                                                Roll&nbsp;No.
+                                            </th>
+                                            <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
+                                                Sup&nbsp;Roll&nbsp;No.
+                                            </th>
+                                            <!-- <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
+                                                Supplier Length (Yds.)
+                                            </th> -->
+                                            <th scope="col" rowspan="2" class="text-center bg-primary">
+                                                Style | Order
+                                            </th>
+                                            <th scope="col" rowspan="2" class="text-center bg-primary">
+                                                PO No
+                                            </th>
+                                            
+                                            <th scope="col" rowspan="2" class="text-center" style="width: 110px; position: relative; background-color: #0cb1c4;">
+                                                After Color
+                                            </th>
+                                            <th scope="col" class="text-center" style="width: 110px; background: rgb(108, 178, 235) !important;">Four Point</th>
+                                            <th scope="col" class="text-center" style="width: 110px; background: rgb(108, 178, 235) !important;">Shade Shrinkage</th>
+                                            <th scope="col" class="text-center" style="width: 110px; background: rgb(108, 178, 235) !important;">
+                                                <div class="custom-control custom-checkbox">
+                                                    <input type="checkbox" class="custom-control-input bg-success" id="checkall" v-model="checkAllStatus" @click="checkAll()">
+                                                    <label class="custom-control-label" for="checkall">Check all</label>
+                                                </div>
+                                            </th>
+                                        </tr>
                                         
-                                        <th scope="col" rowspan="2" class="text-center" style="width: 110px; position: relative; background-color: #0cb1c4;">
-                                            After Color
-                                        </th>
-                                        <th scope="col" class="text-center" style="width: 110px; background: rgb(108, 178, 235) !important;">Four Point</th>
-                                        <th scope="col" class="text-center" style="width: 110px; background: rgb(108, 178, 235) !important;">Shade Shrinkage</th>
-                                        <th scope="col" class="text-center" style="width: 110px; background: rgb(108, 178, 235) !important;">
-                                            <div class="custom-control custom-checkbox">
-                                                <input disabled type="checkbox" class="custom-control-input bg-success" id="checkall" v-model="checkAllStatus" @click="checkAll()">
-                                                <label class="custom-control-label" for="checkall">Check all</label>
-                                            </div>
-                                        </th>
-                                    </tr>
-                                    
-                                </thead>
-                                <tbody>
+                                    </thead>
+                                    <tbody>
 
-                                    <tr v-for="(row, index) in filteredInspectionData" :key="index">
-                                        <td class="text-center">
-                                            {{ index + 1 }}
-                                        </td>
-                                        <td class="text-center">
-                                            {{ row.roll_no ?? '' }}
-                                        </td>
-                                        <td class="text-center">
-                                            {{ row.sup_roll_no ?? '' }}
-                                        </td>
-                                        <td class="text-center">
-                                            {{ row.order }} | {{ row.style }}
-                                        </td>
+                                        <tr v-for="(row, index) in filteredInspectionData" :key="index">
+                                            <td class="text-center">
+                                                {{ index + 1 }}
+                                            </td>
+                                            <td class="text-center">
+                                                {{ row.roll_no ?? '' }}
+                                            </td>
+                                            <td class="text-center">
+                                                {{ row.sup_roll_no ?? '' }}
+                                            </td>
+                                            <td class="text-center">
+                                                {{ row.style }} | {{ row.order }}
+                                            </td>
 
-                                        <td class="text-center">
-                                           {{ row.po }}
-                                        </td>
-                                       
-                                        <td class="text-center">
-                                            {{ row.ref_clr_name }}
-                                        </td>
-                                        <td class="text-center" :class="row.four_point_status == 'No' ? 'bg-danger' : 'bg-success'">
-                                            {{ row.four_point_status }}
-                                        </td>
-                                        <td class="text-center" :class="row.shade_shrinkage_status == 'No' ? 'bg-danger' : 'bg-success'">
-                                            {{ row.shade_shrinkage_status }}
-                                        </td>
-                                        <td>
-                                            <input :disabled="row.disabled" type="checkbox" :id="`check_${index}`" :name="`check_${index}`" style="margin-right: 5px;" v-model="row.checked" />
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </form>
+                                            <td class="text-center">
+                                            {{ row.po }}
+                                            </td>
+                                        
+                                            <td class="text-center">
+                                                {{ row.ref_clr_name }}
+                                            </td>
+                                            <td class="text-center" :class="row.four_point_status == 'No' ? 'bg-danger' : 'bg-success'">
+                                                {{ row.four_point_status }}
+                                            </td>
+                                            <td class="text-center" :class="row.shade_shrinkage_status == 'No' ? 'bg-danger' : 'bg-success'">
+                                                {{ row.shade_shrinkage_status }}
+                                            </td>
+                                            <td>
+                                                <input :disabled="row.disabled" type="checkbox" :id="`check_${index}`" :name="`check_${index}`" style="margin-right: 5px;" v-model="row.checked" />
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            <!-- </form> -->
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-2 pb-0 pl-5" style="display: inline-flex">
+                            <div class="d-flex gap-2 flex-wrap" v-for="(unit, u) in units" :key="u">
+                                <div class="custom-control custom-radio custom-radio-color-checked custom-control-inline">
+                                    <input type="radio" :id="`customRadio-${unit.label}`" name="customRadio" class="custom-control-input bg-primary me-1" :value="unit.value" v-model="fields.unit">
+                                    <label class="custom-control-label" :for="`customRadio-${unit.label}`"> {{ unit.label }} </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2 pb-0">
+                            <button type="button" class="btn btn-sm btn-primary" @click="transfer">Transfer</button>
+                        </div>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -186,6 +204,7 @@ export default {
             order_list: [],
             po_list: [],
             pi_list: [],
+            units: [],
             tableData: [
                 {
                     column: 0,
@@ -252,6 +271,9 @@ export default {
             checkedRolesForBulkAssignColor: [],
             blukColor: null,
             checkAllStatus: false,
+            fields: {
+                unit: null,
+            }
         };
     },
     props: ["item", "unit"],
@@ -296,6 +318,36 @@ export default {
         }
     },
     methods: {
+        async transfer() {
+            let checkedRolls = this.inspection_data.filter(data => data.checked);
+
+            if (checkedRolls == 0) {
+                $.notify("Please select at least one roll", 'error');
+            } else {
+                let concent = confirm("Are you sure you want to transfer the checked rolls?");
+
+                if (concent) {
+                    await axios.post("/store_inventory/transfer-from-gate-in-to-inventory", {
+                        rolls: checkedRolls,
+                        unit: this.fields.unit
+                    })
+                    .then(res => {
+                        if (res.status == 200) {
+                            $.notify(res.data.message, res.data.status);
+
+                            setTimeout(() => {
+                                this.$emit('hideModal');
+                            }, 500);
+                        }
+                    })
+                    .catch(err => {
+                        if (err && err.response && err.response.data && err.response.data.status == 400) {
+                            $.notify(err.response.data.message, err.response.data.status);
+                        }
+                    });
+                }
+            }
+        },
         checkAll() {
             setTimeout(() => {
                 this.inspection_data = Object.values(this.inspection_data).map(r => {
@@ -336,6 +388,7 @@ export default {
                         this.pi_list = response.data.gate_id_details;
                         this.gate_in_data = response.data.gate_in_data;
                         this.shrinkage_group_data = response.data.shrinkage_group;
+                        this.units = response.data.units;
                         // this.filterShrinkageGroup('load');
                         this.loader = false;
                         if (Object.values(this.inspection_data).length > 0) {
@@ -361,7 +414,6 @@ export default {
                         ids.push(r.id);
                     }
                 });
-                // console.log(ids);
 
                 http.get("/store_inventory/transfer-to-bin-without-stock", {
                     params: { "ids": ids, "unit": this.unit }

@@ -1270,15 +1270,19 @@ class GateIn2InventoryController extends Controller
             if ($excludeUnitKey !== false) {
                 unset($allowedUnits[$excludeUnitKey]);
             }
-            $data['units'] = unit_by_id()->map(function ($unit) use ($allowedUnits) {
-                if (in_array($unit['hr_unit_id'], $allowedUnits)) {
+            
+            $units = DB::table('hr_unit')->select('hr_unit_id', 'hr_unit_short_name', 'hr_unit_logo')->whereIn('hr_unit_id', $allowedUnits)->get();
+            
+            $data['units'] = $units->map(function ($unit) use ($allowedUnits) {
+                // if (in_array($unit->hr_unit_id, $allowedUnits)) {
                     return [
-                        'value' => $unit['hr_unit_id'],
-                        'label' => $unit['hr_unit_short_name'],
-                        'logo' => $unit['hr_unit_logo']
+                        'value' => $unit->hr_unit_id,
+                        'label' => $unit->hr_unit_short_name,
+                        'logo' => $unit->hr_unit_logo
                     ];
-                }
+                // }
             })->filter()->values();
+            // $data['units'];
             
             if(isset($data['inspection_data'][0])){
                 $data['gate_in_data'] = collect($data['inspection_data'][0])->only(['inv_no', 'challan_no', 'package', 'monthyear']);

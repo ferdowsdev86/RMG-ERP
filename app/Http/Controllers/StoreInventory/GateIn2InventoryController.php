@@ -1387,7 +1387,7 @@ class GateIn2InventoryController extends Controller
             $data->map(function ($d) use ($warehouseId, $binId, $request, &$inserts) {
 
                 $data = [
-                    'inspection_id' => $d->inspection_result_id,
+                    'inspection_id' => $d->inspection_result_id ?? 0,
                     'roll' => $d->roll_no,
                     'item_inspection_id' => $d->id,
                     'ware_house_id' => $warehouseId,

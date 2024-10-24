@@ -1270,7 +1270,7 @@ class GateIn2InventoryController extends Controller
             if ($excludeUnitKey !== false) {
                 unset($allowedUnits[$excludeUnitKey]);
             }
-            
+
             $units = DB::table('hr_unit')->select('hr_unit_id', 'hr_unit_short_name', 'hr_unit_logo')->whereIn('hr_unit_id', $allowedUnits)->get();
             
             $data['units'] = $units->map(function ($unit) use ($allowedUnits) {
@@ -1374,36 +1374,29 @@ class GateIn2InventoryController extends Controller
 
             $warehouseId = DB::table("mbm_store_inventory.st_bin as b")->select("b.warehouse_id")->where("b.id", $binId)->get()->first()->warehouse_id;
 
-            $data = DB::table("mbm_store_inventory.st_inspection_fabric as f")
-                        ->select("f.id", "f.inspection_id", "f.roll_no", "g.id as gate_in_id", "f.gi_child_id", "gid.cm_pi_details_id", "f.clr_id", "f.stl_id", "o.mr_buyer_b_id", "g.challan_no", "o.order_id", "gid.mr_cat_item_id", "gid.pi_uom_id", DB::raw("CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END as act_yds"), "pid.mr_supplier_sup_id")
-                        ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'f.gi_child_id', 'gid.id')
-                        ->leftJoin('mbm_store_inventory.gate_in AS g', 'gid.gate_in_id', 'g.id')
+            $data = DB::table("mbm_store_inventory.fabric_color_rolls as f")
+                        ->select("f.id", "f.inspection_result_id", "f.roll_no", "g.id as gi_id", "f.gi_details_id", "gid.cm_pi_details_id", "f.aw_clr_id", "f.stl_id", "o.mr_buyer_b_id", "g.challan_no", "o.order_id", "gid.mr_cat_item_id", "gid.pi_uom_id", DB::raw("CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END as act_yds"), "pid.mr_supplier_sup_id", "f.art_id")
+                        ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'f.gi_details_id', 'gid.id')
+                        ->leftJoin('mbm_store_inventory.gate_in AS g', 'f.gi_id', 'g.id')
                         ->leftJoin("cm_pi_details as pid", "pid.id", "gid.cm_pi_details_id")
                         ->leftJoin('mr_order_entry as o', 'o.order_id', "f.order_id")
                         ->whereIn("f.id", $request->ids)
                         ->get();
 
-            $data->map(function ($d) use ($warehouseId, $binId, $request) {
+            $inserts = [];
+            $data->map(function ($d) use ($warehouseId, $binId, $request, &$inserts) {
 
-                $articleQuery = DB::table("mbm_store_inventory.st_inspection_fabric as f")
-                ->select("gid.art_id")
-                ->leftJoin("mbm_store_inventory.gate_in_details as gid", "gid.id", "f.gi_child_id")
-                ->where('inspection_id', $d->inspection_id)
-                ->where('roll_no', $d->roll_no)->first();
-
-                $articleId = isset($articleQuery->art_id) ? $articleQuery->art_id : null;
-
-                $storeData = StInventory::create([
-                    'inspection_id' => $d->inspection_id,
+                $data = [
+                    'inspection_id' => $d->inspection_result_id,
                     'roll' => $d->roll_no,
                     'item_inspection_id' => $d->id,
                     'ware_house_id' => $warehouseId,
                     'bin_id' => $binId,
-                    'gate_in_id' => $d->gate_in_id,
-                    'gate_in_details_id' => $d->gi_child_id,
+                    'gate_in_id' => $d->gi_id,
+                    'gate_in_details_id' => $d->gi_details_id,
                     'pi_details_id' => $d->cm_pi_details_id,
                     'unit_price' => '',
-                    'clr_id' => $d->clr_id,
+                    'clr_id' => $d->aw_clr_id,
                     'sup_id' => $d->mr_supplier_sup_id,
                     'style_id' => $d->stl_id,
                     'buyer_id' => $d->mr_buyer_b_id,
@@ -1416,11 +1409,27 @@ class GateIn2InventoryController extends Controller
                     'remaining_qty' => $d->act_yds,
                     'inspection_type' => 'Fabric',
                     'created_by' => auth()->user()->id,
-                    'art_id' => $articleId,
+                    'art_id' => $d->art_id,
                     'unit_id' => $request->unit,
-                ]);
+                ];
+
+                $storeData = StInventory::create($data);
+
+                $inserts[] = [
+                    'log_name' => 'store', 
+                    'description' => 'clear from in process', 
+                    'subject_type' => 'App\\Models\\StoreInventory\\FabricColorRoll', 
+                    'subject_id' => $d->id, 
+                    'causer_type' => 'App\\User', 
+                    'causer_id' => auth()->user()->id, 
+                    'properties' => json_encode($data, true), 
+                    'created_at' => Carbon::now(), 
+                    'updated_at' => Carbon::now()
+                ];
                 
             });
+
+            DB::table('activity_log')->insert($inserts); // storing the activity
 
             DB::commit();
 

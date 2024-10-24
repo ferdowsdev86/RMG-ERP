@@ -277,7 +277,7 @@
             </div>
         </div>
 
-        <div class="modal fade show" id="supplier-aging-report-modal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true" v-if="iouAdavnceModalView" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;">
+        <div class="modal fade show" id="iou_advance_modal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true" v-if="iouAdavnceModalView" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;">
             <div class="modal-dialog modal-xl" role="document">
                 <div class="modal-content">
                     <div class="modal-header bg-aliceblue">
@@ -547,7 +547,7 @@ th, td{
     vertical-align: middle !important;
 }
 @media (min-width: 1200px) {
-    .modal-xl {
+    #iou_advance_modal .modal-xl {
         max-width: 95% !important;
     }
 }

@@ -30,10 +30,10 @@
                             <a class="prev_btn btn btn-danger btn-sm mr-3" data-toggle="tooltip" data-dismiss="modal"
                                 @click="$emit('hideModal')"><i class="las la-times"></i> Close
                             </a>
-                            <button type="button" class="btn btn-primary btn-sm" :disabled="loader" @click="save" tabindex="0">
+                            <!-- <button type="button" class="btn btn-primary btn-sm" :disabled="loader" @click="save" tabindex="0">
                                 <i v-if="btnLoader === true" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-save"></i>
                                 Save
-                            </button>
+                            </button> -->
                         </div>
                     </div>
 
@@ -322,7 +322,7 @@ export default {
             let checkedRolls = this.inspection_data.filter(data => data.checked);
 
             if (checkedRolls == 0) {
-                $.notify("Please select at least one roll", 'danger');
+                $.notify("Please select at least one roll", 'error');
             } else {
                 let concent = confirm("Are you sure you want to transfer the checked rolls?");
 

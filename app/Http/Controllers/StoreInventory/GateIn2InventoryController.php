@@ -948,8 +948,6 @@ class GateIn2InventoryController extends Controller
                     // ->where('im.id', $request->item_id)
         $data = $data->get();
 
-        // dd($data);
-
         $fp_date = $data->where("fp_date", '!=', null)->min('fp_date') ?? Carbon::parse($data->min('created_at'))->format('Y-m-d');
         
         $gateIn = DB::table("mbm_store_inventory.gate_in as gi")
@@ -968,6 +966,7 @@ class GateIn2InventoryController extends Controller
         $inspectionStatus = 0;
         $inspectionEntryStatus = 0;
         $numberOfRoll = $data->count();
+
         $data->map(function ($item) use (&$shrinkageCount, &$fourPointCount, &$inspectionStatus, &$inspectionEntryStatus) {
             if (!is_null($item->shrinkage_group)) {
                 $shrinkageCount++;
@@ -1248,7 +1247,7 @@ class GateIn2InventoryController extends Controller
                 $q->style = !is_null($q->stl_id) && isset($orders[$q->order_id]) ? $orders[$q->order_id]->stl_no : null;
 
                 $q->checked = false;
-                $q->disabled = true;
+                $q->disabled = false;
 
                 return $q;
             });
@@ -1265,11 +1264,27 @@ class GateIn2InventoryController extends Controller
             $color = material_color_by_id();
             $data['color'] = $color;
 
+            $allowedUnits = [1, 2, 3];
+            $excludeUnit = $request->unit_id;
+            $excludeUnitKey = array_search($excludeUnit, $allowedUnits);
+            if ($excludeUnitKey !== false) {
+                unset($allowedUnits[$excludeUnitKey]);
+            }
+            $data['units'] = unit_by_id()->map(function ($unit) use ($allowedUnits) {
+                if (in_array($unit['hr_unit_id'], $allowedUnits)) {
+                    return [
+                        'value' => $unit['hr_unit_id'],
+                        'label' => $unit['hr_unit_short_name'],
+                        'logo' => $unit['hr_unit_logo']
+                    ];
+                }
+            })->filter()->values();
+            
             if(isset($data['inspection_data'][0])){
                 $data['gate_in_data'] = collect($data['inspection_data'][0])->only(['inv_no', 'challan_no', 'package', 'monthyear']);
                 $data['gate_in_data']['hr_unit_short_name'] = unit_by_id()[$data['inspection_data'][0]->unit_id]['hr_unit_short_name']??'';
                 $data['gate_in_data']['sup_name'] = supplier_by_id()[$data['inspection_data'][0]->mr_supplier_id]->sup_name??'';
-            }else{
+            } else {
                 $data['gate_in_data'] = [];
             }
             $data['order_list'] = collect($data['gate_id_details'])->unique('order_id');
@@ -1279,9 +1294,60 @@ class GateIn2InventoryController extends Controller
             // $data['clr_name'] = collect($data['inspection_data'])->first()->ref_clr_name;
             $data['type'] = 'success';
             return $data;
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $data['message'] = $e->getMessage();
             return $data;
+        }
+    }
+
+    public function transferFromGateInToInventory(Request $request) {
+        DB::beginTransaction();
+        try {
+            if (!$request->has('unit')) {
+                throw new UserDisplayableException("Unit Required!");
+            }
+    
+            if (!$request->has('rolls')) {
+                throw new UserDisplayableException("Rolls Required!");
+            }
+    
+            if (count($request->rolls) == 0) {
+                throw new UserDisplayableException("Rolls Required!");
+            }
+    
+            $rolls = collect($request->rolls)->pluck('roll_no')->unique()->toArray();
+    
+            // Update the unit
+            DB::table("mbm_store_inventory.fabric_color_rolls")->whereIn('roll_no', $rolls)->update([
+                'unit_id' => $request->unit
+            ]);
+
+            $inserts = [];
+            collect($request->rolls)->map(function ($roll) use (&$inserts) {
+                // creating an array to store history
+                $inserts[] = [
+                    'log_name' => 'transfer', 
+                    'description' => 'transfer from gate in to inventory', 
+                    'subject_type' => 'App\\Models\\StoreInventory\\FabricColorRoll', 
+                    'subject_id' => $roll['id'], 
+                    'causer_type' => 'App\\User', 
+                    'causer_id' => auth()->user()->id, 
+                    'properties' => json_encode($roll, true), 
+                    'created_at' => Carbon::now(), 
+                    'updated_at' => Carbon::now()
+                ];
+            });
+            // dd($inserts);
+
+            DB::table('activity_log')->insert($inserts); // storing the activity
+            
+            DB::commit();
+
+            return response()->json(['message' => 'Roll transfer successful!', 'status' => 'success'], 200);
+        } catch (Exception $exception) {
+            DB::rollBack();
+
+            return response()->json(['message' => $exception->getMessage(), 'status' => 'error'], 400);
         }
     }
 

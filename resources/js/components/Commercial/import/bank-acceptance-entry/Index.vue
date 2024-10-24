@@ -1105,7 +1105,7 @@ export default {
     methods: {
         findBestCombination() {
             // Call the function when the button is clicked
-            const bestIds = this.findBestSumWithIds(this.target, this.invoiceList);
+            const bestIds = this.target && this.invoiceList.length > 0 ? this.findBestSumWithIds(this.target.replace(/,/g, ''), this.invoiceList) : [];
             if(bestIds.length > 0)
             {
                 this.checkedInvoice = bestIds;

@@ -979,7 +979,7 @@
                                     })
                                     .then(res => {
                                         if (res.data.data) {
-                                            console.log(res.data.data.data);
+                                            // console.log(res.data.data.data);
                                             if (res.data.data.data.length == 0 && (this.search.order_code != null || this.search.order_code != '')) {
                                                 this.displayFixNow = true;
                                             }
@@ -1096,7 +1096,7 @@
                 this.dialog = false;
             },
             async details(data) {
-                console.log(data);
+                // console.log(data);
                 if (data.aw_clr_id == null || data.aw_clr_id.length == 0) {
                     $.notify('Color not yet defined by Fabric Inspection Team.', 'warning');
                 } else {
@@ -1188,7 +1188,7 @@
                     if (concent) {
                         http.post(`${this.url}/store_inventory/move-to-inprocess`, {rolls: this.inprocessingRolls, stock_id: this.roll_info.fields.stock_id})
                             .then(res => {
-                                console.log(res.data)
+                                // console.log(res.data)
 
                                 let index = this.tableData.findIndex(x => x.stock_id == this.roll_info.fields.stock_id);
                                 if (index > -1) {
@@ -1246,7 +1246,7 @@
                 this.calculateRollTotal(self.tab_active);
                 this.calculateRollTotal(stage);
 
-                console.log(self.roll_info.data[stage])
+                // console.log(self.roll_info.data[stage])
                 $('.app-loader').hide();
             },
             calculateRollTotal(stage){

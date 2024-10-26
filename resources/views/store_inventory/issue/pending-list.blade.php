@@ -17,7 +17,7 @@
         </div>
         <span id="player" style="z-index: -3; position: absolute; left: 0;"></span>
         @include('inc/message')
-        <store-inv-issue-pending :dbdata="{{ json_encode($getRequisition) }}"/>
+        <store-inv-issue-pending />
 
     </div>
 </div>

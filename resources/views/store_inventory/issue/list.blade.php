@@ -21,7 +21,7 @@
             </ul><!-- /.breadcrumb --> 
         </div>
         @include('inc/message')
-        <store-inv-issue-list :dbdata="{{ json_encode($getRequisition) }}" />
+        <store-inv-issue-list />
     </div>
 </div>
 

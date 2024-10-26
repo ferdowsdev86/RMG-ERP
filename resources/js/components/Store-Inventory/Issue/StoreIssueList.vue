@@ -21,7 +21,7 @@ export default {
     components: {
         DataTable
     },
-    props: ["dbdata"],
+    // props: ["dbdata"],
     data() {
         return {
             dialogDelete: false,

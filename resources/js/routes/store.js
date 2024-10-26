@@ -4,6 +4,8 @@ import VueRouter from 'vue-router';
 Vue.use(VueRouter);
 import Dashboard from '../components/Store-Inventory/Dashboard/Index.vue';
 import Search from '../components/Store-Inventory/reports/Index.vue';
+import GateInForeign from '../components/Store-Inventory/GateIn/Index.vue';
+import GateInLocal from '../components/Store-Inventory/DirectGateIn/Index.vue';
 
 const router = new VueRouter({
     mode: 'history',
@@ -13,7 +15,7 @@ const router = new VueRouter({
             name: 'dashboard',
             component: Dashboard,
             meta:{
-                title: 'Dashboard - MBM ERP',
+                title: 'Dashboard',
             },
             props: true
         },
@@ -22,7 +24,124 @@ const router = new VueRouter({
             name: 'search',
             component: Search,
             meta:{
-                title: 'Dashboard - MBM ERP',
+                title: 'Search',
+            },
+            props: true
+        },
+        {
+            path: '/store_inventory/gate_in',
+            name: 'gate_in_foreign',
+            component: GateInForeign,
+            meta:{
+                title: 'Gate In Foreign',
+            },
+            props: true
+        },
+        {
+            path: '/store_inventory/direct_gate_in',
+            name: 'gate_in_local',
+            component: GateInLocal,
+            meta:{
+                title: 'Gate In Foreign',
+            },
+            props: true
+        },
+        {
+            path: '/store_inventory/initial-inventory-fabric',
+            name: 'initial_inventory_fabric',
+            component: () => import('../components/Store-Inventory/InitialInventory/Fabric/Index'),
+            meta:{
+                title: 'Fabric',
+            },
+            props: true
+        },
+        {
+            path: '/store_inventory/initial_inventory',
+            name: 'initial_inventory_accessories',
+            component: () => import('../components/Store-Inventory/InitialInventory/Index'),
+            meta:{
+                title: 'Accessories',
+            },
+            props: true
+        },
+        {
+            path: '/store_inventory/transfer-inventory',
+            name: 'transfer_inventory',
+            component: () => import('../components/Store-Inventory/Transfer-Inventory/Index'),
+            meta:{
+                title: 'Transfer Inventory',
+            },
+            props: true
+        },
+        {
+            path: '/store_inventory/inspection/fabric-inspection',
+            name: 'fabric_shade_shrinkage',
+            component: () => import('../components/Store-Inventory/fabric_inspection/IndexNew'),
+            meta:{
+                title: 'Shade Shrinkage',
+            },
+            props: true
+        },
+        {
+            path: '/store_inventory/roll-update',
+            name: 'roll_distribution',
+            component: () => import('../components/Store-Inventory/StoreUpdate/RollUpdate'),
+            meta:{
+                title: 'Roll Distribution',
+            },
+            props: true
+        },
+        {
+            path: '/store_inventory/inspection/four-point-inspection',
+            name: 'four_point_inspection',
+            component: () => import('../components/Store-Inventory/FourPointInspection/Index'),
+            meta:{
+                title: 'Four Point Inspection',
+            },
+            props: true
+        },
+        {
+            path: '/store_inventory/wash-color-assign',
+            name: 'wash_color_assign',
+            component: () => import('../components/Store-Inventory/InitialInventory/WashColor/Assign'),
+            meta:{
+                title: 'Wash Color Assign',
+            },
+            props: true
+        },
+        {
+            path: '/store_inventory/store-issue/create',
+            name: 'storeIssueCreate',
+            component: () => import('../components/Store-Inventory/Issue/Create'),
+            meta:{
+                title: 'Issue Create',
+            },
+            props: true
+        },
+        {
+            path: '/store_inventory/store-issue/create',
+            name: 'storeIssuePending',
+            component: () => import('../components/Store-Inventory/Issue/PendingList'),
+            meta:{
+                title: 'Issue Padding',
+            },
+            props: true
+        },
+        {
+            path: '/store_inventory/requisition/relaxation',
+            name: 'storeRequisitionRelaxation',
+            component: () => import('../components/Store-Inventory/Requisition/RelaxationList'),
+            meta:{
+                title: 'Fabric Relaxation',
+            },
+            props: true
+        },
+        {
+            path: '/store_inventory/store-issue',
+            name: 'storeIssueList',
+            component: () => import('../components/Store-Inventory/Issue/StoreIssueList'),
+            meta:{
+                title: 'Fabric Relaxation',
             },
             props: true
         },
@@ -33,7 +152,7 @@ const router = new VueRouter({
 
 router.afterEach((to, from) => {
     Vue.nextTick( () => {
-        document.title = to.meta.title ? to.meta.title : 'MBM ERP';
+        document.title = to.meta.title ? to.meta.title+' - MBM ERP' : 'MBM ERP';
     });
 });
 

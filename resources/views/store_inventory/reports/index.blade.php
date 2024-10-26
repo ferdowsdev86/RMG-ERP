@@ -92,7 +92,7 @@
             </ul>
         </div>
         @include('inc/message')
-        <store-inventory-report :attributes="{{ json_encode($data) }}" />
+        <store-inventory-report />
 
     </div>
 </div>

@@ -252,7 +252,7 @@
                                                         </td>
 
                                                         <td class="table-warning" :class="details.consumption_status">
-                                                            <input type="number" step="any" v-model="details.consumption" class="form-control cursor-pointer" @input="changeSinConsumption(details)">
+                                                            <input type="number" step="any" :class="parseFloat(details.consumption) > parseFloat(details.bk_consumption) ? 'text-danger' : ''" v-model="details.consumption" class="form-control cursor-pointer" @input="changeSinConsumption(details)">
                                                         </td>
 
                                                         <td class="table-warning" :class="details.price_status">
@@ -442,12 +442,11 @@
                                                         <p v-else>{{ details.garments_qty }}</p>
                                                     </td>
                                                     <td class="fwb tsticky-bottom">
-                                                        <p v-if="details.total_pi_consum > details.total_book_consum" class="text-red">{{ details.consumption }}</p>
+                                                        <p v-if="parseFloat(details.consumption) > parseFloat(details.bk_consumption)" class="text-red">{{ details.consumption }}</p>
                                                         <p v-else>{{ details.consumption }}</p>
                                                     </td>
                                                     <td class="fwb tsticky-bottom">{{ details.pi_unit_price }}</td>
                                                     <td class="fwb tsticky-bottom">
-
                                                         <p >{{ details.total_pi_price }}</p>
                                                     </td>
                                                     <!-- <td class="fwb tsticky-bottom">{{ details.total_price_varia }}</td> -->
@@ -962,6 +961,7 @@
                     $.notify("The Sales Contract is Required!", 'error');
                     flag = 1;
                 }
+                let over_booking_consumption = 0;
                 let over_booking_value = 0;
                 let article_missing = 0;
                 Object.values(this.getdata.piDetails).forEach(details => {
@@ -979,6 +979,11 @@
                                 $.notify(`The order ${details.order_code} color ${item.color_name} article is required`,'error');
                             }
                         });
+                        if(parseFloat(details.consumption) > parseFloat(details.bk_consumption))
+                        {
+                            over_booking_consumption++;
+                            $.notify(`The order ${details.order_code} pi consumption ${parseFloat(details.consumption)} can't be greater then booking consumption ${parseFloat(details.bk_consumption)}!`, 'error');
+                        }
                     }else if (parseInt(details.mr_cat_item_mcat_id) === 1 && (details.depends_on === '' || parseInt(details.depends_on) === 0)){
                         if(parseFloat(details.pi_value) > parseFloat(details.bk_value))
                         {
@@ -991,19 +996,28 @@
                             $.notify(`The order ${details.order_code} article is required`,'error');
                         }
 
-
+                        if(parseFloat(details.consumption) > parseFloat(details.bk_consumption))
+                        {
+                            over_booking_consumption++;
+                            $.notify(`The order ${details.order_code} pi consumption ${parseFloat(details.consumption)} can't be greater then booking consumption ${parseFloat(details.bk_consumption)}!`, 'error');
+                        }
                     }
 
-            });
+                });
 
-            if(over_booking_value > 0)
-            {
-                flag = 1;
-            }
-            if(article_missing > 0)
-            {
-                flag = 1;
-            }
+                if(over_booking_value > 0)
+                {
+                    flag = 1;
+                }
+                if(article_missing > 0)
+                {
+                    flag = 1;
+                }
+                if(over_booking_consumption > 0)
+                {
+                    flag = 1;
+                }
+
                 if(flag === 0){
                     $('.app-loader').show();
                     this.getdata.cal_summary = this.cal_summary;

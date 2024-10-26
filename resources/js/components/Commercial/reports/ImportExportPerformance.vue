@@ -53,30 +53,53 @@
                             <table class="table table-bordered table-sm content-table" border="1" style="width:100%;margin:0 0 15px 0;">
                                 <thead>
                                     <tr class="sticky-head">
-                                        <th rowspan="2" style="font-size:10px;text-align: center;">SL No.</th>
-                                        <th rowspan="2" style="font-size:10px;text-align: center;">Export L/C No<br>Dt. & Value</th>
-                                        <th rowspan="2" style="font-size:10px;text-align: center;white-space: nowrap;">Import L/C No Dt. & Value</th>
-                                        <th rowspan="2" style="font-size:10px;text-align: center;">UD No & Date <br>Amend No & Dt<br>Qty Of Gmts As Per UD</th>
-                                        <th rowspan="2" style="font-size:10px;text-align: center;white-space: nowrap;">Qty Of R.M. <br>& Acc as per UD</th>
-                                        <th rowspan="2" style="font-size:10px;text-align: center;white-space: nowrap;">Bill Of Entry No<br> & Date</th>
-                                        <th rowspan="2" style="font-size:10px;text-align: center;white-space: nowrap;">Description (Const) <br>& Qty Of Imported<br> R.M. & Acc</th>
-                                        <th rowspan="2" style="font-size:10px;text-align: center;white-space: nowrap;">Pass Book <br>Page No (Import)</th>
-                                        <th rowspan="2" style="font-size:10px;text-align: center;white-space: nowrap;">Description (Const) <br>& Qty Of R.M. <br>& Acc use in Production</th>
-                                        <th rowspan="2" style="font-size:10px;text-align: center;white-space: nowrap;">Description & <br>Qty Of Goods Mfgd</th>
-                                        <th rowspan="2" style="font-size:10px;text-align: center;white-space: nowrap;">S.B. No & Date</th>
-                                        <th rowspan="2" style="font-size:10px;text-align: center;white-space: nowrap;">Description & <br>Qty Of Exported Goods</th>
-                                        <th rowspan="2" style="font-size:10px;text-align: center;white-space: nowrap;">Passbook Page no <br>& V (Export)</th>
-                                        <th rowspan="2" style="font-size:10px;text-align: center;white-space: nowrap;">Export Value</th>
-                                        <th rowspan="2" style="font-size:10px;text-align: center;white-space: nowrap;">Realise Value & Date</th>
-                                        <th rowspan="2" style="font-size:10px;text-align: center;white-space: nowrap;">Lien Bank Ref. No & Date</th>
-                                        <th rowspan="2" style="font-size:10px;text-align: center;white-space: nowrap;">Exp No & Date</th>
-                                        <th rowspan="2" style="font-size:10px;text-align: center;white-space: nowrap;">BL No & Date</th>
-                                        <th style="font-size:10px;text-align: center;white-space: nowrap;" colspan="2">Closing Blalance</th>
-                                        <th rowspan="2" style="font-size:10px;text-align: center;white-space: nowrap;">Our Ref #<br>Remarks</th>
+                                        <th rowspan="2" style="font-size:10px;text-align: center;border-bottom: 1px solid white;">SL No.</th>
+                                        <th rowspan="2" style="font-size:10px;text-align: center;border-bottom: 1px solid white;">Export L/C No<br>Dt. & Value</th>
+                                        <th rowspan="2" style="font-size:10px;text-align: center;border-bottom: 1px solid white;white-space: nowrap;">Import L/C No Dt. & Value</th>
+                                        <th rowspan="2" style="font-size:10px;text-align: center;border-bottom: 1px solid white;">UD No & Date <br>Amend No & Dt<br>Qty Of Gmts As Per UD</th>
+                                        <th rowspan="2" style="font-size:10px;text-align: center;border-bottom: 1px solid white;white-space: nowrap;">Qty Of R.M. <br>& Acc as per UD</th>
+                                        <th rowspan="2" style="font-size:10px;text-align: center;border-bottom: 1px solid white;white-space: nowrap;">Bill Of Entry No<br> & Date</th>
+                                        <th rowspan="2" style="font-size:10px;text-align: center;border-bottom: 1px solid white;white-space: nowrap;">Description (Const) <br>& Qty Of Imported<br> R.M. & Acc</th>
+                                        <th rowspan="2" style="font-size:10px;text-align: center;border-bottom: 1px solid white;white-space: nowrap;">Pass Book <br>Page No (Import)</th>
+                                        <th rowspan="2" style="font-size:10px;text-align: center;border-bottom: 1px solid white;white-space: nowrap;">Description (Const) <br>& Qty Of R.M. <br>& Acc use in Production</th>
+                                        <th rowspan="2" style="font-size:10px;text-align: center;border-bottom: 1px solid white;white-space: nowrap;">Description & <br>Qty Of Goods Mfgd</th>
+                                        <th rowspan="2" style="font-size:10px;text-align: center;border-bottom: 1px solid white;white-space: nowrap;">S.B. No & Date</th>
+                                        <th rowspan="2" style="font-size:10px;text-align: center;border-bottom: 1px solid white;white-space: nowrap;">Description & <br>Qty Of Exported Goods</th>
+                                        <th rowspan="2" style="font-size:10px;text-align: center;border-bottom: 1px solid white;white-space: nowrap;">Passbook Page no <br>& V (Export)</th>
+                                        <th rowspan="2" style="font-size:10px;text-align: center;border-bottom: 1px solid white;white-space: nowrap;">Export Value</th>
+                                        <th rowspan="2" style="font-size:10px;text-align: center;border-bottom: 1px solid white;white-space: nowrap;">Realise Value & Date</th>
+                                        <th rowspan="2" style="font-size:10px;text-align: center;border-bottom: 1px solid white;white-space: nowrap;">Lien Bank Ref. No & Date</th>
+                                        <th rowspan="2" style="font-size:10px;text-align: center;border-bottom: 1px solid white;white-space: nowrap;">Exp No & Date</th>
+                                        <th rowspan="2" style="font-size:10px;text-align: center;border-bottom: 1px solid white;white-space: nowrap;">BL No & Date</th>
+                                        <th style="font-size:10px;text-align: center;border-bottom: 1px solid white;white-space: nowrap;" colspan="2">Closing Blalance</th>
+                                        <th rowspan="2" style="font-size:10px;text-align: center;border-bottom: 1px solid white;white-space: nowrap;">Our Ref #<br>Remarks</th>
                                     </tr>
                                     <tr class="sticky-head2">
-                                        <th style="font-size:10px;text-align: center;white-space: nowrap;">Finished Goods</th>
-                                        <th style="font-size:10px;text-align: center;white-space: nowrap;">R.M. & Accs</th>
+                                        <th style="font-size:10px;text-align: center;border-bottom: 1px solid white;white-space: nowrap;">Finished Goods</th>
+                                        <th style="font-size:10px;text-align: center;border-bottom: 1px solid white;white-space: nowrap;">R.M. & Accs</th>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-size:9px;text-align: center;border-top: 1px solid white;"><b>&#8203;(1)</b></td>
+                                        <td style="font-size:9px;text-align: center;border-top: 1px solid white;"><b>&#8203;(2)</b></td>
+                                        <td style="font-size:9px;text-align: center;border-top: 1px solid white;"><b>&#8203;(3)</b></td>
+                                        <td style="font-size:9px;text-align: center;border-top: 1px solid white;"><b>&#8203;(4)</b></td>
+                                        <td style="font-size:9px;text-align: center;border-top: 1px solid white;"><b>&#8203;(5)</b></td>
+                                        <td style="font-size:9px;text-align: center;border-top: 1px solid white;"><b>&#8203;(6)</b></td>
+                                        <td style="font-size:9px;text-align: center;border-top: 1px solid white;"><b>&#8203;(7)</b></td>
+                                        <td style="font-size:9px;text-align: center;border-top: 1px solid white;"><b>&#8203;(8)</b></td>
+                                        <td style="font-size:9px;text-align: center;border-top: 1px solid white;"><b>&#8203;(9)</b></td>
+                                        <td style="font-size:9px;text-align: center;border-top: 1px solid white;"><b>&#8203;(10)</b></td>
+                                        <td style="font-size:9px;text-align: center;border-top: 1px solid white;"><b>&#8203;(11)</b></td>
+                                        <td style="font-size:9px;text-align: center;border-top: 1px solid white;"><b>&#8203;(12)</b></td>
+                                        <td style="font-size:9px;text-align: center;border-top: 1px solid white;"><b>&#8203;(13)</b></td>
+                                        <td style="font-size:9px;text-align: center;border-top: 1px solid white;"><b>&#8203;(14)</b></td>
+                                        <td style="font-size:9px;text-align: center;border-top: 1px solid white;"><b>&#8203;(15)</b></td>
+                                        <td style="font-size:9px;text-align: center;border-top: 1px solid white;"><b>&#8203;(16)</b></td>
+                                        <td style="font-size:9px;text-align: center;border-top: 1px solid white;"><b>&#8203;(17)</b></td>
+                                        <td style="font-size:9px;text-align: center;border-top: 1px solid white;"><b>&#8203;(18)</b></td>
+                                        <td style="font-size:9px;text-align: center;border-top: 1px solid white;"><b>&#8203;(19)</b></td>
+                                        <td style="font-size:9px;text-align: center;border-top: 1px solid white;"><b>&#8203;(20)</b></td>
+                                        <td style="font-size:9px;text-align: center;border-top: 1px solid white;"><b>&#8203;(21)</b></td>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -135,8 +158,11 @@
                                             <table class="table table-borderless table-sm last-row-border-bottom" style="width: 100%;">
                                                 <tbody>
                                                     <template v-for="(consignment,k) in file.consignments">
-                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{parseFloat(consignment.imp_qty||0) ?? null }} - YDS</td></tr>
-                                                        <tr><td></td></tr>
+                                                        <tr>
+                                                            <td style="white-space: nowrap;font-size:10px;text-align: center;">{{parseFloat(consignment.imp_qty||0) ?? null }}</td>
+                                                            <td style="font-size:10px;text-align: center;">YDS</td>
+                                                        </tr>
+                                                        <tr><td></td><td></td></tr>
                                                     </template>
                                                 </tbody>
                                             </table>
@@ -167,8 +193,8 @@
                                             <table class="table table-borderless table-sm last-row-border-bottom"  style="width: 100%;">
                                                 <tbody>
                                                     <template v-for="(invoice,k) in file.invoices">
-                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{numberFormat(invoice.qty,0) }} Pcs</td></tr>
-                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;"></td></tr>
+                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: right;">{{numberFormat(invoice.qty,0) }}</td><td style="font-size:10px;text-align: center;">Pcs</td></tr>
+                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;"></td><td></td></tr>
                                                     </template>
                                                 </tbody>
                                             </table>
@@ -187,8 +213,8 @@
                                             <table class="table table-borderless table-sm last-row-border-bottom"  style="width: 100%;">
                                                 <tbody>
                                                     <template v-for="(invoice,k) in file.invoices">
-                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">US$ {{numberFormat(invoice.value,2) }}</td></tr>
-                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;"></td></tr>
+                                                        <tr><td style="font-size:10px;text-align: center;">US$</td><td style="white-space: nowrap;font-size:10px;text-align: center;"> {{numberFormat(invoice.value,2) }}</td></tr>
+                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;"></td><td></td></tr>
                                                     </template>
                                                 </tbody>
                                             </table>
@@ -254,7 +280,8 @@
         data() {
             return {
                 base_url: window.location.origin,
-                summary:false
+                summary:false,
+                columns:21
             };
         },
         computed:{

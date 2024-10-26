@@ -251,7 +251,7 @@
                                                 <td>
                                                     <a data-toggle="tooltip" data-placement="top" title=""
                                                        data-original-title="Booking Consumption" class="number fwb">
-                                                        {{ orderDeta.total_book_consum }}
+                                                        {{ orderDeta.orderBom.depends_on === '' || orderDeta.orderBom.depends_on === '0' ? orderDeta.orderBom.total_booking_consumption : orderDeta.total_book_consum }}
                                                     </a>
                                                 </td>
                                                 <td>
@@ -299,7 +299,7 @@
 
                                                     <td class="table-warning"
                                                         :class="orderDeta.orderBom.consumption_status">
-                                                        <input type="number" step="any"
+                                                        <input type="number" step="any" :class="parseFloat(orderDeta.orderBom.total_pi_consumption) > parseFloat(orderDeta.orderBom.total_booking_consumption) ? 'text-danger' : ''"
                                                                v-model="orderDeta.orderBom.total_pi_consumption"
                                                                class="form-control cursor-pointer"
                                                                @input="changeSinConsumption(orderDeta.orderBom)">
@@ -1265,6 +1265,7 @@ export default {
                 flag = 1;
             }
 
+            let over_booking_consumption = 0;
             let over_booking_value = 0;
             let article_missing = 0;
             Object.values(this.getdata).forEach(details => {
@@ -1283,6 +1284,12 @@ export default {
                                 $.notify(`The order ${orderDeta.orderBom.order_code} color ${item.color_name} article is required`,'error');
                             }
                         });
+                        if(parseFloat(orderDeta.total_pi_consum) > parseFloat(orderDeta.total_book_consum))
+                        {
+                            over_booking_consumption++;
+                            $.notify(`The order ${orderDeta.orderBom.order_code} pi consumption ${parseFloat(orderDeta.total_pi_consum)} can't be greater then booking consumption ${parseFloat(orderDeta.total_book_consum)}!`, 'error');
+                        }
+
                     }else if (parseInt(orderDeta.orderBom.mr_material_category_mcat_id) === 1 && (orderDeta.orderBom.depends_on === '' || parseInt(orderDeta.orderBom.depends_on) === 0)){
                         if(parseFloat(orderDeta.orderBom.booking_value) > parseFloat(orderDeta.total_req_value))
                         {
@@ -1293,6 +1300,12 @@ export default {
                         {
                             article_missing++;
                             $.notify(`The order ${orderDeta.orderBom.order_code} article is required`,'error');
+                        }
+
+                        if(parseFloat(orderDeta.orderBom.total_pi_consumption) > parseFloat(orderDeta.orderBom.total_booking_consumption))
+                        {
+                            over_booking_consumption++;
+                            $.notify(`The order ${orderDeta.orderBom.order_code} pi consumption ${parseFloat(orderDeta.orderBom.total_pi_consumption)} can't be greater then booking consumption ${parseFloat(orderDeta.orderBom.total_booking_consumption)}!`, 'error');
                         }
 
 
@@ -1308,7 +1321,10 @@ export default {
             {
                 flag = 1;
             }
-
+            if(over_booking_consumption > 0)
+            {
+                flag = 1;
+            }
 
             if (flag === 0) {
                 let formData = new FormData();

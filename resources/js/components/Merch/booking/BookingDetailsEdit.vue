@@ -173,7 +173,7 @@
                                                             <input type="number" step="any" v-model="orderDeta.orderBom.booking_gatments_qty" class="form-control cursor-pointer" @input="changeSinGarmentQty(orderDeta.orderBom, orderDeta)">
                                                         </td>
                                                         <td class="table-warning" :class="orderDeta.orderBom.consumption_status">
-                                                            <input type="number" step="any" v-model="orderDeta.orderBom.total_booking_consumption" class="form-control cursor-pointer" @input="changeSinConsumption(orderDeta.orderBom, orderDeta)">
+                                                            <input type="number" step="any" :class="parseFloat(orderDeta.orderBom.total_booking_consumption) > parseFloat(orderDeta.orderBom.unit_consumption) ? 'text-danger' : ''" v-model="orderDeta.orderBom.total_booking_consumption" class="form-control cursor-pointer" @input="changeSinConsumption(orderDeta.orderBom, orderDeta)">
                                                         </td>
 
                                                         <td class="table-warning" :class="orderDeta.orderBom.price_status">
@@ -997,10 +997,11 @@
                     $.notify("The booking qty can't exceed the booking required qty!", 'error');
                     flag = 1;
                 }
+                let over_booking_consumption = 0;
                 let over_booking_value = 0;
                 let article_missing = 0;
                 Object.values(this.getdata).forEach(details => {
-                    details.orderDetails.forEach(orderDeta => {
+                    Object.values(details.orderDetails).forEach(orderDeta => {
                         if(parseInt(orderDeta.orderBom.mr_material_category_mcat_id) === 1 && (orderDeta.orderBom.depends_on !== '' && parseInt(orderDeta.orderBom.depends_on) === 1))
                         {
                             if(parseFloat(orderDeta.total_book_value) > parseFloat(orderDeta.orderBom.remaining_value))
@@ -1008,13 +1009,18 @@
                                 over_booking_value++;
                                 $.notify(`The order ${orderDeta.orderBom.order_code} booking value ${parseFloat(orderDeta.total_book_value)} can't be greater then remaining value ${parseFloat(orderDeta.orderBom.remaining_value)}!`, 'error');
                             }
-                            orderDeta.orderPo.forEach(item => {
+                            Object.values(orderDeta.orderPo).forEach(item => {
                                 if(!item.art_id)
                                 {
                                     article_missing++;
                                     $.notify(`The order ${orderDeta.orderBom.order_code} color ${item.color_name} article is required`,'error');
                                 }
                             });
+                            if(parseFloat(orderDeta.total_book_consum) > parseFloat(orderDeta.orderBom.unit_consumption))
+                            {
+                                over_booking_consumption++;
+                                $.notify(`The order ${orderDeta.orderBom.order_code} booking consumption ${parseFloat(orderDeta.total_book_consum)} can't be greater then costing consumption ${parseFloat(orderDeta.orderBom.unit_consumption)}!`, 'error');
+                            }
                         }else if (parseInt(orderDeta.orderBom.mr_material_category_mcat_id) === 1 && (orderDeta.orderBom.depends_on === '' || parseInt(orderDeta.orderBom.depends_on) === 0)){
                             if(parseFloat(orderDeta.orderBom.total_booking_value) > parseFloat(orderDeta.orderBom.remaining_value))
                             {
@@ -1025,6 +1031,11 @@
                             {
                                 article_missing++;
                                 $.notify(`The order ${orderDeta.orderBom.order_code} article is required`,'error');
+                            }
+                            if(parseFloat(orderDeta.orderBom.total_booking_consumption) > parseFloat(orderDeta.orderBom.unit_consumption))
+                            {
+                                over_booking_consumption++;
+                                $.notify(`The order ${orderDeta.orderBom.order_code} booking consumption ${parseFloat(orderDeta.orderBom.total_booking_consumption)} can't be greater then costing consumption ${parseFloat(orderDeta.orderBom.unit_consumption)}!`, 'error');
                             }
 
 
@@ -1037,6 +1048,10 @@
                     flag = 1;
                 }
                 if(article_missing > 0)
+                {
+                    flag = 1;
+                }
+                if(over_booking_consumption > 0)
                 {
                     flag = 1;
                 }

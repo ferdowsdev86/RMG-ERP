@@ -2313,7 +2313,7 @@ class BookingPiService
             $buyer = buyer_by_id();
             $supplier = supplier_by_id();
             $data['color'] = material_color_by_id();
-            $data['article'] = article_by_id();
+            $article = article_by_id();
             $data['season'] = season_by_id();
             $data['getSize'] = size_by_id();
             $getPi = $this->bookingPiRepository->getPiMasterById($id, ['id', 'pi_no', 'mr_supplier_sup_id', 'pi_date', 'pi_category', 'ship_mode', 'total_pi_value', 'total_pi_qty', 'mr_buyer_b_id', 'unit_id', 'hs_code', 'remarks', 'booking_master_id', 'contract_id', 'last_shipment_date', 'sc_amend_id']);
@@ -2322,8 +2322,12 @@ class BookingPiService
             $getPi->supplier_name = $supplier[$getPi->mr_supplier_sup_id]->sup_name??'';
             $getPi->ref_pi_id = $getPi->id;
             $getPi->ref_pi_value = $getPi->total_pi_value;
+
             $data['pi'] = $getPi;
             $data['pi_details'] = $this->piDetailsByPiId($id);
+
+
+            // dd($data['pi_details']);
             // $data['sales_contract'] = DB::table('cm_sales_contract')->select('id', 'lc_contract_no')->where('mr_buyer_b_id', $getPi->mr_buyer_b_id)->get();
             $data['sales_contract'] = DB::table('cm_sales_contract_amend as a')
                 ->select(DB::raw('max(a.id) as sc_amend_id'), 'a.cm_sales_contract_id as id', 's.lc_contract_no')
@@ -2340,8 +2344,9 @@ class BookingPiService
             $items = $this->bookingPiRepository->getOrderPoCostingList($request);
             $getItems = $this->bomItemData($items);
             $getItems = collect($getItems)->where('precost_req_qty', '>', 0);
+            // dd($getItems);
             $data['bom_items'] = collect($getItems)->SortByDesc('order_delivery_date');
-
+            $data['articles'] = collect($article)->where('mr_supplier_sup_id',$getPi->mr_supplier_sup_id)->all();
             $data['type'] = 'success';
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
@@ -2366,7 +2371,27 @@ class BookingPiService
         $zipperDetailsGroup = collect($zipperDetails)->groupBy('cm_pi_details_id', true);
         $sizeDetails = $this->bookingPiRepository->getSizeDetailsByPiId($piId);
         $sizeDetailsGroup = collect($sizeDetails)->groupBy('cm_pi_details_id', true);
-        $itemDetail = collect($details)->map(function($q)use($sizeDetailsGroup, $zipperDetailsGroup, $item, $getOrder, $color, $size){
+        $bomCostings = DB::table('mr_order_bom_costing_booking')
+        ->whereIn('id',collect($details)->pluck('mr_order_bom_costing_booking_id')->unique()->all())
+        ->selectRaw("id,REPLACE(FORMAT(consumption + (extra_percent / 100), 4), '', '.') as consumption,precost_req_qty,precost_value")
+        ->get()->keyBy('id');
+
+        $piData = DB::table('cm_pi_details as cpd')
+        ->join('cm_pi_master as cpm','cpd.pi_id','cpm.id')
+        ->whereIn('cpd.mr_order_bom_costing_booking_id',collect($details)->pluck('mr_order_bom_costing_booking_id')->unique()->all())
+        ->where('cpm.id','<>',$piId)
+        ->selectRaw("cpm.booking_master_id,cpm.id,cpd.mr_order_bom_costing_booking_id as bom_id,cpd.order_id,cpd.bom_type,cpd.mr_cat_item_mcat_id as item_id,cpd.pi_value as value,cpm.ref_pi_id,
+        CONCAT_WS('_',cpd.mr_order_bom_costing_booking_id,cpd.order_id,cpd.bom_type,cpd.mr_cat_item_mcat_id) as group_key")
+        ->get();
+
+        $regularPi = collect($piData)->whereNull('ref_pi_id');
+        $revisionPi = collect($piData)->whereNotNull('ref_pi_id');
+        $regularPi = collect($regularPi)->whereNotIn('id',collect($revisionPi)->pluck('ref_pi_id')->unique()->all());
+        $previous_value      =  collect($regularPi)->merge($revisionPi)->groupBy('group_key')->map(function($q){
+            return collect($q)->sum('value');
+        });
+
+        $itemDetail = collect($details)->map(function($q)use($sizeDetailsGroup, $zipperDetailsGroup, $item, $getOrder, $color, $size,$bomCostings,$previous_value){
             $q->item_name = $item[$q->mr_cat_item_id]->item_name;
             $q->order_code = $getOrder[$q->order_id];
             if($q->mr_cat_item_id == 26){
@@ -2380,10 +2405,16 @@ class BookingPiService
                 });
             }
             $q->color_name = $color[$q->clr_id]->clr_name??'';
+            $q->cost_consumption = isset($bomCostings[$q->mr_order_bom_costing_booking_id]) ? $bomCostings[$q->mr_order_bom_costing_booking_id]->consumption : 0;
+            $q->precost_req_qty = isset($bomCostings[$q->mr_order_bom_costing_booking_id]) ? $bomCostings[$q->mr_order_bom_costing_booking_id]->precost_req_qty : 0;
+            $q->precost_value = isset($bomCostings[$q->mr_order_bom_costing_booking_id]) ? $bomCostings[$q->mr_order_bom_costing_booking_id]->precost_value : 0;
+            $q->previous_value = isset($previous_value[$q->mr_order_bom_costing_booking_id.'_'.$q->order_id.'_'.$q->bom_type.'_'.$q->mr_cat_item_mcat_id]) ? $previous_value[$q->mr_order_bom_costing_booking_id.'_'.$q->order_id.'_'.$q->bom_type.'_'.$q->mr_cat_item_mcat_id] : 0;
+            $q->remaining_value = ($q->precost_value - $q->previous_value) > 0 ? ($q->precost_value - $q->previous_value) : 0;
             // $q->clr_name = $q->color_name;
             unset($q->currency, $q->delivery_date, $q->pi_revision_price, $q->pi_revision_value, $q->ud_status);
             return $q;
         })->sortBy('mr_cat_item_id')->keyBy('mr_order_bom_costing_booking_id')->toArray();
+
         return $this->itemCategoryWiseSummary($itemDetail);
     }
 
@@ -2748,6 +2779,7 @@ class BookingPiService
         DB::beginTransaction();
         try {
             $res = json_decode($request->res);
+
             $pi = $res->pi;
             $pi_details = $res->pi_details;
             if(isset($pi->pi_no)){
@@ -2777,7 +2809,8 @@ class BookingPiService
                 return response()->json($result);
             }
             $pi_master = collect($pi)->only([
-                'pi_no', 'mr_supplier_sup_id', 'pi_date', 'pi_category', 'ship_mode', 'mr_buyer_b_id', 'unit_id', 'hs_code', 'remarks', 'contract_id', 'last_shipment_date', 'ref_pi_id', 'ref_pi_value'
+                'pi_no', 'mr_supplier_sup_id', 'pi_date', 'pi_category', 'ship_mode', 'mr_buyer_b_id', 'unit_id', 'hs_code',
+                 'remarks', 'contract_id', 'last_shipment_date', 'ref_pi_id', 'ref_pi_value','cancel_status'
             ])->merge([
                 'total_pi_qty' => $res->qty,
                 'total_pi_value' => $res->value,
@@ -2871,6 +2904,7 @@ class BookingPiService
                                     'booking_id' => $id,
                                     'po_id' => $po->po_id,
                                     'crl_id' => $po->clr_id,
+                                    'art_id' => isset($po->art_id) ? $po->art_id : null,
                                     'unit_consumption' => $po->bk_unit_consumption,
                                     'qty' => $po->bk_qty,
                                     'garment_qty' => $po->garment_qty,
@@ -2884,6 +2918,7 @@ class BookingPiService
                                     'garment_qty' => $po->garment_qty,
                                     'po_id' => $po->po_id,
                                     'clr_id' => $po->clr_id,
+                                    'art_id' => isset($po->art_id) ? $po->art_id : null,
                                     'bk_unit_consumption' => $po->bk_unit_consumption,
                                     'pi_unit_consumption' => $po->pi_unit_consumption,
                                     'bk_unit_price' =>  $po->bk_unit_price,

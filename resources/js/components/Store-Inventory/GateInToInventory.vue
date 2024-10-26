@@ -520,9 +520,9 @@
                                             </td>
                                             <td style="text-align: center; font-size: 14px; font-weight: 600; text-transform:capitalize">
                                                 {{ tab_active }} Yds: 
-                                                <b v-if="tab_active == 'inventory'">{{ roll_info.fields.inventory_qty }}</b>
-                                                <b v-else-if="tab_active == 'stock'">{{ roll_info.fields.stock_qty }}</b>
-                                                <b v-else-if="tab_active == 'leftover'">{{ roll_info.fields.leftover }}</b>
+                                                <b v-if="tab_active == 'inventory'">{{ numberFormat(roll_info.fields.inventory_qty, 2, '.', ',') }}</b>
+                                                <b v-else-if="tab_active == 'stock'">{{ numberFormat(roll_info.fields.stock_qty, 2, '.', ',') }}</b>
+                                                <b v-else-if="tab_active == 'leftover'">{{ numberFormat(roll_info.fields.leftover, 2, '.', ',') }}</b>
                                             </td>
                                           </tr>
                                         </table>
@@ -569,10 +569,11 @@
                                                             </td>
                                                             
                                                             <td v-if="typeof roll_info.summary[tab_active] != 'undefined'" class="text-left fwb">
-                                                                {{ roll_info.summary[tab_active].total_qty }}
+                                                                {{ numberFormat(roll_info.summary[tab_active].total_qty, 2, '.', ',') }}
                                                             </td>
                                                             <td v-if="typeof roll_info.summary[tab_active] != 'undefined'" class="text-left fwb">
-                                                                {{ roll_info.summary[tab_active].total_remaining_qty }}
+                                                                {{ numberFormat(roll_info.summary[tab_active].total_remaining_qty, 2, '.', ',') }}
+                                                                <button v-if="syncable" class="btn btn-sm btn-success" @click="syncTotal(tab_active)"><i class="las la-sync"></i> Sync</button>
                                                             </td>
                                                         </tr>
                                                         <tr v-for="(roll, k) in roll_info.data[tab_active]">
@@ -896,6 +897,30 @@
                 let rolls = this.fixableData.inv_raw.filter(inv => inv.checked);
                 
                 return rolls.length > 0;
+            },
+            syncable() {
+                if (this.tab_active == 'inventory') {
+                    // console.log(Object.values(this.roll_info.data['inventory']));
+                    return this.viewType == 'edit' && this.roll_info.fields.inventory_qty != Object.values(this.roll_info.data['inventory']).reduce(
+                    (a, b) => a + parseFloat(b.remaining_qty),
+                    0,
+                    )
+                }
+                if (this.tab_active == 'stock') {
+                    // console.log(Object.values(this.roll_info.data['stock']));
+                    return this.viewType == 'edit' && this.roll_info.fields.stock_qty != Object.values(this.roll_info.data['stock']).reduce(
+                    (a, b) => a + parseFloat(b.remaining_qty),
+                    0,
+                    )
+                }
+                if (this.tab_active == 'leftover') {
+                    // console.log(Object.values(this.roll_info.data['leftover']));
+                    return this.viewType == 'edit' && this.roll_info.fields.leftover != Object.values(this.roll_info.data['leftover']).reduce(
+                    (a, b) => a + parseFloat(b.remaining_qty),
+                    0,
+                    )
+                }
+                return false;
             }
         },
         created() {
@@ -906,6 +931,38 @@
             }
         },
         methods: {
+            async syncTotal(stockType) {
+                // console.log(activeTab);
+                // console.log({'stock_type': stockType, 'stock_id': this.roll_info.fields.stock_id, 'rolls': this.roll_info.data[stockType]})
+
+                let concent = confirm("Are you sure you want to update the " + stockType + " qty?");
+
+                if (concent) {
+                    await http.patch('/store_inventory/sync-total', {'stock_type': stockType, 'stock_id': this.roll_info.fields.stock_id, 'rolls': this.roll_info.data[stockType]})
+                        .then(res => {
+                            if (res.status == 200) {
+                                $.notify(res.data.message, res.data.status);
+
+                                if (stockType == 'inventory') {
+                                    this.roll_info.fields.inventory_qty = res.data.total
+                                }
+                                if (stockType == 'stock') {
+                                    this.roll_info.fields.stock_qty = res.data.total
+                                }
+                                if (stockType == 'leftover') {
+                                    this.roll_info.fields.leftover = res.data.total
+                                }
+                            }
+                        })
+                        .catch(err => {
+                            // if (err && err.response && err.response.data && err.response.data.message) {
+                            //     $.notify(err.response.data.message, err.response.data.status);
+                            // }
+                            console.log(err)
+                        })
+                }
+                
+            },
             incompleteToggle() {
                 this.toggling(this.fields.has_incomplete, 19);
             },

@@ -1522,7 +1522,11 @@ class GateIn2InventoryController extends Controller
         try {
             $stData = $request->data;
             $fields = $request->fields;
-            // dd($fields);
+            $color = DB::table("mr_material_color")->where('clr_id', $fields['clr_id'])->first();
+            if (is_null($color)) {
+                throw new UserDisplayableException("Color not found!");
+            }
+            
             $newRolls = [];
 
             foreach ($stData as $key => $value) {
@@ -1532,20 +1536,21 @@ class GateIn2InventoryController extends Controller
                     'leftover' => 'leftover'
                 ];
 
-                if (isset($qtyFieldMapping[$key])) {
-                    $totalQty = collect($value)->sum('remaining_qty') ?? 0;
-                    $expectedQty = $fields[$qtyFieldMapping[$key]];
-                    if ($totalQty != $expectedQty) {
-                        return response()->json(['message' => ucfirst($key) . ' Qty and Roll remaining Qty do not match!']);
-                    }
-                }
+                // if (isset($qtyFieldMapping[$key])) {
+                //     $totalQty = collect($value)->sum('remaining_qty') ?? 0;
+                //     $expectedQty = $fields[$qtyFieldMapping[$key]];
+                //     if ($totalQty != $expectedQty) {
+                //         return response()->json(['message' => ucfirst($key) . ' Qty and Roll remaining Qty do not match!']);
+                //     }
+                // }
                 $nwRoll = collect($value)->whereNull('id')->pluck('roll')->unique()->toArray();
                 if(count($nwRoll) > 0){
                     $newRolls = array_filter(array_merge($newRolls, $nwRoll));
                 }
             }
+   
             if(count($newRolls) > 0){
-                $checkRollExsist = DB::table('mbm_store_inventory.st_inspection_fabric')
+                $checkRollExsist = DB::table('mbm_store_inventory.fabric_color_rolls')
                     ->whereIn('roll_no', $newRolls)
                     ->pluck('roll_no')
                     ->toArray();
@@ -1565,7 +1570,7 @@ class GateIn2InventoryController extends Controller
             }
             
             if(count($fabIds) > 0){
-                $getFabIns = DB::table('mbm_store_inventory.st_inspection_fabric')
+                $getFabIns = DB::table('mbm_store_inventory.fabric_color_rolls')
                 ->select('id', 'shrinkage_group', 'shade', 'act_width')
                 ->whereIn('id', $fabIds)
                 ->get()
@@ -1596,30 +1601,118 @@ class GateIn2InventoryController extends Controller
                     $insFab = $getFabIns[$value['fab_id']] ?? null;
 
                     if (is_null($value['fab_id']) || is_null($insFab)) {
+                        // insert gate in
+                        // DB::enableQueryLog();
+                        $alreadySimilarRoll = DB::table("mbm_store_inventory.fabric_color_rolls")->select('gi_id', 'fc_id', 'inspection_result_id')
+                            ->where('aw_clr_id', $fields['clr_id'])
+                            ->where('stl_id', $fields['style_id'])
+                            ->where('order_id', $fields['order_id'])
+                            ->where('art_id', $fields['art_id'])
+                            ->where('unit_id', $fields['unit_id'])
+                            ->first();
+                            
+                        if ($alreadySimilarRoll) {
+                            $giId = $alreadySimilarRoll->gi_id;
+                            $fcId = $alreadySimilarRoll->fc_id;
+                            $inspectionResultId = $alreadySimilarRoll->inspection_result_id;
+                        } else {
+                            // insert gate in
+                            $invoice = 'manual-'.substr(number_format(time() * rand(), 0, '', ''), 0, 3);
+                            $giId =DB::table('mbm_store_inventory.gate_in')->insertGetId([
+                                'import_master_id' => null,
+                                'gate_in_code' => date('ymdHis') . substr(number_format(time() * rand(), 0, '', ''), 0, 3),
+                                'challan_no' => $invoice,
+                                'mr_cat_id' => 1, 
+                                'mr_supplier_id' => $fields['sup_id'],
+                                'mr_buyer_b_id' => $fields['buyer_id'],
+                                'mr_style_stl_id' => $fields['style_id'], 
+                                'unit_id' => $fields['unit_id'],
+                                'pi_id' => null,
+                                'package' => 1,
+                                'pkg_uom_id' => 14,
+                                'inv_no' => $invoice,
+                                'inv_date' => Carbon::now()->format('Y-m-d'),
+                                'delivery' => Carbon::now()->addMonths(3),
+                                'receive_date' => Carbon::now()->format('Y-m-d'),
+                                'received_by' => auth()->user()->id,
+                                'status' => 2,
+                                'created_at' => Carbon::now(),
+                                'updated_at' => Carbon::now(),
+                                'direct_status' => 0,
+                                'd_gate_in_master_id' => null,
+                                'gi_type' => 2,
+                                'grn_status' => 0,
+                                'package_status' => 2,
+                                'send_status' => null,
+                                'receive_status' => null,
+                                'shrinkage_sheet' => 1,
+                                'receiver_unit_id' => $fields['unit_id'],
+                                'ref_gi_id' => null,
+                                'packing_status' => 2,
+                                'color_source' => 2,
+                                'transfer_history' => null
+                            ]);
+
+                            // insert fabric colors
+                            $fcId = DB::table('mbm_store_inventory.fabric_colors')->insertGetId([
+                                'gi_id' => $giId,
+                                'art_id' => $fields['art_id'],
+                                'pm_clr_id' => $fields['clr_id'],
+                                'pm_clr_name' => $color->clr_name,
+                                'pm_clr_addt_name' => $color->clr_addt_name,
+                                'pm_clr_code' => 0,
+                                'total_roll' => 1,
+                                'total_inv_yds' => $value['qty'],
+                                'total_inv_mtr' => (float)$value['qty'] * 0.9144,
+                                'created_by' => auth()->user()->id,
+                                'updated_by' => null,
+                                'created_at' => Carbon::now(),
+                                'updated_at' => Carbon::now(),
+                                'order_color' => null
+                            ]);
+                            // insert inspection result
+                            $inspectionResultId = DB::table('mbm_store_inventory.inspection_results')->insertGetId([
+                                'gi_id' => $giId,
+                                'unit_id' => $fields['unit_id'],
+                                'art_id' => $fields['art_id'],
+                                'clr_id' => $fields['clr_id'],
+                                'fp_passed' => false,
+                                'weight_passed' => NULL,
+                                'subsidiary_passed' => NULL,
+                                'binable' => 1, 
+                                'created_by' => auth()->user()->id,
+                                'created_at' => Carbon::now(),
+                                'updated_at' => NULL,
+                                'notes' => NULL,
+                                'fp_passed_by' => NULL,
+                                'fp_passed_date' => NULL,
+                            ]);
+                        }
+                        
                         $fabInsert[] = [
+                            'gi_id' => $giId,
+                            'fc_id' => $fcId,
                             'roll_no' => $value['roll'],
                             'sup_roll_no' => $value['sup_roll_no'],
-                            'status' => 1,
+                            'roll_no_year_month' => Carbon::now()->format('ym'),
                             'shrinkage_group' => $value['shrinkage_group'],
                             'shade' => $value['shade'],
                             'act_width' => $value['width'],
                             'lot_no' => $value['lot_no'],
                             'act_yds' => $value['qty'],
-                            'result' => 1,
-                            'clr_id' => $fields['clr_id'],
-                            'clr_group_id' => $fields['clr_id'],
-                            'after_clr_id' => $fields['clr_id'],
-                            'after_clr_group_id' => $fields['clr_id'],
-                            'after_clr_group_name' => $fields['color'],
-                            'clr_name' => $fields['color'],
+                            'inv_yds' => $value['qty'],
+                            'inv_mtr' => (float)$value['qty'] * 0.9144,
+                            'total_point' => 0,
+                            'aw_clr_id' => $fields['clr_id'],
+                            'aw_clr_name' => $color->clr_name,
+                            'aw_clr_addt_name' => $color->clr_addt_name,
                             'stl_id' => $fields['style_id'],
                             'order_id' => $fields['order_id'],
                             'art_id' => $fields['art_id'],
                             'unit_id' => $fields['unit_id'],
                             'binable' => 1,
                             'gi_child_id' => 0,
-                            'inspection_id' => 0,
-                            'st_inspection_result_id' => 1,
+                            'inspection_result_id' => $inspectionResultId,
                             'created_by' => auth()->user()->id,
                         ];
                     } else {
@@ -1697,7 +1790,8 @@ class GateIn2InventoryController extends Controller
             if(count($fabInsert) > 0){
                 $chunkFabInsert = collect($fabInsert)->chunk(70);
                 foreach ($chunkFabInsert as $key => $n) {
-                    DB::table('mbm_store_inventory.st_inspection_fabric')->insertOrIgnore(collect($n)->toArray());
+                    // dd($n);
+                    DB::table('mbm_store_inventory.fabric_color_rolls')->insertOrIgnore(collect($n)->toArray());
                 }
             }
             // update inspection
@@ -1705,7 +1799,7 @@ class GateIn2InventoryController extends Controller
                 $chunkedFabUpdate = array_chunk($fabUpdate, 100);
                 foreach ($chunkedFabUpdate as $key => $update) {
                     (new QueryExtra)
-                    ->table('mbm_store_inventory.st_inspection_fabric')
+                    ->table('mbm_store_inventory.fabric_color_rolls')
                     ->whereKey('id')
                     ->bulkup($update);
                 }
@@ -1714,6 +1808,7 @@ class GateIn2InventoryController extends Controller
             if(count($invInsert) > 0){
                 $chunkInvInsert = collect($invInsert)->chunk(70);
                 foreach ($chunkInvInsert as $key => $n) {
+                    // dd($n);
                     DB::table('mbm_store_inventory.st_inventory')->insertOrIgnore(collect($n)->toArray());
                 }
             }
@@ -1774,6 +1869,85 @@ class GateIn2InventoryController extends Controller
             DB::rollback();
 
             return response()->json(['message' => $exception->getMessage()], 400);
+        }
+    }
+
+    public function syncTotal(Request $request)
+    {
+        // dd($request->all());
+        DB::beginTransaction();
+        try {
+            if (!$request->has('stock_type')) {
+                throw new UserDisplayableException('Stock type required');
+            }
+
+            if (!$request->has('stock_id')) {
+                throw new UserDisplayableException('Stock information required');
+            }
+
+            if (!$request->has('rolls') || gettype($request->rolls) != 'array' || count($request->rolls) == 0) {
+                throw new UserDisplayableException('Roll information required');
+            }
+
+            $newStock = collect($request->rolls)->sum('remaining_qty');
+
+            $stock = DB::table('mbm_store_inventory.st_stocks')->where('id', $request->stock_id)->first();
+
+            $data = [];
+            if ($request->stock_type == 'inventory') {
+                if ((float)$stock->qty != (float)$newStock) {
+                    $data = [
+                        'qty' => $newStock,
+                    ];
+                } else {
+                    throw new UserDisplayableException("Nothing to update.");
+                }
+            }
+            if ($request->stock_type == 'stock') {
+                if ((float)$stock->stock != (float)$newStock) {
+                    $data = [
+                        'stock' => $newStock,
+                    ];
+                } else {
+                    throw new UserDisplayableException("Nothing to update.");
+                }
+            }
+            if ($request->stock_type == 'leftover') {
+                if ((float)$stock->leftover_qty != (float)$newStock) {
+                    $data = [
+                        'leftover_qty' => $newStock,
+                    ];
+                } else {
+                    throw new UserDisplayableException("Nothing to update.");
+                }
+            }
+            
+            if (count($data) == 0) {
+                throw new UserDisplayableException('Wrong stock type.');
+            }
+
+            // log activity
+            DB::table('activity_log')->insert([
+                'log_name' => 'store',
+                'description' => 'update ' . $request->stock_type,
+                'subject_type' => 'App\\Models\\StoreInventory\\StStocks',
+                'subject_id' => $request->stock_id,
+                'causer_type' => 'App\\User',
+                'causer_id' => auth()->user()->id,
+                'properties' => json_encode(['prev' => $stock, 'new' => $data]),
+                'created_at' => Carbon::now(),
+                'updated_at' => Carbon::now(),
+            ]);
+
+            DB::table('mbm_store_inventory.st_stocks')->where('id', $request->stock_id)->update($data);
+
+            DB::commit();
+
+            return response()->json(['message' => $request->stock_type . ' updated!', 'status' => 'success', 'total' => $newStock], 200);
+        } catch (Exception $exception) {
+            DB::rollBack();
+
+            return response()->json(['message' => $exception->getMessage(), 'status' => 'error'], 400);
         }
     }
 }

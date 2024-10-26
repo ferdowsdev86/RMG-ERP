@@ -100,7 +100,6 @@
                     :buyer_list="{{ json_encode($buyer_list) }}"
                     :suppliers="{{ json_encode($suppliers) }}"
                     :shipmode="{{ json_encode($shipmode) }}"
-                    :import_child_info="{{ json_encode($import_child_info) }}"
                     :send_to_commercial_or_store="{{ json_encode($send_to_commercial_or_store) }}"
                     :new_pi="{{ json_encode($new_pi) }}"
                     :edit_pi="{{ json_encode($edit_pi) }}"
@@ -112,7 +111,6 @@
                     :edit_block_pi="{{ json_encode($edit_block_pi) }}"
                     :users="{{ json_encode($users) }}"
                     :user_id="{{ json_encode($user_id) }}"
-                    :tt_approval="{{ json_encode($tt_approval) }}"
                 />
             </div><!-- /.Widget Body -->
         </div><!-- /.row -->

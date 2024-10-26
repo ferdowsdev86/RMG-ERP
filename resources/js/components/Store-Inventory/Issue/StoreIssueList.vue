@@ -17,7 +17,7 @@
 <script>
 import DataTable from '../../DataTable.vue';
 export default {
-    name: "poList",
+    name: "ErpIssueList",
     components: {
         DataTable
     },
@@ -76,6 +76,15 @@ export default {
                     isVisible: true,
                     isFilter: true,
                     orderable: true,
+                    textAlign: 'center'
+                },
+                {
+                    title: "Color Name",
+                    type: "text",
+                    key: "clr_addt_name",
+                    isVisible: true,
+                    // isFilter: true,
+                    // orderable: true,
                     textAlign: 'center'
                 },
                 {

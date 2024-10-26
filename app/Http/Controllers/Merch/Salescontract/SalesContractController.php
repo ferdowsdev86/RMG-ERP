@@ -3016,7 +3016,6 @@ class SalesContractController extends Controller
                 ->where("cm_sales_contract_amend_id", $first_amend_id)
                 ->where("order_type",'!=', 2)
                 ->get();
-
             $po_list = array_column($sales_order_info->toArray(), "po_info");
             $po_info = [];
             foreach ($po_list as $key => $po) {
@@ -3556,7 +3555,7 @@ class SalesContractController extends Controller
         }
 
         $amendment_condition_levis = "";
-        if ($sales->mr_buyer_b_id == 68) {
+        if ($sales->mr_buyer_b_id == 68 || $sales->mr_buyer_b_id == 167) {
             $total_qty = $sales->total_qty;
             $total_value = $sales->total_value;
             // dd($amend->toArray());
@@ -3753,6 +3752,37 @@ class SalesContractController extends Controller
         {
             $colorList = collect(material_color_by_id())->pluck('clr_name','clr_id');
             $pdf = PDF::loadView("merch.salescontract.report-pdf-piazza",compact("sales", "sales_order", "colorList"));
+            return $pdf->stream("sales-contract-" . $sales->lc_contract_no . ".pdf" );
+        } elseif ($sales->mr_buyer->b_id == 167) {
+            $last_item = $sales_order[count($sales_order) - 1] ?? [];
+            $po_ex_fty = null;
+            $po_info = json_decode($last_item->po_info, true);
+            $po_info_values = array_values($po_info);
+            $po_info_object = [];
+            if (!empty($po_info_values)) {
+                $po_info_object = $po_info_values[0];
+            }
+            $last_po_ex_fty = $po_info_object['po_ex_fty'] ?? null;
+            if(!empty($last_po_ex_fty)){
+                $sales->last_po_ex_fty = $last_po_ex_fty;
+            };
+
+            $hs_code_string = null;
+            if (!empty($sales->hs_code)) {
+                $hs_code_string = trim($sales->hs_code, '[]');
+                $hs_code_array = explode(',', $hs_code_string);
+    
+                $hs_code_array = array_map(function($item) {
+                    return intval(trim($item, '"'));
+                }, $hs_code_array);
+
+                $hs_query = DB::table("mbmcomm.garment_hs_code")->whereIn("id", $hs_code_array)->get()->pluck('hs_code')->toArray();
+                $hs_code_string = implode(', ', $hs_query);
+                $sales->hs_code_string = $hs_code_string;
+            }
+            $colorList = collect(material_color_by_id())->pluck('clr_name','clr_id');
+            $pdf = PDF::loadView("merch.salescontract.report-pdf-quetico",compact("sales", "sales_order", "colorList"));
+            // return view("merch.salescontract.report-pdf-quetico",compact("sales", "sales_order", "colorList"));
             return $pdf->stream("sales-contract-" . $sales->lc_contract_no . ".pdf" );
         }
         else

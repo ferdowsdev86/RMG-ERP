@@ -275,6 +275,9 @@
                 data: data, 
                 success: function(response)
                 {
+                    if(response.back){
+                        return window.location = response.back;
+                    }
                     $('#approval-form').html(response.view);
                     $('.app-loader').hide();
                 }

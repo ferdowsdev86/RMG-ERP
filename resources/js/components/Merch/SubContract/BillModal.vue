@@ -106,8 +106,8 @@
                                             <th class="text-center">Order Qty</th>
                                             <th class="text-center">Rcvd. Qty</th>
                                             <th class="text-center">CM</th>
-                                            <th class="text-center">Value ($)</th>
-                                            <th class="text-center">Bill Value ($)</th>
+                                            <th class="text-center">Value</th>
+                                            <th class="text-center">Bill Value</th>
                                         </tr>
                                     </thead>
                                     <tbody>

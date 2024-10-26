@@ -124,14 +124,14 @@
                                                         <label for="order-no">Order No</label>
                                                     </div>
                                                 </div>
-                                                <div class='col-xs-12 col-sm-2 pr-0' v-if="details.depends_on === '0' && details.depends_on === '1'">
+                                                <div class='col-xs-12 col-sm-2 pr-0' >
                                                     <div class="form-group has-float-label">
                                                         <input type="text" class="form-control" id="item-name" :value="details.item_name" placeholder="Item Name" readonly>
                                                         <label for="item-name">Item Name</label>
                                                     </div>
                                                 </div>
 
-                                                <div class='col-sm-4 pr-0'>
+                                                <div class='col-sm-4 pr-0' v-if="details.depends_on === '0' && details.depends_on === '1'">
                                                     <div class="form-group has-float-label">
                                                         <input type="text" class="form-control" id="article" :value="details.article_name" placeholder="Article" readonly>
                                                         <label for="article">Article </label>

@@ -26,6 +26,9 @@ use Carbon\Carbon;
 use Collective\Html\HtmlFacade;
 use DB,Response,DataTables,Validator, Cache;
 use Illuminate\Http\Request;
+use App\Models\BillTracking\BillReceive;
+use App\Models\BillTracking\BillReceiveHistory;
+use App\Models\PmsModels\Accounts\CostCentre;
 
 class MaternityPaymentController extends Controller
 {
@@ -306,8 +309,47 @@ class MaternityPaymentController extends Controller
 					$payment = MaternityPayment::where('hr_maternity_leave_id', $leave->id)->first();
 					$salary_history  =  json_decode($payment->salary_history??'');
 					$benefits  = json_decode($payment->salary??'');
+					
+					//process 2nd payment
+					$pd = request()->has('pd') ? request()->pd : '';
+					$pt = request()->has('pt') ? request()->pt : '';
+					if($pt && $pt == 2 && $pd){
+						if($payment->bill_receive_id1){
+							$first_bill_info = BillReceive::find($payment->bill_receive_id1);
+							$billReceive = [
+								'code' => 'BL'.date('ymdHis'),
+								'invoice_no' => date('ymd'). rand(1000, 9999),
+								'bill_receive_type' => 73,
+								'department_id' => $first_bill_info->department_id,
+								'amount' => $payment->second_payment,
+								'remarks' => 'Maternity Leave Payment - 2',
+								'currency' => 2,
+								'cost_center' => $first_bill_info->cost_center,
+								'unit_id' => $first_bill_info->unit_id,
+								'supplier_type' => '',
+								'supplier_name' => $first_bill_info->supplier_name,
+								'bill_of_date' => date('Y-m-d'),
+								'created_by' => auth()->user()->id,
+								'author_id' => auth()->user()->id,
+								'tt_rtgs' => 1,
+								'is_draft' => 2
+							];
 
+							$result = BillReceive::create($billReceive);
+							$payment->bill_receive_id2 = $result->id;
+							$payment->save();
+							BillReceiveHistory::create([
+								'bill_recieve_id' => $result->id,
+								'status' => 0,
+								'receive_status' => 0,
+								'comment' => 'New Bill Created',
+								'date' => date('Y-m-d'),
+								'created_by' => auth()->user()->id
+							]);	
 
+							return redirect('hr/operation/maternity-leave/'.$leave->id);
+						}							
+					}					
 
 					$view = view('hr.operation.maternity.payment_slip', compact('leave','employee','payment','salary_history','benefits'))->render();
 				}
@@ -543,11 +585,12 @@ class MaternityPaymentController extends Controller
 	public function approve(Request $request)
 	{
 		$leave = MaternityLeave::with('medical','medical.record')->findOrFail($request->hr_maternity_leave_id);
+		//dd($leave);
 		$view = '';
 		DB::beginTransaction();
 		try{
 			if($leave->status == 'Processing'){
-				$employee = get_employee_by_id($leave->associate_id);
+				$employee = get_employee_by_id($leave->associate_id);				
 				$employeeHistory = $this->maternityRepository->getCurrentEmployeeInformationStructure($employee);
 				$leave->leave_from = $request->leave_from;
 				$leave->leave_to = $request->leave_to;
@@ -637,6 +680,43 @@ class MaternityPaymentController extends Controller
 		            }else{
 		                $leave->update(['complete_status' => 1]);
 		            }
+
+					$payment = MaternityPayment::where('hr_maternity_leave_id', $request->hr_maternity_leave_id)->first();
+					$cost_center = CostCentre::where([
+						'hr_unit_id' => $employee->as_unit_id, 
+						'hr_department_id' => $employee->as_department_id
+					])->first();
+					$billReceive = [
+						'code' => 'BL'.date('ymdHis'),
+						'invoice_no' => date('ymd'). rand(1000, 9999),
+						'bill_receive_type' => 73,
+						'department_id' => $employee->as_department_id,
+						'amount' => $payment->first_payment,
+						'remarks' => 'Maternity Leave Payment - 1',
+						'currency' => 2,
+						'cost_center' => $cost_center ? $cost_center->id : null,
+						'unit_id' => $employee->as_unit_id,
+						'supplier_type' => '',
+						'supplier_name' => $employee->as_name.' - '.$employee->associate_id,
+						'bill_of_date' => date('Y-m-d'),
+						'created_by' => auth()->user()->id,
+						'author_id' => auth()->user()->id,
+						'tt_rtgs' => 1,
+						'is_draft' => 2
+					];
+
+					$result = BillReceive::create($billReceive);
+					$payment->bill_receive_id1 = $result->id;
+					$payment->save();
+					BillReceiveHistory::create([
+						'bill_recieve_id' => $result->id,
+						'status' => 0,
+						'receive_status' => 0,
+						'comment' => 'New Bill Created',
+						'date' => date('Y-m-d'),
+						'created_by' => auth()->user()->id
+					]);
+
 		            Cache::forget('maternity_approval_count');
 					DB::commit();
 
@@ -647,13 +727,12 @@ class MaternityPaymentController extends Controller
 	                );
 					if($processPartialSalary->status == 1){
 						$salary = $processPartialSalary->salary;
-						$view .= view('hr.common.partial_salary_sheet', compact('salary','employee'))->render();
+						$view .= view('hr.common.partial_salary_sheet', compact('salary','employee', 'payment'))->render();
 					}
-
-				}
-				
+				}				
 			}
-			return response(['view' => $view]);
+			
+			return response(['view' => $view, 'back' => url('hr/operation/maternity-leave', $request->hr_maternity_leave_id)]);
 		}catch(\Exception $e){
 			DB::rollback();
 			// dd($e);

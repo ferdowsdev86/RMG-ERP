@@ -314,8 +314,8 @@
                                         <small v-if="errors.supplier_id" class="text-danger">{{ errors.supplier_id[0] }}</small>
                                     </div>
                                 </div>
-                                <div class="col mb-3" v-if="fields.type && fields.type === 2">
-                                    <div class="form-group has-float-label has-required">
+                                <div class="col mb-3 d-none" v-if="fields.type && fields.type === 2">
+                                    <div class="form-group has-float-label"><!-- has-required -->
                                         <v-select v-model="fields.hr_line_id" :options="Object.values(attributes.unit_wise_lines).filter(item => parseInt(item.hr_line_unit_id) === parseInt(fields.unit_id))"
                                             label="hr_line_name" :reduce="(line) => line.hr_line_id" id="line_ids"
                                             placeholder="Select Please">
@@ -369,7 +369,7 @@
                                                 <th class="text-center">Delivery Date</th>
                                                 <th class="text-center">Quantity</th>
                                                 <th class="text-center" style="width:100px;">CM</th>
-                                                <th class="text-center">Value ($)</th>
+                                                <th class="text-center">Value</th>
                                                 <th class="text-center"><button class="btn btn-danger btn-sm" @click="removeAllOrder()" title="Remove All"><i class="fa fa-trash"></i></button></th>
                                             </tr>
                                         </thead>
@@ -642,7 +642,7 @@ export default {
                         textAlign:'right'
                     },
                     {
-                        title: "Total Value ($)",
+                        title: "Total Value",
                         type: "text",
                         key: "total_value",
                         isVisible: true,
@@ -942,16 +942,17 @@ export default {
             {
                 flag = true;
                 $.notify('Type is required','error');
-            }else{
-                if(this.fields.type === 2)
-                {
-                    if(!this.fields.hr_line_id)
-                    {
-                        flag = true;
-                        $.notify('Line is required','error');
-                    }
-                }
             }
+            //else{
+            //     if(this.fields.type === 2)
+            //     {
+            //         if(!this.fields.hr_line_id)
+            //         {
+            //             flag = true;
+            //             $.notify('Line is required','error');
+            //         }
+            //     }
+            // }
             if(!this.fields.contract_date)
             {
                 flag = true;

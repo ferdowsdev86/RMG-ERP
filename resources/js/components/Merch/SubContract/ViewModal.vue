@@ -81,9 +81,9 @@
                                             <th class="text-center">Rcvd. Qty</th>
                                             <th class="text-center">Remaining Qty</th>
                                             <th class="text-center">CM</th>
-                                            <th class="text-center">Value ($)</th>
-                                            <th class="text-center">Rcvd. Value ($)</th>
-                                            <th class="text-center">Remaining Value ($)</th>
+                                            <th class="text-center">Value</th>
+                                            <th class="text-center">Rcvd. Value</th>
+                                            <th class="text-center">Remaining Value</th>
                                         </tr>
                                     </thead>
                                     <tbody>

@@ -266,7 +266,7 @@
                                                         </td>
 
                                                         <td class="table-warning" :class="orderDeta.orderBom.consumption_status">
-                                                            <input type="number" step="any" v-model="orderDeta.orderBom.total_booking_consumption" class="form-control cursor-pointer" @input="changeSinConsumption(orderDeta.orderBom)">
+                                                            <input type="number" step="any" :class="parseFloat(orderDeta.orderBom.total_booking_consumption) > parseFloat(orderDeta.orderBom.unit_consumption) ? 'text-danger' : ''" v-model="orderDeta.orderBom.total_booking_consumption" class="form-control cursor-pointer" @input="changeSinConsumption(orderDeta.orderBom)">
                                                         </td>
 
                                                         <td class="table-warning" :class="orderDeta.orderBom.price_status">
@@ -276,7 +276,7 @@
                                                         <td>{{ orderDeta.orderBom.total_price_variation }}</td>
 
                                                         <td class="text-right"> {{ orderDeta.orderBom.total_booking_require_qty }}</td>
-                                                        <td class="table-warning":class="orderDeta.orderBom.qty_status">
+                                                        <td class="table-warning" :class="orderDeta.orderBom.qty_status">
                                                             <input type="number" step="any" v-model="orderDeta.orderBom.booking_qty" class="form-control cursor-pointer" @input="changeSinQty(orderDeta.orderBom)">
                                                         </td>
 
@@ -1207,6 +1207,7 @@
                     $.notify("The booking value can't zero!", 'error');
                     flag = 1;
                 }
+                let over_booking_consumption = 0;
                 let over_booking_value = 0;
                 let article_missing = 0;
                 Object.values(this.getdata).forEach(details => {
@@ -1225,6 +1226,11 @@
                                     $.notify(`The order ${orderDeta.orderBom.order_code} color ${item.color_name} article is required`,'error');
                                 }
                             });
+                            if(parseFloat(orderDeta.total_book_consum) > parseFloat(orderDeta.orderBom.unit_consumption))
+                            {
+                                over_booking_consumption++;
+                                $.notify(`The order ${orderDeta.orderBom.order_code} booking consumption ${parseFloat(orderDeta.total_book_consum)} can't be greater then costing consumption ${parseFloat(orderDeta.orderBom.unit_consumption)}!`, 'error');
+                            }
                         }else if (parseInt(orderDeta.orderBom.mr_material_category_mcat_id) === 1 && (orderDeta.orderBom.depends_on === '' || parseInt(orderDeta.orderBom.depends_on) === 0)){
                             if(parseFloat(orderDeta.orderBom.total_booking_value) > parseFloat(orderDeta.orderBom.remaining_value))
                             {
@@ -1236,7 +1242,11 @@
                                 article_missing++;
                                 $.notify(`The order ${orderDeta.orderBom.order_code} article is required`,'error');
                             }
-
+                            if(parseFloat(orderDeta.orderBom.total_booking_consumption) > parseFloat(orderDeta.orderBom.unit_consumption))
+                            {
+                                over_booking_consumption++;
+                                $.notify(`The order ${orderDeta.orderBom.order_code} booking consumption ${parseFloat(orderDeta.orderBom.total_booking_consumption)} can't be greater then costing consumption ${parseFloat(orderDeta.orderBom.unit_consumption)}!`, 'error');
+                            }
 
                         }
                     })
@@ -1250,7 +1260,10 @@
                 {
                     flag = 1;
                 }
-
+                if(over_booking_consumption > 0)
+                {
+                    flag = 1;
+                }
                 if(flag === 0){
                     $('.app-loader').show();
                     let formData = new FormData();

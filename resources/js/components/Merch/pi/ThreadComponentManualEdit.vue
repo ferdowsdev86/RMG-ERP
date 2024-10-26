@@ -244,7 +244,7 @@
                                                 <i class="fa fa-minus-square text-danger add-more-icon"></i>
                                             </a>
                                             <v-select v-model="tex.tex_id" :disabled="tex.brand && d.garment_qty ? false : true" :options="texes" label="tex_name_length"
-                                            :reduce="(tx) => tx.id" @input="setTexData(tex,singleBom.item_name,d)"
+                                            :reduce="(tx) => JSON.stringify(tx.id)" @input="setTexData(tex,singleBom.item_name,d)"
                                             placeholder="Choose Tex..." :id="`item-tex-${i+'_'+k+'_'+t}`"
                                             style="width:180px;background:white;margin:0 30px;">
 
@@ -257,7 +257,7 @@
                                         <td>
                                             <v-select v-model="tex.shade_id" :disabled="tex.tex_id && d.garment_qty ? false : true" :options="shades"
 
-                                                label="shade_name" :reduce="shade => shade.id"
+                                                label="shade_name" :reduce="shade => JSON.stringify(shade.id)"
                                                 placeholder="Choose Shade..." :id="`item-thread-shade-${i+'_'+k+'_'+t}`"
                                                 style="width:150px;background:white;">
 
@@ -465,36 +465,36 @@ export default {
 
             let flag = 0;
 
-            this.inputs.contract_id = this.contract_id;
-            if (this.inputs.block_pi_id && this.inputs.block_remaining_value<0) {
+            // this.pidata.contract_id = this.contract_id;
+            if (this.pidata.block_pi_id && this.pidata.block_remaining_value<0) {
                 $.notify("The Block Remaining Value can't less than Zero!", 'error');
                 flag = 1;
             }
-            if (!this.inputs.pi_no) {
+            if (!this.pidata.pi_no) {
                 $.notify("The pi number is required!", 'error');
                 flag = 1;
-            } else this.inputs.pi_no = this.inputs.pi_no.replace(/\s/g, '')
-            if (!this.inputs.pi_date) {
+            } else this.pidata.pi_no = this.pidata.pi_no.replace(/\s/g, '')
+            if (!this.pidata.pi_date) {
                 $.notify("The pi date is required!", 'error');
                 flag = 1;
             }
-            if (!this.inputs.pi_category) {
+            if (!this.pidata.pi_category) {
                 $.notify("The pi category is required!", 'error');
                 flag = 1;
             }
-            if (!this.inputs.ship_mode) {
+            if (!this.pidata.ship_mode) {
                 $.notify("The pi ship mode is required!", 'error');
                 flag = 1;
             }
-            if (this.inputs.contract_id ==null) {
+            if (this.pidata.contract_id ==null) {
                 $.notify("The Sales Contract is Required!", 'error');
                 flag = 1;
             }
-            if (this.inputs.tt_foc_type !== 0 && this.inputs.tt_foc_type !== 1 && this.inputs.tt_foc_type !== 3) {
+            if (this.pidata.tt_foc_type !== 0 && this.pidata.tt_foc_type !== 1 && this.pidata.tt_foc_type !== 3) {
                 $.notify("The PI Type is Required!", 'error');
                 flag = 1;
             }
-            if (this.inputs.tt_payment_type !== 0 && this.inputs.tt_payment_type !== 1) {
+            if (this.pidata.tt_payment_type !== 0 && this.pidata.tt_payment_type !== 1) {
                 $.notify("The PI Payment Type is Required!", 'error');
                 flag = 1;
             }

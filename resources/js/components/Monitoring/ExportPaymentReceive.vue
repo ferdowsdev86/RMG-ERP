@@ -321,13 +321,10 @@ export default {
             dynamic_layout_reports:[]
         };
     },
-
     props: ["attributes", "fdt", "tdt"],
     mounted() {
-        //this.getDataLoad();
         this.loading = false;
     },
-
     methods: {
         getDataLoad() {
             this.loading = true;
@@ -355,7 +352,6 @@ export default {
                     console.log(error);
                 });
         },
-
         async getShortDetails(type, code, id) {
             this.shortDetailsModal = true;
             this.shortDetailsModalLoader = true;
@@ -374,11 +370,9 @@ export default {
                     console.log(err);
                 });
         },
-
         reportChange(report_type) {
             console.log(report_type);
         },
-
         refreshTable() {
             this.options.request.search = "";
             for (let keyIndex in this.options.filter) {
@@ -393,7 +387,6 @@ export default {
             this.getDataLoad();
         },
     },
-
     dateFormat(date){
         return moment(date).format('YYYY-MM-DD');
     },

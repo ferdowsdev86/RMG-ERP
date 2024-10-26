@@ -37,6 +37,8 @@
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Article</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">PI</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Gate In</th>
+                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Challan No</th>
+                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Package</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Item</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">UOM</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Aging (days)</th>
@@ -66,6 +68,8 @@
                             <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row->art_name ?? '' }}</td>
                             <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row->pi_no ?? '' }}</td>
                             <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row->gate_in_code ?? '' }}</td>
+                            <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row->challan_no ?? '' }}</td>
+                            <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row->package ?? '' }}</td>
                             <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row->item_name ?? '' }}</td>
                             <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">Yard</td>
                             <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;" data-max-date="{{ $row->max_date }}">{{ $row->aging }}</td>

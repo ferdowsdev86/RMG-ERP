@@ -32,10 +32,13 @@ class IOUController extends BaseController
     }
 
     public function iou_payment_monitoring(){
+        $uri_path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+        $uri_segments = explode('/', $uri_path);
         $data['title'] = 'IOU Payment Monitoring List';
         $data['departments'] = department_by_id();
         $data['units'] = unit_by_id();
-        $data['users'] = User::permission(['Bill Approval Settlement','Bill Approval Finance'])->get();
+        $data['users'] = User::permission(['Bill Approval Settlement','Bill Approval Finance', 'IOU List', 'IOU Monitoring'])->get();
+        $data['layout_load'] = $uri_segments[1];
         return view('accounting.backend.pages.iou.payment-monitoring',$data);
     }
 
@@ -84,6 +87,8 @@ class IOUController extends BaseController
                 $row[] = $no;
                 $row[] = $value->hr_unit_short_name;
                 $row[] = '<a class="view_item font-weight-bold" href="javascript:void(0);" data-code="'.$value->iou_code.'" data-id="'.$value->id.'">'.$value->iou_code.'</a>';
+                $row[] = $value->emp_name.'<br> ('.$value->emp_associate_id.')<br>'.(isset($departments[$value->as_department_id]) ? $departments[$value->as_department_id]['hr_department_name'] : '');
+                $row[] = $value->approval_status == 1 && $value->cr_coa_id ? date('d-M-y',strtotime($value->paid_date)).' '.date('h:i A',strtotime($value->paid_date)) : '';
                 $row[] = number_format($value->total_amount,2,'.',',');
                 $row[] = number_format($value->paid_amount,2,'.',',');
                 $row[] = number_format($value->total_amount - $value->paid_amount,2,'.',',');
@@ -93,6 +98,8 @@ class IOUController extends BaseController
             }
 
             $row1 = [];
+            $row1[] = '';
+            $row1[] = '';
             $row1[] = '';
             $row1[] = '';
             $row1[] = '<label class="font-weight-bold">Total</label>';
@@ -209,6 +216,7 @@ class IOUController extends BaseController
 
             $iou_data = IOU::with(['po','receiver','unit','employee'])->find($id);
             $cost_center = CostCentre::find(collect($iou_data->po)->first()->cost_centre_id);
+            //dd(collect($iou_data->po)->first()->cost_centre_id);
             $company = Company::where('id', $cost_center->company_id)->first();
             $accountDefaultSettings = accountDefaultSettings();
             $data = [

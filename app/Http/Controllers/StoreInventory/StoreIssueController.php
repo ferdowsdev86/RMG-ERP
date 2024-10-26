@@ -58,7 +58,7 @@ class StoreIssueController extends Controller
                     ->leftJoin('users as u', 'r.approve_by','u.id')
                     ->leftJoin('mr_material_category as mat','r.item_type','mat.mcat_id')
                     ->leftJoin('mr_material_color as c', 'sid.clr_id', 'c.clr_id')
-                    ->select('r.*','mat.mcat_name as item_category','u.name as approval_name','i.issue_no','b.b_shortname as buyer_name', 'sid.clr_id','i.issue_date','s.stl_no', 'o.order_code','i.id as i_id', DB::raw('GROUP_CONCAT(DISTINCT c.clr_name ORDER BY c.clr_name ASC) as color_names'))
+                    ->select('r.*','mat.mcat_name as item_category','u.name as approval_name','i.issue_no','b.b_shortname as buyer_name', 'sid.clr_id','i.issue_date','s.stl_no', 'o.order_code','i.id as i_id', DB::raw('GROUP_CONCAT(DISTINCT c.clr_name ORDER BY c.clr_name ASC) as color_names'), DB::raw('GROUP_CONCAT(DISTINCT c.clr_addt_name ORDER BY c.clr_addt_name ASC) as clr_addt_name'))
                     ->when($request->filled('issue_no'), function ($q) use ($request) {
                         $q->where('i.issue_no', $request->issue_no);
                     })
@@ -157,7 +157,7 @@ class StoreIssueController extends Controller
                     'Issue No' => $row->issue_no,
                     'Requisition No' => $row->requisition_no,
                     'Style' => $row->stl_no,
-                    'Color' => $row->color_names,
+                    'Color' => $row->color_names . (strlen($row->clr_addt_name) > 0 ? ' (' . $row->clr_addt_name . ')' : ''),
                     'Order' => $row->order_code,
                     'Buyer' => $row->buyer_name,
                     'Requisition Date' => $row->requisition_date,

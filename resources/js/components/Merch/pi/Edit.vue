@@ -46,7 +46,7 @@
                                 </div>
                             </div>
                             <div v-else>
-                                <BookingDetailsEdit :getdata="pidata" :ship_modes="ship_modes" :pi_categories="pi_categories" :inputs="inputs" :suppliers="attributes.suppliers" :cartontypes="attributes.carton_types" :units="attributes.units"></BookingDetailsEdit>
+                                <BookingDetailsEdit :getdata="pidata" :articles="articles" :ship_modes="ship_modes" :pi_categories="pi_categories" :inputs="inputs" :suppliers="attributes.suppliers" :cartontypes="attributes.carton_types" :units="attributes.units"></BookingDetailsEdit>
                             </div>
                         </div>
                     </div>
@@ -92,6 +92,7 @@
                 texes:[],
                 thread_brands:[],
                 tapes:[],
+                articles:[],
             }
         },
 
@@ -103,6 +104,7 @@
             this.texes = this.attributes.texes;
             this.thread_brands = this.attributes.thread_brands;
             this.tapes = this.attributes.tapes;
+            this.articles = this.attributes.articles;
             this.editIndex = '';
             this.dataLoading = false;
         },

@@ -757,7 +757,7 @@
     import Pagination from 'vue-pagination-2';
 
     export default {
-        name: "GateInToInventoryReport",
+        name: "GateInToInventory",
         components: { Pagination, FabricInspectionDetails },
         data() {
             return {
@@ -860,15 +860,15 @@
                     { sl: 12, name: "Composition", isVisible: true, isDisabled: false },
                     { sl: 13, name: "PI", isVisible: true, isDisabled: false },
                     { sl: 14, name: "Gate In", isVisible: false, isDisabled: false },
-                    { sl: 14, name: "Challan", isVisible: true, isDisabled: false },
-                    { sl: 14, name: "Package", isVisible: true, isDisabled: false },
-                    { sl: 15, name: "Item", isVisible: true, isDisabled: false },
-                    { sl: 16, name: "UOM", isVisible: true, isDisabled: false },
-                    { sl: 17, name: "Aging", isVisible: true, isDisabled: false },
-                    { sl: 18, name: "In Process", isVisible: true, isDisabled: false },
-                    { sl: 19, name: "Inventory", isVisible: true, isDisabled: false },
-                    { sl: 20, name: "Stock", isVisible: true, isDisabled: false },
-                    { sl: 21, name: "Leftover", isVisible: true, isDisabled: false },
+                    { sl: 15, name: "Challan", isVisible: true, isDisabled: false },
+                    { sl: 16, name: "Package", isVisible: true, isDisabled: false },
+                    { sl: 17, name: "Item", isVisible: true, isDisabled: false },
+                    { sl: 18, name: "UOM", isVisible: true, isDisabled: false },
+                    { sl: 19, name: "Aging", isVisible: true, isDisabled: false },
+                    { sl: 20, name: "In Process", isVisible: true, isDisabled: false },
+                    { sl: 21, name: "Inventory", isVisible: true, isDisabled: false },
+                    { sl: 22, name: "Stock", isVisible: true, isDisabled: false },
+                    { sl: 23, name: "Leftover", isVisible: true, isDisabled: false },
                 ],
                 inprocessingRolls: {},
                 displayFixNow: false,
@@ -907,16 +907,16 @@
         },
         methods: {
             incompleteToggle() {
-                this.toggling(this.fields.has_incomplete, 17);
+                this.toggling(this.fields.has_incomplete, 19);
             },
             inventoryToggle() {
-                this.toggling(this.fields.has_inventory, 18);
+                this.toggling(this.fields.has_inventory, 20);
             },
             stockToggle() {
-                this.toggling(this.fields.has_stock, 19);
+                this.toggling(this.fields.has_stock, 21);
             },
             leftoverToggle() {
-                this.toggling(this.fields.has_leftover, 20);
+                this.toggling(this.fields.has_leftover, 22);
             },
             toggling(val, key) {
                 // console.log(Object.values(Object.values(this.availableColumn)[key]), key);
@@ -925,16 +925,16 @@
 
             reflectOnCheckbox(index) {
                 switch(index) {
-                    case 17:
+                    case 19:
                         this.fields.has_incomplete = this.fields.has_incomplete ? false : true;
                         break;
-                    case 18:
+                    case 20:
                         this.fields.has_inventory = this.fields.has_inventory ? false : true;
                         break;
-                    case 19:
+                    case 21:
                         this.fields.has_stock = this.fields.has_stock ? false : true;
                         break;
-                    case 20:
+                    case 22:
                         this.fields.has_leftover = this.fields.has_leftover ? false : true;
                         break;
                 }
@@ -979,7 +979,7 @@
                                     })
                                     .then(res => {
                                         if (res.data.data) {
-                                            console.log(res.data.data.data);
+                                            // console.log(res.data.data.data);
                                             if (res.data.data.data.length == 0 && (this.search.order_code != null || this.search.order_code != '')) {
                                                 this.displayFixNow = true;
                                             }
@@ -1056,12 +1056,16 @@
                 if (data.incomplete_stock_qty) {
                     this.dialogOpenFor = data;
 
-                    data = {
-                        "inspection_id": data.inspection_id,
-                        "gi_child_id": data.gi_child_id,
-                        "after_clr_group_id": data.after_clr_group_id,
+                    let _data = {
+                        "unit_id": data.roll_unit_id,
                         "order_id": data.order_id,
+                        "gi_id": data.gi_id,
+                        "clr_id": data.aw_clr_id,
                         "art_id": data.art_id,
+                        // "inspection_id": data.inspection_id,
+                        // "gi_child_id": data.gi_child_id,
+                        // "after_clr_group_id": data.after_clr_group_id,
+                        // "art_id": data.art_id,
                         "item_id": data.item_id,
                         "stock": data.bin_qty ?? 0
                     }
@@ -1069,7 +1073,7 @@
                     this.dialog = true;
                     this.dialogLoading = true;
 
-                    await http.get("/store_inventory/open-time-line", { params: data })
+                    await http.get("/store_inventory/open-time-line", { params: _data })
                         .then(res => {
                             this.dialogLoading = false;
                             this.dialogData = res.data;
@@ -1092,7 +1096,8 @@
                 this.dialog = false;
             },
             async details(data) {
-                if (data.clr_id == null || data.clr_id.length == 0) {
+                // console.log(data);
+                if (data.aw_clr_id == null || data.aw_clr_id.length == 0) {
                     $.notify('Color not yet defined by Fabric Inspection Team.', 'warning');
                 } else {
                     await http.get("/store_inventory/details-from-inspection", { params: data }).then(res => {
@@ -1183,7 +1188,7 @@
                     if (concent) {
                         http.post(`${this.url}/store_inventory/move-to-inprocess`, {rolls: this.inprocessingRolls, stock_id: this.roll_info.fields.stock_id})
                             .then(res => {
-                                console.log(res.data)
+                                // console.log(res.data)
 
                                 let index = this.tableData.findIndex(x => x.stock_id == this.roll_info.fields.stock_id);
                                 if (index > -1) {
@@ -1241,7 +1246,7 @@
                 this.calculateRollTotal(self.tab_active);
                 this.calculateRollTotal(stage);
 
-                console.log(self.roll_info.data[stage])
+                // console.log(self.roll_info.data[stage])
                 $('.app-loader').hide();
             },
             calculateRollTotal(stage){

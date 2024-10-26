@@ -63,6 +63,7 @@ class IOUMonitoringController extends Controller
         $amount_type = $request->amount_type;
         $employees = $this->employees($request);
         $data = [];
+        $summary = 0;
 
         $ijo_list_sent_to_gate_in = PurchaseOrder::whereDoesntHave('relGoodReceiveNote')
         ->where([['is_send','yes'],['is_service','<>',1],['reference_no','LIKE',"IJO%"]])
@@ -163,7 +164,7 @@ class IOUMonitoringController extends Controller
 
         if(count($employees) > 0)
         {
-            $data = collect($employees)->map(function($q) use ($ijo_list_sent_to_gate_in,$ijo_list_has_gate_in,$purchase_bills,$other_bills){
+            $data = collect($employees)->map(function($q) use ($ijo_list_sent_to_gate_in,$ijo_list_has_gate_in,$purchase_bills,$other_bills, $summary, $request){
                 $q->ijo_list_sent_to_gate_in    = isset($ijo_list_sent_to_gate_in[$q->id]) ? $ijo_list_sent_to_gate_in[$q->id]->total_amount : 0;
                 $q->ijo_list_has_gate_in        = isset($ijo_list_has_gate_in[$q->id]) ? $ijo_list_has_gate_in[$q->id] : 0;
 
@@ -196,9 +197,15 @@ class IOUMonitoringController extends Controller
                 $q->cash_in_hand = $cash_in_hand > 0 ? $cash_in_hand : 0;
                 return $q;
             });
+
+            if($request->get_summary){
+                return $data->sum('cash_in_hand');
+            }
+
         }else{
             $data = [];
         }
+
         return response()->json($data);
     }
 

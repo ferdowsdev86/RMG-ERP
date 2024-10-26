@@ -70,7 +70,7 @@ class EntryController extends Controller
                 'items.costCentre.company'
             ])
             ->when(!datatableOrdering(), function($query){
-                return $query->orderby('id', 'desc');
+                return $query->orderBy('date', 'desc');
             });
 
             if (request()->ajax()) {
@@ -326,6 +326,20 @@ class EntryController extends Controller
             }
 
             $accountDefaultSettings = accountDefaultSettings();
+
+            // $coas = ChartOfAccount::groupBy('account_group_id')->pluck('account_group_id');
+            // $groups_n = DB::table('pms.account_groups')->whereIn('id', $coas)->select('id', 'name', 'code')->get();
+            // $coa_ledger = [];
+            // foreach($groups_n as $group_n){
+            //     $coacc_n = ChartOfAccount::where('account_group_id', $group_n->id)->select('id', 'name', 'code')->get();
+            //     $coa_ledger[] = [
+            //         'code' => $group_n->code,
+            //         'name' => $group_n->name,
+            //         'coacc' => $coacc_n
+            //     ];
+            // }
+            // return $coa_ledger;
+
             $data = [
                 'title' => 'New '.$entryType->name.' Entry',
                 'suppliers' => Suppliers::has('relQuotations.relPurchaseOrder')
@@ -344,6 +358,7 @@ class EntryController extends Controller
                 'costCentres' => getUnitCostCentres(false, $unit->hr_unit_id, 'yes'),
                 'subCostCentres' => getUnitCostCentres(true, $unit->hr_unit_id),
                 'chartOfAccountsOptions' => chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers(), request()->get('unit')),
+                //'coas' => $coa_ledger,
                 'purchaseOrders' => $purchaseOrders,
                 'suppliers' => Suppliers::whereHas('relQuotations.relPurchaseOrder', function($query) use($purchaseOrders){
                     return $query->whereIn('id', isset($purchaseOrders[0]) ? $purchaseOrders->pluck('id')->toArray() : []);

@@ -97,7 +97,7 @@ export default {
     components: {
         DataTable
     },
-    props: ['shipmode', 'suppliers', 'buyer_list', 'suppliers', 'import_child_info','send_to_commercial_or_store', 'new_pi', 'edit_pi', 'view_sales_contract','view_booking', 'order_list','delete_pi','super_admin','edit_block_pi','users', 'user_id', 'tt_approval'],
+    props: ['shipmode', 'suppliers', 'buyer_list', 'suppliers','send_to_commercial_or_store', 'new_pi', 'edit_pi', 'view_sales_contract','view_booking', 'order_list','delete_pi','super_admin','edit_block_pi','users', 'user_id', 'tt_approval'],
     data() {
         return {
             dialogDelete: false,
@@ -653,7 +653,7 @@ export default {
             let msg = 'Consignment Pending';
             let icon = 'la-exclamation-triangle text-yellow';
             if (row.btb_status == 1) {
-                let consignment = this.import_child_info[row.id] || false;
+                let consignment = row.consignment;
                 msg = consignment ? 'Consignment Done' : 'Consignment Pending';
                 icon = consignment ? 'la-check-circle text-green' : 'la-exclamation-triangle text-yellow';
             }
@@ -741,7 +741,7 @@ export default {
                 msg = 'Back Commercial';
                 icon = 'la-arrow-circle-left text-red';
             }
-            let ttApprovalData = this.tt_approval[Number(row.id)] || '';
+            let ttApprovalData = row.tt_approval;
             let ttSendStatus = '';
             if(row.status == '0'){
                 ttSendStatus = 'Not Send';

@@ -107,10 +107,13 @@ input::placeholder {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                @php $sl = 1; @endphp
+                                @php 
+                                $sl = 1; 
+                                $page_number = request()->has('page') ? request()->page : 1;
+                                @endphp
                                 @foreach($qry as $kk => $ftc)
                                 <tr>
-                                    <td class="text-center sln">{{ $sl++ }}</td>
+                                    <td class="text-center sln">{{ ($page_number - 1) * 25 + ($sl++) }}</td>
                                     <td>
                                         <table class='table table-bordered mb-0'>
                                         @foreach($ftc->items as $item)
@@ -380,6 +383,25 @@ $(document).on("click", ".search", function(){
     var data = $(this).parents('form').serialize();
     window.location = "{{ url('accounting/grn-expense-process') }}?"+data;
 });
+
+function purchaseOrderDetails(element) {
+    $.ajax({
+        url: element.attr('data-src'),
+        type: 'get',
+        dataType: 'json',
+        data: '',
+    })
+    .done(function(response) {
+        if (response.result=='success') {
+            $('#POdetailsModel').find('#body').html(response.body);
+            $('#POdetailsModel').find('.modal-title').html(`Purchase Order Details`);
+            $('#POdetailsModel').modal('show');
+        }
+    })
+    .fail(function(response){
+        notify('Something went wrong!','error');
+    });
+}
 
 $.ajaxSetup({
     headers: {

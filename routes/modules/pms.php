@@ -2,6 +2,9 @@
 Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' => 'auth'], function(){
 
     Route::get('/', 'DashboardController@index')->name('dashboard');
+    Route::get('iou-payment-monitoring', '\App\Http\Controllers\Myaccounting\IOUController@iou_payment_monitoring');
+    Route::post('iou-payment-monitoring-data', '\App\Http\Controllers\Myaccounting\IOUController@payment_monitoring_datatable');
+
     Route::get('iou-monitoring', 'Report\IOUMonitoringController@index')->name('iou.monitoring');
     Route::get('iou-monitoring-data', 'Report\IOUMonitoringController@iou_monitoring_data')->name('iou.monitoring.data');
     Route::post('employee-ijo-list', 'Report\IOUMonitoringController@employee_ijo_list');

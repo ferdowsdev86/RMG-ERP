@@ -7,13 +7,22 @@
     <div class="col"></div>
     <div class="col">
         <div class="has-float-label">
-            <input style="height: 30px;line-height: 30px;" type="date" class="form-control" name="pay-date" value="{{ date('Y-m-d') }}" id="pay-date">
-            <label>Payment Date</label>
+            @if($payment->bill_receive_id2 == '')
+            <form action="{{ url('hr/operation/maternity-leave', $leave->id) }}">
+                <input type="date" class="form-control" name="pd" value="{{ date('Y-m-d') }}" id="pay-date">
+                <input type="hidden" name="pt" value="2">
+                <label>Payment Date</label>
+                @if($payment->bill_receive_id1 && $payment->bill_receive_id2 == '')
+                    <button class="btn btn-primary btn-sm">Pay Now</button>
+                @endif
+            </form>
+            @endif
         </div>
     </div>
 </div>
 
 <div class="col-xs-12 no-padding-left" id="payment_slip_data" style="font-size: 12px;">
+    @if($payment->bill_receive_id1 && $payment->bill_receive_id2 == '')
     <div class="tinyMceLetter" name="job_application" id="job_application" style="font-size: 12px;position: relative; height:100%;">
         <?php
         date_default_timezone_set('Asia/Dhaka');
@@ -367,8 +376,10 @@
             </tr>
         </table>
     </div>
+    @endif
     <!-- <div class="pagebreak" style="overflow:hidden;page-break-before:always;"></div> -->
     <!--  -->
+    @if($payment->bill_receive_id2)
     <div class="tinyMceLetter" name="job_application" id="job_application1" style="font-size: 12px;position: relative; height:100%;">
         <?php
         date_default_timezone_set('Asia/Dhaka');
@@ -722,4 +733,5 @@
             </tr>
         </table>
     </div>
+    @endif
 </div>

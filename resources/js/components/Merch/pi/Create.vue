@@ -72,7 +72,7 @@
                             </div>
                             <div v-else>
                                 <BookingDetails :getdata="getdata"
-                                    :booking_master="booking_master" :summary="summary" :inputs="inputs" :ship_modes="ship_modes" :pi_categories="pi_categories" :suppliers="suppliers" :cartontypes="carton_types" :units="units"></BookingDetails>
+                                    :booking_master="booking_master" :articles="articles" :summary="summary" :inputs="inputs" :ship_modes="ship_modes" :pi_categories="pi_categories" :suppliers="suppliers" :cartontypes="carton_types" :units="units"></BookingDetails>
                             </div>
                         </div>
 
@@ -153,6 +153,7 @@ export default {
             booking_master:{},
             ship_modes:[],
             carton_types:[],
+            articles:[]
         }
     },
 
@@ -188,6 +189,7 @@ export default {
                         this.booking_master = response.data.booking_master;
                         this.uom = response.data.uom;
                         this.suppliers = response.data.suppliers;
+                        this.articles = response.data.articles;
                         if (response.data.summary.item.length) {
                             if (response.data.summary.item[0].item_name === 'Thread' || response.data.summary.item[0].item_name === 'D-CORE') {
                                 this.editIndex = response.data.summary.item_key;

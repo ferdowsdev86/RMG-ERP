@@ -43,6 +43,10 @@ class Laysheet extends Model
     {
         return $this->belongsTo(CutPlanMaster::class,'cpm_id','id');
     }
+    public function cut_plan_marker()
+    {
+        return $this->belongsTo(CutPlanMarker::class,'cp_marker_id','id');
+    }
 
     public function cut_plan_marker_statement()
     {

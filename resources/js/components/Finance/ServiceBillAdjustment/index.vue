@@ -301,19 +301,19 @@
                                         <div class="col-3 text-right">
                                             <b>Finance Bill &nbsp;&nbsp;: </b>
                                         </div>
-                                        <div class="col-2 text-right mr-0 pr-1">
+                                        <div class="col-2 text-right mx-0 px-0">
                                             <b class="text-success">Approve</b>
                                         </div>
 
-                                        <div class="col-1 mt-1 ml-0 pl-0">
+                                        <div class="col-1 mt-1 ml-1">
                                             <input type="checkbox" id="passCheckbox" @input="selectBillStatus(1,$event)" />
                                         </div>
 
-                                        <div class="col-1 text-right mr-0 pr-1">
+                                        <div class="col-1 text-right mx-0 px-0">
                                             <b class="text-danger">Reject</b>
                                         </div>
 
-                                        <div class="col-1 mt-1 ml-0 pl-0">
+                                        <div class="col-1 mt-1">
                                             <input id="failCheckbox" type="checkbox" @input="selectBillStatus(2,$event)" />
                                         </div>
 
@@ -1414,9 +1414,15 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                 this.fieldsConfirm.comment = '';
                 this.fieldsConfirm.index = k;
                 this.confirmDialog = true;
+
+                if(this.fieldsConfirm.created_by){
+                    this.getIOUList();
+                }
+                
                 if(this.fieldsConfirm.iou_id && parseInt(data.subject.iou_adjust) == 2)
                 {
                     this.getSetIOUData();
+                    
                 }
             },
             getSetIOUData(){
@@ -1520,34 +1526,36 @@ import Journal from "./../../Bill-Booking/Journal.vue";
             {
                 this.fieldsConfirm.iou_ids = [];
                 this.fieldsConfirm.total_iou_amount = 0;
-                return new Promise((resolve, reject) => {
+                return new Promise((resolve, reject) => { 
                     if (this.fieldsConfirm.created_by) {
                         axios.get("/accounting/employee-iou-list/" + this.fieldsConfirm.created_by)
-                            .then(response => {
-                                this.iou_list = response.data;
+                        .then(response => {
+                            this.iou_list = response.data;
+                            //console.log(this.iou_list);
 
-                                if(parseInt(this.fieldsConfirm.iou_adjust) === 1)
-                                {
-                                    let total_auto_iou_amount = 0;
-                                    this.iou_list.map((value) => {
-                                        total_auto_iou_amount += parseFloat(value.paid_amount) - parseFloat(value.total_rcvd_amount);
-                                        this.fieldsConfirm.iou_ids.push(value.id);
-                                    });
-                                    this.fieldsConfirm.total_iou_amount = total_auto_iou_amount;
-                                }
+                            if(parseInt(this.fieldsConfirm.iou_adjust) === 1)
+                            {
+                                let total_auto_iou_amount = 0;
+                                this.iou_list.map((value) => {
+                                    total_auto_iou_amount += parseFloat(value.paid_amount) - parseFloat(value.total_rcvd_amount);
+                                    this.fieldsConfirm.iou_ids.push(value.id);
+                                });
+                                this.fieldsConfirm.total_iou_amount = total_auto_iou_amount;
+                            }
 
-                                this.calculateTotalBill();
+                            this.calculateTotalBill();
 
-                                resolve(); // Resolve the promise after successful fetch
-                            })
-                            .catch(error => {
-                                console.error('Error fetching IOU list:', error);
-                                reject(error); // Reject the promise on error
-                            });
+                            resolve(); // Resolve the promise after successful fetch
+                        })
+                        .catch(error => {
+                            console.error('Error fetching IOU list:', error);
+                            reject(error); // Reject the promise on error
+                        });
                     } else {
                         reject('No created_by value specified'); // Reject the promise if created_by is not set
                     }
                 });
+                
                 // if(this.fieldsConfirm.created_by)
                 // {
                 //     return new Promise(resolve => {

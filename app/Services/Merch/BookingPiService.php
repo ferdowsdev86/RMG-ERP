@@ -256,7 +256,6 @@ class BookingPiService
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-
             $input = json_decode($request->inputs);
             $scCheck = $input->contract_id??'';
             if($scCheck == ''){
@@ -310,6 +309,7 @@ class BookingPiService
                 'created_by' => auth()->id(),
                 'library_type' => $library_type
                 ])->all();
+            // dd($pi_master);
             // process pi master
             $pi_master_id = $this->bookingPiRepository->storePiMaster($pi_master);
             if($input->tt_foc_type > 0)
@@ -513,7 +513,6 @@ class BookingPiService
 
 
                     }
-
                 }
             }
             DB::commit();
@@ -534,7 +533,9 @@ class BookingPiService
         try {
 
             $input = json_decode($request->inputs);
+            $library_type = $input->library_type;
             $scCheck = $input->contract_id??'';
+            // dd($input->contract_id);
             if($scCheck == ''){
                 $result['message'] = "This Sales Contract is required!";
                 return response()->json($result);
@@ -622,22 +623,54 @@ class BookingPiService
                 if (in_array($pi_data->item_name, ['Thread', 'D-CORE'])) {
 
                     foreach ($pi_data->po_size_details as $po) {
-                        foreach ($po->shades as $shade) {
-                            foreach ($shade->texes as $value) {
+                        if ($po->checked) {
+                            if($library_type == 1)
+                            {
+                                foreach ($po->shades as $shade) {
+                                    foreach ($shade->texes as $value) {
 
-                                if (!empty($value->pi_unit_consumption) && !empty($value->pi_price) && !empty($value->pi_qty)) {
-                                    DB::table('cm_pi_size_details')->where('id', $value->details_id)
-                                        ->update([
-                                            'pi_unit_consumption' => $value->pi_unit_consumption,
-                                            'pi_price' => $value->pi_price,
-                                            'pi_qty' => $value->pi_qty,
-                                            'pi_value' => $value->pi_value,
-                                            'updated_at' => date('Y-m-d H:i:s'),
-                                        ]);
+                                        if (!empty($value->pi_unit_consumption) && !empty($value->pi_price) && !empty($value->pi_qty)) {
+                                            DB::table('cm_pi_size_details')->where('id', $value->details_id)
+                                                ->update([
+                                                    'pi_unit_consumption' => $value->pi_unit_consumption,
+                                                    'pi_price' => $value->pi_price,
+                                                    'pi_qty' => $value->pi_qty,
+                                                    'pi_value' => $value->pi_value,
+                                                    'updated_at' => date('Y-m-d H:i:s'),
+                                                ]);
+                                        }
+
+                                    }
+
                                 }
+                            }else{
+                                foreach ($po->texes as $key => $value) {
+                                    if (!empty($value->pi_unit_consumption) && !empty($value->pi_price) && !empty($value->pi_qty)) {
 
+                                        DB::table('cm_pi_size_details')
+                                        ->where('id', $value->id)
+                                            ->update([
+                                                'garment_qty' => $value->garment_qty,
+                                                'po_id' => $value->po_id,
+                                                'clr_id' => $value->clr_id,
+                                                'shade_id' => $value->shade_id,
+                                                'brand' => $value->brand,
+                                                'tex_id' => $value->tex_id,
+                                                'bk_unit_consumption' => $value->bk_unit_consumption,
+                                                'pi_unit_consumption' => $value->pi_unit_consumption,
+                                                'bk_unit_price' => $value->bk_unit_price,
+                                                'pi_price' => $value->pi_price,
+                                                'bk_qty' => $value->bk_qty,
+                                                'pi_qty' => $value->pi_qty,
+                                                'bk_value' => $value->bk_value,
+                                                'pi_value' => $value->pi_value,
+                                                'remarks' => $value->remarks,
+                                                'updated_at' => date('Y-m-d H:i:s'),
+                                            ]);
+                                    }
+
+                                }
                             }
-
                         }
                     }
 
@@ -711,6 +744,7 @@ class BookingPiService
         DB::beginTransaction();
         try {
             $input = json_decode($request->inputs);
+
             $scCheck = $input->contract_id??'';
             if($scCheck == ''){
                 $result['message'] = "This Sales Contract is required!";
@@ -751,12 +785,13 @@ class BookingPiService
                 "booking_master_id" => $input->booking_master->id,
                 "mr_buyer_b_id" => $input->booking_master->mr_buyer_b_id,
                 "booking_sup_id" => $input->booking_master->booking_supplier_id,
-                "mr_supplier_sup_id" => $input->booking_master->mr_supplier_sup_id??$input->booking_master->booking_supplier_id,
+                "mr_supplier_sup_id" => $input->booking_master->booking_supplier_id,
                 "block_pi_id" => $input->block_pi_id ?? null,
                 "contract_id" => $input->contract_id ?? null,
                 "sc_amend_id" => $scAmendId,
                 "pi_status" => "Active",
                 'created_by'=>auth()->user()->id])->all();
+            // dd($pi_master);
             $getUom = uom_by_id();
 
             // process pi master
@@ -849,6 +884,7 @@ class BookingPiService
                                     'cm_pi_details_id'=>$pi_details_id,
                                     'po_id' => $po->po_id,
                                     'clr_id' => $po->clr_id,
+                                    'art_id' => isset($po->art_id) ? $po->art_id : null,
                                     'bk_unit_consumption' => $po->bk_unit_consumption,
                                     'pi_unit_consumption' => $po->booking_consumption,
                                     'garment_qty' => $po->qty,
@@ -964,6 +1000,7 @@ class BookingPiService
         DB::beginTransaction();
         try {
             $input = $request->all();
+
             $scCheck = $input['contract_id']??'';
             if($scCheck == ''){
                 $result['message'] = "This Sales Contract is required!";
@@ -1007,7 +1044,8 @@ class BookingPiService
                     'consumption'=>$bookingdetail['consumption'],
                     'pi_qty'=> $bookingdetail['pi_qty'],
                     'pi_unit_price'=> $bookingdetail['pi_unit_price'],
-                    'pi_value'=> $bookingdetail['pi_value']
+                    'pi_value'=> $bookingdetail['pi_value'],
+                    'art_id'=> $bookingdetail['art_id'],
                 ]);
 
                 if($bookingdetail['depends_on'] == '1'){
@@ -1020,6 +1058,7 @@ class BookingPiService
                                 'pi_price' => $po['pi_price'],
                                 'pi_qty' => $po['pi_qty'],
                                 'pi_value' => $po['pi_value'],
+                                'art_id' => isset($po['art_id']) ? $po['art_id'] : null,
                                 'updated_at' => date('Y-m-d H:i:s')
                             ]);
                         }
@@ -1096,6 +1135,7 @@ class BookingPiService
                 "pi_category" => $input['pi_category'],
                 "ship_mode" => $input['ship_mode'],
                 "mr_supplier_sup_id" => $input['mr_supplier_sup_id'],
+                "booking_sup_id" => $input['mr_supplier_sup_id'],
                 "block_pi_id" => $input['block_pi_id'] ?? null,
                 "contract_id" => $input['contract_id'] ?? null,
                 "tt_foc_type" => $input['tt_foc_type'],
@@ -1266,6 +1306,7 @@ class BookingPiService
         }else{
             $items = $this->bookingPiRepository->getOrderPoCostingList($input);
         }
+
         $getItems = $this->bomItemData($items);
         return $getItems;
     }
@@ -1277,6 +1318,7 @@ class BookingPiService
         $color = material_color_by_id();
         $article = article_by_id();
         $season = season_by_id();
+
         return collect($items)->map(function($q)use($supplier, $item, $color, $article, $season){
             $q->item_name = isset($item[$q->mr_cat_item_id]) ? $item[$q->mr_cat_item_id]->item_name : '';
             $q->article_name = isset($article[$q->mr_article_id]) ? $article[$q->mr_article_id]->art_name : '';
@@ -1340,7 +1382,6 @@ class BookingPiService
             ->where([['b.mr_booking_id',$booking_id],['b.booking_type','order_costing']])
             ->orderBy('b.mr_cat_item_mcat_id', 'asc')
             ->get();
-
 
             $po_wise_orders = DB::table('mr_booking as b')
             ->select('b.id as booking_id', 'b.mr_cat_item_mcat_id', 'b.mr_material_color_id', 'b.size',
@@ -1598,6 +1639,7 @@ class BookingPiService
                         }else{
                             $orderPo =collect($orderPo)->groupBy('color_name', true);
                         }
+
                         $bd_data->orderPo = collect($orderPo)->map(function ($cn, $ck)use($booking_details,$zipper_details,$bd, $getTexCount, $booking_supplier_id,$bd_data,$b,$poSizeData,$size_measurements, $byrItems,$booking_master){
 
                                 $cs = (object)[];
@@ -1634,13 +1676,15 @@ class BookingPiService
                                 $cs->color_name = $cns[0]->color_name;
 
                                 $cs->clr_id =  $cns[0]->clr_id;
+                                $cs->po_id =  $cns[0]->po_id;
+                                $cs->po_no =  $cns[0]->po_no??'';
+                                $cs->art_id =  collect($booking_details)->where('booking_id',$bd->booking_id)->where('crl_id',$cs->clr_id)->where('po_id',$cs->po_id)->count() > 0 ? collect($booking_details)->where('booking_id',$bd->booking_id)->where('crl_id',$cs->clr_id)->where('po_id',$cs->po_id)->first()->art_id : null;
                                 $cs->remarks =  $cns[0]->remarks;
                                 $cs->additional_color = $cns[0]->additional_color;
                                 $cs->size_length = '';
                                 $cs->tex_count = '';
                                 $cs->thread_brand = '';
-                                $cs->po_id =  $cns[0]->po_id;
-                                $cs->po_no =  $cns[0]->po_no??'';
+
                                 $cs->qty = $bdetails ? $bdetails->garment_qty : collect($cn)->sum('po_qty');
                                 /*if($bd->uom == 'Gross'){
                                     $cs->req_qty = number_format((float)($cs->qty * ($bdetails ? $bdetails->unit_consumption : 0))/144,2, '.', '');
@@ -2084,6 +2128,7 @@ class BookingPiService
             $data['value'] = $bookItems;
             $data['summary'] = $summary;
             $data['suppliers'] = collect($supplier)->where('status', 1)->values();
+            $data['articles'] = collect($article)->where('mr_supplier_sup_id',$booking_master->booking_supplier_id)->all();
             $data['type'] = 'success';
         }
 
@@ -2755,7 +2800,7 @@ class BookingPiService
                 $this->bookingPiRepository->piFileSore($pi_master_id, $filePath, 'PI');
             }
             $contractId = '';
-            
+
             foreach($pi_details as $details){
                 if($details->pi_qty > 0){
                     if($contractId != ''){

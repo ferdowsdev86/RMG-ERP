@@ -651,10 +651,11 @@
                                 if(typeof item.approved_consumption == 'undefined' || parseFloat(item.approved_consumption) == 0){
                                     msg = 'Approve consumption can not be null!';
                                     count++;
-                                } else if(parseFloat(item.bulk_consumption) == 0){
-                                    msg = 'Bulk consumption can not be null!, Please Contract the CAD Manager';
-                                    count++;
-                                }
+                                } 
+                                // else if(parseFloat(item.bulk_consumption) == 0){
+                                //     msg = 'Bulk consumption can not be null!, Please Contract the CAD Manager';
+                                //     count++;
+                                // }
                                 // else if(parseFloat(item.bulk_consumption) > 0 && parseFloat(item.approved_consumption) > parseFloat(item.bulk_consumption)){
                                 //     msg = 'Approve consumption can not be greater than bulk consumption!';
                                 //     count++;

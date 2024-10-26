@@ -70,7 +70,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="row">
+                    <div class="row d-none">
                         <div class="col-md-4 col-sm-6">
                             <label class="font-weight-bold"><input type="checkbox" name="cash_point_ledger"> Cash Point Ledger</label>
                         </div>

@@ -80,9 +80,9 @@
                                             <th class="text-center" style="width:100px;">Rcvd. Qty</th>
                                             <th class="text-center">Remaining Qty</th>
                                             <th class="text-center">CM</th>
-                                            <th class="text-center">Value ($)</th>
-                                            <th class="text-center">Rcvd. Value ($)</th>
-                                            <th class="text-center">Remaining Value ($)</th>
+                                            <th class="text-center">Value</th>
+                                            <th class="text-center">Rcvd. Value</th>
+                                            <th class="text-center">Remaining Value</th>
                                         </tr>
                                     </thead>
                                     <tbody>

@@ -46,7 +46,7 @@
 
                         <div class="col-xs-12 col-sm-4">
                             <div class="form-group has-float-label has-required mb-0">
-                                <v-select disabled v-model="getdata.mr_supplier_sup_id" :options="suppliers" label="sup_name" :reduce="sup_name=>sup_name.sup_id" placeholder="Choose Supplier..." id="supplier">
+                                <v-select v-model="getdata.mr_supplier_sup_id" :options="suppliers" label="sup_name" :reduce="sup_name=>sup_name.sup_id" placeholder="Choose Supplier..." id="supplier">
                                     <template slot="option.sup_id" slot-scope="option">
                                       <div style="display: flex; align-items: baseline">
                                         <p>{{ option.sup_name }}</p>

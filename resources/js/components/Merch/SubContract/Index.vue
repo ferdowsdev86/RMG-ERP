@@ -24,12 +24,13 @@
                         <div class="col-sm-12 col-md-6"
                             style="display: flex;justify-content: end;align-items: baseline;">
                             <div class="form-group mr-3">
-
+                                <button class="btn btn-success btn-sm" @click="billGenerate">
+                                    <i class="fa fa-file-pdf-o"></i> Bill Generate
+                                </button>
                                 <button class="btn btn-primary btn-sm" @click="addNewContract">
                                     <i class="las la-plus-circle"></i> Add New
                                 </button>
                             </div>
-
                         </div>
                     </div>
                     <br />
@@ -72,7 +73,7 @@
                                                             label="sup_name"
                                                             :placeholder="column.title"
                                                             class="table-select text-custom"
-                                                                        :reduce="(sup) => sup.sup_id"
+                                                                        :reduce="(sup) => sup.id"
                                                             v-model="options.filter.supplier_id"
                                                         ></v-select>
                                                     </template>
@@ -126,7 +127,7 @@
                                                             {{ row.unit_id ? attributes.units.find(unit => parseInt(unit.hr_unit_id) === parseInt(row.unit_id)).hr_unit_short_name : null }}
                                                         </template>
                                                         <template v-else-if="column.key === 'sup_name'">
-                                                            {{ row.supplier_id ? Object.values(attributes.suppliers).find(sup => parseInt(sup.sup_id) === parseInt(row.supplier_id)).sup_name : 'N/A' }}
+                                                            {{ row.supplier_id ? Object.values(attributes.suppliers).find(sup => parseInt(sup.id) === parseInt(row.supplier_id)).sup_name : 'N/A' }}
                                                         </template>
                                                         <template v-else-if="column.key === 'total_qty'">
                                                             {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.total_qty) }}
@@ -140,6 +141,8 @@
                                                         </template> -->
                                                         <template v-else-if="column.key === 'status'">
                                                             <span v-if="parseInt(row.status) === 1"  class="badge badge-danger">Closed</span>
+                                                            <span v-else-if="parseInt(row.status) === 2"  class="badge badge-warning">Sent to Audit</span>
+                                                            <span v-else-if="parseInt(row.status) === 3"  class="badge badge-success">Audited</span>
                                                             <span v-else class="badge badge-success">Open</span>
                                                         </template>
                                                         <template v-else-if="column.key === 'received_status'">
@@ -166,7 +169,7 @@
                                                                 <i class="las la-cog icon-action action-icon-group"></i>
                                                             </a>
                                                             <div class="dropdown-menu dropdown-button-menu">
-                                                                <a v-if="parseInt(row.status) !== 1" type="button"
+                                                                <a v-if="parseInt(row.status) === 0" type="button"
                                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                     @click="editItem(row,options.responseData.indexOf(row))"><i
                                                                         class="ace-icon fa fa-edit text-primary bigger-120"></i>
@@ -184,12 +187,16 @@
                                                                         class="ace-icon fa fa-cube text-success bigger-120"></i>
                                                                     <span class="text-black">Receive</span>
                                                                 </a>
-                                                                <a type="button" v-if="parseInt(row.status) === 1 && parseInt(row.bill_status) === 0"
+                                                                <a type="button" v-if="parseInt(row.status) === 0" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="send_to_audit_modal(row)">
+                                                                    <i class="ace-icon fa fa-send text-primary bigger-120"></i>
+                                                                    <span class="text-black">Send to Audit</span>
+                                                                </a>
+                                                                <!-- <a type="button" v-if="parseInt(row.status) === 3 && parseInt(row.bill_status) === 0"
                                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                     @click="submitBill(row,options.responseData.indexOf(row))"><i
                                                                         class="ace-icon fa fa-file-o text-primary bigger-120"></i>
-                                                                    <span class="text-black">Submit Bill</span>
-                                                                </a>
+                                                                    <span class="text-black">Bill Generate</span>
+                                                                </a> -->
                                                             </div>
                                                         </div>
                                                         <!-- </center> -->
@@ -254,8 +261,6 @@
             </div>
         </div>
 
-
-
         <!-- Start :: Sub Contract Entry Form Modal -->
         <div id="right_modal_item" v-if="dialog" role="dialog" aria-labelledby="right_modal_item"
             class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
@@ -304,12 +309,15 @@
                                     </div>
                                 </div>
                                 <div class="col mb-3">
-                                    <div class="form-group has-float-label has-required">
-                                        <v-select v-model="fields.supplier_id"
+                                    <a class="text-primary supplier_toggle" v-if="ex_supplier" @click="ex_supplier = false; new_supplier = true; fields.supplier_id = '';">Add Supplier</a>
+                                    <a class="text-primary supplier_toggle" v-if="new_supplier" @click="ex_supplier = true; new_supplier = false; fields.supplier_name = '';">Existing Suppliers</a>
+                                    <div class="form-group has-float-label"><!-- has-required -->
+                                        <input v-if="new_supplier" v-model="fields.supplier_name" class="form-control" placeholder="Supplier Name">
+                                        <v-select v-if="ex_supplier" v-model="fields.supplier_id"
                                             :options="Object.values(attributes.suppliers)"
-                                            label="sup_name" :reduce="(sup) => sup.sup_id" id="supplier_id"
+                                            label="sup_name" :reduce="(sup) => sup.id" id="supplier_id"
                                             placeholder="Select Please">
-                                        </v-select>
+                                        </v-select>                                        
                                         <label for="supplier_id">Suppliers</label>
                                         <small v-if="errors.supplier_id" class="text-danger">{{ errors.supplier_id[0] }}</small>
                                     </div>
@@ -513,6 +521,144 @@
             </div>
         </div>
         <!-- End ::Order Selection Modal -->
+        <!-- start :: general modals -->
+        <div id="modal-alert-view" v-if="auditModal" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0,0,0,0.5); overflow: scroll; z-index: 9999" aria-modal="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content" style="top: 65px">
+                    <div class="modal-header">
+                        <button @click="auditModal = false" type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body text-center">
+                        <form id="SendToHodForm">
+                            <h4 class="mb-4">Are you sure to send to Audit for approval?</h4>
+                            <div class="form-group mb-0">
+                                <button type="button" @click="auditModal = false" class="btn btn-danger" data-dismiss="modal">No</button>
+                                <button type="button" @click="send_to_audit" :disabled="btnDisable" class="btn btn-success submit-btn">
+                                    <span v-if="btnLoader" class="fa fa-spinner fa-spin"></span> <span v-else>Yes</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- end :: general modals -->
+        <!-- Bill Generate Modal Start -->
+        <div id="right_modal_item" v-if="billGenerateModal" role="dialog" aria-labelledby="right_modal_item"
+            class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 50% !important;">
+                <div class="modal-content">
+                    <div class="modal-header bg-primary text-white text-left">
+                        <div class="col-md-5 d-flex">
+                            <a class="view prev_btn-job text-white" @click="billGenerateModal = false; supplierContractList = [];" title="Hide Modal">
+                                <i class="las la-chevron-right text-white" style="border: 1px solid #ffffff;"></i>
+                            </a>
+                            <h5 class="modal-title right-modal-title text-center capitalize text-white"
+                                id="modal-title-right"> Bill Genereate </h5>
+                        </div>
+                    </div>
+                    <div class="modal-body" style="padding: 0px 15px;">
+                        <div class="container-fluid pt-3" style="padding-bottom: 100px;">
+                            <div class="row mb-3">
+                                <div class="col-lg-3">
+                                    <div class="form-group has-float-label has-required">
+                                        <v-select v-model="fields.unit_id"
+                                            :options="Object.values(attributes.units)" label="hr_unit_short_name"
+                                            :reduce="(unit) => unit.hr_unit_id" id="unit_id"
+                                            placeholder="Select Please">
+                                        </v-select>
+                                        <label for="unit_id">Unit</label>
+                                        <small v-if="errors.unit_id" class="text-danger">{{ errors.unit_id[0] }}</small>
+                                    </div>
+                                </div>
+                                <div class="col-lg-3">
+                                    <div class="form-group has-float-label has-required">
+                                        <v-select v-model="fields.supplier_id"
+                                            :options="Object.values(attributes.suppliers)"
+                                            label="sup_name" :reduce="(sup) => sup.id" 
+                                            @input="getSupplierContractList($event)"
+                                            placeholder="Select Please">
+                                        </v-select>
+                                        <label for="supplier_id">Suppliers</label>
+                                        <small v-if="errors.supplier_id" class="text-danger">{{ errors.supplier_id[0] }}</small>
+                                    </div>
+                                </div>
+                                <div class="col-lg-3">
+                                    <div class="form-group has-float-label has-required">
+                                        <input type="text" v-model="fields.invoice_no" class="form-control" id="invoice_no">
+                                        <label for="invoice_no">Invoice No</label>
+                                        <small v-if="errors.invoice_no" class="text-danger">{{ errors.invoice_no[0] }}</small>
+                                    </div>
+                                    <i class="fa fa-refresh generatebtn" @click="generateCustomNo"></i>
+                                </div>
+                                <div class="col-lg-3">
+                                    <div class="form-group has-float-label">
+                                        <input type="date" v-model="fields.invoice_date" class="form-control" id="invoice_date">
+                                        <label for="invoice_date">Invoice Date</label>
+                                        <small v-if="errors.invoice_date" class="text-danger">{{ errors.invoice_date[0] }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12 table-responsive" style="max-height: calc(100vh - 250px);">
+                                    <table class="table table-sm table-bordered">
+                                        <thead>
+                                            <tr class="bg-primary sticky-head">
+                                                <th class="text-center">SL</th>
+                                                <th class="text-center">
+                                                    
+                                                </th>
+                                                <th class="text-center">Contract No</th>
+                                                <th class="text-center">Date</th>
+                                                <th class="text-center">Qty</th>
+                                                <th class="text-center">Value</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template v-if="supplierContractList.length > 0">
+                                                <tr v-for="(sc_data,i) in supplierContractList" :key="i">
+                                                    <td class="text-center">{{ i+1 }}</td>
+                                                    <td class="text-center">
+                                                        <input type="checkbox" v-model="fields.contract_id" :id="'sc_id'+i" :value="sc_data.id">
+                                                    </td>
+                                                    <td class="text-center">{{ sc_data.contract_no }}</td>
+                                                    <td class="text-center">{{ sc_data.contract_date }}</td>
+                                                    <td class="text-right" width="150">{{ sc_data.total_qty }}</td>
+                                                    <td class="text-right" width="150">{{ sc_data.total_value }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="text-right font-weight-bold" colspan="5">Total</td>
+                                                    <td class="text-right" width="150">{{ Object.values(supplierContractList).length > 0 ? Object.values(supplierContractList).filter(item => fields.contract_id.includes(item.id)).reduce((total,{total_value}) => parseFloat(total)+parseFloat(total_value||0),0).toFixed(0) : '0.00' }}</td>
+                                                </tr>    
+                                                <tr>
+                                                    <td class="text-right font-weight-bold" colspan="5">Adjustment (-)</td>
+                                                    <td class="text-right" width="150">{{ fields.bill_adjustment }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="text-right font-weight-bold" colspan="5">Grand Total</td>
+                                                    <td class="text-right" width="150">
+                                                        {{ Object.values(supplierContractList).length > 0 && fields.contract_id.length > 0 ? Object.values(supplierContractList).filter(item => fields.contract_id.includes(item.id)).reduce((total,{total_value}) => parseFloat(total) + parseFloat(total_value||0),0).toFixed(2) - fields.bill_adjustment : '0.00' }}
+                                                    </td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                            @click="billGenerateModal = false; supplierContractList = [];"><i class="las la-times"></i> Close</button>
+                        <button type="button" class="btn btn-sm btn-primary" @click="bill_submit()" :disabled="btnDisable"><i
+                                v-if="btnLoader" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-save"></i> Submit</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Bill Generate Modal End -->
         <ReceiveModal v-if="receiveModal" :item="receiveData" @hideModal="receiveModal = false" />
         <ViewModal v-if="viewModal" :item="viewData" @hideModal="viewModal = false" />
         <BillModal v-if="billModal" :item="billData" @hideModal="billModal = false" />
@@ -535,12 +681,15 @@ export default {
             btnLoader:false,
             btnDisable:false,
             dialog: false,
+            billGenerateModal: false,
             receiveModal: false,
+            auditModal: false,
             billModal: false,
             viewModal: false,
             orderModal: false,
             orderLoader:false,
             orderData:[],
+            contractData:[],
             order_id:'',
             modalType:'Add',
             modalTitle:'',
@@ -550,7 +699,15 @@ export default {
             receiveData:{},
             errors:{},
             selectedData:[],
+            supplierContractList: [],
             selectAll:false,
+            record_id: '',
+            new_supplier: false,
+            ex_supplier: true,
+
+            selected: [],
+            allSelected: false,
+            contract_ids: [],
 
             type:[{key:'Official',value:1},{key:'Unofficial',value:2}],
             status:[{key:'Open',value:0},{key:'Close',value:1}],
@@ -592,15 +749,6 @@ export default {
                         orderable: true,
                         textAlign:'center'
                     },
-
-                    // {
-                    //     title: "Type",
-                    //     type: "text",
-                    //     key: 'type',
-                    //     isVisible: true,
-                    //     orderable: true,
-                    //     textAlign:'center'
-                    // },
                     {
                         title: "Supplier",
                         type: "text",
@@ -722,34 +870,53 @@ export default {
     mounted() {
         this.getListData();
     },
-
     watch: {
         "options.request.per_page": function () {
             this.getListData();
         },
         "options.request.search": function () {
-
             clearTimeout(this.delayTimeout);
-                this.delayTimeout = setTimeout(() => {
-                    this.getListData();
-                }, 700);
+            this.delayTimeout = setTimeout(() => {
+                this.getListData();
+            }, 700);
         },
         "options.filter.contract_no": function () {
-                this.getListData();
-            },
+            this.getListData();
+        },
         "options.filter.unit_id": function () {
-                this.getListData();
-            },
+            this.getListData();
+        },
         "options.filter.type": function () {
-                this.getListData();
-            },
+            this.getListData();
+        },
         "options.filter.supplier_id": function () {
-                this.getListData();
-            },
-
+            this.getListData();
+        },
     },
-
     methods: {
+        send_to_audit_modal(row){
+            console.log(row);
+            this.auditModal = true;
+            this.record_id = row.id; 
+        },
+        send_to_audit(){
+            console.log(this.record_id);
+            this.btnLoader = true;
+            this.btnDisable = true;
+            axios.get('/merch/sub-contract-audit/'+this.record_id)
+                .then((res) => {
+                    console.log(res);
+                    this.getListData();
+                    this.btnDisable = false;
+                    this.btnLoader = false;
+                    this.auditModal = false;
+                })
+                .catch((err) => {
+                    console.log(err);
+                    this.btnDisable = false;
+                    this.btnLoader = false;
+                });
+        },
         //Start::DataTable
         async getListData(url) {
             this.options.loader = true;
@@ -757,12 +924,48 @@ export default {
             this.options.meta = {};
             this.options.links = {};
             await axios
-                .get(url ?? this.dataUrl, { params: Object.assign(this.options.request, this.options.filter) })
+            .get(url ?? this.dataUrl, { params: Object.assign(this.options.request, this.options.filter) })
+            .then((res) => {
+                this.options.responseData = res.data.data;
+                this.options.links = res.data.links;
+                this.options.meta = res.data.meta;
+                this.options.loader = false;
+            })
+            .catch((err) => {
+                console.log(err);
+            });
+        },
+        async getSupplierContractList(event){
+            this.supplierContractList = [];            
+            await axios.get('/merch/get-supplier-contract-list/'+event)
+            .then((res) => {
+                console.log(res);
+                this.supplierContractList = res.data.qry;
+                this.fields.bill_adjustment = res.data.adjustable;
+            })
+            .catch((err) => {
+                console.log(err);
+            });
+        },
+        billGenerate(){
+            this.billGenerateModal = true;
+            this.resetForm();
+        },
+        async bill_submit(){
+            await axios
+                .post('/merch/bill-submit', this.fields)
                 .then((res) => {
-                    this.options.responseData = res.data.data;
-                    this.options.links = res.data.links;
-                    this.options.meta = res.data.meta;
-                    this.options.loader = false;
+                    console.log(res);
+                    $.notify(res.data.message,res.data.status);
+                    if(res.data.status === 'success')
+                    {
+                        this.getListData();
+                        this.resetForm();
+                        this.billGenerateModal = false;
+                        this.resetForm();
+                    }else{
+                        this.errors = res.data.hasOwnProperty('errors') ? res.data.errors : {};
+                    }
                 })
                 .catch((err) => {
                     console.log(err);
@@ -820,6 +1023,15 @@ export default {
             }
         },
         //End::DataTable
+        selectAllContracts() {
+            this.contract_ids = [];
+
+            if (!this.allSelected) {
+                for (const user in this.supplierContractList) {
+                    this.contract_ids.push(this.supplierContractList[user].id);
+                }
+            }
+        },
         select_all()
         {
             this.selectAll = !this.selectAll;
@@ -875,14 +1087,21 @@ export default {
                 id:'',
                 unit_id: '',
                 contract_no: '',
+                invoice_no: '',
+                invoice_date: '',
                 contract_date: '',
                 expiry_date: '',
                 type:'',
                 supplier_id:'',
+                supplier_name: '',
                 hr_line_id:'',
                 total_qty:'',
                 total_cm:'',
                 total_value:'',
+                bill_adjustment: 0,
+                previous_dues: 0,
+                contract_id: [],
+                selected_contract_id: '',
                 order_list:[]
             };
         },
@@ -906,7 +1125,7 @@ export default {
             this.fields.total_qty = this.fields.order_list.reduce((total,order) => parseFloat(total) + parseFloat(order.order_qty||0),0);
             this.fields.total_cm = this.fields.order_list.reduce((total,order) => parseFloat(total) + parseFloat(order.order_cm||0),0);
             this.fields.total_value = this.fields.order_list.reduce((total,order) => parseFloat(total) + parseFloat(order.value||0),0);
-        },
+        },        
         addNewContract()
         {
             this.resetForm();
@@ -933,11 +1152,11 @@ export default {
                 flag = true;
                 $.notify('Contract no is required','error');
             }
-            if(!this.fields.supplier_id)
-            {
-                flag = true;
-                $.notify('Supplier is required','error');
-            }
+            // if(!this.fields.supplier_id)
+            // {
+            //     flag = true;
+            //     $.notify('Supplier is required','error');
+            // }
             if(!this.fields.type)
             {
                 flag = true;
@@ -996,6 +1215,7 @@ export default {
         async editItem(data,index)
         {
             this.orderData = [];
+            this.contractData = [];
             this.btnLoader=false;
             this.btnDisable=false;
             this.editIndex = index;
@@ -1125,6 +1345,7 @@ export default {
         },
         async submitBill(data){
             this.billData = {...data,order_list:[]};
+            console.log(this.billData.id);
             this.billData.unit_id = parseInt(data.unit_id);
             this.billData.type = parseInt(data.type);
             this.billData.status = parseInt(data.status);
@@ -1186,6 +1407,24 @@ export default {
                 result += characters.charAt(randomIndex);
             }
             this.fields.contract_no = 'SUBC-'+result;
+        },
+        generateCustomNo(){
+            const length = 10;
+            const currentDate = new Date();
+            const year = currentDate.getFullYear().toString().slice(-2);
+            const month = (currentDate.getMonth() + 1).toString().padStart(2, '0');
+            const date = currentDate.getDate().toString().padStart(2, '0');
+
+            const characters = '0123456789';
+            let result = year + month + date;
+
+            for (let i = result.length; i < length; i++) {
+                const randomIndex = Math.floor(Math.random() * characters.length);
+                result += characters.charAt(randomIndex);
+            }
+            this.fields.invoice_no = 'INV-'+result;
+            console.log(this.fields.invoice_no);
+            console.log('INV-'+result);
         }
 
     }
@@ -1652,5 +1891,12 @@ a.dropdown-item.btn:hover {
     height: 25px;
     font-size: 15px;
     color: #089bab;
+}
+.supplier_toggle{
+    position: absolute;
+    right: 25px;
+    top: -11px;
+    z-index: 99;
+    background: #FFF !important;
 }
 </style>

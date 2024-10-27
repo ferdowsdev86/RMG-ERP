@@ -1364,9 +1364,11 @@ class GateIn2InventoryController extends Controller
 
     public function openTimeLine(Request $request)
     {
-        // dd($request->all());
         $data = DB::table("mbm_store_inventory.fabric_color_rolls as f")
-                    ->select("f.shrinkage_group", "f.avg_point", "i.qty", "i.bin_id", DB::raw("CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END as act_yds"), "f.fp_status", "f.fp_date", "f.created_at")
+                    ->select(
+                        "f.shrinkage_group", "f.avg_point", "i.qty", "i.bin_id", 
+                    DB::raw("CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END as act_yds"), 
+                    "f.fp_status", "f.fp_date", "f.created_at")
                     // ->leftJoin("mbm_store_inventory.st_inspection_master as m", "m.id", "f.inspection_id")
                     ->leftJoin("mbm_store_inventory.gate_in as gi", "gi.id", "f.gi_id")
                     ->leftJoin('mbm_store_inventory.gate_in_details as gid', "gid.id", "f.gi_details_id")
@@ -1378,7 +1380,7 @@ class GateIn2InventoryController extends Controller
             $data = $data->where('f.aw_clr_id', $request->clr_id);
         }
         if ($request->has('order_id') && strlen($request->order_id) > 0) {
-            $data = $data->where('f.order_id', $request->order_id);
+            $data = $data->where('f.order_id', $request->order_id)->orWhere('f.gi_order_id', $request->order_id);
         }
         if ($request->has('art_id') && strlen($request->art_id) > 0) {
             $data = $data->where('f.art_id', $request->art_id);
@@ -1396,6 +1398,9 @@ class GateIn2InventoryController extends Controller
                     // ->where('a.id', $request->art_id)
                     // ->where('im.id', $request->item_id)
         $data = $data->get();
+        if ($data->count() == 0) {
+            throw new UserDisplayableException('No result found!');
+        }
 
         $fp_date = $data->where("fp_date", '!=', null)->min('fp_date') ?? Carbon::parse($data->min('created_at'))->format('Y-m-d');
         
@@ -1503,7 +1508,7 @@ class GateIn2InventoryController extends Controller
                         // ->whereNotNull('f.gi_details_id');
                         // ->where("f.inspection_id", $request->inspection_id)
         if ($request->has('order_id') && strlen($request->order_id) > 0) {
-            $tableData = $tableData->where('f.order_id', $request->order_id);
+            $tableData = $tableData->where('f.order_id', $request->order_id)->orWhere('f.gi_order_id', $request->order_id);
         }
         if ($request->has('aw_clr_id') && strlen($request->aw_clr_id) > 0) {
             $tableData = $tableData->where('f.aw_clr_id', $request->aw_clr_id);
@@ -1519,6 +1524,10 @@ class GateIn2InventoryController extends Controller
         }
         $tableData = $tableData->orderBy('f.id', 'asc')
                         ->get();
+
+        if ($tableData->count() == 0) {
+            throw new UserDisplayableException('No roll information found!');
+        }
 
         // dd(DB::getQueryLog(), $tableData);
             
@@ -1608,7 +1617,7 @@ class GateIn2InventoryController extends Controller
                 $data['inspection_data'] = $data['inspection_data']->where('f.aw_clr_id', $request->aw_clr_id);
             }
             if ($request->has('order_id') && strlen($request->order_id) > 0) {
-                $data['inspection_data'] = $data['inspection_data']->where('f.order_id', $request->order_id);
+                $data['inspection_data'] = $data['inspection_data']->where('f.order_id', $request->order_id)->orWhere('f.gi_order_id', $request->order_id);
             }
             if ($request->has('art_id') && strlen($request->art_id) > 0) {
                 $data['inspection_data'] = $data['inspection_data']->where('f.art_id', $request->art_id);
@@ -1621,6 +1630,10 @@ class GateIn2InventoryController extends Controller
             }
 
             $data['inspection_data'] = $data['inspection_data']->get();
+
+            if ($data['inspection_data']->count() == 0) {
+                throw new UserDisplayableException("No record found!");
+            }
 
             $poIds = null_clean_array($data['inspection_data']->pluck('po_id')->unique()->toArray());
             $orderIds = null_clean_array($data['inspection_data']->pluck('order_id')->unique()->toArray());

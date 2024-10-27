@@ -264,7 +264,7 @@ class FabricUsageDashboardController extends Controller
         ->get()->groupBy('gkey')->map(function($q,$key){
             return (Object)[
                 'approved_consumption' => $q->max('approved_consumption'),
-                'issue_qty' => $q->sum('qty'),
+                'issue_qty' => round($q->sum('qty')),
                 'order_color_date' => $key,
             ];
         });
@@ -285,14 +285,14 @@ class FabricUsageDashboardController extends Controller
                 "unit_id"=> $reqData->unit_id,
                 "order_delivery_date"=> $reqData->order_delivery_date,
                 "clr_name"=> $reqData->clr_name,
-                "qty"=> $q->sum('qty'),
+                "qty"=> round($q->sum('qty')),
                 "req_consumption"=> $reqData->req_consumption,
                 "bulk_consumption"=> $reqData->bulk_consumption,
                 "order_color"=> $reqData->order_color,
                 "order_color_date"=> $reqData->order_color_date,
                 "clr_qty"=> $reqData->clr_qty,
                 "issue_consumption"=> isset($issues[$reqData->order_color_date]) ? $issues[$reqData->order_color_date]->approved_consumption : 0,
-                "issue_qty"=> isset($issues[$reqData->order_color_date]) ? $issues[$reqData->order_color_date]->issue_qty : 0,
+                "issue_qty"=> isset($issues[$reqData->order_color_date]) ? round($issues[$reqData->order_color_date]->issue_qty) : 0,
                 "required_qty"=> round(($reqData->bulk_consumption ?? 0) * ($reqData->clr_qty ?? 0)),
             ];
         })->values();

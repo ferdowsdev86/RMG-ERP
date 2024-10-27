@@ -820,7 +820,15 @@ class ReportBuilderController extends Controller
                                 ->when($from_date && $to_date,function($q) use ($from_date,$to_date){
                                     $q->whereBetween('f.fp_date',[$from_date,$to_date]);
                                 });
-        $inspection_master->total_yds = number_format($fabric_inspection->get()->sum('act_yds'),2,'.','');
+        $inspection_master->total_yds = number_format(
+            $fabric_inspection->get()->map(function ($_data) {
+                $_data->act_yds = (float)$_data->act_yds;
+
+                return $_data;
+            })->sum('act_yds'),
+            2,
+            '.',
+            '');
 
         $fabric_inspection = $fabric_inspection->when(isset($input['clr_id']), function ($q) use ($input) {
                                     $q->where('c.pm_clr_id', $input['clr_id']);
@@ -830,13 +838,22 @@ class ReportBuilderController extends Controller
                                 });
         if (isset($input['clr_id'])) {
             $colorWiseRollCount = $fabric_inspection->get()->count();
-            $colorWiseYds = number_format(collect($fabric_inspection->get())->sum('inv_yds'),2,'.','');
+            $colorWiseYds = number_format(collect($fabric_inspection->get())->map(function ($_data) {
+                $_data->inv_yds = (float)$_data->inv_yds;
+
+                return $_data;
+            })->sum('inv_yds'),2,'.','');
         }
+
         $inspection_master->total_rolls = $fabric_inspection->get()->count();
 
         $fabric_inspection = $fabric_inspection->where('f.fp_status', 1)->orderBy('f.fp_date', 'ASC')->get();
 
-        $inspection_master->total_inspected_yds = collect($fabric_inspection)->sum('act_yds');
+        $inspection_master->total_inspected_yds = collect($fabric_inspection)->map(function ($_data) {
+            $_data->act_yds = (float)$_data->act_yds;
+
+            return $_data;
+        })->sum('act_yds');
         $inspection_master->total_inspected_rolls = collect($fabric_inspection)->count();
         $total_fab_avg_width = collect($fabric_inspection)->sum('fabric_width_avg');
         $inspection_master->total_avg_width = $total_fab_avg_width > 0 && $inspection_master->total_inspected_rolls > 0 ? ($total_fab_avg_width/$inspection_master->total_inspected_rolls)  : 0;

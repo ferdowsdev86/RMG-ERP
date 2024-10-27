@@ -101,10 +101,17 @@
                                 <label for="pi-file">PI Upload</label>
                             </div>
                         </div>
+                        <div class="col-xs-12 col-sm-2">
+                            <div  class="form-group has-float-label has-required">
+                                <v-select id="sales_contract" class="select-data" v-model="pi.cancel_status" :options="cancel_status"
+                                    label="key" :reduce="(c) => c.value" placeholder="Select Please..."></v-select>
+                                <label for="sales_contract">Cancel Status</label>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
-            
+
             <div class="item_section">
                 <div v-for="(details, f) in pi_details" :key="f">
                     <div class="panel border-1">
@@ -123,7 +130,7 @@
                                     </div>
                                 </div>
 
-                                <div class='col-sm-2 pr-0'>
+                                <div class='col-sm-2 pr-0' v-if="details.depends_on !== '0' && details.depends_on !== '1'">
                                     <div class="form-group has-float-label">
                                         <input type="text" class="form-control" id="article" :value="details.article_name" placeholder="Article" readonly>
                                         <label for="article">Article </label>
@@ -173,6 +180,7 @@
                                                 <th class="vertical-align">Color</th>
                                                 <th class="vertical-align">Size</th>
                                             </template>
+                                            <th class="vertical-align" width="120" v-if="details.depends_on === '0' || details.depends_on === '1'">Article</th>
                                             <th class="vertical-align" width="120">Garments Qty</th>
                                             <th class="vertical-align" width="120">Unit Consumption</th>
                                             <th class="vertical-align" width="120">Unit Price</th>
@@ -185,18 +193,54 @@
                                         </tr>
                                     </thead>
                                     <tbody class="xyz-body ">
+                                        <tr>
+                                            <template v-if="details.depends_on !== '0' && details.depends_on !== '' && details.item_name === 'Carton' && details.depends_on === '4'">
+                                                <td :colspan="12" class="text-right">
+                                                    <span><b>Required Value: </b>{{ details.precost_value }}</span>
+                                                    <span class="mx-3"><b>Prev. Booking Value: </b>{{ details.previous_value }}</span>
+                                                    <span><b>Remaining Booking Value: </b>{{ details.remaining_value }}</span>
+                                                </td>
+                                            </template>
+                                            <template v-else-if="details.depends_on === '0' && details.depends_on === '' && details.item_name === 'Carton' && details.depends_on === '4'">
+                                                <td :colspan="13" class="text-right">
+                                                    <span><b>Required Value: </b>{{ details.precost_value }}</span>
+                                                    <span class="mx-3"><b>Prev. Booking Value: </b>{{ details.previous_value }}</span>
+                                                    <span><b>Remaining Booking Value: </b>{{ details.remaining_value }}</span>
+                                                </td>
+                                            </template>
+                                            <template v-else-if="details.depends_on !== '0' && details.depends_on !== '' && details.item_name !== 'Carton' && details.depends_on !== '4'">
+                                                <td :colspan="11" class="text-right">
+                                                    <span><b>Required Value: </b>{{ details.precost_value }}</span>
+                                                    <span class="mx-3"><b>Prev. Booking Value: </b>{{ details.previous_value }}</span>
+                                                    <span><b>Remaining Booking Value: </b>{{ details.remaining_value }}</span>
+                                                </td>
+                                            </template>
+                                            <template v-else-if="details.depends_on === '0' && details.item_name !== 'Carton' && details.depends_on !== '4'">
+                                                <td :colspan="12" class="text-right">
+                                                    <span><b>Required Value: </b>{{ details.precost_value }}</span>
+                                                    <span class="mx-3"><b>Prev. Booking Value: </b>{{ details.previous_value }}</span>
+                                                    <span><b>Remaining Booking Value: </b>{{ details.remaining_value }}</span>
+                                                </td>
+                                            </template>
+                                        </tr>
                                         <template v-if="details.depends_on === '0'">
                                             <tr>
                                                 <td class="text-right"> {{ details.color_name }}</td>
                                                 <td class="text-right"> {{ details.size }}</td>
-
+                                                <td class="text-right">
+                                                    <v-select v-model="details.art_id" :options="Object.values(articles)" label="art_name"
+                                                                :reduce="(art) => art.id"
+                                                                placeholder="Choose Article..."
+                                                                style="width:180px;background:white;">
+                                                    </v-select>
+                                                </td>
                                                 <td class="text-right">
                                                     <!-- {{ details.garments_qty }} -->
                                                     <input type="number" step="any" v-model="details.garments_qty" class="form-control cursor-pointer" @input="changeSinGarmentQty(details)">
                                                 </td>
 
                                                 <td class="table-warning" :class="details.consumption_status">
-                                                    <input type="number" step="any" v-model="details.consumption" class="form-control cursor-pointer" @input="changeSinConsumption(details)">
+                                                    <input type="number" step="any" :class="parseFloat(details.consumption) > parseFloat(details.cost_consumption) ? 'text-danger' : ''" v-model="details.consumption" class="form-control cursor-pointer" @input="changeSinConsumption(details)">
                                                 </td>
 
                                                 <td class="table-warning" :class="details.price_status">
@@ -206,11 +250,11 @@
                                                 <!-- <td>{{ details.total_price_variation }}</td> -->
 
                                                 <td class="text-right"> {{ details.booking_qty }}</td>
-                                                <td class="table-warning":class="details.qty_status">
+                                                <td class="table-warning" :class="details.qty_status">
                                                     <input type="number" step="any" v-model="details.pi_qty" class="form-control cursor-pointer" @input="changeSinQty(details)">
                                                 </td>
 
-                                                <td class="text-right"> {{ details.pi_value }}</td>
+                                                <td class="text-right" :class="parseFloat(details.pi_value) > parseFloat(details.remaining_value) ? 'text-danger' : ''"> {{ details.pi_value }}</td>
                                             </tr>
                                         </template>
                                         <template v-if="details.depends_on === '1'" v-for="(item,k) in details.po_size_details">
@@ -229,6 +273,13 @@
                                                         {{ item.additional_color }}
                                                         </a>
                                                     </p>
+                                                </td>
+                                                <td class="text-right">
+                                                    <v-select v-model="item.art_id" :options="Object.values(articles)" label="art_name"
+                                                                :reduce="(art) => art.id"
+                                                                placeholder="Choose Article..."
+                                                                style="width:180px;background:white;">
+                                                    </v-select>
                                                 </td>
                                                 <td class="text-right">
                                                      <!-- {{ item.garment_qty }} -->
@@ -312,7 +363,7 @@
                                                         <input type="number" step="any" v-model="item.pi_price" class="form-control cursor-pointer" @input="changeMultiPrice(k,details.po_size_details, details)">
                                                     </td>
                                                     <td>{{ item.total_pi_price }}</td>
-                                                    
+
                                                     <td class="text-right"> {{ item.bk_qty }}</td>
                                                     <td class="table-warning" :class="item.qty_status">
                                                         <input type="number" step="any" v-model="item.pi_qty" class="form-control cursor-pointer" @input="changeMultiQty(k,details.po_size_details, po, details)">
@@ -370,13 +421,13 @@
                                             </tr>
                                         </template>
                                         <tr v-if="details.depends_on !== '' && details.depends_on > 0">
-                                            <td class="tsticky-bottom"><h4 class="capilize fwb">Total</h4></td>
+                                            <td class="tsticky-bottom"  :colspan="details.depends_on == '1' ? 2  : 1"><h4 class="capilize fwb">Total</h4></td>
                                             <td class="fwb tsticky-bottom text-right">
                                                 <p v-if="details.total_garments > details.garments_qty" class="text-red">{{ details.garments_qty }}</p>
                                                 <p v-else>{{ details.garments_qty }}</p>
                                             </td>
                                             <td class="fwb tsticky-bottom">
-                                                <p v-if="details.total_pi_consum > details.total_book_consum" class="text-red">{{ details.consumption }}</p>
+                                                <p v-if="parseFloat(details.consumption) > parseFloat(details.cost_consumption)" class="text-red">{{ details.consumption }}</p>
                                                 <p v-else>{{ details.consumption }}</p>
                                             </td>
                                             <td class="fwb tsticky-bottom">{{ details.pi_unit_price }}</td>
@@ -396,7 +447,7 @@
                                             </td>
 
                                             <td class="text-right fwb tsticky-bottom">
-                                                <p v-if="parseFloat(details.pi_value) > parseFloat(details.total_book_value)" class="text-red">{{ details.pi_value }}</p>
+                                                <p v-if="parseFloat(details.pi_value) > parseFloat(details.remaining_value)" class="text-red">{{ details.pi_value }}</p>
                                                 <p v-else>{{ details.pi_value }}</p>
                                             </td>
                                             <td v-if="details.item_name === 'Carton' && details.depends_on === '4'"></td>
@@ -438,8 +489,8 @@
                                 <label for="total-value"> Total Value</label>
                             </div>
                         </div>
-                        
-                        <div class='col-sm-2 pr0'>    
+
+                        <div class='col-sm-2 pr0'>
                             <div class="submit-invoice invoice-save-btn pull-right">
                                 <button type="button" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Save</button>
                             </div>
@@ -471,9 +522,10 @@
                 },
                 block_pi:[],
                 item_key:{},
+                cancel_status:[{key:'Yes',value:'1'},{key:'No',value:'0'}]
             }
         },
-        props:['pi', 'pi_details', 'attributes', 'new_items'],
+        props:['pi', 'pi_details', 'attributes', 'new_items','articles'],
         created(){
             setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
             setTimeout(function(){
@@ -481,7 +533,8 @@
                     scrollTop: $("#booking-details").offset().top
                 }, 2000);
             }, 400);
-            this.pi.unit_id = parseInt(this.pi.unit_id)
+            this.pi.unit_id = parseInt(this.pi.unit_id);
+            this.pi.cancel_status = '0';
             // console.log(this.pi, this.pi_details, this.attributes)
             this.summaryCalChange();
         },
@@ -491,7 +544,7 @@
             }
         },
         mounted() {
-            
+
         },
         methods:{
             on_load_select_block_pi() {
@@ -592,7 +645,7 @@
                 if(parseFloat(total) > 0){
                     details.consumption = parseFloat(parseFloat(total)/items.length).toFixed(4);
                 }
-                
+
                 if(parseFloat(totalPrice) > 0){
                     details.total_pi_price = parseFloat(totalPrice/items.length).toFixed(4);
                 }
@@ -840,6 +893,63 @@
                     $.notify("The Sales Contract is Required!", 'error');
                     flag = 1;
                 }
+                let over_booking_consumption = 0;
+                let over_booking_value = 0;
+                let article_missing = 0;
+                Object.values(this.pi_details).forEach(details => {
+                    if(parseInt(details.mr_cat_item_mcat_id) === 1 && (details.depends_on !== '' && parseInt(details.depends_on) === 1))
+                    {
+                        if(parseFloat(details.pi_value) > parseFloat(details.remaining_value))
+                        {
+                            over_booking_value++;
+                            $.notify(`The order ${details.order_code} pi value ${parseFloat(details.pi_value)} can't be greater then required value ${parseFloat(details.remaining_value)}!`, 'error');
+                        }
+                        Object.values(details.po_size_details).forEach(item => {
+                            if(!item.art_id)
+                            {
+                                article_missing++;
+                                $.notify(`The order ${details.order_code} color ${item.color_name} article is required`,'error');
+                            }
+                        });
+                        if(parseFloat(details.consumption) > parseFloat(details.cost_consumption))
+                        {
+                            over_booking_consumption++;
+                            $.notify(`The order ${details.order_code} pi consumption ${parseFloat(details.consumption)} can't be greater then booking consumption ${parseFloat(details.cost_consumption)}!`, 'error');
+                        }
+                    }else if (parseInt(details.mr_cat_item_mcat_id) === 1 && (details.depends_on === '' || parseInt(details.depends_on) === 0)){
+                        if(parseFloat(details.pi_value) > parseFloat(details.remaining_value))
+                        {
+                            over_booking_value++;
+                            $.notify(`The order ${details.order_code} pi value ${parseFloat(details.pi_value)} can't be greater then required value ${parseFloat(details.remaining_value)}!`, 'error');
+                        }
+                        if(!details.art_id)
+                        {
+                            article_missing++;
+                            $.notify(`The order ${details.order_code} article is required`,'error');
+                        }
+
+                        if(parseFloat(details.consumption) > parseFloat(details.cost_consumption))
+                        {
+                            over_booking_consumption++;
+                            $.notify(`The order ${details.order_code} pi consumption ${parseFloat(details.consumption)} can't be greater then booking consumption ${parseFloat(details.cost_consumption)}!`, 'error');
+                        }
+                    }
+
+                });
+
+                if(over_booking_value > 0)
+                {
+                    flag = 1;
+                }
+                if(article_missing > 0)
+                {
+                    flag = 1;
+                }
+                if(over_booking_consumption > 0)
+                {
+                    flag = 1;
+                }
+
                 if(flag === 0){
                     $('.app-loader').show();
                     let formData = new FormData();
@@ -873,7 +983,7 @@
             }
         },
         mounted(){
-            // 
+            //
         }
     }
 </script>

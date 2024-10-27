@@ -75,6 +75,8 @@ Vue.component('support_bom', require('./../components/Merch/support/Bom.vue').de
 // po modify
 Vue.component('po-modify', require('./../components/Merch/po/Modify.vue').default);
 Vue.component('sub-contract', require('./../components/Merch/SubContract/Index.vue').default);
+Vue.component('approval-list', require('./../components/Merch/SubContract/ApprovalList.vue').default);
+Vue.component('invoice-list', require('./../components/Merch/SubContract/InvoiceList.vue').default);
 Vue.component('sample-shipment', require('./../components/Merch/SampleShipment/Index.vue').default);
 Vue.component('debit-note', require('./../components/Merch/DebitNote/Index.vue').default);
 

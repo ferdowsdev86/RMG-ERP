@@ -50,7 +50,7 @@
                                             <td><b>Type</b></td>
                                             <td><b>:</b> {{ item.type === 1 ? 'Official' : 'Unofficial' }}</td>
                                             <td><b>Supplier</b></td>
-                                            <td><b>:</b> {{ item.supplier_id ? Object.values($parent.attributes.suppliers).find(sup => parseInt(sup.sup_id) === parseInt(item.supplier_id)).sup_name : 'N/A' }}</td>
+                                            <td><b>:</b> {{ item.supplier_id ? Object.values($parent.attributes.suppliers).find(sup => parseInt(sup.id) === parseInt(item.supplier_id)).sup_name : 'N/A' }}</td>
                                         </tr>
                                         <tr>
                                             <td><b>Contract Date</b></td>

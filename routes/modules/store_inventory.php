@@ -103,6 +103,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::post('initial-inventory-fabric-head-cut-update','FabricInitialInventoryController@head_cut_roll_data_update');
     Route::get('initial-inventory-fabric-package-roll-list/{id}','FabricInitialInventoryController@package_roll_list');
     Route::get('initial-inventory-fabric-head-cut-excel/{gi_id}/{clr_id}', 'FabricInitialInventoryController@export_head_cut');
+    Route::get('initial-inventory-fabric-head-cut-excel-with-gate-in-code/{gateInCode}', 'FabricInitialInventoryController@export_head_cut_with_gate_in_code');
     Route::post('initial-inventory-fabric-color-list', 'FabricInitialInventoryController@color_list');
 
     Route::group(['prefix' => 'initial_inventory'], function () {

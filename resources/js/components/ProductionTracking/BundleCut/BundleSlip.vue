@@ -70,7 +70,7 @@
                                                             </tr>
                                                             <tr>
                                                                 <td class="td5 col1" style="font-size: 6pt;padding-left: 2px;vertical-align: top;" rowspan="2">Style</td>
-                                                                <td class="col2" rowspan="2" style="font-size: 6pt;vertical-align: top;word-wrap: break-word;white-space: normal;">{{ part.stl_remarks.substr(0,32) }}</td>
+                                                                <td class="col2" rowspan="2" style="font-size: 6pt;vertical-align: top;word-wrap: break-word;white-space: normal;">{{ part.stl_remarks }}</td>
 
                                                                 <td class="td5 col3" style="padding-left:1px;"><b style="font-size: 6pt;">Bdl No</b></td>
                                                                 <td class="td5 col4" style="text-align: center;padding-right: 2px;"><b style="font-size: 6pt;">{{ part.bundle_no }}</b></td>

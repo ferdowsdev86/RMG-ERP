@@ -87,6 +87,7 @@
                                             </th>
                                             <th scope="col" class="text-center" style="width: 110px; background: rgb(108, 178, 235) !important;">Four Point</th>
                                             <th scope="col" class="text-center" style="width: 110px; background: rgb(108, 178, 235) !important;">Shade Shrinkage</th>
+                                            <th scope="col" class="text-center" style="width: 110px; background: rgb(108, 178, 235) !important;">Yds.</th>
                                             <th scope="col" class="text-center" style="width: 110px; background: rgb(108, 178, 235) !important;">
                                                 <div class="custom-control custom-checkbox">
                                                     <input type="checkbox" class="custom-control-input bg-success" id="checkall" v-model="checkAllStatus" @click="checkAll()">
@@ -124,6 +125,9 @@
                                             </td>
                                             <td class="text-center" :class="row.shade_shrinkage_status == 'No' ? 'bg-danger' : 'bg-success'">
                                                 {{ row.shade_shrinkage_status }}
+                                            </td>
+                                            <td class="text-center">
+                                                {{ row.inv_yds }}
                                             </td>
                                             <td>
                                                 <input :disabled="row.disabled" type="checkbox" :id="`check_${index}`" :name="`check_${index}`" style="margin-right: 5px;" v-model="row.checked" />

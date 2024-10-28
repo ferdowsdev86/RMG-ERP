@@ -7,6 +7,8 @@ use App\Models\Hr\Unit;
 use App\Models\Inventory\MrSupplier;
 use App\Models\Inventory\MrOrderEntry;
 use App\Models\Merch\SubContractOrder;
+use App\Models\Merch\MrCommonApproval;
+use App\Models\ApprovalProcess;
 use Illuminate\Database\Eloquent\Model;
 
 class SubContract extends Model
@@ -17,6 +19,11 @@ class SubContract extends Model
 
     protected $dates = [
         'created_at', 'updated_at'
+    ];
+
+    protected static $audit_process = [
+        'module'    => 'Merchandising', 
+        'name'      => 'Sub Contract'
     ];
 
     public function unit()
@@ -54,5 +61,14 @@ class SubContract extends Model
     public function getLinesAttribute($value)
     {
         return json_decode($value);
+    }
+
+    public static function getAuditProcess(){
+        $module = self::$audit_process;
+        return ApprovalProcess::getApprovalProcessByNameModule($module);
+    }
+
+    public function audit_process(){
+        return $this->hasMany(MrCommonApproval::class, 'subject_id', 'id')->where('approval_name', 'sub_contract');
     }
 }

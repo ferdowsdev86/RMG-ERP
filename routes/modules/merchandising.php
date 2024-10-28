@@ -1211,11 +1211,20 @@ Route::get('merch/get-order-details', 'Merch\TestController@orderWiseItem');
 
 /*Start :: Sub Contract*/
 Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
-    Route::resource('/sub-contract', 'SubContractController');
+    Route::get('/sub-contract/invoices', 'SubContractController@invoices');
+    Route::get('/sub-contract/get-invoices', 'SubContractController@getInvoices');
+    Route::get('/sub-contract/get-invoice-wise-contract-list/{invoice_no}', 'SubContractController@getContractList');
+    Route::resource('/sub-contract', 'SubContractController');    
     Route::get('/sub-contract-data', 'SubContractController@dataTable');
+    Route::get('/get-supplier-contract-list/{supplier_id}', 'SubContractController@supplierContractList');
+    Route::get('/sub-contract-audit/{id}', 'SubContractController@sendToAudit');
+    Route::post('/sub-contract-audit-approval', 'SubContractController@auditApproval');
+    Route::get('/sub-contract-approval', 'SubContractController@pendingApprovalList');
+    Route::get('/sub-contract-approval-data', 'SubContractController@pendingApprovalData');
     Route::post('/sub-contract-order-list', 'SubContractController@orderList');
     Route::post('/sub-contract-received', 'SubContractController@receivedStore');
     Route::post('/sub-contract-bill-submit', 'SubContractController@billSubmit');
+    Route::post('/bill-submit', 'SubContractController@billSubmit');
 });
 /*End :: Sub Contract*/
 

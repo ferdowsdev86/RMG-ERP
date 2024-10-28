@@ -34,6 +34,9 @@
                                 </h5>
                             </div>
                             <div class="col-md-7 d-flex p-0" style="justify-content: end;">
+                                <a target="_blank" :href="`/store_inventory/initial-inventory-fabric-head-cut-excel-with-gate-in-code/${fields.gate_in_code}`" class="btn btn-danger btn-sm text-white mr-2">
+                                    <i class="fa fa-file-excel-o" aria-hidden="true"></i>
+                                </a>
                                 <button type="button" class="btb btn-sm btn-success mr-2" v-if="parseInt(fields.packing_status) == 2 && attributes.packing_draft_status === true" :disabled="btnDisable" @click="rollBackToDraft">
                                     <i class="fa fa-angle-double-left" aria-hidden="true"></i> Back To Draft
                                 </button>

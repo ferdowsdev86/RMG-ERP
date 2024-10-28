@@ -365,7 +365,8 @@ class ShadeShrinkageController extends Controller
                                             "fcr.avg_shrinkage_length",
                                             "fcr.avg_shrinkage_width",
                                             "fcr.stl_id",
-                                            "fcr.order_id",
+                                            DB::raw("COALESCE(fcr.order_id, fcr.gi_order_id) as order_id"),
+                                            // "fcr.order_id",
                                             "fcr.art_id",
                                             'g.d_gate_in_master_id',
                                             'g.import_master_id',
@@ -400,6 +401,30 @@ class ShadeShrinkageController extends Controller
         $data['inspection_data'] = $query->orderBy('g.challan_no')
                                         ->orderBy('fcr.roll_no')
                                         ->get();
+
+        $orderIds = null_clean_array($data['inspection_data']->pluck('order_id')->unique()->toArray());
+
+        $orders = [];
+        if (count($orderIds) > 0) {
+            $orders = DB::table("mr_order_entry as o")
+                        ->select('o.order_id', 'o.order_code', 'o.unit_id', 'o.order_month', 'o.order_year', DB::raw("DATE_FORMAT(o.order_delivery_date, '%d-%m-%y') as ex_factory_date"), 'o.order_qty', DB::raw("DATE_FORMAT(o.pcd, '%d-%m-%y') as pcd"), 's.stl_no')
+                        ->leftJoin('mr_style as s', 's.stl_id', 'o.mr_style_stl_id')
+                        ->whereIn('o.order_id', $orderIds)
+                        ->get()->keyBy('order_id')->toArray();
+        }
+
+        $data['inspection_data'] = $data['inspection_data']->map(function ($_data) use ($orders) {
+            $key = $_data->order_id;
+
+            $_data->order_code = !is_null($key) && isset($orders[$key]) ? $orders[$key]->order_code : null;
+            $_data->stl_no = !is_null($key) && isset($orders[$key]) ? $orders[$key]->stl_no : $_data->stl_no;
+
+            return $_data;
+        });
+
+        // dd($data);
+
+                                        // dd($data['inspection_data']->pluck('order_id'));
 
         if ($data['inspection_data']->count() == 0)
         {   

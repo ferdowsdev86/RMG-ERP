@@ -68,10 +68,20 @@ class ManualPIController extends Controller
             $selected_data = json_decode(json_encode($request->all()), FALSE);//Arman
             $booking_supplier_id = json_decode(json_encode($request->booking_supplier_id), FALSE);
 
-            $bookItems = $this->selectedOrdItemBookPiOperation($request);
-            if(isset($bookItems['type']) && $bookItems['type'] == 'error'){
-                return $bookItems;
+            $getItems = $this->selectedOrdItemBookPiOperation($request);
+            if($getItems['clr_addt_name_missing'] == true)
+            {
+                $data['type'] = 'error';
+                $data['message'] = count($getItems['clr_addt_name_missing_order']) > 0 ? implode(',',collect($getItems['clr_addt_name_missing_order'])->unique()->all()).' additional color name is missing' : 'Additional color name is missing!';
+                return response()->json($data);
             }
+
+            if(isset($bookItems['type']) && $bookItems['type'] == 'error'){
+                $data['type'] = 'error';
+                $data['message'] = $getItems['message'];
+                return response()->json($data);
+            }
+            $bookItems = $getItems['value'];
             $data['value'] = $bookItems;
             $data['shades'] = count($selected_data->items) > 0 ? MrSupplierShade::select('id','shade_name')
             ->where('supplier_id',$booking_supplier_id)->get() : []; //Arman
@@ -103,6 +113,8 @@ class ManualPIController extends Controller
     public function selectedOrdItemBookPiOperation($request)
     {
         try {
+            $clr_addt_name_missing = false;
+            $clr_addt_name_missing_order = [];
             $buyer = buyer_by_id();
             $supplier = supplier_by_id();
             $item = item_by_id();
@@ -181,7 +193,7 @@ class ManualPIController extends Controller
 
             $data = collect($itemDetails)->groupBy('item_group', true)
                 ->map(function($s)use($previous_value,$purchaseOrder, $poSizes, $getSize, $getColor, $getTexCount,$size_measurements,$booking_supplier_id,$booking_buyer_id,
-                 $bookCategory, $styleColor, $byrItems,$request){
+                 $bookCategory, $styleColor, $byrItems,$request,&$clr_addt_name_missing,&$clr_addt_name_missing_order){
                     $b = (object)[];
                     $x = array_values($s->toArray());
                     $b = clone $x[0];
@@ -201,7 +213,7 @@ class ManualPIController extends Controller
 
                     unset($b->item_group);
                     $b->orderDetails = collect($s)->map(function($bd)use($previous_value,$poSizes, $purchaseOrder, $getSize, $getColor, $getTexCount,$size_measurements,
-                    $b,$booking_supplier_id,$booking_buyer_id, $bookCategory, $styleColor, $byrItems,$request){
+                    $b,$booking_supplier_id,$booking_buyer_id, $bookCategory, $styleColor, $byrItems,$request,&$clr_addt_name_missing,&$clr_addt_name_missing_order){
                         if($bd->booking_ref_id != null && $bd->greige_booking_status == '1'){
                             $greigeData = DB::table('mr_booking')
                                 ->select('booking_consumption', 'booking_unit_price')
@@ -321,13 +333,18 @@ class ManualPIController extends Controller
                                 $orderPo = collect($orderPo)->groupBy('color_name', true);
                             }
                             $bd_data->orderPo = collect($orderPo)->map(function ($cn, $ck)use($bd, $getTexCount,$booking_supplier_id,$bd_data, $poSizeData, $size_measurements,
-                             $b, $booking_buyer_id, $byrItems,$request){
+                             $b, $booking_buyer_id, $byrItems,$request,&$clr_addt_name_missing,&$clr_addt_name_missing_order){
                                     $cs = (object)[];
                                     $cns = array_values($cn->toArray());
                                     $cs->color_name = $ck;
                                     $cs->clr_id = $cns[0]->clr_id;
                                     $cs->remarks = $cns[0]->remarks;
                                     $cs->additional_color = $cns[0]->additional_color;
+                                    if($booking_buyer_id == 68 && empty($cs->additional_color) && $bd->mr_material_category_mcat_id == 1)
+                                    {
+                                        $clr_addt_name_missing = true;
+                                        $clr_addt_name_missing_order[] = $bd->order_code;
+                                    }
                                     $cs->po_delivery_country_name = $cns[0]->po_delivery_country_name??'';
                                     $cs->po_delivery_country_id = $cns[0]->po_delivery_country??null;
                                     $cs->size_length = '';
@@ -498,7 +515,10 @@ class ManualPIController extends Controller
                     return $b;
                 });
 
-            return $data;
+            $res['value'] = $data;
+            $res['clr_addt_name_missing'] = $clr_addt_name_missing;
+            $res['clr_addt_name_missing_order'] = $clr_addt_name_missing_order;
+            return $res;
         } catch (\Exception $e) {
             $data['type'] = 'error';
             $data['message'] = $e->getMessage();

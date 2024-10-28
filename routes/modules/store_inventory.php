@@ -106,6 +106,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::post('initial-inventory-fabric-head-cut-update','FabricInitialInventoryController@head_cut_roll_data_update');
     Route::get('initial-inventory-fabric-package-roll-list/{id}','FabricInitialInventoryController@package_roll_list');
     Route::get('initial-inventory-fabric-head-cut-excel/{gi_id}/{clr_id}', 'FabricInitialInventoryController@export_head_cut');
+    Route::get('initial-inventory-fabric-head-cut-excel-with-gate-in-code/{gateInCode}', 'FabricInitialInventoryController@export_head_cut_with_gate_in_code');
     Route::post('initial-inventory-fabric-color-list', 'FabricInitialInventoryController@color_list');
 
     Route::group(['prefix' => 'initial_inventory'], function () {
@@ -361,6 +362,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     // roll wise
     Route::get('order-wise-roll-info', 'GateIn2InventoryController@ordRoll');
     Route::post('order-wise-roll-update', 'GateIn2InventoryController@ordRollUpdate');
+    Route::patch('sync-total', 'GateIn2InventoryController@syncTotal');
 
     Route::post('move-to-inprocess', 'GateIn2InventoryController@moveToInprocess');
 

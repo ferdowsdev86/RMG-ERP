@@ -627,10 +627,17 @@ function isPositive($class, $type){
 
 function ledgerBalance($group, $account, $type, $from = false, $to = false, $currency_id = 1, $exchangeRates = [], $entryItems = [], $all = [], $company_id = 0, $fiscal_year_id = 0, $carryForwarded = []){
 
-    $items = $entryItems->where('entry.date', '>=', $from)
-    ->where('entry.date', '<=', $to)
-    ->where('chart_of_account_id', $account->id)
-    ->where('debit_credit', $type);
+    if($from && $to){
+       $items = $entryItems->where('entry.date', '>=', $from)
+        ->where('entry.date', '<=', $to)
+        ->where('chart_of_account_id', $account->id)
+        ->where('debit_credit', $type); 
+    } else if($to) {
+        $items = $entryItems->where('entry.date', '>=', $to)
+        ->where('chart_of_account_id', $account->id)
+        ->where('debit_credit', $type); 
+    }
+    
     $items = $items->filter(function ($entity, $key) use($currency_id) {
         return isset($entity->entry->exchangeRate->currency_id) && $entity->entry->exchangeRate->currency_id == $currency_id;
     });
@@ -652,10 +659,17 @@ function ledgerBalance($group, $account, $type, $from = false, $to = false, $cur
         foreach($exchangeRates as $key => $exchangeRate){
             $rate = (isset(json_decode($exchangeRate->rates, true)[$currency_id]['rate']) ? json_decode($exchangeRate->rates, true)[$currency_id]['rate'] : 1);
 
-            $itemAmounts = $entryItems->where('entry.date', '>=', $from)
-            ->where('entry.date', '<=', $to)
-            ->where('chart_of_account_id', $account->id)
-            ->where('debit_credit', $type);
+            if($from && $to){
+                $itemAmounts = $entryItems->where('entry.date', '>=', $from)
+                ->where('entry.date', '<=', $to)
+                ->where('chart_of_account_id', $account->id)
+                ->where('debit_credit', $type);
+            } else if($to){
+                $itemAmounts = $entryItems->where('entry.date', '>=', $to)
+                ->where('chart_of_account_id', $account->id)
+                ->where('debit_credit', $type);
+            }
+            
             $itemAmounts = $itemAmounts->filter(function ($entity, $key) use($exchangeRate) {
                 return isset($entity->entry->exchange_rate_id) && $entity->entry->exchange_rate_id == $exchangeRate->id;
             });
@@ -670,15 +684,17 @@ function ledgerBalance($group, $account, $type, $from = false, $to = false, $cur
 }
 
 function ledgerClosingBalance($group, $account, $from = false, $to = false, $currency_id = 1, $exchangeRates = [], $entryItems = [], $all = [], $company_id = 0, $fiscal_year_id = 0, $carryForwarded = []){
-    $fiscalYear = \App\Models\PmsModels\Accounts\FiscalYear::find($fiscal_year_id);
+    //$fiscalYear = \App\Models\PmsModels\Accounts\FiscalYear::find($fiscal_year_id);
     $opening_balance = 0;
     $debit = 0;
     $credit = 0;
     if(isset($account->id)){
         $opening_balance = ledgerOpeningBalance($group, $account, $currency_id, $company_id, $fiscal_year_id, $carryForwarded);
 
-        $opening_debit = ledgerBalance($group, $account, 'D', $fiscalYear->start, date('Y-m-d', strtotime($from.' -1 days')), $currency_id, $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded);
-        $opening_credit = ledgerBalance($group, $account, 'C', $fiscalYear->start, date('Y-m-d', strtotime($from.' -1 days')), $currency_id, $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded);
+        //$opening_debit = ledgerBalance($group, $account, 'D', $fiscalYear->start, date('Y-m-d', strtotime($from.' -1 days')), $currency_id, $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded);
+        $opening_debit = ledgerBalance($group, $account, 'D', $from, $to, $currency_id, $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded);
+        //$opening_credit = ledgerBalance($group, $account, 'C', $fiscalYear->start, date('Y-m-d', strtotime($from.' -1 days')), $currency_id, $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded);
+        $opening_credit = ledgerBalance($group, $account, 'C', $from, $to, $currency_id, $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded);
 
         $debit = ledgerBalance($group, $account, 'D', $from, $to, $currency_id, $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded);
         $credit = ledgerBalance($group, $account, 'C', $from, $to, $currency_id, $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded);
@@ -958,9 +974,9 @@ function balanceSheet($group, $from, $to, $currency_id = 1, $step = 0, $link = t
             $delete = (!isset($group->parent->id) && ($childrenGroups->count() > 0 || $chartOfAccounts->count() > 0)) || (isset($group->parent->id) && ($childrenGroups->count() > 0 || $chartOfAccounts->count() > 0)) ? false : true;
 
             $data .= '<tr class="group-'.$group->id.'">
-                            <td><strong>'.spaces($step).'['.$group->code.'] '.$group->name.'</strong></td>
-                            <td style="text-align: right"><strong>'.systemMoneyFormat(groupClosingBalance($group, $from, $to, $currency_id, [], $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded)['balance']).'</strong></td>
-                       </tr>';
+                        <td><strong>'.spaces($step).'['.$group->code.'] '.$group->name.'</strong></td>
+                        <td style="text-align: right"><strong>'.systemMoneyFormat(groupClosingBalance($group, $from, $to, $currency_id, [], $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded)['balance']).'</strong></td>
+                    </tr>';
 
 
             if($chartOfAccounts->count() > 0){

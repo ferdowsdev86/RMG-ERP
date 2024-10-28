@@ -951,59 +951,61 @@
                 let actWidth = [];
                 if (this.filteredInspectionDataWithPagination != undefined) {
                     this.filteredInspectionDataWithPagination.map((roll) => {
-                        let key = roll.order_code.length == 0 ? '(blank)' : roll.order_code;
-                        if (!orders.includes(key)) {
-                            orders.push(key)
-                        }
-
-                        if (colors[key] != undefined) {
-                            if (!colors[key].includes(roll.aw_clr_name)) {
-                                colors[key].push(roll.aw_clr_name)
+                        if (roll.order_code) {
+                            let key = roll.order_code.length == 0 ? '(blank)' : roll.order_code;
+                            if (!orders.includes(key)) {
+                                orders.push(key)
                             }
 
-                            // colors[roll.order_code].push(roll.aw_clr_name)
-                        } else {
-                            colors[key] = [];
-                            colors[key].push(roll.aw_clr_name)
-                        }
-                        
-                        // colors[key] = colors[key] != undefined ? ', ' + roll.aw_clr_name : roll.aw_clr_name;
+                            if (colors[key] != undefined) {
+                                if (!colors[key].includes(roll.aw_clr_name)) {
+                                    colors[key].push(roll.aw_clr_name)
+                                }
 
-                        rollCount[key] = rollCount[key] != undefined ? rollCount[key] + 1 : 1;
+                                // colors[roll.order_code].push(roll.aw_clr_name)
+                            } else {
+                                colors[key] = [];
+                                colors[key].push(roll.aw_clr_name)
+                            }
+                            
+                            // colors[key] = colors[key] != undefined ? ', ' + roll.aw_clr_name : roll.aw_clr_name;
 
-                        yds[key] = yds[key] != undefined ? yds[key] + parseFloat(roll.inv_yds) : parseFloat(roll.inv_yds);
+                            rollCount[key] = rollCount[key] != undefined ? rollCount[key] + 1 : 1;
 
-                        if (actWidth[key] != undefined) {
-                            if (!actWidth[key].includes(roll.act_width)) {
+                            yds[key] = yds[key] != undefined ? yds[key] + parseFloat(roll.inv_yds) : parseFloat(roll.inv_yds);
+
+                            if (actWidth[key] != undefined) {
+                                if (!actWidth[key].includes(roll.act_width)) {
+                                    actWidth[key].push(roll.act_width)
+                                }
+
+                                // shrinkages[roll.order_code].push(roll.shrinkage_group)
+                            } else {
+                                actWidth[key] = [];
                                 actWidth[key].push(roll.act_width)
                             }
 
-                            // shrinkages[roll.order_code].push(roll.shrinkage_group)
-                        } else {
-                            actWidth[key] = [];
-                            actWidth[key].push(roll.act_width)
-                        }
+                            if (shrinkages[key] != undefined) {
+                                if (!shrinkages[key].includes(roll.shrinkage_group)) {
+                                    shrinkages[key].push(roll.shrinkage_group)
+                                }
 
-                        if (shrinkages[key] != undefined) {
-                            if (!shrinkages[key].includes(roll.shrinkage_group)) {
+                                // shrinkages[roll.order_code].push(roll.shrinkage_group)
+                            } else {
+                                shrinkages[key] = [];
                                 shrinkages[key].push(roll.shrinkage_group)
                             }
 
-                            // shrinkages[roll.order_code].push(roll.shrinkage_group)
-                        } else {
-                            shrinkages[key] = [];
-                            shrinkages[key].push(roll.shrinkage_group)
-                        }
+                            if (shades[key] != undefined) {
+                                if (!shades[key].includes(roll.shade)) {
+                                    shades[key].push(roll.shade)
+                                }
 
-                        if (shades[key] != undefined) {
-                            if (!shades[key].includes(roll.shade)) {
+                                // shades[roll.order_code].push(roll.shade)
+                            } else {
+                                shades[key] = [];
                                 shades[key].push(roll.shade)
                             }
-
-                            // shades[roll.order_code].push(roll.shade)
-                        } else {
-                            shades[key] = [];
-                            shades[key].push(roll.shade)
                         }
                     });
 

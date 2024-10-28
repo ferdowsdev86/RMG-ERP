@@ -60,13 +60,13 @@
                                             <td><b>Status</b></td>
                                             <td><b>:</b> {{ item.status === 1 ? 'Closed' : 'Open' }}</td>
                                         </tr>
-                                        <tr>
+                                        <!-- <tr>
                                             <template v-if="item.type === 2">
                                                 <td v-if="item.type === 2"><b>Line</b></td>
                                                 <td v-if="item.type === 2"><b>:</b> {{ Object.values($parent.attributes.unit_wise_lines).find(line => parseInt(line.hr_line_id) === parseInt(item.hr_line_id)).hr_line_name }}</td>
                                             </template>
                                             <template v-else><td colspan="6"></td></template>
-                                        </tr>
+                                        </tr> -->
                                     </tbody>
                                  </table>
                                  <table class="table table-bordered table-sm" style="width: 100%;">

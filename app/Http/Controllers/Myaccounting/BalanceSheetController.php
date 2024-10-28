@@ -28,45 +28,43 @@ class BalanceSheetController extends Controller
     public function index()
     {
         try {
-            $title = 'Report - Balance Sheet';
-            
-            $fiscalYear = getActiveFiscalYear();
+            $title = 'Report - Balance Sheet';            
+            //$fiscalYear = getActiveFiscalYear();
             $accountDefaultSettings = accountDefaultSettings();
-
-            $assets = '';
-            $liabilities = '';
+            $assets = $date = $liabilities = '';
             if(request()->has('report_type')){
 
                 $currency_id = request()->has('currency_id') ? request()->get('currency_id') : 0;
                 $company_id = request()->has('company_id') ? request()->get('company_id') : 0;
-                $fiscal_year_id = request()->has('fiscal_year_id') ? request()->get('fiscal_year_id') : 0;
-                $fiscalYear = FiscalYear::findOrFail($fiscal_year_id);
+                $date = request()->has('date') ? request()->date : 0;
+                //$fiscal_year_id = request()->has('fiscal_year_id') ? request()->get('fiscal_year_id') : 0;
+                //$fiscalYear = FiscalYear::findOrFail($fiscal_year_id);
                 $all = getAllGroupAndLedgers();
 
                 $entryItems = EntryItem::with([
                     'entry.exchangeRate'
                 ])
-                ->whereHas('entry', function($query) use($fiscalYear){
-                    return $query->where('date', '>=', $fiscalYear->start);
+                ->whereHas('entry', function($query) use($date){
+                    return $query->where('date', '>=', $date);
                 })
-                ->whereHas('entry', function($query) use($fiscalYear){
-                    return $query->where('date', '<=', $fiscalYear->end);
-                })
-                ->whereHas('entry', function($query) use($fiscal_year_id){
-                    return $query->where('fiscal_year_id', $fiscal_year_id);
-                })
+                // ->whereHas('entry', function($query) use($fiscalYear){
+                //     return $query->where('date', '<=', $fiscalYear->end);
+                // })
+                // ->whereHas('entry', function($query) use($fiscal_year_id){
+                //     return $query->where('fiscal_year_id', $fiscal_year_id);
+                // })
                 ->whereHas('costCentre', function($query) use($company_id){
                     return $query->where('company_id', $company_id);
                 })
                 ->get();
 
-                $carryForwarded = FiscalYearClosingLedger::with([
-                    'fiscalYearClosing.exchangeRate',
-                    'chartOfAccount'
-                ])
-                ->whereHas('FiscalYearClosing', function($query) use($fiscalYear){
-                    return $query->where('to_fiscal_year_id', $fiscalYear->id);
-                })->get();
+                // $carryForwarded = FiscalYearClosingLedger::with([
+                //     'fiscalYearClosing.exchangeRate',
+                //     'chartOfAccount'
+                // ])
+                // ->whereHas('FiscalYearClosing', function($query) use($fiscalYear){
+                //     return $query->where('to_fiscal_year_id', $fiscalYear->id);
+                // })->get();
 
                 $exchangeRates = ExchangeRate::where('currency_id', '!=', $currency_id)
                 ->whereHas('entries.items', function($query) use($entryItems){
@@ -84,7 +82,8 @@ class BalanceSheetController extends Controller
                 if($groupWise){
                     if($assetGroups->count() > 0){
                         foreach($assetGroups as $key => $group){
-                            $assets .= balanceSheet($group, $fiscalYear->start, $fiscalYear->end, $currency_id, 0, !(request()->has('report_type') && request()->get('report_type') == 'pdf'), $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded);
+                            //$assets .= balanceSheet($group, $fiscalYear->start, $fiscalYear->end, $currency_id, 0, !(request()->has('report_type') && request()->get('report_type') == 'pdf'), $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded);
+                            $assets .= balanceSheet($group, '', $date, $currency_id, 0, !(request()->has('report_type') && request()->get('report_type') == 'pdf'), $exchangeRates, $entryItems, $all, $company_id, '', '');
                         }
                     }
                 }else{
@@ -97,7 +96,7 @@ class BalanceSheetController extends Controller
                     ->orderBy('code', 'asc')->get();
                     if($chartOfAccounts->count() > 0){
                         foreach($chartOfAccounts as $key => $account){
-                            $balanceSheetLedger = balanceSheetLedger($account, $fiscalYear->start, $fiscalYear->end, $currency_id, 0, !(request()->has('report_type') && request()->get('report_type') == 'pdf'), $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded);
+                            $balanceSheetLedger = balanceSheetLedger($account, '', $date, $currency_id, 0, !(request()->has('report_type') && request()->get('report_type') == 'pdf'), $exchangeRates, $entryItems, $all, $company_id, '', '');
                             
                             $assets .= $balanceSheetLedger['data'];
                             array_push($assetBalances, $balanceSheetLedger['balance']);
@@ -113,7 +112,7 @@ class BalanceSheetController extends Controller
                 if($groupWise){
                     if($liabilityGroups->count() > 0){
                         foreach($liabilityGroups as $key => $group){
-                            $liabilities .= balanceSheet($group, $fiscalYear->start, $fiscalYear->end, $currency_id, 0, !(request()->has('report_type') && request()->get('report_type') == 'pdf'), $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded);
+                            $liabilities .= balanceSheet($group, '', $date, $currency_id, 0, !(request()->has('report_type') && request()->get('report_type') == 'pdf'), $exchangeRates, $entryItems, $all, $company_id, '', '');
                         }
                     }
                 }else{
@@ -126,7 +125,7 @@ class BalanceSheetController extends Controller
                     ->orderBy('code', 'asc')->get();
                     if($chartOfAccounts->count() > 0){
                         foreach($chartOfAccounts as $key => $account){
-                            $balanceSheetLedger = balanceSheetLedger($account, $fiscalYear->start, $fiscalYear->end, $currency_id, 0, !(request()->has('report_type') && request()->get('report_type') == 'pdf'), $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded);
+                            $balanceSheetLedger = balanceSheetLedger($account, '', $date, $currency_id, 0, !(request()->has('report_type') && request()->get('report_type') == 'pdf'), $exchangeRates, $entryItems, $all, $company_id, '', '');
                             
                             $liabilities .= $balanceSheetLedger['data'];
                             array_push($liabilityBalances, $balanceSheetLedger['balance']);
@@ -148,10 +147,11 @@ class BalanceSheetController extends Controller
                 'liabilityGroups' => isset($liabilityGroups) ? $liabilityGroups : [],
                 'assets' => $assets,
                 'liabilities' => $liabilities,
-                'fiscalYear' => $fiscalYear,
+                'date' => $date,                
                 'accountDefaultSettings' => $accountDefaultSettings,
                 'companies' => Company::has('costCentres')->get(),
-                'fiscalYears' => FiscalYear::all(),
+                //'fiscalYear' => $fiscalYear,
+                //'fiscalYears' => FiscalYear::all(),
             ];
 
             if(request()->has('report_type') && request()->get('report_type') == 'pdf'){

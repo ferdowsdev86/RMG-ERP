@@ -202,7 +202,7 @@
                                             </div>
                                         </div>
                                         <div class="col-md-3 mb-3">
-                                            <div class="form-group has-float-label has-required">
+                                            <div class="form-group has-float-label">
                                                 <v-select v-model="fields.cb_id" :options="fields.unit_id ? Object.values(attributes.credit_banks).filter(item => parseInt(item.unit_id) === parseInt(fields.unit_id)) : Object.values(attributes.credit_banks)" label="bank"
                                                  :reduce="(bank) => bank.id" id="cb_id" placeholder="Select Please">
                                                 </v-select>
@@ -221,9 +221,40 @@
                                         </div>
                                         <div class="col-md-3 mb-3">
                                             <div class="form-group has-float-label has-required">
+                                                <v-select v-model="fields.owner_type" :options="types" label="key"
+                                                 :reduce="(type) => type.value" id="owner_type" placeholder="Select Please">
+                                                </v-select>
+                                                <label for="owner_type">Owner</label>
+                                                <small v-if="errors.owner_type" class="text-danger">{{ errors.owner_type[0] }}</small>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-3 mb-3">
+                                            <div class="form-group has-float-label has-required">
                                                 <input type="date" v-model="fields.opening_date" class="form-control" @change="setMaturityDate" id="opening_date">
                                                 <label for="opening_date">Opening Date</label>
                                                 <small v-if="errors.opening_date" class="text-danger">{{ errors.opening_date[0] }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <div class="form-group has-float-label has-required">
+                                                <input type="date" v-model="fields.maturity_date" @change="setMaturityDate" class="form-control" id="maturity_date">
+                                                <label for="maturity_date">Maturity Date</label>
+                                                <small v-if="errors.maturity_date" class="text-danger">{{ errors.maturity_date[0] }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <div class="form-group has-float-label has-required">
+                                                <input type="number" v-model="fields.tenor_days" class="form-control text-right" min="1" id="tenor_days">
+                                                <!--  @input="calculateInterestAmount();setMaturityDate();" -->
+                                                <label for="tenor_days">Tenor Days</label>
+                                                <small v-if="errors.tenor_days" class="text-danger">{{ errors.tenor_days[0] }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <div class="form-group has-float-label">
+                                                <input type="text" v-model="fields.fund_source" class="form-control" id="fund_source">
+                                                <label for="fund_source">Source Of Fund</label>
                                             </div>
                                         </div>
                                         <div class="col-md-3 mb-3">
@@ -242,40 +273,17 @@
                                         </div>
                                         <div class="col-md-3 mb-3">
                                             <div class="form-group has-float-label has-required">
-                                                <input type="number" v-model="fields.tenor_days" @input="calculateInterestAmount();setMaturityDate();" class="form-control text-right" min="1" id="tenor_days">
-                                                <label for="tenor_days">Tenor Days</label>
-                                                <small v-if="errors.tenor_days" class="text-danger">{{ errors.tenor_days[0] }}</small>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-3 mb-3">
-                                            <div class="form-group has-float-label has-required">
                                                 <input type="number" v-model="fields.interest_amount" readonly class="form-control text-right" min="1" id="interest_amount">
                                                 <label for="interest_amount">Interest Amount</label>
                                                 <small v-if="errors.interest_amount" class="text-danger">{{ errors.interest_amount[0] }}</small>
                                             </div>
                                         </div>
                                         <div class="col-md-3 mb-3">
-                                            <div class="form-group has-float-label has-required">
-                                                <input type="date" v-model="fields.maturity_date" class="form-control" id="maturity_date">
-                                                <label for="maturity_date">Maturity Date</label>
-                                                <small v-if="errors.maturity_date" class="text-danger">{{ errors.maturity_date[0] }}</small>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-3 mb-3">
                                             <div class="form-group has-float-label">
-                                                <input type="text" v-model="fields.fund_source" class="form-control" id="fund_source">
-                                                <label for="fund_source">Source Of Fund</label>
+                                                <input type="text" v-model="fields.bank_ref_no" class="form-control" id="bank_ref_no">
+                                                <label for="bank_ref_no">Reference No.</label>
                                             </div>
-                                        </div>
-                                        <div class="col-md-3 mb-3">
-                                            <div class="form-group has-float-label has-required">
-                                                <v-select v-model="fields.owner_type" :options="types" label="key"
-                                                 :reduce="(type) => type.value" id="owner_type" placeholder="Select Please">
-                                                </v-select>
-                                                <label for="owner_type">Owner</label>
-                                                <small v-if="errors.owner_type" class="text-danger">{{ errors.owner_type[0] }}</small>
-                                            </div>
-                                        </div>
+                                        </div>                                        
                                         <div class="col-md-3 mb-3">
                                             <div class="form-group has-float-label">
                                                 <v-select v-model="fields.lb_id" :options="fields.unit_id ? Object.values(attributes.banks).filter(item => parseInt(item.unit_id) === parseInt(fields.unit_id)) : Object.values(attributes.banks)" label="bank"
@@ -289,13 +297,7 @@
                                                 <input type="text" v-model="fields.lien_purpose" class="form-control" id="lien_purpose">
                                                 <label for="lien_purpose">Lien Purpose</label>
                                             </div>
-                                        </div>
-                                        <div class="col-md-3 mb-3">
-                                            <div class="form-group has-float-label">
-                                                <input type="text" v-model="fields.bank_ref_no" class="form-control" id="bank_ref_no">
-                                                <label for="bank_ref_no">Reference No.</label>
-                                            </div>
-                                        </div>
+                                        </div>                                        
                                     </div>
                                 </div>
                                 <div class="row pt-3">
@@ -1193,9 +1195,14 @@ export default {
         },
         setMaturityDate()
         {
-            if(this.fields.opening_date)
+            if(this.fields.opening_date && this.fields.maturity_date)
             {
-                this.fields.maturity_date = moment(this.fields.opening_date).add(parseInt(this.fields.tenor_days),'days').format('YYYY-MM-DD');
+                //this.fields.maturity_date = moment(this.fields.opening_date).add(parseInt(this.fields.tenor_days),'days').format('YYYY-MM-DD');
+                let date1 = new Date(this.fields.opening_date);
+                let date2 = new Date(this.fields.maturity_date);
+                let Difference_In_Time = date2.getTime() - date1.getTime();
+                let Difference_In_Days = Math.round(Difference_In_Time / (1000 * 3600 * 24));
+                this.fields.tenor_days = Difference_In_Days;
             }
         }
 

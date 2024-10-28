@@ -248,7 +248,27 @@ class PoService
     {
         // Summery for master table
         $summery = $this->levisSummery($pages);
-        // dd($summery);
+        $orderAffiliate = DB::table('mr_order_entry')->where('order_id', $request->order_id)->pluck('lsa_status')->first()??null;
+        if($orderAffiliate == null){
+            $orderAffiliate = 'NON LSA';
+        }
+        $lsaFlag = 0;
+        $poStart = substr($summery['value']['po_no'], 0, 2);
+        if(strtolower($orderAffiliate) == 'lsa'){
+            if(in_array($poStart, [10, 45])){
+                $lsaFlag = 1;
+            }
+        }else{
+            if(!in_array($poStart, [10, 45])){
+                $lsaFlag = 1;
+            }
+        }
+        if($lsaFlag == 1){
+            return [
+                'type' => 'error',
+                'message' => 'PO No - '.$summery['value']['po_no'].', Affiliate-'.$orderAffiliate.', Upload PO vs order Mismatch!',
+            ];
+        }
         $getSeason = $request->season_code;
         if(!auth()->user()->hasRole('Super Admin')){
             if(strlen($getSeason) == 4){
@@ -274,7 +294,7 @@ class PoService
             return $summery;
         }
         $summery['value']['order_id'] = $request->order_id;
-        // dd($summery);
+        
         // New PO format
         $pageNewLineRep = preg_replace('/([\n])/', ' ', $pages[0]->getText());
         if (strpos($pages[0]->getText(), 'Purchase Order #') !== false || strpos($pageNewLineRep, 'Purchase Order #') !== false) {
@@ -283,6 +303,7 @@ class PoService
                 $summery['value']['item_description'] = '';
             }
             $sizeBreakdown = $this->levNewSizeBreakdown($pages, $summery['value']['item_description']);
+            
             if ($sizeBreakdown['type'] == 'error') {
                 return $sizeBreakdown;
             }
@@ -299,6 +320,9 @@ class PoService
                 return $sizeBreakdown;
             }
             $summery['value'] = array_merge($summery['value'], $sizeBreakdown['summery']);
+            if(!isset($summery['value']['inco_term'])){
+                $summery['value']['inco_term'] = 'FOB';
+            }
         } else if (strpos($pages[0]->getText(), 'PPK PO ') !== false) {
             // size breakdown for details table
             $ppkPoFlag = 1;
@@ -386,7 +410,7 @@ class PoService
             // basic info
             $pageNewLineRep = preg_replace('/([\n])/', ' ', $page->getText());
             if (strpos($page->getText(), 'Purchase Order #') !== false || strpos($pageNewLineRep, 'Purchase Order #') !== false) {
-                if (strpos($page->getText(), 'EA') === false) {
+                if (strpos($page->getText(), 'EA') === false && strpos($page->getText(), 'PC') === false) {
                     $page = $pages[1];
                 }
                 $getPoExplode = array_values(array_filter(explode('Purchase Order', $page->getText())));
@@ -397,13 +421,25 @@ class PoService
                 if(!isset($getRegularEx[1])){
                     $getRegularEx = explode('Price Item Total Value', $page->getText());
                 }
+                if(strpos($page->getText(), 'PC') !== false){
+                    $getRegularEx = explode('Price Line Value Trans', $page->getText());
+                }
                 $getRegularInfo = $getRegularEx[1];
-                $getRegularInfo = substr($getRegularInfo, 0, strpos($getRegularInfo, "Item# Variant Material"));
-                
+                // dd($getRegularInfo, $page->getText());
+                if(strpos($getRegularInfo, 'Item# Variant Material') !== false){
+                    $getRegularInfo = substr($getRegularInfo, 0, strpos($getRegularInfo, "Item# Variant Material"));
+                }else{
+                    $getRegularInfo = substr($getRegularInfo, 0, strpos($getRegularInfo, "Line# Material"));
+                }
+                // $getRegularInfo = substr($getRegularInfo, 0, strpos($getRegularInfo, "Item# Variant Material"));
+                // dd($getRegularInfo);
                 // po price
                 $remNewLine = preg_replace('/([\r\n\t])/', '', $page->getText());
+                // if(strpos($remNewLine, 'EA(Carton)') !== false){
                 if(strpos($remNewLine, 'EA(Carton)') !== false){
                     $headExlopdePrice = explode('EA(Carton)', $remNewLine);
+                }elseif(strpos($remNewLine, 'PC') !== false){
+                    $headExlopdePrice = explode('PC', $remNewLine);
                 }else{
                     $headExlopdePrice = array_filter(explode('EA', $getRegularInfo));
                     if(count($headExlopdePrice) == 0){
@@ -416,6 +452,7 @@ class PoService
                         }
                     }
                 }
+                
                 if(count($headExlopdePrice) > 0){
                     $priceHeadIndex = array_filter(explode(' ', end($headExlopdePrice)));
                     $priceSection = array_values($priceHeadIndex);
@@ -428,7 +465,7 @@ class PoService
                     array_pop($headExpl);
                     $summery['selling_fob'] = (float)end($headExpl);
                 }
-                // dd($page->getText());
+                // dd($summery);
                 // additional info vendor, season code
                 if(strpos($page->getText(), 'PO Value') !== false){
                     $additionInfoEx = explode('Season', $page->getText());
@@ -558,9 +595,10 @@ class PoService
             if ($getRegularInfo == '') {
                 $getRegularInfo = $getRegularEx[1];
             }
+            $getRegularInfo = str_replace(' Mode', '', $getRegularInfo);
             // $styleColor = array_values(array_filter(preg_split('/ /', $getRegularInfo, 3)));
             $styleColor = preg_split('/ /', $getRegularInfo, 3);
-            // dd($styleColor);
+            
             if((!isset($styleColor[1]) || $styleColor[1] == '') && isset($pages[1])){
                 $getRegularInfo = $this->getSecPageLevisColor($pages[1]);
                 $styleColor = preg_split('/ /', $getRegularInfo, 3);
@@ -568,7 +606,7 @@ class PoService
                     $summery['selling_fob'] = $this->getSecPageLevisPrice($pages[1]);
                 }
             }
-
+            
             $summery['remarks'] = $styleColor[1] ?? '';
             if ($summery['remarks'] == '') {
                 $dataFormat['message'] = 'Color Not Found!';
@@ -612,6 +650,7 @@ class PoService
             } else {
                 $exFactoryDate = $plannedDates[0][0] ?? '';
             }
+            
             /*if (count($plannedDates[0]) > 3) {
                 $exFactoryDate = $plannedDates[0][0] ?? '';
             }elseif (count($plannedDates[0]) > 2) {
@@ -631,6 +670,11 @@ class PoService
             // get description
             if (isset($styleColor[2])) {
                 $getDescriptionEx = preg_replace('/([\r\n\t\s])/', ' ', $styleColor[2]);
+                if(strpos($getDescriptionEx, 'ZS') !== false){
+                    $summery['ship_mode'] = 'SEA';
+                }elseif(strpos($getDescriptionEx, 'ZS') !== false){
+                    $summery['ship_mode'] = 'Air';
+                }
                 $getDesExp = explode($exFactoryDate, $getDescriptionEx);
                 $pattern = '/(\d{2}).(\d{2}).(\d{4})/';
                 $getDesExp[0] = trim(preg_replace($pattern, '', $getDesExp[0]));
@@ -700,6 +744,7 @@ class PoService
                     array_pop($getCodeExp);
                 }
             }
+
             $countryAddress = implode(' ', $getCodeExp);
             $summery['country_address'] = $countryAddress . ' ' . $getCodeSplic[0];
             // get country id
@@ -970,17 +1015,23 @@ class PoService
             $inco_term = '';
             $remNewLine = preg_replace('/([\r\n\t])/', '', $pages[0]->getText());
             $carFlag = 0;
+            $pcFlag = 0;
             if(strpos($remNewLine, 'EA(Carton)') !== false){
                 $carFlag = 1;
             }
+            if(strpos($remNewLine, 'Schedule Line# Quantity') !== false){
+                $pcFlag = 1;
+            }
             $totalCart = 0;
             foreach ($pages as $page) {
-                if (strpos($page->getText(), 'Location Comp') !== false) {
+                if (strpos($page->getText(), 'Location Comp') !== false || strpos($page->getText(), 'Schedule Line# Quantity') !== false) {
                     $variable = $page->getText();
                     $b = explode('Location Comp', $variable);
-
                     if (!isset($b[1])) {
-                        continue;
+                        $b = explode('Schedule Line# Quantity', $variable);
+                        if (!isset($b[1])) {
+                            continue;
+                        }
                     }
                     $d = end($b);
 
@@ -989,7 +1040,6 @@ class PoService
                     } else {
                         $l = $d;
                     }
-
                     if ($l != ' ') {
                         $l = str_replace(', - ', PHP_EOL.'W ', $l);
                         $nwExplode = array_diff(explode(PHP_EOL, $l), array(' '));
@@ -1002,6 +1052,7 @@ class PoService
                         $sizeQtyInfo = array();
                         // check exists item description
                         $reFirstS = preg_replace('/\s+/', ' ',$reFirstS);
+                        // dd($reFirstS);
                         if (count($reFirstS) == 1 || (isset($reFirstS[1]) && $itemDes != '' && strpos($reFirstS[1], $itemDes) !== false)) {
                             foreach ($reFirstS as $k => $value) {
                                 $valueExp = array_filter(explode(' ', $value));
@@ -1050,10 +1101,28 @@ class PoService
                                 }
                             }
                         }
+
                         $rawData = [];
                         foreach ($reFirstS as $key => $rawD) {
                             $checkRaw = $ship_mode.' '.$inco_term;
-                            if(strpos($rawD, $checkRaw) !== false){
+                            if($pcFlag == 1){
+                                $rawD = trim($rawD);
+                                $valueExp = array_filter(explode(' ', $rawD));
+                                if(count($valueExp) > 0){
+                                    $qty = end($valueExp);
+                                    $pc9 = array_values($valueExp)[0];
+                                    array_shift($valueExp);
+                                    array_pop($valueExp);
+                                    $line = end($valueExp);
+                                    array_pop($valueExp);
+                                    if (count($valueExp) > 2) {
+                                        $sizeQty[$valueExp[0] . 'x' . $valueExp[1]] = $qty;
+                                    } else {
+                                        $sizeQty[$valueExp[0]] = $qty;
+                                    }
+                                }
+                                
+                            }elseif(strpos($rawD, $checkRaw) !== false){
                                 $valueExp = array_filter(explode(' ', $rawD));
                                 if($carFlag == 1){
                                     $keyValue = array_filter(array_splice($valueExp, 0, -4));
@@ -1083,15 +1152,18 @@ class PoService
                     }
                 }
             }
+            
             $result = array_filter($sizeQty); // remove empty array
             if (count($result) == 0) {
                 $dataFormat['message'] = 'Size not found!';
                 return $dataFormat;
             }
-
+            
             $summery['carton_qty'] = $totalCart;
-            $summery['ship_mode'] = $ship_mode;
-            $summery['inco_term'] = $inco_term;
+            if($pcFlag != 1){
+                $summery['ship_mode'] = $ship_mode;
+                $summery['inco_term'] = $inco_term;
+            }
             $dataFormat['type'] = 'success';
             $dataFormat['value'] = $result;
             $dataFormat['summery'] = $summery;
@@ -2960,6 +3032,9 @@ class PoService
                 foreach ($poColors as $key => $col) {
                     $removeSpaceClr = preg_replace('/([\r\n\n\s])/', '', $clrRem);
                     $removeSpaceCol = preg_replace('/([\r\n\n\s])/', '', $col);
+                    if($removeSpaceCol == ''){
+                        continue;
+                    }
                     if(strpos($removeSpaceClr, $removeSpaceCol) !== false){
                         $addColor = preg_replace('(\\(.*?\\))', '', $col);
                     }

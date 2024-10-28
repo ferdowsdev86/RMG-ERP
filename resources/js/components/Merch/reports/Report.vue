@@ -3638,6 +3638,12 @@
                                             style="font-size: 14px">
                                             <i class="fa fa-file-excel-o"></i>
                                         </button>
+                                        <button v-else-if="fields.report_type === 'production'" type="button" class="btn btn-sm btn-success hidden-print"
+                                            @click="excelDownloadHtml('production-report')" data-toggle="tooltip" data-placement="top"
+                                            title="Download Details" data-original-title="Excel Download"
+                                            style="font-size: 14px">
+                                            <i class="fa fa-file-excel-o"></i>
+                                        </button>
                                         <a v-else :href="urldata+'&show_details='+showDetails"
                                             target="_blank"
                                             class="btn btn-sm btn-info hidden-print"
@@ -4160,6 +4166,51 @@
                                                             <p style="font-size:11px;" v-else></p>
                                                         </td>
                                                     </tr>
+                                                </template>
+                                            </template>
+                                            <template v-else-if="fields.production">
+                                                <template v-for="(data) in sortedData">
+                                                    <template v-for="(d, key) in data">
+                                                        <tr :key="key">
+                                                            <td nowrap v-for="(
+                                                                col, key2
+                                                            ) in columnSequence" :key="key2">
+                                                                
+                                                                <template>
+                                                                    <a v-if="col.name === 'pi_no'" target="_blank" style="white-space:nowrap; text-wrap: nowrap; display:flex;cursor: pointer;" class="text-success" :href="base_url+'/merch/proforma_invoice/pi_report/'+d.pi_id">
+                                                                        {{ d[col.name] }}
+                                                                    </a>
+                                                                    <a v-else-if="col.name === 'booking_no'" target="_blank" style="white-space:nowrap; text-wrap: nowrap; display:flex;cursor: pointer;" class="text-success" :href="base_url+'/merch/order_po_booking/booking_report/'+d.booking_no">
+                                                                        {{ d[col.name] }}
+                                                                    </a>
+                                                                    <a v-else-if="col.name === 'order_code'" target="_blank" style="cursor: pointer" class="text-success" :href="base_url+'/merch/orders/costingView/'+d.order_id+'/view'">
+                                                                        {{ d[col.name] }}
+                                                                    </a>
+                                                                    <p v-else-if="col.name === 'pi_date' || col.name === 'stl_no'" style="white-space:nowrap; text-wrap: nowrap; display:flex;">
+                                                                        {{ d[col.name] }}
+                                                                    </p>
+                                                                    <a v-else-if="col.name === 'supplier'" class="text-black" data-toggle="tooltip" data-placement="top" title="" :data-original-title="d.supplier_full" style="white-space:nowrap; text-wrap: nowrap; display:flex;">
+                                                                        {{ d[col.name] }}
+                                                                    </a>
+
+                                                                    <p v-else>
+                                                                        {{ d[col.name] }}
+                                                                    </p>
+                                                                </template>
+
+                                                            </td>
+                                                            <td class="d-none hidden_button" v-if="
+                                                                    fields.report_type ===
+                                                                        'order_details' ||
+                                                                    fields.report_type ===
+                                                                        'shipment_schedule' ||
+                                                                    fields.report_type ===
+                                                                        'style_details'
+                                                                " v-html="d['button']">
+                                                                
+                                                            </td>
+                                                        </tr>
+                                                    </template>
                                                 </template>
                                             </template>
                                             <template v-else>
@@ -6011,6 +6062,16 @@ export default {
             document.body.appendChild(a);
             a.href = url;
             a.download = "oroder-consumption-monitoring.xls";
+            a.click();
+            setTimeout(function() {window.URL.revokeObjectURL(url);},0);
+        },
+        excelDownloadHtml(reportName){
+            var myBlob =  new Blob( [$("#areaSection").html()] , {type:'application/vnd.ms-excel'});
+            var url = window.URL.createObjectURL(myBlob);
+            var a = document.createElement("a");
+            document.body.appendChild(a);
+            a.href = url;
+            a.download = reportName+".xls";
             a.click();
             setTimeout(function() {window.URL.revokeObjectURL(url);},0);
         },

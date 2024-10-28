@@ -1,498 +1,508 @@
 <template>
     <div>
-        <div class="panel panel-info border-panel">
-            <div class="panel-body">
-                <div class="row">
-                    <div class="col-sm-2 pr-0 pb-0">
-                        <div class="form-group has-float-label has-required">
-                            <v-select v-model="fields.unit_id" :options="unitList" label="hr_unit_short_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose unit..." id="unit"></v-select>
-                            <label for="unit">Unit</label>
+        <div v-if="pageLoader">
+            <div class="panel">
+                <div class="panel-body">
+                    <div class="pageload report-section-fixed">
+                        <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div v-else>
+            <div class="panel panel-info border-panel">
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="col-sm-2 pr-0 pb-0">
+                            <div class="form-group has-float-label has-required">
+                                <v-select v-model="fields.unit_id" :options="unitList" label="hr_unit_short_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose unit..." id="unit"></v-select>
+                                <label for="unit">Unit</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-5 pr-0 pb-0">
+                            
+                            <div class="form-group has-float-label has-required">
+                                <v-select v-model="challans" :filterable="false" :options="challan_list" label="challan_key"
+                                    :reduce="(challan) =>challan" id="challan_id" @search="onChallanSearch" @input="setData()" placeholder="Search challan/invoice No. ..." multiple>
+                                    <template slot="no-options">
+                                        Type to search Challan/Invoice No. ...
+                                    </template>
+                                </v-select>
+                                <label for="challan_id">Challan/Invoice No.</label>
+                            </div>
+                        </div>
+                        
+                        <div class="col-sm-1 pb-0">
+                            <button type="button" class="btn btn-outline-success btn-sm" @click="getAllRolls" :disabled="disableGetRollBtn"><i class="fa fa-search"></i></button>
+                        </div>
+                        <div class="col-sm-4 pl-0 pb-0" v-if="base_result.colorList && base_result.colorList.length > 0">
+                            <div class="form-group has-float-label has-required">
+                                <v-select v-model="search.colors" multiple @input="getAllRolls()" :options="base_result.colorList" label="label" :reduce="(clr) =>clr.value" id="clr_id" placeholder="Search Color ...">
+                                    <template slot="no-options">
+                                        Type to search color ...
+                                    </template>
+                                </v-select>
+                                <label for="clr_id">Color</label>
+                            </div>
                         </div>
                     </div>
-                    <div class="col-sm-5 pr-0 pb-0">
-                        
-                        <div class="form-group has-float-label has-required">
-                            <v-select v-model="challans" :filterable="false" :options="challan_list" label="challan_key"
-                                :reduce="(challan) =>challan" id="challan_id" @search="onChallanSearch" @input="setData()" placeholder="Search challan/invoice No. ..." multiple>
-                                <template slot="no-options">
-                                    Type to search Challan/Invoice No. ...
-                                </template>
-                            </v-select>
-                            <label for="challan_id">Challan/Invoice No.</label>
+                </div>
+            </div>
+            <div v-if="resultFlag">
+                <div class="panel panel-info border-panel">
+                    <div class="panel-heading">
+                        <div class="row">
+                            <div class="col">
+                                <b><i style="font-size: 18px;margin-right: 5px;background:#ececec;" class="fa" @click="summary_expand = !summary_expand" :class="summary_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i> Summary</b>
+                            </div>
+                            <div class="col text-right pa-7">
+                                <a target="_blank" @click="excelDownloadUrl" v-if="result.rolls.length > 0" type="button" class="btn btn-sm btn-outline-primary"> <i class="fa fa-file-excel-o"></i>Generate Excel</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div v-if="summary_expand" class="panel-body">
+                        <div class="row">
+                            <div class="col-7 p-1">
+                                <div class="panel border-1 p-1 m-0 mb-1">
+                                    <div class="panel-heading p-1"><b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="pi_expand = !pi_expand" :class="pi_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>PI Info</b></div>
+                                    <div class="panel-body p-0" v-if="pi_expand">
+                                        <table class="table table-bordered table-sm mb-0" id="app-table" >
+                                            <tr class="table-info">
+                                                <th>PI</th>
+                                                <th>Style</th>
+                                                <th>Order</th>
+                                                <th>Color</th>
+                                                <th>Gmt Qty</th>
+                                                <th>Cons.</th>
+                                                <th>PI Yds</th>
+                                            </tr>
+                                            <tr v-for="(pi, k) in pi_info">
+                                                <td>{{ pi.pi_no }}</td>
+                                                <td>{{ pi.stl_no }}</td>
+                                                <td>{{ pi.order_no }}</td>
+                                                <td>
+                                                    {{ pi.clr_name }} ({{ pi.addt_clr_name }})
+                                                </td>
+                                                <td>{{ pi.garments_qty }}</td>
+                                                <td>{{ pi.consumption }}</td>
+                                                <td>{{ pi.pi_qty }}</td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="panel border-1 p-1 m-0 mb-1">
+                                    <div class="panel-heading p-1"><b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="ord_expand = !ord_expand" :class="ord_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>Order Allocation</b></div>
+                                    <div class="panel-body p-0" v-if="ord_expand">
+                                        <table class="table table-bordered table-sm mb-0" id="app-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Style</th>
+                                                    <th>Order</th>
+                                                    <th>Garment Qty</th>
+                                                    <th>Consumption</th>
+                                                    <th>Total Yds</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr v-for="sum_ord in base_result.orderData">
+                                                    <td>{{ sum_ord.stl_no }}</td>
+                                                    <td>{{ sum_ord.order_code }}</td>
+                                                    <td>{{ sum_ord.qty }}</td>
+                                                    <td>{{ sum_ord.consumption }}</td>
+                                                    <td>{{ Math.round(sum_ord.qty*sum_ord.consumption) }}</td>
+                                                    
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="panel border-1 p-1 m-0 mb-1">
+                                    <div class="panel-heading p-1"><b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="ord_clr_expand = !ord_clr_expand" :class="ord_clr_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>Order Color Allocation</b></div>
+                                    <div class="panel-body p-0" v-if="ord_clr_expand">
+                                        <table class="table table-bordered table-sm mb-0" id="app-table" >
+                                            <thead>
+                                                <tr>
+                                                    <th>Style</th>
+                                                    <th>Order</th>
+                                                    <th>Group Qty</th>
+                                                    <th>Color Name</th>
+                                                    <th>Color Qty</th>
+                                                    <th>Cons.</th>
+                                                    <th>Total Yds</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <template v-for="sum_clr in order_clr_info">
+                                                    <tr>
+                                                        <td class="vertical-align" :rowspan="sum_clr.clr_count">{{ sum_clr.stl_no }}</td>
+                                                        <td class="vertical-align" :rowspan="sum_clr.clr_count">
+                                                            <a v-if="attributes.order_extend_status" @click="onClickOrderInclude(sum_clr.order_id)" class="text-success">{{ sum_clr.order_code }}</a>
+                                                            <p v-else>{{ sum_clr.order_code }}</p>
+                                                            
+                                                        </td>
+                                                        <td class="vertical-align" :rowspan="sum_clr.clr_count">{{ sum_clr.order_qty }}</td>
+                                                    </tr>
+                                                    <tr v-for="clr in sum_clr.clr_data">
+                                                        <td>{{ clr.clr_name }}</td>
+                                                        <td>{{ clr.clr_qty }}</td>
+                                                        <td>{{ clr.consumption }}</td>
+                                                        <td>{{ Math.round(clr.clr_qty*clr.consumption) }}</td>
+                                                    </tr>
+                                                </template>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                
+                                <table class="table table-bordered table-sm" id="app-table" >
+                                    <tr>
+                                        <th>Challan No</th>
+                                        <td><span v-for="challan in challans">{{ challan.challan_no }},</span>
+                                        </td>
+                                        <th>Invoice No</th>
+                                        <td><span v-for="challan in challans">{{ challan.inv_no }},</span>
+                                        </td>
+                                        <th>Package</th>
+                                        <td><span v-for="challan in challans">{{ challan.package }},</span>
+                                        </td>
+                                    </tr>
+                                    
+                                </table>
+
+                                <table class="table table-bordered table-sm" id="app-table" >
+                                    <thead>
+                                        <tr>
+                                            <th>Order</th>
+                                            <th>Code</th>
+                                            <!-- <th>Garment Qty</th> -->
+                                            <!-- <th>Yds</th> -->
+                                            <th>Shrinkage</th>
+                                            <th>Shade</th>
+                                            <th>Assign Yds(Rolls)</th>
+                                            <th>Approved Yds(Rolls)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="sum in result.roll_summary">
+                                            <td>{{ sum.order_no }}</td>
+                                            <td>{{ sum.clr_code }}</td>
+                                            <!-- <td>{{ sum.clr_qty }}</td> -->
+                                            <td>{{ sum.shrinkages }}</td>
+                                            <td>{{ sum.shades }}</td>
+                                            <td>{{ sum.total_yds }} ({{ sum.total_roll }})</td>
+                                            <td>{{ sum.total_approval_yds }} ({{ sum.total_approval_roll }})</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="col-5">
+                                <table class="table table-bordered table-sm" id="app-table" >
+                                    <tr>
+                                        <th>SG#</th>
+                                        <th>Length</th>
+                                        <th>Width</th>
+                                        <th>Total Roll</th>
+                                        <th>Total Yds</th>
+                                    </tr>
+                                    <tr v-for="(sg_roll, k) in result.shrinkageWiseRoll">
+                                        <td>{{ k }}</td>
+                                        <td>
+                                            <span v-if="k == '(Blank)'"> - </span>
+                                            <span v-else> 
+                                            {{ shrinkage_sheet[k]?shrinkage_sheet[k].min_length_percentage:'-' }}
+                                             to 
+                                            {{ shrinkage_sheet[k]?shrinkage_sheet[k].max_length_percentage:'-' }}</span>
+                                        </td>
+                                        <td>
+                                            <span v-if="k == '(Blank)'"> - </span>
+                                            <span v-else> 
+                                            {{ shrinkage_sheet[k]?shrinkage_sheet[k].min_width_percentage:'' }} 
+                                            to 
+                                            {{ shrinkage_sheet[k]?shrinkage_sheet[k].max_width_percentage:'' }}
+                                            </span>
+                                        </td>
+                                        <td>{{ sg_roll.count }}</td>
+                                        <td>{{ sg_roll.qty }}</td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                           
+                    </div>
+                </div>
+                <div class="panel panel-info border-panel">
+                    <div class="panel-heading">
+                        <div class="row">
+                            <div class="col-2">
+                                Details
+                            </div>
+                            <div class="col-4 p-0">
+                                <ul class="color-bar m-0 pl-0 pr-0">
+                                    <li><span class="color-label bg-default border-1"></span><span class="lib-label"> Not&nbsp;Approved </span></li>
+                                    <li><span class="color-label color-success"></span><span class="lib-label"> Approved</span></li>
+                                    <li><span class="color-label color-warning"></span><span class="lib-label"> Relaxation</span></li>
+                                </ul>
+                            </div>
+                            <div class="col-2 text-center">
+                                <b class="text-success">Total Rolls: {{ result.rolls.length }}, Total yds: {{ total_filter_yds }}</b>
+                            </div>
+                            <div class="col-3 text-center" >
+                                <b class="text-red">Selected Rolls: {{ roll_ids.length }}, Total selected yds: {{ total_selected_yds }}</b>
+                            </div>
+                            <div class="col-1 text-right pa-7">
+                                <button v-if="roll_ids.length > 0" type="button" class="btn btn-sm btn-outline-success" @click="approvedUpdate"> <i class="fa fa-check"></i> Approved</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel-body pa-5"> 
+                        <div class="table-container" style="position: relative;">
+                            <div class="fixed_making">
+                                <table class="table table-bordered table-hover table-fixed table-head table-fiexed-section " id="itemList">
+                                    <thead class="top_fixed_area">
+                                        <tr class="text-center active">
+                                            <th class="capitalize cursor-pointer text-center" width="50">
+                                                <input type="checkbox" id="check_all" v-model="isCheckAll" style="width:20px; height: 20px;" @click="checkAll($event)">
+                                            </th>
+                                            
+                                            <th nowrap class="vertical-align" width="120">
+                                                <!-- <v-select v-model="search.rolls" @input="onChangeSearch()" multiple :options="result.rollList" :reduce="item=>item" id="factory_rolls" placeholder="Roll"></v-select> -->
+                                                <b :class="search.rolls != null && search.rolls.length > 0?'text-success':'text-default'">
+                                                    Roll
+                                                    <i @click="toggleFilterModal('rolls', result.rollList, $event)" class="las la-filter f-16"></i>
+                                                </b>
+                                            </th>
+                                            <th nowrap class="vertical-align" width="80">
+                                                Sup&nbsp;Roll
+                                            </th>
+                                            <th nowrap class="vertical-align" width="120">
+                                                <!-- <v-select v-model="search.orders" @input="onChangeSearch()" multiple :options="result.orderList" :reduce="item=>item" id="orders" placeholder="Order"></v-select> -->
+                                                <b :class="search.orders != null && search.orders.length > 0?'text-success':'text-default'">
+                                                    Order
+                                                    <i @click="toggleFilterModal('orders', result.orderList, $event)" class="las la-filter f-16"></i>
+                                                </b>
+                                            </th>
+                                            <th nowrap class="vertical-align" width="110">
+                                                <!-- <v-select v-model="search.shrinkages" @input="onChangeSearch()" multiple :options="result.shrinkageList" :reduce="item=>item" id="shrinkages" placeholder="Shrinkage"></v-select> -->
+                                                
+                                                <b :class="search.shrinkages != null && search.shrinkages.length > 0?'text-success':'text-default'">
+                                                    Shrinkage
+                                                    <i @click="toggleFilterModal('shrinkages', result.shrinkageList, $event)" class="las la-filter f-16"></i>
+                                                </b>
+                                            </th>
+                                            <th nowrap class="vertical-align" width="100">
+                                                <!-- <v-select v-model="search.shades" @input="onChangeSearch()" multiple :options="result.shadeList" :reduce="item=>item" id="shades" placeholder="Shade"></v-select> -->
+                                                
+                                                <b :class="search.shades != null && search.shades.length > 0?'text-success':'text-default'">
+                                                    Shade
+                                                    <i @click="toggleFilterModal('shades', result.shadeList, $event)" class="las la-filter f-16"></i>
+                                                </b>
+                                            </th>
+                                            <th nowrap class="vertical-align" width="50">Yds</th>
+                                            <th nowrap class="vertical-align" width="80">B/Width</th>
+                                            <!-- <th class="vertical-align" width="80">C/Width</th> -->
+                                            <th nowrap class="vertical-align" width="100">
+                                                <!-- <v-select v-model="search.widths" multiple @input="onChangeSearch()" :options="result.widthList" label="label" :reduce="(wid) =>wid.value" id="widths" placeholder="A/Width"></v-select> -->
+                                                
+                                                <b :class="search.widths != null && search.widths.length > 0?'text-success':'text-default'">
+                                                    A/Width
+                                                    <i @click="toggleFilterModal('widths', result.widthList, $event)" class="las la-filter f-16"></i>
+                                                </b>
+                                            </th>
+                                            <!-- <th class="vertical-align" width="150">Color</th> -->
+                                            <th nowrap class="vertical-align" width="220">
+                                                <v-select v-model="search.child_colors" multiple @input="onChangeSearch()" :options="result.colorList" label="label" :reduce="(clr) =>clr.value" id="child_clr_id" placeholder="Color"></v-select>
+                                            </th>
+                                            <th class="vertical-align" width="80">Article</th>
+                                            <th nowrap class="vertical-align" width="100">
+                                                <!-- <v-select v-model="search.groups" @input="onChangeSearch()" multiple :options="result.groupList" :reduce="item=>item" id="groups" placeholder="Group"></v-select> -->
+                                                
+                                                <b :class="search.groups != null && search.groups.length > 0?'text-success':'text-default'">
+                                                    Group
+                                                    <i @click="toggleFilterModal('groups', result.groupList, $event)" class="las la-filter f-16"></i>
+                                                </b>
+                                            </th>
+                                            <th nowrap class="vertical-align" width="100">
+                                                <!-- <v-select v-model="search.approved" @input="onChangeSearch()" multiple :options="result.approvalList" :reduce="item=>item" id="approved" placeholder="Approved"></v-select> -->
+                                                
+                                                <b :class="search.approved != null && search.approved.length > 0?'text-success':'text-default'">
+                                                    Approved
+                                                    <i @click="toggleFilterModal('approved', result.approvalList, $event)" class="las la-filter f-16"></i>
+                                                </b>
+                                            </th>
+                                            <th nowrap class="vertical-align" width="80">A/W&nbsp;Shrin<br> % Length</th>
+                                            <th nowrap class="vertical-align" width="80">A/W&nbsp;Shrin<br> % Width</th>
+                                            <th nowrap class="vertical-align" width="150">
+                                                <!-- <v-select v-model="search.remarks" @input="onChangeSearch()" multiple :options="result.remarksList" :reduce="item=>item" id="remarks" placeholder="Remarks"></v-select> -->
+                                                
+                                                <b :class="search.remarks != null && search.remarks.length > 0?'text-success':'text-default'">
+                                                    Remarks
+                                                    <i @click="toggleFilterModal('remarks', result.remarksList, $event)" class="las la-filter f-16"></i>
+                                                </b>
+                                            </th>
+                                        </tr>
+                                        
+                                    </thead>
+                                    <tbody class="xyz-body">
+                                        <template v-if="result.rolls && result.rolls.length > 0" v-for="(roll, r) in result.rolls">
+                                            <tr :class="roll.relaxation_status == '2'?'table-warning':roll.is_bin == 'Yes'?'table-success':''">
+                                                <td class="text-center">
+                                                    <input v-if="roll.is_bin === 'No'" type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.roll_no" @change="onChangeRoll($event, roll)" style="width:20px; height: 20px;">
+                                                </td>
+                                                <td class="text-center">{{ roll.roll_no }}</td>
+                                                <td class="text-center">{{ roll.sup_roll_no }}</td>
+                                                <td class="text-center">{{ roll.order_no }}</td>
+                                                <td class="text-center">{{ roll.shrinkage_group }}</td>
+                                                <td class="text-center">{{ roll.shade }}</td>
+                                                <td class="text-center">{{ roll.act_yds }}</td>
+                                                <td class="text-center">{{ roll.inv_width }}</td>
+                                                <td class="text-center">{{ roll.act_width }}</td>
+                                                <td class="text-center">{{ roll.color_name }}</td>
+                                                <td class="text-center">{{ roll.art_name }}</td>
+                                                <td class="text-center">{{ roll.group_name }}</td>
+                                                <td class="text-center">{{ roll.is_bin }}</td>
+                                                <td class="text-center">{{ roll.avg_shrinkage_length }}</td>
+                                                <td class="text-center">{{ roll.avg_shrinkage_width }}</td>
+                                                <td class="text-center">{{ roll.remarks }}</td>
+                                                
+                                            </tr>
+                                        </template>
+                                        <template v-else>
+                                            <tr>
+                                                <td colspan="14" class="text-center">No data found!</td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                        </div>
+                        <div class="panel panel-info border-panel">
+                            <div class="panel-body">
+                                <div class='row'>
+                                    <div class="col-md-2 pr-0">
+                                        <div class="form-group has-float-label">
+                                            <v-select v-model="fields.order_id" :options="base_result.orderData" label="order_code" :reduce="order=>order.order_id" @input="onChangeOrd" placeholder="Select Order" id="order_name" append-to-body> </v-select>
+                                            <label for="order_name">Order </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3 pr-0">
+                                        <div class="form-group has-float-label">
+                                            <v-select v-model="fields.clr_id" :options="order_clr_list" label="clr_name" :reduce="(clr) =>clr.clr_id" id="filter-clr-id" placeholder="Select Color ..." append-to-body>
+                                                <template slot="no-options">
+                                                    Type to search color ...
+                                                </template>
+                                            </v-select>
+                                            <label for="filter-clr-id">Color </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-1 pr-0">
+                                        <div class="form-group has-float-label mb-0">
+                                            <input type="text" class="form-control" id="group_name" placeholder="Group" v-model="fields.group" autocomplete="off">
+                                            <label for="group_name"> Group</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-2 pr-0">
+                                        <div class="form-group has-float-label mb-0">
+                                            <input type="text" class="form-control" id="shrinkage_name" placeholder="Shrinkage" v-model="fields.shrinkage_group" autocomplete="off">
+                                            <label for="shrinkage_name"> Shrinkage</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-1 pr-0">
+                                        <div class="form-group has-float-label mb-0">
+                                            <input type="text" class="form-control" id="shade_name" placeholder="Shade" v-model="fields.shade" autocomplete="off">
+                                            <label for="shade_name"> Shade</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-2 pr-0">
+                                        <div class="form-group has-float-label mb-0">
+                                            <input type="text" class="form-control" id="remarks_name" placeholder="Remarks" v-model="fields.remarks">
+                                            <label for="remarks_name"> Remarks</label>
+                                        </div>
+                                    </div>
+                                    <div class='col-sm-1 pr0'>
+                                        <div class="submit-invoice invoice-save-btn pull-right">
+                                            <button type="button" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Update</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                     
-                    <div class="col-sm-1 pb-0">
-                        <button type="button" class="btn btn-outline-success btn-sm" @click="getAllRolls" :disabled="disableGetRollBtn"><i class="fa fa-search"></i></button>
-                    </div>
-                    <div class="col-sm-4 pl-0 pb-0" v-if="base_result.colorList && base_result.colorList.length > 0">
-                        <div class="form-group has-float-label has-required">
-                            <v-select v-model="search.colors" multiple @input="getAllRolls()" :options="base_result.colorList" label="label" :reduce="(clr) =>clr.value" id="clr_id" placeholder="Search Color ...">
-                                <template slot="no-options">
-                                    Type to search color ...
-                                </template>
-                            </v-select>
-                            <label for="clr_id">Color</label>
-                        </div>
-                    </div>
                 </div>
             </div>
-        </div>
-        <div v-if="resultFlag">
-            <div class="panel panel-info border-panel">
-                <div class="panel-heading">
-                    <div class="row">
-                        <div class="col">
-                            <b><i style="font-size: 18px;margin-right: 5px;background:#ececec;" class="fa" @click="summary_expand = !summary_expand" :class="summary_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i> Summary</b>
-                        </div>
-                        <div class="col text-right pa-7">
-                            <a target="_blank" @click="excelDownloadUrl" v-if="result.rolls.length > 0" type="button" class="btn btn-sm btn-outline-primary"> <i class="fa fa-file-excel-o"></i>Generate Excel</a>
-                        </div>
+            <div v-else class="panel panel-info border-panel">
+                <div class="panel-body">
+                    <div v-if="itemLoading" class="animationLoading">
+                        <div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div>
                     </div>
+                    <h4 v-else class="text-center text-red">Please Type Challan/Invoice No </h4>
                 </div>
-                <div v-if="summary_expand" class="panel-body">
-                    <div class="row">
-                        <div class="col-7 p-1">
-                            <div class="panel border-1 p-1 m-0 mb-1">
-                                <div class="panel-heading p-1"><b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="pi_expand = !pi_expand" :class="pi_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>PI Info</b></div>
-                                <div class="panel-body p-0" v-if="pi_expand">
-                                    <table class="table table-bordered table-sm mb-0" id="app-table" >
-                                        <tr class="table-info">
-                                            <th>PI</th>
-                                            <th>Style</th>
-                                            <th>Order</th>
-                                            <th>Color</th>
-                                            <th>Gmt Qty</th>
-                                            <th>Cons.</th>
-                                            <th>PI Yds</th>
-                                        </tr>
-                                        <tr v-for="(pi, k) in pi_info">
-                                            <td>{{ pi.pi_no }}</td>
-                                            <td>{{ pi.stl_no }}</td>
-                                            <td>{{ pi.order_no }}</td>
-                                            <td>
-                                                {{ pi.clr_name }} ({{ pi.addt_clr_name }})
-                                            </td>
-                                            <td>{{ pi.garments_qty }}</td>
-                                            <td>{{ pi.consumption }}</td>
-                                            <td>{{ pi.pi_qty }}</td>
-                                        </tr>
-                                    </table>
+            </div>
+            <!-- order modal -->
+            <div class="modal fade apps-modal" id="bucket-details" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+                <div class="modal-dialog modal-dialog-centered" role="document">
+                    <div class="modal-content" style="height:170px;width: 400px;left: 25%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 50px;">
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                        <div class="content-area pt-4 pl-4 pb-0">
+                            <h4 class="font-weight-bold text-center text-capitalize">Choose Order </h4>
+                        </div>
+                        <div class="panel">
+                            <div class="panel-body">
+                                <div class="form-group has-float-label has-required">
+                                    <v-select v-model="set_bucket.order" :filterable="false" :options="set_bucket.order_list" label="order_code" :reduce="(order) =>order" id="bucket_order_id" @search="onOrderSearch" placeholder="Search order No. ...">
+                                    </v-select>
+                                    <label for="bucket_order_id">Order No.</label>
                                 </div>
-                            </div>
-                            <div class="panel border-1 p-1 m-0 mb-1">
-                                <div class="panel-heading p-1"><b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="ord_expand = !ord_expand" :class="ord_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>Order Allocation</b></div>
-                                <div class="panel-body p-0" v-if="ord_expand">
-                                    <table class="table table-bordered table-sm mb-0" id="app-table">
-                                        <thead>
-                                            <tr>
-                                                <th>Style</th>
-                                                <th>Order</th>
-                                                <th>Garment Qty</th>
-                                                <th>Consumption</th>
-                                                <th>Total Yds</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr v-for="sum_ord in base_result.orderData">
-                                                <td>{{ sum_ord.stl_no }}</td>
-                                                <td>{{ sum_ord.order_code }}</td>
-                                                <td>{{ sum_ord.qty }}</td>
-                                                <td>{{ sum_ord.consumption }}</td>
-                                                <td>{{ Math.round(sum_ord.qty*sum_ord.consumption) }}</td>
-                                                
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                            <div class="panel border-1 p-1 m-0 mb-1">
-                                <div class="panel-heading p-1"><b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="ord_clr_expand = !ord_clr_expand" :class="ord_clr_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>Order Color Allocation</b></div>
-                                <div class="panel-body p-0" v-if="ord_clr_expand">
-                                    <table class="table table-bordered table-sm mb-0" id="app-table" >
-                                        <thead>
-                                            <tr>
-                                                <th>Style</th>
-                                                <th>Order</th>
-                                                <th>Group Qty</th>
-                                                <th>Color Name</th>
-                                                <th>Color Qty</th>
-                                                <th>Cons.</th>
-                                                <th>Total Yds</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <template v-for="sum_clr in order_clr_info">
-                                                <tr>
-                                                    <td class="vertical-align" :rowspan="sum_clr.clr_count">{{ sum_clr.stl_no }}</td>
-                                                    <td class="vertical-align" :rowspan="sum_clr.clr_count">
-                                                        <a v-if="attributes.order_extend_status" @click="onClickOrderInclude(sum_clr.order_id)" class="text-success">{{ sum_clr.order_code }}</a>
-                                                        <p v-else>{{ sum_clr.order_code }}</p>
-                                                        
-                                                    </td>
-                                                    <td class="vertical-align" :rowspan="sum_clr.clr_count">{{ sum_clr.order_qty }}</td>
-                                                </tr>
-                                                <tr v-for="clr in sum_clr.clr_data">
-                                                    <td>{{ clr.clr_name }}</td>
-                                                    <td>{{ clr.clr_qty }}</td>
-                                                    <td>{{ clr.consumption }}</td>
-                                                    <td>{{ Math.round(clr.clr_qty*clr.consumption) }}</td>
-                                                </tr>
-                                            </template>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                            
-                            <table class="table table-bordered table-sm" id="app-table" >
-                                <tr>
-                                    <th>Challan No</th>
-                                    <td><span v-for="challan in challans">{{ challan.challan_no }},</span>
-                                    </td>
-                                    <th>Invoice No</th>
-                                    <td><span v-for="challan in challans">{{ challan.inv_no }},</span>
-                                    </td>
-                                    <th>Package</th>
-                                    <td><span v-for="challan in challans">{{ challan.package }},</span>
-                                    </td>
-                                </tr>
                                 
-                            </table>
-
-                            <table class="table table-bordered table-sm" id="app-table" >
-                                <thead>
-                                    <tr>
-                                        <th>Order</th>
-                                        <th>Code</th>
-                                        <!-- <th>Garment Qty</th> -->
-                                        <!-- <th>Yds</th> -->
-                                        <th>Shrinkage</th>
-                                        <th>Shade</th>
-                                        <th>Assign Yds(Rolls)</th>
-                                        <th>Approved Yds(Rolls)</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr v-for="sum in result.roll_summary">
-                                        <td>{{ sum.order_no }}</td>
-                                        <td>{{ sum.clr_code }}</td>
-                                        <!-- <td>{{ sum.clr_qty }}</td> -->
-                                        <td>{{ sum.shrinkages }}</td>
-                                        <td>{{ sum.shades }}</td>
-                                        <td>{{ sum.total_yds }} ({{ sum.total_roll }})</td>
-                                        <td>{{ sum.total_approval_yds }} ({{ sum.total_approval_roll }})</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                        <div class="col-5">
-                            <table class="table table-bordered table-sm" id="app-table" >
-                                <tr>
-                                    <th>SG#</th>
-                                    <th>Length</th>
-                                    <th>Width</th>
-                                    <th>Total Roll</th>
-                                    <th>Total Yds</th>
-                                </tr>
-                                <tr v-for="(sg_roll, k) in result.shrinkageWiseRoll">
-                                    <td>{{ k }}</td>
-                                    <td>
-                                        <span v-if="k == '(Blank)'"> - </span>
-                                        <span v-else> 
-                                        {{ shrinkage_sheet[k]?shrinkage_sheet[k].min_length_percentage:'-' }}
-                                         to 
-                                        {{ shrinkage_sheet[k]?shrinkage_sheet[k].max_length_percentage:'-' }}</span>
-                                    </td>
-                                    <td>
-                                        <span v-if="k == '(Blank)'"> - </span>
-                                        <span v-else> 
-                                        {{ shrinkage_sheet[k]?shrinkage_sheet[k].min_width_percentage:'' }} 
-                                        to 
-                                        {{ shrinkage_sheet[k]?shrinkage_sheet[k].max_width_percentage:'' }}
-                                        </span>
-                                    </td>
-                                    <td>{{ sg_roll.count }}</td>
-                                    <td>{{ sg_roll.qty }}</td>
-                                </tr>
-                            </table>
-                        </div>
-                    </div>
-                       
-                </div>
-            </div>
-            <div class="panel panel-info border-panel">
-                <div class="panel-heading">
-                    <div class="row">
-                        <div class="col-2">
-                            Details
-                        </div>
-                        <div class="col-4 p-0">
-                            <ul class="color-bar m-0 pl-0 pr-0">
-                                <li><span class="color-label bg-default border-1"></span><span class="lib-label"> Not&nbsp;Approved </span></li>
-                                <li><span class="color-label color-success"></span><span class="lib-label"> Approved</span></li>
-                                <li><span class="color-label color-warning"></span><span class="lib-label"> Relaxation</span></li>
-                            </ul>
-                        </div>
-                        <div class="col-2 text-center">
-                            <b class="text-success">Total Rolls: {{ result.rolls.length }}, Total yds: {{ total_filter_yds }}</b>
-                        </div>
-                        <div class="col-3 text-center" >
-                            <b class="text-red">Selected Rolls: {{ roll_ids.length }}, Total selected yds: {{ total_selected_yds }}</b>
-                        </div>
-                        <div class="col-1 text-right pa-7">
-                            <button v-if="roll_ids.length > 0" type="button" class="btn btn-sm btn-outline-success" @click="approvedUpdate"> <i class="fa fa-check"></i> Approved</button>
-                        </div>
-                    </div>
-                </div>
-                <div class="panel-body pa-5"> 
-                    <div class="table-container" style="position: relative;">
-                        <div class="fixed_making">
-                            <table class="table table-bordered table-hover table-fixed table-head table-fiexed-section " id="itemList">
-                                <thead class="top_fixed_area">
-                                    <tr class="text-center active">
-                                        <th class="capitalize cursor-pointer text-center" width="50">
-                                            <input type="checkbox" id="check_all" v-model="isCheckAll" style="width:20px; height: 20px;" @click="checkAll($event)">
-                                        </th>
-                                        
-                                        <th nowrap class="vertical-align" width="120">
-                                            <!-- <v-select v-model="search.rolls" @input="onChangeSearch()" multiple :options="result.rollList" :reduce="item=>item" id="factory_rolls" placeholder="Roll"></v-select> -->
-                                            <b :class="search.rolls != null && search.rolls.length > 0?'text-success':'text-default'">
-                                                Roll
-                                                <i @click="toggleFilterModal('rolls', result.rollList, $event)" class="las la-filter f-16"></i>
-                                            </b>
-                                        </th>
-                                        <th nowrap class="vertical-align" width="80">
-                                            Sup&nbsp;Roll
-                                        </th>
-                                        <th nowrap class="vertical-align" width="120">
-                                            <!-- <v-select v-model="search.orders" @input="onChangeSearch()" multiple :options="result.orderList" :reduce="item=>item" id="orders" placeholder="Order"></v-select> -->
-                                            <b :class="search.orders != null && search.orders.length > 0?'text-success':'text-default'">
-                                                Order
-                                                <i @click="toggleFilterModal('orders', result.orderList, $event)" class="las la-filter f-16"></i>
-                                            </b>
-                                        </th>
-                                        <th nowrap class="vertical-align" width="110">
-                                            <!-- <v-select v-model="search.shrinkages" @input="onChangeSearch()" multiple :options="result.shrinkageList" :reduce="item=>item" id="shrinkages" placeholder="Shrinkage"></v-select> -->
-                                            
-                                            <b :class="search.shrinkages != null && search.shrinkages.length > 0?'text-success':'text-default'">
-                                                Shrinkage
-                                                <i @click="toggleFilterModal('shrinkages', result.shrinkageList, $event)" class="las la-filter f-16"></i>
-                                            </b>
-                                        </th>
-                                        <th nowrap class="vertical-align" width="100">
-                                            <!-- <v-select v-model="search.shades" @input="onChangeSearch()" multiple :options="result.shadeList" :reduce="item=>item" id="shades" placeholder="Shade"></v-select> -->
-                                            
-                                            <b :class="search.shades != null && search.shades.length > 0?'text-success':'text-default'">
-                                                Shade
-                                                <i @click="toggleFilterModal('shades', result.shadeList, $event)" class="las la-filter f-16"></i>
-                                            </b>
-                                        </th>
-                                        <th nowrap class="vertical-align" width="50">Yds</th>
-                                        <th nowrap class="vertical-align" width="80">B/Width</th>
-                                        <!-- <th class="vertical-align" width="80">C/Width</th> -->
-                                        <th nowrap class="vertical-align" width="100">
-                                            <!-- <v-select v-model="search.widths" multiple @input="onChangeSearch()" :options="result.widthList" label="label" :reduce="(wid) =>wid.value" id="widths" placeholder="A/Width"></v-select> -->
-                                            
-                                            <b :class="search.widths != null && search.widths.length > 0?'text-success':'text-default'">
-                                                A/Width
-                                                <i @click="toggleFilterModal('widths', result.widthList, $event)" class="las la-filter f-16"></i>
-                                            </b>
-                                        </th>
-                                        <!-- <th class="vertical-align" width="150">Color</th> -->
-                                        <th nowrap class="vertical-align" width="220">
-                                            <v-select v-model="search.child_colors" multiple @input="onChangeSearch()" :options="result.colorList" label="label" :reduce="(clr) =>clr.value" id="child_clr_id" placeholder="Color"></v-select>
-                                        </th>
-                                        <th class="vertical-align" width="80">Article</th>
-                                        <th nowrap class="vertical-align" width="100">
-                                            <!-- <v-select v-model="search.groups" @input="onChangeSearch()" multiple :options="result.groupList" :reduce="item=>item" id="groups" placeholder="Group"></v-select> -->
-                                            
-                                            <b :class="search.groups != null && search.groups.length > 0?'text-success':'text-default'">
-                                                Group
-                                                <i @click="toggleFilterModal('groups', result.groupList, $event)" class="las la-filter f-16"></i>
-                                            </b>
-                                        </th>
-                                        <th nowrap class="vertical-align" width="100">
-                                            <!-- <v-select v-model="search.approved" @input="onChangeSearch()" multiple :options="result.approvalList" :reduce="item=>item" id="approved" placeholder="Approved"></v-select> -->
-                                            
-                                            <b :class="search.approved != null && search.approved.length > 0?'text-success':'text-default'">
-                                                Approved
-                                                <i @click="toggleFilterModal('approved', result.approvalList, $event)" class="las la-filter f-16"></i>
-                                            </b>
-                                        </th>
-                                        <th nowrap class="vertical-align" width="80">A/W&nbsp;Shrin<br> % Length</th>
-                                        <th nowrap class="vertical-align" width="80">A/W&nbsp;Shrin<br> % Width</th>
-                                        <th nowrap class="vertical-align" width="150">
-                                            <!-- <v-select v-model="search.remarks" @input="onChangeSearch()" multiple :options="result.remarksList" :reduce="item=>item" id="remarks" placeholder="Remarks"></v-select> -->
-                                            
-                                            <b :class="search.remarks != null && search.remarks.length > 0?'text-success':'text-default'">
-                                                Remarks
-                                                <i @click="toggleFilterModal('remarks', result.remarksList, $event)" class="las la-filter f-16"></i>
-                                            </b>
-                                        </th>
-                                    </tr>
-                                    
-                                </thead>
-                                <tbody class="xyz-body">
-                                    <template v-if="result.rolls && result.rolls.length > 0" v-for="(roll, r) in result.rolls">
-                                        <tr :class="roll.relaxation_status == '2'?'table-warning':roll.is_bin == 'Yes'?'table-success':''">
-                                            <td class="text-center">
-                                                <input v-if="roll.is_bin === 'No'" type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.roll_no" @change="onChangeRoll($event, roll)" style="width:20px; height: 20px;">
-                                            </td>
-                                            <td class="text-center">{{ roll.roll_no }}</td>
-                                            <td class="text-center">{{ roll.sup_roll_no }}</td>
-                                            <td class="text-center">{{ roll.order_no }}</td>
-                                            <td class="text-center">{{ roll.shrinkage_group }}</td>
-                                            <td class="text-center">{{ roll.shade }}</td>
-                                            <td class="text-center">{{ roll.act_yds }}</td>
-                                            <td class="text-center">{{ roll.inv_width }}</td>
-                                            <td class="text-center">{{ roll.act_width }}</td>
-                                            <td class="text-center">{{ roll.color_name }}</td>
-                                            <td class="text-center">{{ roll.art_name }}</td>
-                                            <td class="text-center">{{ roll.group_name }}</td>
-                                            <td class="text-center">{{ roll.is_bin }}</td>
-                                            <td class="text-center">{{ roll.avg_shrinkage_length }}</td>
-                                            <td class="text-center">{{ roll.avg_shrinkage_width }}</td>
-                                            <td class="text-center">{{ roll.remarks }}</td>
-                                            
-                                        </tr>
-                                    </template>
-                                    <template v-else>
-                                        <tr>
-                                            <td colspan="14" class="text-center">No data found!</td>
-                                        </tr>
-                                    </template>
-                                </tbody>
-                            </table>
-                        </div>
-                        
-                    </div>
-                    <div class="panel panel-info border-panel">
-                        <div class="panel-body">
-                            <div class='row'>
-                                <div class="col-md-2 pr-0">
-                                    <div class="form-group has-float-label">
-                                        <v-select v-model="fields.order_id" :options="base_result.orderData" label="order_code" :reduce="order=>order.order_id" @input="onChangeOrd" placeholder="Select Order" id="order_name" append-to-body> </v-select>
-                                        <label for="order_name">Order </label>
-                                    </div>
-                                </div>
-                                <div class="col-sm-3 pr-0">
-                                    <div class="form-group has-float-label">
-                                        <v-select v-model="fields.clr_id" :options="order_clr_list" label="clr_name" :reduce="(clr) =>clr.clr_id" id="filter-clr-id" placeholder="Select Color ..." append-to-body>
-                                            <template slot="no-options">
-                                                Type to search color ...
-                                            </template>
-                                        </v-select>
-                                        <label for="filter-clr-id">Color </label>
-                                    </div>
-                                </div>
-                                <div class="col-sm-1 pr-0">
-                                    <div class="form-group has-float-label mb-0">
-                                        <input type="text" class="form-control" id="group_name" placeholder="Group" v-model="fields.group" autocomplete="off">
-                                        <label for="group_name"> Group</label>
-                                    </div>
-                                </div>
-                                <div class="col-sm-2 pr-0">
-                                    <div class="form-group has-float-label mb-0">
-                                        <input type="text" class="form-control" id="shrinkage_name" placeholder="Shrinkage" v-model="fields.shrinkage_group" autocomplete="off">
-                                        <label for="shrinkage_name"> Shrinkage</label>
-                                    </div>
-                                </div>
-                                <div class="col-sm-1 pr-0">
-                                    <div class="form-group has-float-label mb-0">
-                                        <input type="text" class="form-control" id="shade_name" placeholder="Shade" v-model="fields.shade" autocomplete="off">
-                                        <label for="shade_name"> Shade</label>
-                                    </div>
-                                </div>
-                                <div class="col-sm-2 pr-0">
-                                    <div class="form-group has-float-label mb-0">
-                                        <input type="text" class="form-control" id="remarks_name" placeholder="Remarks" v-model="fields.remarks">
-                                        <label for="remarks_name"> Remarks</label>
-                                    </div>
-                                </div>
-                                <div class='col-sm-1 pr0'>
-                                    <div class="submit-invoice invoice-save-btn pull-right">
-                                        <button type="button" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Update</button>
-                                    </div>
-                                </div>
+                                <hr>
+                                <button type="button" class="btn btn-primary btn-sm" @click="onClickSetBucket"><i class="fa fa-save"></i> okay</button>
                             </div>
                         </div>
                     </div>
                 </div>
-                
             </div>
-        </div>
-        <div v-else class="panel panel-info border-panel">
-            <div class="panel-body">
-                <div v-if="itemLoading" class="animationLoading">
-                    <div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div>
+
+            <!-- Filter Modal -->
+            <div v-if="showFilterModal" class="filter-modal" :style="{ top: modalPosition.top + 'px', left: modalPosition.left + 'px' }">
+                <div v-if="filter_modal.loader">
+                    Loading ...
                 </div>
-                <h4 v-else class="text-center text-red">Please Type Challan/Invoice No </h4>
-            </div>
-        </div>
-        <!-- order modal -->
-        <div class="modal fade apps-modal" id="bucket-details" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
-            <div class="modal-dialog modal-dialog-centered" role="document">
-                <div class="modal-content" style="height:170px;width: 400px;left: 25%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 50px;">
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
-                    <div class="content-area pt-4 pl-4 pb-0">
-                        <h4 class="font-weight-bold text-center text-capitalize">Choose Order </h4>
+                <div v-else class="filter-modal-content">
+                    <b class="text-center text-capitalize"> {{ filter_modal.column == 'widths'?'Actual Width':filter_modal.column }} </b>
+
+                    <!-- Search Bar -->
+                    <div class="search-container">
+                      <input
+                        type="text"
+                        v-model="filter_modal.search"
+                        placeholder="Search"
+                        class="search-input"
+                      />
                     </div>
-                    <div class="panel">
-                        <div class="panel-body">
-                            <div class="form-group has-float-label has-required">
-                                <v-select v-model="set_bucket.order" :filterable="false" :options="set_bucket.order_list" label="order_code" :reduce="(order) =>order" id="bucket_order_id" @search="onOrderSearch" placeholder="Search order No. ...">
-                                </v-select>
-                                <label for="bucket_order_id">Order No.</label>
-                            </div>
-                            
-                            <hr>
-                            <button type="button" class="btn btn-primary btn-sm" @click="onClickSetBucket"><i class="fa fa-save"></i> okay</button>
+
+                    <!-- Select All Option -->
+                    <div class="custom-control custom-checkbox filter-option select-all">
+                        <input type="checkbox" class="custom-control-input" id="filterCheckAll" v-model="filter_modal.select_all" @change="toggleSelectAll($event, 'all')">
+                        <label class="custom-control-label" for="filterCheckAll">Select All</label>
+                    </div>
+
+                    <!-- Filter Options -->
+                    <div class="filter-options" style="height: 170px; overflow: auto;">
+                        <div v-for="(option, index) in filteredOptions" :key="index" class="custom-control custom-checkbox filter-option">
+                            <input type="checkbox" class="custom-control-input" :id="'filterCheck'+index" v-model="option.checked" :value="option" @change="toggleSelectAll($event, 'single', option.item)">
+                            <label class="custom-control-label" :for="'filterCheck'+index">{{ option.item }}</label>
                         </div>
                     </div>
-                </div>
-            </div>
-        </div>
 
-        <!-- Filter Modal -->
-        <div v-if="showFilterModal" class="filter-modal" :style="{ top: modalPosition.top + 'px', left: modalPosition.left + 'px' }">
-            <div v-if="filter_modal.loader">
-                Loading ...
-            </div>
-            <div v-else class="filter-modal-content">
-                <b class="text-center text-capitalize"> {{ filter_modal.column == 'widths'?'Actual Width':filter_modal.column }} </b>
-
-                <!-- Search Bar -->
-                <div class="search-container">
-                  <input
-                    type="text"
-                    v-model="filter_modal.search"
-                    placeholder="Search"
-                    class="search-input"
-                  />
-                </div>
-
-                <!-- Select All Option -->
-                <div class="custom-control custom-checkbox filter-option select-all">
-                    <input type="checkbox" class="custom-control-input" id="filterCheckAll" v-model="filter_modal.select_all" @change="toggleSelectAll($event, 'all')">
-                    <label class="custom-control-label" for="filterCheckAll">Select All</label>
-                </div>
-
-                <!-- Filter Options -->
-                <div class="filter-options" style="height: 170px; overflow: auto;">
-                    <div v-for="(option, index) in filteredOptions" :key="index" class="custom-control custom-checkbox filter-option">
-                        <input type="checkbox" class="custom-control-input" :id="'filterCheck'+index" v-model="option.checked" :value="option" @change="toggleSelectAll($event, 'single', option.item)">
-                        <label class="custom-control-label" :for="'filterCheck'+index">{{ option.item }}</label>
+                    <!-- Action Buttons -->
+                    <div class="filter-action-buttons">
+                      <button class="btn btn-sm btn-outline-success ok-btn" @click="applyFilter">&nbsp;<i class="fa fa-check" aria-hidden="true"></i> OK &nbsp;</button>
+                      <button class="btn btn-sm btn-outline-danger cancel-btn" @click="toggleFilterModal"><i class="fa fa-times" aria-hidden="true"></i> Cancel</button>
                     </div>
                 </div>
-
-                <!-- Action Buttons -->
-                <div class="filter-action-buttons">
-                  <button class="btn btn-sm btn-outline-success ok-btn" @click="applyFilter">&nbsp;<i class="fa fa-check" aria-hidden="true"></i> OK &nbsp;</button>
-                  <button class="btn btn-sm btn-outline-danger cancel-btn" @click="toggleFilterModal"><i class="fa fa-times" aria-hidden="true"></i> Cancel</button>
-                </div>
             </div>
         </div>
-
     </div>
     
 </template>
@@ -506,6 +516,8 @@
         components: { Pagination },
         data() {
             return {
+                pageLoader: false,
+                attributes: [],
                 filter_modal:{
                     loader: false,
                     column: '',
@@ -578,14 +590,13 @@
                 checked_qty: 0
             };
         },
-        props:['attributes'],
+        // props:['attributes'],
         mounted() {
             //
         },
 
         created() {
-            this.unitList = this.attributes.unitList;
-            this.fields.unit_id = this.attributes.unit_id;
+            this.loadAttributes();
         },
         computed: {
             filteredOptions() {
@@ -618,6 +629,23 @@
             },
         },
         methods: {
+            loadAttributes() {
+                this.pageLoader = true;
+                axios.get(`/store_inventory/roll-update-attributes`)
+                .then((response) => {
+                    if(response.data.type == 'success'){
+                        this.attributes = response.data.values;
+                        this.unitList = this.attributes.unitList;
+                        this.fields.unit_id = this.attributes.unit_id;
+                        this.pageLoader = false;
+                    }else{
+                        $.notify(response.data.message, response.data.type);
+                    }
+                })
+                .catch((error) => {
+                    console.log(error);
+                })
+            },
             excelDownloadUrl() {
                 $('.app-loader').show();
                 let rolls = [];

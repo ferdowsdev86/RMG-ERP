@@ -30,26 +30,7 @@ class RollUpdateController extends Controller
     public function index()
     {
         if (!request()->wantsJson()) { // normal web response
-            $data["unitList"] = DB::table("hr_unit")
-                ->select("hr_unit_id", "hr_unit_short_name")
-                ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
-                ->whereIn('hr_unit_id', [1,2,3])
-                ->get();
-            $unitIds = array_column($data["unitList"]->toArray(), 'hr_unit_id');
-            
-            $data['unit_id'] = '';
-            if(in_array(1, $unitIds)){
-                $data['unit_id'] = '1';
-            }elseif(in_array(2, $unitIds)){
-                $data['unit_id'] = '2';
-            }elseif(in_array(3, $unitIds)){
-                $data['unit_id'] = '3';
-            }elseif(in_array(8, $unitIds)){
-                $data['unit_id'] = '8';
-            }
-            $data['order_extend_status'] = auth()->user()->can('Order Extend');
-            
-            return view("store_inventory.update_store.roll-update", compact('data'));
+            return view("store_inventory.update_store.roll-update");
         }
         
         try {
@@ -177,6 +158,36 @@ class RollUpdateController extends Controller
             return response()->json(['type' => 'error', 'message' => $ex->getMessage()], 400);
         }
         
+    }
+
+    public function attributes()
+    {
+        $result['type'] = 'error';
+        try {
+            $data["unitList"] = DB::table("hr_unit")
+                ->select("hr_unit_id", "hr_unit_short_name")
+                ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
+                ->whereIn('hr_unit_id', [1,2,3])
+                ->get();
+            $unitIds = array_column($data["unitList"]->toArray(), 'hr_unit_id');
+            
+            $data['unit_id'] = '';
+            if(in_array(1, $unitIds)){
+                $data['unit_id'] = '1';
+            }elseif(in_array(2, $unitIds)){
+                $data['unit_id'] = '2';
+            }elseif(in_array(3, $unitIds)){
+                $data['unit_id'] = '3';
+            }elseif(in_array(8, $unitIds)){
+                $data['unit_id'] = '8';
+            }
+            $data['order_extend_status'] = auth()->user()->can('Order Extend');
+            $result['values'] = $data;
+            $result['type'] = 'success';
+        } catch (\Exception $e) {
+            $result['message'] = $e->getMessage();
+        }
+        return response()->json($result);
     }
 
     /**

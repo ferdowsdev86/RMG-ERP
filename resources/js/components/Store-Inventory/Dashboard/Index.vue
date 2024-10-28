@@ -99,9 +99,10 @@ export default {
     props: ["attributes"],
     created() {
         this.units = this.attributes.units;
+        this.ordersBOMIncompleteSummary();
     },
     mounted() {
-        this.ordersBOMIncompleteSummary();
+        
     },
     computed: {
 

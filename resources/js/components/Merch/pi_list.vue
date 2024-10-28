@@ -1,89 +1,98 @@
 <template>
     <div>
-        <div class="row">
-            <div class="col-sm-12 pi-list"> 
-                <DataTable
-                    :dataUrl="dataUrl"
-                    :columns="columns"
-                    ref="inside"
-                    :exports="exports"
-                />
+        <div v-if="pageLoader" class="panel">
+            <div class="panel-body">
+                <div class="pageload report-section-fixed">
+                    <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
+                </div>
             </div>
         </div>
-        <!-- send to Commercial or store Modal -->
-        <div class="modal fade apps-modal" id="operationModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
-            <div class="modal-dialog modal-dialog-centered" role="document">
-                <div class="modal-content" style="height:auto;width: 45%;left: 15%; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;">
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
-                    <div class="content-area p-5">
-                        <h4 class="font-weight-bold text-center" id="pi-info"> PI Files </h4>
-                        <hr>
-                        <div class="item_section">
-                            <div id="content-result"></div>
+        <div v-else>
+            <div class="row">
+                <div class="col-sm-12 pi-list"> 
+                    <DataTable
+                        :dataUrl="dataUrl"
+                        :columns="columns"
+                        ref="inside"
+                        :exports="exports"
+                    />
+                </div>
+            </div>
+            <!-- send to Commercial or store Modal -->
+            <div class="modal fade apps-modal" id="operationModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+                <div class="modal-dialog modal-dialog-centered" role="document">
+                    <div class="modal-content" style="height:auto;width: 45%;left: 15%; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;">
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                        <div class="content-area p-5">
+                            <h4 class="font-weight-bold text-center" id="pi-info"> PI Files </h4>
+                            <hr>
+                            <div class="item_section">
+                                <div id="content-result"></div>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
-        <!-- send to Commercial or store Modal -->
-        <div class="modal fade" id="piSendModal" tabindex="-1" role="dialog" aria-labelledby="piSendModalTitle"
-            aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered" role="document">
-                <div class="modal-content">
+            <!-- send to Commercial or store Modal -->
+            <div class="modal fade" id="piSendModal" tabindex="-1" role="dialog" aria-labelledby="piSendModalTitle"
+                aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="exampleModalLongTitle">PI Send</h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body " style="height:200px;padding-left:50px; padding-right:50px">
+                            <input type="hidden" value="" id="send_pi_id">
+                            <div class="d-flex justify-content-between" style="height: 100%; align-items: center;">
+                                <div><button type="button" class="btn btn-outline-primary" id="pi_sent_store_btn" @click="sendPI(3)"><i class="ace-icon fa fa-share-square-o"></i> &nbsp; &nbsp; Store  &nbsp; &nbsp;</button></div>
+                                <div><button type="button" class="btn btn-outline-success" id="pi_sent_com_btn" @click="sendPI(1)"><i class="ace-icon fa fa-share-square-o"></i> Commercial</button></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Right View Modal -->
+            <div class="modal right fade" id="right_modal_item" tabindex="-1" role="dialog" aria-labelledby="right_modal_item">
+                <div class="modal-dialog modal-lg right-modal-width" role="document" > 
+                    <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title" id="exampleModalLongTitle">PI Send</h5>
+                        <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
+                        <i class="las la-chevron-left"></i>
+                        </a>
+                        <h5 class="modal-title right-modal-title text-center" id="modal-title-right"> &nbsp; </h5>
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                            <span aria-hidden="true">&times;</span>
+                        <span aria-hidden="true">&times;</span>
                         </button>
                     </div>
-                    <div class="modal-body " style="height:200px;padding-left:50px; padding-right:50px">
-                        <input type="hidden" value="" id="send_pi_id">
-                        <div class="d-flex justify-content-between" style="height: 100%; align-items: center;">
-                            <div><button type="button" class="btn btn-outline-primary" id="pi_sent_store_btn" @click="sendPI(3)"><i class="ace-icon fa fa-share-square-o"></i> &nbsp; &nbsp; Store  &nbsp; &nbsp;</button></div>
-                            <div><button type="button" class="btn btn-outline-success" id="pi_sent_com_btn" @click="sendPI(1)"><i class="ace-icon fa fa-share-square-o"></i> Commercial</button></div>
-                        </div>
+                    <div class="modal-body">
+                        <div class="modal-content-result" id="content-result"></div>
+
+                    </div>
+                    
                     </div>
                 </div>
             </div>
-        </div>
-        <!-- Right View Modal -->
-        <div class="modal right fade" id="right_modal_item" tabindex="-1" role="dialog" aria-labelledby="right_modal_item">
-            <div class="modal-dialog modal-lg right-modal-width" role="document" > 
-                <div class="modal-content">
-                <div class="modal-header">
-                    <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
-                    <i class="las la-chevron-left"></i>
-                    </a>
-                    <h5 class="modal-title right-modal-title text-center" id="modal-title-right"> &nbsp; </h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    <div class="modal-content-result" id="content-result"></div>
-
-                </div>
-                
-                </div>
-            </div>
-        </div>
-        <!-- PI Delete Modal -->
-        <div class="modal fade apps-modal delete-pi-modal" id="piDeleteModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabelpi" aria-hidden="true" data-backdrop="false">
-            <div class="modal-dialog modal-dialog-centered" role="document">
-                <div class="modal-content" style="height: auto; width: 45%; left: 15%; background: #fff; box-shadow: rgb(71 70 70) 0px 0px 5px 2px; border-radius: 10px; min-height: 100px;">
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
-                    <div class="content-area p-5">
-                        <form id="multi-file-upload-ajax" method="POST" action="javascript:void(0)" accept-charset="utf-8" enctype="multipart/form-data">
-                            <div class="col-md-12 text-center">
-                                <h5 class="font-weight-bold">Are you sure you to delete PI <span id="pi_no"></span>?</h5>
-                                <input type="hidden" id="pi_id" name="pi_id" />
-                            </div>
-                            <hr />
-                            <div class="submit-invoice invoice-save-btn text-center">
-                                <button type="button" onclick="$('.delete-pi-modal').modal('hide');" class="btn btn-outline-danger mr-3"><i class="lar la-times-circle"></i> Cancel</button>
-                                <button type="button" @click="deletePi()" class="btn btn-outline-success"><i class="las la-check-circle"></i> Yes</button>
-                            </div>
-                        </form>
+            <!-- PI Delete Modal -->
+            <div class="modal fade apps-modal delete-pi-modal" id="piDeleteModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabelpi" aria-hidden="true" data-backdrop="false">
+                <div class="modal-dialog modal-dialog-centered" role="document">
+                    <div class="modal-content" style="height: auto; width: 45%; left: 15%; background: #fff; box-shadow: rgb(71 70 70) 0px 0px 5px 2px; border-radius: 10px; min-height: 100px;">
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                        <div class="content-area p-5">
+                            <form id="multi-file-upload-ajax" method="POST" action="javascript:void(0)" accept-charset="utf-8" enctype="multipart/form-data">
+                                <div class="col-md-12 text-center">
+                                    <h5 class="font-weight-bold">Are you sure you to delete PI <span id="pi_no"></span>?</h5>
+                                    <input type="hidden" id="pi_id" name="pi_id" />
+                                </div>
+                                <hr />
+                                <div class="submit-invoice invoice-save-btn text-center">
+                                    <button type="button" onclick="$('.delete-pi-modal').modal('hide');" class="btn btn-outline-danger mr-3"><i class="lar la-times-circle"></i> Cancel</button>
+                                    <button type="button" @click="deletePi()" class="btn btn-outline-success"><i class="las la-check-circle"></i> Yes</button>
+                                </div>
+                            </form>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -97,9 +106,11 @@ export default {
     components: {
         DataTable
     },
-    props: ['shipmode', 'suppliers', 'buyer_list', 'suppliers','send_to_commercial_or_store', 'new_pi', 'edit_pi', 'view_sales_contract','view_booking', 'order_list','delete_pi','super_admin','edit_block_pi','users', 'user_id', 'tt_approval'],
+    // props: ['shipmode', 'suppliers', 'buyer_list', 'suppliers','send_to_commercial_or_store', 'new_pi', 'edit_pi', 'view_sales_contract','view_booking', 'order_list','delete_pi','super_admin','edit_block_pi','users', 'user_id', 'tt_approval'],
     data() {
         return {
+            attributes:[],
+            pageLoader: false,
             dialogDelete: false,
             dialog: false,
             modalType:'Add',
@@ -126,7 +137,7 @@ export default {
                     orderable: true,
                     textAlign: 'center',
                     width: '42px',
-                    render: row => this.buyer_list[row.mr_buyer_b_id]
+                    render: row => this.attributes.buyer_list[row.mr_buyer_b_id]
                 },
                 {
                     title: "PI No",
@@ -172,7 +183,7 @@ export default {
                     orderable: true,
                     textAlign: 'center',
                     render: row => {
-                        const supplierName = this.suppliers[row.mr_supplier_sup_id] || '';
+                        const supplierName = this.attributes.suppliers[row.mr_supplier_sup_id] || '';
                         const supName = supplierName.length > 20 ? supplierName.substring(0, 20) + '...' : supplierName;
                         return `<a class="tooltip-container text-black">
                             ${supName}
@@ -218,7 +229,7 @@ export default {
                     isFilter: false,
                     orderable: true,
                     textAlign: 'center',
-                    render: row => this.shipmode[row.ship_mode]
+                    render: row => this.attributes.shipmode[row.ship_mode]
                 },
                 {
                     title: "PI Date",
@@ -292,7 +303,7 @@ export default {
                     isFilter: true,
                     orderable: false,
                     textAlign: 'center',
-                    render: row => this.users[row.created_by] || ''
+                    render: row => this.attributes.users[row.created_by] || ''
                 },
                 {
                     title: "Action",
@@ -307,7 +318,7 @@ export default {
                             label: "New PI",
                             icon: "fa-eye",
                             url: row => `merch/pi/create`,
-                            disabled: row => this.new_pi == true ? false : true
+                            disabled: row => this.attributes.new_pi == true ? false : true
                         },
                         {
                             label: "View PI",
@@ -320,7 +331,7 @@ export default {
                             icon: "fa-eye",
                             url: row => `merch/sales_contract/sales_contract_view/${row.lc_contract_no}`,
                             disabled: row => {
-                                if (this.view_sales_contract == true) {
+                                if (this.attributes.view_sales_contract == true) {
                                     return row.lc_contract_no == null ? true : false;
                                 } else {
                                     return true;
@@ -339,7 +350,7 @@ export default {
                             url: row => `merch/pi-edit/${row.id}`,
                             disabled: row => {
                                 if (!['1', '3'].includes(row.status) || (row.status == '3' && row.create_status == '2')) {
-                                    return this.edit_pi == true ? false : true;
+                                    return this.attributes.edit_pi == true ? false : true;
                                 }else{
                                     return true;
                                 }
@@ -350,13 +361,13 @@ export default {
                             icon: "fa-edit",
                             url: row => `merch.block_pi/${row.id}/edit`,
                             visible:  row => {
-                                if(this.edit_block_pi && row.block_status == 1 && (row.approval == 2 || row.status == 2)){
+                                if(this.attributes.edit_block_pi && row.block_status == 1 && (row.approval == 2 || row.status == 2)){
                                     return true;
                                 }else{
                                     return false;
                                 }
                             },
-                            disabled: row => (this.edit_block_pi == true && row.block_status == 1 && (row.approval == 2 || row.status == 2)) ? false : true
+                            disabled: row => (this.attributes.edit_block_pi == true && row.block_status == 1 && (row.approval == 2 || row.status == 2)) ? false : true
                         },
                         {
                             label: "PI Reverse",
@@ -368,13 +379,13 @@ export default {
                             label: "Edit Files",
                             icon: "fa-upload",
                             action: this.editFiles,
-                            disabled: row => this.edit_pi == true ? false : true
+                            disabled: row => this.attributes.edit_pi == true ? false : true
                         },
                         {
                             label: "Order List",
                             icon: "fa-list",
                             action: this.showOrderList,
-                            disabled: row => this.order_list == true ? false : true
+                            disabled: row => this.attributes.order_list == true ? false : true
                         },
                         {
                             label: "Send to Commercial or Store",
@@ -384,7 +395,7 @@ export default {
                                 if (row.status == '1' || row.status == '6'){
                                     return true;
                                 }
-                                if (this.send_to_commercial_or_store == true){
+                                if (this.attributes.send_to_commercial_or_store == true){
                                     return false;
                                 }
                                 return true;
@@ -395,7 +406,7 @@ export default {
                             icon: "fa-trash-o",
                             action: this.rollBackPI,
                             disabled: row => {
-                                if ((this.delete_pi == true || this.superAdmin == true || (this.user_id == row.created_by)) && row.tt_foc_type != '1' && (row.status != '1' && row.btb_status != '1' && row.status != '3')) {
+                                if ((this.attributes.delete_pi == true || this.attributes.superAdmin == true || (this.attributes.user_id == row.created_by)) && row.tt_foc_type != '1' && (row.status != '1' && row.btb_status != '1' && row.status != '3')) {
                                     return false;
                                 }else{
                                     return true;
@@ -417,97 +428,115 @@ export default {
             left: '0px'
         };
     },
-    created() { 
-        // console.log("this.tt_approval", this.tt_approval);
-        const piTypeColumn = this.columns.find(column => column.key === 'block_status');
-        if (piTypeColumn) {
-            piTypeColumn.options = [
-                {   
-                    label: "Block PI",
-                    value: "Block PI"
-                },
-                {   
-                    label: "Regular PI",
-                    value: "Regular PI"
-                },
-                {   
-                    label: "RTGS PI",
-                    value: "RTGS PI"
-                },
-                {   
-                    label: "TT PI",
-                    value: "TT PI"
-                },
-                {   
-                    label: "TT FOC PI",
-                    value: "TT FOC PI"
-                },
-                {   
-                    label: "Chemical PI",
-                    value: "Chemical PI"
-                },
-                {   
-                    label: "Machinery PI",
-                    value: "Machinery PI"
-                },
-                {   
-                    label: "Direct PI",
-                    value: "Direct PI"
-                }
-            ];
-        }
-        const statusColumn = this.columns.find(column => column.key === 'status');
-        if (statusColumn) {
-            statusColumn.options = [
-                {   
-                    label: "Pending",
-                    value: "Pending"
-                },
-                {   
-                    label: "Approval Pending",
-                    value: "Approval Pending"
-                },
-                {   
-                    label: "Pending for Approval",
-                    value: "Pending for Approval"
-                },
-                {   
-                    label: "Approval Rejected",
-                    value: "Approval Rejected"
-                },
-                {   
-                    label: "Sent Commercial",
-                    value: "Sent Commercial"
-                },
-                {   
-                    label: "C&B Pending",
-                    value: "C&B Pending"
-                },
-                {   
-                    label: "Back C&B",
-                    value: "Back C&B"
-                },
-                {   
-                    label: "Back Commercial",
-                    value: "Back Commercial"
-                },
-                {   
-                    label: "Sent Store",
-                    value: "Sent Store"
-                },
-                {   
-                    label: "Back Store",
-                    value: "Back Store"
-                },
-                {   
-                    label: "Store Received Goods",
-                    value: "Store Received Goods"
-                },
-            ];
-        }
+    created() {
+        this.loadAttributes();
      },
     computed: { },
     methods: {
+        loadAttributes() {
+            this.pageLoader = true;
+            axios.get(`/merch/proforma_invoice-attributes`)
+            .then((response) => {
+                if(response.data.type == 'success'){
+                    this.attributes = response.data.values;
+                    this.loadHeaderItem();
+                    this.pageLoader = false;
+                }else{
+                    $.notify(response.data.message, response.data.type);
+                }
+            })
+            .catch((error) => {
+                console.log(error);
+            })
+        },
+        loadHeaderItem(){
+            const piTypeColumn = this.columns.find(column => column.key === 'block_status');
+            if (piTypeColumn) {
+                piTypeColumn.options = [
+                    {   
+                        label: "Block PI",
+                        value: "Block PI"
+                    },
+                    {   
+                        label: "Regular PI",
+                        value: "Regular PI"
+                    },
+                    {   
+                        label: "RTGS PI",
+                        value: "RTGS PI"
+                    },
+                    {   
+                        label: "TT PI",
+                        value: "TT PI"
+                    },
+                    {   
+                        label: "TT FOC PI",
+                        value: "TT FOC PI"
+                    },
+                    {   
+                        label: "Chemical PI",
+                        value: "Chemical PI"
+                    },
+                    {   
+                        label: "Machinery PI",
+                        value: "Machinery PI"
+                    },
+                    {   
+                        label: "Direct PI",
+                        value: "Direct PI"
+                    }
+                ];
+            }
+            const statusColumn = this.columns.find(column => column.key === 'status');
+            if (statusColumn) {
+                statusColumn.options = [
+                    {   
+                        label: "Pending",
+                        value: "Pending"
+                    },
+                    {   
+                        label: "Approval Pending",
+                        value: "Approval Pending"
+                    },
+                    {   
+                        label: "Pending for Approval",
+                        value: "Pending for Approval"
+                    },
+                    {   
+                        label: "Approval Rejected",
+                        value: "Approval Rejected"
+                    },
+                    {   
+                        label: "Sent Commercial",
+                        value: "Sent Commercial"
+                    },
+                    {   
+                        label: "C&B Pending",
+                        value: "C&B Pending"
+                    },
+                    {   
+                        label: "Back C&B",
+                        value: "Back C&B"
+                    },
+                    {   
+                        label: "Back Commercial",
+                        value: "Back Commercial"
+                    },
+                    {   
+                        label: "Sent Store",
+                        value: "Sent Store"
+                    },
+                    {   
+                        label: "Back Store",
+                        value: "Back Store"
+                    },
+                    {   
+                        label: "Store Received Goods",
+                        value: "Store Received Goods"
+                    },
+                ];
+            }
+        },
         async sendPI(pi_send){
             if (confirm("Are you sure?")) {
                 const id = $('#send_pi_id').val();

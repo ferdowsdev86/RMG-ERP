@@ -726,7 +726,9 @@ class ShadeShrinkageController extends Controller
             $key = $row->order_id;
 
             $row->order_code = !is_null($key) && isset($_orders[$key]) ? $_orders[$key]->order_code : null;
-            $row->stl_no = !is_null($key) && isset($_orders[$key]) ? $_orders[$key]->stl_no : $row->stl_no;
+            if (!is_null($key) && isset($_orders[$key])) {
+                $row->stl_no = $_orders[$key]->stl_no;
+            }
             $row->order_qty = !is_null($key) && isset($_orders[$key]) ? $_orders[$key]->order_qty : null;
 
             $serial++;

@@ -355,18 +355,19 @@ class ProformaInvoiceController extends Controller
 
         $cm_pi_master_ids = collect($results->items())->pluck('id')->toArray();
         $import_child_info = DB::table("mbmcomm.import_child")
-                                ->whereIn('cm_pi_master_id', $cm_pi_master_ids)
-                                ->get();
+            ->whereIn('cm_pi_master_id', $cm_pi_master_ids)
+            ->get();
+        
         $tt_approval = DB::table('mr_common_approval as mca')
             ->select('cpm.id', 'mca.approval_name', DB::raw('GROUP_CONCAT(u.name SEPARATOR ", ") as user_names'))
             ->join('cm_pi_master as cpm', 'mca.subject_id', '=', 'cpm.id')
             ->leftJoin('users as u', function ($join) {
-                $join->on(DB::raw('FIND_IN_SET(u.id, mca.notified_id)'), '>', DB::raw('0'))->where('mca.approval_name', '!=', 'bill_approval');
+                $join->whereJsonContains('mca.notified_id', DB::raw('u.id'));
             })
             ->whereIn('cpm.id', $cm_pi_master_ids)
             ->whereIn('cpm.tt_foc_type', [1, 2, 3])
-            ->whereNotNull('u.name')
-            ->groupBy('mca.id')
+            ->where('mca.approval_name', 'pi_tt_payment')
+            ->groupBy('cpm.id')
             ->pluck('user_names', 'cpm.id');
         $results->getCollection()->transform(function ($q) use ($import_child_info, $tt_approval) {
             $q->consignment = $import_child_info[$q->id] ?? [];

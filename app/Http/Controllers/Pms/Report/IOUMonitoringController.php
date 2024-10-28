@@ -55,7 +55,7 @@ class IOUMonitoringController extends Controller
     }
 
     public function iou_monitoring_data(Request $request)
-    {   
+    {
         // return 'ok';
         $employee_ids = isset($request->employee_ids) ? $request->employee_ids : [];
         $min_amount = $request->min_amount;
@@ -73,10 +73,11 @@ class IOUMonitoringController extends Controller
         ->when(count($employee_ids) == 0 && count($employees) > 0,function($q) use ($employees){
             $q->whereIn('created_by',collect($employees)->pluck('id')->all());
         })
-        ->whereHas('iou')
+        // ->whereHas('iou')
         ->selectRaw('created_by,SUM(gross_price) as total_amount')
         ->groupBy('created_by')
-        ->get()->keyBy('created_by');
+        ->get()
+        ->keyBy('created_by');
 
         $ijo_list_has_gate_in = collect(PurchaseOrder::with('relGoodReceiveNote')->whereDoesntHave('bills')
         ->whereHas('relGoodReceiveNote')
@@ -225,9 +226,12 @@ class IOUMonitoringController extends Controller
 
     public function employee_ijo_list(Request $request)
     {
+
         if($request->type == 1)
         {
-            $ijo_list = PurchaseOrder::with(['unit','iou'])->whereHas('iou')->whereDoesntHave('relGoodReceiveNote')
+            $ijo_list = PurchaseOrder::with(['unit','iou'])
+            // ->whereHas('iou')
+            ->whereDoesntHave('relGoodReceiveNote')
             ->where([['is_send','yes'],['is_service','<>',1],['reference_no','LIKE',"IJO%"],['created_by',$request->id]])
             ->get();
         }else{

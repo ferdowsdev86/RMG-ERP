@@ -21,7 +21,7 @@
 
             </ul>
         </div>
-        <fabric-inspection-new :data="{{ json_encode($data) }}" />
+        <fabric-inspection-new />
 
     </div>
 </div>

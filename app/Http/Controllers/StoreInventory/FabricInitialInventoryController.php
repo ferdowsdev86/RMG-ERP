@@ -52,11 +52,22 @@ class FabricInitialInventoryController extends Controller
 
     public function index()
     {
-        $data['supplier'] = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
-        $data['uom'] = collect(uom_by_id())->pluck('measurement_short_name', 'id');
+        return view('store_inventory/fabric_initial_inventory');
+    }
+    public function fabAttributes()
+    {
+        $result['type'] = 'error';
+        try {
+            $data['supplier'] = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
+            $data['uom'] = collect(uom_by_id())->pluck('measurement_short_name', 'id');
 
-        $data['packing_draft_status'] = auth()->user()->can('Packing Draft');
-        return view('store_inventory/fabric_initial_inventory', compact('data'));
+            $data['packing_draft_status'] = auth()->user()->can('Packing Draft');
+            $result['values'] = $data;
+            $result['type'] = 'success';
+        } catch (\Exception $e) {
+            $result['message'] = $e->getMessage();
+        }
+        return response()->json($result);
     }
 
     function list(Request $request)

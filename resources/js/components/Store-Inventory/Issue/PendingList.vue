@@ -299,7 +299,7 @@ export default {
             tableData: [],
         };
     },
-    props: ["dbdata"],
+    // props: ["dbdata"],
     mounted() {
         // this.$nextTick(() => {
         //     setTimeout(() => {

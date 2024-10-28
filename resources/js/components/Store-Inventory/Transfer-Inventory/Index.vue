@@ -1,6 +1,13 @@
 <template>
     <div class="panel panel-info">
-        <div class="row">
+        <div v-if="pageLoader">
+            <div class="panel-body">
+                <div class="pageload report-section-fixed">
+                    <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
+                </div>
+            </div>  
+        </div>
+        <div v-else class="row">
             <div class="col-md-12">
                 <!-- <div class="panel panel-info"> -->
                 <div class="panel panel-info">
@@ -258,9 +265,11 @@
     export default {
         name: "TransferInventoryList",
         components: { CreateModal, ViewModal, Pagination },
-        props: [ 'attributes' ],
+        // props: [ 'attributes' ],
         data() {
             return {
+                attributes: [],
+                pageLoader: false,
                 viewChallanId: null,
                 viewModal: false,
                 viewId: null,
@@ -385,7 +394,7 @@
 
         mounted() {
             this.getListData();
-
+            
             this.$nextTick(() => {
                 $(document).on("click.bs.dropdown", ".column-hide-show", function (e) {
                     e.stopPropagation();
@@ -412,9 +421,27 @@
 
         },
 
-        created() {},
+        created() {
+            this.loadAttributes();
+        },
         computed: {},
         methods: {
+            loadAttributes() {
+                this.pageLoader = true;
+                axios.get(`/store_inventory/transfer-inventory-attributes`)
+                .then((response) => {
+                    this.pageLoader = false;
+                    if(response.data.type == 'success'){
+                        this.attributes = response.data.values;
+                        // this.getListData();
+                    }else{
+                        $.notify(response.data.message, response.data.type);
+                    }
+                })
+                .catch((error) => {
+                    console.log(error);
+                })
+            },
             challanTypeChange(){
                 this.getListData();
             },

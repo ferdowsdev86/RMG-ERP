@@ -583,7 +583,7 @@ class PoModifyController extends Controller
             
             // check new po file
             $splitInfo = [];
-            if($request->check_split){
+            if($request->check_split && $request->check_split != 'false'){
                 $getNewInfo = $this->poModifyFile($request, $request->modify_new_po_file, 'modify_new_po_file');
                 if($getNewInfo['type'] == 'error'){
                     return $getNewInfo;

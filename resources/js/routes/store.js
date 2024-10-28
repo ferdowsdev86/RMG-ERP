@@ -128,7 +128,7 @@ const router = new VueRouter({
             props: true
         },
         {
-            path: '/store_inventory/store-issue/create',
+            path: '/store_inventory/store-issue-pending',
             name: 'storeIssuePending',
             component: () => import('../components/Store-Inventory/Issue/PendingList'),
             meta:{

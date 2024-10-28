@@ -182,7 +182,7 @@
                     @click.prevent="toggleCollapse('store_inventory_return')" 
                     :class="['iq-waves-effect', { collapsed: !isSubMenuVisible('store_inventory_return') }]" 
                     :aria-expanded="isSubMenuVisible('store_inventory_return')" data-toggle="collapse">
-                  <i class="las la-share-square"></i><span>Requisition</span><i class="las la-angle-right iq-arrow-right"></i>
+                  <i class="las la-share-square"></i><span>Return</span><i class="las la-angle-right iq-arrow-right"></i>
                 </a>
                 <ul id="store_inventory_return" v-if="isSubMenuVisible('store_inventory_return')" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                     <!-- <router-link tag="li" :to="{ name: 'storeIssueCreate' }" :class="{ active: isActive('store-issue/create') }">
@@ -207,11 +207,11 @@
                 </ul>
             </li>
             
-            <li v-if="canAny(['Fabric Internal Roll Transfer'])" :class="{ active: isActive('internal-roll-transfer') }">
+            <!-- <li v-if="canAny(['Fabric Internal Roll Transfer'])" :class="{ active: isActive('internal-roll-transfer') }">
                 <a class="iq-waves-effect" :href="`${url}/store_inventory/internal-roll-transfer`">
                     <i class="las la-boxes"></i><span>Internal Roll Transfer</span>
                 </a>
-            </li>
+            </li> -->
             <li v-if="canAny(['Store Inventory Dashboard'])" :class="{ active: isActive('gate-in-to-inventory') }">
                 <a class="iq-waves-effect" :href="`${url}/store_inventory/gate-in-to-inventory`">
                     <i class="las la-list-ol"></i><span>Gate In to Inventory</span>

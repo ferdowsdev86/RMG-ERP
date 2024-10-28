@@ -14,6 +14,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::post('color-list', 'Reports\ReportBuilderController@colorList');
     //Transfer Inventory
     Route::resource('transfer-inventory', 'TransferInventoryController');
+    Route::get('transfer-inventory-attributes', 'TransferInventoryController@attributes');
     Route::get('transfer-inventory-data', 'TransferInventoryController@dataTable');
     Route::post('challan-list', 'TransferInventoryController@challan_list');
     Route::get('roll-list/{gi_id}', 'TransferInventoryController@roll_list');
@@ -31,6 +32,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     //Reports
     Route::group(['prefix' => 'reports', 'namespace' => 'Reports'], function () {
         Route::get('builder', 'ReportBuilderController@index');
+        Route::get('builder-attributes', 'ReportBuilderController@attributes');
         Route::get('builder/data', 'ReportBuilderController@report_data');
         Route::post('four-point-inspection/pass-this-challan', 'ReportBuilderController@passThisChallan');
         Route::post('store_receive_pi_goods', 'ReportBuilderController@store_receive_pi_goods');
@@ -96,6 +98,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     });
     //Initial Inventory Fabric
     Route::get('initial-inventory-fabric','FabricInitialInventoryController@index');
+    Route::get('initial-inventory-fabric-attributes','FabricInitialInventoryController@fabAttributes');
     Route::post('back-to-the-draft-mode','FabricInitialInventoryController@packingDraft');
     Route::get('initial-inventory-fabric-list','FabricInitialInventoryController@list');
     Route::get('initial-inventory-fabric-gate-in-data/{id}','FabricInitialInventoryController@gate_in_data');
@@ -108,6 +111,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
     Route::group(['prefix' => 'initial_inventory'], function () {
         Route::resource('/', InitialInventoryController::class);
+        Route::get('/initial-inventory-accessories-attributes', 'InitialInventoryController@accessAttributes');
         Route::get('/export-csv', 'InitialInventoryController@exportCsv');
         Route::get('/export-excel', 'InitialInventoryController@exportExcel');
         Route::get('/pdf', 'InitialInventoryController@pdf');
@@ -136,6 +140,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     });
     Route::group(['prefix' => 'proforma_invoice'], function () {
         Route::get('/', 'PiForwardingController@showList');
+        Route::get('/attributes', 'PiForwardingController@attributes');
     });
     /* inspection */
     Route::group(['prefix' => 'inspection','namespace' => 'Inspection'], function() {
@@ -152,6 +157,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
         /* fabric inspection */
         Route::resource('/fabric-inspection', 'FabricInspectionController');
+        Route::get('/fabric-inspection-attributes', 'FabricInspectionController@attributes');
         Route::get('/fabric-inspection-data', 'FabricInspectionController@dataTable');
         Route::get('/fabric-inspection-new', 'FabricInspectionController@new');
         Route::get('/shrinkage-group-data', 'FabricInspectionController@shrinkageGroupData');
@@ -302,6 +308,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
     Route::group(['middleware' => ['can:Roll Update']], function () {
         Route::resource('roll-update', RollUpdateController::class)->only(['index', 'store']);
+        Route::get('roll-update-attributes', 'RollUpdateController@attributes');
     });
 
     Route::group(['middleware' => ['can:Roll Unbin']], function () {
@@ -400,6 +407,7 @@ Route::group(['prefix' => 'store_inventory','namespace' => 'StoreInventory'], fu
     Route::get('store-issue-pending-list', 'StoreIssueController@issuePendingList');
     Route::get('store-issue-pending-list-data', 'StoreIssueController@issuePendingListdata');
     Route::resource('store-issue', 'StoreIssueController');
+    Route::get('store-issue-attributes', 'StoreIssueController@issueAttributes');
     Route::get('stock-order-wise-items', 'StoreIssueController@ordItems');
     Route::get('stock-shrinkage-wise-items', 'StoreIssueController@ordShrinkageItems');
     Route::post('manual-issue', 'StoreIssueController@manualStore');

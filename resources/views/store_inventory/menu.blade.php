@@ -185,8 +185,6 @@
         </li>
         @endif
 
-
-
         @if(auth()->user()->canany(['Store Inventory Requisition', 'Store Inventory Create Requisition', 'Store Inventory Requisition List', 'Sub Store Requisition']))
         <li class="menu-level @if($segment2 == 'requisition' || $segment2 == 'raw-material') active @endif">
             <a href="#store_requisition" class="iq-waves-effect collapsed" data-toggle="collapse"
@@ -242,7 +240,7 @@
         </li>
         @endif
 
-         @if ($user->can(['Fabric Internal Roll Transfer']))
+        @if ($user->can(['Fabric Internal Roll Transfer']))
         <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'internal-roll-transfer' ? 'active' : '' }}">
             <a href="{{ url('/store_inventory/internal-roll-transfer') }}" class="iq-waves-effect">
                 <i class="las la-boxes"></i>
@@ -392,7 +390,6 @@
         </li>
         @endif
 
-
         @if (auth()->user()->canany(['Store Final Inventory', 'Fabric Internal Roll Transfer', 'Roll Unbin']))
         <li class="@if($segment2 == 'final_inventory') active @endif">
             <a href="#final_inventory" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-tools"></i><span>Operation</span><i class="las la-angle-right iq-arrow-right"></i></a>
@@ -504,7 +501,7 @@
         </li>
         @endif
 
-         {{--@if (auth()->user()->canany(['Warehouse Inventory']))
+        {{--@if (auth()->user()->canany(['Warehouse Inventory']))
         <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'warehouse_inventory' ? 'active' : '' }}">
             <a href="{{ url('/store_inventory/warehouse_inventory') }}" class="iq-waves-effect">
                 <i class="fa fa-cube"></i>
@@ -543,7 +540,6 @@
         </li> --}}
 
         @endif
-
 
         @if (auth()->user()->canany(['Store Inventory Setup']))
         <li class="menu-level @if ($segment2 == 'setup') active @endif">

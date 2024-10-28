@@ -23,7 +23,6 @@ use App\Models\Commercial\ImportCfCharge;
 use App\Exceptions\UserDisplayableException;
 use App\Models\StoreInventory\GateInDetails;
 use App\Models\PmsModels\Accounts\ExchangeRate;
-
 use App\Models\StoreInventory\InspectionFabric;
 use App\Models\StoreInventory\InspectionMaster;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -48,31 +47,43 @@ class InitialInventoryController extends Controller
 
     public function index()
     {
-        if (!auth()->user()->hasAnyRole(['Super Admin', 'Developer'])) {
-            $message = "You don't have permission to Access this page.";
+        return view('store_inventory/initial_inventory');
+    }
 
-            return response()->view('error-page', compact('message'))->setStatusCode(400);
+    public function accessAttributes()
+    {
+        $result['type'] = 'error';
+        try {
+            if (!auth()->user()->hasAnyRole(['Super Admin', 'Developer'])) {
+                $message = "You don't have permission to Access this page.";
+                $result['message'] = $message;
+                return response()->json($result);
+            }
+            $data['supplier'] = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
+            $data['uom'] = collect(uom_by_id())->pluck('measurement_short_name', 'id');
+            $data['colors'] = DB::table('mr_material_color')->where('status', 1)->get()->map(function ($color) {
+                $color->label = $color->clr_name . ' | ' . $color->clr_addt_name;
+                // $color->label = str_replace(' |  | ', ' | ', $color->label);
+                $color->label = trim($color->label, ' | ');
+
+                return $color;
+            });
+
+            $data['received_by_gate_in_id'] = DB::table('mbm_store_inventory.st_inspection_fabric as sif')
+                ->selectRaw('sim.gi_id, ROUND(SUM(sif.inv_yds), 2) as total_inv_yds')
+                ->leftJoin('mbm_store_inventory.st_inspection_master as sim', 'sim.id', '=', 'sif.inspection_id')
+                ->groupBy('sim.gi_id')
+                ->pluck('total_inv_yds', 'gi_id');
+            $data['acc_received_by_gate_in_id'] = DB::table('mbm_store_inventory.st_accessories_details as sad')
+                ->selectRaw('sad.gate_in_id, ROUND(SUM(sad.receive_qty), 2) as total_inv_yds')
+                ->groupBy('sad.gate_in_id')
+                ->pluck('total_inv_yds', 'gate_in_id');
+            $result['values'] = $data;
+            $result['type'] = 'success';
+        } catch (\Exception $e) {
+            $result['message'] = $e->getMessage();
         }
-        $data['supplier'] = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
-        $data['uom'] = collect(uom_by_id())->pluck('measurement_short_name', 'id');
-        $data['colors'] = DB::table('mr_material_color')->where('status', 1)->get()->map(function ($color) {
-            $color->label = $color->clr_name . ' | ' . $color->clr_addt_name;
-            // $color->label = str_replace(' |  | ', ' | ', $color->label);
-            $color->label = trim($color->label, ' | ');
-
-            return $color;
-        });
-
-        $data['received_by_gate_in_id'] = DB::table('mbm_store_inventory.st_inspection_fabric as sif')
-                                            ->selectRaw('sim.gi_id, ROUND(SUM(sif.inv_yds), 2) as total_inv_yds')
-                                            ->leftJoin('mbm_store_inventory.st_inspection_master as sim', 'sim.id', '=', 'sif.inspection_id')
-                                            ->groupBy('sim.gi_id')
-                                            ->pluck('total_inv_yds', 'gi_id');
-        $data['acc_received_by_gate_in_id'] = DB::table('mbm_store_inventory.st_accessories_details as sad')
-                                            ->selectRaw('sad.gate_in_id, ROUND(SUM(sad.receive_qty), 2) as total_inv_yds')
-                                            ->groupBy('sad.gate_in_id')
-                                            ->pluck('total_inv_yds', 'gate_in_id');
-        return view('store_inventory/initial_inventory', compact('data'));
+        return response()->json($result);
     }
 
     function list(Request $request)

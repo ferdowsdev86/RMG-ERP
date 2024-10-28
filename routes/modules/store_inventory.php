@@ -139,6 +139,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     });
     Route::group(['prefix' => 'proforma_invoice'], function () {
         Route::get('/', 'PiForwardingController@showList');
+        Route::get('/attributes', 'PiForwardingController@attributes');
     });
     /* inspection */
     Route::group(['prefix' => 'inspection','namespace' => 'Inspection'], function() {

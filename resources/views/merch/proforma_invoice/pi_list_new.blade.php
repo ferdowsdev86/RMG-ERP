@@ -96,22 +96,7 @@
         <div class="panel">
             <!-- Widget Body -->
             <div class="panel-body">
-                <pi-list
-                    :buyer_list="{{ json_encode($buyer_list) }}"
-                    :suppliers="{{ json_encode($suppliers) }}"
-                    :shipmode="{{ json_encode($shipmode) }}"
-                    :send_to_commercial_or_store="{{ json_encode($send_to_commercial_or_store) }}"
-                    :new_pi="{{ json_encode($new_pi) }}"
-                    :edit_pi="{{ json_encode($edit_pi) }}"
-                    :view_sales_contract="{{ json_encode($view_sales_contract) }}"
-                    :view_booking="{{ json_encode($view_booking) }}"
-                    :order_list="{{ json_encode($order_list) }}"
-                    :delete_pi="{{ json_encode($delete_pi) }}"
-                    :super_admin="{{ json_encode($super_admin) }}"
-                    :edit_block_pi="{{ json_encode($edit_block_pi) }}"
-                    :users="{{ json_encode($users) }}"
-                    :user_id="{{ json_encode($user_id) }}"
-                />
+                <pi-list />
             </div><!-- /.Widget Body -->
         </div><!-- /.row -->
         {{-- show modal --}}

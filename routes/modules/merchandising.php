@@ -764,6 +764,7 @@ Route::post('merch/time_action/tna_generate_store', 'Merch\TimeAction\TnaOrderCo
 
 //Proforma Invoice
 Route::get('merch/proforma_invoice_new/', 'Merch\ProformaInvoice\ProformaInvoiceController@showList');
+Route::get('merch/proforma_invoice-attributes', 'Merch\ProformaInvoice\ProformaInvoiceController@attributes');
 Route::get('merch/proforma_invoice/', 'Merch\ProformaInvoice\ProformaInvoiceController@showListNew');
 Route::get('merch/proforma_invoice/getPIListDataNew', 'Merch\ProformaInvoice\ProformaInvoiceController@getPIListDataNew');
 Route::get('merch/proforma_invoice/pi-review-data', 'Merch\ProformaInvoice\ProformaInvoiceController@getPIListReveiwData');

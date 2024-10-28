@@ -13,8 +13,8 @@
             </li>
 
             <!-- check pi -->
-            <li :class="{ active: isActive('proforma_invoice') }" v-if="user.can('PI List')">
-                <router-link to="/store_inventory/proforma_invoice" class="iq-waves-effect"><i class="las la-clipboard-check"></i><span>Check Booking/PI</span></router-link>
+            <li :class="{ active: isActive('proforma_invoice') }">
+                <router-link :to="{ name: 'piList' }" class="iq-waves-effect"><i class="las la-clipboard-check"></i><span>Check Booking/PI</span></router-link>
             </li>
             
             <!-- <li :class="{ active: isActive(['gate_in_foreign', 'gate_in_local']) }">
@@ -36,62 +36,84 @@
                 </a>
                 <ul id="store_gate_in" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle" v-if="isSubMenuVisible('store_gate_in')">
                     <router-link tag="li" :to="{ name: 'gate_in_foreign' }" :class="{ active: isActive('gate_in') }">
-                        <a><i class="las la-ship"></i>Foreign</a>
+                        <a class="iq-waves-effect"><i class="las la-ship"></i>Foreign</a>
                     </router-link>
                     <router-link tag="li" :to="{ name: 'gate_in_local' }" :class="{ active: isActive('direct_gate_in') }">
-                        <a><i class="las la-truck"></i>Local</a>
+                        <a class="iq-waves-effect"><i class="las la-truck"></i>Local</a>
                     </router-link>
                 </ul>
             </li>
             <li :class="{ active: isActive(['initial-inventory-fabric', 'initial_inventory']) }">
-                <a href="#initial_inventory" @click.prevent="toggleCollapse('initial_inventory')" class="iq-waves-effect  " :class="{ collapsed: !isSubMenuVisible('initial_inventory') }" :aria-expanded="isSubMenuVisible('initial_inventory')" data-toggle="collapse" aria-expanded="false"><i class="las la-truck-loading"></i><span>Initial Inventory</span><i class="las la-angle-right iq-arrow-right"></i></a>
+                <a href="#initial_inventory" @click.prevent="toggleCollapse('initial_inventory')" class="iq-waves-effect  " :class="{ collapsed: !isSubMenuVisible('initial_inventory') }" :aria-expanded="isSubMenuVisible('initial_inventory')" data-toggle="collapse" ><i class="las la-truck-loading"></i><span>Initial Inventory</span><i class="las la-angle-right iq-arrow-right"></i></a>
                 <ul id="initial_inventory" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle" v-if="isSubMenuVisible('initial_inventory')">
                     <router-link tag="li" :to="{ name: 'initial_inventory_fabric' }" :class="{ active: isActive('initial-inventory-fabric') }">
-                        <a><i class="las la-toilet-paper"></i>Fabric (Local Packing List)</a>
+                        <a class="iq-waves-effect"><i class="las la-toilet-paper"></i>Fabric (Local Packing List)</a>
                     </router-link>
                     <router-link tag="li" :to="{ name: 'initial_inventory_accessories' }" :class="{ active: isActive('initial_inventory') }">
-                        <a><i class="lab la-leanpub"></i>Accessories</a>
+                        <a class="iq-waves-effect"><i class="lab la-leanpub"></i>Accessories</a>
                     </router-link>
                 </ul>
             </li>
-            <li :class="{ active: isActive('transfer-inventory') }" v-if="user.can(['Transfer Inventory'])">
+            <li :class="{ active: isActive('transfer-inventory') }">
                 <router-link :to="{ name: 'transfer_inventory' }" class="iq-waves-effect"><i class="fa fa-exchange"></i><span>Transfer Fabric</span></router-link>
             </li>
-            <li :class="{ active: isActive('inspection') || isActive('roll-update') || isActive('wash-color-assign') }">
-                <a href="#inspection-fabric" @click.prevent="toggleCollapse('inspection-fabric')" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="lab la-readme"></i><span>Fabric Inspection</span><i class="las la-angle-right iq-arrow-right"></i></a>
-                <ul id="inspection-fabric" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle" v-show="isSubMenuVisible('inspection-fabric')">
+
+            <li :class="{ active: isActive(['inspection', 'roll-update', 'wash-color-assign']) }">
+                <a href="#inspection-fabric" 
+                   @click.prevent="toggleCollapse('inspection-fabric')" 
+                   :class="['iq-waves-effect', { collapsed: !isSubMenuVisible('inspection-fabric') }]" 
+                   :aria-expanded="isSubMenuVisible('inspection-fabric')" data-toggle="collapse">
+                    <i class="lab la-readme"></i><span>Fabric Inspection</span>
+                    <i class="las la-angle-right iq-arrow-right"></i>
+                </a>
+
+                <ul id="inspection-fabric" class="iq-submenu collapse " data-parent="#iq-sidebar-toggle" v-if="isSubMenuVisible('inspection-fabric')">
                     <li :class="{ active: isActive('shade-shrinkages') }">
-                        <router-link to="/store_inventory/inspection/shade-shrinkages"><i class="lab la-leanpub"></i>Shade Shrinkage Files</router-link>
+                        <a class="iq-waves-effect" :href="`${url}/store_inventory/inspection/shade-shrinkages`">
+                            <i class="lab la-leanpub"></i>Shade Shrinkage Files
+                        </a>
                     </li>
-                    <li :class="{ active: isActive('fabric-inspection') }">
-                        <router-link :to="{ name: 'fabric_shade_shrinkage' }"><i class="lab la-leanpub"></i>Shade Shrinkage</router-link>
-                    </li>
-                    <li :class="{ active: isActive('roll-update') }">
-                        <router-link :to="{ name: 'roll_distribution' }" class="iq-waves-effect"><i class="las la-list-ol"></i>Roll Distribution</router-link>
-                    </li>
+                    <router-link tag="li" :to="{ name: 'fabric_shade_shrinkage' }" :class="{ active: isActive('fabric-inspection') }">
+                        <a class="iq-waves-effect"><i class="lab la-leanpub"></i>Shade Shrinkage</a>
+                    </router-link>
+                    <router-link tag="li" :to="{ name: 'roll_distribution' }" :class="{ active: isActive('roll-update') }">
+                        <a class="iq-waves-effect"><i class="las la-list-ol"></i>Roll Distribution</a>
+                    </router-link>
                     <li :class="{ active: isActive('shrinkage-group') }">
-                        <router-link to="/store_inventory/inspection/shrinkage-group"><i class="lab la-leanpub"></i>Shrinkage Group</router-link>
+                        <a class="iq-waves-effect" :href="`${url}/store_inventory/inspection/shrinkage-group`">
+                            <i class="lab la-leanpub"></i>Shrinkage Group
+                        </a>
                     </li>
-                    <li :class="{ active: isActive('four-point-inspection') }">
-                        <router-link :to="{ name: 'four_point_inspection' }"><i class="lab la-leanpub"></i>Four Point Inspection</router-link>
-                    </li>
+                    <router-link tag="li" :to="{ name: 'four_point_inspection' }" :class="{ active: isActive('four-point-inspection') }">
+                        <a class="iq-waves-effect"><i class="lab la-leanpub"></i>Four Point Inspection</a>
+                    </router-link>
                     <li :class="{ active: isActive('four_point_inspection') }">
-                        <router-link to="/store_inventory/reports/builder?report_type=four_point_inspection"><i class="lab la-leanpub"></i>Report Four Point Inspection</router-link>
+                        <router-link to="/store_inventory/reports/builder?report_type=four_point_inspection">
+                            <i class="lab la-leanpub"></i>Report Four Point Inspection
+                        </router-link>
                     </li>
-                    <li :class="{ active: isActive('wash-color-assign') }">
-                        <router-link :to="{ name: 'wash_color_assign' }" class="iq-waves-effect"><i class="las la-palette"></i>Wash Color Assign</router-link>
-                    </li>
+                    <router-link tag="li" :to="{ name: 'wash_color_assign' }" :class="{ active: isActive('wash-color-assign') }">
+                        <a class="iq-waves-effect"><i class="las la-palette"></i>Wash Color Assign</a>
+                    </router-link>
+                    
                     <li :class="{ active: isActive('fabric-defect-instruction-point') }">
-                        <router-link to="/store_inventory/inspection/fabric-defect-instruction-point"><i class="lab la-leanpub"></i>Fabric Defect Instruction Point</router-link>
+                        <a class="iq-waves-effect" :href="`${url}/store_inventory/inspection/fabric-defect-instruction-point`">
+                            <i class="lab la-leanpub"></i>Fabric Defect Instruction Point
+                        </a>
                     </li>
                     <li :class="{ active: isActive('fabric-inspection-subsidiary') }">
-                        <router-link to="/store_inventory/inspection/fabric-inspection-subsidiary"><i class="lab la-leanpub"></i>Fabric Inspection Report (Subsidiary)</router-link>
+                        <a class="iq-waves-effect" :href="`${url}/store_inventory/inspection/fabric-inspection-subsidiary`">
+                            <i class="lab la-leanpub"></i>Fabric Inspection Report (Subsidiary)
+                        </a>
                     </li>
                     <li :class="{ active: isActive('fabric-weight-record') }">
-                        <router-link to="/store_inventory/inspection/fabric-weight-record"><i class="lab la-leanpub"></i>Fabric Weight Record</router-link>
+                        <a class="iq-waves-effect" :href="`${url}/store_inventory/inspection/fabric-weight-record`">
+                            <i class="lab la-leanpub"></i>Fabric Weight Record
+                        </a>
                     </li>
                 </ul>
             </li>
+
             <li :class="{ active: isActive('aql-one-point-five-inspection') || isActive('non-countable-inspection') }">
                 <a href="#inspection-accessories" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false" @click.prevent="toggleCollapse('inspection-accessories')"><i class="lab la-readme"></i><span>Accessories Inspection</span><i class="las la-angle-right iq-arrow-right"></i></a>
                 <ul id="inspection-accessories" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle" v-show="isSubMenuVisible('inspection-accessories')">

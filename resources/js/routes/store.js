@@ -29,6 +29,15 @@ const router = new VueRouter({
             props: true
         },
         {
+            path: '/store_inventory/proforma_invoice',
+            name: 'piList',
+            component: () => import('../components/Merch/pi_list'),
+            meta:{
+                title: 'PI List',
+            },
+            props: true
+        },
+        {
             path: '/store_inventory/gate_in',
             name: 'gate_in_foreign',
             component: GateInForeign,

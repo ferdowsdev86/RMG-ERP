@@ -240,7 +240,7 @@
         </li>
         @endif
 
-        @if ($user->can(['Fabric Internal Roll Transfer']))
+        <!-- @if ($user->can(['Fabric Internal Roll Transfer']))
         <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'internal-roll-transfer' ? 'active' : '' }}">
             <a href="{{ url('/store_inventory/internal-roll-transfer') }}" class="iq-waves-effect">
                 <i class="las la-boxes"></i>
@@ -249,7 +249,7 @@
                 </span>
             </a>
         </li>
-        @endif
+        @endif -->
         <!-- @if ($user->can(['Store Inventory Gate In']))
         <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'direct_gate_in' ? 'active' : '' }}">
             <a href="{{ url('/store_inventory/direct_gate_in') }}" class="iq-waves-effect">

@@ -362,8 +362,22 @@
         {{-- @endif --}}
 
         @if(auth()->user()->canany(['Sub Contract']) || $user->hasRole('Super Admin'))
-        <li class="{{ $segment2 == 'sub-contract'?'active':'' }}">
-            <a href="{{url('merch/sub-contract')}}" class="iq-waves-effect"><i class="las la-share-square"></i><span>Sub Contract</span></a>
+        <li class="@if($segment2 == 'sub-contract') active @endif">
+            <a href="#sub-contract" class="iq-waves-effect collapsed" data-toggle="collapse"
+                aria-expanded="false"><i class="las la-address-book"></i><span>Sub Contract</span><i
+                    class="las la-angle-right iq-arrow-right"></i></a>
+            <ul id="sub-contract" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                <li class="{{ $segment2 == 'sub-contract' ? 'active' : '' }}">
+                    <a href="{{url('merch/sub-contract')}}" class="iq-waves-effect">
+                        <i class="las la-share-square"></i><span>Sub Contract List</span>
+                    </a>
+                </li>
+                <li class="{{ $segment3 == 'invoices' ? 'active' : '' }}">
+                    <a href="{{url('merch/sub-contract/invoices')}}" class="iq-waves-effect">
+                        <i class="las la-share-square"></i><span>Invoice List</span>
+                    </a>
+                </li>
+            </ul>
         </li>
         @endif
         @if(auth()->user()->canany(['Sample Shipment']) || $user->hasRole('Super Admin'))

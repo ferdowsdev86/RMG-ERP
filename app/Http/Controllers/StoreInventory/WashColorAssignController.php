@@ -11,27 +11,7 @@ class WashColorAssignController extends Controller
 {
     public function index()
     {
-        $data["unitList"] = DB::table("hr_unit")
-            ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
-            ->whereIn('hr_unit_id', [1,2,3])
-            ->get();
-        $data["washUnit"] = DB::table("hr_unit")
-            ->whereIn('hr_unit_id', [8,17])
-            ->get();
-        $unitIds = array_column($data["unitList"]->toArray(), 'hr_unit_id');
-
-        $data['unit_id'] = '';
-        if(in_array(1, $unitIds)){
-            $data['unit_id'] = '1';
-        }elseif(in_array(2, $unitIds)){
-            $data['unit_id'] = '2';
-        }elseif(in_array(3, $unitIds)){
-            $data['unit_id'] = '3';
-        }elseif(in_array(8, $unitIds)){
-            $data['unit_id'] = '8';
-        }
-
-        return view("store_inventory.wash_color.assign", compact('data'));
+        return view("store_inventory.wash_color.assign");
     }
 
     public function roll(Request $request)

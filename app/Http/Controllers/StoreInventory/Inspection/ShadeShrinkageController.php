@@ -402,30 +402,6 @@ class ShadeShrinkageController extends Controller
                                         ->orderBy('fcr.roll_no')
                                         ->get();
 
-        $orderIds = null_clean_array($data['inspection_data']->pluck('order_id')->unique()->toArray());
-
-        $orders = [];
-        if (count($orderIds) > 0) {
-            $orders = DB::table("mr_order_entry as o")
-                        ->select('o.order_id', 'o.order_code', 'o.unit_id', 'o.order_month', 'o.order_year', DB::raw("DATE_FORMAT(o.order_delivery_date, '%d-%m-%y') as ex_factory_date"), 'o.order_qty', DB::raw("DATE_FORMAT(o.pcd, '%d-%m-%y') as pcd"), 's.stl_no')
-                        ->leftJoin('mr_style as s', 's.stl_id', 'o.mr_style_stl_id')
-                        ->whereIn('o.order_id', $orderIds)
-                        ->get()->keyBy('order_id')->toArray();
-        }
-
-        $data['inspection_data'] = $data['inspection_data']->map(function ($_data) use ($orders) {
-            $key = $_data->order_id;
-
-            $_data->order_code = !is_null($key) && isset($orders[$key]) ? $orders[$key]->order_code : null;
-            $_data->stl_no = !is_null($key) && isset($orders[$key]) ? $orders[$key]->stl_no : $_data->stl_no;
-
-            return $_data;
-        });
-
-        // dd($data);
-
-                                        // dd($data['inspection_data']->pluck('order_id'));
-
         if ($data['inspection_data']->count() == 0)
         {   
             $message = "No roll found! Please back to previous tab and make sure you have correctly select unit, challan, color and article. Thank you!";
@@ -629,8 +605,8 @@ class ShadeShrinkageController extends Controller
 
             $q->article = isset($articlesFromCache[$q->art_id]) ? $articlesFromCache[$q->art_id]->art_name : '';
             $q->composition = isset($articlesFromCache[$q->art_id]) ? $articlesFromCache[$q->art_id]->composition : '';
-            $q->order_code = isset($ordersFromCache[$q->order_id]) ? $ordersFromCache[$q->order_id]['order_code'] : '';
-            $q->order_qty = isset($ordersFromCache[$q->order_id]) ? $ordersFromCache[$q->order_id]['order_qty'] : '';
+            // $q->order_code = isset($ordersFromCache[$q->order_id]) ? $ordersFromCache[$q->order_id]['order_code'] : '';
+            // $q->order_qty = isset($ordersFromCache[$q->order_id]) ? $ordersFromCache[$q->order_id]['order_qty'] : '';
 
             return $q;
         });
@@ -731,15 +707,34 @@ class ShadeShrinkageController extends Controller
         $data['filters']['aw_clr_addt_name'] = array_values($data['filters']['aw_clr_addt_name']);
         $data['filters']['art_name'] = array_values($data['filters']['art_name']);
 
+        $orderIds = null_clean_array($data['inspection_data']->pluck('order_id')->unique()->toArray());
+
+        $_orders = [];
+        if (count($orderIds) > 0) {
+            $_orders = DB::table("mr_order_entry as o")
+                        ->select('o.order_id', 'o.order_code', 'o.unit_id', 'o.order_month', 'o.order_year', DB::raw("DATE_FORMAT(o.order_delivery_date, '%d-%m-%y') as ex_factory_date"), 'o.order_qty', DB::raw("DATE_FORMAT(o.pcd, '%d-%m-%y') as pcd"), 's.stl_no')
+                        ->leftJoin('mr_style as s', 's.stl_id', 'o.mr_style_stl_id')
+                        ->whereIn('o.order_id', $orderIds)
+                        ->get()->keyBy('order_id')->toArray();
+        }
+
         $serial = 1;
-        $data['inspection_data'] = $data['inspection_data']->map(function ($row) use ($inventory, &$serial) {
+        $data['inspection_data'] = $data['inspection_data']->map(function ($row) use ($inventory, &$serial, $_orders) {
             $row->serial = $serial;
             $row->is_disabled = isset($inventory[$row->roll_no]);
+
+            $key = $row->order_id;
+
+            $row->order_code = !is_null($key) && isset($_orders[$key]) ? $_orders[$key]->order_code : null;
+            $row->stl_no = !is_null($key) && isset($_orders[$key]) ? $_orders[$key]->stl_no : $row->stl_no;
+            $row->order_qty = !is_null($key) && isset($_orders[$key]) ? $_orders[$key]->order_qty : null;
 
             $serial++;
             
             return $row;
         })->values()->toArray();
+
+        // dd($data['inspection_data']);
 
         // $gateInId = $request->challan_id[0]['gi_id'];
         // $colorId = $request->color_id[0];

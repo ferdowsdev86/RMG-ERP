@@ -18,7 +18,7 @@
             </ul>
         </div>
         <div class="page-content"> 
-            <requisition-relaxation-list :attributes="{{ json_encode($data)}}"></requisition-relaxation-list>
+            <requisition-relaxation-list></requisition-relaxation-list>
         </div><!-- /.page-content -->
     </div>
 </div>

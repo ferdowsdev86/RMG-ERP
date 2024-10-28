@@ -12,7 +12,7 @@
                     <li class="active">Wash Color assign</li>
                 </ul><!-- /.breadcrumb -->
             </div>
-            <wash-color :attributes="{{ json_encode($data) }}" />
+            <wash-color />
         </div>
     </div><!--main-content-->
 @endsection

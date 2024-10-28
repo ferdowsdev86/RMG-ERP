@@ -2912,7 +2912,6 @@ class OrderController extends Controller
 
     public function modifyUpdate(Request $request)
     {
-        // dd($request->all());
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
@@ -3286,10 +3285,10 @@ class OrderController extends Controller
             }
 
             // dd($checkOrder);
-            if ($checkOrder == true) {
-                $data["message"] = "Order Already Exists";
-                return $data;
-            }
+            // if ($checkOrder == true) {
+            //     $data["message"] = "Order Already Exists";
+            //     return $data;
+            // }
             $style = Style::find($input["mr_style_stl_id"]);
             $input["mr_team_id"] = $style->mr_team_id ?? null;
             $input['order_type'] = (isset($input['order_type']) && $input['order_type'] != null)?$input['order_type']:1;
@@ -3351,7 +3350,6 @@ class OrderController extends Controller
             unset($ordOtherCosting["id"]);
             OrderBomOtherCosting::insert($ordOtherCosting);
             
-
             // order oracle store
             if(config('app.env') != 'local' && (float)$style->stl_smv > 0){
                 $this->orderOrcStore($input["mr_style_stl_id"], $orderId);

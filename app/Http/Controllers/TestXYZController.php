@@ -69,7 +69,7 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        return $this->buyerAttProcessWithSalary();
+        // return $this->buyerModeSecUpdate();
         // $input['from_date'] = date('Y-m-d', strtotime('-1 days'));
         // $input['to_date'] = $input['from_date'];
         // $d = $this->storeService->sendMailReceiveReport($input);
@@ -7712,6 +7712,72 @@ class TestXYZController extends Controller
                 ->bulkup($update);
             }
         }
+        dd($x);
+    }
+
+    public function buyerModeSecUpdate($value='')
+    {
+        $data = [];
+        $buyerId = 8; //3 = ceil2, 4 = ceil4, 8 =ceil, 9=mbm, 7=aql, 5= cew2
+        
+        $buyer = DB::table('hr_buyer_template')->where('id', $buyerId)->first();
+        // dd($buyer);
+        $attTable  = 'hr_buyer_att_'.$buyer->table_alias;
+        $tableName  = $attTable.' as a';
+        $monthYear = '2024-09';
+        $date = '2024-09-20';
+        $associateIds = array_keys($data);
+        $getData = DB::table($tableName)
+            ->select('b.associate_id', 'a.*')
+            // ->where('in_date', 'like', $monthYear.'%')
+            ->leftJoin('hr_as_basic_info as b', 'a.as_id', 'b.as_id')
+            ->where('in_date', $date)
+            ->whereIn('b.associate_id', $associateIds)
+            ->get();
+        // dd($getData);
+        
+        $x = [];
+        foreach ($getData as $key => $value) {
+            $shift = $data[$value->associate_id]??'';
+            if($shift == ''){
+                dd($value);
+            }
+            $out_time = $value->in_date.' '.$shift['shift_end'];
+            $seconds = rand(0, 59);
+            $outTimeUpdate = date('Y-m-d H:i:s', strtotime('+ '.$seconds.' seconds', strtotime($out_time)));
+            $p = [
+                'out_time' => $outTimeUpdate,
+                'ot_hour' => 8,
+                'updated_at' => date('Y-m-d H:i:s')
+            ];
+            $x[] =
+            [
+                'data' => $p,
+                'keyval' => $value->id
+            ];
+        }
+
+        // dd($x);
+        $insertAssIds = collect($getData)->pluck('as_id')->unique()->chunk(10);
+
+        $chunked = array_chunk($x, 100);
+        foreach ($chunked as $key => $update) {
+            if(count($update) > 0){
+                (new QueryExtra)
+                ->table($attTable)
+                ->whereKey('id')
+                ->bulkup($update);
+            }
+        }
+
+        foreach ($insertAssIds as $key => $insert) {
+            $queue = (new ProcessBuyerSalary($buyer, date('m', strtotime($date)), date('Y', strtotime($date)), ($insert)))
+            ->onQueue('buyersalary')
+            ->delay(Carbon::now()->addSeconds(2));
+            dispatch($queue);
+        }
+        
+        
         dd($x);
     }
 

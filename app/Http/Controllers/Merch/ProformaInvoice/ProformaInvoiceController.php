@@ -44,21 +44,33 @@ class ProformaInvoiceController extends Controller
 
     public function showListNew()
     {
-        $new_pi = auth()->user()->can("New PI");
-        $edit_pi = auth()->user()->can("Edit PI");
-        $view_sales_contract = auth()->user()->can("View Sales Contract");
-        $send_to_commercial_or_store = auth()->user()->canany(["Send to Commercial", "Send to Commercial Or Store"]);
-        $view_booking = auth()->user()->can("View Booking");
-        $order_list = auth()->user()->can("Order List");
-        $delete_pi = auth()->user()->can("Delete PI");
-        $edit_block_pi = auth()->user()->can("Edit Block PI");
-        $shipmode = collect(ship_mode_by_id())->pluck('shipping_mode_name', 'id');
-        $buyer_list = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
-        $suppliers = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
-        $users = DB::table('users')->pluck('name','id');
-        $super_admin = auth()->user()->hasRole("Super Admin");
-        $user_id = auth()->user()->id;
-        return view("merch.proforma_invoice.pi_list_new", compact('shipmode','suppliers','buyer_list','send_to_commercial_or_store', 'new_pi','edit_pi','view_sales_contract','view_booking','order_list','delete_pi','edit_block_pi','users','super_admin','user_id'));
+        return view("merch.proforma_invoice.pi_list_new");
+    }
+
+    public function attributes()
+    {
+        $result['type'] = 'error';
+        try {
+            $data['new_pi'] = auth()->user()->can("New PI");
+            $data['edit_pi'] = auth()->user()->can("Edit PI");
+            $data['view_sales_contract'] = auth()->user()->can("View Sales Contract");
+            $data['send_to_commercial_or_store'] = auth()->user()->canany(["Send to Commercial", "Send to Commercial Or Store"]);
+            $data['view_booking'] = auth()->user()->can("View Booking");
+            $data['order_list'] = auth()->user()->can("Order List");
+            $data['delete_pi'] = auth()->user()->can("Delete PI");
+            $data['edit_block_pi'] = auth()->user()->can("Edit Block PI");
+            $data['shipmode'] = collect(ship_mode_by_id())->pluck('shipping_mode_name', 'id');
+            $data['buyer_list'] = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+            $data['suppliers'] = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
+            $data['users'] = DB::table('users')->pluck('name','id');
+            $data['super_admin'] = auth()->user()->hasRole("Super Admin");
+            $data['user_id'] = auth()->user()->id;
+            $result['values'] = $data;
+            $result['type'] = 'success';
+        } catch (\Exception $e) {
+            $result['message'] = $e->getMessage();
+        }
+        return response()->json($result);
     }
 
     public function getPIListDataNew(Request $request)
@@ -228,9 +240,9 @@ class ProformaInvoiceController extends Controller
             $shipmode = collect(ship_mode_by_id())->pluck('shipping_mode_name', 'id');
             $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
             $suppliers = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
-            $import_child_info = DB::table("mbmcomm.import_child as i")->select('cm_pi_master_id')->get()->keyBy('cm_pi_master_id');
             $users = DB::table('users')->pluck('name','id');
             if($request->export == 'excel'){
+                $import_child_info = DB::table("mbmcomm.import_child as i")->select('cm_pi_master_id')->get()->keyBy('cm_pi_master_id');
                 $filename = 'PI-List.xlsx';
                 $exportedFilePath = (new FastExcel($query->get()))->export($filename, function($row) use ($suppliers, $buyerList, $shipmode, $import_child_info, $users) {
                     $status = 'Approval Pending';
@@ -346,16 +358,16 @@ class ProformaInvoiceController extends Controller
                                 ->whereIn('cm_pi_master_id', $cm_pi_master_ids)
                                 ->get();
         $tt_approval = DB::table('mr_common_approval as mca')
-                                ->select('cpm.id', 'mca.approval_name', DB::raw('GROUP_CONCAT(u.name SEPARATOR ", ") as user_names'))
-                                ->join('cm_pi_master as cpm', 'mca.subject_id', '=', 'cpm.id')
-                                ->leftJoin('users as u', function ($join) {
-                                    $join->on(DB::raw('FIND_IN_SET(u.id, mca.notified_id)'), '>', DB::raw('0'))->where('mca.approval_name', '!=', 'bill_approval');
-                                })
-                                ->whereIn('cpm.id', $cm_pi_master_ids)
-                                ->whereIn('cpm.tt_foc_type', [1, 2, 3])
-                                ->whereNotNull('u.name')
-                                ->groupBy('mca.id')
-                                ->pluck('user_names', 'cpm.id');
+            ->select('cpm.id', 'mca.approval_name', DB::raw('GROUP_CONCAT(u.name SEPARATOR ", ") as user_names'))
+            ->join('cm_pi_master as cpm', 'mca.subject_id', '=', 'cpm.id')
+            ->leftJoin('users as u', function ($join) {
+                $join->on(DB::raw('FIND_IN_SET(u.id, mca.notified_id)'), '>', DB::raw('0'))->where('mca.approval_name', '!=', 'bill_approval');
+            })
+            ->whereIn('cpm.id', $cm_pi_master_ids)
+            ->whereIn('cpm.tt_foc_type', [1, 2, 3])
+            ->whereNotNull('u.name')
+            ->groupBy('mca.id')
+            ->pluck('user_names', 'cpm.id');
         $results->getCollection()->transform(function ($q) use ($import_child_info, $tt_approval) {
             $q->consignment = $import_child_info[$q->id] ?? [];
             $q->tt_approval = $tt_approval[$q->id] ?? '';

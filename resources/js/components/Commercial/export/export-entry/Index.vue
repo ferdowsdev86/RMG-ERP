@@ -1002,7 +1002,9 @@
                                                                         <td v-if="parseInt(fields.buyer_id) === 72">
                                                                             <input type="text" class="form-control text-right" style="width: 60px;" v-model="po_list.custom_price"  />
                                                                         </td>
-                                                                        <td class="text-center" v-if="fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0">{{po_list.actual_upx}}</td>
+                                                                        <td class="text-center" v-if="fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0">
+                                                                            <input type="number" class="form-control text-right" style="width: 60px;" v-model="po_list.actual_upx" />
+                                                                        </td>
                                                                         <td class="text-right"  :class="
                                                                                 po_list.price_status ===
                                                                                 true

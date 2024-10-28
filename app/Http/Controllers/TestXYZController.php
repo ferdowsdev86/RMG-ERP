@@ -38,6 +38,7 @@ use App\Repository\Hr\AttDataProcessRepository;
 use App\Repository\Hr\AttendanceProcessRepository;
 use App\Services\ProductionTracking\DailyLineTargetSetupService;
 use App\Services\StoreInventory\StoreService;
+use App\Users;
 
 class TestXYZController extends Controller
 {

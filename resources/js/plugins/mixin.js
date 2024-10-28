@@ -124,8 +124,19 @@ export default {
         },
 
         hasPermission: function (permission) {
-            if (window.permissions != undefined) {
+            if(this.isSuperAdmin) {
+                return true;
+            } else if (window.permissions != undefined) {
                 return window.permissions.includes(permission)
+            }
+
+            return false;
+        },
+        canAny: function (permissions) {
+            if(this.isSuperAdmin) {
+                return true;
+            } else if (window.permissions != undefined) {
+                return _.intersection(permissions, window.permissions).length > 0;
             }
 
             return false;

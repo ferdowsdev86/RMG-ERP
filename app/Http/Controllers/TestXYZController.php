@@ -3732,6 +3732,32 @@ class TestXYZController extends Controller
         }
     }
 
+    public function getUser(Request $request)
+    {
+        try {
+            $query = Users::select('name', 'associate_id', 'email', 'unit_permissions', 'buyer_permissions', 'management_restriction', 'buyer_template_permission', 'location_permission', 'cost_centre_id', 'iou_limit');
+
+            if (count($request->all()) > 0) {
+                foreach ($request->all() as $key => $value) {
+                    $values = explode(',', $value);
+                    $query->whereIn($key, $values);
+                }
+            }
+            $getEmployee = $query->get();
+            return response()->json([
+                'success' => true,
+                'data' => $getEmployee,
+            ], 200);
+
+        } catch (\Exception $e) {
+            $bug = $e->getMessage();
+            return response()->json([
+                'success' => false,
+                'message' => 'Sorry, ' . $bug,
+            ], 400);
+        }
+    }
+
     public function getExtraGrossList()
     {
         $getData = DB::table('hr_salary_adjust_master AS m')

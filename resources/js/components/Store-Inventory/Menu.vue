@@ -207,15 +207,8 @@
                 </ul>
             </li>
             
-            <!-- <li v-if="canAny(['Fabric Internal Roll Transfer'])" :class="{ active: isActive('internal-roll-transfer') }">
-                <a class="iq-waves-effect" :href="`${url}/store_inventory/internal-roll-transfer`">
-                    <i class="las la-boxes"></i><span>Internal Roll Transfer</span>
-                </a>
-            </li> -->
             <li v-if="canAny(['Store Inventory Dashboard'])" :class="{ active: isActive('gate-in-to-inventory') }">
-                <a class="iq-waves-effect" :href="`${url}/store_inventory/gate-in-to-inventory`">
-                    <i class="las la-list-ol"></i><span>Gate In to Inventory</span>
-                </a>
+                <router-link :to="{ name: 'gateInToInventory' }" class="iq-waves-effect"><i class="las la-list-ol"></i><span>Gate In to Inventory</span></router-link>
             </li>
             <li v-if="canAny(['Store Wash Challan', 'Order Wise Req. Iss Rolls'])" class="menu-level" :class="{ active: isActive(['wash-challan', 'owrni-rolls', 'inventory-transaction']) }">
                 <a href="#store_reports"

@@ -390,7 +390,8 @@ class StoreIssueController extends Controller
      */
     public function create()
     {   
-        return view('store_inventory.issue.create');
+        // return view('store_inventory.issue.create');
+        return view('store_inventory.index');
     }
 
     public function issueAttributes()

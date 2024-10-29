@@ -173,10 +173,27 @@
                                         <div class="input-group input-group-md mb-3 d- attribute-active">
                                             <select name="iou[]" multiple class="form-control rounded select2" onchange="setBillAmount()" id="iou_id">
                                                 <option value="">Select Please</option>
-
                                             </select>
                                         </div>
                                         <label for="iou_id">IOU</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-12 cash_ledger_toggle d-none">
+                                    <div class="form-group has-float-label">
+                                        <div class="input-group input-group-md mb-3 d- attribute-active">
+                                            <select name="cash_ledger" class="form-control rounded select2" id="cash_ledger">
+                                                <option value="">Select Please</option>
+                                                @foreach($cash_ledgers as $cash_ledger)
+                                                <optgroup label="[{{ $cash_ledger->code }}] {{ $cash_ledger->name }}">
+                                                    @php $coas = json_decode($cash_ledger->coas); @endphp
+                                                    @foreach($coas as $coa)
+                                                    <option value="{{ $coa->id }}">[{{ $coa->code }}] {{ $coa->name }}</option>
+                                                    @endforeach
+                                                </optgroup>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                        <label for="cash_ledger">Cash Ledger</label>
                                     </div>
                                 </div>
                             </div>
@@ -739,7 +756,7 @@ $(document).ready(function(){
                                              name="bills[${key}][sub_total_amount]" id="bills_${key}_sub_total_amount"  />
                                         </td>
                                         <td class="text-right">
-                                            <input type="text" readonly value="${item.vat_amount ? item.vat_amount : 0}" data-key="${key}" class="form-control w-100 bg-white vat_amount text-right"
+                                            <input type="text" value="${item.vat_amount ? item.vat_amount : 0}" data-key="${key}" class="form-control w-100 bg-primary text-white vat_amount text-right"
                                              name="bills[${key}][vat_amount]" id="bills_${key}_vat_amount"  />
                                         </td>
                                         <td class="text-right">
@@ -776,6 +793,11 @@ $(document).ready(function(){
                                     }else if(parseFloat(total_iou_amount) < parseFloat(total_bill_amount))
                                     {
                                         total_payable_amount = (parseFloat(total_bill_amount) - parseFloat(total_iou_amount)).toFixed(2);
+                                        if(parseFloat(total_payable_amount) > 0){
+                                            $(".cash_ledger_toggle").removeClass("d-none").prop("required", true);
+                                        } else {
+                                            $(".cash_ledger_toggle").addClass("d-none").prop("required", false);
+                                        }
                                         $('#total_payable_amount').val(total_payable_amount);
                                         $('.total_payable_amount').removeClass('d-none');
                                     }else{
@@ -1112,9 +1134,11 @@ function receiveCash()
     {
         $('.total_receivable_amount').removeClass('d-none');
         $('#total_receivable_amount').val($('#total_due_amount').val());
+        $(".cash_ledger_toggle").removeClass("d-none").prop("required", true);
     }else{
         $('.total_receivable_amount').addClass('d-none');
         $('#total_receivable_amount').val('0');
+        $(".cash_ledger_toggle").addClass("d-none").prop("required", false);
     }
     dueAmount();
 }
@@ -1391,11 +1415,18 @@ function setCashPayment()
     $('.total_receivable_amount,.total_due_amount').addClass('d-none');
     $('#total_payable_amount').val($('#total_bill_amount').val());
     $('.total_payable_amount').removeClass('d-none');
+    $(".cash_ledger_toggle").removeClass("d-none").prop("required", true);
 }
 
 function setAutoIOUAdjustment()
 {
     $('.iou_section').addClass('d-none');
+    if($('#receive_cash').is(":checked")){
+        $(".cash_ledger_toggle").removeClass("d-none").prop("required", true);
+    } else {
+        $(".cash_ledger_toggle").addClass("d-none").prop("required", false);
+    }
+    
     $('.total_iou_amount,.total_due_amount').removeClass('d-none');
     let total_iou_amount = 0;
     total_iou_amount = $('#total_user_iou_amount').val();
@@ -1410,6 +1441,11 @@ function setManualIOUAdjustment()
 {
     let total_iou_amount = 0;
     $('.iou_section').removeClass('d-none');
+    if($('#receive_cash').is(":checked")){
+        $(".cash_ledger_toggle").removeClass("d-none").prop("required", true);
+    } else {
+        $(".cash_ledger_toggle").addClass("d-none").prop("required", false);
+    }
     $('.total_iou_amount,.total_due_amount').removeClass('d-none');
     $('#total_iou_amount').val('0.00');
     $('#total_due_amount').val('0.00')
@@ -1438,6 +1474,12 @@ function billCalculation(total_iou_amount,total_bill_amount)
         }else if(parseFloat(total_iou_amount) < parseFloat(total_bill_amount))
         {
             let total_payable_amount = (parseFloat(total_bill_amount) - parseFloat(total_iou_amount)).toFixed(2);
+            console.log(total_payable_amount);
+            if(parseFloat(total_payable_amount) > 0){
+                $(".cash_ledger_toggle").removeClass("d-none").prop("required", true);
+            } else {
+                $(".cash_ledger_toggle").addClass("d-none").prop("required", false);
+            }
             $('#total_payable_amount').val(total_payable_amount);
             $('.total_payable_amount').removeClass('d-none');
         }else{
@@ -1445,6 +1487,15 @@ function billCalculation(total_iou_amount,total_bill_amount)
         }
     }
 }
+
+$(document).on('input', '.vat_amount', function(){
+    // const key = $(this).data('key');
+    // const tax_pct = $(this).val();
+    // const sub_total = $(`#bills_${key}_sub_total_amount`).val();
+    // const tax_amount = parseFloat(tax_pct) > 0 ? Math.ceil(parseFloat(sub_total * (tax_pct/100)).toFixed(2)) : 0;
+    // $(`#bills_${key}_tax_amount`).val(tax_amount);
+    calculateTotalBill();
+});
 
 $(document).on('input','.tax_pct',function(){
     const key = $(this).data('key');
@@ -1488,20 +1539,24 @@ function calculateTotalBill()
             sub_total_amount += parseFloat($(this).val());
         }
     });
-    $('#sub_total_amount').val(parseFloat(sub_total_amount - total_tax_amount).toFixed(2));
+    $('#sub_total_amount').val(parseFloat(sub_total_amount - total_vat_amount - total_tax_amount).toFixed(2));
 
-    // $('.bill_amount').each(function() {
+    //$('.bill_amount').each(function() {
     //     if ($(this).val() == '') {
-    //         total_bill_amount += 0;
+    //          total_bill_amount += 0;
     //     } else {
-    //         total_bill_amount += parseFloat($(this).val());
+    //          total_bill_amount += parseFloat($(this).val());
     //     }
-    // });
+    //});
     total_bill_amount = (parseFloat($('#sub_total_amount').val()) + parseFloat(total_vat_amount) + parseFloat(total_tax_amount)).toFixed(2);
     $('#total_bill_amount').val(total_bill_amount);
     total_iou_amount = $('#total_iou_amount').val();
     billCalculation(total_iou_amount,parseFloat($('#sub_total_amount').val()));
 }
+
+$("#billModal").on('hide.bs.modal', function(){
+    $(".cash_ledger_toggle").addClass("d-none").prop("required", false);
+});
 
 
 // function bill_history(element)

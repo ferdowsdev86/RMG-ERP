@@ -232,7 +232,8 @@ class IOUController extends BaseController
                 'iou_data' => $iou_data,
                 'advanceCategories' => AdvanceCategory::all(),
                 'receving_coa' => ChartOfAccount::where('code',1020608)->selectRaw("id,name,code")->first(),
-                'payment_type' => self::payment_types
+                'payment_type' => self::payment_types,
+                'cash_ledgers' => get_cash_ledgers()
             ];
 
             return view('accounting.backend.pages.iou.create', $data);
@@ -267,8 +268,9 @@ class IOUController extends BaseController
                 }
 
                 $paid_status = $paid_amount >= $iou_data->total_amount ? 2 : 1;
+                $request['cr_coa_id'] = $request->cash_ledger;
                 $iou_data->update(collect($request->all())
-                ->except(['update_id','total_amount','payable_amount','due_amount','paid_amount'])->merge(['paid_by'=>auth()->user()->id,'paid_date'=>date('Y-m-d H:i:s'),'paid_amount'=>$paid_amount,'paid_status'=>$paid_status])->all());
+                ->except(['update_id','total_amount','payable_amount','due_amount','paid_amount', 'cash_ledger'])->merge(['paid_by'=>auth()->user()->id,'paid_date'=>date('Y-m-d H:i:s'),'paid_amount'=>$paid_amount,'paid_status'=>$paid_status])->all());
                 $iou = IOU::with(['employee','po','fiscalYear','cost_center','currency','debit_coa','credit_coa'])->findOrFail($request->update_id);
                 PurchaseOrder::whereIn('id',collect($iou->po)->pluck('id')->all())->update([
                     'cash_status' => "approved",
@@ -307,6 +309,8 @@ class IOUController extends BaseController
                     'type' => 'iou',
                     'source' => $iou->id
                 ]);
+                //dd($item_data);
+
                 $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'IOU', $item_data,$exchangeRateId, 0, 0, 0, $iou->cost_center_id, $json_data);
                 if($journal['success'] == true){
                     $bank_account = BankAccount::where('chart_of_account_id',$iou->cr_coa_id)->first();
@@ -337,6 +341,7 @@ class IOUController extends BaseController
             }else{
                 $data['message'] = 'IOU Data Payment Fully Done';
             }
+            //dd('ok');
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();

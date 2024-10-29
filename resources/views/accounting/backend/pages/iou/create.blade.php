@@ -24,9 +24,9 @@
             <div class="panel panel-info mt-3">
                 <div class="panel-boby p-3">
                     <form id="store_or_update_form">
-                        <div class="row">
+                        <div class="form-group row mb-2">
                             <div class="col-md-8">
-                                <div class="row">
+                                <div class="form-group row mb-2">
                                     <div class="col-md-3">
                                         <div class="form-group has-float-label has-required">
                                             <label for="iou_date">IOU Reference</label>
@@ -53,7 +53,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="row">
+                                <div class="form-group row mb-2">
                                     <div class="col-md-3">
                                         <div class="form-group has-float-label has-required select-search-group">
                                             <select name="pcr_id" id="pcr_id" class="form-control">
@@ -73,14 +73,12 @@
                                         </div>
                                     </div>
                                     <div class="col-md-4">
-
                                         <div class="form-group has-float-label has-required">
                                             <input type="datetime-local" name="approved_date" id="approved_date" value="{{ old('datetime', date('Y-m-d H:i:s')) }}" min="{{ $fiscalYear->start }}" max="{{ $fiscalYear->end }}" class="form-control rounded">
                                             <label for="approved_date">{{ __('Date & Time') }}</label>
                                         </div>
                                     </div>
                                     <div class="col-md-5">
-
                                         <div class="form-group has-float-label has-required select-search-group">
                                             <select name="fy_id" id="fy_id" class="form-control">
                                                 <option value="{{ $fiscalYear->id }}">{{ $fiscalYear->title }}&nbsp;|&nbsp;{{ date('d-M-y', strtotime($fiscalYear->start)).' to '.date('d-M-y', strtotime($fiscalYear->end)) }})</option>
@@ -89,6 +87,27 @@
                                         </div>
                                     </div>
                                 </div>
+                                <div class="form-group row mb-2">
+                                    <div class="col-md-7">
+                                        <div class="form-group has-float-label has-required select-search-group">
+                                            <select name="cash_ledger" id="cash_ledger" class="form-control">
+                                                <option value="">Select</option>
+                                                @foreach($cash_ledgers as $cash_ledger)
+                                                <optgroup label="[{{ $cash_ledger->code }}] {{ $cash_ledger->name }}">
+                                                    @php
+                                                    $coas = json_decode($cash_ledger->coas);
+                                                    @endphp
+                                                    @foreach($coas as $coa)
+                                                    <option value="{{ $coa->id }}">[{{ $coa->code }}] {{ $coa->name }}</option>
+                                                    @endforeach
+                                                </optgroup>
+                                                @endforeach
+                                            </select>
+                                            <label for="cash_ledger">Cash Ledger</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-5"></div>
+                                </div>
                             </div>
                             <div class="col-md-4">
                                 <div class="col-md-12">
@@ -96,12 +115,10 @@
                                         <label for="narration">Narration</label>
                                         <textarea name="narration" id="narration" class="form-control" style="height:100px;">{{$iou_data->narration}}</textarea>
                                     </div>
-
                                 </div>
                             </div>
                         </div>
-                        <div class="row">
-
+                        <div class="form-group row">
                             <div class="col-md-12">
                                 <table class="table table-bordered table-sm">
                                     <thead>
@@ -181,6 +198,12 @@ function store_data(){
     if(!$('#approved_date').val())
     {
         $.notify("Date & Time is required!","error");
+        flag = false;
+    }
+    if(!$('#cash_ledger').val())
+    {
+        $.notify("Cash Ledger is required!","error");
+        $("#cash_ledger").focus();
         flag = false;
     }
     if(!$('#fy_id').val())

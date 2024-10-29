@@ -1242,12 +1242,15 @@ class RequisitionController extends Controller
             });
 
             $_rollDetails = DB::table('mbm_store_inventory.fabric_color_rolls as f')
-                ->select('s.sup_name', 'b.b_shortname', 'g.package', 'f.roll_no', 'f.sup_roll_no', 'g.challan_no', 'o.order_code', 'o.order_qty', 'o.order_delivery_date', 'a.art_name', 'a.composition', 'a.construction', 'f.aw_clr_id', 'f.aw_clr_name', 'aw_clr_addt_name')
+                ->select('s.sup_name', 'b.b_shortname', 'g.package', 'f.roll_no', 'f.sup_roll_no', 'g.challan_no', 'stl.stl_no', 'o.order_code', 'o.order_qty', 'o.order_delivery_date', 'a.art_name', 'a.composition', 'a.construction', 'f.aw_clr_id', 'f.aw_clr_name', 'aw_clr_addt_name', 'shade', 'shrinkage_group', 'pi.pi_no', 'gi_id', 'inv.id as inv_id', 'inv.roll_stage', 'inv.remaining_qty', DB::raw('CASE WHEN f.act_width > 0 THEN f.act_width ELSE f.inv_width END as fab_width'), 'f.relaxation_status')
                 ->leftJoin('mbm_store_inventory.gate_in as g', 'g.id', 'f.gi_id')
                 ->leftJoin('mr_article as a', 'a.id', 'f.art_id')
                 ->leftJoin('mr_order_entry as o', 'o.order_id', 'f.order_id')
+                ->leftJoin('mr_style as stl', 'stl.stl_id', 'o.mr_style_stl_id')
                 ->leftJoin('mr_supplier as s', 's.sup_id', 'g.mr_supplier_id')
                 ->leftJoin('mr_buyer as b', 'b.b_id', 'g.mr_buyer_b_id')
+                ->leftJoin('cm_pi_master as pi', 'pi.id', 'f.gi_pi_id')
+                ->leftJoin('mbm_store_inventory.st_inventory as inv', 'inv.roll', 'f.roll_no')
                 ->whereIn('f.roll_no', $_rolls)
                 ->get()->map(function ($roll) {
                     $roll->color = $roll->aw_clr_name;
@@ -1256,6 +1259,61 @@ class RequisitionController extends Controller
 
                     return $roll;
                 })->keyBy('roll_no');
+
+            $inventoryRolls = $_rollDetails->where('inv_id', '!=', NULL);
+            
+            $data['summary'] = [];
+
+            $data['summary']['challan_no'] = implode(', ', $inventoryRolls->pluck('challan_no')->unique()->filter()->values()->toArray());
+
+            $data['summary']['package'] = implode(', ', $inventoryRolls->pluck('package')->unique()->filter()->values()->toArray());
+
+            $data['summary']['supplier'] = implode(', ', $inventoryRolls->pluck('sup_name')->unique()->filter()->values()->toArray());
+
+            $data['summary']['buyer'] = implode(', ', $inventoryRolls->pluck('b_shortname')->unique()->filter()->values()->toArray());
+
+            $data['summary']['style'] = implode(', ', $inventoryRolls->pluck('stl_no')->unique()->filter()->values()->toArray());
+
+            $data['summary']['order'] = implode(', ', $inventoryRolls->pluck('order_code')->unique()->filter()->values()->toArray());
+
+            $data['summary']['order_qty'] = implode(', ', $inventoryRolls->pluck('order_qty')->unique()->filter()->values()->toArray());
+
+            $data['summary']['order_ex_fty'] = implode(', ', $inventoryRolls->pluck('order_delivery_date')->unique()->filter()->values()->toArray());
+
+            $data['summary']['pc9'] = implode(', ', $inventoryRolls->pluck('aw_clr_name')->unique()->filter()->values()->toArray());
+
+            $data['summary']['color'] = implode(', ', $inventoryRolls->pluck('aw_clr_addt_name')->unique()->filter()->values()->toArray());
+
+        
+            $pis = null_clean_array($inventoryRolls->pluck('po_no')->unique()->toArray());
+            // $pis = implode(', ', $pis);
+            $giForPiSearch = $inventoryRolls->where('po_no', null)->pluck('gi_id')->unique()->filter()->values()->toArray();
+            if (count($giForPiSearch)) {
+                $pis2 = DB::table("mbm_store_inventory.gate_in as g")
+                    ->select('pm.pi_no')
+                    ->leftJoin("mbm_store_inventory.gate_in_details as gd", 'gd.gate_in_id', 'g.id')
+                    ->leftJoin('cm_pi_details as pd', 'pd.id', 'gd.cm_pi_details_id')
+                    ->leftJoin('cm_pi_master as pm', 'pd.pi_id', 'pm.id')
+                    ->whereIn('g.id', $giForPiSearch)
+                    ->where('g.import_master_id', null)
+                    ->get()->pluck('pi_no')->unique()->filter()->values()->toArray();
+
+                $pis3 = DB::table("mbm_store_inventory.gate_in as g")
+                    ->select('pm.pi_no')
+                    // ->leftJoin("mbmcomm.import_master as im", 'im.id', 'g.import_master_id')
+                    ->leftJoin('mbmcomm.import_child as ic', 'ic.import_id', 'g.import_master_id')
+                    ->leftJoin('mbmcomm.import_child_pi as icp', 'icp.import_child_id', 'ic.id')
+                    ->leftJoin('cm_pi_master as pm', 'icp.cm_pi_master_id', 'pm.id')
+                    ->whereIn('g.id', $giForPiSearch)
+                    ->where('g.import_master_id', '!=', null)
+                    ->get()->pluck('pi_no')->unique()->filter()->values()->toArray();
+
+                $pis = array_merge($pis, $pis2, $pis3);
+            }
+
+            $data['summary']['pis'] = implode(', ', $pis);
+
+            // dd($data);
             // dd($_rollDetails);
             // dd($_rolls);
             $getStock= [];
@@ -1292,7 +1350,11 @@ class RequisitionController extends Controller
             // dd($requisitionIds, $getIssue);
             $requisition->created_name = $users[$requisition->created_by]??null;
             $requisition->approve_name = $users[$requisition->approve_by]??null;
-            $requisition->details = collect($requisition->details)->map(function($q)use($_rollDetails, $items, $colors, $articles, $uoms, $shades, $texs, $tapes, $sizes, $getStock, $getIssue, $inventoryQuery, $requisitionType){
+            $requisition_rolls = [];
+            $requisition->details = collect($requisition->details)->map(function($q)use($_rollDetails, $items, $colors, $articles, $uoms, $shades, $texs, $tapes, $sizes, $getStock, $getIssue, $inventoryQuery, $requisitionType, &$requisition_rolls) {
+                collect((array)json_decode($q->qty_seg))->map(function ($r) use (&$requisition_rolls) {
+                    $requisition_rolls[] = $r->roll;
+                });
 
                 $requisitionRolls = collect(json_decode($q->qty_seg, true))->pluck('roll')->unique()->values();
                 $requisitionRollDetails = [];
@@ -1365,6 +1427,7 @@ class RequisitionController extends Controller
                         } 
                     }
                 }
+                
                 $q->roll_details = $_rollDetails;
                 $q->inventory_roll = collect($rolls)->where('roll_stage', 1)->map(function ($item) use($_rollDetails) {
                     $item->checked = $item->checked ? true : false;
@@ -1393,6 +1456,14 @@ class RequisitionController extends Controller
                 $item->total_stock = $q->sum('stock')??0;
                 return $item;
             });
+
+            $data['rolls'] = $inventoryRolls->filter(function ($_roll) use ($requisition_rolls) {
+                $_roll->cutting_req = in_array($_roll->roll_no, $requisition_rolls) ? 'Yes' : 'No';
+                
+                return $_roll;
+            })->toArray();
+
+            // dd($requisition_rolls);
             // dd($requisition);
             $data['current_date'] = date('Y-m-d');
             $data['requisition'] = $requisition;

@@ -12,6 +12,7 @@
    <!-- Favicon -->
    <link rel="shortcut icon" href="{{ asset('images/mbm.ico')}} " />
    <!-- Styles -->
+   <link href="{{ asset('css/vuetify.min.css') }}" rel="stylesheet">
    <link href="{{ mix('css/app.css') }}" rel="stylesheet" media='screen,print'>
    <link rel="stylesheet" href="{{ mix('assets/css/all.css') }}" media='screen,print'>
    @stack('css')
@@ -39,7 +40,7 @@
    <!-- loader END -->
    <div id="app">
       <!-- Wrapper Start -->
-      <store-index :attributes="{{ json_encode($data) }}"></store-index>
+      <store-index ></store-index>
    </div>
    <script src="{{ mix('js/store_app.js') }}"></script>
    <script src="{{ mix('assets/js/all.js') }}"></script>

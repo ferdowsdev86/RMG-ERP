@@ -154,6 +154,15 @@ const router = new VueRouter({
             },
             props: true
         },
+        {
+            path: '/store_inventory/gate-in-to-inventory',
+            name: 'gateInToInventory',
+            component: () => import('../components/Store-Inventory/GateInToInventory'),
+            meta:{
+                title: 'Gate In To Inventory',
+            },
+            props: true
+        },
         
     ],
     linkActiveClass:'active'

@@ -2,7 +2,7 @@
     <div>
         <div class="panel">
             <div class="panel-body">
-                <div class="row" v-if="loading">
+                <div class="row" v-if="loading || pageLoader">
                     <div class="col">
                         <div class="panel">
                             <div class="panel-body pt-5">
@@ -64,9 +64,10 @@
                         </div>
                     </div>
                     <div class="col-md-4 text-center" style="display: flex;justify-content: center;align-items: center;">
-                        <a href="store_inventory/gate-in-to-inventory" class="btn btn-outline-success font-weight-bold" style="width:70%;">
-                           <img src="assets/img/stock-report.png" alt="Stock Report" style="width:70px;margin-right:10px;"> Stock Report
-                        </a>
+                        <router-link :to="{ name: 'gateInToInventory' }" class="btn btn-outline-success font-weight-bold" style="width:70%;">
+                               <img src="assets/img/stock-report.png" alt="Stock Report" style="width:70px;margin-right:10px;"> Stock Report
+                        </router-link>
+                        
                     </div>
                 </div>
             </div>
@@ -89,6 +90,8 @@ export default {
     data() {
         return {
             loading:false,
+            pageLoader: false,
+            attributes:[],
             bomOrderListModal:false,
             unit_summary:[],
             units:[],
@@ -96,10 +99,9 @@ export default {
             bomOrder:{}
         };
     },
-    props: ["attributes"],
+    // props: ["attributes"],
     created() {
-        this.units = this.attributes.units;
-        this.ordersBOMIncompleteSummary();
+        this.loadAttributes();
     },
     mounted() {
         
@@ -108,6 +110,24 @@ export default {
 
     },
     methods: {
+        loadAttributes() {
+            this.pageLoader = true;
+            axios.get(`/store_inventory/attributes`)
+            .then((response) => {
+                if(response.data.type == 'success'){
+                    this.attributes = response.data.values;
+                    console.log('main-page')
+                    this.pageLoader = false;
+                    this.units = this.attributes.units;
+                    this.ordersBOMIncompleteSummary();
+                }else{
+                    $.notify(response.data.message, response.data.type);
+                }
+            })
+            .catch((error) => {
+                console.log(error);
+            })
+        },
         showOrderList(unit,type)
         {
             this.bomOrder = {...unit,type:type};
@@ -119,6 +139,7 @@ export default {
             await axios.post(`/dashboard/order-bom-incomplete`,{units:Object.values(this.units).map(item => item.hr_unit_id)})
                 .then((response) => {
                     this.loading = false;
+                    this.pageLoader = false;
                     this.unit_bom_orders = response.data;
                 })
                 .catch((error) => {

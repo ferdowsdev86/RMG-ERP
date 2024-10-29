@@ -40,7 +40,8 @@ class FabricInspectionController extends Controller
 
     public function index()
     {
-        return view('store_inventory.inspection.fabric.index_new');
+        // return view('store_inventory.inspection.fabric.index_new');
+        return view('store_inventory.index');
     }
 
     public function attributes()

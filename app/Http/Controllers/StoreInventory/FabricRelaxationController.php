@@ -18,7 +18,8 @@ class FabricRelaxationController extends Controller
      */
     public function index()
     {
-        return view('store_inventory.requisition.relaxation_list');
+        // return view('store_inventory.requisition.relaxation_list');
+        return view('store_inventory.index');
     }
 
     public function list(Request $request)

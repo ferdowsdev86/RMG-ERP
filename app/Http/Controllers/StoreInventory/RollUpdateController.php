@@ -30,7 +30,8 @@ class RollUpdateController extends Controller
     public function index()
     {
         if (!request()->wantsJson()) { // normal web response
-            return view("store_inventory.update_store.roll-update");
+            // return view("store_inventory.update_store.roll-update");
+            return view("store_inventory.index");
         }
         
         try {

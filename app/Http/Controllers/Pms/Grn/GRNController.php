@@ -380,7 +380,7 @@ class GRNController extends Controller
                 ])->findOrFail($id);
             }else{
                 $last_amend = [];
-                if($po->is_send != 'yes' && !in_array($po->send_to_gate_in,[1,3]))
+                if($po->is_send != 'yes' && !in_array($po->send_to_gate_in,[1,2]))
                 {
                     return $this->backWithError("No Available Data Found!");
                 }
@@ -394,6 +394,7 @@ class GRNController extends Controller
                     'relQuotation.relSuppliers',
                     'purchaseOrderRequisitions','amends'
                 ])->findOrFail($id);
+
             }
             // ->whereHas('purchaseOrderRequisitions.requisition.requisitionItems.product', function($query){
             //     return $query->where('is_service', 0);

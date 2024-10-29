@@ -16,7 +16,8 @@ class TransferInventoryController extends Controller
     {
         // $data = $this->transferInventory->index();
         // $data['transferPermission'] = auth()->user()->canany(['Transfer Inventory With Existing Data']);
-        return view('store_inventory.transfer-inventory.index');
+        // return view('store_inventory.transfer-inventory.index');
+        return view('store_inventory.index');
     }
 
     public function attributes()

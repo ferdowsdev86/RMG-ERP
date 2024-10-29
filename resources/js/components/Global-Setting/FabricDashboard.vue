@@ -215,14 +215,14 @@
                                     <div class="col-md-2 py-2">
                                         <div class="card-counter dark-green">
                                             <i class="fa fa-th-large"></i>
-                                            <span class="count-numbers">{{  numberFormat(cut_complete_data?.total_used_qty,0) }} Yrd</span>
+                                            <span class="count-numbers">{{  numberFormat(cut_summary_data?.total_used_qty,0) }} Yrd</span>
                                             <span class="count-name">Fabric Consumed</span>
                                         </div>
                                     </div>
                                     <div class="col-md-2 py-2">
                                         <div class="card-counter chery">
                                             <i class="fa fa-code-fork"></i>
-                                            <span class="count-numbers">{{  (parseFloat(cut_complete_data?.total_used_qty||0) - parseFloat(cut_summary_data?.booking_required_qty||0)) > 0 ? numberFormat((parseFloat(cut_complete_data?.total_used_qty||0) - parseFloat(cut_summary_data?.booking_required_qty||0)),0) : 0 }} Yrd</span>
+                                            <span class="count-numbers">{{  (parseFloat(cut_summary_data?.total_used_qty||0) - parseFloat(cut_summary_data?.booking_required_qty||0)) > 0 ? numberFormat((parseFloat(cut_summary_data?.total_used_qty||0) - parseFloat(cut_summary_data?.booking_required_qty||0)),0) : 0 }} Yrd</span>
                                             <span class="count-name">Fabric Overuse</span>
                                         </div>
                                     </div>
@@ -710,8 +710,8 @@ export default {
                     this.cuttingPieChartData[1].value = response.data.total_cutting_achieve || 0;
                     this.cuttingPieChartData[2].value = response.data.total_cutting_incomplete || 0;
                     this.fabricPieChartData[0].value = response.data.booking_required_qty || 0;
-                    this.fabricPieChartData[1].value = this.cut_complete_data?.total_used_qty || 0;
-                    this.fabricPieChartData[2].value =  (parseFloat(this.cut_complete_data?.total_used_qty||0) - parseFloat(this.cut_summary_data?.booking_required_qty||0)) > 0 ? numberFormat((parseFloat(this.cut_complete_data?.total_used_qty||0) - parseFloat(this.cut_summary_data?.booking_required_qty||0)),0) : 0;
+                    this.fabricPieChartData[1].value = response.data?.total_used_qty || 0;
+                    this.fabricPieChartData[2].value =  (parseFloat(response.data?.total_used_qty||0) - parseFloat(response.data?.booking_required_qty||0)) > 0 ? numberFormat((parseFloat(response.data?.total_used_qty||0) - parseFloat(response.data?.booking_required_qty||0)),0) : 0;
                     this.percentagePieChartData[2].value = response.data.cutting_wastage_pct || 0;
                     this.percentagePieChartData[3].value = response.data.access_short_cutting_pct || 0;
                     setTimeout(() => {

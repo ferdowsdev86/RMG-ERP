@@ -1489,22 +1489,32 @@ function billCalculation(total_iou_amount,total_bill_amount)
 }
 
 $(document).on('input', '.vat_amount', function(){
-    // const key = $(this).data('key');
-    // const tax_pct = $(this).val();
-    // const sub_total = $(`#bills_${key}_sub_total_amount`).val();
-    // const tax_amount = parseFloat(tax_pct) > 0 ? Math.ceil(parseFloat(sub_total * (tax_pct/100)).toFixed(2)) : 0;
-    // $(`#bills_${key}_tax_amount`).val(tax_amount);
+    const key = $(this).data('key');
+    const tax_pct = $(`#bills_${key}_tax_pct`).val();
+    var sub_total = $(`#bills_${key}_sub_total_amount`).val();
+    var vat_amount = $(`#bills_${key}_vat_amount`).val();
+    vat_amount = vat_amount ? parseFloat(vat_amount) : 0;
+    sub_total = sub_total - vat_amount;
+    const tax_amount = parseFloat(tax_pct) > 0 ? Math.ceil(parseFloat(sub_total * (tax_pct/100)).toFixed(2)) : 0;
+    $(`#bills_${key}_tax_amount`).val(tax_amount);
+    setTimeout(function(){
+
+    });
     calculateTotalBill();
 });
 
 $(document).on('input','.tax_pct',function(){
     const key = $(this).data('key');
     const tax_pct = $(this).val();
-    const sub_total = $(`#bills_${key}_sub_total_amount`).val();
+    var sub_total = $(`#bills_${key}_sub_total_amount`).val();
+    var vat_amount = $(`#bills_${key}_vat_amount`).val();
+    vat_amount = vat_amount ? parseFloat(vat_amount) : 0;
+    sub_total = sub_total - vat_amount;
     const tax_amount = parseFloat(tax_pct) > 0 ? Math.ceil(parseFloat(sub_total * (tax_pct/100)).toFixed(2)) : 0;
     $(`#bills_${key}_tax_amount`).val(tax_amount);
     calculateTotalBill();
 });
+
 $(document).on('input','.tax_amount',function(){
     calculateTotalBill();
 });
@@ -1512,8 +1522,6 @@ $(document).on('input','.tax_amount',function(){
 function calculateTotalBill()
 {
     let [sub_total_amount,total_vat_amount,total_tax_amount,total_bill_amount, total_iou_amount] = [0,0,0, 0, 0];
-
-
     $('.vat_amount').each(function() {
         if ($(this).val() == '') {
             total_vat_amount += 0;

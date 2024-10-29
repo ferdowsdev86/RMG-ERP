@@ -351,6 +351,19 @@
                                             </div>
                                         </div>
 
+                                        <div class="col-12" v-if="parseFloat(fieldsConfirm.payment_method) == 1 || parseFloat(fieldsConfirm.payment_method) == 4">
+                                            <div class="form-group has-float-label has-required mb-0">
+                                                <select class="form-control" v-model="fieldsConfirm.cash_ledger" placeholder="Select Please..." id="cash_ledger" style="line-height: 25px;">
+                                                    <option value="">Select Cash Ledger</option>
+                                                    <optgroup v-for="(option, k) in attributes.cash_ledgers" :key="k" v-bind:label="option.name">
+                                                        <option v-for="(cl_val, kk) in option.coas" :key="kk" :value="cl_val.id">
+                                                            [{{ cl_val.code }}] {{ cl_val.name }}
+                                                        </option>
+                                                    </optgroup>
+                                                </select>
+                                                <label for="cash_ledger">Cash Ledger</label>
+                                            </div>
+                                        </div>
 
                                         <template v-if="fieldsConfirm.payment_method === 3">
                                             <div class="col-12 pb-0">
@@ -862,6 +875,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     expense_head: "",
                     cost_center: "",
                     bank_id:'',
+                    cash_ledger:'',
                     coa_id:'',
                     bill_receive_type:'',
                     payment_method:'',
@@ -1474,22 +1488,21 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                 //     flag = true;
                 //     $.notify('Payment Method is required','error');
                 // }
-                if(this.attributes.finance_user)
-                {
-                    if(this.fieldsConfirm.payment_method === 3)
-                    {
-                        if(parseInt(this.fieldsConfirm.iou_adjust) === 2 && !this.fieldsConfirm.iou_id)
-                        {
+                if(this.attributes.finance_user) {
+                    if(this.fieldsConfirm.payment_method === 3) {
+                        if(parseInt(this.fieldsConfirm.iou_adjust) === 2 && !this.fieldsConfirm.iou_id) {
                             flag = true;
                             $.notify('Please select IOU','error');
                         }
-                    }else if((this.fieldsConfirm.payment_method === 2 || this.fieldsConfirm.payment_method === 4) && !this.fieldsConfirm.bank_id)
-                    {
+                    } else if((this.fieldsConfirm.payment_method === 2 || this.fieldsConfirm.payment_method === 4) && !this.fieldsConfirm.bank_id) {
                         flag = true;
                         $.notify('Please select bank','error');
+                    } else if((this.fieldsConfirm.payment_method === 1 || this.fieldsConfirm.payment_method === 4) && !this.fieldsConfirm.cash_ledger){
+                        flag = true;
+                        $.notify('Please select Cash Ledger','error');
                     }
-                    if(this.ledger_selection && !this.fieldsConfirm.coa_id)
-                    {
+
+                    if(this.ledger_selection && !this.fieldsConfirm.coa_id) {
                         flag = true;
                         $.notify('Please select debit ledger head','error');
                     }

@@ -17,6 +17,22 @@ use App\Models\PmsModels\Accounts\ChequeBookPage;
 use App\Models\PmsModels\Accounts\UnrealizedCurrencyEventSetting;
 use Illuminate\Support\Facades\DB;
 
+function get_cash_ledgers(){
+    $groups = AccountGroup::whereIn('id', [221,222])->get();
+    $arr = [];
+    foreach($groups as $group){
+        $coas = ChartOfAccount::where('account_group_id', $group->id)->get(['id', 'code', 'name']);
+        $arr[] = (object) [
+            'id'    => $group->id,
+            'name'  => $group->name,
+            'code'  => $group->code,
+            'coas'  => $coas
+        ];
+    }
+
+    return $arr;
+}
+
 function getCostCentres($ledger = false, $company_id = 0){
     $companies = Company::has('costCentres')
     ->with([

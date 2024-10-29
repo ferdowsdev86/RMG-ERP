@@ -266,7 +266,20 @@
                                                         <label for="payment_type">Payment Type</label>
                                                     </div>
                                                 </div>
-                                                <div class="col-md-4" v-if="fields.payment_type && fields.payment_type !== 'Cash'">
+                                                <div class="col-md-2" v-if="fields.payment_type && fields.payment_type !== 'Cheque'">
+                                                    <div class="form-group has-float-label select-search-group has-required">
+                                                        <select class="form-control selectpicker" v-model="fields.cash_ledger" placeholder="Select Please..." id="cash_ledger">
+                                                            <option value="">Select Cash Ledger</option>
+                                                            <optgroup v-for="(option, k) in attributes.cash_ledgers" :key="k" v-bind:label="option.name">
+                                                                <option v-for="(cl_val, kk) in option.coas" :key="kk" :value="cl_val.id">
+                                                                    [{{ cl_val.code }}] {{ cl_val.name }}
+                                                                </option>
+                                                            </optgroup>
+                                                        </select>
+                                                        <label for="cash_ledger">Cash Ledger</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-2" v-if="fields.payment_type && fields.payment_type !== 'Cash'">
                                                     <div class="form-group has-float-label select-search-group has-required">
                                                         <v-select
                                                             v-model="fields.bank_account_id"
@@ -334,6 +347,7 @@ export default {
                 date_time:'',
                 payment_type:'',
                 bank_account_id:'',
+                cash_ledger: '',
                 cheque_type:'',
                 notes:'',
                 sub_total_amount:'',
@@ -341,7 +355,7 @@ export default {
                 tax_amount:'',
                 total_amount:'',
                 cash_amount:'',
-                cheque_amount:'',
+                cheque_amount:'',                
                 bills:[]
             },
         };
@@ -519,6 +533,12 @@ export default {
             {
                 flag = true;
                 $.notify('Please checked at least one bill!','error');
+            }
+            if(this.fields.payment_type && this.fields.payment_type !== 'Cheque'){
+                if(!this.fields.cash_ledger){
+                    flag = true;
+                    $.notify('Please Select Cash Ledger','error');    
+                }                
             }
             if(!flag)
             {

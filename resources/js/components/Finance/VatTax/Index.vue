@@ -110,8 +110,9 @@
                                     </tbody>
                                 </table>
                             </div>
-
                         </div>
+                    </div>
+                    <div class="row mt-3">
                         <div class="col-md-2 pt-3">
                             <div class="form-group has-required has-float-label mb-0">
                                 <input class="form-control" id="date" type="date" v-model="fields.date" />
@@ -126,7 +127,20 @@
                                 <label :for="'payment_type'">Payment Method</label>
                             </div>
                         </div>
-                        <div class="col-md-4  pt-3" v-if="fields.payment_type && fields.payment_type === 2">
+                        <div class="col-md-3  pt-3" v-if="fields.payment_type && fields.payment_type === 1">
+                            <div class="form-group has-float-label has-required mb-0">
+                                <select class="form-control" v-model="fields.cash_ledger" placeholder="Select Please..." id="cash_ledger" style="line-height: 25px;">
+                                    <option value="">Select Cash Ledger</option>
+                                    <optgroup v-for="(option, k) in attributes.cash_ledgers" :key="k" v-bind:label="option.name">
+                                        <option v-for="(cl_val, kk) in option.coas" :key="kk" :value="cl_val.id">
+                                            [{{ cl_val.code }}] {{ cl_val.name }}
+                                        </option>
+                                    </optgroup>
+                                </select>
+                                <label for="cash_ledger">Cash Ledger</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3  pt-3" v-if="fields.payment_type && fields.payment_type === 2">
                             <div class="form-group has-float-label select-search-group has-required">
                                 <v-select
                                     v-model="fields.bank_account_id"
@@ -138,7 +152,7 @@
                                 <label for="bank_account_id">Bank Account</label>
                             </div>
                         </div>
-                        <div class="col-md-4  pt-3">
+                        <div class="col-md-3  pt-3">
                             <div class="form-group has-float-label select-search-group has-required">
                                 <v-select v-model="fields.cost_center_id"
                                     :options="Object.values(attributes.cost_centers)" id="cost_center_id" label="value"
@@ -148,7 +162,7 @@
                                 <label for="bank_account_id">Cost Center</label>
                             </div>
                         </div>
-                        <div class="text-right pt-3" :class="fields.payment_type && fields.payment_type === 2 ? 'col-md-12' : 'col-md-4'">
+                        <div class="text-right pt-3 col-md-1">
                             <button type="button" class="btn btn-sm btn-outline-primary" @click="save"  :disabled="btnDisable"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="las la-check"></i>Submit</button>
                         </div>
                     </div>
@@ -188,6 +202,7 @@ export default {
                 bills: [],
                 total_amount: "",
                 bank_account_id:"",
+                cash_ledger: "",
                 cost_center_id:""
             },
             supplier_key:'',
@@ -289,6 +304,7 @@ export default {
                 bills: [],
                 total_amount: "",
                 bank_account_id:"",
+                cash_ledger: "",
                 cost_center_id:""
             };
             this.fields.type = 1;
@@ -325,6 +341,14 @@ export default {
                 {
                     flag = true;
                     $.notify('Please select bank account!','error');
+                }
+            }
+            if(this.fields.payment_type && this.fields.payment_type === 1)
+            {
+                if(!this.fields.cash_ledger)
+                {
+                    flag = true;
+                    $.notify('Please select cash ledger!','error');
                 }
             }
             if(!this.fields.total_amount && parseFloat(this.fields.total_amount) == 0)

@@ -756,7 +756,7 @@ $(document).ready(function(){
                                              name="bills[${key}][sub_total_amount]" id="bills_${key}_sub_total_amount"  />
                                         </td>
                                         <td class="text-right">
-                                            <input type="text" readonly value="${item.vat_amount ? item.vat_amount : 0}" data-key="${key}" class="form-control w-100 bg-white vat_amount text-right"
+                                            <input type="text" value="${item.vat_amount ? item.vat_amount : 0}" data-key="${key}" class="form-control w-100 bg-primary text-white vat_amount text-right"
                                              name="bills[${key}][vat_amount]" id="bills_${key}_vat_amount"  />
                                         </td>
                                         <td class="text-right">
@@ -1488,6 +1488,15 @@ function billCalculation(total_iou_amount,total_bill_amount)
     }
 }
 
+$(document).on('input', '.vat_amount', function(){
+    // const key = $(this).data('key');
+    // const tax_pct = $(this).val();
+    // const sub_total = $(`#bills_${key}_sub_total_amount`).val();
+    // const tax_amount = parseFloat(tax_pct) > 0 ? Math.ceil(parseFloat(sub_total * (tax_pct/100)).toFixed(2)) : 0;
+    // $(`#bills_${key}_tax_amount`).val(tax_amount);
+    calculateTotalBill();
+});
+
 $(document).on('input','.tax_pct',function(){
     const key = $(this).data('key');
     const tax_pct = $(this).val();
@@ -1530,7 +1539,7 @@ function calculateTotalBill()
             sub_total_amount += parseFloat($(this).val());
         }
     });
-    $('#sub_total_amount').val(parseFloat(sub_total_amount - total_tax_amount).toFixed(2));
+    $('#sub_total_amount').val(parseFloat(sub_total_amount - total_vat_amount - total_tax_amount).toFixed(2));
 
     //$('.bill_amount').each(function() {
     //     if ($(this).val() == '') {

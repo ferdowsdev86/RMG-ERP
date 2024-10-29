@@ -63,6 +63,44 @@ class GateIn2InventoryController extends Controller
         return view("store_inventory.gate-in-to-inventory.list", compact('data'));
     }
 
+    public function attributes(Request $request)
+    {
+        $result['type'] = 'error';
+        try {
+            $units = [];
+            unit_by_id()->map(function ($unit) use (&$units) {
+                if (in_array($unit['hr_unit_id'], [1, 2, 3])) {
+                    $units[] = [
+                        'label' => $unit['hr_unit_short_name'],
+                        'value' => $unit['hr_unit_id'],
+                    ];
+                }
+                
+            });
+
+            $data = [
+                'units' => $units,
+                'categories' => [
+                    [
+                        'label' => 'Fabric',
+                        'value' => 1,
+                    ],
+                    [
+                        'label' => 'Accessories',
+                        'value' => 2,
+                    ]
+                ],
+                'inventory_modify' => auth()->user()->can('Store Inventory Modify'),
+            ];
+            $data['request'] = $request->all();
+            $result['values'] = $data;
+            $result['type'] = 'success';
+        } catch (\Exception $e) {
+            $result['message'] = $e->getMessage();
+        }
+        return response()->json($result);
+    }
+
     private function _getOrderWiseExcel(Request $request)
     {
         // try {

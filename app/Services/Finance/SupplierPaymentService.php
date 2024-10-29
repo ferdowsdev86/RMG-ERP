@@ -21,6 +21,7 @@ class SupplierPaymentService
         $data['bill_types'] = ['PO Advance','PO Bill'];
         $data['cheque_types'] = ['A/C Payee','Cash'];
         $data['payments_types'] = ['Cash','Cheque','Cash & Cheque'];
+        $data['cash_ledgers'] = get_cash_ledgers();
         $data['bank_accounts'] = collect(BankAccount::with([
             'currency','unit','chequeBooks.pages'
         ])
@@ -125,7 +126,6 @@ class SupplierPaymentService
         try {
             $rate = getExchangeRates(1, date('Y-m-d'), date('H:i:s'));
             $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
-
             if(collect($request->bills)->pluck('unit')->unique()->count() > 1)
             {
                 $data['message'] = 'Bill Unit can\'t be different!';
@@ -136,12 +136,12 @@ class SupplierPaymentService
                 $supplier = Suppliers::find($request->supplier_id);
                 $cost_center_id = collect($request->bills)->first()['cost_center_id'];
                 if($request->payment_type == 'Cash'){
-                    $credit_account = $accountDefaultSettings['cash_in_hand_account'];
+                    $credit_account = $request->cash_ledger; //$accountDefaultSettings['cash_in_hand_account'];
                 }elseif($request->payment_type == 'Cheque'){
                     $bankAccount = BankAccount::find($request->bank_account_id);
                     $credit_account = $bankAccount->chart_of_account_id ? $bankAccount->chart_of_account_id : $accountDefaultSettings['bank_account'];
                 }elseif ($request->payment_type == 'Cash & Cheque') {
-                    $cash_account = $accountDefaultSettings['cash_in_hand_account'];
+                    $cash_account = $request->cash_ledger; //$accountDefaultSettings['cash_in_hand_account'];
                     $bankAccount = BankAccount::find($request->bank_account_id);
                     $bank_account = $bankAccount->chart_of_account_id ? $bankAccount->chart_of_account_id : $accountDefaultSettings['bank_account'];
                 }

@@ -67,7 +67,7 @@ class BillTrackingService
         return $query;
     }
 
-    public function journal($billReceive,$approval)
+    public function journal($billReceive,$approval,$cash_ledger = null)
     {
         $data['status'] = false;
         DB::beginTransaction();
@@ -91,14 +91,14 @@ class BillTrackingService
 
             if($billReceive->payment_method == 1)
             {
-                $bill_rcv_credit_acc_id  = $default_coa['cash_in_hand_account'];
+                $bill_rcv_credit_acc_id  = $cash_ledger; //$default_coa['cash_in_hand_account'];
                 $bill_rcv_credit_account =  "Cash in hand for bill settlement :: [Bill NO:: ".$billReceive->invoice_no."]";
             }elseif($billReceive->payment_method == 2){
                 $pms_bank = DB::table('pms.bank_accounts')->select('bank_name','number','chart_of_account_id')->where('id',$billReceive->bank_id)->first();
                 $bill_rcv_credit_acc_id  = $pms_bank->chart_of_account_id;
                 $bill_rcv_credit_account =  $pms_bank->bank_name.' ('.$pms_bank->number.')'." for bill settlement :: [Bill NO:: ".$billReceive->invoice_no."]";
             }elseif($billReceive->payment_method == 4){
-                $bill_rcv_credit_acc_id  = $default_coa['cash_in_hand_account'];
+                $bill_rcv_credit_acc_id  = $cash_ledger; //$default_coa['cash_in_hand_account'];
                 $pms_bank = DB::table('pms.bank_accounts')->select('bank_name','number','chart_of_account_id')->where('id',$billReceive->bank_id)->first();
                 $bill_rcv_credit_acc_id2 = $pms_bank->chart_of_account_id;
                 $bill_rcv_credit_account = 'Bill Settlement through Bank and Cash :: Bank - '.$pms_bank->bank_name.' ('.$pms_bank->number.')'.", [Bill NO:: ".$billReceive->invoice_no."]";
@@ -599,7 +599,7 @@ class BillTrackingService
                         
                         array_push($item_data, [
                             'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                            'chart_of_account_id' => $default_coa['cash_in_hand_account'],
+                            'chart_of_account_id' => $cash_ledger, //$default_coa['cash_in_hand_account'],
                             'debit' => 0,
                             'credit' => $billReceive->payable_amount,
                             'narration' => "Bill adjustment [Invoice No. ".$billReceive->invoice_no."] :: cash credit",
@@ -609,7 +609,7 @@ class BillTrackingService
                     }elseif($billReceive->receivable_amount > 0){
                         array_push($item_data, [
                             'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                            'chart_of_account_id' => $default_coa['cash_in_hand_account'],
+                            'chart_of_account_id' => $cash_ledger, //$default_coa['cash_in_hand_account'],
                             'debit' => $billReceive->receivable_amount,
                             'credit' => 0,
                             'narration' => "Bill adjustment [Invoice No. ".$billReceive->invoice_no."] :: cash debit",

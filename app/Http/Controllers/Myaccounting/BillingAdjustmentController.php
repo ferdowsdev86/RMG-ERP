@@ -37,6 +37,7 @@ class BillingAdjustmentController extends BaseController
             $data['users'] = User::join('hr_as_basic_info','users.associate_id','hr_as_basic_info.associate_id')
             ->join('hr_department','hr_as_basic_info.as_department_id','hr_department.hr_department_id')
             ->selectRaw("users.id,CONCAT(CONCAT(users.name,'(',users.associate_id),') | ',hr_department.hr_department_name) as name")->get();
+            $data['cash_ledgers'] = get_cash_ledgers();
             return view('accounting.backend.pages.bill-adjustment.index',$data);
         }else{
             return redirect()->back()->with('Unauthorized');
@@ -279,7 +280,8 @@ class BillingAdjustmentController extends BaseController
                 $department_id = User::with('employee')->find($created_by)->employee->as_department_id;
                 $default_coa = accountDefaultSettings();
                 $grir_acc_id  = $default_coa['grir_account'];
-                $cash_acc_id  = $default_coa['cash_in_hand_account'];
+                $cash_acc_id  = $request->cash_ledger; //$default_coa['cash_in_hand_account'];
+                //dd($cash_acc_id);
                 $emp_adv_acc_id  = $default_coa['emp_adv_coa'];
                 $vat_acc_id  = $default_coa['vat_payable'];
                 $tax_acc_id  = $default_coa['tax_payable'];

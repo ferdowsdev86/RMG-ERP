@@ -50,9 +50,10 @@ class CutPlanController extends Controller
         ->leftJoin('hr_unit as u','cpm.unit_id','u.hr_unit_id')
         ->leftJoin('mr_buyer as mb','cpm.b_id','mb.b_id')
         ->leftJoin('mr_material_color as mmc','cpm.clr_id','mmc.clr_id')
-        ->selectRaw("cpm.*,ms.stl_no,moe.order_code,moe.order_qty,mmc.clr_name,
+        ->selectRaw("cpm.*,ms.stl_no,moe.order_code,moe.order_qty,mmc.clr_name,DATE_FORMAT(cpm.created_at,'%d-%b-%Y') as created_at,
         mb.b_shortname as b_name,mse.se_name,u.hr_unit_name, CONCAT(mmc.clr_name, ' | ', mmc.clr_addt_name) as clr_code_name")
         ->whereIn('cpm.unit_id', auth()->user()->unit_permissions())
+        ->whereBetween('cpm.created_at',['2024-10-01 00:00:01','2024-10-31 23:59:59'])
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->where('ms.stl_no', 'like', "%{$request->search}%")

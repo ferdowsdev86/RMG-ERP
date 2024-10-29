@@ -59,6 +59,7 @@ class ServiceBillingAdjustmentController extends BaseController{
                 ->leftJoin('hr_unit as u','b.unit_id','u.hr_unit_id')
                 ->selectRaw("b.*,CONCAT(CONCAT(CONCAT(b.bank_name,' (',b.number),') [', u.hr_unit_short_name),']') as bank")
                 ->get();
+        $data['cash_ledgers'] = get_cash_ledgers();
         return view('accounting.backend.pages.service-bill-adjustment.index', compact('data'));
     }
 
@@ -441,7 +442,7 @@ class ServiceBillingAdjustmentController extends BaseController{
                             ]);    
                         }
 
-                        $journal = $this->billTrackingService->journal($billReceive,$approval);
+                        $journal = $this->billTrackingService->journal($billReceive, $approval, $request->cash_ledger);
 
                         if($journal['status'] == false)
                         {

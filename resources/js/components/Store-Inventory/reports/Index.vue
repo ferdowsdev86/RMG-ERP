@@ -583,15 +583,13 @@ export default {
                     this.orders = this.attributes.orders;
                     this.items = this.attributes.items;
                     this.pageLoader = false;
-                    if (window.location.search.split('?')[1] != undefined) {
-                        if (window.location.search.split('?')[1].split("&")[0].split('=')[1] == 'four_point_inspection') {
+
+                    if (this.$route.query.report_type != undefined) {
+                        if (this.$route.query.report_type == 'four_point_inspection') {
                             this.fields.report_type = 'four_point_inspection';
                         }
                     }
-                    if (
-                        this.attributes.input.report_type !== undefined &&
-                        this.attributes.input.report_type !== ""
-                    ) {
+                    if (this.fields.report_type !== undefined && this.fields.report_type !== "") {
                         this.reportChange();
 
                     } else {

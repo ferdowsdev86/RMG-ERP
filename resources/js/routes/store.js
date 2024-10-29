@@ -128,7 +128,7 @@ const router = new VueRouter({
             props: true
         },
         {
-            path: '/store_inventory/store-issue/create',
+            path: '/store_inventory/store-issue-pending',
             name: 'storeIssuePending',
             component: () => import('../components/Store-Inventory/Issue/PendingList'),
             meta:{
@@ -151,6 +151,15 @@ const router = new VueRouter({
             component: () => import('../components/Store-Inventory/Issue/StoreIssueList'),
             meta:{
                 title: 'Fabric Relaxation',
+            },
+            props: true
+        },
+        {
+            path: '/store_inventory/gate-in-to-inventory',
+            name: 'gateInToInventory',
+            component: () => import('../components/Store-Inventory/GateInToInventory'),
+            meta:{
+                title: 'Gate In To Inventory',
             },
             props: true
         },

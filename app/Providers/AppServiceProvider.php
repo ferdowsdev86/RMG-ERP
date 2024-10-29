@@ -119,5 +119,11 @@ class AppServiceProvider extends ServiceProvider
         View::composer(
             ['store_inventory.transfer-inventory.index'], PermissionComposer::class
         );
+        View::composer(
+            ['store_inventory.index'], RoleComposer::class
+        );
+        View::composer(
+            ['store_inventory.index'], PermissionComposer::class
+        );
     }
 }

@@ -44,7 +44,8 @@ class GateInController extends Controller
      */
     public function index()
     {
-        return view('store_inventory/gate_in');
+        // return view('store_inventory/gate_in');
+        return view('store_inventory.index');
     }
 
     public function listData(Request $request)

@@ -37,6 +37,7 @@ Route::get('/reservationDataTransfer', 'Merch\Merch_api\merchmodule@reservation'
 
 Route::get('/LaravelApiTest', 'Merch\Merch_api\laravelapitest@buyerinfo');
 Route::get('get-employees', [TestXYZController::class, 'getEmployee']);
+Route::get('get-users', [TestXYZController::class, 'getUser']);
 Route::get('get-in-attendance', [TestXYZController::class, 'getAttendance']);
 
 

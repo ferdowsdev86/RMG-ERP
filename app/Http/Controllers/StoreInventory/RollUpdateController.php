@@ -30,7 +30,8 @@ class RollUpdateController extends Controller
     public function index()
     {
         if (!request()->wantsJson()) { // normal web response
-            return view("store_inventory.update_store.roll-update");
+            // return view("store_inventory.update_store.roll-update");
+            return view("store_inventory.index");
         }
         
         try {
@@ -1339,7 +1340,7 @@ class RollUpdateController extends Controller
         if ($request->has('download')) {
             $exploded = explode('/', $request->download);
             $fileName = $exploded[count($exploded) - 1];
-            
+
             return Storage::download($request->download, $fileName, ['Content-Type' => 'application/octet-stream', 'Content-Disposition' => 'attachment; filename="' . $fileName . '"']);
         }
 
@@ -1736,6 +1737,7 @@ class RollUpdateController extends Controller
                                     ->where('art_id', $articleId)
                                     ->get()->first();
 
+        $filename = preg_replace('/[^a-zA-Z0-9\-_\.]/', '', $filename);
         $filename .= '.xlsx';
         // $filename = Str::random(9) . Str::random(11) .'.xlsx';
 

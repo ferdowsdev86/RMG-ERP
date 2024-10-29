@@ -485,13 +485,13 @@ export default {
         };
     },
 
-    props: ["dbdata"],
+    // props: ["dbdata"],
 
     mounted() {
         this.getListData();
     },
     created() {
-        this.tableData = this.dbdata;
+        this.tableData = [];
     },
     watch: {
         "options.request.per_page": function () {

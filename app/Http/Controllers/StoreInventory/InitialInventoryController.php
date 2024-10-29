@@ -47,7 +47,8 @@ class InitialInventoryController extends Controller
 
     public function index()
     {
-        return view('store_inventory/initial_inventory');
+        // return view('store_inventory/initial_inventory');
+        return view('store_inventory/index');
     }
 
     public function accessAttributes()

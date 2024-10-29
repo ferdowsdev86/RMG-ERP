@@ -21,8 +21,9 @@ class DirectGateInController extends Controller
     public function index()
     {   
         try {
-            $data = [];
-            return view('store_inventory.directGateIn.index', compact('data'));
+
+            // return view('store_inventory.directGateIn.index');
+            return view('store_inventory.index');
         } catch (\Exception $e) {
             toastr()->error($e->getMessage());
             return back();

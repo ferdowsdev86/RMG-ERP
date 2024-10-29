@@ -38,6 +38,7 @@ use App\Repository\Hr\AttDataProcessRepository;
 use App\Repository\Hr\AttendanceProcessRepository;
 use App\Services\ProductionTracking\DailyLineTargetSetupService;
 use App\Services\StoreInventory\StoreService;
+use App\User;
 
 class TestXYZController extends Controller
 {
@@ -3710,6 +3711,32 @@ class TestXYZController extends Controller
 
         try {
             $query = Employee::select('as_id', 'as_name', 'as_unit_id', 'as_location', 'as_ot')->where('as_status', 1);
+
+            if (count($request->all()) > 0) {
+                foreach ($request->all() as $key => $value) {
+                    $values = explode(',', $value);
+                    $query->whereIn($key, $values);
+                }
+            }
+            $getEmployee = $query->get();
+            return response()->json([
+                'success' => true,
+                'data' => $getEmployee,
+            ], 200);
+
+        } catch (\Exception $e) {
+            $bug = $e->getMessage();
+            return response()->json([
+                'success' => false,
+                'message' => 'Sorry, ' . $bug,
+            ], 400);
+        }
+    }
+
+    public function getUser(Request $request)
+    {
+        try {
+            $query = User::select('name', 'associate_id', 'email', 'unit_permissions', 'buyer_permissions', 'management_restriction', 'buyer_template_permission', 'location_permission', 'cost_centre_id', 'iou_limit');
 
             if (count($request->all()) > 0) {
                 foreach ($request->all() as $key => $value) {

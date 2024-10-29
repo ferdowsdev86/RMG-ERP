@@ -150,7 +150,7 @@ class PackingController extends Controller
                     $order->pi_qty = $piOrder->pi_qty;
                     $order->import_qty = $piOrder->qty;
                     $order->received_qty = isset($order_store_received[$piOrder->cm_pi_master_id.'_'.$piOrder->order_id.'_'.$piOrder->clr_id]) ? $order_store_received[$piOrder->cm_pi_master_id.'_'.$piOrder->order_id.'_'.$piOrder->clr_id]->qty : 0;
-                    $order->remaining_qty = $order->import_qty - $order->received_qty > 0 ? ($order->import_qty - $order->received_qty) : 0;
+                    $order->remaining_qty = $order->pi_qty - $order->received_qty > 0 ? ($order->pi_qty - $order->received_qty) : 0;
                     return $order;
                 });
                 $clr->import_qty = collect($clr->orders)->sum('import_qty');

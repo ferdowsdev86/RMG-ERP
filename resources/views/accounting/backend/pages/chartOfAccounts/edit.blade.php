@@ -77,7 +77,7 @@
                             </div> --}}
                             <div class="col-md-7">
                                 <div class="row">
-                                    <div class="col-md-6">
+                                    <div class="col-md-3">
                                         <label for="currency_id"><strong>{{ __('Opening Balance Currency') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                         <div class="input-group input-group-md mb-3 d-">
                                             <select name="currency_id" id="currency_id" class="form-control rounded">
@@ -93,6 +93,15 @@
                                                 @endforeach
                                                 @endif
                                             </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="date"><strong>{{ __('Depreciation Rate') }}:<span class="text-danger">&nbsp;*</span></strong></label>
+                                        <div class="input-group">
+                                            <input type="number" step="0.01" value="{{ $account->depreciation_rate ? $account->depreciation_rate * 100 : '' }}" name="depreciation_rate" class="form-control" placeholder="{{ __('Depreciation Rate') }}">    
+                                            <div class="input-group-append">
+                                                <div class="input-group-text">%</div>
+                                            </div>
                                         </div>
                                     </div>
                                     <div class="col-md-3">

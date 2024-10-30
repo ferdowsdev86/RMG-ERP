@@ -75,10 +75,11 @@ class AttendanceRepository
 		356	- SAMPLE OPERATOR
 		378 - LABEL JOIN OPERATOR
 		373 - POCKET SETTER
+		472 - PILOT Operator
 	*/
 	protected function getOperator()
 	{
-		return [138,214,216,219,229,231,306,343,349,351,353,356,378,373];
+		return [138,214,216,219,229,231,306,343,349,351,353,356,378,373,472];
 	}
 
 	protected function getDesOperator()
@@ -148,6 +149,22 @@ class AttendanceRepository
 		$operator = $this->getOperator();
 		$degOper = $this->getDesOperator();
 		$presentOp = collect($att)->whereIn('as_subsection_id', $operator)->where('status', 'P')->count();
+		$getSubSection = subSection_by_id();
+		$getSection = section_by_id();
+		$oprWiseCount = collect($att)->whereIn('as_subsection_id', $operator)->where('status', 'P')->groupBy('as_subsection_id', true)->map(function($q, $k)use($getSubSection, $getSection){
+			$subSection = $getSubSection[$k]??'';
+			if($subSection != ''){
+				$subSectionName = $subSection['hr_subsec_name'];
+				$sectionId = $subSection['hr_subsec_section_id'];
+				$secName = $getSection[$sectionId]['hr_section_name']??'';
+				return [
+					'label' => $secName.'-'.$subSectionName,
+					'count' => $q->count()
+				];
+			}
+			
+		});
+		
 		// $presentOp = collect($att)->whereIn('as_designation_id', $degOper)->where('status', 'P')->count();
 		$empOp = collect($this->employees)->whereIn('as_designation_id', $degOper)->count();
 		
@@ -188,7 +205,6 @@ class AttendanceRepository
 		$att = collect($att)->sortByDesc('as_ot')->groupBy('as_ot', true);
 
 		$attSummary = $this->makeAttSummary($att);
-
 		$attDetails = $this->makeGroupedAttendanceBySubsection($att);
 
 		if(isset($request['export'])){
@@ -197,7 +213,7 @@ class AttendanceRepository
 		}
 
 
-		return view('hr.reports.attendance.summary',compact('attSummary','attDetails','runningShift', 'request','date', 'allShift','presentOp', 'empOp'))->render();
+		return view('hr.reports.attendance.summary',compact('attSummary','attDetails','runningShift', 'request','date', 'allShift','presentOp', 'empOp', 'oprWiseCount'))->render();
 		
 		return $response;
 
@@ -244,6 +260,21 @@ class AttendanceRepository
 		$degOper = $this->getDesOperator();
 		$presentOp = collect($att)->whereIn('as_subsection_id', $operator)->where('status', 'P')->count();
 		// $presentOp = collect($att)->whereIn('as_designation_id', $degOper)->where('status', 'P')->count();
+		$getSubSection = subSection_by_id();
+		$getSection = section_by_id();
+		$oprWiseCount = collect($att)->whereIn('as_subsection_id', $operator)->where('status', 'P')->groupBy('as_subsection_id', true)->map(function($q, $k)use($getSubSection, $getSection){
+			$subSection = $getSubSection[$k]??'';
+			if($subSection != ''){
+				$subSectionName = $subSection['hr_subsec_name'];
+				$sectionId = $subSection['hr_subsec_section_id'];
+				$secName = $getSection[$sectionId]['hr_section_name']??'';
+				return [
+					'label' => $secName.'-'.$subSectionName,
+					'count' => $q->count()
+				];
+			}
+			
+		});
 		$empOp = collect($this->employees)->whereIn('as_designation_id', $degOper)->count();
 		// dd($empOp);
 		if(isset($request['report_format'])){
@@ -280,7 +311,7 @@ class AttendanceRepository
 		}
 
 
-		return view('hr.reports.attendance.customize-summary',compact('attSummary','attDetails','runningShift', 'request','date', 'allShift','presentOp', 'attCusSubDetails', 'secGroupKey', 'empOp'))->render();
+		return view('hr.reports.attendance.customize-summary',compact('attSummary','attDetails','runningShift', 'request','date', 'allShift','presentOp', 'attCusSubDetails', 'secGroupKey', 'empOp', 'oprWiseCount'))->render();
 		
 		return $response;
 

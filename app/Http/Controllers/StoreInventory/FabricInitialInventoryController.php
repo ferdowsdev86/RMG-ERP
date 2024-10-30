@@ -798,6 +798,8 @@ class FabricInitialInventoryController extends Controller
 
     public function export_head_cut($gi_id, $clr_id)
     {
+        $units = unit_by_id();
+
         $rolls_data = DB::table('mbm_store_inventory.fabric_color_rolls as sti')
             ->join('mbm_store_inventory.fabric_colors as im', 'sti.fc_id', 'im.id')
             ->join('mbm_store_inventory.gate_in as gi', 'im.gi_id', 'gi.id')
@@ -809,17 +811,26 @@ class FabricInitialInventoryController extends Controller
             ->leftJoin('mr_buyer as byr', 's.mr_buyer_b_id', 'byr.b_id')
             ->where('sti.gi_id', $gi_id)
             ->where('im.id', $clr_id)
+            ->whereIn('sti.unit_id', auth()->user()->unit_permissions())
             ->select('sti.*', 'im.gi_id', 'fl.file_no', 'byr.b_name', 'sup.sup_name', 'gi.inv_no',
             'gi.package','gi.receive_date', 's.stl_no', DB::raw("CASE WHEN im.pm_clr_addt_name IS NOT NULL THEN CONCAT(im.pm_clr_name, ' (', im.pm_clr_addt_name, ')') ELSE im.pm_clr_name END as clr_group_name"))
-            ->orderBy('sti.id', 'asc')->get();
+            ->orderBy('sti.id', 'asc')->get()->map(function ($roll) use ($units) {
+                $roll->unit = $units[$roll->unit_id]['hr_unit_short_name'];
+
+                return $roll;
+            });
+
         $filename = 'Head_cut';
         $filename .= $rolls_data->first()->package;
         $filename .= '.xlsx';
+
         return Excel::download(new HeadCut($rolls_data), $filename);
     }
 
     public function export_head_cut_with_gate_in_code($gateInCode)
     {
+        $units = unit_by_id();
+        
         $rolls_data = DB::table('mbm_store_inventory.fabric_color_rolls as sti')
             ->join('mbm_store_inventory.fabric_colors as im', 'sti.fc_id', 'im.id')
             ->join('mbm_store_inventory.gate_in as gi', 'im.gi_id', 'gi.id')
@@ -830,10 +841,15 @@ class FabricInitialInventoryController extends Controller
             ->leftJoin('mr_style as s', 'sti.stl_id', 's.stl_id')
             ->leftJoin('mr_buyer as byr', 's.mr_buyer_b_id', 'byr.b_id')
             ->where('gi.gate_in_code', $gateInCode)
+            ->whereIn('sti.unit_id', auth()->user()->unit_permissions())
             // ->where('im.id', $clr_id)
             ->select('sti.*', 'im.gi_id', 'fl.file_no', 'byr.b_name', 'sup.sup_name', 'gi.inv_no',
             'gi.package','gi.receive_date', 's.stl_no', DB::raw("CASE WHEN im.pm_clr_addt_name IS NOT NULL THEN CONCAT(im.pm_clr_name, ' (', im.pm_clr_addt_name, ')') ELSE im.pm_clr_name END as clr_group_name"))
-            ->orderBy('sti.id', 'asc')->get()->groupBy('aw_clr_code');
+            ->orderBy('sti.id', 'asc')->get()->map(function ($roll) use ($units) {
+                $roll->unit = $units[$roll->unit_id]['hr_unit_short_name'];
+
+                return $roll;
+            })->groupBy('aw_clr_code');
 
         // dd($rolls_data);
         $filename = 'Head_cut';

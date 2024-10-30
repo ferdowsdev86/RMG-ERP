@@ -1335,6 +1335,9 @@
             }
         },
         methods: {
+            closePrint() {
+                this.allPrint = false;
+            },
             async getRollByColor(color) {
                 $('.app-loader').show();
                 // console.log(color.value)

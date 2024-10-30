@@ -45,7 +45,10 @@
    <script src="{{ mix('js/store_app.js') }}"></script>
    <script src="{{ mix('assets/js/all.js') }}"></script>
    <script>
-      var count = 0;
+        $(document).ready(function(){
+            $('body').addClass('sidebar-main');
+        });
+        var count = 0;
         var refreshIntervalId =setInterval(function(){
             count++;
             jQuery(document).ready(function() {

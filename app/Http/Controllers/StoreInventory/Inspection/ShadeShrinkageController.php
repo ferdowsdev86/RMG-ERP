@@ -1163,7 +1163,7 @@ class ShadeShrinkageController extends Controller
         })
         ->select('gi.id as gi_id', 'gi.challan_no','gi.inv_no', 'gi.package', 'gi.mr_supplier_id', 'gi.total_receive_qty', 'gi.total_roll_qty', DB::raw("CONCAT_WS(', package#', gi.challan_no, gi.package) as challan_key"), 'gi.shrinkage_sheet', 'gi.mr_buyer_b_id as b_id')
             ->orderBy('gi.id', 'desc');
-        $challans = $query->take(20)->get();
+        $challans = $query->get();
         
         $challanIds = collect($challans)->pluck('gi_id')->unique();
 
@@ -1197,6 +1197,7 @@ class ShadeShrinkageController extends Controller
                 })->values();
 
         }
+        
         return response()->json($challans);
     }
 

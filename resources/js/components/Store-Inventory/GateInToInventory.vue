@@ -1209,6 +1209,7 @@
                 this.roll_info.fields = data;
                 this.tab_active = category;
                 data.roll_stage = type;
+                data.unit_id = this.fields.unit;
                 this.setEmptyRoll(data);
                 await http.get("/store_inventory/order-wise-roll-info", { params: data }).then(res => {
                     if(res.data.type === 'success'){

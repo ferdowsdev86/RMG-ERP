@@ -94,6 +94,7 @@ class ChartOfAccountsController extends Controller
             $account->opening_balance = $request->opening_balance;
             $account->unit_id = $request->unit_id;
             $account->notes = $request->notes;
+            $account->depreciation_rate = $request->depreciation_rate / 100;
             //$account->fill($request->all());
             $account->bank_or_cash = isset($request->bank_or_cash) ? 1 : 0;
             $account->reconciliation = isset($request->reconciliation) ? 1 : 0;
@@ -158,6 +159,7 @@ class ChartOfAccountsController extends Controller
 
         DB::beginTransaction();
         try{
+            $request['depreciation_rate'] = $request->depreciation_rate / 100;
             $account = ChartOfAccount::find($id);
             $account->fill($request->all());
             $account->bank_or_cash = isset($request->bank_or_cash) ? 1 : 0;

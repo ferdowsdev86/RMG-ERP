@@ -425,7 +425,7 @@ class FabricInitialInventoryController extends Controller
                     $order->pi_qty = $piOrder->pi_qty;
                     $order->import_qty = $piOrder->pi_qty;
                     $order->received_qty = isset($order_store_received[$piOrder->pi_id.'_'.$piOrder->order_id.'_'.$piOrder->clr_id]) ? $order_store_received[$piOrder->pi_id.'_'.$piOrder->order_id.'_'.$piOrder->clr_id]->qty : 0;
-                    $order->remaining_qty = $order->import_qty - $order->received_qty > 0 ? ($order->import_qty - $order->received_qty) : 0;
+                    $order->remaining_qty = $order->pi_qty - $order->received_qty > 0 ? ($order->pi_qty - $order->received_qty) : 0;
                     return $order;
                 });
                 $clr->import_qty = collect($clr->orders)->sum('import_qty');
@@ -453,7 +453,7 @@ class FabricInitialInventoryController extends Controller
                     $order->pi_qty = $piOrder->pi_qty;
                     $order->import_qty = $piOrder->qty;
                     $order->received_qty = isset($order_store_received[$piOrder->pi_id.'_'.$piOrder->order_id.'_'.$piOrder->clr_id]) ? $order_store_received[$piOrder->pi_id.'_'.$piOrder->order_id.'_'.$piOrder->clr_id]->qty : 0;
-                    $order->remaining_qty = $order->import_qty - $order->received_qty > 0 ? ($order->import_qty - $order->received_qty) : 0;
+                    $order->remaining_qty = $order->pi_qty - $order->received_qty > 0 ? ($order->pi_qty - $order->received_qty) : 0;
                     return $order;
                 });
                 $clr->import_qty = collect($clr->orders)->sum('import_qty');
@@ -543,7 +543,7 @@ class FabricInitialInventoryController extends Controller
                             ->leftJoin('mr_order_entry as o', 'icp.order_id', 'o.order_id')
                             ->where('ic.import_id',  $gateIn->import_master_id)
                             ->where('icp.mr_cat_item_mcat_id',1)
-                            ->selectRaw("icp.order_id,o.order_code,o.order_delivery_date,ic.cm_pi_master_id as pi_id,icp.clr_id,icp.qty as import_qty,
+                            ->selectRaw("icp.order_id,o.order_code,o.order_delivery_date,ic.cm_pi_master_id as pi_id,icp.clr_id,icp.qty as import_qty,icp.pi_qty,
                             CONCAT_WS('_',ic.cm_pi_master_id,icp.order_id,icp.clr_id) as order_color")
                             // ->groupBy('icp.order_id','icp.clr_id')
                             ->orderBy('o.order_delivery_date','asc')
@@ -558,7 +558,8 @@ class FabricInitialInventoryController extends Controller
                             ->leftJoin('mr_order_entry as o', 'pd.order_id', 'o.order_id')
                             ->where('dgi.gate_in_id',$request->gi_id)
                             ->where('pd.mr_cat_item_mcat_id',1)
-                            ->selectRaw("pd.id,pd.order_id,o.order_code,dgi.pi_id,pd.clr_id,o.order_delivery_date,pd.pi_qty as import_qty,CONCAT_WS('_',dgi.pi_id,pd.order_id,pd.clr_id) as order_color")
+                            ->selectRaw("pd.id,pd.order_id,o.order_code,dgi.pi_id,pd.clr_id,o.order_delivery_date,pd.pi_qty as import_qty,pd.pi_qty,
+                            CONCAT_WS('_',dgi.pi_id,pd.order_id,pd.clr_id) as order_color")
                             // ->groupBy('pd.order_id','pd.clr_id')
                             ->orderBy('o.order_delivery_date','asc')
                             // ->orderByRaw('SUM(pd.pi_qty) asc')
@@ -573,7 +574,7 @@ class FabricInitialInventoryController extends Controller
                                 ->leftJoin('mr_order_entry as o','pd.order_id','o.order_id')
                                 ->where('dgi.gate_in_id',$request->gi_id)
                                 ->where('pd.mr_cat_item_mcat_id',1)
-                                ->selectRaw("pd.id,dgi.pi_id,pd.order_id,o.order_code,o.order_delivery_date,cs.clr_id,cs.pi_qty as import_qty,CONCAT_WS('_',dgi.pi_id,pd.order_id,cs.clr_id) as order_color")
+                                ->selectRaw("pd.id,dgi.pi_id,pd.order_id,o.order_code,o.order_delivery_date,cs.clr_id,cs.pi_qty as import_qty,cs.pi_qty,CONCAT_WS('_',dgi.pi_id,pd.order_id,cs.clr_id) as order_color")
                                 // ->groupBy('pd.order_id','cs.clr_id')
                                 ->get()->groupBy('id');
 
@@ -615,9 +616,10 @@ class FabricInitialInventoryController extends Controller
                             $ord_clr->clr_id = $oc->clr_id;
                             $ord_clr->order_color = $oc->order_color;
                             $ord_clr->delivery_date = $oc->order_delivery_date;
+                            $ord_clr->pi_qty = collect($q)->sum('pi_qty');
                             $ord_clr->import_qty = collect($q)->sum('import_qty');
                             $ord_clr->received_qty = isset($order_store_received[$ord_clr->order_color]) ? $order_store_received[$ord_clr->order_color]->received_qty : 0;
-                            $ord_clr->remaining_qty = $ord_clr->import_qty - $ord_clr->received_qty;
+                            $ord_clr->remaining_qty = $ord_clr->pi_qty - $ord_clr->received_qty;
                             return collect($ord_clr)->all();
                         })
                         ->where('remaining_qty','>',0)

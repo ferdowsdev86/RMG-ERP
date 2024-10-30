@@ -66,7 +66,7 @@ class IOUMonitoringController extends Controller
         $summary = 0;
 
         $ijo_list_sent_to_gate_in = PurchaseOrder::whereDoesntHave('relGoodReceiveNote')
-        ->where([['is_send','yes'],['is_service','<>',1],['reference_no','LIKE',"IJO%"]])
+        ->where([['is_send','<>','halt'],['send_to_gate_in','<>',0],['bill_status','<>',1],['is_service','<>',1],['reference_no','LIKE',"IJO%"]])
         ->when(count($employee_ids) > 0,function($q) use ($employee_ids){
             $q->whereIn('created_by',$employee_ids);
         })
@@ -74,14 +74,23 @@ class IOUMonitoringController extends Controller
             $q->whereIn('created_by',collect($employees)->pluck('id')->all());
         })
         // ->whereHas('iou')
-        ->selectRaw('created_by,SUM(gross_price) as total_amount')
-        ->groupBy('created_by')
+        // ->selectRaw('created_by,SUM(gross_price) as total_amount')
+        ->selectRaw('purchase_orders.created_by, SUM(CASE
+        WHEN purchase_orders.send_to_gate_in = 1 THEN
+             IFNULL((SELECT SUM(total_price)
+                     FROM pms.purchase_order_items as poi
+                     WHERE poi.send_to_gate_in = 1
+                       AND poi.po_id = purchase_orders.id), 0)
+        ELSE gross_price
+        END) as total_amount')
+        ->groupBy('purchase_orders.created_by')
         ->get()
         ->keyBy('created_by');
+        // dd($ijo_list_sent_to_gate_in);
 
         $ijo_list_has_gate_in = collect(PurchaseOrder::with('relGoodReceiveNote')->whereDoesntHave('bills')
         ->whereHas('relGoodReceiveNote')
-        ->where([['is_send','yes'],['is_service','<>',1],['reference_no','LIKE',"IJO%"]])
+        ->where([['is_send','<>','halt'],['send_to_gate_in','<>',0],['bill_status','<>',1],['is_service','<>',1],['reference_no','LIKE',"IJO%"]])
         ->when(count($employee_ids) > 0,function($q) use ($employee_ids){
             $q->whereIn('created_by',$employee_ids);
         })
@@ -230,14 +239,16 @@ class IOUMonitoringController extends Controller
         if($request->type == 1)
         {
             $ijo_list = PurchaseOrder::with(['unit','iou'])
+            ->with('relPurchaseOrderItems')
             // ->whereHas('iou')
             ->whereDoesntHave('relGoodReceiveNote')
-            ->where([['is_send','yes'],['is_service','<>',1],['reference_no','LIKE',"IJO%"],['created_by',$request->id]])
+            ->where([['is_send','<>','halt'],['send_to_gate_in','<>',0],['bill_status','<>',1],['is_service','<>',1],['reference_no','LIKE',"IJO%"],['created_by',$request->id]])
             ->get();
         }else{
-            $ijo_list = PurchaseOrder::with(['unit','iou','relGoodReceiveNote'])->whereDoesntHave('bills')
+            $ijo_list = PurchaseOrder::with(['unit','iou','relGoodReceiveNote'])
+            ->whereDoesntHave('bills')
             ->whereHas('relGoodReceiveNote')
-            ->where([['is_send','yes'],['is_service','<>',1],['reference_no','LIKE',"IJO%"],['created_by',$request->id]])
+            ->where([['is_send','<>','halt'],['send_to_gate_in','<>',0],['bill_status','<>',1],['is_service','<>',1],['reference_no','LIKE',"IJO%"],['created_by',$request->id]])
             ->get();
         }
         return response()->json($ijo_list);

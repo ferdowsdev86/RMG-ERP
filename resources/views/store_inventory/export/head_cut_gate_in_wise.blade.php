@@ -8,6 +8,9 @@
         </tr>
         <tr>
             <th style="border:solid;background: #92CFFF;">
+                <b>Unit</b>
+            </th>
+            <th style="border:solid;background: #92CFFF;">
                 <b>Date</b>
             </th>
             <th style="border:solid;background: #92CFFF;">
@@ -60,6 +63,9 @@
         @foreach ($export as $data)
             @foreach ($data as $item)
             <tr>
+                <td style="border:solid;">
+                    <b>{{ $item->unit }}</b>
+                </td>
                 <td style="border:solid;">
                     <b>{{ $item->receive_date }}</b>
                 </td>

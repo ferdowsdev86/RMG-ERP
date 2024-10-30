@@ -215,7 +215,7 @@
     		@endif
     		<p class="flex"><b class="subhead-left-text">Total Operator : </b> <span class="subhead-right-text text-primary"> {{ $empOp }} </span> </p>
     		<p class="flex"><b class="subhead-left-text">MMR Enroll : </b> <span class="subhead-right-text text-primary"> {{ $mmr }} </span> </p>
-    		<p class="flex"><b class="subhead-left-text">MMR Present : </b> <span class="subhead-right-text text-primary"> {{ $mmrOld }} </span> </p>
+    		<p class="flex"><b class="subhead-left-text">MMR Present : </b> <span class="subhead-right-text text-primary mmr-click"> {{ $mmrOld }} </span> </p>
 	</div>
 	<div style="width:60%">
 		<table class="table table-bordered" style="border:none;">
@@ -422,6 +422,42 @@
 	<div style="page-break-after: always;"></div>
 @endforeach
 </div>
+<div class="modal fade apps-modal" id="mmr-modal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content" style="height:320px;width: 400px;left: 25%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 200px;margin-bottom: 50px;">
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+            <div class="content-area pt-4 pl-4 pb-0">
+                <h4 class="font-weight-bold text-center">MMR Employee Details</h4>
+            </div>
+            <div id="po-priority" class="pb-1" style="overflow:auto">
+                <div class="panel">
+                    <div class="panel-body">
+                        <table class="table table-bordered table-hover" style="width:100%">
+				            <tr>
+				                <th class="text-center">SL</th>
+				                <th class="text-center">Label</th>
+				                <th class="text-center">Employee</th>
+				            </tr>
+				            @php $i = 0; $total = 0; @endphp
+				            @foreach($oprWiseCount as $opr)
+				            <tr>
+				            	<td class="text-center">{{ ++$i }}</td>
+				                <td class="text-left">{{ $opr['label'] }}</td>
+				                <td class="text-center">{{ $opr['count'] }}</td>
+				                @php $total += $opr['count']; @endphp
+				            </tr>
+				            @endforeach
+				            <tr>
+				            	<td colspan="2" class="text-center">Total</td>
+				            	<td class="text-center">{{ $total}}</td>
+				            </tr>
+				        </table>
+                    </div>
+                </div>  
+            </div>
+        </div>
+    </div>
+</div>
 <script type="text/javascript">
 	$("[data-toggle=popover]").popover({
 	        html : true,
@@ -431,4 +467,7 @@
 	            return $(content).children(".popover-body").html();
 	        }
 	    });
+	$(document).on('click','.mmr-click', function(){
+	    $('#mmr-modal').modal('show');
+	});
 </script>

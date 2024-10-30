@@ -227,6 +227,7 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
     Route::get('laysheet-send-for-approval/{id}','LaysheetController@sendForApproval');
     Route::get('laysheet-change-status/{id}/{status}','LaysheetController@changeStatus');
     Route::post('order-color-issued-rolls','LaysheetController@order_color_issued_rolls');
+    Route::get('laysheet-panel-replacement/{id}','LaysheetController@panelReplacementSheet');
 
     Route::get('cut-cad-marker-requisition','CutCadMarkerRequisitionController@index');
     Route::get('cut-cad-marker-requisition-data','CutCadMarkerRequisitionController@dataTable');

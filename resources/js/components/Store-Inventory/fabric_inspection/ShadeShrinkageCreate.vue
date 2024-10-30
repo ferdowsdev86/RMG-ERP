@@ -30,7 +30,7 @@
                                         <div class="col-5">
                                             <div class="row">
                                                 <div class="col-4" style="position: relative; padding-bottom: 0;">
-                                                    <button @click="openShadeShrinkageSaveAsFileModal = true" type="button" class="btn btn-info"><i class="las la-save"></i> Save as File</button>
+                                                    <button v-if="checkedCount > 0" @click="openShadeShrinkageSaveAsFileModal = true" type="button" class="btn btn-info"><i class="las la-save"></i> Save as File</button>
                                                 </div>
                                                 <div class="col-md-1">
                                                 <button type="button" class="btn bg-success btn-sm" @click="additional_info_modal()">
@@ -187,10 +187,14 @@
                                             <thead class="sticky-top">
                                                 <tr>
                                                     <th scope="col" rowspan="2" class="text-center bg-primary first_column fixed-column" style="min-width: 60px; max-width: 60px;position: sticky;left: 0px;top: 0;" :style="!additional_info_dialog?'z-index: 1;' : ''">
+                                                        <input type="checkbox" name="check_all" id="check_all" v-model="checkAllRolls">
+                                                    </th>
+
+                                                    <th scope="col" rowspan="2" class="text-center bg-primary first_column fixed-column" style="min-width: 60px; max-width: 60px;position: sticky;left: 60px;top: 0;" :style="!additional_info_dialog?'z-index: 1;' : ''">
                                                         Sl&nbsp;NO
                                                     </th>
                                                     
-                                                    <th scope="col" rowspan="2" class="text-center fixed-column" style="min-width: 148px; max-width: 148px; background-color: #0db5c8;position: sticky;left: 60px;z-index: 1;top: 0;">
+                                                    <th scope="col" rowspan="2" class="text-center fixed-column" style="min-width: 148px; max-width: 148px; background-color: #0db5c8;position: sticky;left: 120px;z-index: 1;top: 0;">
                                                         <v-select v-model="filter.roll" :options="filters.rolls" label="label" :reduce="(sheet) => sheet.value" id="roll_list" placeholder="Select a roll" autocomplete="off">
                                                             <template v-slot:option="option">
                                                                 <i class="las la-toilet-paper"></i>
@@ -201,7 +205,7 @@
                                                         <!-- <input v-model="filter_roll_no" type="text" name="filter" id="filter_roll_no" class="form-control" autocomplete="off" placeholder="Roll No." :readonly="Object.keys(inspection_data).length == 0"
                                                             style="background: aliceblue; " /> -->
                                                     </th>
-                                                    <th scope="col" colspan="3" class="text-center bg-primary third_column fixed-column" style="min-width: 240px; max-width: 240px;position: sticky;top: 0;z-index: 1;left: 208px;">
+                                                    <th scope="col" colspan="3" class="text-center bg-primary third_column fixed-column" style="min-width: 240px; max-width: 240px;position: sticky;top: 0;z-index: 1;left: 268px;">
                                                         Supplier
                                                     </th>
                                                     <th scope="col" rowspan="2" class="text-center fixed-column" style="min-width: 200px;max-width: 200px; position: relative; background-color: #0cb1c4;position: sticky;top: 0;z-index: 0;">
@@ -269,16 +273,16 @@
 
                                                 </tr>
                                                 <tr>
-                                                    <th scope="col" class="text-center bg-primary sup_roll_column" style=" min-width: 80px; max-width: 80px;position: sticky;left: 208px;top: 23.5px;">
+                                                    <th scope="col" class="text-center bg-primary sup_roll_column" style=" min-width: 80px; max-width: 80px;position: sticky;left: 268px;top: 23.5px;">
                                                         <input v-model="filter_sup_roll_no" type="text" name="filter"
                                                             id="filter_sup_roll_no" class="form-control" autocomplete="off"
                                                             placeholder="Sup Roll" :readonly="Object.keys(inspection_data).length == 0" style="background: aliceblue;" />
                                                     </th>
-                                                    <th scope="col" class="text-center bg-primary sup_len" style=" min-width: 80px; max-width: 80px;position: sticky;left: 288px;top: 23.5px;">
+                                                    <th scope="col" class="text-center bg-primary sup_len" style=" min-width: 80px; max-width: 80px;position: sticky;left: 348px;top: 23.5px;">
                                                         <input v-model="filter_inv_yds" type="text" name="filter" id="filter_inv_yds" class="form-control" autocomplete="off" placeholder="Len (Yds.)" :readonly="Object.keys(inspection_data).length == 0" style="background: aliceblue;" />
                                                     </th>
 
-                                                    <th scope="col" rowspan="2" class="text-center bg-primary" style=" min-width: 80px; max-width: 80px;position: sticky;left: 368px;top: 23.5px;">
+                                                    <th scope="col" rowspan="2" class="text-center bg-primary" style=" min-width: 80px; max-width: 80px;position: sticky;left: 428px;top: 23.5px;">
                                                         Supplier Len&nbsp;(Mtr.)
                                                     </th>
 
@@ -370,18 +374,21 @@
 
                                                 <tr v-for="(row, index) in filteredInspectionData" :key="index">
                                                     <td class="text-center" style="min-width: 60px; max-width: 60px; position: sticky; left: 0; z-index: 2;" :style="row.is_disabled ? 'background: #5dc34b' : 'background: white'">
+                                                        <input type="checkbox" name="check" :id="`check_${index}`" v-model="row.checked">
+                                                    </td>
+                                                    <td class="text-center" style="min-width: 60px; max-width: 60px; position: sticky; left: 60px; z-index: 2;" :style="row.is_disabled ? 'background: #5dc34b' : 'background: white'">
                                                         {{ row.serial }}
                                                     </td>
-                                                    <td class="text-center" style="min-width: 148px; max-width: 148px; position: sticky; left: 60px; z-index: 2;" :style="row.is_disabled ? 'background: #5dc34b' : 'background: white'">
+                                                    <td class="text-center" style="min-width: 148px; max-width: 148px; position: sticky; left: 120px; z-index: 2;" :style="row.is_disabled ? 'background: #5dc34b' : 'background: white'">
                                                         {{ row.roll_no ?? '' }}
                                                     </td>
-                                                    <td class="text-center" style="min-width: 80px; max-width: 80px; position: sticky; left: 208px; z-index: 2;" :style="row.is_disabled ? 'background: #5dc34b' : 'background: white'">
+                                                    <td class="text-center" style="min-width: 80px; max-width: 80px; position: sticky; left: 268px; z-index: 2;" :style="row.is_disabled ? 'background: #5dc34b' : 'background: white'">
                                                         {{ row.sup_roll_no ?? '' }}
                                                     </td>
-                                                    <td class="text-center" style="min-width: 80px; max-width: 80px; position: sticky; left: 288px; z-index: 2;" :style="row.is_disabled ? 'background: #5dc34b' : 'background: white'">
+                                                    <td class="text-center" style="min-width: 80px; max-width: 80px; position: sticky; left: 348px; z-index: 2;" :style="row.is_disabled ? 'background: #5dc34b' : 'background: white'">
                                                         {{ row.inv_yds }}
                                                     </td>
-                                                    <td class="text-center" style="min-width: 80px; max-width: 80px; position: sticky; left: 368px; z-index: 2;" :style="row.is_disabled ? 'background: #5dc34b' : 'background: white'">
+                                                    <td class="text-center" style="min-width: 80px; max-width: 80px; position: sticky; left: 428px; z-index: 2;" :style="row.is_disabled ? 'background: #5dc34b' : 'background: white'">
                                                         {{ row.inv_mtr }}
                                                     </td>
                                                     <td class="text-center" :class="row.after_clr_id ? '' : 'table-danger'" style="min-width: 200px;max-width: 200px;" :style="row.is_disabled ? 'background: #8bdb7d' : 'background: white'">
@@ -711,6 +718,7 @@
         },
         data() {
             return {
+                checkAllRolls: false,
                 openShadeShrinkageSaveAsFileModal: false,
                 shadeShrinkageSavingAttributes: {
                     title: 'Saving the Shade Shrinkage as File',
@@ -1316,6 +1324,15 @@
                 // this.current_page = this.total_page === 1 ? 0 : ((this.total_page - 1) < this.current_page ? 0 : this.current_page);
                 // return inspection_data[this.current_page];
             },
+
+            checkedCount() {
+                return this.inspection_data.filter(roll => roll.checked).length
+            }
+        },
+        watch: {
+            checkAllRolls(p, n) {
+                this.inspection_data.map(data => data.checked = this.checkAllRolls);
+            }
         },
         methods: {
             async getRollByColor(color) {
@@ -1363,7 +1380,7 @@
             async saveShadeShrinkageFile(fileName) {
                 $('.app-loader').show();
                 this.shadeShrinkageSavingAttributes.disabledSaveBtn = true;
-                await http.post(`store_inventory/inspection/shade-shrinkages/save-as-file?filename=${fileName}&${$.param(this.attributes.file_settings)}`)
+                await http.post(`store_inventory/inspection/shade-shrinkages/save-as-file?filename=${fileName}&${$.param(this.attributes.file_settings)}`, { inspection_data: this.inspection_data, shrinkage_sheet: this.shrinkage_sheet })
                         .then(res => { 
                             $('.app-loader').hide();
                             if (res.status == 201) {

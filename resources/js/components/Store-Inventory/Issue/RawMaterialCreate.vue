@@ -251,98 +251,91 @@
                                         <h4>Requisition - {{ attributes.requisition.requisition_no }}, Order - {{ attributes.requisition.order_code }}, Requisition Qty - {{ attributes.requisition.requisition_qty }}, Group Qty - {{ attributes.requisition.group_qty }}</h4>
                                     </div>
                                     <hr>
-                                    <table class="table table-bordered table-fixed table-head table-quick mb-0" id="itemList" style= "width:100%">
+                                    <!-- <table class="table table-bordered table-fixed table-head table-quick mb-0" id="itemList" style= "width:100%">
                                         <tr>
                                             <td><b>Requisition Date: </b></td>
                                             <td>{{ attributes.requisition.requisition_date }}</td>
                                             <td><b>Printed Date: </b></td>
                                             <td>{{ attributes.current_date }}</td>
                                         </tr>
-                                    </table>
-                                    <div class="panel" v-for="details in attributes.requisition.details">
+                                    </table> -->
+                                    <div class="panel">
                                         <div class="panel-headline">
-                                            <table class="table table-bordered table-fixed table-head table-quick mb-0" id="itemList" style= "width:100%">
-                                                <tr>
-                                                    <th><b>Order: </b></th>
-                                                    <td>{{  details.order  }}</td>
-                                                    <th><b>Package: </b></th>
-                                                    <td>{{ details.package }}</td>
-                                                    <th><b>Invoice: </b></th>
-                                                    <td>{{ details.challan }}</td>
-                                                </tr>
-                                                <tr>
-                                                    <th><b>Supplier:</b></th>
-                                                    <td>{{ details.supplier }}</td>
-                                                    <th><b>PC9/ Style:</b></th>
-                                                    <td>{{ details.aw_clr_name }}</td>
-                                                    <th><b>Color:</b></th>
-                                                    <td>{{ details.color }}</td>
-                                                </tr>
-                                                <tr>
-                                                    <th><b>Group Qty:</b></th>
-                                                    <td>{{ attributes.requisition.group_qty }}</td>
-                                                    <th><b>Garments Qty:</b></th>
-                                                    <td>{{ details.garment_qty }}</td>
-                                                    <th><b>Article:</b></th>
-                                                    <td>{{ details.article }}</td>
-                                                </tr>
-                                                <tr>
-                                                    <th><b>Shrinkage:</b></th>
-                                                    <td>{{ details.shrinkage }}</td>
-                                                    <th><b>Width:</b></th>
-                                                    <td>{{ details.width }}</td>
-                                                    <th><b>Required Roll: </b></th>
-                                                    <td>{{  details.roll_qty  }}</td>
-                                                </tr>
-                                                <tr>
-                                                    <th><b>Balance Qty.: </b></th>
-                                                    <td>{{ details.total_require_qty - details.already_issue }}</td>
-                                                    <th><b>Required Qty.: </b></th>
-                                                    <td>{{  details.total_require_qty  }}</td>
-                                                    <th><b>Partial Issue: </b></th>
-                                                    <td>{{ details.already_issue }}</td>
-                                                </tr>
-                                            </table>
+                                            
                                         </div>
-                                        <div class="panel-body table-responsive p-0">
-                                            <table class="table table-bordered table-fixed table-head table-quick mb-0" id="itemList" style= "width:100%">
-                                                <thead>
-                                                    <tr>
-                                                        <th width="10%">Cutting request</th>
-                                                        <th width="10%">ERP Roll</th>
-                                                        <th width="10%">Sup Roll</th>
-                                                        <th width="10%">Qty</th>
-                                                        <th width="10%">Shrinkage</th>
-                                                        <th width="10%">Width</th>
-                                                        <th width="10%">Shade</th>
-                                                        <th width="10%">BIn</th>
-                                                    </tr>
-                                                </thead>
+                                        <div class="panel-body">
+                                            <table class="table table-bordered table-fixed table-head table-quick mb-0" style="width: 100%;">
                                                 <tbody>
-                                                    <tr v-for="roll in details.inventory_roll">
-                                                        
-                                                        <td>{{ roll.cutting_selected }}</td>
-                                                        <td>{{ roll.roll }}</td>
-                                                        <td>{{ roll.sup_roll_no }}</td>
-                                                        <td>{{ roll.remaining_qty }}</td>
-                                                        <td>{{ roll.shrinkage_group }}</td>
-                                                        <td>{{ roll.fab_width }}</td>
-                                                        <td>{{ roll.shade }}</td>
-                                                        <td>{{ roll.relaxation_status == '2'?'Already Issued for Relaxation':'Inventory' }}</td>
+                                                    <tr>
+                                                        <th>Requisition Date</th>
+                                                        <td colspan="4">: {{ attributes.requisition.requisition_date }}</td>
+                                                        <th>Printed Date</th>
+                                                        <td colspan="4">: {{ attributes.current_date }}</td>
                                                     </tr>
-                                                    <tr v-for="roll in details.stock_roll">
-                                                        
-                                                        <td>{{ roll.roll }}</td>
-                                                        <td>{{ roll.sup_roll_no }}</td>
-                                                        <td>{{ roll.remaining_qty }}</td>
-                                                        <td>{{ roll.shrinkage_group }}</td>
-                                                        <td>{{ roll.fab_width }}</td>
-                                                        <td>{{ roll.shade }}</td>
-                                                        <td>{{ roll.cutting_selected }}</td>
-                                                        <td>{{ roll.relaxation_status == '2'?'Already Issued for Relaxation':'Stock' }}</td>
+                                                    <tr>
+                                                        <th>Buyer</th>
+                                                        <td colspan="4">: {{ attributes.summary.buyer }}</td>
+                                                        <th>Order Gmt. Qty.</th>
+                                                        <td colspan="4">: {{ attributes.summary.order_qty }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>PC9/ Style</th>
+                                                        <td colspan="4">: {{ attributes.summary.pc9 }}/ {{ attributes.summary.style }}</td>
+                                                        <th>Order Ex. Fty.</th>
+                                                        <td colspan="4">: {{ attributes.summary.order_ex_fty }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Orders</th>
+                                                        <td colspan="4">: {{ attributes.summary.order }}</td>
+                                                        <th>Package</th>
+                                                        <td colspan="4">: {{ attributes.summary.pis }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Invoice</th>
+                                                        <td colspan="4">: {{ attributes.summary.challan_no }}</td>
+                                                        <th>Package</th>
+                                                        <td colspan="4">: {{ attributes.summary.package }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Color</th>
+                                                        <td colspan="4">: {{ attributes.summary.color }}</td>
+                                                        <th>Supplier</th>
+                                                        <td colspan="4">: {{ attributes.summary.supplier }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th style="text-align: center;" width="10%">Cutting request</th>
+                                                        <th style="text-align: center;" width="10%">ERP Roll</th>
+                                                        <th style="text-align: center;" width="5%">Sup Roll</th>
+                                                        <th style="text-align: center;" width="20%">Color</th>
+                                                        <th style="text-align: center;" width="5%">Qty</th>
+                                                        <th style="text-align: center;" width="10%">Shrinkage</th>
+                                                        <th style="text-align: center;" width="5%">Width</th>
+                                                        <th style="text-align: center;" width="5%">Shade</th>
+                                                        <th style="text-align: center;" width="10%">Package</th>
+                                                        <th style="text-align: center;" width="20%">Bin</th>
+                                                    </tr>
+                                                    <tr v-for="(roll, k) in attributes.rolls" :key="k">
+                                                        <td style="text-align: center;">{{ roll.cutting_req }}</td>
+                                                        <td style="text-align: center;">{{ roll.roll_no }}</td>
+                                                        <td style="text-align: center;">{{ roll.sup_roll_no }}</td>
+                                                        <td style="text-align: center;">{{ roll.color }}</td>
+                                                        <td style="text-align: center;">{{ roll.remaining_qty }}</td>
+                                                        <td style="text-align: center;">{{ roll.shrinkage_group }}</td>
+                                                        <td style="text-align: center;">{{ roll.fab_widtd }}</td>
+                                                        <td style="text-align: center;">{{ roll.shade }}</td>
+                                                        <td style="text-align: center;">{{ roll.package }}</td>
+                                                        <td style="text-align: center;">
+                                                            {{ roll.relaxation_status == '2' && roll.roll_stage == '1' ? 'Already Issued for Relaxation' : '' }}
+                                                            {{ roll.relaxation_status != '2' && roll.roll_stage == '1' ? 'Inventory' : '' }}
+                                                            {{ roll.relaxation_status == '2' && roll.roll_stage == '2' ? 'Already Issued for Relaxation' : '' }}
+                                                            {{ roll.relaxation_status != '2' && roll.roll_stage == '2' ? 'Stock' : '' }}
+                                                            {{ roll.relaxation_status == '2' && roll.roll_stage == '3' ? 'Already Issued for Relaxation' : '' }}
+                                                            {{ roll.relaxation_status != '2' && roll.roll_stage == '3' ? 'Leftover' : '' }}
+                                                        </td>
                                                     </tr>
                                                 </tbody>
                                             </table>
+                                           
                                         </div>
                                     </div>
                                 </div>

@@ -1140,6 +1140,14 @@ export default {
                         textAlign:'center'
                     },
                     {
+                        title: "Date",
+                        type: "text",
+                        key: "created_at",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
                         title: "Action",
                         type: "action",
                         key: "actions",

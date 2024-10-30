@@ -76,13 +76,13 @@ class BillingMasterController extends BaseController
                 'code' => $ftc->code,
                 'date' => $ftc->date,
                 'source_point' => $ftc->source_point,
-                'cost_center' => $ftc->cost_center  
+                'cost_center' => $ftc->cost_center
             ];
 
             $total_dr += $dr;
             $total_cr += $cr;
         }
-        
+
         $arr['total_dr'] = number_format($total_dr);
         $arr['total_cr'] = number_format($total_cr);
         return $arr;
@@ -248,7 +248,7 @@ class BillingMasterController extends BaseController
 
         $data = [];
         $total_due_30 = $total_due_60 = $total_due_90 = $total_due_gt_90 = $total_due = 0;
-        foreach($suppliers as $supplier){            
+        foreach($suppliers as $supplier){
             $total_due_30 += $supplier->due_30;
             $total_due_60 += $supplier->due_60;
             $total_due_90 += $supplier->due_90;
@@ -797,7 +797,7 @@ class BillingMasterController extends BaseController
         }
         if(!$flag)
         {
-            $history = $bill->history ? json_encode($bill->history) : [];
+            $history = $bill->history ? json_decode($bill->history) : [];
             $history[] = (Object)[
                 'status' => '1',
                 'name' => auth()->user()->name.' ('.auth()->user()->associate_id.')',

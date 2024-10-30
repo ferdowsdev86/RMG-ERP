@@ -27,6 +27,8 @@ class FabricUsageDashboardController extends Controller
             $data = $this->cutStartSummaryData($request);
         }elseif ($request->type == 'cut_complete') {
             $data = $this->cutCompleteSummaryData($request);
+        }elseif ($request->type == 'cutting_summary') {
+            $data = $this->cuttingSummary($request);
         }
         return response()->json($data);
     }
@@ -316,57 +318,56 @@ class FabricUsageDashboardController extends Controller
     {
         $from_date = date('Y-m-01',strtotime($request->cut_complete_month)).' 00:00:01';
         $to_date = date('Y-m-t',strtotime($request->cut_complete_month)).' 23:59:59';
-
         $data['cut_complete'] = DB::table('mbm_production.cut_complete as cc')
-    ->join('mr_order_entry as o', 'cc.order_id', 'o.order_id')
-    ->join('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
-    ->join('mr_material_color as c', 'cc.clr_id', 'c.clr_id')
-    ->leftJoin(DB::raw("
-        (SELECT dp.mr_order_entry_order_id, dp.clr_id, SUM(dp.po_qty) as clr_qty
-         FROM mr_purchase_order as dp
-         GROUP BY dp.mr_order_entry_order_id, dp.clr_id
-        ) as po
-    "), function ($join) {
-        $join->on('po.mr_order_entry_order_id', '=', 'o.order_id')
-             ->on('po.clr_id', '=', 'c.clr_id');
-    })
-    ->leftJoin(DB::raw("
-        (SELECT si.ref_order_id, sid.clr_id, MAX(sid.approved_consumption) as consumption, SUM(sid.qty) as issue_qty
-         FROM mbm_store_inventory.st_issue as si
-         INNER JOIN mbm_store_inventory.st_issue_details as sid ON si.id = sid.issue_id
-         WHERE sid.qty > 0
-         GROUP BY si.ref_order_id, sid.clr_id
-        ) as issue_data
-    "), function ($join) {
-        $join->on('issue_data.ref_order_id', '=', 'o.order_id')
-             ->on('issue_data.clr_id', '=', 'c.clr_id');
-    })
-    ->leftJoin(DB::raw("
-        (SELECT si.order_id, si.clr_id, si.achieve_consumption, si.fabric_req_qty
-         FROM mbm_production.cut_plan_order_color_achieve_consumption as si) as achieve_data
-    "), function ($join) {
-        $join->on('achieve_data.order_id', '=', 'o.order_id')
-             ->on('achieve_data.clr_id', '=', 'c.clr_id');
-    })
-    ->whereBetween('cc.created_at', [$from_date, $to_date])
-    ->where('o.unit_id', $request->unit_id)
-    ->selectRaw("
-        o.order_id, o.order_code, o.order_qty, s.stl_no, o.mr_buyer_b_id as b_id,
-        c.clr_id, DATE_FORMAT(cc.created_at, '%Y-%m-%d') as complete_date,CONCAT_WS('_',o.order_id,c.clr_id) as order_color,
-        o.unit_id, o.order_delivery_date,
-        CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name, ' (', c.clr_addt_name, ')') ELSE c.clr_name END as clr_name,
-        IFNULL(po.clr_qty, 0) as clr_qty,
-        IFNULL(issue_data.consumption, 0) as consumption,
-        IFNULL(issue_data.issue_qty, 0) as issue_qty,
-        IFNULL(achieve_data.achieve_consumption, 0) as achieve_consumption,
-        IFNULL(achieve_data.fabric_req_qty, 0) as fabric_req_qty
-    ")
-    ->get()
-    ->map(function ($q) {
-        // $q->used_qty = number_format(($q->consumption ?? 0) * ($q->clr_qty ?? 0),2,'.','');
-        $q->short_qty = round($q->issue_qty - $q->fabric_req_qty) ?? 0;
-        return $q;
-    })->values();
+        ->join('mr_order_entry as o', 'cc.order_id', 'o.order_id')
+        ->join('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+        ->join('mr_material_color as c', 'cc.clr_id', 'c.clr_id')
+        ->leftJoin(DB::raw("
+            (SELECT dp.mr_order_entry_order_id, dp.clr_id, SUM(dp.po_qty) as clr_qty
+            FROM mr_purchase_order as dp
+            GROUP BY dp.mr_order_entry_order_id, dp.clr_id
+            ) as po
+        "), function ($join) {
+            $join->on('po.mr_order_entry_order_id', '=', 'o.order_id')
+                ->on('po.clr_id', '=', 'c.clr_id');
+        })
+        ->leftJoin(DB::raw("
+            (SELECT si.ref_order_id, sid.clr_id, MAX(sid.approved_consumption) as consumption, SUM(sid.qty) as issue_qty
+            FROM mbm_store_inventory.st_issue as si
+            INNER JOIN mbm_store_inventory.st_issue_details as sid ON si.id = sid.issue_id
+            WHERE sid.qty > 0
+            GROUP BY si.ref_order_id, sid.clr_id
+            ) as issue_data
+        "), function ($join) {
+            $join->on('issue_data.ref_order_id', '=', 'o.order_id')
+                ->on('issue_data.clr_id', '=', 'c.clr_id');
+        })
+        ->leftJoin(DB::raw("
+            (SELECT si.order_id, si.clr_id, si.achieve_consumption, si.fabric_req_qty
+            FROM mbm_production.cut_plan_order_color_achieve_consumption as si) as achieve_data
+        "), function ($join) {
+            $join->on('achieve_data.order_id', '=', 'o.order_id')
+                ->on('achieve_data.clr_id', '=', 'c.clr_id');
+        })
+        ->whereBetween('cc.created_at', [$from_date, $to_date])
+        ->where('o.unit_id', $request->unit_id)
+        ->selectRaw("
+            o.order_id, o.order_code, o.order_qty, s.stl_no, o.mr_buyer_b_id as b_id,
+            c.clr_id, DATE_FORMAT(cc.created_at, '%Y-%m-%d') as complete_date,CONCAT_WS('_',o.order_id,c.clr_id) as order_color,
+            o.unit_id, o.order_delivery_date,
+            CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name, ' (', c.clr_addt_name, ')') ELSE c.clr_name END as clr_name,
+            IFNULL(po.clr_qty, 0) as clr_qty,
+            IFNULL(issue_data.consumption, 0) as consumption,
+            IFNULL(issue_data.issue_qty, 0) as issue_qty,
+            IFNULL(achieve_data.achieve_consumption, 0) as achieve_consumption,
+            IFNULL(achieve_data.fabric_req_qty, 0) as fabric_req_qty
+        ")
+        ->get()
+        ->map(function ($q) {
+            // $q->used_qty = number_format(($q->consumption ?? 0) * ($q->clr_qty ?? 0),2,'.','');
+            $q->short_qty = round($q->issue_qty - $q->fabric_req_qty) ?? 0;
+            return $q;
+        })->values();
 
 
         $data['total_order'] = collect($data['cut_complete'])->pluck('order_id')->unique()->count();
@@ -381,5 +382,116 @@ class FabricUsageDashboardController extends Controller
 
     }
 
+    public function cuttingSummary($request)
+    {
+        $from_date = date('Y-m-01',strtotime($request->cut_summary_month));
+        $to_date   = date('Y-m-t',strtotime($request->cut_summary_month));
 
+        $unit_id = $request->unit_id;
+
+        $monthly_cutting_targets = DB::table('line_loading_plan as llp')
+            ->selectRaw("llt.plan_target as cutting_plan_qty,llp.order_no,llp.style_no,llp.po_no,llp.color_name,o.order_id,llp.order_no")
+            ->join('line_loading_target as llt', 'llt.line_loading_id', 'llp.id')
+            ->join('mr_order_entry as o', 'llp.order_no', 'o.order_code')
+            ->where('llp.unit_id', $unit_id)
+            ->whereBetween('llt.plan_date', [$from_date,$to_date])
+            ->get();
+
+        $orderIds = collect($monthly_cutting_targets)->pluck('order_id')->unique()->all();
+
+        $monthly_cutting_achieve = DB::table("daily_productions")
+        ->selectRaw("order_id,prod_qty,e_order_code,e_stl_no,e_po_no")
+        ->where([['prod_unit_id', $unit_id],['mr_operation_type_id',1]])
+        ->whereBetween('prod_date', [$from_date,$to_date])
+        ->whereIn('order_id',$orderIds)
+        ->get();
+
+        $ord_bom_cost_bk = collect(DB::table('mr_order_bom_costing_booking as bom')
+            ->join('mr_order_entry as o','bom.order_id','o.order_id')
+            ->select('bom.mr_cat_item_id', 'bom.id as bom_cost_bk_id', 'bom.consumption','bom.order_id','bom.garments_qty','o.bulk_consumption',DB::raw("(bom.garments_qty * IFNULL(o.bulk_consumption,0)) as bulk_required_qty"),
+            'bom.extra_percent', DB::raw('FORMAT(((bom.consumption * IFNULL(bom.extra_percent,0))/100) + bom.consumption, 4) as unit_consumption'),'bom.size')
+            ->whereIn('bom.order_id', $orderIds)
+            ->where('bom.mr_material_category_mcat_id', 1)
+            ->get()
+            ->groupBy('order_id'))->map(function($q){
+                return $q->sortByDesc('unit_consumption')->first();
+            });
+
+
+        $monthly_fabric_required_qty = collect(DB::table('cm_pi_details')
+        ->select('pi_id', 'mr_order_bom_costing_booking_id as bom_cost_bk_id', 'consumption as pi_consumption','order_id', 'garments_qty','pi_qty','size')
+        ->whereIn('order_id', $orderIds)
+        ->whereIn('mr_order_bom_costing_booking_id',collect($ord_bom_cost_bk)->pluck('bom_cost_bk_id')->all())
+        ->get()
+        ->groupBy('order_id'))->map(function($q){
+            $data = $q->first();
+            $gmt_qty = $q->sum('garments_qty') ?? 0;
+            $pi_qty = $q->sum('pi_qty') ?? 0;
+            return (Object)[
+                'order_id' => $data->order_id,
+                'bom_cost_bk_id' => $data->bom_cost_bk_id,
+                'pi_consumption' => $gmt_qty > 0 && $pi_qty > 0 ? ($pi_qty/$gmt_qty) : 0,
+                'garment_qty' => $gmt_qty,
+                'width' => $data->size,
+                'pi_qty' => $pi_qty,
+                'required_qty' => ($gmt_qty > 0 && $pi_qty > 0 ? ($pi_qty/$gmt_qty) : 0) * $gmt_qty,
+            ];
+        });
+        $data['total_cutting_plan']       = round(collect($monthly_cutting_targets)->sum('cutting_plan_qty'));
+        $data['total_cutting_achieve']    = round(collect($monthly_cutting_achieve)->sum('prod_qty'));
+        $data['total_cutting_incomplete'] = $data['total_cutting_plan'] - $data['total_cutting_achieve'];
+        $data['booking_required_qty']     = round(collect($monthly_fabric_required_qty)->pluck('required_qty','order_id')->sum());
+        $data['bulk_required_qty']        = round(collect($ord_bom_cost_bk)->pluck('bulk_required_qty','order_id')->sum());
+        $data['cutting_wastage_pct']      = DB::table('mbm_production.cut_plan_order_color_achieve_consumption')->whereIn('order_id', $orderIds)->avg('cut_Waste_pct');
+        $data['access_short_cutting_pct'] = $data['total_cutting_plan'] > 0 && $data['total_cutting_achieve'] > 0 ? round(($data['total_cutting_achieve']/$data['total_cutting_plan']) * 100) : 0;
+
+        $cutCompleteData = $data['cut_complete'] = DB::table('mbm_production.cut_complete as cc')
+        ->join('mr_order_entry as o', 'cc.order_id', 'o.order_id')
+        ->join('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+        ->join('mr_material_color as c', 'cc.clr_id', 'c.clr_id')
+        ->leftJoin(DB::raw("
+            (SELECT dp.mr_order_entry_order_id, dp.clr_id, SUM(dp.po_qty) as clr_qty
+            FROM mr_purchase_order as dp
+            GROUP BY dp.mr_order_entry_order_id, dp.clr_id
+            ) as po
+        "), function ($join) {
+            $join->on('po.mr_order_entry_order_id', '=', 'o.order_id')
+                ->on('po.clr_id', '=', 'c.clr_id');
+        })
+        ->leftJoin(DB::raw("
+            (SELECT si.ref_order_id, sid.clr_id, MAX(sid.approved_consumption) as consumption, SUM(sid.qty) as issue_qty
+            FROM mbm_store_inventory.st_issue as si
+            INNER JOIN mbm_store_inventory.st_issue_details as sid ON si.id = sid.issue_id
+            WHERE sid.qty > 0
+            GROUP BY si.ref_order_id, sid.clr_id
+            ) as issue_data
+        "), function ($join) {
+            $join->on('issue_data.ref_order_id', '=', 'o.order_id')
+                ->on('issue_data.clr_id', '=', 'c.clr_id');
+        })
+        ->leftJoin(DB::raw("
+            (SELECT si.order_id, si.clr_id, si.achieve_consumption, si.fabric_req_qty
+            FROM mbm_production.cut_plan_order_color_achieve_consumption as si) as achieve_data
+        "), function ($join) {
+            $join->on('achieve_data.order_id', '=', 'o.order_id')
+                ->on('achieve_data.clr_id', '=', 'c.clr_id');
+        })
+        ->whereBetween('cc.created_at', [$from_date, $to_date])
+        ->where('o.unit_id', $request->unit_id)
+        ->whereIn('cc.order_id', $orderIds)
+        ->selectRaw("
+            o.order_id, o.order_code, o.order_qty, s.stl_no, o.mr_buyer_b_id as b_id,
+            c.clr_id, DATE_FORMAT(cc.created_at, '%Y-%m-%d') as complete_date,CONCAT_WS('_',o.order_id,c.clr_id) as order_color,
+            o.unit_id, o.order_delivery_date,
+            CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name, ' (', c.clr_addt_name, ')') ELSE c.clr_name END as clr_name,
+            IFNULL(po.clr_qty, 0) as clr_qty,
+            IFNULL(issue_data.consumption, 0) as consumption,
+            IFNULL(issue_data.issue_qty, 0) as issue_qty,
+            IFNULL(achieve_data.achieve_consumption, 0) as achieve_consumption,
+            IFNULL(achieve_data.fabric_req_qty, 0) as fabric_req_qty
+        ")
+        ->get();
+        $data['total_used_qty'] = round(collect($cutCompleteData)->sum('fabric_req_qty'));
+        return $data;
+    }
 }

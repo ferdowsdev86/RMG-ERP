@@ -1,0 +1,256 @@
+<template>
+    <div id="right_modal_item" role="dialog" aria-labelledby="right_modal_item"
+    class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
+    <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:100% !important;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="row">
+                        <div class="col-md-8 text-left d-flex">
+                            <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip"
+                                data-dismiss="modal" data-placement="top" title="" data-original-title="Back to List">
+                                <i class="las la-chevron-left"></i>
+                            </a>
+                            <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
+                                LS-{{ item.id }} Laysheet Cut Plan Replacement Serial Sheet</h5>
+                        </div>
+                        <div class="col-md-4 text-right"
+                            style="display: flex;justify-content: end;align-items: center;">
+
+                            <button type="button" class="btn btn-sm btn-warning hidden-print" @click="printReport()"
+                                data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report"
+                                style="font-size: 14px;margin-left: 10px;margin-right: 10px;">
+                                <i class="las la-print"></i>
+                            </button>
+                            <button type="button" class="btn btn-sm btn-success hidden-print" @click="excelReport()"
+                                data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Report"
+                                style="font-size: 14px;margin-left: 10px;margin-right: 10px;">
+                                <i class="las la-file-excel"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-body">
+                    <div v-if="loading" class="animationLoading row">
+                        <div id="container-loader">
+                            <div id="one"></div>
+                            <div id="two"></div>
+                            <div id="three"></div>
+                        </div>
+                        <div id="four"></div>
+                        <div id="five"></div>
+                        <div id="six"></div>
+                        <div id="seven"></div>
+                    </div>
+                    <div class="" id="printArea" v-else>
+                        <div class="modal-body row" style="padding: 10px 0 0 0;">
+                            <div class="col-md-12 heading-table py-0">
+                                <table class="table table-borderless table-sm mb-0 table-heading" style="width:100%;">
+                                    <tbody>
+                                        <tr>
+                                            <td style="text-align: center;" colspan="8">
+                                                <b style="text-transform: uppercase;font-size: 16px !important;">{{ item.hr_unit_name }}</b><br>
+                                                <b style="text-transform: uppercase;font-size: 14px !important;">Cut Plan Replacement Serial Sheet</b>
+                                                <br><br>
+                                                <b style="border: 2px solid black;padding: 0px 15px; border-radius: 5px;margin-top: 5px;">{{ parseInt(item.shade_type) === 1 ? 'TWILL' : 'COT' }}</b>
+                                            </td>
+                                        </tr>
+                                        <tr><td colspan="8" style="height: 15px;"></td></tr>
+                                        <tr>
+                                            <td><b>BUYER</b></td>
+                                            <td><b>:</b>
+                                                {{ $parent.attributes.buyers[item.mr_buyer_b_id]?.b_shortname }}</td>
+                                            <td><b>ORDER</b></td>
+                                            <td><b>:</b>
+                                                {{ JSON.parse(item.order_data).length > 0 ? JSON.parse(item.order_data).map(r => r.order_code).join(', ') : '' }}
+                                            </td>
+                                            <td><b>QTY</b></td>
+                                            <td><b>:</b> {{ item.clr_qty }}</td>
+                                            <td><b>DATE</b></td>
+                                            <td><b>:</b> {{ item.laysheet_date }}</td>
+                                        </tr>
+                                        <tr>
+
+                                            <td><b>COLOR</b></td>
+                                            <td><b>:</b>
+                                                {{ JSON.parse(item.clr_data).length > 0 ? (parseInt(item.mr_buyer_b_id) === 68 ? JSON.parse(item.clr_data).map(c => c.clr_addt_name).join(', ') : JSON.parse(item.clr_data).map(c => c.clr_name).join(', ') ): '' }}
+                                            </td>
+                                            <td><b>CUTTING NO</b></td>
+                                            <td><b>:</b> {{ item.cut_no }}</td>
+                                            <td><b>TABLE</b></td>
+                                            <td><b>:</b>
+                                                {{ item.cp_table_id ? $parent.attributes.cutting_tables[item.cp_table_id].type : null }}
+                                            </td>
+                                            <td><b>MARKER NO</b></td>
+                                            <td><b>:</b> {{ item.marker_no }}</td>
+                                        </tr>
+                                        <tr>
+
+
+                                            <td><b>MARKER WIDTH</b></td>
+                                            <td><b>:</b> {{ item.marker_width }}</td>
+                                            <td><b>MARKER LENGTH</b></td>
+                                            <td><b>:</b> {{ item.marker_length_yds }}Y{{ item.marker_length_inch }}"</td>
+                                            <td><b>LAY LENGTH</b></td>
+                                            <td><b>:</b> {{ item.lay_length_yds }}Y{{ item.lay_length_inch }}"</td>
+                                            <td><b>PATTERN GROUP</b></td>
+                                            <td><b>:</b>{{ item.pattern_group }}</td>
+                                        </tr>
+                                        <tr>
+
+                                            <td><b>S.G. GROUP</b></td>
+                                            <td><b>:</b> {{ JSON.parse(item.sg_group).sort().join('+') }}</td>
+                                            <td><b>MARKER EFFICIENCY</b></td>
+                                            <td><b>:</b> {{ item.marker_efficiency }}</td>
+                                            <td><b>PARIMETER</b></td>
+                                            <td><b>:</b> {{ item.parimeter }}</td>
+                                            <td><b>TOTAL CUT QTY</b></td>
+                                            <td><b>:</b> {{ item.total_fabric_cutting_qty }}</td>
+
+
+                                        </tr>
+                                        <tr>
+                                            <td><b>STYLE</b></td>
+                                            <td colspan="3"><b>:</b> {{ item.stl_no }} {{ item.se_name }}</td>
+                                            <td><b>STYLE DESCRIPTION</b></td>
+                                            <td colspan="3"><b>:</b> {{ item.stl_description }}</td>
+
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <br>
+                                <table class="table table-bordered table-sm" id="cut-table" border="1" style="width: 100%;">
+                                    <thead>
+                                        <tr>
+                                            <th colspan="4" style="text-align: center;"><b>Size</b></th>
+                                            <th colspan="2" v-for="(size,i) in viewData.sizes" :key="i" style="text-align: center;"><b>{{ size }}</b></th>
+                                        </tr>
+                                        <tr>
+                                            <th style="text-align: center;text-transform: uppercase;"><b>Roll No</b></th>
+                                            <th style="text-align: center;text-transform: uppercase;"><b>Shade</b></th>
+                                            <th style="text-align: center;text-transform: uppercase;"><b>No Of Lay</b></th>
+                                            <th style="text-align: center;text-transform: uppercase;"><b>Total PCS</b></th>
+                                            <template v-for="(size,i) in viewData.sizes">
+                                                <th :key="i+'_start'" style="text-align: center;text-transform: uppercase;"><b>Start</b></th>
+                                                <th :key="i+'_end'" style="text-align: center;text-transform: uppercase;"><b>End</b></th>
+                                            </template>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template v-for="(roll,i) in viewData.roll_size">
+                                            <tr :key="i">
+                                                <td style="text-align: center;">{{ roll.roll_no }}</td>
+                                                <td style="text-align: center;">{{ roll.shade }}</td>
+                                                <td style="text-align: center;">{{ roll.lay }}</td>
+                                                <td style="text-align: center;">{{ roll.pcs }}</td>
+                                                <template v-for="(size,j) in roll.sizes">
+                                                    <td style="text-align: center;" :key="i+'_start_'+j">{{ size.start }}</td>
+                                                    <td style="text-align: center;" :key="i+'_end_'+j">{{ size.end }}</td>
+                                                </template>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script>
+import moment from 'moment-timezone';
+export default {
+    name:"PanelReplacementModal",
+    props:['item'],
+    data(){
+        return {
+            loading:false,
+            viewData:{},
+        }
+    },
+    created(){
+        this.panelReplacementData();
+    },
+    methods: {
+            printReport(){
+                var base_url = window.location.origin;
+                var print = new SimplePrint({
+                    styles: [
+                        base_url + "/assets/css/print/production/laysheet.css",
+                    ],
+                });
+                print.render(document.getElementById("printArea"));
+            },
+            async panelReplacementData()
+            {
+                this.loading = true;
+                this.viewData = {};
+                await axios.get(`/production/laysheet-panel-replacement/${this.item.id}`)
+                    .then(res => {
+
+                        this.viewData = res.data;
+                        this.loading = false;
+                    })
+                    .catch(err => console.log(err));
+            },
+            excelReport()
+            {
+                var myBlob =  new Blob( [$("#printArea").html()] , {type:'application/vnd.ms-excel'});
+                var url = window.URL.createObjectURL(myBlob);
+                var a = document.createElement("a");
+                document.body.appendChild(a);
+                a.href = url;
+                a.download = "LS-"+this.item.id+"-laysheet-cut-panel-replacement-serial-sheet-.xls";
+                a.click();
+                setTimeout(function() {window.URL.revokeObjectURL(url);},0);
+            },
+            dateFormat(date)
+            {
+                return moment(date).format('DD-MMM-YY');
+            },
+
+            laysheetTime(value)
+            {
+                return moment.tz(value, "HH:mm:ss", "Asia/Dhaka").format("hh:mm:ss A");
+            }
+    },
+
+}
+</script>
+
+<style scoped>
+.modal-header {
+    position: sticky;
+    top: 0;
+    background-color: inherit;
+    z-index: 1055;
+}
+
+.icon-input {
+    margin-bottom: 10px;
+    position: relative;
+    top: 0px;
+}
+.icon-input i {
+    position: absolute;
+    top: 0;
+    right: 0px;
+    width: 30px;
+    height: 35px;
+    background: #0796a5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 0 6px 6px 0;
+    color: white;
+}
+.modal-header {
+    position: sticky;
+    top: 0;
+    background-color: inherit;
+    z-index: 1055;
+}
+
+</style>

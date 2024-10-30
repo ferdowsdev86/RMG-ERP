@@ -94,6 +94,9 @@
                                                             <template v-else-if="column.key == 'stl_no'">
                                                                 {{ row.stl_no+' '+row.se_name }}
                                                             </template>
+                                                            <template v-else-if="column.key == 'id'">
+                                                                LS-{{ row.id }}
+                                                            </template>
                                                             <template v-else-if="column.key == 'status'">
                                                                 <template
                                                                     v-if="parseInt(row.status) === 1 && attributes.can_approve === true">
@@ -161,6 +164,12 @@
                                                                         @click="viewItem(row)"><i
                                                                             class="ace-icon fa fa-eye bigger-120 text-warning"></i>
                                                                         <span class="text-black">View</span>
+                                                                    </a>
+                                                                    <a type="button"
+                                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="panelReplacementSheet(row)"><i
+                                                                            class="ace-icon fa fa-columns bigger-120 text-success"></i>
+                                                                        <span class="text-black">Panel Replacement Sheet</span>
                                                                     </a>
                                                                     <a v-if="!([1,2]).includes(parseInt(row.status))"
                                                                         type="button"
@@ -771,17 +780,19 @@
 
 
         <ViewModal v-if="viewModal" :item="view_data" @hideModal="viewModal = false"  />
+        <PanelReplacementModal v-if="panelModal" :item="view_data" @hideModal="panelModal = false"  />
     </div>
 </template>
 
 <script>
 import moment from 'moment-timezone';
 import ViewModal from './ViewModal.vue';
+import PanelReplacementModal from './PanelReplacementModal.vue';
 export default {
 
     name:'Laysheet',
     props: ['attributes'],
-    components: {ViewModal},
+    components: {ViewModal,PanelReplacementModal},
     data() {
         return {
             base_url:window.location.origin,
@@ -821,6 +832,14 @@ export default {
                         isVisible: true,
                         orderable: true,
                         textAlign:'center'
+                    },
+                    {
+                        title: "ERP Code",
+                        type: "text",
+                        key: "id",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center',
                     },
                     {
                         title: "Unit",
@@ -972,6 +991,7 @@ export default {
             selectedOrderRolls:[],
             checkAll:false,
             rollListModal:false,
+            panelModal:false,
             rollSearch:{
                 roll_no:null,
                 shade:null,
@@ -1638,6 +1658,11 @@ export default {
         {
             this.view_data = row;
             this.viewModal = true;
+        },
+        panelReplacementSheet(row)
+        {
+            this.view_data = row;
+            this.panelModal = true;
         },
 
         editItem(row,index)

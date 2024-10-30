@@ -213,6 +213,13 @@
                                         </div>
                                     </div>
                                     <div class="col-md-2 py-2">
+                                        <div class="card-counter deep-purple">
+                                            <i class="fa fa-check-square-o"></i>
+                                            <span class="count-numbers">{{ numberFormat(cut_summary_data?.total_issue_qty,0) }} Yrd</span>
+                                            <span class="count-name">Fabric Issued</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2 py-2">
                                         <div class="card-counter dark-green">
                                             <i class="fa fa-th-large"></i>
                                             <span class="count-numbers">{{  numberFormat(cut_summary_data?.total_used_qty,0) }} Yrd</span>
@@ -222,7 +229,7 @@
                                     <div class="col-md-2 py-2">
                                         <div class="card-counter chery">
                                             <i class="fa fa-code-fork"></i>
-                                            <span class="count-numbers">{{  (parseFloat(cut_summary_data?.total_used_qty||0) - parseFloat(cut_summary_data?.booking_required_qty||0)) > 0 ? numberFormat((parseFloat(cut_summary_data?.total_used_qty||0) - parseFloat(cut_summary_data?.booking_required_qty||0)),0) : 0 }} Yrd</span>
+                                            <span class="count-numbers">{{  (parseFloat(cut_summary_data?.total_used_qty||0) - parseFloat(cut_summary_data?.total_issue_qty||0)) > 0 ? numberFormat((parseFloat(cut_summary_data?.total_used_qty||0) - parseFloat(cut_summary_data?.total_issue_qty||0)),0) : 0 }} Yrd</span>
                                             <span class="count-name">Fabric Overuse</span>
                                         </div>
                                     </div>
@@ -569,9 +576,9 @@ export default {
             modal_title:'',
             type:'',
             cuttingPieChartData: [
-                { value: 0, name: 'Plan'},
-                { value: 0, name: 'Acieve'},
-                { value: 0, name: 'Incomplete'}
+                { value: 0, name: 'Plan',pct:100},
+                { value: 0, name: 'Acieve',pct:0},
+                { value: 0, name: 'Incomplete',pct:0}
             ],
             fabricPieChartData: [
                 { value: 0, name: 'Required'},
@@ -709,9 +716,12 @@ export default {
                     this.cuttingPieChartData[0].value = response.data.total_cutting_plan || 0;
                     this.cuttingPieChartData[1].value = response.data.total_cutting_achieve || 0;
                     this.cuttingPieChartData[2].value = response.data.total_cutting_incomplete || 0;
+                    this.cuttingPieChartData[1].pct = parseFloat(response.data.total_cutting_achieve) > 0 && parseFloat(response.data.total_cutting_plan) > 0 ? Math.round((parseFloat(response.data.total_cutting_achieve) / parseFloat(response.data.total_cutting_plan))*100) : 0;
+                    this.cuttingPieChartData[2].pct = parseInt(this.cuttingPieChartData[0].pct) - parseInt(this.cuttingPieChartData[1].pct);
+
                     this.fabricPieChartData[0].value = response.data.booking_required_qty || 0;
                     this.fabricPieChartData[1].value = response.data?.total_used_qty || 0;
-                    this.fabricPieChartData[2].value =  (parseFloat(response.data?.total_used_qty||0) - parseFloat(response.data?.booking_required_qty||0)) > 0 ? numberFormat((parseFloat(response.data?.total_used_qty||0) - parseFloat(response.data?.booking_required_qty||0)),0) : 0;
+                    this.fabricPieChartData[2].value =  (parseFloat(response.data?.total_used_qty||0) - parseFloat(response.data?.total_issue_qty||0)) > 0 ? numberFormat((parseFloat(response.data?.total_used_qty||0) - parseFloat(response.data?.total_issue_qty||0)),0) : 0;
                     this.percentagePieChartData[2].value = response.data.cutting_wastage_pct || 0;
                     this.percentagePieChartData[3].value = response.data.access_short_cutting_pct || 0;
                     setTimeout(() => {
@@ -763,11 +773,17 @@ export default {
                         data: this.cuttingPieChartData.map(item => ({
                             value: item.value,
                             name: item.name,
+                            pct: item.pct,
                             formattedValue: this.numberFormat(item.value),
                         })),
                         label: {
                             show: true,
-                            formatter: params => `${this.numberFormat(params.value)} (${params.percent}%)`,
+                            // formatter: params => `${this.numberFormat(params.value)} (${params.pct}%)`,
+                            formatter: params => {
+                        // Access pct property directly from params.data
+                        const pct = params.data.pct;
+                        return `${this.numberFormat(params.value)} (${pct}%)`;
+                    },
                             position: 'outside',
                             color: '#000',
                             fontWeight: 'bold',
@@ -1087,6 +1103,10 @@ export default {
   }
   .card-counter.dark-green{
     background-color: #00b2a2;
+    color: #FFF;
+  }
+  .card-counter.deep-purple{
+    background-color: #673AB7;
     color: #FFF;
   }
   .card-counter.dark-yellow{

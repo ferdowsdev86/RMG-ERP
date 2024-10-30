@@ -445,6 +445,16 @@ class FabricUsageDashboardController extends Controller
         $data['cutting_wastage_pct']      = DB::table('mbm_production.cut_plan_order_color_achieve_consumption')->whereIn('order_id', $orderIds)->avg('cut_Waste_pct');
         $data['access_short_cutting_pct'] = $data['total_cutting_plan'] > 0 && $data['total_cutting_achieve'] > 0 ? round(($data['total_cutting_achieve']/$data['total_cutting_plan']) * 100) : 0;
 
+        $issue_data = DB::table('mbm_store_inventory.st_issue as si')
+        ->join('mbm_store_inventory.st_issue_details as sid','si.id','sid.issue_id')
+        ->join('mr_order_entry as o','si.ref_order_id','o.order_id')
+        ->whereBetween('si.issue_date',[$from_date,$to_date])
+        ->where('si.unit_id',$request->unit_id)
+        ->whereIn('si.ref_order_id',$orderIds)
+        ->selectRaw("o.order_id,sid.qty")
+        ->get();
+        $data['total_issue_qty'] = round(collect($issue_data)->sum('qty'));
+
         $cutCompleteData = $data['cut_complete'] = DB::table('mbm_production.cut_complete as cc')
         ->join('mr_order_entry as o', 'cc.order_id', 'o.order_id')
         ->join('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
@@ -478,7 +488,7 @@ class FabricUsageDashboardController extends Controller
         })
         ->whereBetween('cc.created_at', [$from_date, $to_date])
         ->where('o.unit_id', $request->unit_id)
-        ->whereIn('cc.order_id', $orderIds)
+        ->whereIn('cc.order_id', collect($issue_data)->pluck('order_id')->unique()->all())
         ->selectRaw("
             o.order_id, o.order_code, o.order_qty, s.stl_no, o.mr_buyer_b_id as b_id,
             c.clr_id, DATE_FORMAT(cc.created_at, '%Y-%m-%d') as complete_date,CONCAT_WS('_',o.order_id,c.clr_id) as order_color,

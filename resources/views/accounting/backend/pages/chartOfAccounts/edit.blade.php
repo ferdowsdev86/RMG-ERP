@@ -102,7 +102,7 @@
                                             <div class="input-group-append">
                                                 <div class="input-group-text">%</div>
                                             </div>
-                                        </div>                                        
+                                        </div>
                                     </div>
                                     <div class="col-md-3">
                                         <label for="date"><strong>{{ __('Balance Date') }}:<span class="text-danger">&nbsp;*</span></strong></label>

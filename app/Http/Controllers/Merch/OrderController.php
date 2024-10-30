@@ -2913,6 +2913,7 @@ class OrderController extends Controller
     public function modifyUpdate(Request $request)
     {
         $data['type'] = 'error';
+        // dd($request->all());
         DB::beginTransaction();
         try {
             // master order update
@@ -2924,9 +2925,22 @@ class OrderController extends Controller
             }
             // master po assign
             if(isset($request->order_info['po_ids']) && count($request->order_info['po_ids']) > 0){
+                // PO Ex-Factory is PCD Variant
+                // $poExFty = PurchaseOrder::whereIn('po_id', $request->order_info['po_ids'])->min('po_ex_fty');
+                $minExFacPo = PurchaseOrder::whereIn('po_id', $request->order_info['po_ids'])
+                    ->orderBy('po_ex_fty', 'asc')
+                    ->select('po_ex_fty', 'po_no')
+                    ->first();
+                $poExFty = $minExFacPo->po_ex_fty;
+                $poPcdSet = date('Y-m-d', strtotime('+21 days', strtotime($request->order_info['pcd'])));
+                if($poPcdSet > $poExFty){
+                    $data['message'] = "PO No - ".$minExFacPo->po_no.", PO Ex-factory date(".$poExFty."), Order No -".$request->order_info['order_code'].", Order PCD date (".$request->order_info['pcd']."), PCD should be at least 21 days(".$poPcdSet.") as per PO ex factory ";
+                    return $data; 
+                }
                 PurchaseOrder::whereIn('po_id', $request->order_info['po_ids'])
                     ->update(['mr_order_entry_order_id' => $request->order_info['order_id']]);
             }
+            
             // check remainingLiability
             if(isset($request->remaining_flag) && $request->remaining_flag){
                 $remaing_info = [];
@@ -2976,6 +2990,16 @@ class OrderController extends Controller
                         }
                         // child po assign
                         if(isset($bucket['po_ids']) && count($bucket['po_ids']) > 0){
+                            $minExFacPo = PurchaseOrder::whereIn('po_id', $bucket['po_ids'])
+                                ->orderBy('po_ex_fty', 'asc')
+                                ->select('po_ex_fty', 'po_no')
+                                ->first();
+                            $poExFty = $minExFacPo->po_ex_fty;
+                            $poPcdSet = date('Y-m-d', strtotime('+21 days', strtotime($childOrder['pcd'])));
+                            if($poPcdSet > $poExFty){
+                                $data['message'] = "PO No - ".$minExFacPo->po_no.", PO Ex-factory date(".$poExFty."), Order No - ".$childOrder['order_code'].", Order PCD date (".$childOrder['pcd']."), PCD should be at least 21 days(".$poPcdSet.") as per PO ex factory ";
+                                return $data; 
+                            }
                             PurchaseOrder::whereIn('po_id', $bucket['po_ids'])
                                 ->update(['mr_order_entry_order_id' => $ordId]);
                         }
@@ -3361,6 +3385,7 @@ class OrderController extends Controller
             $data['stl_id'] = $input["mr_style_stl_id"];
             $data['order_id'] = $orderId;
             $data['order_code'] = $order->order_code;
+            $data['pcd'] = $order->pcd;
         } catch (\Exception $e) {
             $bug = $e->getMessage();
             $data["message"] = $bug;

@@ -303,7 +303,7 @@
 				</span>
 				<span class="number">
 					<!-- {{$mmr}} -->
-					<div class="popover-block-container" >
+					<div class="" >
 					  	<a title="Click to see MMR details" class="mmr-click" style="font-size:18px;" >
 					        {{$mmr}}
 					    </a>

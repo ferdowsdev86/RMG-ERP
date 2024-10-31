@@ -127,6 +127,10 @@ export default {
         });
 
         print.render(document.getElementById("printArea2"));
+
+        setTimeout(() => {
+            this.$parent.closePrint();
+        }, 1000);
     },
     created() {
         console.log("this.item", this.item);

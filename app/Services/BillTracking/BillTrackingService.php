@@ -586,15 +586,15 @@ class BillTrackingService
                                 'source' => $billReceive->id,
                             ]);
                         } else {
-                            array_push($item_data, [
-                                'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                                'chart_of_account_id' =>  $credit_acc_id,
-                                'debit' => 0,
-                                'credit' => $bill_amount - $billReceive->payable_amount,
-                                'narration' => $bill_rcv_credit_account,
-                                'type' => 'Bill Settlement',
-                                'source' => $billReceive->id,
-                            ]);
+                            // array_push($item_data, [
+                            //     'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                            //     'chart_of_account_id' =>  $credit_acc_id,
+                            //     'debit' => 0,
+                            //     'credit' => $bill_amount - $billReceive->payable_amount,
+                            //     'narration' => $bill_rcv_credit_account,
+                            //     'type' => 'Bill Settlement',
+                            //     'source' => $billReceive->id,
+                            // ]);
                         }
                         
                         array_push($item_data, [

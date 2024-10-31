@@ -79,7 +79,7 @@
                                                     <input type="text" class="form-control bg-white" style="width:120px;" id="bank_name"
                                                         v-model="search_params.bank_name" autocomplete="off" />
                                                 </td>
-                                                <td colspan="2"></td>
+                                                <td colspan="2" class="text-center"><b>Total Invoice: {{ checkedInvoices.length }}</b></td>
                                                 <td class="sticky-head2">
                                                     <textarea rows="1" style="height: 30px;width:100%;overflow: hidden;" @keydown.enter="checkGivenInvoices()"
                                                         id="invoice_no" v-model="invoice_no"

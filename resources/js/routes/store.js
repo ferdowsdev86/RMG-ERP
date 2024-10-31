@@ -132,7 +132,7 @@ const router = new VueRouter({
             name: 'storeIssuePending',
             component: () => import('../components/Store-Inventory/Issue/PendingList'),
             meta:{
-                title: 'Issue Padding',
+                title: 'Issue Pending',
             },
             props: true
         },

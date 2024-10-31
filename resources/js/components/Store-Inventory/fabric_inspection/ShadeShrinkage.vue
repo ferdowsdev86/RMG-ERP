@@ -113,7 +113,7 @@
         },
         methods: {
             getOpenLink(data) {
-                return this.openLink + '/create?' + $.param({'unit_id': data.unit_id, 'challan_id': data._challans, 'color_id': data._colors, 'article_id': data._articles})
+                return this.openLink + '/create?' + $.param({'unit_id': data.unit_id, 'challan_id': data._challans, 'color_id': data._colors, 'article_id': data._articles, 'rolls': data.rolls})
             },
             async paginate(page) {
                 await http.get(`${window.location.href}?page=${page}`)

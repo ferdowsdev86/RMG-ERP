@@ -202,14 +202,42 @@
                                         <div class="card-counter dark-blue">
                                             <i class="fa fa-check-square-o"></i>
                                             <span class="count-numbers">{{ numberFormat(cut_summary_data?.booking_required_qty,0) }} Yrd</span>
-                                            <span class="count-name">Fabric Required <br><small>(Booking Cons.)</small></span>
+                                            <span class="count-name">Fabric Required<br><small>As per bulk cons Cutting Archive</small></span>
                                         </div>
                                     </div>
                                     <div class="col-md-2 py-2">
                                         <div class="card-counter orange">
                                             <i class="fa fa-check-square-o"></i>
                                             <span class="count-numbers">{{ numberFormat(cut_summary_data?.bulk_required_qty,0) }} Yrd</span>
-                                            <span class="count-name">Fabric Required <br><small>(Bulk Cons.)</small></span>
+                                            <span class="count-name">Fabric Issue</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2 py-2">
+                                        <div class="card-counter deep-purple">
+                                            <i class="fa fa-check-square-o"></i>
+                                            <span class="count-numbers">{{ numberFormat(cut_summary_data?.total_issue_qty,0) }} Yrd</span>
+                                            <span class="count-name">ERP Issue</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2 py-2">
+                                        <div class="card-counter grey">
+                                            <i class="fa fa-arrow-circle-down"></i>
+                                            <span class="count-numbers">{{ numberFormat(cut_summary_data?.cutting_achieve,0) }} Pcs</span>
+                                            <span class="count-name">Total Cutting Achieve</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2 py-2">
+                                        <div class="card-counter chocolate">
+                                            <i class="fa fa-check-square-o"></i>
+                                            <span class="count-numbers">{{ numberFormat(cut_summary_data?.cutting_issue,0) }} Yrd</span>
+                                            <span class="count-name">Total Fabric Issue</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2 py-2">
+                                        <div class="card-counter lime">
+                                            <i class="fa fa-th-large"></i>
+                                            <span class="count-numbers">{{ numberFormat(cut_summary_data?.cutting_fabric_consumed,0) }} Yrd</span>
+                                            <span class="count-name">Total Fabric Consumed</span>
                                         </div>
                                     </div>
                                     <div class="col-md-2 py-2">
@@ -222,7 +250,7 @@
                                     <div class="col-md-2 py-2">
                                         <div class="card-counter chery">
                                             <i class="fa fa-code-fork"></i>
-                                            <span class="count-numbers">{{  (parseFloat(cut_summary_data?.total_used_qty||0) - parseFloat(cut_summary_data?.booking_required_qty||0)) > 0 ? numberFormat((parseFloat(cut_summary_data?.total_used_qty||0) - parseFloat(cut_summary_data?.booking_required_qty||0)),0) : 0 }} Yrd</span>
+                                            <span class="count-numbers">{{  (parseFloat(cut_summary_data?.total_used_qty||0) - parseFloat(cut_summary_data?.bulk_required_qty||0)) > 0 ? numberFormat((parseFloat(cut_summary_data?.total_used_qty||0) - parseFloat(cut_summary_data?.bulk_required_qty||0)),0) : 0 }} Yrd</span>
                                             <span class="count-name">Fabric Overuse</span>
                                         </div>
                                     </div>
@@ -233,7 +261,7 @@
                                             <span class="count-name">Marker Avg Effeciency</span>
                                         </div>
                                     </div>
-                                    <div class="col-md-2 py-2">
+                                    <!-- <div class="col-md-2 py-2">
                                         <div class="card-counter grey">
                                             <i class="fa fa-percent"></i>
                                             <span class="count-numbers">0%</span>
@@ -253,18 +281,20 @@
                                             <span class="count-numbers">{{ cut_summary_data?.access_short_cutting_pct }}%</span>
                                             <span class="count-name">Access/Short Cutting</span>
                                         </div>
-                                    </div>
+                                    </div> -->
                                     <div class="col-md-2 py-2"></div>
-                                    <div class="col-md-12" style="display: grid; grid-template-columns: repeat(3, 1fr);">
-                                        <div class="border mx-2">
-                                            <div ref="cuttingPieChart" style="width: 100%; height: 350px;"></div>
+                                    <div class="col-md-12">
+                                        <div class="row">
+                                            <div class="col-md-5 border mx-2">
+                                                <div ref="cuttingBarChart" style="width: 100%; height: 350px;"></div>
+                                            </div>
+                                            <div class="col-md-5 border mx-2">
+                                                <div ref="fabricBarChart" style="width: 100%; height: 350px;"></div>
+                                            </div>
                                         </div>
-                                        <div class="border mx-2">
-                                            <div ref="fabricPieChart" style="width: 100%; height: 350px;"></div>
-                                        </div>
-                                        <div class="border mx-2">
+                                        <!-- <div class="border mx-2">
                                             <div ref="percentagePieChart" style="width: 100%; height: 350px;"></div>
-                                        </div>
+                                        </div> -->
                                     </div>
                                 </template>
 
@@ -568,13 +598,15 @@ export default {
             detailsData:[],
             modal_title:'',
             type:'',
-            cuttingPieChartData: [
-                { value: 0, name: 'Plan'},
-                { value: 0, name: 'Acieve'},
-                { value: 0, name: 'Incomplete'}
+            cuttingBarChartData: [
+                { value: 0, name: 'Plan',pct:100},
+                { value: 0, name: 'Achieve',pct:0},
+                { value: 0, name: 'Incomplete',pct:0}
             ],
-            fabricPieChartData: [
+            fabricBarChartData: [
                 { value: 0, name: 'Required'},
+                { value: 0, name: 'Issue'},
+                { value: 0, name: 'ERP Issue'},
                 { value: 0, name: 'Consumed'},
                 { value: 0, name: 'Overuse'}
             ],
@@ -706,18 +738,25 @@ export default {
                 .then(response => {
                     this.cutSummaryLoader = false;
                     this.cut_summary_data = response.data;
-                    this.cuttingPieChartData[0].value = response.data.total_cutting_plan || 0;
-                    this.cuttingPieChartData[1].value = response.data.total_cutting_achieve || 0;
-                    this.cuttingPieChartData[2].value = response.data.total_cutting_incomplete || 0;
-                    this.fabricPieChartData[0].value = response.data.booking_required_qty || 0;
-                    this.fabricPieChartData[1].value = response.data?.total_used_qty || 0;
-                    this.fabricPieChartData[2].value =  (parseFloat(response.data?.total_used_qty||0) - parseFloat(response.data?.booking_required_qty||0)) > 0 ? numberFormat((parseFloat(response.data?.total_used_qty||0) - parseFloat(response.data?.booking_required_qty||0)),0) : 0;
-                    this.percentagePieChartData[2].value = response.data.cutting_wastage_pct || 0;
-                    this.percentagePieChartData[3].value = response.data.access_short_cutting_pct || 0;
+                    //Cutting Bar Chart Data Assign
+                    this.cuttingBarChartData[0].value = response.data.total_cutting_plan || 0;
+                    this.cuttingBarChartData[1].value = response.data.total_cutting_achieve || 0;
+                    this.cuttingBarChartData[2].value = response.data.total_cutting_incomplete || 0;
+                    this.cuttingBarChartData[1].pct = parseFloat(response.data.total_cutting_achieve) > 0 && parseFloat(response.data.total_cutting_plan) > 0 ? Math.round((parseFloat(response.data.total_cutting_achieve) / parseFloat(response.data.total_cutting_plan))*100) : 0;
+                    this.cuttingBarChartData[2].pct = parseInt(this.cuttingBarChartData[0].pct) - parseInt(this.cuttingBarChartData[1].pct);
+                    //Fabric Bar Chart Data Assign
+                    this.fabricBarChartData[0].value = response.data.booking_required_qty || 0;
+                    this.fabricBarChartData[1].value = response.data?.bulk_required_qty || 0;
+                    this.fabricBarChartData[2].value = response.data?.total_issue_qty || 0;
+                    this.fabricBarChartData[3].value = response.data?.total_used_qty || 0;
+                    this.fabricBarChartData[4].value =  (parseFloat(response.data?.total_used_qty||0) - parseFloat(response.data?.bulk_required_qty||0)) > 0 ? numberFormat((parseFloat(response.data?.total_used_qty||0) - parseFloat(response.data?.bulk_required_qty||0)),0) : 0;
+                    // //Cutting Bar Chart Data Assign
+                    // this.percentagePieChartData[2].value = response.data.cutting_wastage_pct || 0;
+                    // this.percentagePieChartData[3].value = response.data.access_short_cutting_pct || 0;
                     setTimeout(() => {
-                        this.cutPieChart();
-                        this.fabricPieChart();
-                        this.pctPieChart();
+                        this.cutBarChart();
+                        this.fabricBarChart();
+                        // this.pctPieChart();
                     }, 500);
 
                 })
@@ -726,219 +765,255 @@ export default {
                 });
             }
         },
-        cutPieChart() {
-            const pieChartContainer = this.$refs.cuttingPieChart;
-            if (!pieChartContainer) {
-                console.error("Pie chart container is not available.");
+        cutBarChart() {
+            const barChartContainer = this.$refs.cuttingBarChart;
+
+            // Check if chart container and data are available
+            if (!barChartContainer || !this.cuttingBarChartData || this.cuttingBarChartData.length === 0) {
+                console.error("Bar chart container is not available or data is empty.");
                 return;
             }
-            const chart = echarts.init(pieChartContainer);
+
+            const chart = echarts.init(barChartContainer);
+
             const options = {
                 title: {
-                    text: 'Cutting Chart',  // Chart title text
-                    left: 'center',                 // Center the title
-                    top: 10,                        // Position from the top
+                    text: 'Cutting Status',
+                    left: 'center',
+                    top: 10,
                     textStyle: {
-                        color: '#333',              // Title text color
+                        color: '#333',
                         fontSize: 16,
                         fontWeight: 'bold',
                     },
                 },
                 tooltip: {
-                    trigger: 'item',
-                    formatter: '{a} <br/>{b}: {c} <br />({d}%)',
+                    trigger: 'axis',
+                    formatter: params => {
+                        const data = params[0].data;
+                        return `${data.name} <br/>Value: ${data.value} <br/>Percentage: ${data.pct}%`;
+                    }
                 },
-                legend: {
-                    orient: 'horizontal',
-                    left: 'center',
-                    top: 40,
-                    data: this.cuttingPieChartData.map(item => item.name),
+                xAxis: {
+                    type: 'category',
+                    data: this.cuttingBarChartData.map(item => item.name),
+                    axisLabel: {
+                        fontSize: 12,
+                        fontWeight: 'bold',
+                        color: '#333',
+                    },
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLabel: {
+                        formatter: value => `${value}`,
+                    },
+                    splitLine: {
+                        show: true,
+                        lineStyle: {
+                            color: '#ddd',
+                        }
+                    },
                 },
                 series: [
                     {
-                        name: 'Data',
-                        type: 'pie',
-                        radius: ['35%', '55%'],
-                        center: ['50%', '65%'],
-                        data: this.cuttingPieChartData.map(item => ({
+                        name: 'Cutting Data',
+                        type: 'bar',
+                        data: this.cuttingBarChartData.map(item => ({
                             value: item.value,
                             name: item.name,
-                            formattedValue: this.numberFormat(item.value),
+                            pct: item.pct,
                         })),
                         label: {
                             show: true,
-                            formatter: params => `${this.numberFormat(params.value)} (${params.percent}%)`,
-                            position: 'outside',
+                            position: 'top',
+                            formatter: params => `${this.numberFormat(params.data.value,0)} Pcs (${params.data.pct}%)`,
                             color: '#000',
-                            fontWeight: 'bold',
-                            overflow: 'break',       // Allow the label to wrap to a new line if necessary
-                            align: 'center',         // Align text properly outside the chart
-                            padding: [5,8],
                             fontSize: 10,
+                            fontWeight: 'bold',
                         },
-
                         itemStyle: {
-                            emphasis: {
-                                shadowBlur: 10,
-                                shadowOffsetX: 0,
-                                shadowColor: 'rgba(0, 0, 0, 0.5)',
+                            color: (params) => {
+                                switch (params.data.name) {
+                                    case 'Plan': return '#26c6da';
+                                    case 'Achieve': return '#66bb6a';
+                                    case 'Incomplete': return '#ef5350';
+                                    default: return '#66bb6a';
+                                }
                             },
                         },
-                        color: ['#26c6da', '#66bb6a','#ef5350'],
-                         // Add animation properties
-                        animation: true, // Enable animation
-                        animationDuration: 1000, // Animation duration in milliseconds
-                        animationEasing: 'bounceOut', // Easing effect for the animation
-                        animationType: 'scale', // Animation type (scale, expansion)
-                        animationTypeUpdate: 'expansion', // Animation update type
-                    },
+                         // Animation properties
+                        animation: true,               // Enable animation
+                        animationDuration: 1500,       // Duration for initial load animation
+                        animationEasing: 'elasticOut', // Easing function for the animation
+                        animationDelay: (idx) => idx * 100, // Delay each bar animation by index for a staggered effect
+                    }
                 ],
             };
 
             chart.setOption(options);
         },
-        fabricPieChart() {
-            const pieChartContainer = this.$refs.fabricPieChart;
-            if (!pieChartContainer) {
-                console.error("Pie chart container is not available.");
+
+        fabricBarChart() {
+            const barChartContainer = this.$refs.fabricBarChart;
+
+            // Check if chart container and data are available
+            if (!barChartContainer || !this.fabricBarChartData || this.fabricBarChartData.length === 0) {
+                console.error("Bar chart container is not available or data is empty.");
                 return;
             }
-            const chart = echarts.init(pieChartContainer);
+
+            const chart = echarts.init(barChartContainer);
+
             const options = {
                 title: {
-                    text: 'Fabric Chart',  // Chart title text
-                    left: 'center',                 // Center the title
-                    top: 10,                        // Position from the top
+                    text: 'Fabric Status',
+                    left: 'center',
+                    top: 10,
                     textStyle: {
-                        color: '#333',              // Title text color
+                        color: '#333',
                         fontSize: 16,
                         fontWeight: 'bold',
                     },
                 },
                 tooltip: {
-                    trigger: 'item',
-                    formatter: '{a} <br/>{b}: {c} <br />({d}%)',
+                    trigger: 'axis',
+                    formatter: params => {
+                        const data = params[0].data;
+                        return `${data.name} <br/>Value: ${data.value}`;
+                    }
                 },
-                legend: {
-                    orient: 'horizontal',
-                    left: 'center',
-                    top: 40,
-                    data: this.fabricPieChartData.map(item => item.name),
-                },
-                series: [
-                    {
-                        name: 'Data',
-                        type: 'pie',
-                        radius: ['35%', '55%'],
-                        center: ['50%', '65%'],
-                        data: this.fabricPieChartData.map(item => ({
-                            value: item.value,
-                            name: item.name,
-                            formattedValue: this.numberFormat(item.value),
-                        })),
-                        label: {
-                            show: true,
-                            formatter: params => `${this.numberFormat(params.value)} (${params.percent}%)`,
-                            position: 'outside',
-                            color: '#000',
-                            fontWeight: 'bold',
-                            overflow: 'break',       // Allow the label to wrap to a new line if necessary
-                            align: 'center',         // Align text properly outside the chart
-                            padding: [5,8],
-                            fontSize: 10,
-                        },
-
-                        itemStyle: {
-                            emphasis: {
-                                shadowBlur: 10,
-                                shadowOffsetX: 0,
-                                shadowColor: 'rgba(0, 0, 0, 0.5)',
-                            },
-                        },
-                        color: ['#4286f4', '#00b2a2','#c7368d'],
-                         // Add animation properties
-                        animation: true, // Enable animation
-                        animationDuration: 1000, // Animation duration in milliseconds
-                        animationEasing: 'bounceOut', // Easing effect for the animation
-                        animationType: 'scale', // Animation type (scale, expansion)
-                        animationTypeUpdate: 'expansion', // Animation update type
-                    },
-                ],
-            };
-
-            chart.setOption(options);
-        },
-        pctPieChart() {
-            const pieChartContainer = this.$refs.percentagePieChart;
-            if (!pieChartContainer) {
-                console.error("Pie chart container is not available.");
-                return;
-            }
-            const chart = echarts.init(pieChartContainer);
-            const options = {
-                title: {
-                    text: 'Cutting Percentage Chart',  // Chart title text
-                    left: 'center',                 // Center the title
-                    top: 10,                        // Position from the top
-                    textStyle: {
-                        color: '#333',              // Title text color
-                        fontSize: 16,
+                xAxis: {
+                    type: 'category',
+                    data: this.fabricBarChartData.map(item => item.name),
+                    axisLabel: {
+                        fontSize: 12,
                         fontWeight: 'bold',
+                        color: '#333',
                     },
                 },
-                tooltip: {
-                    trigger: 'item',
-                    formatter: '{a} <br/>{b}: {c} <br />({d}%)',
-                },
-                legend: {
-                    orient: 'horizontal',
-                    left: 'center',
-                    top: 40,
-                    data: this.percentagePieChartData.map(item => item.name),
+                yAxis: {
+                    type: 'value',
+                    axisLabel: {
+                        formatter: value => `${value}`,
+                    },
+                    splitLine: {
+                        show: true,
+                        lineStyle: {
+                            color: '#ddd',
+                        }
+                    },
                 },
                 series: [
                     {
-                        name: 'Data',
-                        type: 'pie',
-                        radius: ['35%', '55%'],
-                        center: ['50%', '65%'],
-                        data: this.percentagePieChartData.map(item => ({
+                        name: 'Cutting Data',
+                        type: 'bar',
+                        data: this.fabricBarChartData.map(item => ({
                             value: item.value,
-                            name: item.name,
-                            formattedValue: this.numberFormat(item.value),
+                            name: item.name
                         })),
                         label: {
                             show: true,
-                            formatter: params => `${this.numberFormat(params.value)} (${params.percent}%)`,
-                            position: 'outside',
+                            position: 'top',
+                            formatter: params => `${this.numberFormat(params.data.value,0)} Yrd`,
                             color: '#000',
-                            fontWeight: 'bold',
-                            overflow: 'break',       // Allow the label to wrap to a new line if necessary
-                            align: 'center',         // Align text properly outside the chart
-                            padding: [5,8],
                             fontSize: 10,
+                            fontWeight: 'bold',
                         },
-
                         itemStyle: {
-                            emphasis: {
-                                shadowBlur: 10,
-                                shadowOffsetX: 0,
-                                shadowColor: 'rgba(0, 0, 0, 0.5)',
+                            color: (params) => {
+                                switch (params.data.name) {
+                                    case 'Required': return '#4286f4';
+                                    case 'Issue': return '#ffba56';
+                                    case 'ERP Issue': return '#673AB7';
+                                    case 'Consumed': return '#00b2a2';
+                                    case 'Overuse': return '#c7368d';
+                                    default: return '#66bb6a';
+                                }
                             },
                         },
-                        color: ['#ebd01f', '#607D8B','#8D6E63','#C0CA33'],
-                         // Add animation properties
-                        animation: true, // Enable animation
-                        animationDuration: 1000, // Animation duration in milliseconds
-                        animationEasing: 'bounceOut', // Easing effect for the animation
-                        animationType: 'scale', // Animation type (scale, expansion)
-                        animationTypeUpdate: 'expansion', // Animation update type
-                    },
+                         // Animation properties
+                        animation: true,               // Enable animation
+                        animationDuration: 1500,       // Duration for initial load animation
+                        animationEasing: 'elasticOut', // Easing function for the animation
+                        animationDelay: (idx) => idx * 100, // Delay each bar animation by index for a staggered effect
+                    }
                 ],
             };
 
             chart.setOption(options);
         },
+        // pctPieChart() {
+        //     const pieChartContainer = this.$refs.percentagePieChart;
+        //     if (!pieChartContainer) {
+        //         console.error("Pie chart container is not available.");
+        //         return;
+        //     }
+        //     const chart = echarts.init(pieChartContainer);
+        //     const options = {
+        //         title: {
+        //             text: 'Cutting Percentage Chart',  // Chart title text
+        //             left: 'center',                 // Center the title
+        //             top: 10,                        // Position from the top
+        //             textStyle: {
+        //                 color: '#333',              // Title text color
+        //                 fontSize: 16,
+        //                 fontWeight: 'bold',
+        //             },
+        //         },
+        //         tooltip: {
+        //             trigger: 'item',
+        //             formatter: '{a} <br/>{b}: {c} <br />({d}%)',
+        //         },
+        //         legend: {
+        //             orient: 'horizontal',
+        //             left: 'center',
+        //             top: 40,
+        //             data: this.percentagePieChartData.map(item => item.name),
+        //         },
+        //         series: [
+        //             {
+        //                 name: 'Data',
+        //                 type: 'pie',
+        //                 radius: ['35%', '55%'],
+        //                 center: ['50%', '65%'],
+        //                 data: this.percentagePieChartData.map(item => ({
+        //                     value: item.value,
+        //                     name: item.name,
+        //                     formattedValue: this.numberFormat(item.value),
+        //                 })),
+        //                 label: {
+        //                     show: true,
+        //                     formatter: params => `${this.numberFormat(params.value)} (${params.percent}%)`,
+        //                     position: 'outside',
+        //                     color: '#000',
+        //                     fontWeight: 'bold',
+        //                     overflow: 'break',       // Allow the label to wrap to a new line if necessary
+        //                     align: 'center',         // Align text properly outside the chart
+        //                     padding: [5,8],
+        //                     fontSize: 10,
+        //                 },
+
+        //                 itemStyle: {
+        //                     emphasis: {
+        //                         shadowBlur: 10,
+        //                         shadowOffsetX: 0,
+        //                         shadowColor: 'rgba(0, 0, 0, 0.5)',
+        //                     },
+        //                 },
+        //                 color: ['#ebd01f', '#607D8B','#8D6E63','#C0CA33'],
+        //                  // Add animation properties
+        //                 animation: true, // Enable animation
+        //                 animationDuration: 1000, // Animation duration in milliseconds
+        //                 animationEasing: 'bounceOut', // Easing effect for the animation
+        //                 animationType: 'scale', // Animation type (scale, expansion)
+        //                 animationTypeUpdate: 'expansion', // Animation update type
+        //             },
+        //         ],
+        //     };
+
+        //     chart.setOption(options);
+        // },
         detailsModalData(title,type=null)
         {
             this.modal_title = title;
@@ -1087,6 +1162,10 @@ export default {
   }
   .card-counter.dark-green{
     background-color: #00b2a2;
+    color: #FFF;
+  }
+  .card-counter.deep-purple{
+    background-color: #673AB7;
     color: #FFF;
   }
   .card-counter.dark-yellow{

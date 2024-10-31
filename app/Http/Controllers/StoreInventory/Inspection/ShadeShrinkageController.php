@@ -37,7 +37,7 @@ class ShadeShrinkageController extends Controller
         })->toArray();
 
         $query = DB::table('mbm_store_inventory.cca_shade_shrinkage_files as f')
-                    ->select("f.name", "u.name as created_by", "f.challans", "f.hash", "f.articles", "f.colors", "f.unit_id", DB::raw("DATE_FORMAT(f.created_at, '%d %M %u %H:%i') as created_at"))
+                    ->select("f.id", "f.name", "u.name as created_by", "f.challans", "f.hash", "f.articles", "f.colors", "f.unit_id", DB::raw("DATE_FORMAT(f.created_at, '%d %M %u %H:%i') as created_at"))
                     ->leftJoin('users as u', 'u.id', 'f.created_by');
         
         if (request()->search) {
@@ -46,10 +46,16 @@ class ShadeShrinkageController extends Controller
 
         $query = $query->orderBy('f.id', 'desc');
 
+        $fileIds = $query->pluck('id')->toArray();
+
+        $rollInfos = DB::table('mbm_store_inventory.cca_shade_shrinkage_rolls')->whereIn('cca_shade_shrinkage_file_id', $fileIds)->get()->groupBy('cca_shade_shrinkage_file_id');
+
+        // dd($rollInfos);
+
         $paginator = new Paginator();
-        $results = $paginator->paginatewithCallback(request(), $query, url()->current(), function ($_data) {
+        $results = $paginator->paginatewithCallback(request(), $query, url()->current(), function ($_data) use ($rollInfos) {
             $clns = [];
-            $_data->pluck('challans')->unique()->map(function ($cln) use (&$clns) {
+            $_data->pluck('challans')->unique()->map(function ($cln) use (&$clns, $rollInfos) {
                 $clns = array_merge($clns, explode(',', $cln));
             });
             $gateIn = DB::table('mbm_store_inventory.gate_in')->select('id', 'challan_no')->whereIn('id', $clns)->get()->keyBy('id')->toArray();
@@ -58,8 +64,8 @@ class ShadeShrinkageController extends Controller
 
             $colors = material_color_by_id();
             
-            return $_data->map(function ($item) use ($gateIn, $articles, $colors) {
-
+            return $_data->map(function ($item) use ($gateIn, $articles, $colors, $rollInfos) {
+                $item->rolls = isset($rollInfos[$item->id]) ? implode(',', $rollInfos[$item->id]->pluck('roll_no')->toArray()) : '';
 
                 // $item->challans = explode(',', $item->challans);
                 // $item->articles = explode(',', $item->articles);
@@ -175,8 +181,15 @@ class ShadeShrinkageController extends Controller
      */
     public function saveAsFile(Request $request)
     {
+        DB::beginTransaction();
         try {
-            $data = $this->_excelDownload($request, true); // return data
+            $checkedRolls = collect($request->inspection_data)->filter(function ($_data) {
+                return $_data['checked'];
+            })->values()->pluck('roll_no')->unique()->toArray();
+            // save operation first
+            $savedRolls = $this->saveShadeShrinkage($request, 'array');
+
+            $data = $this->_excelDownload($request, true, $checkedRolls); // return data
 
             $path = Str::random(96);
             
@@ -200,9 +213,46 @@ class ShadeShrinkageController extends Controller
             ]);
 
             if ($insert) {
+                $inserts = [];
+                $lastInsertedRow = DB::table('mbm_store_inventory.cca_shade_shrinkage_files')->select('id')->where([
+                    'unit_id' => $request->unit_id,
+                    'name' => $filename,
+                    'file_path' => $path,
+                    'challans' => implode(',', $request->challan_id),
+                    'colors' => implode(',', $request->color_id),
+                    'articles' => implode(',', $request->article_id),
+                    'created_by' => auth()->user()->id,
+                    'created_at' => Carbon::now(),
+                ])->get()->first();
+
+                collect($checkedRolls)->map(function ($roll) use ($lastInsertedRow, &$inserts, $savedRolls) {
+                    if (!isset($savedRolls[$roll])) {
+                        throw new UserDisplayableException("Something went wrong!");
+                    }
+                    $inserts[] = [
+                        'cca_shade_shrinkage_file_id' => $lastInsertedRow->id,
+                        'roll_no' => $savedRolls[$roll]->roll_no,
+                        'order_id' => $savedRolls[$roll]->order_id,
+                        'clr_id' => $savedRolls[$roll]->aw_clr_id,
+                        'art_id' => $savedRolls[$roll]->art_id,
+                        'created_by' => auth()->user()->id,
+                        'created_at' => Carbon::now(),
+                    ];
+                });
+
+//                 INSERT INTO mbm_store_inventory.cca_shade_shrinkage_rolls
+// (id, cca_shade_shrinkage_file_id, roll_no, order_id, clr_id, art_id, created_by, created_at)
+// VALUES(0, 0, 0, NULL, NULL, NULL, 0, current_timestamp());
+
+                DB::table("mbm_store_inventory.cca_shade_shrinkage_rolls")->insert($inserts);
+
+                DB::commit();
+
                 return response()->json(['message' => 'The file has been saved!', 'downloadable' => route('shade-shirnkage-download',$hash)], 201);
             }
         } catch (Exception $exception) {
+            DB::rollBack();
+
             return response()->json(['type' => 'error', 'message' => $exception->getMessage()], 400);
         }
     }
@@ -394,13 +444,25 @@ class ShadeShrinkageController extends Controller
             $query = $query->whereIn('fcr.aw_clr_id', $referenceClrIds);
         }
 
+        if (isset($request->rolls)) {
+            $rolls = explode(',', $request->rolls);
+
+            $query = $query->whereIn('fcr.roll_no', $rolls);
+        }
+
         if (!is_null($arts) && count($arts) > 0) {
             $query = $query->whereIn('fcr.art_id', $arts);
         }
                                         
         $data['inspection_data'] = $query->orderBy('g.challan_no')
                                         ->orderBy('fcr.roll_no')
-                                        ->get();
+                                        ->get()->map(function ($_data) {
+                                            $_data->checked = false;
+
+                                            return $_data;
+                                        });
+
+                                        // dd($data['inspection_data']);
 
         if ($data['inspection_data']->count() == 0)
         {   
@@ -763,7 +825,7 @@ class ShadeShrinkageController extends Controller
         return view('store_inventory.inspection.fabric.shade_shrinkage_create', compact('data'));
     }
 
-    private function _excelDownload(Request $request, $saveStatus = false)
+    private function _excelDownload(Request $request, $saveStatus = false, $checkedRolls = [])
     {
         $data['type'] = 'error';
         try {
@@ -801,6 +863,10 @@ class ShadeShrinkageController extends Controller
                                             ->leftJoin('mr_article AS art', 'fcr.art_id', 'art.id')
                                             ->leftJoin('mr_order_entry as o', 'o.order_id', 'fcr.order_id')
                                             ->leftJoin('mr_style AS st', 'o.mr_style_stl_id', 'st.stl_id');
+
+            if (count($checkedRolls) > 0) {
+                $query = $query->whereIn('fcr.roll_no', $checkedRolls);
+            }
 
             if(count($gateIns) > 0) {
                 $query = $query->whereIn('g.id', $gateIns);
@@ -1021,7 +1087,7 @@ class ShadeShrinkageController extends Controller
             return abort(403, $e->getMessage());
         }
     }
-    public function saveShadeShrinkage(Request $request)
+    public function saveShadeShrinkage(Request $request, $response = 'http')
     {
         DB::beginTransaction();
         try{
@@ -1095,7 +1161,14 @@ class ShadeShrinkageController extends Controller
 
             DB::commit();
 
-            return response()->json(['message' => 'Shade shrinkage data has been updated', 'type' => 'success'], 200);
+            if ($response == 'array') {
+                return DB::table('mbm_store_inventory.fabric_color_rolls')->select('roll_no', 'order_id', 'aw_clr_id', 'art_id')->whereIn('roll_no', $rolls)->get()->keyBy('roll_no')->toArray();
+            }
+
+            if ($response == 'http') {
+                return response()->json(['message' => 'Shade shrinkage data has been updated', 'type' => 'success'], 200);
+            }
+            
         } catch (Exception $exception) {
             DB::rollBack();
 
@@ -1163,7 +1236,7 @@ class ShadeShrinkageController extends Controller
         })
         ->select('gi.id as gi_id', 'gi.challan_no','gi.inv_no', 'gi.package', 'gi.mr_supplier_id', 'gi.total_receive_qty', 'gi.total_roll_qty', DB::raw("CONCAT_WS(', package#', gi.challan_no, gi.package) as challan_key"), 'gi.shrinkage_sheet', 'gi.mr_buyer_b_id as b_id')
             ->orderBy('gi.id', 'desc');
-        $challans = $query->take(20)->get();
+        $challans = $query->get();
         
         $challanIds = collect($challans)->pluck('gi_id')->unique();
 
@@ -1197,6 +1270,7 @@ class ShadeShrinkageController extends Controller
                 })->values();
 
         }
+        
         return response()->json($challans);
     }
 

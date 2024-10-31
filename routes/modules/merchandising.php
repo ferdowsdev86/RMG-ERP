@@ -660,7 +660,7 @@ Route::get('merch/setup/size_edit/{sz_id}', 'Merch\Setup\MaterialController@size
 Route::post('merch/setup/size_update', 'Merch\Setup\MaterialController@sizeUpdate');
 Route::get('merch/setup/size_code', 'Merch\Setup\MaterialController@sizeCode');
 Route::get('merch/setup/colors', 'Merch\Setup\MaterialController@index');
-Route::get('merch/setup/colors-data', 'Merch\Setup\MaterialController@colorData')
+Route::get('merch/setup/colors-data', 'Merch\Setup\MaterialController@colorData');
 
 
 //Article & Dimension Booking

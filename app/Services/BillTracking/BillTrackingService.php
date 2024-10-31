@@ -20,6 +20,7 @@ use App\Models\Commercial\Setup\ShippingCompany;
 use App\Models\PmsModels\Accounts\ChequeBookPage;
 use App\Models\PmsModels\Accounts\ChequeRegister;
 use App\Models\PmsModels\Accounts\EntryItem;
+use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\Models\PmsModels\SupplierLedgers;
 
 class BillTrackingService
@@ -88,6 +89,18 @@ class BillTrackingService
             $tax_acc_id  = $default_coa['tax_payable'];
             $iouData = [];
             $total_aj_amount = 0;
+
+            $cash_ledgers = get_cash_ledgers();
+            if($cash_ledger == ''){
+                foreach($cash_ledgers as $cash_ledger_ftc){
+                    $coas = $cash_ledger_ftc->coas;
+                    foreach($coas as $coa_ftc){
+                        if(auth()->user()->employee->as_unit_id == $coa_ftc->unit_id){
+                            $cash_ledger = $coa_ftc->id;
+                        }
+                    }
+                }
+            }            
 
             if($billReceive->payment_method == 1)
             {
@@ -562,12 +575,11 @@ class BillTrackingService
                         'subject_type' => 'Bill Settlement',
                     ];
 
-                    $item_data = [];
-
+                    $item_data = [];                    
                     array_push($item_data, [
                         'cost_centre_id' => $cost_center ? $cost_center->id : null,
                         'chart_of_account_id' => $debit_acc_id,
-                        'debit' => $bill_amount,
+                        'debit' => $billReceive->payment_method == 3 ? $billReceive->amount : ($billReceive->payable_amount + $billReceive->cheque_amount),
                         'credit' => 0,
                         'narration' => $supplier['supplier_name']." ".$billReceive->bill->bill_type." bill settlement :: [Invoice No. ".$billReceive->invoice_no."]",
                         'type' => 'Bill Settlement',
@@ -585,16 +597,6 @@ class BillTrackingService
                                 'type' => 'Bill Settlement',
                                 'source' => $billReceive->id,
                             ]);
-                        } else {
-                            // array_push($item_data, [
-                            //     'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                            //     'chart_of_account_id' =>  $credit_acc_id,
-                            //     'debit' => 0,
-                            //     'credit' => $bill_amount - $billReceive->payable_amount,
-                            //     'narration' => $bill_rcv_credit_account,
-                            //     'type' => 'Bill Settlement',
-                            //     'source' => $billReceive->id,
-                            // ]);
                         }
                         
                         array_push($item_data, [
@@ -783,8 +785,6 @@ class BillTrackingService
 
                     }
                     BillReceive::find($billReceive->id)->update(['coa_id'=>$credit_acc_id]);
-
-
                     if($journal['success'] == true)
                     {
                         $data['status'] = true;

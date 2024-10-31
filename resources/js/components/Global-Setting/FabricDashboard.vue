@@ -202,7 +202,7 @@
                                         <div class="card-counter dark-blue">
                                             <i class="fa fa-check-square-o"></i>
                                             <span class="count-numbers">{{ numberFormat(cut_summary_data?.booking_required_qty,0) }} Yrd</span>
-                                            <span class="count-name">Fabric Required</span>
+                                            <span class="count-name">Fabric Required<br><small>As per bulk cons Cutting Archive</small></span>
                                         </div>
                                     </div>
                                     <div class="col-md-2 py-2">

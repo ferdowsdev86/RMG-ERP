@@ -248,12 +248,102 @@
                                                         label="key"
                                                         :reduce="(type) => parseInt(type.value)"
                                                     ></v-select>
+                                                    <label for="">Ownership</label>
+                                                    <small v-if="errors.type" class="text-danger">{{ errors.type[0] }}</small>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-group has-float-label has-required pl-0"
+                                                    style="margin-bottom: 0px;">
+                                                    <v-select
+                                                        v-model="fields.vehicle_type"
+                                                        background-color="white"
+                                                        :options="vehicleTypes"
+                                                        label="key"
+                                                        :reduce="(type) => parseInt(type.value)"
+                                                    ></v-select>
                                                     <label for="">Vehicle Type</label>
+                                                    <small v-if="errors.type" class="text-danger">{{ errors.type[0] }}</small>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-group has-float-label has-required pl-0"
+                                                    style="margin-bottom: 0px;">
+                                                    <v-select
+                                                        v-model="fields.fuel_type"
+                                                        background-color="white"
+                                                        :options="fuelTypes"
+                                                        label="key"
+                                                        :reduce="(type) => parseInt(type.value)"
+                                                    ></v-select>
+                                                    <label for="">Fuel Type</label>
+                                                    <small v-if="errors.type" class="text-danger">{{ errors.type[0] }}</small>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-6">
+                                                <div class="form-group has-float-label has-required pl-0"
+                                                    style="margin-bottom: 0px;">
+                                                    <!-- <v-select
+                                                        v-model="fields.used_by"
+                                                        background-color="white"
+                                                        :options="types"
+                                                        label="key"
+                                                        :reduce="(type) => parseInt(type.value)"
+                                                    ></v-select>
+                                                    <label for="">Used By</label>
+                                                    <small v-if="errors.type" class="text-danger">{{ errors.type[0] }}</small> -->
+
+                                                    <v-select v-model="fields.used_by" :filterable="false" :options="users" label="label"
+                                                        :reduce="(item) =>item.value" id="used_by" @search="onUserSearch" placeholder="Search User...">
+                                                        <template slot="no-options">
+                                                            Type to search User ...
+                                                        </template>
+                                                    </v-select>
+                                                    <label for="used_by">Used By</label>
                                                     <small v-if="errors.type" class="text-danger">{{ errors.type[0] }}</small>
                                                 </div>
                                             </div>
                                             <div class="col-md-6 col-sm-4">
                                                 <div class="form-group has-required has-float-label">
+                                                    <input type="text" class="form-control" id="driver_name" v-model="fields.rent_amount">
+                                                    <label for="driver_name">Rent Amount</label>
+                                                    <small v-if="errors.driver_name" class="text-danger">{{ errors.driver_name[0] }}</small>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-6">
+                                                <div class="form-group has-float-label has-required pl-0"
+                                                    style="margin-bottom: 0px;">
+                                                    <v-select
+                                                        v-model="fields.unit_id"
+                                                        @input="getLocationByUnit"
+                                                        background-color="white"
+                                                        :options="units"
+                                                        label="key"
+                                                        :reduce="(type) => parseInt(type.value)"
+                                                    ></v-select>
+                                                    <label for="">Unit</label>
+                                                    <small v-if="errors.type" class="text-danger">{{ errors.type[0] }}</small>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-6">
+                                                <div class="form-group has-float-label pl-0"
+                                                    style="margin-bottom: 0px;">
+                                                    <v-select
+                                                        v-model="fields.location_id"
+                                                        background-color="white"
+                                                        :options="locations"
+                                                        label="key"
+                                                        :reduce="(type) => parseInt(type.value)"
+                                                    ></v-select>
+                                                    <label for="">Location</label>
+                                                    <small v-if="errors.type" class="text-danger">{{ errors.type[0] }}</small>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6 col-sm-4">
+                                                <div class="form-group has-float-label">
                                                     <input type="text" class="form-control" id="driver_name" v-model="fields.driver_name">
                                                     <label for="driver_name">Driver Name</label>
                                                     <small v-if="errors.driver_name" class="text-danger">{{ errors.driver_name[0] }}</small>
@@ -330,6 +420,25 @@ export default {
             viewData:[],
             errors:{},
             types:[{key:'Own',value:1},{key:'Rent',value:2}],
+            vehicleTypes: [{key: 'Private Car', value: 1}, {key: 'Pick-up', value: 2}, {key: 'Covered-van', value: 3}],
+            fuelTypes: [{key: 'Octane', value: 1}, {key: 'Diesel', value: 2}, {key: 'LPG', value: 3}, {key: 'CNG', value: 4}],
+            units: [
+                {key: 'MBM', value: 1},
+                {key: 'CEIL', value: 2},
+                {key: 'AQL', value: 3},
+                {key: 'MFW', value: 4},
+                {key: 'MBM-2', value: 5},
+                {key: 'CEW-1', value: 8},
+                {key: 'FCL-1', value: 9},
+                {key: 'FCL-2', value: 10},
+                {key: 'GSL', value: 16},
+                {key: 'CEW-2', value: 17},
+                {key: 'SDF', value: 18},
+                {key: 'MCON', value: 19},
+                {key: 'MTL', value: 20}
+            ],
+            locations: [],
+            users: [],
             editIndex:'',
             delayTimeout:null,
             top: "0px",
@@ -376,9 +485,49 @@ export default {
                         textAlign:'center'
                     },
                     {
-                        title: "Vehicle Type",
+                        title: "Ownership",
                         type: "text",
                         key: "type",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'left'
+                    },
+                    {
+                        title: "Vehicle Type",
+                        type: "text",
+                        key: "vehicleType",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'left'
+                    },
+                    {
+                        title: "Fuel Type",
+                        type: "text",
+                        key: "fuelType",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'left'
+                    },
+                    {
+                        title: "Used By",
+                        type: "text",
+                        key: "usedBy",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'left'
+                    },
+                    {
+                        title: "Unit",
+                        type: "text",
+                        key: "unit",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'left'
+                    },
+                    {
+                        title: "Location",
+                        type: "text",
+                        key: "location",
                         isVisible: true,
                         orderable: true,
                         textAlign:'left'
@@ -448,6 +597,58 @@ export default {
     },
 
     methods: {
+        onUserSearch(search, loading) {
+            if (search.length && search.length > 3) {
+                clearTimeout(this.delayTimeout);
+                this.delayTimeout = setTimeout(() => {
+                    loading(true);
+                    this.challan_list = [];
+                    axios.get(`/transport/vehicle/get-users?search_text=${search}`)
+                        .then((response) => {
+                            this.users = response.data;
+                        })
+                        .catch((error) => {
+                            console.log(error);
+                            this.errors = true;
+                        })
+                        .finally(() => {
+                            loading(false);
+                        });
+                }, 1000);
+            }
+        },
+        async getLocationByUnit() {
+            await axios.get(`/transport/vehicle/get-locations-by-unit?unit_id=${this.fields.unit_id}`)
+                        .then(response => {
+                            this.locations = response.data
+                        })
+                        .catch(error => {
+                            if (error.response && error.response.status == 400) {
+                                if (error.response.data.message != undefined) {
+                                    $.notify(error.response.data.message, 'error');
+                                } else {
+                                    $.notify('Something went wrong! Please contact with ERP Team.', 'error');
+                                }
+                            }
+                            if (error.response && error.response.status === 401) {
+                                $.notify("Your session has expired! Redirecting to login in 3 sec.", "error");
+                                setTimeout(function () {
+                                    window.location.href = uri;
+                                }, 3000);
+                            }
+                            if (error.response && error.response.status == 419) {
+                                $.notify("Reloading in 3 sec.", "error");
+                                setTimeout(function () {
+                                    window.location.reload();
+                                }, 3000);
+                            }
+                            if (error.response && error.response.status == 500) {
+                                $.notify(error.response.data.message, 'error');
+                            }
+
+                            return Promise.reject(error);
+                        })
+        },
         //Start::DataTable
         async getListData(url) {
             this.options.loader = true;
@@ -547,6 +748,12 @@ export default {
                 type:'',
                 supplier_id:'',
                 payable_account_id:'',
+                vehicle_type: '',
+                fuel_type: '',
+                used_by: '',
+                rent_amount: '',
+                unit_id: '',
+                location_id: ''
             };
 
             this.dialog = true;
@@ -554,15 +761,58 @@ export default {
             this.modalTitle = `Vehicle Entry`;
             this.editIndex = '';
         },
-        editItem(data){
+        editItem(data) {
             this.viewData = {};
             this.fields = {...data};
+
             this.fields.type = this.fields.type ? parseInt(this.fields.type) : '';
+            this.fields.vehicle_type = this.fields.vehicle_type ? parseInt(this.fields.vehicle_type) : '';
+            this.fields.fuel_type = this.fields.fuel_type ? parseInt(this.fields.fuel_type) : '';
+            this.fields.unit_id = this.fields.unit_id ? parseInt(this.fields.unit_id) : '';
             this.fields.supplier_id = this.fields.supplier_id ? parseInt(this.fields.supplier_id) : '';
             this.fields.payable_account_id = this.fields.payable_account_id ? parseInt(this.fields.payable_account_id) : '';
-            this.dialog = true;
-            this.modalType = 'Edit';
-            this.modalTitle = `${data.vehicle_no} - Edit`;
+
+            axios.get(`/transport/vehicle/get-user-n-location?id=${data.id}`)
+                .then(response => {
+                    this.users = response.data.users
+                    this.fields.used_by = this.fields.used_by ? parseInt(this.fields.used_by) : '';
+
+                    this.locations = response.data.locations
+                    this.fields.location_id = this.fields.location_id ? parseInt(this.fields.location_id) : '';
+
+                    this.dialog = true;
+                    this.modalType = 'Edit';
+                    this.modalTitle = `${data.vehicle_no} - Edit`;
+                })
+                .catch(error => {
+                    if (error.response && error.response.status == 400) {
+                        if (error.response.data.message != undefined) {
+                            $.notify(error.response.data.message, 'error');
+                        } else {
+                            $.notify('Something went wrong! Please contact with ERP Team.', 'error');
+                        }
+                    }
+                    if (error.response && error.response.status === 401) {
+                        $.notify("Your session has expired! Redirecting to login in 3 sec.", "error");
+                        setTimeout(function () {
+                            window.location.href = uri;
+                        }, 3000);
+                    }
+                    if (error.response && error.response.status == 419) {
+                        $.notify("Reloading in 3 sec.", "error");
+                        setTimeout(function () {
+                            window.location.reload();
+                        }, 3000);
+                    }
+                    if (error.response && error.response.status == 500) {
+                        $.notify(error.response.data.message, 'error');
+                    }
+
+                    return Promise.reject(error);
+                })
+            // this.dialog = true;
+            // this.modalType = 'Edit';
+            // this.modalTitle = `${data.vehicle_no} - Edit`;
         },
         viewItem(data){
             this.viewData = {...data};

@@ -24,7 +24,13 @@ class TransportVehicleRequest extends CustomFormRequest
             })],
             'type' => 'required',
             'supplier_id' => 'required',
-            'payable_account_id' => 'required'
+            'payable_account_id' => 'required',
+            'vehicle_type' => 'required',
+            'fuel_type' => 'required',
+            'used_by' => 'required',
+            'unit_id' => 'nullable',
+            'location_id' => 'nullable',
+            'rent_amount' => 'nullable'
         ];
 
         if(request()->id)

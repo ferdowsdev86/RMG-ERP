@@ -568,6 +568,12 @@
                         </li>
                     @endif
 
+                    @if(auth()->user()->canany(['Item Manage', 'Item List', 'Color Manage', 'Color List']) || $user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'setup' && $segment3=='item') active @endif">
+                            <a href="{{ url('merch/setup/colors') }}"><i class="las la-folder-plus"></i>Materials Color</a>
+                        </li>
+                    @endif
+
                     @if(auth()->user()->canany(['Article Manage', 'Article List']) || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'setup' && $segment3=='article') active @endif">
                             <a href="{{ url('merch/setup/article') }}"><i class="las la-folder-plus"></i> Article </a>

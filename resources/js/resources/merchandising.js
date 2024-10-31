@@ -47,6 +47,7 @@ Vue.component('thread_tex_consumption', require('./../components/Merch/setup/Thr
 Vue.component('mr-country-setup', require('./../components/Merch/setup/Country.vue').default);
 Vue.component('brand-setup', require('./../components/Merch/setup/Brand.vue').default);
 Vue.component('buyer_wise_supplier', require('./../components/Merch/setup/BuyerWiseSupplier.vue').default);
+Vue.component('colors', require('./../components/Merch/setup/Colors.vue').default);
 
 // tracking
 Vue.component('ord-tracking-create', require('./../components/Merch/tracking/Create.vue').default);

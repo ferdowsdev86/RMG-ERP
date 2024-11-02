@@ -187,7 +187,7 @@
                                                 <optgroup label="[{{ $cash_ledger->code }}] {{ $cash_ledger->name }}">
                                                     @php $coas = json_decode($cash_ledger->coas); @endphp
                                                     @foreach($coas as $coa)
-                                                    <option value="{{ $coa->id }}">[{{ $coa->code }}] {{ $coa->name }}</option>
+                                                    <option value="{{ $coa->id }}" @if($cash_ledger->unit_id == $coa->unit_id) selected @endif>[{{ $coa->code }}] {{ $coa->name }}</option>
                                                     @endforeach
                                                 </optgroup>
                                                 @endforeach

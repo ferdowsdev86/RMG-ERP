@@ -130,18 +130,31 @@ class SupplierPaymentService
             {
                 $data['message'] = 'Bill Unit can\'t be different!';
             }else{
+                $cash_ledgers = get_cash_ledgers();
+                $cash_ledger = $request->cash_ledger;
+                if($cash_ledger == ''){
+                    foreach($cash_ledgers as $cash_ledger_ftc){
+                        $coas = $cash_ledger_ftc->coas;
+                        foreach($coas as $coa_ftc){
+                            if(auth()->user()->employee->as_unit_id == $coa_ftc->unit_id){
+                                $cash_ledger = $coa_ftc->id;
+                            }
+                        }
+                    }
+                }
+
                 // $bill_type= collect($request->bills)->pluck('bill_type')->unique()->filter()->values()[0]['bill_type'];
                 $bill_type = $request->bill_type;
                 $accountDefaultSettings = accountDefaultSettings();
                 $supplier = Suppliers::find($request->supplier_id);
                 $cost_center_id = collect($request->bills)->first()['cost_center_id'];
                 if($request->payment_type == 'Cash'){
-                    $credit_account = $request->cash_ledger; //$accountDefaultSettings['cash_in_hand_account'];
+                    $credit_account = $cash_ledger; //$accountDefaultSettings['cash_in_hand_account'];
                 }elseif($request->payment_type == 'Cheque'){
                     $bankAccount = BankAccount::find($request->bank_account_id);
                     $credit_account = $bankAccount->chart_of_account_id ? $bankAccount->chart_of_account_id : $accountDefaultSettings['bank_account'];
                 }elseif ($request->payment_type == 'Cash & Cheque') {
-                    $cash_account = $request->cash_ledger; //$accountDefaultSettings['cash_in_hand_account'];
+                    $cash_account = $cash_ledger; //$accountDefaultSettings['cash_in_hand_account'];
                     $bankAccount = BankAccount::find($request->bank_account_id);
                     $bank_account = $bankAccount->chart_of_account_id ? $bankAccount->chart_of_account_id : $accountDefaultSettings['bank_account'];
                 }

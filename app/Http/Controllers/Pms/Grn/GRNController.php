@@ -537,7 +537,7 @@ class GRNController extends Controller
             }
 
             $gprefix='GRN-'.date('y', strtotime(date('Y-m-d'))).'-'.explode('-',$refNo)[3].'-';
-            $grnReferenceNo=uniqueCode(16,$gprefix,'pms.goods_received_notes','id');
+            $grnReferenceNo=uniqueCode(20,$gprefix,'pms.goods_received_notes','id');
             if(isset($request->product_id[0])){
                 foreach ($request->product_id as $key=>$productId){
                     if ($request->qty[$productId]!=0) {

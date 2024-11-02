@@ -1,8 +1,9 @@
 @php $global_balance = 0; @endphp
 <table class="table table-bordered" id="export_data_excel">
     <tr>
-        <td colspan="8" class="text-center">
+        <td colspan="8">
             <h3 class="font-weight-bold">Date: {{ date("M d, Y", strtotime($from)) }} to {{ date("M d, Y", strtotime($to)) }}</h3>
+            <!-- <a href="javascript:" onclick="print();">Print</a> -->
         </td>
     </tr>
     <tr class="text-center">
@@ -25,7 +26,7 @@
     @foreach($g_entries as $g_entry)
     @if($g_entry->entry_count > 0)
     <tr class="bg-aliceblue">
-        <td colspan="9">
+        <td colspan="8">
             <h4 class="py-2 font-weight-bold">
                 {{ $g_entry->cash_ledger }}
             </h4>

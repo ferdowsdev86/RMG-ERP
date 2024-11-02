@@ -49,12 +49,12 @@
                                 </optgroup>
                                 @endforeach
                             </select>
-                            <label for="cash_point_ledger" class="custom-input-label"><strong>Cash Point</strong></label>
+                            <label for="cash_point_ledger" class="custom-input-label"><strong>Unit Name</strong></label>
                         </div>
 
-                        @if(auth()->user()->canany(['Cash Point Ledger']))
+                        @if(!auth()->user()->hasRole('Cashier'))
                         <div class="col-md-3">
-                            <select name="employee_id" class="form-control rounded select2" id="employee_id" data-placeholder="Select Employee">
+                            <select name="employee_id" class="form-control" id="employee_id">
                                 <option value="">Select</option>
                                 @foreach($cashiers as $cashier)
                                 <option value="{{ $cashier->id }}">{{ $cashier->name }}</option>

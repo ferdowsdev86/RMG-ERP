@@ -51,6 +51,19 @@
                             </select>
                             <label for="cash_point_ledger" class="custom-input-label"><strong>Cash Point</strong></label>
                         </div>
+
+                        @if(auth()->user()->canany(['Cash Point Ledger']))
+                        <div class="col-md-3">
+                            <select name="employee_id" class="form-control rounded select2" id="employee_id" data-placeholder="Select Employee">
+                                <option value="">Select</option>
+                                @foreach($cashiers as $cashier)
+                                <option value="{{ $cashier->id }}">{{ $cashier->name }}</option>
+                                @endforeach
+                            </select>
+                            <label for="employee_id" class="custom-input-label"><strong>Employee</strong></label>
+                        </div>
+                        @endif
+
                         <div class="col-md-2">
                             <div class="form-group">
                                 <input type="date" name="from" id="from" value="{{ $from }}" class="form-control">

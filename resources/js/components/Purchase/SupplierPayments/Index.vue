@@ -534,12 +534,12 @@ export default {
                 flag = true;
                 $.notify('Please checked at least one bill!','error');
             }
-            if(this.fields.payment_type && this.fields.payment_type !== 'Cheque'){
-                if(!this.fields.cash_ledger){
-                    flag = true;
-                    $.notify('Please Select Cash Ledger','error');    
-                }                
-            }
+            // if(this.fields.payment_type && this.fields.payment_type !== 'Cheque'){
+            //     if(!this.fields.cash_ledger){
+            //         flag = true;
+            //         $.notify('Please Select Cash Ledger','error');    
+            //     }                
+            // }
             if(!flag)
             {
                 this.btnDisable = true;

@@ -607,7 +607,7 @@ class GateIn2InventoryController extends Controller
                             ->leftJoin('mbm_store_inventory.gate_in_details as gid', "gid.id", "f.gi_child_id")
                             ->leftJoin('mr_style as s', 's.stl_id', 'f.stl_id')
                             ->leftJoin('mr_cat_item as i', 'i.id', 'gid.mr_cat_item_id')
-                            ->leftJoin('mr_article as a', 'a.id', 'gid.art_id')
+                            ->leftJoin('mr_article as a', 'a.id', 'f.art_id')
                             ->leftJoin('cm_pi_details as pid', "pid.id", "gid.cm_pi_details_id")
                             ->leftJoin('cm_pi_master as pi', "pi.id", "pid.pi_id")
                             ->leftJoin('mbm_store_inventory.st_inventory as inv', "inv.roll", "f.roll_no")

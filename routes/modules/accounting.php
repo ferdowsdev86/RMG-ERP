@@ -97,6 +97,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('trial-balance-with-balance','Myaccounting\TrialBalanceController@onlyWithClosingBalance');//->middleware('permission:trial-balance-with-balance|trial-balance-print|trial-balance-pdf|trial-balance-excel');
 
     Route::resource('ledger-statement','Myaccounting\LedgerStatementController');//->middleware('permission:ledger-statement|ledger-statement-print|ledger-statement-pdf|ledger-statement-excel');
+    Route::get('cash-point-employee-ledger','Myaccounting\LedgerStatementController@cashPointEmployeeLedger');//->middleware('permission:ledger-statement|ledger-statement-print|ledger-statement-pdf|ledger-statement-excel');
     Route::get('get-ledgers-by-search','Myaccounting\LedgerStatementController@search');
     Route::post('get-cost-centers','Myaccounting\LedgerStatementController@get_cost_centers');
 
@@ -130,6 +131,10 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     //disposal
     Route::resource('fixed-asset-disposal','Myaccounting\FixedAssets\FixedAssetDisposalController');//->middleware('permission:fixed-asset-disposal');
     Route::resource('disposed-fixed-assets','Myaccounting\FixedAssets\DisposedFixedAssetsController');//->middleware('permission:fixed-asset-disposal-history');
+    Route::get('item-disposal', 'Myaccounting\FixedAssets\DisposalController@itemDisposals');
+    Route::post('item-disposal', 'Myaccounting\FixedAssets\DisposalController@itemDisposalStore');
+    Route::post('item-disposal/journal', 'Myaccounting\FixedAssets\DisposalController@itemDisposalJournal');
+    Route::get('disposed-items', 'Myaccounting\FixedAssets\DisposalController@disposedItems');
     //disposal
 
 
@@ -280,6 +285,13 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::post('product-coa-list','Myaccounting\ProductCOAController@productList');
     Route::post('product-coa-update','Myaccounting\ProductCOAController@update');
 
-
+    Route::get('grn-list','Myaccounting\CWIPGRNController@index');
+    Route::get('grn-list-data','Myaccounting\CWIPGRNController@dataTable');
+    Route::post('cwip-to-asset-booking','Myaccounting\CWIPGRNController@store');
+    Route::get('cost-center-list','Myaccounting\CWIPGRNController@costCenterList');
+    Route::get('department-list','Myaccounting\CWIPGRNController@departmentList');
+    Route::get('employee-list','Myaccounting\CWIPGRNController@employeeList');
+    Route::get('line-list','Myaccounting\CWIPGRNController@lines');
+    Route::get('asset-ledger-list','Myaccounting\CWIPGRNController@assetLedgers');
 });
 Route::get('all-supplier-list', 'Myaccounting\VatTaxPaymentController@supplierList');

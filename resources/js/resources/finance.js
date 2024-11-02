@@ -14,3 +14,4 @@ Vue.component('service-bill-adjustment', require('./../components/Finance/Servic
 Vue.component('vat-tax-payment', require('./../components/Finance/VatTax/Index.vue').default);
 Vue.component('product-coa-setup', require('./../components/Finance/ProductCOA/Index.vue').default);
 Vue.component('monthly-budget-report', require('./../components/Finance/MonthlyBudgetReport/Index.vue').default);
+Vue.component('cwip-grn-list', require('./../components/Finance/CWIPGrn/Index.vue').default);

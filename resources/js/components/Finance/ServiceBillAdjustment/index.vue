@@ -1497,9 +1497,10 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     } else if((this.fieldsConfirm.payment_method === 2 || this.fieldsConfirm.payment_method === 4) && !this.fieldsConfirm.bank_id) {
                         flag = true;
                         $.notify('Please select bank','error');
-                    } else if((this.fieldsConfirm.payment_method === 1 || this.fieldsConfirm.payment_method === 4) && !this.fieldsConfirm.cash_ledger){
+                    }
+                    else if((this.fieldsConfirm.payment_method === 1 || this.fieldsConfirm.payment_method === 4) && (this.fieldsConfirm.payable_amount == 0 || this.fieldsConfirm.payable_amount == '')){
                         flag = true;
-                        $.notify('Please select Cash Ledger','error');
+                        $.notify('Please input cash amount','error');
                     }
 
                     if(this.ledger_selection && !this.fieldsConfirm.coa_id) {

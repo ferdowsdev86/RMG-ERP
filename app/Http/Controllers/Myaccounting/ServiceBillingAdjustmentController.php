@@ -333,6 +333,7 @@ class ServiceBillingAdjustmentController extends BaseController{
                             $billReceive->cheque_amount = $request->cheque_amount ? $request->cheque_amount : 0;
                             $billReceive->receivable_amount = $request->receivable_amount > 0 ? $request->receivable_amount : 0;
                             $billReceive->total_iou_amount = $request->total_iou_amount > 0 ? $request->total_iou_amount : 0;
+                            $billReceive->total_paid = $billReceive->total_paid + $request->payable_amount + $request->cheque_amount + $request->receivable_amount + ($request->payment_method == 3 ? $billReceive->amount : 0);
                             $comment = 'Fiance Settlement Done';
                             $nextProcess = null;
                         }

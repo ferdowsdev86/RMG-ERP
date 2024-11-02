@@ -193,12 +193,12 @@ class TestController extends Controller
 
     public function makeHoliday()
     {
-        $first_day = date('Y-10-31');
+        $first_day = date('Y-11-30');
         $year = date('Y', strtotime($first_day));
         $yearMonth = date('Y/m', strtotime($first_day));
         
         $month = date('m', strtotime($first_day));
-        $day_count = 31;
+        $day_count = 30;
         $date_by_day = [];
         for ($i = 21; $i <= $day_count; $i++) {
             $date = $yearMonth.'/'.$i;

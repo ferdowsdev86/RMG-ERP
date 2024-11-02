@@ -1215,7 +1215,7 @@ methods: {
             }else if(!this.fields.noop)
             {
                 $.notify('The number of operation is required!','error');
-            }else if(!this.fields.line_no)
+            }else if(!this.fields.line_id)
             {
                 $.notify('The line no is required!','error');
             }else{
@@ -1349,7 +1349,7 @@ methods: {
             }else if(!this.fields.noop)
             {
                 $.notify('The number of operation is required!','error');
-            }else if(!this.fields.line_no)
+            }else if(!this.fields.line_id)
             {
                 $.notify('The line no is required!','error');
             }else{

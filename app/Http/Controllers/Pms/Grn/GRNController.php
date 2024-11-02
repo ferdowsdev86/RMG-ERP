@@ -523,7 +523,8 @@ class GRNController extends Controller
         DB::beginTransaction();
         try{
             $prefix = $request->prefix;
-            $refNo = uniqueCode(20,$prefix,'pms.goods_received_notes','id');
+
+            $refNo = uniqueCode(23,$prefix,'pms.goods_received_notes','id');
 
             if(GoodsReceivedNote::where('reference_no',$refNo)->exists())
             {

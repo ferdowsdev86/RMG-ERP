@@ -311,7 +311,7 @@ class LaysheetController extends Controller
         $inventory_rolls = DB::table('mbm_store_inventory.st_issue as s')
         ->join('mbm_store_inventory.st_issue_roll as sr', function ($join) {
             $join->on('s.id', '=', 'sr.issue_id')
-                ->whereRaw('sr.issue_id = (SELECT MAX(issue_id) FROM mbm_store_inventory.st_issue_roll WHERE roll_no = sr.roll_no AND sr.laysheet_status <> 1)');
+                ->whereRaw('sr.issue_id = (SELECT MAX(issue_id) FROM mbm_store_inventory.st_issue_roll WHERE roll_no = sr.roll_no)');
         })
         ->join('mbm_store_inventory.st_inventory as si', 'sr.roll_no', '=', 'si.roll')
         ->join('mbm_store_inventory.fabric_color_rolls as f', 'si.roll', '=', 'f.roll_no')

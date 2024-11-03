@@ -196,6 +196,36 @@
                                 </table>
                             </div>
                             <div class="col-5">
+                                <div class="panel border-1 p-1 m-0 mb-1">
+                                    <div class="panel-heading p-1"><b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="pi_ord_clr_expand = !pi_ord_clr_expand" :class="pi_ord_clr_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>PI Order Color Allocation</b></div>
+                                    <div class="panel-body p-0" v-if="pi_ord_clr_expand">
+                                        <table class="table table-bordered table-sm mb-0" id="app-table" >
+                                            <thead>
+                                                <tr>
+                                                    <th>Style</th>
+                                                    <th>Order</th>
+                                                    <th>Group Qty</th>
+                                                    <th>Color Name</th>
+                                                    <th>Total Roll</th>
+                                                    <th>Total Yds</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <template v-for="sum_clr in pi_order_clr_info">
+                                                    <tr>
+                                                        <td class="vertical-align">{{ sum_clr.stl_no }}</td>
+                                                        <td class="vertical-align">{{ sum_clr.order_code }}</td>
+                                                        
+                                                        <td class="vertical-align">{{ sum_clr.order_qty }}</td>
+                                                        <td class="vertical-align">{{ sum_clr.clr_name }}</td>
+                                                        <td class="vertical-align">{{ sum_clr.roll }}</td>
+                                                        <td class="vertical-align">{{ sum_clr.yds }}</td>
+                                                    </tr>
+                                                </template>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
                                 <table class="table table-bordered table-sm" id="app-table" >
                                     <tr>
                                         <th>SG#</th>
@@ -535,6 +565,7 @@
                 pi_expand: false,
                 ord_expand: false,
                 ord_clr_expand: false,
+                pi_ord_clr_expand: false,
                 summary_expand: false,
                 filter_expand: false,
                 isCheckAll: false,
@@ -569,6 +600,7 @@
                 pi_info:[],
                 order_clr_list:[],
                 order_clr_info:[],
+                pi_order_clr_info:[],
                 rolls: [],
                 roll_ids: [],
                 styleFromPi: [],
@@ -730,6 +762,7 @@
                             this.shrinkage_sheet = response.data.shrinkage_sheet;
                             this.pi_info = response.data.pi_info;
                             this.order_clr_info = response.data.order_clr_info;
+                            this.pi_order_clr_info = response.data.pi_order_clr_info;
                             this.result = JSON.parse(JSON.stringify(this.base_result));
                             this.onChangeSearch();
                             this.itemLoading = false;

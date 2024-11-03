@@ -592,7 +592,7 @@ class RollUpdateController extends Controller
 
             // Remove trailing commas from $giInIds and retrieve rolls
             $rolls = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
-                ->select('fcr.id as fab_id', 'fcr.unit_id', 'fcr.gi_id as gate_in_id', 'fcr.gi_details_id', 'fcr.inspection_result_id as inspection_id', 'fcr.sup_roll_no', 'fcr.roll_no', 'fcr.shrinkage_group', 'fcr.shade', 'fcr.remarks', 'fcr.aw_clr_id', 'fcr.aw_clr_name', 'fcr.aw_clr_addt_name', 'fcr.inv_width', 'fcr.inv_yds', 'fcr.stl_id', 'fcr.order_id', 'fcr.po_id', 'fcr.art_id', 'fcr.lot_no', 'fcr.group_name','fcr.act_width','fcr.relaxation_status',
+                ->select('fcr.id as fab_id', 'fcr.unit_id', 'fcr.gi_id as gate_in_id', 'fcr.gi_details_id', 'fcr.inspection_result_id as inspection_id', 'fcr.sup_roll_no', 'fcr.roll_no', 'fcr.shrinkage_group', 'fcr.shade', 'fcr.remarks', 'fcr.aw_clr_id', 'fcr.aw_clr_name', 'fcr.aw_clr_addt_name', 'fcr.inv_width', 'fcr.inv_yds', 'fcr.stl_id', 'fcr.order_id', 'fcr.po_id', 'fcr.art_id', 'fcr.lot_no', 'fcr.group_name','fcr.act_width','fcr.relaxation_status', 'fcr.gi_order_id', 'fcr.gi_clr_id',
                     'fcr.act_yds', 'fcr.avg_shrinkage_length', 'fcr.avg_shrinkage_width',
                     DB::raw("CONCAT(aw_clr_name, '-', IFNULL (aw_clr_addt_name, '')) as color_name")
                 )
@@ -701,6 +701,7 @@ class RollUpdateController extends Controller
                 $order->clr_qty = $order->clr_data->sum('clr_qty')??0;
                 return $order;
             })->keyBy('order_id');
+
             
             // Retrieve order IDs and related data
             $getOrdIds = $rolls->pluck('order_id')->unique();
@@ -795,6 +796,10 @@ class RollUpdateController extends Controller
                     $roll->order_qty = $getGiChildPi[$roll->gi_details_id]->garment_qty??$roll->garment_qty;
                     $roll->clr_qty = $getGiChildPi[$roll->gi_details_id]->garment_qty??$roll->garment_qty;
                 }
+                // 
+                $roll->gi_order_id = $roll->gi_order_id != null?$roll->gi_order_id:$roll->order_id;
+                $roll->gi_clr_id = $roll->gi_clr_id != null?$roll->gi_clr_id:$roll->aw_clr_id;
+                $roll->gi_ord_clr = $roll->gi_order_id.'-'.$roll->gi_clr_id;
                 $roll->checked = false;
                 return $roll;
             });
@@ -815,6 +820,24 @@ class RollUpdateController extends Controller
             }else{
                 $shrinkageSheet = [];
             }
+            // pi order allocation
+            $piOrdAllow = collect($rolls)->groupBy('gi_ord_clr', true)
+                ->map(function($q)use($getOrder, $getColor){
+                    $p = (object)[];
+                    $ord = $q->first();
+                    $clrName = $getColor[$ord->gi_clr_id]->clr_name??null;
+                    $clrAddName = $getColor[$ord->gi_clr_id]->clr_addt_name??null;
+                    $p->order_id = $ord->gi_order_id;
+                    $p->clr_id = $ord->gi_clr_id;
+                    $p->order_code = $getOrder[$ord->gi_order_id]->order_code??null;
+                    $p->order_qty = $getOrder[$ord->gi_order_id]->order_qty??0;
+                    $p->stl_no = $getOrder[$ord->gi_order_id]->stl_no??null;
+                    $p->clr_name = $clrName.' '.$clrAddName;
+                    $p->roll = $q->count()??0;
+                    $p->yds = $q->sum('act_yds')??0;
+                    return $p;
+                });
+
             // dd($orderInfo);
             $rollSummary = collect($rolls)->groupBy('order_id')->map(function($q){
                 $p = (object)[];
@@ -869,6 +892,7 @@ class RollUpdateController extends Controller
             $data['shrinkage_sheet'] = $shrinkageSheet;
             $data['pi_info'] = $piInfo;
             $data['order_clr_info'] = $orderPoData;
+            $data['pi_order_clr_info'] = $piOrdAllow;
             // dd($data['order_clr_info']);
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();

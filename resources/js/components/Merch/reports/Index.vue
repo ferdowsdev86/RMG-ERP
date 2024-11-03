@@ -1094,6 +1094,7 @@ export default {
                 { key: "Order Consumption Monitoring", value: "order_consumption_monitoring" },
                 { key: "Order PO Details", value: "order_po_details" },
                 { key: "Production Report", value: "production" },
+                // { key: "Planning Report", value: "planning_report" },
                 { key: "Shipment Schedule", value: "shipment_schedule" },
                 { key: "Shipment Plan", value: "shipment_plan" },
                 { key: "PCD Incorrect", value: "pcd_incorrect" },
@@ -1510,6 +1511,34 @@ export default {
                     raw_material_monitoring = true;
                 }
                 if (raw_material_monitoring == true) {
+                    this.reportShow = true;
+                    this.$router.push({
+                        name: "filterReport",
+                        params: { report_type: data },
+                    });
+                }else{
+                    $.notify(msg, "error");
+                }
+            }  else if (this.fields.report_type === "planning_report") {
+                let flag = true;
+                let msg = '';
+                if (this.fields.ex_factory_from == '') {
+                    flag = false;
+                    msg = 'from Date is required!';
+                } else if (this.fields.ex_factory_to == '') {
+                    flag = false;
+                    msg = 'To Date is required!';
+                } else if (
+                    Date.parse(this.fields.to_date) <
+                    Date.parse(this.fields.from_date)
+                ) {
+                    flag = false;
+                    msg = 'To date must be greater than or equal from date';
+                }
+                if(this.fields.order !== '' && this.fields.order !== null){
+                    flag = true;
+                }
+                if (flag == true) {
                     this.reportShow = true;
                     this.$router.push({
                         name: "filterReport",
@@ -1970,6 +1999,38 @@ export default {
                     { sl: 47, name: "planning_input_date" },
                     { sl: 48, name: "planning_output_end_date" },
                 ];
+            } else if (this.fields.report_type === "planning_report") {
+                this.styleSection = true;
+                this.orderSection = true;
+                this.unitCatFlag = true;
+                this.exFactoryDateSection = true;
+                this.styles = styles;
+                this.orders = orders;
+                this.fields.ex_factory_date = this.attributes.date;
+                this.fields.columns = [
+                    { sl: 1, name: "ex_factory_date" },
+                    { sl: 2, name: "buyer" },
+                    { sl: 3, name: "brand" },
+                    { sl: 4, name: "order_no" },
+                    { sl: 5, name: "order_qty" },
+                    { sl: 6, name: "style" },
+                    { sl: 7, name: "pc_nine" },
+                    { sl: 8, name: "color_name" },
+                    // { sl: 9, name: "po_no" },
+                    // { sl: 10, name: "po_qty" },
+                ];
+                this.availableColumn = [
+                    { sl: 1, name: "ex_factory_date" },
+                    { sl: 2, name: "buyer" },
+                    { sl: 3, name: "brand" },
+                    { sl: 4, name: "order_no" },
+                    { sl: 5, name: "order_qty" },
+                    { sl: 6, name: "style" },
+                    { sl: 7, name: "pc_nine" },
+                    { sl: 8, name: "color_name" },
+                    // { sl: 9, name: "po_no" },
+                    // { sl: 10, name: "po_qty" },
+                ];
             } else if (this.fields.report_type === "pi_details") {
                 this.styleSection = true;
                 this.orderSection = true;
@@ -2138,6 +2199,11 @@ export default {
                 this.styles = styles;
                 this.orders = orders;
             } else if (this.fields.report_type === "raw_material_monitoring") {
+                this.styleSection = true;
+                this.orderSection = true;
+                this.styles = styles;
+                this.orders = orders;
+            } else if (this.fields.report_type === "planning_report") {
                 this.styleSection = true;
                 this.orderSection = true;
                 this.styles = styles;

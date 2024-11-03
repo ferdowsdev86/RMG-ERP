@@ -413,6 +413,11 @@ class PoService
                 if (strpos($page->getText(), 'EA') === false && strpos($page->getText(), 'PC') === false) {
                     $page = $pages[1];
                 }
+                $remNewLine = preg_replace('/([\r\n\t])/', '', $pages[0]->getText());
+                $pcFlag = 0;
+                if(strpos($remNewLine, 'Schedule Line# Quantity') !== false){
+                    $pcFlag = 1;
+                }
                 $getPoExplode = array_values(array_filter(explode('Purchase Order', $page->getText())));
                 $poNo = substr($getPoExplode[1], 0, strpos($getPoExplode[1], "Brand"));
                 $summery['po_no'] = trim(preg_replace('/([\r\n\t#])/', '', $poNo));
@@ -421,8 +426,12 @@ class PoService
                 if(!isset($getRegularEx[1])){
                     $getRegularEx = explode('Price Item Total Value', $page->getText());
                 }
-                if(strpos($page->getText(), 'PC') !== false){
+                if($pcFlag == 1){
                     $getRegularEx = explode('Price Line Value Trans', $page->getText());
+                    $incoForPcEx = explode('Inco Terms', preg_replace('/([\r\n\t])/', '', $getRegularEx[0]));
+                    if(isset($incoForPcEx[1])){
+                        $summery['inco_term'] = trim($incoForPcEx[1]);
+                    }
                 }
                 $getRegularInfo = $getRegularEx[1];
                 // dd($getRegularInfo, $page->getText());
@@ -1049,6 +1058,10 @@ class PoService
                         if (in_array('Qty', $reFirstS)) {
                             array_shift($reFirstS);
                         }
+
+                        if (in_array('Mode Terms Location Qty', $reFirstS)) {
+                            array_shift($reFirstS);
+                        }
                         $sizeQtyInfo = array();
                         // check exists item description
                         $reFirstS = preg_replace('/\s+/', ' ',$reFirstS);
@@ -1115,7 +1128,7 @@ class PoService
                                     array_pop($valueExp);
                                     $line = end($valueExp);
                                     array_pop($valueExp);
-                                    if (count($valueExp) > 2) {
+                                    if (count($valueExp) > 1) {
                                         $sizeQty[$valueExp[0] . 'x' . $valueExp[1]] = $qty;
                                     } else {
                                         $sizeQty[$valueExp[0]] = $qty;

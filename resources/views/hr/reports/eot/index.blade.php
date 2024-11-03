@@ -70,6 +70,69 @@
         @endphp
         <div class="page-content"> 
             <div class="iq-accordion career-style mat-style  ">
+                <div class="iq-card iq-accordion-block">
+                   <div class="active-mat clearfix">
+                      <div class="container-fluid">
+                         <div class="row">
+                            <div class="col-sm-12"><a class="accordion-title"><span class="header-title"> Employee Wise </span> </a></div>
+                         </div>
+                      </div>
+                   </div>
+                   <div class="accordion-details">
+                      <div class="row1">
+                          <div class="col-12">
+                              <form class="" role="form" id="employeeWiseSalary">
+                                  <div class="panel">
+                                        <div class="panel-body">
+                                            <div class="row">
+                                                <div class="col-sm-5">
+                                                    <div class="form-group has-float-label has-required select-search-group">
+                                                        {{ Form::select('as_id[]', [],'', ['id'=>'as_id', 'class'=> 'allassociates form-control select-search no-select', 'multiple'=>"multiple",'style', 'data-validation'=>'required']) }}
+                                                        <label for="as_id">Employees</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-1 pr-0">
+                                                  <div class="form-group has-float-label has-required">
+                                                      <input type="number" class="perpage form-control" id="siperpage" name="perpage" placeholder="Per Page" required="required" value="1" min="1" autocomplete="off" />
+                                                      <label for="siperpage">Per Page</label>
+                                                  </div>
+                                                </div>
+                                                <div class="col-sm-2 pr-0">
+                                                    <div class="form-group has-float-label select-search-group has-required">
+                                                        <select name="sheet" class="form-control capitalize select-search" id="emp-sheet" required="required">
+                                                            <option selected="" value="">Choose...</option>
+                                                            <option value="0" selected="">Salary Sheet</option>
+                                                            <option value="1">Payslip</option>
+                                                            <option value="100">Payslip New Gazette</option>
+                                                        </select>
+                                                        <label for="emp-sheet">Sheet</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-2">
+                                                    <div class="form-group has-float-label has-required">
+                                                      <input type="month" class="report_date form-control" id="emp-month" name="year_month" placeholder=" Month-Year"required="required" value="{{ date('Y-m', strtotime('-1 month')) }}"autocomplete="off" />
+                                                      <label for="emp-month">Month</label>
+                                                    </div>
+                                                </div>
+                                                <input type="hidden" value="o-et" name="salary_type">
+                                                <input type="hidden" name="emp_status[]" value="1">
+                                                <input type="hidden" name="emp_status[]" value="2">
+                                                <input type="hidden" name="emp_status[]" value="3">
+                                                <input type="hidden" name="emp_status[]" value="4">
+                                                <input type="hidden" name="emp_status[]" value="5">
+                                                <input type="hidden" name="emp_status[]" value="6">
+                                                <div class="col-sm-2">
+                                                    <button onclick="individual()" type="button" class="btn btn-primary btn-sm" id="individualBtn"><i class="fa fa-save"></i> Generate</button>
+                                                    
+                                                </div>
+                                            </div>
+                                        </div>
+                                  </div>
+                              </form>
+                          </div>
+                      </div>
+                   </div>
+                </div>
                 <div class="iq-card iq-accordion-block accordion-active">
                    <div class="active-mat clearfix">
                       <div class="container-fluid">

@@ -37,10 +37,10 @@ class JobCardRepository
         $row['totalDay'] = Carbon::parse($row['yearMonth'])->daysInMonth;
         $row['tableName'] = get_att_table($employee['as_unit_id']);
         $row['modelName'] = get_att_model($employee['as_unit_id']);
+        $row['tb'] = isset($value['tb']) && $value['tb'] == 'mode'?'hr_att_temp':$row['tableName'];
         $row = array_merge($row, $employee->toArray());
 
         $basicInfo = $this->attProcess->getEmployeeMonthStartNEndInfo($row);
-       
         $row = array_merge($row, $basicInfo);
         return $this->makeJobCard($row);
     }
@@ -69,6 +69,7 @@ class JobCardRepository
         // outside work
         $outsideDate = $this->attProcess->getEmployeeOutsideInfo($value);
         // present info
+        $value['tableName'] = isset($value['tb']) && $value['tb'] != null?$value['tb']:$value['tableName'];
         $getPresent = $this->attProcess->getEmployeePresentInfo($value);
 
         $presentInDate = collect($getPresent)->keyBy('in_date');
@@ -163,7 +164,7 @@ class JobCardRepository
     }
     public function employeePreviousInfo($value='')
     {
-        /*if($value['as_unit_id'] == 2 && $value['month'] != '05'){
+        if(isset($value['tb']) && $value['tb'] == 'hr_att_temp'){
             $salary = DB::table('hr_salary_temp')
             ->where('as_id', $value['associate_id'])
             ->where('month', $value['month'])
@@ -175,12 +176,12 @@ class JobCardRepository
             ->where('month', $value['month'])
             ->where('year', $value['year'])
             ->first();
-        }*/
-        $salary = HrMonthlySalary::
-            where('as_id', $value['associate_id'])
-            ->where('month', $value['month'])
-            ->where('year', $value['year'])
-            ->first();
+        }
+        // $salary = HrMonthlySalary::
+        //     where('as_id', $value['associate_id'])
+        //     ->where('month', $value['month'])
+        //     ->where('year', $value['year'])
+        //     ->first();
         
         if($salary != null){
             $subSection = subSection_by_id();
@@ -199,8 +200,9 @@ class JobCardRepository
 
     public function employeePreviousBasicInfo($value='')
     {
-        /*$allowedMonths = ['2024-03', '2024-04', '2024-05', '2024-06', '2024-07'];
-        if ($value['as_unit_id'] == 2 && in_array(date('Y-m', strtotime($value['year'].'-'.$value['month'].'-01')), $allowedMonths)) {
+        // $allowedMonths = ['2024-03', '2024-04', '2024-05', '2024-06', '2024-07'];
+        // if ($value['as_unit_id'] == 2 && in_array(date('Y-m', strtotime($value['year'].'-'.$value['month'].'-01')), $allowedMonths)) {
+        if (isset($value['tb']) && $value['tb'] == 'hr_att_temp') {
             $salary = DB::table('hr_salary_temp')
             ->select('as_id', 'designation_id', 'sub_section_id', 'unit_id', 'ot_status', 'ot_hour', 'present', 'absent', 'roaster_status')
             ->where('as_id', $value['associate_id'])
@@ -214,13 +216,13 @@ class JobCardRepository
             ->where('month', $value['month'])
             ->where('year', $value['year'])
             ->first();
-        }*/
-        $salary = HrMonthlySalary::
+        }
+        /*$salary = HrMonthlySalary::
             select('as_id', 'designation_id', 'sub_section_id', 'unit_id', 'ot_status', 'ot_hour', 'present', 'absent', 'roaster_status')
             ->where('as_id', $value['associate_id'])
             ->where('month', $value['month'])
             ->where('year', $value['year'])
-            ->first();
+            ->first();*/
         
         if($salary != null){
             $subSection = subSection_by_id();

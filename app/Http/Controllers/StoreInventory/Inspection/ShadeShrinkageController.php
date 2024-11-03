@@ -517,7 +517,7 @@ class ShadeShrinkageController extends Controller
                 ->select('icp.order_id')
                 ->leftJoin('mbmcomm.import_child_pi as icp', 'icp.import_child_id', 'ic.id')
                 ->whereIn('ic.import_id', $importMasterIds)
-                ->get()->keyBy('order_id')->unique()->toArray() // array from query result
+                ->get()->keyBy('order_id')->pluck('order_id')->unique()->toArray() // array from query result
             );
         }
 
@@ -548,6 +548,7 @@ class ShadeShrinkageController extends Controller
                 ->leftJoin('mr_style_color as sc', 'sc.stl_id', 'stl.stl_id')
                 ->whereIn('o.order_id', collect($orders)->pluck('order_id')->toArray())
                 ->get()->pluck('clr_id')->unique()->toArray();
+            
         }
 
         // merge with pm color

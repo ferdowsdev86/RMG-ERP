@@ -64,7 +64,7 @@
         mode: 'history',
         routes: [
             {
-              path: '/hr/operation/job_card?associate=:id&month_year=:month',
+              path: '/hr/operation/job_card?associate=:id&month_year=:month&tb=:tb',
               name: 'jobcard',
               component: Report,
               props: true
@@ -93,6 +93,7 @@
                 fields: {
                     month_year:'',
                     associate:'',
+                    tb: 'null'
                 },
                 associates:[],
                 errors: {},
@@ -151,7 +152,7 @@
                 if(this.fields.associate !== undefined && this.fields.associate !== null && this.fields.month_year !== undefined){
                     // console.log(this.viewtype);
                     if(this.viewtype === 'show'){
-                        this.$router.push({ name: 'jobcard', params: { id: this.fields.associate.associate_id, month: this.fields.month_year } });
+                        this.$router.push({ name: 'jobcard', params: { id: this.fields.associate.associate_id, month: this.fields.month_year, tb: this.fields.tb } });
                     }else{
                         this.$router.push({ name: 'job-card-edit', params: { id: this.fields.associate.associate_id, month: this.fields.month_year } });
                     }
@@ -173,6 +174,9 @@
             }
         },
         mounted(){
+            if(this.attributes.tb !== undefined && this.attributes.tb !== ''){
+                this.fields.tb = 'mode';
+            }
             if(this.attributes.associate !== undefined && this.attributes.associate !== ''){
                 this.viewtype = this.view;
                 this.setAssociate();

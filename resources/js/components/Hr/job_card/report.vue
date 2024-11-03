@@ -176,7 +176,8 @@
               axios.get('/hr/reports/job-card-report-data', {
                   params: {
                     month_year:this.params.month_year,
-                    associate:this.params.associate.associate_id
+                    associate:this.params.associate.associate_id,
+                    tb: this.params.tb
                   }
               })
               .then(response => {

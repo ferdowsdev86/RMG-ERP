@@ -125,5 +125,11 @@ class AppServiceProvider extends ServiceProvider
         View::composer(
             ['store_inventory.index'], PermissionComposer::class
         );
+        View::composer(
+            ['commercial.import.pi.pi_forwarding_list'], RoleComposer::class
+        );
+        View::composer(
+            ['commercial.import.pi.pi_forwarding_list'], PermissionComposer::class
+        );
     }
 }

@@ -25,7 +25,7 @@
    <link rel="stylesheet" href="{{ asset('assets/css/responsive.css') }}" media='screen,print'>
    <link rel="stylesheet" href="{{asset('assets/css/bootstrap-datepicker-1-9-0.min.css')}}" media="screen, print">
 
-
+   @stack('head-script')
    <style>
       /* .content-page{
             background: #e0ebeb !important;

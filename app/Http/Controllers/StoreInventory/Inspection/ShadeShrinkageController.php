@@ -520,6 +520,7 @@ class ShadeShrinkageController extends Controller
                 ->get()->keyBy('order_id')->pluck('order_id')->unique()->toArray() // array from query result
             );
         }
+        // dd($orders);
 
         $data['orders'] = DB::table('mr_order_entry')->select('order_code as label', 'order_id as value')->whereIn('order_id', $orders)->get();
 
@@ -546,9 +547,8 @@ class ShadeShrinkageController extends Controller
                 ->select('sc.clr_id')
                 ->leftJoin('mr_order_entry as o', 'o.mr_style_stl_id', 'stl.stl_id')
                 ->leftJoin('mr_style_color as sc', 'sc.stl_id', 'stl.stl_id')
-                ->whereIn('o.order_id', collect($orders)->pluck('order_id')->toArray())
+                ->whereIn('o.order_id', $orders)
                 ->get()->pluck('clr_id')->unique()->toArray();
-            
         }
 
         // merge with pm color

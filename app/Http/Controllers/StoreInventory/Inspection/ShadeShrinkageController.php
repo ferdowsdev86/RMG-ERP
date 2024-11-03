@@ -482,6 +482,7 @@ class ShadeShrinkageController extends Controller
         // dd($data['inspection_data']->pluck('order_id')->unique()->toArray());
         $orders = null_clean_array($data['inspection_data']->pluck('order_id')->unique()->toArray());
         $orders = array_merge($orders, null_clean_array($data['inspection_data']->pluck('gi_order_id')->unique()->toArray()));
+        // dd($orders);
         $colors = [];
         if (count($directGateInIds) > 0) {
             $colors = DB::table('mbm_store_inventory.direct_gate_in_master as m')
@@ -500,10 +501,10 @@ class ShadeShrinkageController extends Controller
                 ->leftJoin('cm_pi_master as pm', 'pm.id', 'c.pi_id')
                 ->leftJoin('cm_pi_details as pd', 'pd.pi_id', 'pm.id')
                 ->whereIn('m.id', $directGateInIds)
-                ->get()->keyBy('order_id')->unique()->toArray();
+                ->get()->keyBy('order_id')->pluck('order_id')->unique()->toArray();
             }
         }
-
+        
         $importMasterIds = $data['inspection_data']->pluck('import_master_id')->unique()->filter(function ($x) {
             return !is_null($x);
         })->toArray();
@@ -519,7 +520,6 @@ class ShadeShrinkageController extends Controller
                 ->get()->keyBy('order_id')->unique()->toArray() // array from query result
             );
         }
-        // dd($orders);
 
         $data['orders'] = DB::table('mr_order_entry')->select('order_code as label', 'order_id as value')->whereIn('order_id', $orders)->get();
 
@@ -536,7 +536,7 @@ class ShadeShrinkageController extends Controller
         //     return false;
         // })->filter()->toArray();
 
-        // dd($orders);
+        // dd($data['orders']);
         $colorIds = DB::table('mr_purchase_order as po')
         ->select('po.clr_id')
         ->whereIn('po.mr_order_entry_order_id', collect($orders))->get()->pluck('clr_id')->unique()->toArray();

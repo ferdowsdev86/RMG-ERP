@@ -44,6 +44,8 @@ Route::group(['prefix' => 'commercial'], function () {
     Route::post('import/pi/saveFileAndBranch', 'Commercial\Import\PI\PiForwardingController@saveFileAndBranch');
     Route::get('import/pi/pi_forwarding_list', 'Commercial\Import\PI\PiForwardingController@pifowdinglist');
     Route::get('import/pi/pi_forwarding_list_data', 'Commercial\Import\PI\PiForwardingController@pifowdinglistdata');
+    Route::patch('import/pi/audit/{pi}/approve', 'Commercial\Import\PI\PiForwardingController@approve');
+    Route::patch('import/pi/audit/{pi}/reject', 'Commercial\Import\PI\PiForwardingController@reject');
     Route::post('import/pi/return_to_merch/', 'Commercial\Import\PI\PiForwardingController@returnToMerch');
 
     // BTB Entry

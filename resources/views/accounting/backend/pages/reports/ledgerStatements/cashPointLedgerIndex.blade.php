@@ -49,8 +49,21 @@
                                 </optgroup>
                                 @endforeach
                             </select>
-                            <label for="cash_point_ledger" class="custom-input-label"><strong>Cash Point</strong></label>
+                            <label for="cash_point_ledger" class="custom-input-label"><strong>Unit Name</strong></label>
                         </div>
+
+                        @if(!auth()->user()->hasRole('Cashier'))
+                        <div class="col-md-3">
+                            <select name="employee_id" class="form-control" id="employee_id">
+                                <option value="">Select</option>
+                                @foreach($cashiers as $cashier)
+                                <option value="{{ $cashier->id }}">{{ $cashier->name }}</option>
+                                @endforeach
+                            </select>
+                            <label for="employee_id" class="custom-input-label"><strong>Employee</strong></label>
+                        </div>
+                        @endif
+
                         <div class="col-md-2">
                             <div class="form-group">
                                 <input type="date" name="from" id="from" value="{{ $from }}" class="form-control">

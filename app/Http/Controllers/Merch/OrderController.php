@@ -1113,6 +1113,17 @@ class OrderController extends Controller
 
         $perPage = $request->input('per_page', 20);
         $results = $perPage === 'All' ? $query->get() : $query->paginate($perPage);
+        $ordIds = collect($results->items())->pluck('order_id')->toArray();
+        $getMasterOrd = DB::table('mr_order_ref_liability as r')
+            ->leftJoin('mr_order_entry as o', 'r.master_order_id', 'o.order_id')
+            ->whereIn('r.order_id', $ordIds)
+            ->pluck('o.order_code', 'r.order_id');
+        
+        $results->getCollection()->transform(function ($q) use ($getMasterOrd) {
+            $q->master_flag = isset($getMasterOrd[$q->order_id])?1:0;
+            $q->master_order = $getMasterOrd[$q->order_id] ?? '';
+            return $q;
+        });
         return new QueryBuilderBaseDataTableCollection($results);
     }
 

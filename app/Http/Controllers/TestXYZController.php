@@ -70,7 +70,7 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        // return $this->billUpdate();
+        // return $this->billRemove();
         // $input['from_date'] = date('Y-m-d', strtotime('-1 days'));
         // $input['to_date'] = $input['from_date'];
         // $d = $this->storeService->sendMailReceiveReport($input);
@@ -1507,7 +1507,7 @@ class TestXYZController extends Controller
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
             ->whereBetween('bill_date', ['2024-10-01', '2024-10-31'])
-            ->where('bill_type', 1)
+            ->where('bill_type', 2)
             ->get()
             ->keyBy('asdate')
             ->toArray();
@@ -1523,16 +1523,16 @@ class TestXYZController extends Controller
             //     $q->on('s.hr_shift_code', 'm.hr_shift_code');
             // })
             ->where('m.in_date', $day)
-            // ->where('m.out_time', '>', $addEndDate.' 04:44:59') //04:44:59, 02:44:59
+            ->where('m.out_time', '>', $addEndDate.' 02:44:59') //04:44:59, 02:44:59
             // ->where('m.out_time', '>', $addEndDate.' 00:59:59')
             // ->where('m.out_time', '<=', $addEndDate .' 01:59:59')
-            ->where('m.out_time', '>', $day.' 21:59:59')
+            // ->where('m.out_time', '>', $day.' 21:59:59')
             // ->where('m.out_time', '<=', $day.' 20:59:59')
-            ->where('m.shift_start', '=', $day.' 07:00:00')
-            // ->where('m.shift_start', '=', $day.' 20:00:00') // 20, 18 - 50
+            // ->where('m.shift_start', '=', $day.' 07:00:00')
+            ->where('m.shift_start', '=', $day.' 18:00:00') // 20, 18 - 50
             // ->where('m.shift_start', '<=', $day.' 06:30:00')
             // ->where('m.in_time', '<', $day.' 10:00:00')
-            ->where('m.night_flag', 0)
+            ->where('m.night_flag', 1)
             ->where('b.as_unit_id', 2)
             ->where('b.as_location', 7)
             ->where('m.remarks', '!=', 'DSI')
@@ -1545,14 +1545,14 @@ class TestXYZController extends Controller
             // dd($getatt);
             // return $getatt;
             foreach ($getatt as $att) {
-                if(!isset($getBill[$att->in_date.$att->as_id]) || (isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type != 1)){
+                if(!isset($getBill[$att->in_date.$att->as_id]) || (isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type != 2)){
 
                     $data[] = $att;
                     $insert[] = [
                         'as_id' => $att->as_id,
                         'bill_date' => $att->in_date,
-                        'bill_type' => 1,
-                        'amount' => 30,
+                        'bill_type' => 2,
+                        'amount' => 50,
                         'pay_status' => 0
                     ];
                 
@@ -1560,7 +1560,7 @@ class TestXYZController extends Controller
             }
 
         }
-        dd($data);
+        // dd($data);
         // return ($insert);
         if(count($insert) > 0){
             $chunk = collect($insert)->chunk(100);
@@ -1589,7 +1589,7 @@ class TestXYZController extends Controller
 
         // Fetch attendance data once with conditions for multiple shifts
         $getatt = DB::table('hr_attendance_ceil AS m')
-            ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id', 'b.as_location', 'm.shift_start', 'm.shift_end', 'b.as_unit_id')
+            ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"),'m.in_date','m.in_time','m.out_time','m.as_id','b.as_location','m.shift_start','m.shift_end','b.as_unit_id')
             ->join('hr_as_basic_info AS b', function ($q) {
                 $q->on('b.as_id', '=', 'm.as_id');
             })
@@ -1600,14 +1600,14 @@ class TestXYZController extends Controller
             ->where('m.remarks', '!=', 'DSI')
             ->where('b.as_subsection_id', '!=', 108)
             ->whereNotIn('b.as_department_id', [53, 64])
-            ->where(function ($query) use ($startDate, $endDate) {
-                $query->where(function ($q) use ($startDate, $endDate) {
-                    $q->where('m.shift_start', '=', DB::raw("DATE_FORMAT(m.in_date, '%Y-%m-%d') + INTERVAL '20:00:00'")
-                        ->where('m.out_time', '>', DB::raw("DATE_FORMAT(m.in_date + INTERVAL 1 DAY, '%Y-%m-%d 04:44:59'")));
+            ->where(function ($query) {
+                $query->where(function ($q) {
+                    $q->where('m.shift_start', '=', DB::raw("DATE_ADD(m.in_date, INTERVAL '20:00:00' HOUR_MINUTE)"))
+                      ->where('m.out_time', '>', DB::raw("DATE_ADD(m.in_date, INTERVAL 1 DAY) + INTERVAL '04:44:59' HOUR_MINUTE"));
                 })
-                ->orWhere(function ($q) use ($startDate, $endDate) {
-                    $q->where('m.shift_start', '=', DB::raw("DATE_FORMAT(m.in_date, '%Y-%m-%d') + INTERVAL '18:00:00'")
-                        ->where('m.out_time', '>', DB::raw("DATE_FORMAT(m.in_date + INTERVAL 1 DAY, '%Y-%m-%d 02:44:59'")));
+                ->orWhere(function ($q) {
+                    $q->where('m.shift_start', '=', DB::raw("DATE_ADD(m.in_date, INTERVAL '18:00:00' HOUR_MINUTE)"))
+                      ->where('m.out_time', '>', DB::raw("DATE_ADD(m.in_date, INTERVAL 1 DAY) + INTERVAL '02:44:59' HOUR_MINUTE"));
                 });
             })
             ->get()
@@ -1627,7 +1627,7 @@ class TestXYZController extends Controller
                 ];
             }
         }
-
+        dd($insert);
         // Insert records in chunks
         if (count($insert) > 0) {
             collect($insert)->chunk(100)->each(function ($chunk) {
@@ -1639,7 +1639,7 @@ class TestXYZController extends Controller
     }
 
     public function ceilBillTiffin(){
-        $shiftTime = '11:00:00';
+        $shiftTime = '11:00:00'; // 06, 07, 08, 11
         $date = '2024-10-';
         $startDate = date('Y-m-d', strtotime($date . '01'));
         $endDate = date('Y-m-t', strtotime($startDate));
@@ -1662,8 +1662,111 @@ class TestXYZController extends Controller
                 ['out_time_start' => '23:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 0],
             ],
             '11:00:00' => [
-                ['out_time_start' => '23:59:59', 'out_time_end' => '01:59:59', 'amount' => 30, 'day_offset' => 1],
+                ['out_time_start' => '00:00:01', 'out_time_end' => '01:59:59', 'amount' => 30, 'day_offset' => 1],
                 ['out_time_start' => '02:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 1],
+            ],
+        ];
+
+        // Fetch bills once to avoid repeated queries
+        $getBill = DB::table('hr_bill')
+            ->select(DB::raw("CONCAT(bill_date, as_id) AS asdate"), 'bill_date', 'bill_type')
+            ->whereBetween('bill_date', [$startDate, $endDate])
+            ->where('bill_type', $billType)
+            ->get()
+            ->keyBy('asdate')
+            ->toArray();
+
+        // Fetch attendance data once within the date range
+        // Convert shift time to minutes (e.g., "06:00:00" becomes 360 minutes)
+        list($hours, $minutes) = explode(':', $shiftTime);
+        $shiftTimeInMinutes = $hours * 60 + $minutes;
+
+        $getQuery = DB::table('hr_attendance_ceil AS m')
+            ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id', 'b.as_location', 'm.shift_start', 'm.shift_end', 'b.as_unit_id')
+            ->join('hr_as_basic_info AS b', 'b.as_id', '=', 'm.as_id')
+            ->whereBetween('m.in_date', [$startDate, $endDate])
+            ->where('m.night_flag', 0)
+            ->where('b.as_unit_id', $unitId)
+            ->where('b.as_location', $locationId)
+            ->where('m.remarks', '!=', 'DSI')
+            ->where('b.as_subsection_id', '!=', 108)
+            ->whereNotIn('b.as_department_id', [53, 64])
+            ->where('m.shift_start', '=', DB::raw("DATE_ADD(m.in_date, INTERVAL $shiftTimeInMinutes MINUTE)")) // Adjusted INTERVAL
+            ->get()
+            ->keyBy('asdate')
+            ->toArray();
+
+        $insert = [];
+        $data = [];
+        $shiftTimeProcess = $shiftTimeProcessMap[$shiftTime] ?? [];
+
+        foreach ($shiftTimeProcess as $timeSetting) {
+            foreach ($getQuery as $att) {
+                $day = $att->in_date;
+                $dayOffset = $timeSetting['day_offset'] ?? 0;
+                $adjustedDate = date('Y-m-d', strtotime("+$dayOffset days", strtotime($day)));
+                
+                // Define the out time range based on settings
+                $outStart = $adjustedDate . ' ' . $timeSetting['out_time_start'];
+                $outEnd = $timeSetting['out_time_end'] ? $adjustedDate . ' ' . $timeSetting['out_time_end'] : null;
+
+                // Check if attendance falls within the defined out time range
+                // $validOutTime = $att->out_time >= $outStart && (!$outEnd || $att->out_time <= $outEnd);
+
+                if ($outEnd) {
+                    // If $outEnd exists, check if out_time is between $outStart and $outEnd
+                    $validOutTime = ($att->out_time >= $outStart && $att->out_time <= $outEnd);
+                } else {
+                    // If $outEnd is null, only check if out_time is after $outStart
+                    $validOutTime = ($att->out_time >= $outStart);
+                }
+                
+                // Avoid duplicates by checking against `getBill`
+                if ($validOutTime && !isset($getBill[$att->in_date . $att->as_id])) {
+                    $data[] = $att;
+                    $insert[] = [
+                        'as_id' => $att->as_id,
+                        'bill_date' => $att->in_date,
+                        'bill_type' => $billType,
+                        'amount' => $timeSetting['amount'],
+                        'pay_status' => 0
+                    ];
+                }
+            }
+        }
+        // dd($data);
+        // Insert all new records in bulk
+        if (count($insert) > 0) {
+            collect($insert)->chunk(100)->each(function ($chunk) {
+                DB::table('hr_bill')->insertOrIgnore($chunk->toArray());
+            });
+        }
+        return count($insert);
+        return 'success';
+    }
+
+    public function ceilBillNight(){
+        $shiftTime = '11:00:00'; // 06, 07, 08, 11
+        $date = '2024-10-';
+        $startDate = date('Y-m-d', strtotime($date . '01'));
+        $endDate = date('Y-m-t', strtotime($startDate));
+        $billType = 5; // 1=tiffin, 2=dinner, 5=night
+        $unitId = 2;
+        $locationId = 7;
+
+        // Define shift times for different `shiftTime` scenarios
+        $shiftTimeProcessMap = [
+            '06:00:00' => [
+                ['out_time_start' => '23:00:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 0],
+            ],
+            '07:00:00' => [
+                ['out_time_start' => '00:00:01', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
+            ],
+            '08:00:00' => [
+                ['out_time_start' => '01:00:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
+            ],
+            '11:00:00' => [
+                ['out_time_start' => '04:00:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
             ],
         ];
 
@@ -1927,13 +2030,13 @@ class TestXYZController extends Controller
         ->leftJoin('hr_as_basic_info AS b', function($q){
             $q->on('b.as_id', 't.as_id');
         })
-        ->whereIn('t.bill_type', [1,5])
+        ->whereIn('t.bill_type', [1,2,5])
         ->whereIn('b.as_unit_id', [2])
         //->where('b.as_subsection_id', 108)
         ->whereIn('b.as_location', [7])
         //->whereIn('b.as_location', [12,13])
-        ->where('t.bill_date', '>=', '2024-09-01')
-        ->where('t.bill_date', '<=', '2024-09-30')
+        ->where('t.bill_date', '>=', '2024-10-01')
+        ->where('t.bill_date', '<=', '2024-10-31')
         //->where('t.created_at', '>', '2021-06-02 15:00:00')
         //->whereIn('b.as_subsection_id', [185,108])
         //->whereIn('b.as_designation_id', [408,397,218,229,204,211,356,470,407,221,293,375,449,196,454,402,463])
@@ -5553,10 +5656,10 @@ class TestXYZController extends Controller
     }
     public function slaryjob()
     {
-        $asId = 2978; //3123 // //2953 // 8529 // 16002 //15794;//9071; //3762;
+        $asId = 12861; //3123 // //2953 // 8529 // 16002 //15794;//9071; //3762;
         $year = 2024;
-        $month = '09';
-        $totalDay = 30;
+        $month = '10';
+        $totalDay = 31;
         // dd($asId, $month, $year, $totalDay);
         $d = $this->salary->employeeMonthlySalaryProcess($asId, $month, $year, $totalDay);
         dd($d);

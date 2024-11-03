@@ -296,7 +296,7 @@ class PiForwardingController extends Controller
 
   public function pifowdinglistdata(Request $request)
   {
-
+    $consignment_no = $request->consignment_no ?? null;
     $query = DB::table('cm_pi_master as a')
         ->leftJoin('mr_supplier as b', 'a.mr_supplier_sup_id', 'b.sup_id')
         // ->leftJoin('hr_unit as u', 'a.unit_id', 'u.hr_unit_id')
@@ -336,10 +336,29 @@ class PiForwardingController extends Controller
         // 'sc.lc_contract_no',
         DB::raw("COALESCE(sc.lc_contract_no,elc.elc_no) as lc_contract_no"),
         DB::raw("COALESCE(f.file_no,fi.file_no,efile.file_no) as file_no"),
-        DB::raw("(SELECT COUNT(id) FROM mr_file WHERE subject_type IN ('PI','PI-REVISED') AND subject_id = a.id)  as total_file")
+        DB::raw("(SELECT COUNT(id) FROM mr_file WHERE subject_type IN ('PI','PI-REVISED') AND subject_id = a.id)  as total_file"),
+        DB::raw("(SELECT GROUP_CONCAT(m.transp_doc_no1 SEPARATOR ', ')
+                    FROM mbmcomm.import_child as dgc
+                    INNER JOIN mbmcomm.import_master as m ON dgc.import_id = m.id
+                    WHERE dgc.cm_pi_master_id = a.id
+                 ) as consignment_no")
         )
+        ->when(!empty($consignment_no), function ($q) use ($consignment_no) {
+            $q->where(function ($subQuery) use ($consignment_no) {
+                $subQuery->whereRaw("
+                    (SELECT GROUP_CONCAT(m.transp_doc_no1 SEPARATOR ', ')
+                    FROM mbmcomm.import_child as dgc
+                    INNER JOIN mbmcomm.import_master as m ON dgc.import_id = m.id
+                    WHERE dgc.cm_pi_master_id = a.id
+                 ) LIKE ?
+                ", ["%{$consignment_no}%"]);
+            });
+        })
         ->whereIn('a.status', [1,6])
         ->where([['a.c_n_b_approval', 1],['a.tt_foc_type', '<>',4],['a.pi_status','Active']])
+        ->when(!auth()->user()->canany(['PI Audit']),function($q){
+            $q->where('a.audit_status',1);
+        })
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->where('a.pi_no', 'like', "%{$request->search}%")

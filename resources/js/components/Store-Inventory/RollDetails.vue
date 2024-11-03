@@ -2,7 +2,7 @@
     <div>
         <button type="button" class="btn btn-sm btn-primary" @click="modalVisible = true">Roll Details</button>
         <div id="roll-details-modal" v-if="modalVisible" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
-            <div role="document" class="modal-dialog modal-xl">
+            <div role="document" class="modal-dialog modal-xl" style="max-width: 1440px">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h4 class="modal-title text-primary">Roll Details</h4>
@@ -16,7 +16,7 @@
                                     <table class="table table-bordered">
                                         <thead>
                                             <tr>
-                                                <td colspan="9">
+                                                <td colspan="18">
                                                     <input style="border-radius: 4px;" type="text" class="form-control my-2 text-center" placeholder="Roll No" @keyup.enter="searchRollDetails" v-model="roll_no">
                                                 </td>
                                             </tr>
@@ -34,10 +34,18 @@
                                                     <th>Color</th>
                                                     <th>Inv. Qty.</th>
                                                     <th>Rem. Qty.</th>
+                                                    <th>Laysheet Rem. Qty.</th>
+                                                    <th>Req. No.</th>
+                                                    <th>Req. Date</th>
+                                                    <th>Req. Type</th>
+                                                    <th>Req.By</th>
+                                                    <th>Iss. No.</th>
+                                                    <th>Iss. Date</th>
+                                                    <th>Iss. By</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                <tr v-for="(d, k) in data" :key="k">
+                                                <tr v-for="(d, k) in data" :key="`${k}_1`">
                                                     <td>{{ d.unit }}</td>
                                                     <td><span style="cursor: pointer;" @click="copyContent('roll_no', d)">{{ d.roll_no }}</span></td>
                                                     <td><span style="cursor: pointer;" @click="copyContent('challan_no', d)">{{ d.challan_no }}</span></td>
@@ -46,8 +54,17 @@
                                                     <td><span style="cursor: pointer;" @click="copyContent('style', d)">{{ d.style }}</span> <br /> <code>{{ d.article }}</code></td>
                                                     <td><span style="cursor: pointer;" @click="copyContent('order', d)">{{ d.order }}</span></td>
                                                     <td><span style="cursor: pointer;" @click="copyContent('color', d)">{{ d.color ?? '-' }}</span></td>
-                                                    <td><span style="cursor: pointer;" @click="copyContent('inv_qty', d)">{{ d.inv_qty }}</span></td>
-                                                    <td><span style="cursor: pointer;" @click="copyContent('inv_remaining_qty', d)">{{ d.inv_remaining_qty }}</span></td>
+                                                    <td>{{ d.inv_qty }}</td>
+                                                    <td>{{ d.inv_remaining_qty }}</td>
+                                                    <td>{{ d.laysheet_remaining_qty ?? '-' }}</td>
+                                                
+                                                    <td><span style="cursor: pointer;" @click="copyContent('requisition_no', d)">{{ d.requisition_no }}</span></td>
+                                                    <td>{{ d.requisition_date }}</td>
+                                                    <td>{{ d.requisition_type }}</td>
+                                                    <td>{{ d.requisition_by }}</td>
+                                                    <td><span style="cursor: pointer;" @click="copyContent('issue_no', d)">{{ d.issue_no }}</span></td>
+                                                    <td>{{ d.issue_date }}</td>
+                                                    <td>{{ d.issue_by }}</td>
                                                 </tr>
                                             </tbody>
                                             

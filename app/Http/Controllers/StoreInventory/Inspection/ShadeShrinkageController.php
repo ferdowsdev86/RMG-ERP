@@ -440,7 +440,7 @@ class ShadeShrinkageController extends Controller
                                         ->where('fcr.unit_id', $unitId)
                                         ->whereIn('fcr.gi_id', $_gateIns);
 
-        if (!is_null($referenceClrIds) && count($referenceClrIds) > 0) {
+        if (!isset($request->rolls) && (!is_null($referenceClrIds) && count($referenceClrIds) > 0)) {
             $query = $query->whereIn('fcr.aw_clr_id', $referenceClrIds);
         }
 
@@ -450,7 +450,7 @@ class ShadeShrinkageController extends Controller
             $query = $query->whereIn('fcr.roll_no', $rolls);
         }
 
-        if (!is_null($arts) && count($arts) > 0) {
+        if (!isset($request->rolls) && (!is_null($arts) && count($arts) > 0)) {
             $query = $query->whereIn('fcr.art_id', $arts);
         }
                                         
@@ -479,6 +479,9 @@ class ShadeShrinkageController extends Controller
         })->toArray();
 
         $orders = [];
+        // dd($data['inspection_data']->pluck('order_id')->unique()->toArray());
+        $orders = null_clean_array($data['inspection_data']->pluck('order_id')->unique()->toArray());
+        $orders = array_merge($orders, null_clean_array($data['inspection_data']->pluck('gi_order_id')->unique()->toArray()));
         $colors = [];
         if (count($directGateInIds) > 0) {
             $colors = DB::table('mbm_store_inventory.direct_gate_in_master as m')
@@ -516,23 +519,27 @@ class ShadeShrinkageController extends Controller
                 ->get()->keyBy('order_id')->unique()->toArray() // array from query result
             );
         }
+        // dd($orders);
+
+        $data['orders'] = DB::table('mr_order_entry')->select('order_code as label', 'order_id as value')->whereIn('order_id', $orders)->get();
 
         $orderFromCache = order_by_id();
         
-        $data['orders'] = collect($orders)->map(function($order) use ($orderFromCache) {
-            if (isset($orderFromCache[$order->order_id])) {
-                return [
-                    'label' => $orderFromCache[$order->order_id]['order_code'],
-                    'value' => $order->order_id
-                ];
-            }
+        // $data['orders'] = collect($orders)->map(function($order) use ($orderFromCache) {
+        //     if (isset($orderFromCache[$order->order_id])) {
+        //         return [
+        //             'label' => $orderFromCache[$order->order_id]['order_code'],
+        //             'value' => $order->order_id
+        //         ];
+        //     }
 
-            return false;
-        })->filter()->toArray();
+        //     return false;
+        // })->filter()->toArray();
 
+        // dd($orders);
         $colorIds = DB::table('mr_purchase_order as po')
         ->select('po.clr_id')
-        ->whereIn('po.mr_order_entry_order_id', collect($orders)->pluck('order_id')->toArray())->get()->pluck('clr_id')->unique()->toArray();
+        ->whereIn('po.mr_order_entry_order_id', collect($orders))->get()->pluck('clr_id')->unique()->toArray();
 
         if (count($colorIds) == 0) {
             $colorIds = DB::table('mr_style as stl')

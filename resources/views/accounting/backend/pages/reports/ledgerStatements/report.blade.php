@@ -55,8 +55,9 @@
             $total_credit = 0;
             $closing_balance = 0; //@$opening_balance['balance']; 
             $unit_taken = 0; 
+            $row_cl_balance = 0;
         @endphp
-    @foreach($entries as $key => $entry)
+    @foreach($entries as $keys => $entry)
     
     @if($entry->items[0]->costCentre->hr_unit_id == $unit_ids[$i])
     @php
@@ -71,6 +72,8 @@
             }
         }
 
+
+
         $exchangeRate = 1;
         /*if($entry->exchangeRate->currency_id != $currency->id){
             $exchangeRate = json_decode($entry->exchangeRate->rates, true)[@$currency->id]['rate'];
@@ -81,6 +84,11 @@
 
         $closing_balance = ($closing_balance+(($debit > 0 ? $debit*$exchangeRate : 0)-($credit > 0 ? $credit*$exchangeRate : 0)));
         
+        if($keys == 0){
+            $row_cl_balance = $global_balance + $debit - $credit;
+        } else {
+            $row_cl_balance += $debit - $credit;
+        }
     @endphp
 
     @foreach($units as $unit_name)
@@ -99,7 +107,7 @@
         <td>{{ $entry->date }}</td>
         <td>{{ $item->costCentre->name }}<br>[{{ $item->costCentre->code }}]</td>
         <!-- <td>{{ $hr_unit }}</td> -->
-        <td>{{ $entry->number }}</td>
+        <td>{{ $entry->number }} {{ $keys }}</td>
 
         <td>
             <a class="text-primary" onclick="getShortDetails($(this))" data-id="{{ $entry->id }}" data-entry-type="{{ $entry->entryType->name }}" data-code="{{ $entry->code }}">
@@ -116,9 +124,7 @@
         <td class="text-right">{{ $credit > 0 ? systemMoneyFormat($credit) : '' }}</td> -->
         <td class="text-right">{{ $debit > 0 ? systemMoneyFormat($debit*$exchangeRate) : '' }}</td>
         <td class="text-right">{{ $credit > 0 ? systemMoneyFormat($credit*$exchangeRate) : '' }}</td>
-        <td class="text-right">
-            {{ systemMoneyFormat($closing_balance) }}
-        </td>
+        <td class="text-right">{{ systemMoneyFormat($row_cl_balance) }}</td>
     </tr>
     @endif        
     @endforeach

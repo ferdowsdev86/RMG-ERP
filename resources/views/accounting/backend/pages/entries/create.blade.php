@@ -311,7 +311,7 @@
                 </td>
                 <td>
                     <div class='vehicle-data d-none p-rel'>
-                        <select name="vehicle_id[]" class="form-control vehicles"></select>
+                        <select name="vehicle_id[]" class="form-control vehicles select2">`+vehicleData+`</select>
                         <labal class='p-abs t--10 l-12 bg-white'>Vehicle No <span class='text-red'>*</span></label>
                     </div>
                 </td>
@@ -333,6 +333,8 @@
         }, 500);
 
         Entries();
+
+        $(".cost_centre_id").change();
     }
 
     function remove(element) {
@@ -356,7 +358,7 @@
         var idn = $(this).parents('tr').find('.vehicles');
         var idn2 = $(this).parents('tr').find('.vehicle-data');
         if(vids.includes(val)){
-            idn.html(vehicleData).prop('required', true);
+            idn.prop('required', true);
             idn2.removeClass('d-none');
         } else {
             idn.html('').prop('required', false);

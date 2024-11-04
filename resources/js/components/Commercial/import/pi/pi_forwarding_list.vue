@@ -524,7 +524,7 @@ export default {
     },
 
     mounted() {
-
+        // console.log("Pi audit permission: " + this.hasPermission('PI Audit'));
         this.getListData();
         // this.$nextTick(() => {
         //     $(document).on("click.bs.dropdown", ".column-hide-show",

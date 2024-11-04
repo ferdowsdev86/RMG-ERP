@@ -1427,7 +1427,7 @@ class RollUpdateController extends Controller
                 'art.art_name',
                 'g.shrinkage_sheet',
                 'g.mr_buyer_b_id',
-                'f.unit_id',
+                'f.unit_id'
             )
             // ->leftJoin('mbm_store_inventory.st_inspection_master AS inm', 'f.inspection_id', 'inm.id')
             // ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'f.gi_child_id', 'gid.id')

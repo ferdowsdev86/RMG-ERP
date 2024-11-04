@@ -267,7 +267,7 @@ class CWIPtoAssetController extends Controller
                 ->orWhere('d.hr_department_name','LIKE',"%{$search_text}%");
             });
         })
-        ->selectRaw("i.id,CONCAT_WS(' | ',i.as_name,i.associate_id,d.hr_department_name) as name")
+        ->selectRaw("i.as_id as id,CONCAT_WS(' | ',i.as_name,i.associate_id,d.hr_department_name) as name")
         ->get();
         return response()->json($data);
     }

@@ -983,6 +983,7 @@ class BTBController extends Controller
         ->join('mr_supplier as s','pim.mr_supplier_sup_id','=','s.sup_id')
         ->leftJoin('cm_pi_master as rpm','pim.ref_pi_id','=','rpm.id')
         ->whereIn('pim.status',[1,6])
+        ->where('pim.audit_status',1)
         ->when($lc_type == 1 || $lc_type == 2, function($q) use ($file_id,$lc_type){
             $q->whereIn('pim.tt_foc_type',[1,2])//1=TT,2=FOC TT PI
             ->where([['sc.file_no_id',$file_id],['pim.btb_status','<>',1]])
@@ -1117,6 +1118,7 @@ class BTBController extends Controller
         ->join('mr_supplier as s','pim.mr_supplier_sup_id','=','s.sup_id')
         ->where([['pim.mr_supplier_sup_id',$request->mr_supplier_id],['pim.btb_status','<>',1]])
         ->whereIn('pim.status',[1,6])
+        ->where('pim.audit_status',1)
         ->when($request->btb_type == 1 || $request->btb_type == 2, function($q) use ($request){
             $q->whereIn('pim.tt_foc_type',[1,2])//1=TT,2=FOC TT PI
             ->where('sc.file_no_id',$request->file_id)

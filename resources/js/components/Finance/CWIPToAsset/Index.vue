@@ -137,14 +137,15 @@
                 </div>
             </div>
         </div>
-
+        <PaymentJournal v-if="journalModal" :item="journal_data" @hideModal="journalModal = false" />
     </div>
 </template>
 
 <script>
+import PaymentJournal from '../../Purchase/SupplierPayments/PaymentJournal.vue';
 export default {
     name:'CWIPGrnList',
-    components:{},
+    components:{PaymentJournal},
     data() {
         return {
             searchBtnLoader:false,
@@ -171,7 +172,9 @@ export default {
             coa_list:[],
             employees:[],
             assign_types:['Department','Employee','Line'],
-            selected_products:[]
+            selected_products:[],
+            journalModal: false,
+            journal_data:{},
 
         };
     },
@@ -266,7 +269,7 @@ export default {
         async fetchProducts() {
             this.product_list      = [];
             this.searchBtnLoader   = true;
-            await axios.get(`/accounting/grn-list-data`)
+            await axios.get(`/accounting/cwip-to-asset-data`)
                 .then((res) => {
                     this.searchBtnLoader  = false;
                     this.product_list = res.data;
@@ -311,11 +314,16 @@ export default {
             {
                 this.btnDisable = this.btnLoader = true;
                 await axios
-                .post('/accounting/cwip-to-asset-booking', this.selected_products)
+                .post('/accounting/cwip-to-asset-booking', {products:this.selected_products})
                 .then((res) => {
                     this.btnDisable = this.btnLoader = false;
                     $.notify(res.data.message,res.data.status);
-                    this.fetchProducts();
+                    if (res.data.status === 'success') {
+                        this.journal_data = res.data.entry;
+                        this.journalModal = true;
+                        this.selected_products = [];
+                        this.fetchProducts();
+                    }
                 })
                 .catch((err) => {
                     console.log(err);

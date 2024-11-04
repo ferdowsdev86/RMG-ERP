@@ -37,13 +37,14 @@ class CWIPtoAssetController extends Controller
         ->where('gris.is_grn_complete', 'yes')
         ->where('poi.cwip_asset_account_id','>',0)
         ->selectRaw("gris.id, gris.received_qty as qty, gris.total_amount as value,gri.product_id, p.name, p.sku, p.category_id, p.product_unit_id,
-         poi.cwip_asset_account_id,grn.grn_date,grn.grn_reference_no as grn_no,po.reference_no as po_no,po.hr_unit_id as unit_id,grn.purchase_order_id")
+         poi.cwip_asset_account_id,grn.grn_date,grn.grn_reference_no as grn_no,po.reference_no as po_no,po.hr_unit_id as unit_id,grn.purchase_order_id,p.depreciation_rate")
         ->get();
 
         $categories = DB::table('pms.categories')->select('id','name','parent_id')->get()->keyBy('id');
 
         $productAttributes = [];
         $attributes = ProductAttribute::with(['attributeOption', 'attributeOption.attribute'])
+            ->whereIn('product_id',collect($products)->pluck('product_id')->unique()->all())
             ->orderBy('serial_no', 'asc')
             ->get();
 
@@ -63,7 +64,9 @@ class CWIPtoAssetController extends Controller
 
         $product_units = DB::table('pms.product_units')->pluck('unit_name','id')->toArray();
 
-        $cwip_accounts = ChartOfAccount::whereIn('id',collect($products)->pluck('cwip_asset_account_id')->unique()->all())->selectRaw("id,CONCAT_WS(' | ',name,code) as name,cwip_coa_id")->get()->keyBy('id');
+        $cwip_accounts = ChartOfAccount::whereNotNull('cwip_coa_id')
+        ->pluck("id","cwip_coa_id")
+        ->toArray();
         $hr_units = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->get()->keyBy('hr_unit_id');
 
         $date = date('Y-m-d');
@@ -92,18 +95,18 @@ class CWIPtoAssetController extends Controller
                 'grn_date' => date('d-M-y',strtotime($product->grn_date)),
                 'product_id' => $product->product_id,
                 'sku' => $product->sku,
-                'name' => $product->name.(isset($productAttributes[$product->id]) ? ' '.$productAttributes[$product->id] : null),
+                'name' => $product->name.(isset($productAttributes[$product->product_id]) ? ' '.$productAttributes[$product->product_id] : null),
                 'uom'  => $product_units[$product->product_unit_id] ?? null,
                 'product_unit_id' => $product->product_unit_id,
                 'category_name' => $category,
                 'sub_category_name' => $sub_categoery,
-                'cwip_account_name'   => $cwip_accounts[$product->cwip_asset_account_id]->name,
                 'cwip_account_id'   => $product->cwip_asset_account_id,
-                'asset_account_id'  => null,
+                'asset_account_id'  => $cwip_accounts[$product->cwip_asset_account_id] ?? null,
                 'cost_center_id'    => null,
+                'hr_location_id'    => null,
                 'subject_type'    => null,
                 'subject_id'    => null,
-                'depreciation_rate'    => null,
+                'depreciation_rate'    => $product->depreciation_rate,
                 'qty'    => $product->qty,
                 'value'    => $product->value,
                 'assign_date'    => $date,
@@ -136,7 +139,7 @@ class CWIPtoAssetController extends Controller
                     $createdBy = auth()->user()->id;
                     $purchaseOrder = PurchaseOrder::with('relQuotation.exchangeRate')->findOrFail($product['po_id']);
                     $fixedAssetbatch = FixedAssetBatch::create(collect($product)->only([
-                        'unit_id','product_id','product_unit_id','cwip_account_id','asset_account_id',
+                        'unit_id','product_id','product_unit_id','cwip_account_id','asset_account_id','hr_location_id',
                         'subject_id','depreciation_rate','qty','value'
                     ])->merge([
                         'goods_received_items_stock_in_id' => $product['gris_id'],
@@ -264,7 +267,7 @@ class CWIPtoAssetController extends Controller
                 ->orWhere('d.hr_department_name','LIKE',"%{$search_text}%");
             });
         })
-        ->selectRaw("i.id,CONCAT_WS(' | ',i.as_name,i.associate_id,d.hr_department_name) as name")
+        ->selectRaw("i.as_id as id,CONCAT_WS(' | ',i.as_name,i.associate_id,d.hr_department_name) as name")
         ->get();
         return response()->json($data);
     }
@@ -298,6 +301,12 @@ class CWIPtoAssetController extends Controller
     public function unit_list()
     {
         $data = DB::table('hr_unit')->where('hr_unit_id','<>',5)->select('hr_unit_id as id','hr_unit_short_name as name')->get()->keyBy('id');
+        return response()->json($data);
+    }
+
+    public function location_list()
+    {
+        $data = location_by_id();
         return response()->json($data);
     }
 }

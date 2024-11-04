@@ -328,6 +328,7 @@
                                                 </b>
                                             </th>
                                             <th nowrap class="vertical-align" width="50">Yds</th>
+                                            <th nowrap class="vertical-align" width="50">Mtr</th>
                                             <th nowrap class="vertical-align" width="80">B/Width</th>
                                             <!-- <th class="vertical-align" width="80">C/Width</th> -->
                                             <th nowrap class="vertical-align" width="100">
@@ -384,6 +385,7 @@
                                                 <td class="text-center">{{ roll.shrinkage_group }}</td>
                                                 <td class="text-center">{{ roll.shade }}</td>
                                                 <td class="text-center">{{ roll.act_yds }}</td>
+                                                <td class="text-center">{{ roll.inv_mtr }}</td>
                                                 <td class="text-center">{{ roll.inv_width }}</td>
                                                 <td class="text-center">{{ roll.act_width }}</td>
                                                 <td class="text-center">{{ roll.color_name }}</td>

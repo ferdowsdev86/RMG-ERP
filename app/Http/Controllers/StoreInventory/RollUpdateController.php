@@ -593,7 +593,7 @@ class RollUpdateController extends Controller
             // Remove trailing commas from $giInIds and retrieve rolls
             $rolls = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
                 ->select('fcr.id as fab_id', 'fcr.unit_id', 'fcr.gi_id as gate_in_id', 'fcr.gi_details_id', 'fcr.inspection_result_id as inspection_id', 'fcr.sup_roll_no', 'fcr.roll_no', 'fcr.shrinkage_group', 'fcr.shade', 'fcr.remarks', 'fcr.aw_clr_id', 'fcr.aw_clr_name', 'fcr.aw_clr_addt_name', 'fcr.inv_width', 'fcr.inv_yds', 'fcr.stl_id', 'fcr.order_id', 'fcr.po_id', 'fcr.art_id', 'fcr.lot_no', 'fcr.group_name','fcr.act_width','fcr.relaxation_status', 'fcr.gi_order_id', 'fcr.gi_clr_id',
-                    'fcr.act_yds', 'fcr.avg_shrinkage_length', 'fcr.avg_shrinkage_width',
+                    'fcr.act_yds', 'fcr.inv_mtr', 'fcr.avg_shrinkage_length', 'fcr.avg_shrinkage_width',
                     DB::raw("CONCAT(aw_clr_name, '-', IFNULL (aw_clr_addt_name, '')) as color_name")
                 )
                 ->whereIn('fcr.gi_id', $giInIds)
@@ -1427,6 +1427,7 @@ class RollUpdateController extends Controller
                 'art.art_name',
                 'g.shrinkage_sheet',
                 'g.mr_buyer_b_id',
+                'f.unit_id'
             )
             // ->leftJoin('mbm_store_inventory.st_inspection_master AS inm', 'f.inspection_id', 'inm.id')
             // ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'f.gi_child_id', 'gid.id')
@@ -1669,7 +1670,7 @@ class RollUpdateController extends Controller
             return collect($x);
         });
             
-        $receiverUnitId = $data['gate']->first()['receiver_unit_id'];
+        $receiverUnitId = $data['inspection_data']->first()->unit_id;
         $unit_data = unit_by_id()[$receiverUnitId] ?? null;
         if (is_null($unit_data)) {
             throw new UserDisplayableException("You do not have the unit permission to download this Shade Shrinkage Report. Challan: " . $data['gate']->challan_no . " and Color: " . $request->ref_clr_name);

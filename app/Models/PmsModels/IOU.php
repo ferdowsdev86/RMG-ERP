@@ -105,6 +105,7 @@ class IOU extends BaseModel
     protected $_iou_approval_status;
     protected $_approval_status;
     protected $_hr_unit_id;
+    protected $_cash_refund;
     protected $_department_id;
     protected $_user_id = [];
     protected $_paid_by = [];
@@ -125,6 +126,10 @@ class IOU extends BaseModel
     public function setUnitID($hr_unit_id)
     {
         $this->_hr_unit_id = $hr_unit_id;
+    }
+    public function setCashRefund($cash_refund)
+    {
+        $this->_cash_refund = $cash_refund;
     }
     public function setDepartmentID($department_id)
     {
@@ -277,6 +282,9 @@ class IOU extends BaseModel
         }
         if (!empty($this->_hr_unit_id)) {
             $query->where('iou.hr_unit_id', $this->_hr_unit_id);
+        }
+        if(!empty($this->_cash_refund == 'on')){
+            $query->where('iou.paid_status', '>', 0)->where('iou.aj_status', 1);
         }
         if (!empty($this->_department_id)) {
             $query->where('employee_info.as_department_id', $this->_department_id);

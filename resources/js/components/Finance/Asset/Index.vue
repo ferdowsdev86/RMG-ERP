@@ -1,13 +1,17 @@
 <template>
     <div>
         <div class="row">
-            <div class="col-sm-12 pi-list">
-                <DataTable
-                    :dataUrl="dataUrl"
-                    :columns="columns"
-                    ref="inside"
-                    :exports="exports"
-                />
+            <div class="col-md-12">
+                <div class="panel panel-info">
+                    <div class="panel-body">
+                        <DataTable
+                            :dataUrl="dataUrl"
+                            :columns="columns"
+                            ref="inside"
+                            :exports="exports"
+                        />
+                    </div>
+                </div>
             </div>
         </div>
         <div id="right_modal_item" v-if="batchDetailsModal" role="dialog" aria-labelledby="right_modal_item"
@@ -97,12 +101,8 @@
                                                         <td>{{ batchDetails.depreciation_start_date }}</td>
                                                     </tr>
                                                     <tr>
-                                                        <td><b>Cost Center</b></td>
-                                                        <td>{{ batchDetails.cost_centre.name }}</td>
-                                                        <td><b>CWIP Ledger Head</b></td>
-                                                        <td>{{ batchDetails.cwip_account.name+' ('+batchDetails.cwip_account.code+')' }}</td>
-                                                        <td><b>Asset Ledger Head</b></td>
-                                                        <td>{{ batchDetails.asset_account.name+' ('+batchDetails.asset_account.code+')' }}</td>
+                                                        <td><b>Location</b></td>
+                                                        <td>{{ batchDetails.location?.hr_location_name }}</td>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -202,6 +202,17 @@ export default {
                     width: '100px',
                     render: row => row.unit.hr_unit_short_name
                 },
+                {
+                    title: "Location",
+                    type: "text",
+                    key: "hr_location_id",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    width: '100px',
+                    render: row => row.location?.hr_location_name
+                },
 
                 {
                     title: "Reference",
@@ -230,7 +241,7 @@ export default {
                     type: "text",
                     key: "qty",
                     isVisible: true,
-                    isFilter: true,
+                    isFilter: false,
                     orderable: true,
                     textAlign: 'right',
                     width: '100px',
@@ -242,7 +253,7 @@ export default {
                     type: "text",
                     key: "value",
                     isVisible: true,
-                    isFilter: true,
+                    isFilter: false,
                     orderable: true,
                     textAlign: 'right',
                 },
@@ -251,21 +262,21 @@ export default {
                     type: "text",
                     key: "depreciation_rate",
                     isVisible: true,
-                    isFilter: true,
+                    isFilter: false,
                     orderable: true,
                     textAlign: 'center',
                     width: '50px',
                 },
-                {
-                    title: "Assign Type",
-                    type: "text",
-                    key: "subject_type",
-                    isVisible: true,
-                    isFilter: true,
-                    orderable: true,
-                    textAlign: 'center',
-                    width: '90px',
-                },
+                // {
+                //     title: "Assign Type",
+                //     type: "text",
+                //     key: "subject_type",
+                //     isVisible: true,
+                //     isFilter: true,
+                //     orderable: true,
+                //     textAlign: 'center',
+                //     width: '90px',
+                // },
                 {
                     title: "Assign To",
                     type: "text",
@@ -286,39 +297,8 @@ export default {
                     textAlign: 'center',
                     width: '90px',
                 },
-                {
-                    title: "Cost Center",
-                    type: "text",
-                    key: "cost_centre_id",
-                    isVisible: true,
-                    isFilter: true,
-                    orderable: true,
-                    textAlign: 'center',
-                    width: '90px',
-                    render: row => row.cost_centre.name
-                },
-                {
-                    title: "CWIP Ledger Head",
-                    type: "text",
-                    key: "cwip_account_id",
-                    isVisible: true,
-                    isFilter: false,
-                    orderable: true,
-                    textAlign: 'center',
-                    width: '90px',
-                    render: row => row.cwip_account.name+' ('+row.cwip_account.code+')'
-                },
-                {
-                    title: "Asset Ledger Head",
-                    type: "text",
-                    key: "asset_account_id",
-                    isVisible: true,
-                    isFilter: false,
-                    orderable: true,
-                    textAlign: 'center',
-                    width: '90px',
-                    render: row => row.asset_account.name+' ('+row.asset_account.code+')'
-                },
+
+
 
             ],
             exports: {

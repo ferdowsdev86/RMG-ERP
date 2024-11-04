@@ -20,6 +20,18 @@
     .with-po, .d-none{
         display: none;
     }
+    .p-rel{
+        position: relative;
+    }
+    .p-abs{
+        position: absolute;
+    }
+    .t--10{
+        top: -10px;
+    }
+    .l-12{
+        left: 12px;
+    }
 </style>
 @endsection
 @section('main-content')
@@ -191,6 +203,7 @@
                                             <th width="300">Cost Centre</th>
                                             <th width="300">Sub Cost Centre</th>
                                             <th>Ledger</th>
+                                            <th width="200"></th>
                                             <th width="200">Debit</th>
                                             <th width="200">Credit</th>
                                             {{--
@@ -205,7 +218,7 @@
                                     </tbody>
                                     <tfoot>
                                         <tr>
-                                            <td colspan="3">
+                                            <td colspan="4">
                                                 <h5><strong>Total</strong></h5>
                                             </td>
                                             <td style="font-weight: bold;padding-right: 28px !important" class="text-right total-debit"></td>
@@ -219,7 +232,7 @@
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td colspan="3">
+                                            <td colspan="4">
                                                 <h5><strong>Difference</strong></h5>
                                             </td>
                                             <td style="font-weight: bold;padding-right: 28px !important" class="text-right debit-difference"></td>
@@ -270,6 +283,18 @@
 @endsection
 @section('page-script')
 <script type="text/javascript">
+    var vehicles = <?=$vehicles;?>;
+    var vehicleData = "<option value=''>Select</option>";
+    $(vehicles).each(function(){
+        vehicleData += "<option value='"+this.id+"'>"+this.vehicle_no+"</option>";
+    });
+
+    var ccs = <?=$subCostCentres;?>;
+    var ccsData = "<option value=''>Select</option>";
+    $(ccs).each(function(){
+        ccsData += "<option value='"+this.id+"'>["+this.code+"] "+this.name+"</option>";
+    });
+
     add();
     add();
     function add() {
@@ -285,12 +310,17 @@
                     <select name="chart_of_account_id[]" class="form-control chart_of_account_id select2" onchange="Entries()">{!! $chartOfAccountsOptions !!}</select>
                 </td>
                 <td>
+                    <div class='vehicle-data d-none p-rel'>
+                        <select name="vehicle_id[]" class="form-control vehicles"></select>
+                        <labal class='p-abs t--10 l-12 bg-white'>Vehicle No <span class='text-red'>*</span></label>
+                    </div>
+                </td>
+                <td>
                     <input type="number" min="0" step="any" name="debit[]" class="form-control debit text-right" onchange="debitChanged($(this))" onkeyup="debitChanged($(this))">
                 </td>
                 <td>
                     <input type="number" min="0" step="any" name="credit[]" class="form-control credit text-right" onchange="creditChanged($(this))" onkeyup="creditChanged($(this))">
                 </td>
-
                 <td class="text-center">
                     <a onclick="remove($(this))" class="action-buttons"><i class="text-danger la la-trash" style="transform: scale(2, 2)"></i></a>
                 </td>
@@ -318,7 +348,21 @@
         });
 
         calculation();
-    }
+    }    
+
+    $(document).on("change", ".chart_of_account_id", function(){
+        var vids = [362, 363, 364, 449, 494];
+        var val = parseFloat($("option:selected", this).val());
+        var idn = $(this).parents('tr').find('.vehicles');
+        var idn2 = $(this).parents('tr').find('.vehicle-data');
+        if(vids.includes(val)){
+            idn.html(vehicleData).prop('required', true);
+            idn2.removeClass('d-none');
+        } else {
+            idn.html('').prop('required', false);
+            idn2.addClass('d-none');
+        }
+    });
 
     $(document).on("change", ".cost_centre_id", function(){
         var txt = $("option:selected", this).text();
@@ -326,7 +370,7 @@
         var idn = $(this).parents('tr').find('.sub_cost_center_id');        
         var str2 = "COMMON";
         if(txt.indexOf(str2) != -1){
-            idn.html('<option value="">Select</option>{!! $subCostCentres !!}');
+            idn.html(ccsData);
         } else {
             idn.html('');
         }

@@ -18,7 +18,37 @@
                                 </div>
                             </div>
                             <div class="col-md-12">
-
+                                <div class="row">
+                                    <div class="col-md-2">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" v-model="search_params.unit_name" id="unit_name" class="form-control">
+                                            <label for="unit_name">Unit</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" v-model="search_params.po_no" id="po_no" class="form-control">
+                                            <label for="po_no">PO No</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" v-model="search_params.grn_no" id="grn_no" class="form-control">
+                                            <label for="grn_no">GRN No</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" v-model="search_params.name" id="name" class="form-control">
+                                            <label for="name">Product</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="form-group">
+                                            <button class="btn btn-outline-danger btn-sm" @click="resetSerach()"><i class="fa fa-undo"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                             <div class="col-md-12 table-responsive" style="height:70vh;overflow-y:scroll;">
                                 <table class="table table-bordered table-sm m-0 p-0" id="product-table">
@@ -31,12 +61,11 @@
                                             <th class="sticky-head bg-primary text-center" style="width: 250px;">Product</th>
                                             <th class="sticky-head bg-primary text-center">Quantity</th>
                                             <th class="sticky-head bg-primary text-center">Asset Value (BDT)</th>
-                                            <th class="sticky-head bg-primary text-center">Dep. Rate (%)</th>
                                             <th class="sticky-head bg-primary text-center">Assign Type</th>
                                             <th class="sticky-head bg-primary text-center">Assign To</th>
+                                            <th class="sticky-head bg-primary text-center">Assign Location</th>
                                             <th class="sticky-head bg-primary text-center" style="width:95px;">Assign Date</th>
                                             <th class="sticky-head bg-primary text-center">Cost Center</th>
-                                            <th class="sticky-head bg-primary text-center">Asset Head</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -46,9 +75,10 @@
                                         <template v-else>
                                             <template v-if="productList.length > 0">
                                                 <template v-for="(item,i) in productList">
-                                                    <tr :key="i">
-                                                        <td class="text-center">
-                                                            <input type="checkbox" :id="`id_${item.gris_id}`" v-model="selected_products" :value="item">
+
+                                                    <tr :key="i" >
+                                                        <td class="text-center" :class="item.asset_account_id && parseFloat(item.depreciation_rate) > 0 ? '' : 'bg-danger'">
+                                                            <input type="checkbox" :disabled="item.asset_account_id && parseFloat(item.depreciation_rate) > 0 ? false : true" :id="`id_${item.gris_id}`" v-model="selected_products" :value="item">
                                                         </td>
                                                         <td class="text-center" style="font-size: 11px;width:20px;">{{ parseInt(current_page*per_page)+parseInt(i+1) }}</td>
                                                         <td class="text-center" style="font-size: 11px;width:20px;">{{ item.unit_name }}</td>
@@ -61,9 +91,7 @@
                                                         </td>
                                                         <td style="font-size: 11px;text-align: center;">{{item.qty}} {{ item.uom }}</td>
                                                         <td style="font-size: 11px;text-align: right;">{{item.value}}</td>
-                                                        <td style="font-size: 10px;text-align: center;">
-                                                            <input type="number" class="form-control" :id="`depreciation_rate_${i}`" style="width: 100px;" v-model="item.depreciation_rate">
-                                                        </td>
+
                                                         <td class="text-center">
                                                             <v-select v-model="item.subject_type"
                                                                 :options="assign_types" :id="`assign_types_${i}`" style="width: 150px;" placeholder="Select Please...">
@@ -92,23 +120,24 @@
                                                                 </v-select>
                                                             </template>
                                                         </td>
+                                                        <td>
+                                                            <v-select v-model="item.hr_location_id"
+                                                                    :options="Object.values(locations).filter(l => parseInt(l.hr_location_unit_id) ===  parseInt(item.unit_id))" :id="`hr_location_id_${i}`" label="hr_location_name"
+                                                                    :reduce="(acc) => acc.hr_location_id" style="width: 150px;"
+                                                                    placeholder="Select Please...">
+                                                                </v-select>
+                                                        </td>
                                                         <td style="font-size: 10px;text-align: center;">
                                                             <input type="date" class="form-control" style="width:95px;" :id="`assign_date_${i}`" v-model="item.assign_date">
                                                         </td>
                                                         <td class="text-center">
                                                             <v-select v-model="item.cost_center_id"
                                                                 :options="Object.values(cost_centers).filter(cc => parseInt(cc.unit_id) === parseInt(item.unit_id))" :id="`cost_center_id_${i}`" label="value"
-                                                                :reduce="(acc) => acc.id" :selectable="acc => acc.selectable" style="width: 150px;"
+                                                                :reduce="(acc) => acc.id" :selectable="acc => acc.selectable" style="width: 200px;"
                                                                 placeholder="Select Please...">
                                                             </v-select>
                                                         </td>
-                                                        <td class="text-center">
-                                                            <v-select v-model="item.asset_account_id"
-                                                                :options="Object.values(coa_list)" :id="`asset_account_id_${i}`" label="name"
-                                                                :reduce="(acc) => acc.id"  style="width: 150px;"
-                                                                placeholder="Select Please...">
-                                                            </v-select>
-                                                        </td>
+
                                                     </tr>
                                                 </template>
                                             </template>
@@ -155,10 +184,9 @@ export default {
             cwip_asset_account_id:null,
             product_list:[],
             search_params:{
+                unit_name:null,
                 grn_no:null,
                 po_no:null,
-                category_name:null,
-                sub_category_name:null,
                 name:null,
             },
             total_page:0,
@@ -175,6 +203,7 @@ export default {
             selected_products:[],
             journalModal: false,
             journal_data:{},
+            locations:[],
 
         };
     },
@@ -182,7 +211,7 @@ export default {
         this.fetchCostCenters();
         this.fetchDepartments();
         this.fetchLines();
-        this.fetchAssetLedgers();
+        this.fetchLocations();
     },
     mounted() {
         this.fetchProducts();
@@ -256,16 +285,17 @@ export default {
                     this.errors = true;
                 });
         },
-        async fetchAssetLedgers() {
-            this.coa_list      = [];
-            await axios.get(`/accounting/asset-ledger-list`)
+        async fetchLocations() {
+            this.locations      = [];
+            await axios.get(`/accounting/location-list`)
                 .then((res) => {
-                    this.coa_list = res.data;
+                    this.locations = res.data;
                 })
                 .catch((error) => {
                     this.errors = true;
                 });
         },
+
         async fetchProducts() {
             this.product_list      = [];
             this.searchBtnLoader   = true;
@@ -298,6 +328,16 @@ export default {
             }
         },
 
+        resetSerach()
+        {
+            this.search_params = {
+                unit_name:null,
+                grn_no:null,
+                po_no:null,
+                name:null,
+            };
+        },
+
         async save()
         {
             this.errors = {};
@@ -309,6 +349,42 @@ export default {
             if(this.selected_products.length === 0){
                 flag = true;
                 $.notify('Products is required','error');
+            }
+            let subject_type_error = 0;
+            let subject_id_error = 0;
+            let hr_location_id_error = 0;
+            let assign_date_error = 0;
+            let cost_center_id_error = 0;
+            this.selected_products.forEach(item=>{
+                if(!item.subject_type)
+                {
+                    subject_type_error++;
+                    $.notify('Assign type is required','error');
+                }
+                if(!item.subject_id)
+                {
+                    subject_id_error++;
+                    $.notify('Assign to required','error');
+                }
+                if(!item.hr_location_id)
+                {
+                    hr_location_id_error++;
+                    $.notify('Location is required','error');
+                }
+                if(!item.assign_date)
+                {
+                    assign_date_error++;
+                    $.notify('Assign date is required','error');
+                }
+                if(!item.cost_center_id)
+                {
+                    cost_center_id_error++;
+                    $.notify('Cost Center is required','error');
+                }
+            });
+            if(subject_type_error > 0 || subject_id_error > 0 || hr_location_id_error > 0 || assign_date_error > 0 || cost_center_id_error > 0)
+            {
+                flag = true;
             }
             if(!flag)
             {

@@ -124,7 +124,7 @@ export default {
         },
 
         hasPermission: function (permission) {
-            if(this.isSuperAdmin) {
+            if(this.isSuperAdmin()) {
                 return true;
             } else if (window.permissions != undefined) {
                 return window.permissions.includes(permission)
@@ -133,7 +133,7 @@ export default {
             return false;
         },
         canAny: function (permissions) {
-            if(this.isSuperAdmin) {
+            if(this.isSuperAdmin()) {
                 return true;
             } else if (window.permissions != undefined) {
                 return _.intersection(permissions, window.permissions).length > 0;

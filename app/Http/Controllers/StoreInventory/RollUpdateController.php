@@ -348,17 +348,38 @@ class RollUpdateController extends Controller
             $pos = collect(po_by_id())->keyBy('po_id');
             $articles = article_by_id();
 
+            // Inventory
             $rollOnInventories = DB::table('mbm_store_inventory.st_inventory as i')
-                                    ->select('i.roll', 'i.qty', 'i.remaining_qty')
+                                    ->select('i.roll', 'i.qty', 'i.remaining_qty', 'i.laysheet_remaining_qty')
                                     ->where('roll', 'LIKE', '%'.$request->roll_no.'%')
-                                    ->get()->keyBy('roll_no');
+                                    ->get()->keyBy('roll');
+
+            // dd($rollOnInventories);
 
             $rollNoInInventories = array_unique($rollOnInventories->pluck('roll')->toArray());
             $rollNos = array_merge($rollNos, $rollNoInInventories);
             unset($rollNoInInventories);
+
+            // Requisition
+            $requisition = DB::table('mbm_store_inventory.st_requisition_details as d')
+                ->select('r.requisition_no', 'r.requisition_date', 'u.name as requisition_by', DB::raw("CASE WHEN r.requisition_type = 1 THEN 'Initial' WHEN r.requisition_type = 2 THEN 'Bulk' WHEN r.requisition_type = 3 THEN 'Size Side' WHEN r.requisition_type = 4 THEN 'FTL' END as requisition_type"), 'r.requisition_qty', 'r.issue_qty')
+                ->leftJoin('mbm_store_inventory.st_requisition as r', 'r.id', 'd.requisition_id')
+                ->leftJoin('users as u', 'u.id', 'r.created_by')
+                ->where('d.qty_seg', 'LIKE', '%'.$request->roll_no.'%')
+                ->get()->first();
+
+            // Issue
+            $issue = DB::table('mbm_store_inventory.st_issue_roll as r')
+                        ->select('i.issue_no', 'i.issue_date', 'i.issue_qty', 'u.name as issue_by')
+                        ->leftJoin('mbm_store_inventory.st_issue as i', 'i.id', 'r.issue_id')
+                        ->leftJoin('users as u', 'u.id', 'i.created_by')
+                        ->where('r.roll_no', $request->roll_no)
+                        ->get()->first();
+            
+            // dd($issue);
            
             $data = [];
-            $rolls->map(function ($roll) use (&$data, $rollOnInventories, $styles, $orders, $articles, $colors) {
+            $rolls->map(function ($roll) use (&$data, $rollOnInventories, $requisition, $issue, $styles, $orders, $articles, $colors) {
 
                 $data[$roll->roll_no] = collect($roll)->toArray();
 
@@ -370,10 +391,21 @@ class RollUpdateController extends Controller
                 $data[$roll->roll_no]['after_color_grp'] = !is_null($roll->aw_clr_id) && isset($colors[$roll->aw_clr_id]) ? $colors[$roll->aw_clr_id]->clr_name . '(' . $colors[$roll->aw_clr_id]->clr_addt_name . ')' : 'N/a';
 
                 $data[$roll->roll_no]['inv_qty'] = isset($rollOnInventories[$roll->roll_no]) ? $rollOnInventories[$roll->roll_no]->qty : 0;
-                $data[$roll->roll_no]['inv_remaining_qty'] = isset($rollOnInventories[$roll->roll_no]) ? $rollOnInventories[$roll->roll_no]->inv_remaining_qty : 0;
+                $data[$roll->roll_no]['inv_remaining_qty'] = isset($rollOnInventories[$roll->roll_no]) ? $rollOnInventories[$roll->roll_no]->remaining_qty : 0;
+                $data[$roll->roll_no]['laysheet_remaining_qty'] = isset($rollOnInventories[$roll->roll_no]) ? $rollOnInventories[$roll->roll_no]->laysheet_remaining_qty : 0;
+                $data[$roll->roll_no]['requisition_no'] = isset($requisition) ? $requisition->requisition_no : '-';
+                $data[$roll->roll_no]['requisition_date'] = isset($requisition) ? $requisition->requisition_date : '-';
+                $data[$roll->roll_no]['requisition_type'] = isset($requisition) ? $requisition->requisition_type : '-';
+                $data[$roll->roll_no]['requisition_qty'] = isset($requisition) ? $requisition->requisition_qty : 0;
+                $data[$roll->roll_no]['requisition_by'] = isset($requisition) ? $requisition->requisition_by : '-';
+                $data[$roll->roll_no]['r_issue_qty'] = isset($requisition) ? $requisition->issue_qty : 0;
+                $data[$roll->roll_no]['issue_no'] = isset($requisition) ? $issue->issue_no : '-';
+                $data[$roll->roll_no]['issue_date'] = isset($requisition) ? $issue->issue_date : '-';
+                $data[$roll->roll_no]['i_issue_qty'] = isset($requisition) ? $issue->issue_qty : 0;
+                $data[$roll->roll_no]['issue_by'] = isset($requisition) ? $issue->issue_by : '-';
             });
             unset($rolls);
-            
+
             $page = $request->has('page') ? $request->page : 1;
             $perPage = 14;
             if ($request->has('per_page')) $perPage = $request->per_page;

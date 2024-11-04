@@ -974,8 +974,12 @@ export default {
             return orderTypeMap[row.order_type] || 'Unknown';
         },
         renderOrderNo(row) {
-            return `<a href="#" @click.prevent="addNew('Order View', ${row.order_id}, '${row.order_code}', 'Order View')" class="add-new" id="order-view-${row.order_id}" data-orderid="${row.order_id}" data-type="Order View" data-toggle="tooltip" data-placement="top" title="Order View">
-                        ${row.order_code}
+            let bgClr = row.master_flag === 1 ? 'text-warning' : '';
+            let masterText = row.master_flag === 1 ? `<br> M>${row.master_order}` : '';
+            return `<a href="#" class="add-new ${bgClr}" id="order-view-${row.order_id}" 
+                     data-orderid="${row.order_id}" data-type="Order View" 
+                     data-toggle="tooltip" data-placement="top" title="Order View">
+                         ${row.order_code}${masterText}
                     </a>`;
         },
         showModal(title) {

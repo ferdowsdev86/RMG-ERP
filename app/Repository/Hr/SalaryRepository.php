@@ -470,8 +470,8 @@ class SalaryRepository implements SalaryInterface
             }
             
             if($value['as_unit_id'] == 2){
-                $checkModify = DB::table('hr_salary_modify_log')->where('unit_id', $value['as_unit_id'])->where('s_month', $value['month'])->where('s_year', $value['year'])->where('status', 1)->exists();
-                if($checkModify){
+                $checkModify = DB::table('hr_salary_modify_log')->select('unit_id', 'tiffin_status', 'night_status')->where('unit_id', $value['as_unit_id'])->where('s_month', $value['month'])->where('s_year', $value['year'])->where('status', 1)->first();
+                if($checkModify != null){
                     $flag = 0;
                     $sectionId = collect(subSection_by_id())->where('hr_subsec_id', $value['as_subsection_id'])->pluck('hr_subsec_section_id')->first()??'';
                     if(in_array($sectionId, [127,171]) && in_array($value['as_designation_id'], [255,256, 271, 272, 302, 315, 355, 371])){
@@ -482,7 +482,9 @@ class SalaryRepository implements SalaryInterface
                     $tiffBillCount = collect($getBill)->where('bill_type', 1)->count()??0;
 
                     if($tiffBillCount > 0){
-                        $tiffinBill = $flag == 1?($tiffBillCount*35):($tiffBillCount*30);
+                        if($checkModify->tiffin_status == 1){
+                            $tiffinBill = $flag == 1?($tiffBillCount*35):($tiffBillCount*30);
+                        }
                         $nightBill = 0;
                         $bill = $tiffinBill + $dinnerBill + $iftarBill;
                     }

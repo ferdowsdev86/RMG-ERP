@@ -75,6 +75,7 @@
                                         <template v-else>
                                             <template v-if="productList.length > 0">
                                                 <template v-for="(item,i) in productList">
+
                                                     <tr :key="i" >
                                                         <td class="text-center" :class="item.asset_account_id && parseFloat(item.depreciation_rate) > 0 ? '' : 'bg-danger'">
                                                             <input type="checkbox" :disabled="item.asset_account_id && parseFloat(item.depreciation_rate) > 0 ? false : true" :id="`id_${item.gris_id}`" v-model="selected_products" :value="item">

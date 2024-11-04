@@ -1,13 +1,17 @@
 <template>
     <div>
         <div class="row">
-            <div class="col-sm-12 pi-list">
-                <DataTable
-                    :dataUrl="dataUrl"
-                    :columns="columns"
-                    ref="inside"
-                    :exports="exports"
-                />
+            <div class="col-md-12">
+                <div class="panel panel-info">
+                    <div class="panel-body">
+                        <DataTable
+                            :dataUrl="dataUrl"
+                            :columns="columns"
+                            ref="inside"
+                            :exports="exports"
+                        />
+                    </div>
+                </div>
             </div>
         </div>
         <div id="right_modal_item" v-if="batchDetailsModal" role="dialog" aria-labelledby="right_modal_item"

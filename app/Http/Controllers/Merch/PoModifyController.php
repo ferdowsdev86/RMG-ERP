@@ -121,10 +121,10 @@ class PoModifyController extends Controller
 
             // Check if attached file is missing
             if (($getPo->po_no != $modifyPO->po_no) || ($getPo->po_qty != $modifyPO->po_qty) || ($getPo->selling_fob != $modifyPO->selling_fob)) {
-                if ($request->modify_po_file == null || $request->modify_po_file == 'undefined') {
-                    $data['message'] = 'PO ('.$modifyPO->po_no.') Attached file missing!';
-                    return $data;
-                }
+                // if ($request->modify_po_file == null || $request->modify_po_file == 'undefined') {
+                //     $data['message'] = 'PO ('.$modifyPO->po_no.') Attached file missing!';
+                //     return $data;
+                // }
             }
             $splitInfo = [];
             $remainingPo = null;

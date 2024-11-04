@@ -1427,6 +1427,7 @@ class RollUpdateController extends Controller
                 'art.art_name',
                 'g.shrinkage_sheet',
                 'g.mr_buyer_b_id',
+                'f.unit_id'
             )
             // ->leftJoin('mbm_store_inventory.st_inspection_master AS inm', 'f.inspection_id', 'inm.id')
             // ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'f.gi_child_id', 'gid.id')
@@ -1669,7 +1670,7 @@ class RollUpdateController extends Controller
             return collect($x);
         });
             
-        $receiverUnitId = $data['gate']->first()['receiver_unit_id'];
+        $receiverUnitId = $data['inspection_data']->first()->unit_id;
         $unit_data = unit_by_id()[$receiverUnitId] ?? null;
         if (is_null($unit_data)) {
             throw new UserDisplayableException("You do not have the unit permission to download this Shade Shrinkage Report. Challan: " . $data['gate']->challan_no . " and Color: " . $request->ref_clr_name);

@@ -2,6 +2,7 @@
 
 namespace App\Models\FixedAssets;
 
+use App\Models\Hr\Location;
 use App\Models\Hr\Unit;
 use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\Models\PmsModels\ProductUnit;
@@ -57,6 +58,11 @@ class FixedAssetBatch extends Model
     public function cwip_account()
     {
         return $this->belongsTo(ChartOfAccount::class,'cwip_account_id','id');
+    }
+
+    public function location()
+    {
+        return $this->belongsTo(Location::class,'hr_location_id','hr_location_id');
     }
 
     public function asset_account()

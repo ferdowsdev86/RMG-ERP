@@ -179,6 +179,33 @@
                                             <i class="las  f-25"
                                                 :class="row[column.key] ? 'la-check-circle text-green' : 'la-exclamation-triangle text-yellow'"></i>
                                         </template>
+                                        <template v-else-if="column.key === 'batch'">
+                                           <span class="text-primary" @click="$parent.showBatchItem(row)" style="cursor: pointer;">{{ row.batch }}</span>
+                                        </template>
+                                        <template v-else-if="column.key === 'journal'">
+                                           <button type="button" class="btn btn-outline-success btn-sm" @click="$parent.showJournal(row)" style="cursor: pointer;"><i class="fa fa-file-o"></i></button>
+                                        </template>
+                                        <template v-else-if="column.key === 'po_no'">
+                                           <span type="button" class="text-primary" @click="$parent.showPoDetails(row)" style="cursor: pointer;">{{ row.po_no }}</span>
+                                        </template>
+                                        <template v-else-if="column.key === 'gate_in_no'">
+                                           <span type="button" class="text-primary" @click="$parent.showGateInDetails(row)" style="cursor: pointer;">{{ row.gate_in_no }}</span>
+                                        </template>
+                                        <template v-else-if="column.key === 'grn_no'">
+                                           <a :href="`/pms/grn-slip/${row.id}`" target="_blank" class="text-primary"  style="cursor: pointer;">{{ row.grn_no }}</a>
+                                        </template>
+                                        <template v-else-if="column.key === 'subject_type'">
+                                            <span v-if="(row.subject_type).replace(/\\/g, '-') == 'App-Models-Hr-Department'" class="badge badge-success">Department</span>
+                                            <span v-else-if="(row.subject_type).replace(/\\/g, '-') == 'App-Models-Employee'" class="badge badge-info">Employee</span>
+                                            <span v-else-if="(row.subject_type).replace(/\\/g, '-') == 'App-Models-Hr-Line'" class="badge badge-warning">Line</span>
+                                        </template>
+                                        <template v-else-if="column.key === 'subject_id'">
+                                            <span v-if="(row.subject_type).replace(/\\/g, '-') == 'App-Models-Hr-Department'">{{ row.subject.hr_department_name }}</span>
+                                            <span v-else-if="(row.subject_type).replace(/\\/g, '-') == 'App-Models-Employee'">
+                                                {{ row.subject.as_name }}<br>({{ row.subject.associate_id }})<br>({{ row.subject.department.hr_department_name }})
+                                            </span>
+                                            <span v-else-if="(row.subject_type).replace(/\\/g, '-') == 'App-Models-Hr-Line'">{{ row.subject.hr_line_name }} | {{ row.subject.floor.hr_floor_name }}</span>
+                                        </template>
                                         <template v-else-if="column.key === 'paths'">
                                             <span type="span" class="badge badge-sm "
                                                 :class="row[column.key] ? 'badge-success' : 'badge-danger'">{{

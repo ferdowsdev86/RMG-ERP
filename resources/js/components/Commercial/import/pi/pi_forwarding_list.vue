@@ -79,6 +79,11 @@
                                                             <span v-else-if="parseInt(row.tt_approval_status) === 0 && parseInt(row.tt_foc_type) !== 0" class="label label-danger">Pending</span>
                                                             <span v-else></span>
                                                         </template>
+                                                        <template v-else-if="column.key === 'audit'">
+                                                            <span :style="`text-transform: ${column.textTransform}`" v-if="row[column.key] == 'pending'" class="badge badge-pill badge-secondary">{{ row[column.key] }}</span>
+                                                            <span :style="`text-transform: ${column.textTransform}`" v-if="row[column.key] == 'approved'" class="badge badge-pill badge-success">{{ row[column.key] }}</span>
+                                                            <span :style="`text-transform: ${column.textTransform}`" v-if="row[column.key] == 'rejected'" class="badge badge-pill badge-danger">{{ row[column.key] }}</span>
+                                                        </template>
                                                         <template v-else>
                                                             {{ row[column.key] }}
                                                         </template>
@@ -481,7 +486,8 @@ export default {
                         key: "audit",
                         isVisible: true,
                         orderable: false,
-                        textAlign:'center'
+                        textAlign:'center',
+                        textTransform: 'capitalize'
                     },
                     {
                         title: "Action",
@@ -518,7 +524,7 @@ export default {
     },
 
     mounted() {
-
+        // console.log("Pi audit permission: " + this.hasPermission('PI Audit'));
         this.getListData();
         // this.$nextTick(() => {
         //     $(document).on("click.bs.dropdown", ".column-hide-show",

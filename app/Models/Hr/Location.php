@@ -2,7 +2,6 @@
 
 namespace App\Models\Hr;
 
-use App\Models\Hr\Location;
 use Illuminate\Database\Eloquent\Model;
 use DB;
 use Spatie\Activitylog\Traits\LogsActivity;
@@ -21,7 +20,7 @@ class Location extends Model
     protected $dates = [
         'created_at', 'updated_at'
     ];
-    
+
     public static function getLocationDistinct()
     {
     	return Location::groupBy('hr_location_name')->get();

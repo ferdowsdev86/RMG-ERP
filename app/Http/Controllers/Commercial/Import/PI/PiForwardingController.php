@@ -356,9 +356,9 @@ class PiForwardingController extends Controller
         })
         ->whereIn('a.status', [1,6])
         ->where([['a.c_n_b_approval', 1],['a.tt_foc_type', '<>',4],['a.pi_status','Active']])
-        ->when(!auth()->user()->canany(['PI Audit']),function($q){
-            $q->where('a.audit_status',1);
-        })
+        // ->when(!auth()->user()->canany(['PI Audit']),function($q){
+        //     $q->where('a.audit_status',1);
+        // })
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->where('a.pi_no', 'like', "%{$request->search}%")

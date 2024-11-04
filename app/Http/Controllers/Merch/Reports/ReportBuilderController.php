@@ -718,34 +718,13 @@ class ReportBuilderController extends Controller
             ->orderBy('mr_material_category_mcat_id', 'asc')
             ->get();*/
         $getBom = DB::table('mr_order_bom_costing_booking as bom')
-            ->select(
-                'bom.mr_cat_item_id as item_id',
-                'bom.order_id',
-                'bom.uom',
-                'bom.id as bom_cost_bk_id',
-                'm.clr_name',
-                'bom.item_description',
-                'bom.consumption',
-                'bom.extra_percent',
-                'bom.garments_qty',
-                'bom.precost_req_qty',
-                'bom.precost_unit_price',
-                'bom.precost_value',
-                'bom.mr_material_category_mcat_id as cat_id',
+            ->select('bom.mr_cat_item_id as item_id', 'bom.order_id', 'bom.uom', 'bom.id as bom_cost_bk_id', 'm.clr_name', 'bom.item_description', 'bom.consumption', 'bom.extra_percent', 'bom.garments_qty', 'bom.precost_req_qty', 'bom.precost_unit_price', 'bom.precost_value', 'bom.mr_material_category_mcat_id as cat_id',
                 DB::raw('ROUND(((bom.consumption / 100) * bom.extra_percent) + bom.consumption, 4) as unit_consumption'),
                 DB::raw('CASE 
                             WHEN bom.mr_material_category_mcat_id = "1" THEN "Fab" 
                             WHEN bom.mr_material_category_mcat_id = "2" THEN "Sewing" 
                             ELSE "Finishing" 
-                        END as main_item'),
-                DB::raw('CASE 
-                    WHEN ROUND(((bom.consumption / 100) * bom.extra_percent) + bom.consumption, 4) = (
-                        SELECT MAX(ROUND(((inner_bom.consumption / 100) * inner_bom.extra_percent) + inner_bom.consumption, 4))
-                        FROM mr_order_bom_costing_booking as inner_bom
-                        WHERE inner_bom.order_id = bom.order_id
-                    ) THEN "1" 
-                    ELSE "0" 
-                END as category')
+                        END as main_item')
             )
             ->leftJoin('mr_material_color as m', 'bom.clr_id', '=', 'm.clr_id')
             ->whereIn('bom.order_id', $ordIds)

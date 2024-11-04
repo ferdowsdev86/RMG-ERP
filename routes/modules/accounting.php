@@ -27,7 +27,9 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
 
     Route::resource('asset-costing-entries','Myaccounting\FixedAssets\AssetCostingEntriesController');//->middleware('permission:asset-costing-entries');
 
-    Route::resource('cwip-to-asset','Myaccounting\FixedAssets\CWIPtoAssetController');//->middleware('permission:cwip-to-asset');
+
+
+    //->middleware('permission:cwip-to-asset');
 
     //--------Chart of accounts Start-------//
     Route::resource('companies','Myaccounting\CompanyController');//->middleware('permission:companies|company-create|company-edit|company-delete');
@@ -285,13 +287,23 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::post('product-coa-list','Myaccounting\ProductCOAController@productList');
     Route::post('product-coa-update','Myaccounting\ProductCOAController@update');
 
-    Route::get('grn-list','Myaccounting\CWIPGRNController@index');
-    Route::get('grn-list-data','Myaccounting\CWIPGRNController@dataTable');
-    Route::post('cwip-to-asset-booking','Myaccounting\CWIPGRNController@store');
-    Route::get('cost-center-list','Myaccounting\CWIPGRNController@costCenterList');
-    Route::get('department-list','Myaccounting\CWIPGRNController@departmentList');
-    Route::get('employee-list','Myaccounting\CWIPGRNController@employeeList');
-    Route::get('line-list','Myaccounting\CWIPGRNController@lines');
-    Route::get('asset-ledger-list','Myaccounting\CWIPGRNController@assetLedgers');
+    Route::resource('grn-list','Myaccounting\FixedAssets\CWIPGRNController');
+    Route::get('grn-list-data','Myaccounting\FixedAssets\CWIPGRNController@dataTable');
+    Route::get('grn-journal/{id}','Myaccounting\FixedAssets\CWIPGRNController@grnJournal');
+
+    Route::resource('asset','Myaccounting\FixedAssets\AssetController');
+    Route::get('asset-data','Myaccounting\FixedAssets\AssetController@dataTable');
+
+
+    Route::get('cwip-to-asset','Myaccounting\FixedAssets\CWIPtoAssetController@index');
+    Route::get('cwip-to-asset-data','Myaccounting\FixedAssets\CWIPtoAssetController@dataTable');
+    Route::post('cwip-to-asset-booking','Myaccounting\FixedAssets\CWIPtoAssetController@store');
+    Route::get('cost-center-list','Myaccounting\FixedAssets\CWIPtoAssetController@costCenterList');
+    Route::get('department-list','Myaccounting\FixedAssets\CWIPtoAssetController@departmentList');
+    Route::get('employee-list','Myaccounting\FixedAssets\CWIPtoAssetController@employeeList');
+    Route::get('line-list','Myaccounting\FixedAssets\CWIPtoAssetController@lines');
+    Route::get('asset-ledger-list','Myaccounting\FixedAssets\CWIPtoAssetController@assetLedgers');
+    Route::get('unit-list','Myaccounting\FixedAssets\CWIPtoAssetController@unit_list');
+    Route::get('cwip-asset-ledger-list','Myaccounting\FixedAssets\CWIPtoAssetController@cwip_asset_account_list');
 });
 Route::get('all-supplier-list', 'Myaccounting\VatTaxPaymentController@supplierList');

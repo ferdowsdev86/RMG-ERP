@@ -174,8 +174,10 @@
             }
         },
         mounted(){
-            if(this.attributes.tb !== undefined && this.attributes.tb !== ''){
+            if(this.attributes.tb !== undefined && this.attributes.tb == 'mode'){
                 this.fields.tb = 'mode';
+            }else{
+                this.fields.tb = 'null';
             }
             if(this.attributes.associate !== undefined && this.attributes.associate !== ''){
                 this.viewtype = this.view;

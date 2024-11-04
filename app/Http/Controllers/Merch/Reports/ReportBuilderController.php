@@ -708,21 +708,43 @@ class ReportBuilderController extends Controller
         $filteredItems = isset($input['items']) && count($input['items']) > 0 ? $input['items'] : [];
         
         // Fetching ord_bom_cost_bk data
-        $getBom = DB::table('mr_order_bom_costing_booking as bom')
-            ->select('bom.mr_cat_item_id as item_id', 'bom.order_id', 'bom.uom', 'bom.id as bom_cost_bk_id','m.clr_name', 'bom.item_description', 'bom.consumption', 'bom.extra_percent', 'bom.garments_qty', 'bom.precost_req_qty', 'bom.precost_unit_price', 'bom.precost_value', DB::raw('CASE WHEN bom.mr_material_category_mcat_id = "1" THEN "Fab" WHEN bom.mr_material_category_mcat_id = "2" THEN "Sewing" ELSE "Finishing" END as main_item'), DB::raw('FORMAT(((bom.consumption / 100) * bom.extra_percent) + bom.consumption, 4) as unit_consumption'), 'bom.mr_material_category_mcat_id as cat_id')
+        /*$getBom = DB::table('mr_order_bom_costing_booking as bom')
+            ->select('bom.mr_cat_item_id as item_id', 'bom.order_id', 'bom.uom', 'bom.id as bom_cost_bk_id','m.clr_name', 'bom.item_description', 'bom.consumption', 'bom.extra_percent', 'bom.garments_qty', 'bom.precost_req_qty', 'bom.precost_unit_price', 'bom.precost_value', DB::raw('CASE WHEN bom.mr_material_category_mcat_id = "1" THEN "Fab" WHEN bom.mr_material_category_mcat_id = "2" THEN "Sewing" ELSE "Finishing" END as main_item'), DB::raw('FORMAT(((bom.consumption / 100) * bom.extra_percent) + bom.consumption, 4) as unit_consumption'), 'bom.mr_material_category_mcat_id as cat_id', DB::raw('CASE WHEN MAX(FORMAT(((bom.consumption / 100) * bom.extra_percent) + bom.consumption, 4) as unit_consumption) THEN "1" ELSE "0" END AS category)')
             ->leftJoin('mr_material_color as m','bom.clr_id','=','m.clr_id')
             ->whereIn('bom.order_id', $ordIds)
             ->when(!empty($filteredItems), function($r) use($filteredItems){
                 $r->whereIn('bom.mr_cat_item_id', $filteredItems);
             })
             ->orderBy('mr_material_category_mcat_id', 'asc')
+            ->get();*/
+        $getBom = DB::table('mr_order_bom_costing_booking as bom')
+            ->select('bom.mr_cat_item_id as item_id', 'bom.order_id', 'bom.uom', 'bom.id as bom_cost_bk_id', 'm.clr_name', 'bom.item_description', 'bom.consumption', 'bom.extra_percent', 'bom.garments_qty', 'bom.precost_req_qty', 'bom.precost_unit_price', 'bom.precost_value', 'bom.mr_material_category_mcat_id as cat_id',
+                DB::raw('ROUND(((bom.consumption / 100) * bom.extra_percent) + bom.consumption, 4) as unit_consumption'),
+                DB::raw('CASE 
+                            WHEN bom.mr_material_category_mcat_id = "1" THEN "Fab" 
+                            WHEN bom.mr_material_category_mcat_id = "2" THEN "Sewing" 
+                            ELSE "Finishing" 
+                        END as main_item')
+            )
+            ->leftJoin('mr_material_color as m', 'bom.clr_id', '=', 'm.clr_id')
+            ->whereIn('bom.order_id', $ordIds)
+            ->when(!empty($filteredItems), function ($query) use ($filteredItems) {
+                $query->whereIn('bom.mr_cat_item_id', $filteredItems);
+            })
+            ->orderBy('bom.mr_material_category_mcat_id', 'asc')
             ->get();
+        dd(collect($getBom)->where('order_id', 13768));
+
         $ordBOM = $getBom->groupBy('order_id');
         $getItemIds = collect($getBom)->whereIn('cat_id', [2,3])->unique('item_id')->groupBy('cat_id', true)->map(function($q)use($item){
             return collect($q)->pluck('item_id')->unique()->map(function($i)use($item){
                 return [$i=>$item[$i]->item_name];
-            });
-        });
+            })->all();
+        })->all();
+        $getItemIds[1][] = [
+            23 => 'Fabric'
+        ];
+        ksort($getItemIds);
         dd($getItemIds);
         // Fetching the fabric inventory data for orders
         $fabInv = DB::table('mbm_store_inventory.fabric_color_rolls as f')
@@ -746,7 +768,6 @@ class ReportBuilderController extends Controller
         $buyer = buyer_by_id();
         $item = item_by_id();
         // dd($pi_details);
-        $order = 
 
         $data['items'] = $order;
         $data['input'] = $input;

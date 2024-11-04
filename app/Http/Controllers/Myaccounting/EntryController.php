@@ -506,31 +506,34 @@ class EntryController extends Controller
                     */
                 }
 
-                if(count($request->vehicle_id) > 0){
-                    for($vi = 0; $vi < count($request->vehicle_id); $vi++) {
-                        //dd((int) $request->vehicle_id[$vi]);
-                        $opening_balance = supplierOpeningBalance((int) $request->vehicle_id[$vi]);
-                        $v_debit = $request->debit[$vi] ?? 0;
-                        $v_credit = $request->credit[$vi] ?? 0;
-                        $closing_balance = ((($v_debit*-1)+$v_credit))+$opening_balance['balance'];                        
-                        $qry = new SupplierLedgers;
-                        $qry->supplier_id = (int) $request->vehicle_id[$vi];
-                        $qry->supplier_payment_id = 0;
-                        $qry->date = date('Y-m-d', strtotime($request->datetime));
-                        $qry->exchange_rate_id = 3;
-                        $qry->payment_type = 'cash';
-                        $qry->payment_details = '';
-                        $qry->bank_account_id = 0;
-                        $qry->supplier_type = 3;
-                        $qry->entry_id = $entry['entry']->id;
-                        $qry->opening_balance = $opening_balance['balance'];
-                        $qry->debit = $v_debit;
-                        $qry->credit = $v_credit;
-                        $qry->closing_balance = $closing_balance;
-                        $qry->notes = $request->notes;
-                        $qry->save();
+                if(isset($request->vehicle_id[0])){
+                    if(count($request->vehicle_id) > 0){
+                        for($vi = 0; $vi < count($request->vehicle_id); $vi++) {
+                            //dd((int) $request->vehicle_id[$vi]);
+                            $opening_balance = supplierOpeningBalance((int) $request->vehicle_id[$vi]);
+                            $v_debit = $request->debit[$vi] ?? 0;
+                            $v_credit = $request->credit[$vi] ?? 0;
+                            $closing_balance = ((($v_debit*-1)+$v_credit))+$opening_balance['balance'];                        
+                            $qry = new SupplierLedgers;
+                            $qry->supplier_id = (int) $request->vehicle_id[$vi];
+                            $qry->supplier_payment_id = 0;
+                            $qry->date = date('Y-m-d', strtotime($request->datetime));
+                            $qry->exchange_rate_id = 3;
+                            $qry->payment_type = 'cash';
+                            $qry->payment_details = '';
+                            $qry->bank_account_id = 0;
+                            $qry->supplier_type = 3;
+                            $qry->entry_id = $entry['entry']->id;
+                            $qry->opening_balance = $opening_balance['balance'];
+                            $qry->debit = $v_debit;
+                            $qry->credit = $v_credit;
+                            $qry->closing_balance = $closing_balance;
+                            $qry->notes = $request->notes;
+                            $qry->save();
+                        }
                     }
                 }
+                
 
                 DB::commit();
                 return response()->json([

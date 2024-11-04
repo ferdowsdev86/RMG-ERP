@@ -4,15 +4,18 @@ namespace App\Http\Controllers\Commercial\Import\PI;
 
 use App\User;
 use stdClass;
+use Exception;
 use ZipArchive;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\File;
 use App\Models\Commercial\CmPiMaster;
-use DB, ACL, DataTables, Auth, Validator;
-use App\Notifications\Commercial\PiReturn;
 use App\Models\Commercial\Setup\CMFile;
+use ACL, DataTables, Auth, Validator;
+use App\Notifications\Commercial\PiReturn;
+use App\Exceptions\UserDisplayableException;
 use App\Http\Resources\Commercial\PIForwardingResources;
 
 class PiForwardingController extends Controller
@@ -296,7 +299,7 @@ class PiForwardingController extends Controller
 
   public function pifowdinglistdata(Request $request)
   {
-
+    $consignment_no = $request->consignment_no ?? null;
     $query = DB::table('cm_pi_master as a')
         ->leftJoin('mr_supplier as b', 'a.mr_supplier_sup_id', 'b.sup_id')
         // ->leftJoin('hr_unit as u', 'a.unit_id', 'u.hr_unit_id')
@@ -336,10 +339,29 @@ class PiForwardingController extends Controller
         // 'sc.lc_contract_no',
         DB::raw("COALESCE(sc.lc_contract_no,elc.elc_no) as lc_contract_no"),
         DB::raw("COALESCE(f.file_no,fi.file_no,efile.file_no) as file_no"),
-        DB::raw("(SELECT COUNT(id) FROM mr_file WHERE subject_type IN ('PI','PI-REVISED') AND subject_id = a.id)  as total_file")
+        DB::raw("(SELECT COUNT(id) FROM mr_file WHERE subject_type IN ('PI','PI-REVISED') AND subject_id = a.id)  as total_file"),
+        DB::raw("(SELECT GROUP_CONCAT(m.transp_doc_no1 SEPARATOR ', ')
+                    FROM mbmcomm.import_child as dgc
+                    INNER JOIN mbmcomm.import_master as m ON dgc.import_id = m.id
+                    WHERE dgc.cm_pi_master_id = a.id
+                 ) as consignment_no"), "a.audit_status", DB::raw("CASE WHEN audit_status = 0 THEN 'pending' WHEN audit_status = 1 THEN 'approved' WHEN audit_status = 2 THEN 'rejected' END as audit")
         )
+        ->when(!empty($consignment_no), function ($q) use ($consignment_no) {
+            $q->where(function ($subQuery) use ($consignment_no) {
+                $subQuery->whereRaw("
+                    (SELECT GROUP_CONCAT(m.transp_doc_no1 SEPARATOR ', ')
+                    FROM mbmcomm.import_child as dgc
+                    INNER JOIN mbmcomm.import_master as m ON dgc.import_id = m.id
+                    WHERE dgc.cm_pi_master_id = a.id
+                 ) LIKE ?
+                ", ["%{$consignment_no}%"]);
+            });
+        })
         ->whereIn('a.status', [1,6])
         ->where([['a.c_n_b_approval', 1],['a.tt_foc_type', '<>',4],['a.pi_status','Active']])
+        // ->when(!auth()->user()->canany(['PI Audit']),function($q){
+        //     $q->where('a.audit_status',1);
+        // })
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->where('a.pi_no', 'like', "%{$request->search}%")
@@ -376,6 +398,54 @@ class PiForwardingController extends Controller
 
   }
 
+  public function approve(CmPiMaster $pi)
+  {
+    try {
+      if ($pi->audit_status == 1) {
+        throw new UserDisplayableException("This pi is already been approved!");
+      }
+
+      $pi->audit_status = 1;
+      $pi->audited_by = auth()->user()->id;
+
+      $pi->save();
+
+      return response()->json(['message' => 'This pi has been approved by Audit.', 'status' => 'success'], 200);
+    } catch (Exception $exception) {
+      return response()->json(['message' => $exception->getMessage(), 'status' => 'error'], 400);
+    }
+  }
+  
+  public function reject(Request $request, CmPiMaster $pi)
+  {
+    DB::beginTransaction();
+    try {
+      if ($request->has('notes')) {
+        $pi->audit_remarks = $request->notes;
+      }
+      $pi->audit_status = 2;
+      $pi->status = 2;
+      $pi->audited_by = auth()->user()->id;
+  
+      $pi->save();
+
+      DB::table('mbmcomm.return_history')->insert([
+        'master_id' => $pi->id,
+        'type' => 'pi',
+        'comment' => $request->notes,
+        'returned_by' => auth()->user()->id,
+      ]);
+  
+      DB::commit();
+
+      return response()->json(['message' => 'This pi has been rejected by audit', 'status' => 'success'], 200);
+    } catch (Exception $exception) {
+      
+      DB::rollBack();
+
+      return response()->json(['message' => $exception->getMessage(), 'status' => 'error'], 400);
+    }
+  }
 
   public function update(Request $request, $id)
   {

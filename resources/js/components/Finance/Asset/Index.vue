@@ -1,0 +1,426 @@
+<template>
+    <div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="panel panel-info">
+                    <div class="panel-body">
+                        <DataTable
+                            :dataUrl="dataUrl"
+                            :columns="columns"
+                            ref="inside"
+                            :exports="exports"
+                        />
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="right_modal_item" v-if="batchDetailsModal" role="dialog" aria-labelledby="right_modal_item"
+            class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5);">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 100% !important;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="col-md-5 d-flex p-0">
+                            <a class="view prev_btn-job" @click="batchDetailsModal = false" data-toggle="tooltip"
+                                data-dismiss="modal" data-placement="top" title=""
+                                data-original-title="Freight Certificate">
+                                <i class="las la-chevron-left"></i>
+                            </a>
+                            <h5 class="modal-title right-modal-title capitalize" id="modal-title-right">{{ batchDetails.batch }} Asset Batch Items
+                            </h5>
+                        </div>
+                        <div class="col-md-7 d-flex p-0" style="justify-content: end;">
+                            <!-- <button type="button" class="btb btn-sm btn-primary" :disabled="btnDisable" @click="updateBulkConsumption">
+                                <i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-floppy-o" aria-hidden="true"></i>
+                                Save
+                            </button> -->
+                        </div>
+                    </div>
+                    <form style="position: relative;">
+                        <div class="modal-body">
+                            <div class="modal-content-result content-result" id="body_result_section">
+                                <div class="panel">
+                                    <div class="row" v-if="loader">
+                                        <div class="col">
+                                            <div class="panel">
+                                                <div class="panel-body pt-5">
+                                                    <div class="pageload report-section-fixed">
+                                                        <div class="animationLoading">
+                                                            <div id="container-loader">
+                                                                <div id="one"></div>
+                                                                <div id="two"></div>
+                                                                <div id="three"></div>
+                                                            </div>
+                                                            <div id="four"></div>
+                                                            <div id="five"></div>
+                                                            <div id="six"></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="panel-body p-0" v-else>
+                                        <div class="container-fluid">
+                                            <table class="table table-bordered table-sm" style="width: 100%;">
+                                                <tbody>
+                                                    <tr>
+                                                        <td colspan="6" class="text-center" style="border-top: 1px solid white;border-left: 1px solid white;border-right: 1px solid white;"><h5 class="font-weight-bold">{{ batchDetails.unit.hr_unit_name }}</h5></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>Batch No.</b></td>
+                                                        <td>{{ batchDetails.batch }}</td>
+                                                        <td><b>Reference No.</b></td>
+                                                        <td>{{ batchDetails.goods_received_items_stock_in.rel_goods_received_items.rel_goods_received_note.grn_reference_no }}</td>
+                                                        <td><b>Product</b></td>
+                                                        <td>{{ batchDetails.goods_received_items_stock_in.rel_goods_received_items.rel_product.name }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>Quantity</b></td>
+                                                        <td>{{ batchDetails.qty+' '+batchDetails.uom.unit_name }}</td>
+                                                        <td><b>Asset Value (BDT)</b></td>
+                                                        <td>{{ batchDetails.value }}</td>
+                                                        <td><b>Depreciation Rate (%)</b></td>
+                                                        <td>{{ batchDetails.depreciation_rate }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>Assign Type</b></td>
+                                                        <td>
+                                                            <span v-if="(batchDetails.subject_type).replace(/\\/g, '-') == 'App-Models-Hr-Department'">Department</span>
+                                                            <span v-else-if="(batchDetails.subject_type).replace(/\\/g, '-') == 'App-Models-Employee'">Employee</span>
+                                                            <span v-else-if="(batchDetails.subject_type).replace(/\\/g, '-') == 'App-Models-Hr-Line'">Line</span>
+                                                        </td>
+                                                        <td><b>Assign To</b></td>
+                                                        <td>
+                                                            <span v-if="(batchDetails.subject_type).replace(/\\/g, '-') == 'App-Models-Hr-Department'">{{ batchDetails.subject.hr_department_name }}</span>
+                                                            <span v-else-if="(batchDetails.subject_type).replace(/\\/g, '-') == 'App-Models-Employee'">
+                                                                {{ batchDetails.subject.as_name }}<br>({{ batchDetails.subject.associate_id }})<br>({{ batchDetails.subject.department.hr_department_name }})
+                                                            </span>
+                                                            <span v-else-if="(batchDetails.subject_type).replace(/\\/g, '-') == 'App-Models-Hr-Line'">{{ batchDetails.subject.hr_line_name }} | {{ batchDetails.subject.floor.hr_floor_name }}</span>
+                                                        </td>
+                                                        <td><b>Assign Date</b></td>
+                                                        <td>{{ batchDetails.depreciation_start_date }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>Location</b></td>
+                                                        <td>{{ batchDetails.location?.hr_location_name }}</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                            <div class="col-md-12 table-rsponsive p-0" style="height: 500px;overflow-y: scroll;">
+                                                <table class="table table-bordered table-sm" style="width: auto;margin: 0 auto;">
+                                                <thead>
+                                                    <tr class="text-center sticky-header">
+                                                        <th>SL</th>
+                                                        <th>Batch Item Code</th>
+                                                        <th>Asset Value (BDT)</th>
+                                                        <th>Disposal Type</th>
+                                                        <th>Gain Loss</th>
+                                                        <th>Action</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr v-for="(item,i) in batchDetails.items" :key="i">
+                                                        <td class="text-center">{{ i+1 }}</td>
+                                                        <td class="text-center">{{ item.asset_code }}</td>
+                                                        <td class="text-right">{{ item.asset_value }}</td>
+                                                        <td class="text-center">
+                                                            <span v-if="item.disposal_type == 'pending'" class="badge badge-warning">Pending</span>
+                                                            <span v-else-if="item.disposal_type == 'disposed'" class="badge badge-danger">Disposed</span>
+                                                            <span v-else-if="item.disposal_type == 'sold'" class="badge badge-success">Sold</span>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <span v-if="item.gain_loss == 'gain'" class="badge badge-success">Gain</span>
+                                                            <span v-else-if="item.gain_loss == 'loss'" class="badge badge-danger">Loss</span>
+                                                        </td>
+                                                        <td>
+                                                            <template v-if="item.disposal_type == 'pending'">
+                                                                <button type="button" class="btn btn-outline-danger btn-sm mr-3" @click="getDepreciationData(item,i,'disposed')">Dispose</button>
+                                                                <button type="button" class="btn btn-outline-success btn-sm" @click="getDepreciationData(item,i,'sold')">Sell</button>
+                                                            </template>
+
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+<script>
+import DataTable from '../../DataTable.vue';
+export default {
+    name: "CWIPToAsset",
+    components: {
+        DataTable
+    },
+    data() {
+        return {
+            base_url: window.location.origin,
+            loader: false,
+            dialog: false,
+            btnDisable: false,
+            btnLoader: false,
+            modalType:'Add',
+            modalTitle:'',
+            selectedOrderID:'',
+            fields: {sizes:[],bulk_consumption:''},
+            dataUrl: "/accounting/asset-data",
+            columns: [
+                {
+                    title: "SL",
+                    type: "sl",
+                    key: "sl",
+                    isVisible: true,
+                    orderable: true,
+                    textAlign: 'center'
+                },
+                {
+                    title: "Batch No.",
+                    type: "text",
+                    key: "batch",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center'
+                },
+                {
+                    title: "Unit",
+                    type: "text",
+                    key: "unit_id",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    width: '100px',
+                    render: row => row.unit.hr_unit_short_name
+                },
+                {
+                    title: "Location",
+                    type: "text",
+                    key: "hr_location_id",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    width: '100px',
+                    render: row => row.location?.hr_location_name
+                },
+
+                {
+                    title: "Reference",
+                    type: "text",
+                    key: "reference",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    width: '100px',
+                    render: row => row.goods_received_items_stock_in.rel_goods_received_items.rel_goods_received_note.grn_reference_no
+                },
+                {
+                    title: "Product",
+                    type: "text",
+                    key: "product",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    width: '100px',
+                    render: row => row.goods_received_items_stock_in.rel_goods_received_items.rel_product.name
+                },
+                {
+                    title: "Quantity",
+                    type: "text",
+                    key: "qty",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'right',
+                    width: '100px',
+                    render: row => row.qty+' '+row.uom.unit_name
+                },
+
+                {
+                    title: "Asset Value",
+                    type: "text",
+                    key: "value",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'right',
+                },
+                {
+                    title: "Depreciation Rate (%)",
+                    type: "text",
+                    key: "depreciation_rate",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'center',
+                    width: '50px',
+                },
+                // {
+                //     title: "Assign Type",
+                //     type: "text",
+                //     key: "subject_type",
+                //     isVisible: true,
+                //     isFilter: true,
+                //     orderable: true,
+                //     textAlign: 'center',
+                //     width: '90px',
+                // },
+                {
+                    title: "Assign To",
+                    type: "text",
+                    key: "subject_id",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    width: '90px',
+                },
+                {
+                    title: "Assign Date",
+                    type: "text",
+                    key: "depreciation_start_date",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    width: '90px',
+                },
+
+
+
+            ],
+            exports: {
+                csv: "",
+                excel: true,
+                pdf: "",
+                print: true,
+            },
+            viewMenu: false,
+            top: '0px',
+            left: '0px',
+            index:'',
+            units:[],
+            cwip_ledgers:[],
+            asset_ledgers:[],
+            batchDetailsModal:false,
+            batchDetails:{},
+            disposal_type:'',
+            item_index:'',
+            item_data:{}
+        };
+    },
+    created() {
+        this.fetchUnits();
+        this.fetchLedgers();
+    },
+    computed: {
+
+    },
+    methods: {
+
+        async fetchUnits()
+        {
+            this.units = [];
+            await axios
+                .get(`/accounting/unit-list`)
+                .then((response) => {
+                    this.units = response.data;
+                    // const unitColumn = this.columns.find(column => column.key === 'unit_id');
+                    // unitColumn.options = response.data;
+                });
+        },
+        async fetchLedgers()
+        {
+            this.cwip_ledgers = [];
+            this.asset_ledgers = [];
+            await axios
+                .get(`/accounting/cwip-asset-ledger-list`)
+                .then((response) => {
+                    this.cwip_ledgers = response.data[139];
+                    this.asset_ledgers = response.data[137];
+                });
+        },
+        async showBatchItem(row)
+        {
+            this.batchDetailsModal = true;
+            this.loader = true;
+            await axios
+                .get(`/accounting/asset/${row.id}`)
+                .then((response) => {
+                    this.loader = false;
+                    this.batchDetails = {...row,items:response.data};
+                    delete this.batchDetails.actions;
+
+                });
+
+        },
+        getDepreciationData(item,index,type)
+        {
+            this.disposal_type = type;
+            this.item_index = index;
+            this.item_data = item;
+        }
+
+    }
+};
+</script>
+<style scoped>
+    #operationModal .modal-content {
+        box-shadow: none !important;
+    }
+    a.tooltip-container {
+        position: relative;
+    }
+    .tooltip-text {
+        display: none;
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 99999999999999999999;
+        font-family: sans-serif;
+        padding: 5px 8px;
+        background-color: black;
+        color: #fff;
+        border-radius: 6px;
+        text-wrap: nowrap;
+    }
+    .tooltip-container:hover .tooltip-text {
+        display: block;
+    }
+    .card {
+            flex: 1 1 auto;
+            margin: 10px;
+        }
+        #cut-table th,
+        #cut-table td,
+        #cut-table th b,
+        #cut-table td b{font-size: 10px;}
+        .floating-title{
+    position: absolute;
+    top: -13px;
+    left: 15px;
+    background: #723131;
+    padding: 0px 5px;
+    color: white;
+    border-radius: 3px;
+}
+.sticky-header{
+    position: sticky;
+    top: 0;
+    z-index: 9999;
+    background: #fff;
+    color:#000;
+}
+</style>

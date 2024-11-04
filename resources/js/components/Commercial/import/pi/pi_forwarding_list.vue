@@ -79,6 +79,11 @@
                                                             <span v-else-if="parseInt(row.tt_approval_status) === 0 && parseInt(row.tt_foc_type) !== 0" class="label label-danger">Pending</span>
                                                             <span v-else></span>
                                                         </template>
+                                                        <template v-else-if="column.key === 'audit'">
+                                                            <span :style="`text-transform: ${column.textTransform}`" v-if="row[column.key] == 'pending'" class="badge badge-pill badge-secondary">{{ row[column.key] }}</span>
+                                                            <span :style="`text-transform: ${column.textTransform}`" v-if="row[column.key] == 'approved'" class="badge badge-pill badge-success">{{ row[column.key] }}</span>
+                                                            <span :style="`text-transform: ${column.textTransform}`" v-if="row[column.key] == 'rejected'" class="badge badge-pill badge-danger">{{ row[column.key] }}</span>
+                                                        </template>
                                                         <template v-else>
                                                             {{ row[column.key] }}
                                                         </template>
@@ -128,6 +133,17 @@
                                                                 <i class="fa fa-file"></i>
                                                                 <span class="text-black">File</span>
                                                             </a>
+                                                            <template v-if="hasPermission('PI Audit')">
+                                                                <a v-if="row.audit_status == 0" type="button"  class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="auditApprove(row)">
+                                                                    <i class="las la-check-circle"></i>
+                                                                    <span class="text-black">Audit Approve</span>
+                                                                </a>
+                                                                <a v-if="row.audit_status == 0" type="button"  class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="auditRejectModal(row)">
+                                                                    <i class="las la-times-circle"></i>
+                                                                    <span class="text-black">Audit Reject</span>
+                                                                </a>
+                                                            </template>
+                                                            
                                                         </div>
                                                     </div>
                                                     <!-- </center> -->
@@ -294,10 +310,33 @@
                 </v-card-actions>
             </v-card>
         </v-dialog> -->
+
+        <div v-if="audit.modalDisplay" class="modal fade show" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-modal="true" role="dialog" style="display: block;">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title" id="exampleModalLabel"><b>Audit Reject PI: {{ audit.auditable.pi_no }}</b></h4>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @click="audit.modalDisplay = false"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label for="exampleFormControlTextarea1"><b></b>Rejection Note</b></label>
+                            <textarea v-model="audit.rejectionNote" class="form-control my-2" id="exampleFormControlTextarea1" rows="5"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-danger" data-bs-dismiss="modal" @click="audit.modalDisplay = false">Close</button>
+                        <button type="button" class="btn btn-warning" @click="auditReject">Reject</button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
 <script>
+import { http } from "@/http";
+
 export default {
     name: "PIForwarding",
     data() {
@@ -441,7 +480,15 @@ export default {
                         orderable: true,
                         textAlign:'center'
                     },
-
+                    {
+                        title: "Audit Status",
+                        type: "text",
+                        key: "audit",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'center',
+                        textTransform: 'capitalize'
+                    },
                     {
                         title: "Action",
                         type: "action",
@@ -468,11 +515,16 @@ export default {
                 },
                 filter: {},
             },
+            audit: {
+                modalDisplay: false,
+                auditable: null,
+                rejectionNote: null,
+            }
         };
     },
 
     mounted() {
-
+        // console.log("Pi audit permission: " + this.hasPermission('PI Audit'));
         this.getListData();
         // this.$nextTick(() => {
         //     $(document).on("click.bs.dropdown", ".column-hide-show",
@@ -505,6 +557,45 @@ export default {
 
     },
     methods: {
+        async auditApprove(pi) {
+            if (confirm(`Are you sure you want to approve PI ${pi.pi_no}?`)) {
+                http.patch(`/commercial/import/pi/audit/${pi.id}/approve`).then(res => {
+                    if (res.status == 200) {
+                        let index = this.options.responseData.findIndex(d => {
+                            return d.id == pi.id
+                        });
+
+                        if (index != -1) {
+                            this.options.responseData[index].audit_status = 1
+                            this.options.responseData[index].audit = 'approved'
+                        }
+                    }
+                })
+            }
+            
+        },
+        auditRejectModal(pi) {
+            this.audit.auditable = pi;
+            this.audit.modalDisplay = true;
+        },
+        async auditReject() {
+            if (confirm(`Are you sure you want to reject PI ${this.audit.auditable.pi_no}?`)) {
+                http.patch(`/commercial/import/pi/audit/${this.audit.auditable.id}/reject`, {"notes": this.audit.rejectionNote}).then(res => {
+                    if (res.status == 200) {
+                        let index = this.options.responseData.findIndex(d => d.id == this.audit.auditable.id);
+
+                        if (index != -1) {
+                            this.options.responseData[index].audit_status = 2
+                            this.options.responseData[index].audit = 'reject'
+                        }
+
+                        this.audit.auditable = null;
+                        this.audit.modalDisplay = false;
+                    }
+                })
+            }
+        },
+
         //Start::DataTable
         async getListData(url) {
             this.options.loader = true;

@@ -19,7 +19,7 @@ class AssetController extends Controller
 
     public function dataTable(Request $request)
     {
-        $query = FixedAssetBatch::with(['subject','uom','goodsReceivedItemsStockIn.relGoodsReceivedItems.relProduct','goodsReceivedItemsStockIn.relGoodsReceivedItems.relGoodsReceivedNote','costCentre','depreciationMethod','cwip_account','asset_account','unit'])
+        $query = FixedAssetBatch::with(['subject','uom','location','goodsReceivedItemsStockIn.relGoodsReceivedItems.relProduct','goodsReceivedItemsStockIn.relGoodsReceivedItems.relGoodsReceivedNote','unit'])
                 ->when($request->filled('search'), function ($q) use ($request) {
                     $q->where('batch', 'like', "%{$request->search}%")
                     ->orWhere(function($q) use ($request){
@@ -137,5 +137,5 @@ class AssetController extends Controller
         return response()->json($items);
     }
 
-    
+
 }

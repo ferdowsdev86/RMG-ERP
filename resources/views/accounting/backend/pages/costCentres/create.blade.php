@@ -79,7 +79,7 @@
                                 </div>
                             </div>
                             <div class="col-md-3">
-                                <label for="account_group_id"><strong>{{ __('Account Group') }}:<span class="text-danger">&nbsp;*</span></strong></label>
+                                <label for="account_group_id"><strong>{{ __('Account Group') }}:</strong></label>
                                 <div class="input-group input-group-md mb-3">
                                     <select name="account_group_id" id="account_group_id" class="form-control rounded">
                                         <option value="">Select Please</option>
@@ -207,6 +207,8 @@
                         showAlert('error', 'Sorry! This Company, Unit & Department have already been added. Try another combination.');
                         return;
                     }
+
+                    $("#name").val($('#hr_department_id :selected').text());
                 },
             });
         }

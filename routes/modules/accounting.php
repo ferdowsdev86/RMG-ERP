@@ -246,6 +246,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::post('iou-data', 'Myaccounting\IOUController@dataTable');
     Route::post('iou-update', 'Myaccounting\IOUController@update');
     Route::get('iou-cancel/{id}', 'Myaccounting\IOUController@cancel_iou');
+    Route::post('iou-cash-adjustment', 'Myaccounting\IOUController@iou_cash_adjustment');
     Route::get('iou-approval-status/{id}', 'Myaccounting\IOUController@approval_iou');
     Route::get('department-wise-employee-list', 'Myaccounting\IOUController@departmentWiseEmployee');
 

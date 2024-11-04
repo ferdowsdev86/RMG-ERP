@@ -70,7 +70,7 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        // return $this->billRemove();
+        return $this->slaryjob();
         // $input['from_date'] = date('Y-m-d', strtotime('-1 days'));
         // $input['to_date'] = $input['from_date'];
         // $d = $this->storeService->sendMailReceiveReport($input);
@@ -5656,7 +5656,7 @@ class TestXYZController extends Controller
     }
     public function slaryjob()
     {
-        $asId = 12861; //3123 // //2953 // 8529 // 16002 //15794;//9071; //3762;
+        $asId = 8673; //3123 // //2953 // 8529 // 16002 //15794;//9071; //3762;
         $year = 2024;
         $month = '10';
         $totalDay = 31;

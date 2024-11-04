@@ -99,11 +99,17 @@
                                                 </div>
                                                 <div class="col-sm-2 pr-0">
                                                     <div class="form-group has-float-label select-search-group has-required">
-                                                        <select name="sheet" class="form-control capitalize select-search" id="emp-sheet" required="required">
+                                                        <!-- <select name="sheet" class="form-control capitalize select-search" id="emp-sheet" required="required">
                                                             <option selected="" value="">Choose...</option>
                                                             <option value="0" selected="">Salary Sheet</option>
                                                             <option value="1">Payslip</option>
                                                             <option value="100">Payslip New Gazette</option>
+                                                        </select> -->
+                                                        <select name="sheet" class="form-control capitalize select-search" id="emp-sheet" required="required">
+                                                            <option selected="" value="">Choose...</option>
+                                                             <option value="-1" selected="">E OT Salary</option>
+                                                             <option value="0">Act Salary</option>
+                                                             <option value="1">Act Payslip</option>
                                                         </select>
                                                         <label for="emp-sheet">Sheet</label>
                                                     </div>

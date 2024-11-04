@@ -44,6 +44,7 @@ class CWIPtoAssetController extends Controller
 
         $productAttributes = [];
         $attributes = ProductAttribute::with(['attributeOption', 'attributeOption.attribute'])
+            ->whereIn('product_id',collect($products)->pluck('product_id')->unique()->all())
             ->orderBy('serial_no', 'asc')
             ->get();
 
@@ -94,7 +95,7 @@ class CWIPtoAssetController extends Controller
                 'grn_date' => date('d-M-y',strtotime($product->grn_date)),
                 'product_id' => $product->product_id,
                 'sku' => $product->sku,
-                'name' => $product->name.(isset($productAttributes[$product->id]) ? ' '.$productAttributes[$product->id] : null),
+                'name' => $product->name.(isset($productAttributes[$product->product_id]) ? ' '.$productAttributes[$product->product_id] : null),
                 'uom'  => $product_units[$product->product_unit_id] ?? null,
                 'product_unit_id' => $product->product_unit_id,
                 'category_name' => $category,

@@ -261,7 +261,7 @@ class EntryController extends Controller
     //             }
     //         }
     //     }
-        
+
     //     $data = [];
     //     foreach($arr as $ftc){
     //         $bank_info = DB::table('pms.bank_accounts as ba')
@@ -279,7 +279,7 @@ class EntryController extends Controller
     //             'ag2.code as group2_code',
     //         )->where('ba.number', $ftc['account_number']);
     //         $bank = $bank_info->exists() ? $bank_info->first() : '';
-            
+
     //         $data[] = [
     //             "ledger_head" => $bank ? $bank->ledger_head : '',
     //             "ledger_code" => $bank ? $bank->ledger_code : '',
@@ -300,7 +300,7 @@ class EntryController extends Controller
     //             "most_related_source" => $ftc['most_related_source'],
     //         ];
     //     }
-        
+
     //     return $data;
     // }
 
@@ -344,7 +344,7 @@ class EntryController extends Controller
             // return $coa_ledger;
 
             $cc = CostCentre::where('hr_unit_id', $unit->hr_unit_id)->whereNotNull('account_group_id')->get(['id', 'name', 'code']);
-            
+
             $data = [
                 'title' => 'New '.$entryType->name.' Entry',
                 'suppliers' => Suppliers::has('relQuotations.relPurchaseOrder')
@@ -461,7 +461,7 @@ class EntryController extends Controller
                         'debit_credit' => ($request->debit[$key] > 0 ? 'D' : 'C'),
                     ]);
                 }
-            }            
+            }
 
             $entryType = EntryType::where('label', request()->get('type'))->first();
             $unit = Unit::where('hr_unit_id', request()->get('unit'))->first();
@@ -513,7 +513,7 @@ class EntryController extends Controller
                             $opening_balance = supplierOpeningBalance((int) $request->vehicle_id[$vi]);
                             $v_debit = $request->debit[$vi] ?? 0;
                             $v_credit = $request->credit[$vi] ?? 0;
-                            $closing_balance = ((($v_debit*-1)+$v_credit))+$opening_balance['balance'];                        
+                            $closing_balance = ((($v_debit*-1)+$v_credit))+$opening_balance['balance'];
                             $qry = new SupplierLedgers;
                             $qry->supplier_id = (int) $request->vehicle_id[$vi];
                             $qry->supplier_payment_id = 0;
@@ -532,7 +532,7 @@ class EntryController extends Controller
                             $qry->save();
                         }
                     }
-                }                
+                }
 
                 DB::commit();
                 return response()->json([
@@ -583,7 +583,7 @@ class EntryController extends Controller
     {
 
         if(request()->has('source')){
-            $item = EntryItem::with('entry')->findOrFail($id);
+            $item = EntryItem::with(['entry','costCentre.unit'])->findOrFail($id);
             // dd($item->toArray());
             return view('accounting.backend.pages.entries.source', [
                 'item' => $item
@@ -622,7 +622,7 @@ class EntryController extends Controller
             'items.costCentre.company',
             'items.subCostCenter.company',
         ])->findOrFail($id);
-        
+
         //return $entry->items[0]->costCentre->unit;
 
         $systemCurrency = systemCurrency();

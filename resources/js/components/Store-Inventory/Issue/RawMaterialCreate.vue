@@ -287,7 +287,7 @@
                                                     <tr>
                                                         <th>Orders</th>
                                                         <td colspan="4">: {{ attributes.summary.order }}</td>
-                                                        <th>Package</th>
+                                                        <th>PI</th>
                                                         <td colspan="4">: {{ attributes.summary.pis }}</td>
                                                     </tr>
                                                     <tr>

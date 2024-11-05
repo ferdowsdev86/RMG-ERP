@@ -70,7 +70,7 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        return $this->slaryjob();
+        return $this->aqlBillCheck();
         // $input['from_date'] = date('Y-m-d', strtotime('-1 days'));
         // $input['to_date'] = $input['from_date'];
         // $d = $this->storeService->sendMailReceiveReport($input);
@@ -1442,13 +1442,13 @@ class TestXYZController extends Controller
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2024-10-14', '2024-10-14'])
-            ->where('bill_type', 5)
+            ->whereBetween('bill_date', ['2024-10-01', '2024-10-31'])
+            ->where('bill_type', 1)
             ->get()
             ->keyBy('asdate')
             ->toArray();
         
-        for ($i=14; $i <= 14; $i++) { 
+        for ($i=01; $i <= 31; $i++) { 
             $day = date('Y-m-d', strtotime($date.$i));
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
             $getatt = DB::table('hr_attendance_aql AS m')
@@ -1460,10 +1460,10 @@ class TestXYZController extends Controller
             //     $q->on('s.hr_shift_code', 'm.hr_shift_code');
             // })
             ->where('m.in_date', $day)
-            ->where('m.out_time', '>', $addEndDate.' 00:59:59')
-            // ->where('m.out_time', '>', $day.' 23:59:59')
+            // ->where('m.out_time', '>', $addEndDate.' 00:59:59')
+            ->where('m.out_time', '>', $day.' 23:59:59')
             // ->where('m.out_time', '<=', $day.' 23:59:59')
-            ->where('m.shift_start', '=', $day.' 08:00:00')
+            ->where('m.shift_start', '=', $day.' 09:00:00')
             // ->where('s.hr_shift_night_flag', 0)
             ->whereIn('b.as_location', [9])
             //->whereNotIn('b.as_location', [12,13])
@@ -1474,14 +1474,14 @@ class TestXYZController extends Controller
             ->toArray();
             //return $getatt;
             foreach ($getatt as $att) {
-                if(!isset($getBill[$att->in_date.$att->as_id]) || (isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type != 5)){
+                if(!isset($getBill[$att->in_date.$att->as_id]) || (isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type != 1)){
 
                     $data[] = $att;
                     $insert[] = [
                         'as_id' => $att->as_id,
                         'bill_date' => $att->in_date,
-                        'bill_type' => 5,
-                        'amount' => 100,  // 30/45
+                        'bill_type' => 1,
+                        'amount' => 45,  // 30/45
                         'pay_status' => 0
                     ];
                 

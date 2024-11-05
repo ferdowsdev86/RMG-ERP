@@ -60,6 +60,26 @@
     @foreach($entries as $keys => $entry)
     
     @if($entry->items[0]->costCentre->hr_unit_id == $unit_ids[$i])
+    @php $unit_wise_op_balance = 0; @endphp
+    @foreach($units as $unit_name)
+        @if($entry->items[0]->costCentre->hr_unit_id == $unit_name->hr_unit_id && !$unit_taken)
+        @php 
+        $unit_wise_op_balance = unit_opening_balance($unit_name->hr_unit_id, $cost_center_id, date('Y-m-d', strtotime($from.' -1 days')), $chart_of_account_id)['opening_balance'];
+        @endphp
+    <tr class="bg-aliceblue">
+        <td colspan="6">
+            <h4 class="py-2 font-weight-bold">
+                {{ $unit_name->hr_unit_name }}
+            </h4>
+        </td>
+        <td class="text-right">{{ $unit_wise_op_balance > 0 ? $unit_wise_op_balance : 0 }}</td>
+        <td class="text-right">{{ $unit_wise_op_balance < 0 ? number_format(-$unit_wise_op_balance, 2) : 0 }}</td>
+        <td></td>
+    </tr>
+        @php $unit_taken = 1; @endphp
+        @endif
+    @endforeach
+
     @php
         $debit = 0;
         $credit = 0;
@@ -71,9 +91,7 @@
                 $hr_unit = optional($item->costCentre->unit)->hr_unit_short_name;                    
             }
         }
-
-
-
+        
         $exchangeRate = 1;
         /*if($entry->exchangeRate->currency_id != $currency->id){
             $exchangeRate = json_decode($entry->exchangeRate->rates, true)[@$currency->id]['rate'];
@@ -82,27 +100,13 @@
         $total_debit += ($debit > 0 ? $debit*$exchangeRate : 0);
         $total_credit += ($credit > 0 ? $credit*$exchangeRate : 0);
 
-        $closing_balance = ($closing_balance+(($debit > 0 ? $debit*$exchangeRate : 0)-($credit > 0 ? $credit*$exchangeRate : 0)));
-        
+        $closing_balance = $unit_wise_op_balance + ($closing_balance+(($debit > 0 ? $debit*$exchangeRate : 0)-($credit > 0 ? $credit*$exchangeRate : 0)));
         if($keys == 0){
-            $row_cl_balance = $global_balance + $debit - $credit;
+            $row_cl_balance = $unit_wise_op_balance + $debit - $credit;
         } else {
             $row_cl_balance += $debit - $credit;
         }
     @endphp
-
-    @foreach($units as $unit_name)
-        @if($entry->items[0]->costCentre->hr_unit_id == $unit_name->hr_unit_id && !$unit_taken)
-    <tr class="bg-aliceblue">
-        <td colspan="9">
-            <h4 class="py-2 font-weight-bold">
-                {{ $unit_name->hr_unit_name }}
-            </h4>
-        </td>
-    </tr>
-        @php $unit_taken = 1; @endphp
-        @endif
-    @endforeach
     <tr>
         <td>{{ $entry->date }}</td>
         <td>{{ $item->costCentre->name }}<br>[{{ $item->costCentre->code }}]</td>
@@ -124,7 +128,7 @@
         <td class="text-right">{{ $credit > 0 ? systemMoneyFormat($credit) : '' }}</td> -->
         <td class="text-right">{{ $debit > 0 ? systemMoneyFormat($debit*$exchangeRate) : '' }}</td>
         <td class="text-right">{{ $credit > 0 ? systemMoneyFormat($credit*$exchangeRate) : '' }}</td>
-        <td class="text-right">{{ systemMoneyFormat($row_cl_balance) }}</td>
+        <td class="text-right">{{ systemMoneyFormat($row_cl_balance > 0 ? $row_cl_balance : -$row_cl_balance) }}</td>
     </tr>
     @endif        
     @endforeach
@@ -132,13 +136,13 @@
     @php 
     $global_balance += $closing_balance; 
     $grand_debit += $total_debit > 0 ? $total_debit : 0;
-    $grand_credit += $total_credit > 0 ? $total_credit : 0;
+    $grand_credit += $total_credit > 0 ? $total_credit : 0;    
     @endphp
     <tr>
         <td colspan="6" class="text-right"><strong>Balance: ({{ @$currency->code }})</strong></td>
-        <td class="text-right"><strong>{{ $total_debit > 0 ? systemMoneyFormat($total_debit) : '' }}</strong></td>
-        <td class="text-right"><strong>{{ $total_credit > 0 ? systemMoneyFormat($total_credit) : '' }}</strong></td>
-        <td class="text-right"><strong>{{ systemMoneyFormat($closing_balance) }}</strong></td>
+        <td class="text-right"><strong>{{ systemMoneyFormat($total_debit) }}</strong></td>
+        <td class="text-right"><strong>{{ systemMoneyFormat($total_credit) }}</strong></td>
+        <td class="text-right"><strong>{{ $closing_balance < 0 ? systemMoneyFormat(-$closing_balance) : systemMoneyFormat($closing_balance) }}</strong></td>
     </tr>
     @endif
     @endfor    

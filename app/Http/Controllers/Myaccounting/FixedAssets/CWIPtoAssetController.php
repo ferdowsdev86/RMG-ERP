@@ -19,6 +19,7 @@ class CWIPtoAssetController extends Controller
 
     public function index()
     {
+
         return auth()->user()->canany(['CWIP To Asset']) ? view('accounting.backend.pages.fixedAssets.CWIPtoAsset.index') :  $this->backWithError('Unauthorized');
     }
 
@@ -64,9 +65,11 @@ class CWIPtoAssetController extends Controller
 
         $product_units = DB::table('pms.product_units')->pluck('unit_name','id')->toArray();
 
-        $cwip_accounts = ChartOfAccount::whereNotNull('cwip_coa_id')
-        ->pluck("id","cwip_coa_id")
-        ->toArray();
+        $cwip_accounts = DB::table('pms.chart_of_accounts')
+        ->whereNotNull('cwip_coa_id')
+        ->selectRaw("id,cwip_coa_id,account_group_id,depreciation_rate,CONCAT_WS('_',account_group_id,cwip_coa_id) as group_key")
+        ->get()->keyBy('group_key');
+
         $hr_units = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->get()->keyBy('hr_unit_id');
 
         $date = date('Y-m-d');
@@ -101,12 +104,14 @@ class CWIPtoAssetController extends Controller
                 'category_name' => $category,
                 'sub_category_name' => $sub_categoery,
                 'cwip_account_id'   => $product->cwip_asset_account_id,
-                'asset_account_id'  => $cwip_accounts[$product->cwip_asset_account_id] ?? null,
+                'asset_account_id'  => $cwip_accounts['137_'.$product->cwip_asset_account_id]->id ?? null,
+                'expense_account_id'  => $cwip_accounts['185_'.$product->cwip_asset_account_id]->id ?? null,
+                'accumulated_account_id'  => $cwip_accounts['138_'.$product->cwip_asset_account_id]->id ?? null,
                 'cost_center_id'    => null,
                 'hr_location_id'    => null,
                 'subject_type'    => null,
                 'subject_id'    => null,
-                'depreciation_rate'    => $product->depreciation_rate,
+                'depreciation_rate'    => $cwip_accounts['138_'.$product->cwip_asset_account_id]->depreciation_rate ?? 0,
                 'qty'    => $product->qty,
                 'value'    => $product->value,
                 'assign_date'    => $date,
@@ -122,6 +127,7 @@ class CWIPtoAssetController extends Controller
         $data['status']= 'error';
         DB::beginTransaction();
         try {
+            // dd($request->products);
             $subject = [
                'Department' => 'App\Models\Hr\Department',
                'Employee'   => 'App\Models\Employee',
@@ -140,7 +146,7 @@ class CWIPtoAssetController extends Controller
                     $purchaseOrder = PurchaseOrder::with('relQuotation.exchangeRate')->findOrFail($product['po_id']);
                     $fixedAssetbatch = FixedAssetBatch::create(collect($product)->only([
                         'unit_id','product_id','product_unit_id','cwip_account_id','asset_account_id','hr_location_id',
-                        'subject_id','depreciation_rate','qty','value'
+                        'subject_id','depreciation_rate','qty','value','expense_account_id','accumulated_account_id'
                     ])->merge([
                         'goods_received_items_stock_in_id' => $product['gris_id'],
                         'cost_centre_id' => $product['cost_center_id'],
@@ -204,7 +210,13 @@ class CWIPtoAssetController extends Controller
                 {
                     GoodsReceivedItemStockIn::whereIn('id',collect($request->products)->pluck('gris_id')->all())->update(['depreciation_status' => 1]);
                     foreach ($items as $key => $item) {
-                        $ledger = saveLedgerEntries(5, date('Y-m-d H:i:s', strtotime($item[0]['date'].' '.date('H:i:s'))), 1, '', 'CWIP to Asset', $item, $item[0]['exchange_rate_id'], 0, 0, 0,$costCenterCompanies[$item[0]['cost_centre_id']]);
+
+                        $json_data = (object)[
+                            'subject_id' => $item[0]['source'],
+                            'subject_type' => 'cwip-to-asset',
+                            'source_point' => 'cwip-to-asset',
+                        ];
+                        $ledger = saveLedgerEntries(5, date('Y-m-d H:i:s', strtotime($item[0]['date'].' '.date('H:i:s'))), 1, '', 'CWIP to Asset', $item, $item[0]['exchange_rate_id'], 0, 0, 0,$costCenterCompanies[$item[0]['cost_centre_id']],$json_data);
                         if($ledger['success'] == false)
                         {
                             DB::rollBack();

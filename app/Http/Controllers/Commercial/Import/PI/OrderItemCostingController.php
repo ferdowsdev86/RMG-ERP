@@ -38,6 +38,7 @@ class OrderItemCostingController extends Controller
 				'costing_price' => $data->costings->first()->precost_unit_price,
 				'order_qty' => $data->costings->first()->garments_qty,
 				'unit_consumption' => $data->costings->first()->consumption,
+				'booking_qty' => $data->booking_qty,
 				'booking_consumption' => $data->bk_consumption,
 				'booking_unit_price' => $data->bk_unit_price,
 			];

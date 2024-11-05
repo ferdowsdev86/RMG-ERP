@@ -2,7 +2,7 @@
     <div class="modal-dialog modal-xl">
         <div class="modal-content">
             <div class="modal-header">
-                <h4 class="modal-title"><b>Modal title</b></h4>
+                <h4 class="modal-title"><b>PI Audit</b></h4>
                 <button type="button" class="btn-close close-modal" data-bs-dismiss="modal" data-target="audit-modal" aria-label="Close" style="border: none; background: inherit;">
                     <i style="font-size: 24px;" class="las la-times-circle text-danger"></i>
                 </button>

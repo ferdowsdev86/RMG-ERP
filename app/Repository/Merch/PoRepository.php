@@ -616,7 +616,7 @@ class PoRepository implements PoInterface
                 ->where('po_ex_fty', $po->po_gdd)
                 ->get();
 
-            foreach ($getPo as $key => $value) {
+            /*foreach ($getPo as $key => $value) {
                 $colorCode = trim(preg_replace('/([\t\n\r])/', '', $color[$value->clr_id]->clr_name??''));
                 $value->COLOR_CODE = $colorCode;
                 // $value->COLOR_CODE = $color[$value->COLOR_ID]->clr_name??'';
@@ -647,7 +647,7 @@ class PoRepository implements PoInterface
                     ->insert($value);
                 }
 
-            }
+            }*/
             return 'success';
         } catch (\Exception $e) {
             $poNo = $po->po_no??'';

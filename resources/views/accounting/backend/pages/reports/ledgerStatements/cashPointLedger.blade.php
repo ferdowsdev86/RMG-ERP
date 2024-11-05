@@ -26,14 +26,17 @@
     @foreach($g_entries as $g_entry)
     @if($g_entry->entry_count > 0)
     <tr class="bg-aliceblue">
-        <td colspan="8">
+        <td colspan="5">
             <h4 class="py-2 font-weight-bold">
                 {{ $g_entry->cash_ledger }}
             </h4>
         </td>
+        <td class="text-right">{{ $g_entry->op_balance > 0 ? systemMoneyFormat($g_entry->op_balance) : '' }}</td>
+        <td class="text-right">{{ $g_entry->op_balance < 0 ? systemMoneyFormat(-$g_entry->op_balance) : '' }}</td>
+        <td></td>
     </tr>
-    @php $total_debit = 0; $total_credit = 0; $closing_balance = 0; @endphp
-    @foreach($g_entry->entries as $entry)
+    @php $total_debit = 0; $total_credit = 0; $closing_balance = 0; $row_cl_balance = 0; @endphp
+    @foreach($g_entry->entries as $key2 => $entry)
     @php
         $debit = 0;
         $credit = 0;
@@ -47,11 +50,17 @@
         $total_credit += ($credit > 0 ? $credit : 0);
         $ind_closing_balance = ($closing_balance+(($debit > 0 ? $debit : 0)-($credit > 0 ? $credit : 0)));
         $closing_balance = $ind_closing_balance;
+        
+        if($key2 == 0){
+            $row_cl_balance = $g_entry->op_balance + $debit - $credit;
+        } else {
+            $row_cl_balance += $debit - $credit;
+        }
     @endphp
     <tr>
         <td>{{ $entry->date }}</td>
         <td>{{ $item->costCentre->name }}<br>[{{ $item->costCentre->code }}]</td>
-        <td>{{ $entry->code }}</td>
+        <td><a href="{{ url('accounting/entries', $entry->id) }}" target="_blank">{{ $entry->code }}</a></td>
         <td>
             <a class="text-primary" onclick="getShortDetails($(this))" data-id="{{ $entry->id }}" data-entry-type="{{ $entry->entryType->name }}" data-code="{{ $entry->code }}">
                 <p>Debit: {{ $entry->items->where('debit_credit', 'D')->pluck('chartOfAccount.name')->implode(', ').'['.$entry->items->where('debit_credit', 'D')->pluck('chartOfAccount.code')->implode(', ').']' }}</p>
@@ -61,7 +70,7 @@
         <td>{{ $entry->entryType ? $entry->entryType->name : '' }}</td>
         <td class="text-right">{{ $debit > 0 ? $debit : '' }}</td>
         <td class="text-right">{{ $credit > 0 ? $credit : '' }}</td>
-        <td class="text-right">{{ systemMoneyFormat($ind_closing_balance) }}</td>
+        <td class="text-right">{{ systemMoneyFormat($row_cl_balance > 0 ? $row_cl_balance : -$row_cl_balance) }}</td>
     </tr>
     @endforeach
     @php 
@@ -73,11 +82,11 @@
         <td colspan="5" class="text-right"><strong>Balance: </strong></td>
         <td class="text-right"><strong>{{ $total_debit > 0 ? systemMoneyFormat($total_debit) : '' }}</strong></td>
         <td class="text-right"><strong>{{ $total_credit > 0 ? systemMoneyFormat($total_credit) : '' }}</strong></td>
-        <td class="text-right"><strong>{{ systemMoneyFormat($closing_balance) }}</strong></td>
+        <td class="text-right"><strong>{{ systemMoneyFormat($row_cl_balance > 0 ? $row_cl_balance : -$row_cl_balance) }}</strong></td>
     </tr>
     @endif
     @endforeach
-    <tr>
+    <!-- <tr>
         <td colspan="5" class="text-right"><strong>Grand Total</strong></td>
         <td class="text-right"><strong>{{ $grand_debit > 0 ? systemMoneyFormat($grand_debit) : '' }}</strong></td>
         <td class="text-right"><strong>{{ $grand_credit > 0 ? systemMoneyFormat($grand_credit) : '' }}</strong></td>
@@ -88,7 +97,7 @@
         <td class="text-right"><strong>{{ $global_balance > 0 ? $global_balance : '' }}</strong></td>
         <td class="text-right"><strong>{{ $global_balance < 0 ? -$global_balance : '' }}</strong></td>
         <td></td>
-    </tr>
+    </tr> -->
 </table>
 
 <style>
@@ -98,7 +107,7 @@
 </style>
 <script type="text/javascript">
     console.log("{{ $pdf_link }}");
-    $("#ledger_report_pdf").attr("href", "<?=$pdf_link;?>");
+    //$("#ledger_report_pdf").attr("href", "<?=$pdf_link;?>");
     function getShortDetails(element) {
         $.dialog({
             title: (element.attr('data-entry-type'))+" Voucher #"+(element.attr('data-code')),
@@ -108,5 +117,30 @@
             closeAnimation: 'scale',
             backgroundDismiss: true
         });
+    }
+
+    $(document).on('click','#printBtn',function(){
+        var base_url = window.location.origin;
+        var print = new SimplePrint({
+            styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/finance/journal.css"],
+        });
+
+        print.render(document.getElementById("printArea"));
+    });
+
+    function viewPDFReport(url = '') {
+        var form = $('#report-form');
+        if(form.attr('action')){
+            $('#report_type').val('pdf');
+
+            var link = form.attr('action')+'?';
+            $.each(form.serializeArray(), function(index, val) {
+                link += val['name']+'='+val['value']+'&';
+            });
+
+            window.open(link, '_blank');
+        }else{
+            window.open(url+"?pdf", '_blank');
+        }
     }
 </script>

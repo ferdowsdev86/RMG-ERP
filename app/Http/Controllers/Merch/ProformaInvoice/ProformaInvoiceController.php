@@ -2588,6 +2588,8 @@ class ProformaInvoiceController extends Controller
         $pIMasterInformation = view(
             "merch.pi.get_other_pi_master_information",
             compact(
+                'reportType',
+                "piOrders",
                 "pIMaster",
                 "styleWash",
                 "userName",

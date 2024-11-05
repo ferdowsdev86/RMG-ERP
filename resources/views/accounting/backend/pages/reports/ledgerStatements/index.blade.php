@@ -30,7 +30,7 @@
                 <li class="active">{{__($title)}}</li>
             </ul>
         </div>
-        
+
         <div class="card radius-10">
             <div class="card-body">
                 <form action="{{ url('accounting/ledger-statement') }}" method="get" accept-charset="utf-8" id="report-form">
@@ -95,13 +95,13 @@
                             </div>
                         </div>
                         <div class="col-md-2">
-                            <div class="form-group">                                
+                            <div class="form-group">
                                 <input type="date" name="from" id="from" value="{{ $from }}" class="form-control">
                                 <label for="from" class="custom-input-label"><strong>Start Date</strong></label>
                             </div>
                         </div>
                         <div class="col-md-2">
-                            <div class="form-group">                                
+                            <div class="form-group">
                                 <input type="date" name="to" id="to" value="{{ $to }}" class="form-control">
                                 <label for="to" class="custom-input-label"><strong>End Date</strong></label>
                             </div>
@@ -112,7 +112,7 @@
                                     'url' => url('accounting/ledger-statement?cost_centre='.request()->get('cost_centre').'&chart_of_account_id='.request()->get('chart_of_account_id').'&from='.request()->get('from').'&to='.request()->get('to').'&hr_unit_id='.request()->get('hr_unit_id')),
                                 ])
                             @endcan
-                        </div>                            
+                        </div>
                     </div>
                 </form>
             </div>
@@ -135,6 +135,7 @@
 }
 </style>
 <script type="text/javascript" src="https://unpkg.com/xlsx@0.15.1/dist/xlsx.full.min.js"></script>
+<script src="{{ asset('assets/js/simple-print.min.js') }}"></script>
 <script type="text/javascript">
 $(document).ready(function(){
     $('body').addClass('sidebar-main');
@@ -176,5 +177,15 @@ $(document).on("change", "#hr_unit_id", function(){
         }
     });
 });
+
+$(document).on('click','#printBtn',function()
+    {
+        var base_url = window.location.origin;
+        var print = new SimplePrint({
+            styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/finance/journal.css"],
+        });
+
+        print.render(document.getElementById("printArea"));
+    });
 </script>
 @endpush

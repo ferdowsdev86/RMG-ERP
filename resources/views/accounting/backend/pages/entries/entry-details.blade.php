@@ -215,25 +215,25 @@
         <table class="table mt-5">
             <tbody>
                 <tr>
-                    <td style="width: 33%;border-top: none !important" class="text-center pl-4 pr-4">
-                        <strong>{!! $entry->preparedBy ? $entry->preparedBy->name : '&nbsp;' !!}</strong>
+                    <td style="width: 25%;border-top: none !important;vertical-align: bottom;" class="text-center pl-4 pr-4">
+                        <p style="height: 25px;">{!! $entry->preparedBy ? $entry->preparedBy->name : '&nbsp;' !!}</p>
                         <hr class="mt-0 pt-0 mb-0 pb-0" style="border-top: 2px solid black">
-                        Prepared by
+                        <p><b>Prepared by</b></p>
                     </td>
-                    <td style="width: 33%;border-top: none !important" class="text-center pl-4 pr-4">
-                        <strong>{!! $entry->reviewedBy ? $entry->reviewedBy->name : '&nbsp;' !!}</strong>
+                    <td style="width: 25%;border-top: none !important;vertical-align: bottom;" class="text-center pl-4 pr-4">
+                        <p style="height: 25px;"></p>
                         <hr class="mt-0 pt-0 mb-0 pb-0" style="border-top: 2px solid black">
-                        Reviewed by
+                        <b><b>Checked By</b></b>
                     </td>
-                    {{-- <td style="width: 25%;border-top: none !important" class="text-center pl-4 pr-4">
-                        <strong>{!! $entry->assessedBy ? $entry->assessedBy->name : '&nbsp;' !!}</strong>
+                    <td style="width: 25%;border-top: none !important;vertical-align: bottom;" class="text-center pl-4 pr-4">
+                        <p style="height: 25px;"></p>
                         <hr class="mt-0 pt-0 mb-0 pb-0" style="border-top: 2px solid black">
-                        Assessed by
-                    </td> --}}
-                    <td style="width: 33%;border-top: none !important" class="text-center pl-4 pr-4">
-                        <strong>{!! $entry->approvedBy ? $entry->approvedBy->name : '&nbsp;' !!}</strong>
+                        <p><b>Received By</b></p>
+                    </td>
+                    <td style="width: 25%;border-top: none !important;vertical-align: bottom;" class="text-center pl-4 pr-4">
+                        <p style="height: 25px;"></p>
                         <hr class="mt-0 pt-0 mb-0 pb-0" style="border-top: 2px solid black">
-                        Approved by
+                        <p><b>Approved by</b></p>
                     </td>
                 </tr>
             </tbody>

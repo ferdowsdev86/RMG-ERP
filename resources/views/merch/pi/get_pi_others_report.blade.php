@@ -104,7 +104,9 @@
                 <tr class="text-center">
                     <td>{{ $i++ }}</td>
                     <td class="pi_order" id="pi_{{ $pi->id }}" data-pi-id="{{ $pi->id }}"
-                        style="cursor: pointer;">{{ $pi->order_code ?? '' }}</td>
+                        style="cursor: pointer;">
+                        <span class="badge badge-info">{{ $pi->order_code ?? '' }}</span>
+                    </td>
                     <td>{{ $pi->item_name ?? '' }}</td>
                     @php
                         $color_id = isset($color[$pi->clr_id]->article)

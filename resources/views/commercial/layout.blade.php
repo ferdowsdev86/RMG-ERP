@@ -27,6 +27,13 @@
 
    @stack('head-script')
    <style>
+      .comma-separator::after {
+         content: ", ";
+      }
+      .comma-separator:last-child::after {
+         content: "";
+      }
+
       /* .content-page{
             background: #e0ebeb !important;
         } */

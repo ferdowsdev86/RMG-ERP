@@ -2193,6 +2193,7 @@ class ProformaInvoiceController extends Controller
     {
         $data = $this->pIReportData($pi_id);
 
+        $piOrders = $data['pi_order'];
         $view_type = $request["view_type"];
 
         $pi_details_info = $data["pi_details_info"];
@@ -2582,6 +2583,8 @@ class ProformaInvoiceController extends Controller
         if (isset($pIMaster->first()->block_status) && $pIMaster->first()->block_status == 1) {
             $block_child_pi = DB::table('cm_pi_master')->where('block_pi_id', $pIMaster->first()->id)->get() ?? null;
         }
+        
+        // dd($piOrders);
         $pIMasterInformation = view(
             "merch.pi.get_other_pi_master_information",
             compact(
@@ -2627,6 +2630,7 @@ class ProformaInvoiceController extends Controller
                 $reportDetails = view(
                     "merch.pi.get_pi_zipper_report",
                     compact(
+                        "piOrders",
                         "piDetails",
                         "uniqueBooking",
                         "orderQty",
@@ -2649,6 +2653,7 @@ class ProformaInvoiceController extends Controller
                 $reportDetails = view(
                     "merch.pi.get_pi_thread_report",
                     compact(
+                        "piOrders",
                         "piDetails",
                         "uniqueBooking",
                         "orderQty",
@@ -2711,6 +2716,17 @@ class ProformaInvoiceController extends Controller
             );
             return $pdf->download("pi-report-" . $pi_no . ".pdf");
         }
+        // dd(     $pIMaster,
+        //         $pIMasterInformation,
+        //         $reportDetails,
+        //         $styleWash,
+        //         $userName,
+        //         $reportType,
+        //         $pi_id,
+        //         $view_type,
+        //         $supplierTerms,
+        //         $carton_type,
+        //         $block_child_pi);
 
         return view(
             "merch.pi.pi_report",
@@ -2789,6 +2805,7 @@ class ProformaInvoiceController extends Controller
                 //Others
                 $reportType = "Others";
         }
+        // dd($pi_id);
 
         $query = DB::table("cm_pi_details as a")
             ->leftJoin("mr_order_entry as b", "a.order_id", "b.order_id")
@@ -2806,6 +2823,7 @@ class ProformaInvoiceController extends Controller
             "a.pi_unit_price as greige_unit_price",
             "a.mr_cat_item_id",
             "a.order_id",
+            "o.order_code",
             "a.delivery_date",
             "a.art_id",
             "a.hs_code",
@@ -2825,6 +2843,8 @@ class ProformaInvoiceController extends Controller
             "c.mr_brand_br_id",
             "f.item_name","a.garments_qty"
         ]);
+
+        $query->leftJoin('mr_order_entry as o', 'o.order_id', 'a.order_id');
 
         if ($reportType == "Others" || $reportType == "Fabric") {
             $query
@@ -2853,6 +2873,13 @@ class ProformaInvoiceController extends Controller
         // }
 
         $piDetails = $query->get();
+
+        $data['pi_order'] = $piDetails->map(function ($d) {
+            return [
+                'id' => $d->id,
+                'order' => $d->order_code,
+            ];
+        });
         //    dd($piDetails);
 
         //  $garment_exfactory_date = $bookingDetails->first()->order_delivery_date;

@@ -109,8 +109,10 @@ class LedgerStatementController extends Controller
 
                 $entries = $entries->orderBy('date','asc')->get();
 
+                $unit_wise_op_balance = unit_opening_balance($cash_ledger_name->unit_id, '', date('Y-m-d', strtotime($from.' -1 days')), $ci_coaid)['opening_balance'];
                 $g_entries[] = (object) [
                     'cash_ledger' => $cash_ledger_name->name,
+                    'op_balance' => $unit_wise_op_balance,
                     'entries' => $entries,
                     'entry_count' => count($entries),
                     'ci_coaid' => $ci_coaid

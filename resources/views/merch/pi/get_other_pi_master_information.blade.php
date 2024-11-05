@@ -84,8 +84,18 @@
                     <td>{{ $pIMaster->first()->last_shipment_date}}</td>
                     <td><b>HS CODE</b></td>
                     <td>{{ $pIMaster->first()->hs_code }}</td>
-                    
                 </tr>
+                @if (isset($reportType) && ($reportType == 'Zipper' || $reportType == 'Thread') && isset($piOrders) && count($piOrders) > 0)
+                <tr>
+                    <td><b>Orders</b></td>
+                    <td colspan="3">
+                        @foreach ($piOrders as $order)
+                            <span class="badge badge-info pi_order comma-separator" id="pi_{{ $order['id'] }}" data-pi-id="{{ $order['id'] }}"
+                                style="cursor: pointer; font-size: 14px;" class="mr-2">{{ $order['order'] }}</span>
+                        @endforeach
+                    </td>
+                </tr>
+                @endif
         </table>
     </div>
 </div>

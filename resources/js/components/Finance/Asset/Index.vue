@@ -247,16 +247,6 @@ export default {
                     width: '100px',
                     render: row => row.qty+' '+row.uom.unit_name
                 },
-
-                {
-                    title: "Asset Value",
-                    type: "text",
-                    key: "value",
-                    isVisible: true,
-                    isFilter: false,
-                    orderable: true,
-                    textAlign: 'right',
-                },
                 {
                     title: "Depreciation Rate (%)",
                     type: "text",
@@ -267,6 +257,43 @@ export default {
                     textAlign: 'center',
                     width: '50px',
                 },
+                {
+                    title: "Asset Value",
+                    type: "text",
+                    key: "value",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'right',
+                },
+                {
+                    title: "Last Month Dep. Value",
+                    type: "text",
+                    key: "item_depreciations_last_month_amount",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'right',
+                },
+                {
+                    title: "Total Dep. Value",
+                    type: "text",
+                    key: "item_depreciations_total_amount",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'right',
+                },
+                {
+                    title: "Current Asset Value",
+                    type: "text",
+                    key: "current_amount",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'right',
+                },
+
                 // {
                 //     title: "Assign Type",
                 //     type: "text",
@@ -289,15 +316,14 @@ export default {
                 },
                 {
                     title: "Assign Date",
-                    type: "text",
+                    type: "daterange",
                     key: "depreciation_start_date",
                     isVisible: true,
                     isFilter: true,
                     orderable: true,
                     textAlign: 'center',
-                    width: '90px',
+                    width: '100px',
                 },
-
 
 
             ],

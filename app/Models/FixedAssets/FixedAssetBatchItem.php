@@ -38,7 +38,12 @@ class FixedAssetBatchItem extends Model
 
     public function depreciations()
     {
-        return $this->hasMany(FixedAssetBatchItemDepreciation::class, 'fixed_asset_batch_item_id', 'id');
+        return $this->hasMany(FixedAssetBatchItemDepreciation::class, 'fixed_asset_batch_item_id', 'id')->orderBy('id','asc');
+    }
+
+    public function getItemDepreciationsTotalAmountAttribute()
+    {
+        return $this->depreciations->sum('amount');
     }
 
     public function physicalStatuses()

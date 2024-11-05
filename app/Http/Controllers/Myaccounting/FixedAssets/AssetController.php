@@ -1,14 +1,20 @@
 <?php
 namespace App\Http\Controllers\Myaccounting\FixedAssets;
 
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Rap2hpoutre\FastExcel\FastExcel;
+use App\Models\PmsModels\Accounts\Entry;
 use App\Models\FixedAssets\FixedAssetBatch;
+use App\Models\PmsModels\Accounts\EntryItem;
+use App\Models\PmsModels\Accounts\CostCentre;
+use App\Models\PmsModels\Accounts\FiscalYear;
 use App\Models\FixedAssets\FixedAssetBatchItem;
 use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\FixedAssets\FixedAssetBatchItemDepreciation;
 
 class AssetController extends Controller
 {
@@ -19,7 +25,8 @@ class AssetController extends Controller
 
     public function dataTable(Request $request)
     {
-        $query = FixedAssetBatch::with(['subject','uom','location','goodsReceivedItemsStockIn.relGoodsReceivedItems.relProduct','goodsReceivedItemsStockIn.relGoodsReceivedItems.relGoodsReceivedNote','unit'])
+        $query = FixedAssetBatch::with(['subject','uom','location','item_depreciations','goodsReceivedItemsStockIn.relGoodsReceivedItems.relProduct',
+        'goodsReceivedItemsStockIn.relGoodsReceivedItems.relGoodsReceivedNote','unit'])
                 ->when($request->filled('search'), function ($q) use ($request) {
                     $q->where('batch', 'like', "%{$request->search}%")
                     ->orWhere(function($q) use ($request){
@@ -98,6 +105,14 @@ class AssetController extends Controller
 
         $perPage = $request->input('per_page', 15);
         $results = $perPage === 'All' ? $query->get() : $query->paginate($perPage);
+
+        $results->getCollection()->transform(function ($batch) {
+            // Add custom accessor fields to the existing model attributes
+            $batch->item_depreciations_total_amount = $batch->item_depreciations_total_amount;
+            $batch->item_depreciations_last_month_amount = $batch->item_depreciations_last_month_amount;
+            $batch->current_amount = $batch->value - $batch->item_depreciations_total_amount;
+            return $batch;
+        });
         return new QueryBuilderBaseDataTableCollection($results);
     }
 

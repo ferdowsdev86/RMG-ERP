@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Http\Controllers\Commercial\Import\PI;
+
+use Exception;
+use App\Models\Merch\CmPiDetail;
+use App\Http\Controllers\Controller;
+use App\Exceptions\UserDisplayableException;
+
+class OrderItemCostingController extends Controller
+{
+	public function index()
+	{
+		try {
+			if (!request()->has('pi_details_id')) {
+				throw new UserDisplayableException("PI information required");
+			}
+
+			$data = [];
+
+			$detail = CmPiDetail::find(request()->pi_details_id);
+			$itemId = $detail->mr_cat_item_id;
+			
+			$data = $detail->load(['order', 'costings' => function ($q) use ($itemId) {
+				return $q->where('mr_cat_item_id', $itemId);
+			}, 'item', '_uom']);
+
+			// dd($data);
+			$_data = [
+				'order' => $data->order->order_code,
+				'item' => $data->item->item_name,
+				'pi_no' => $data->pi_master->pi_no,
+				'pi_qty' => $data->pi_qty,
+				'pi_uom' => $data->_uom->measurement_name,
+				'pi_unit_price' => $data->pi_unit_price,
+				'costing_qty' => $data->costings->first()->precost_req_qty,
+				'costing_uom' => $data->costings->first()->uom,
+				'costing_price' => $data->costings->first()->precost_unit_price,
+				'order_qty' => $data->costings->first()->garments_qty,
+				'unit_consumption' => $data->costings->first()->consumption,
+				'booking_qty' => $data->booking_qty,
+				'booking_consumption' => $data->bk_consumption,
+				'booking_unit_price' => $data->bk_unit_price,
+			];
+
+			return response()->json(['message' => 'Costing information retrive successfully!', 'data' => $_data, 'status' => 'success'], 200);
+		} catch (Exception $ex) {
+			return response()->json(['message' => $ex->getMessage(), 'status' => 'error'], 400);
+		}
+		
+	}
+}

@@ -758,6 +758,10 @@ class OrderService
 
     public function checkShipmentSchedule($ordId, $totalFob)
     {
+        if(auth()->user()->hasRole('Super Admin')){
+            $data['type'] = 'success';
+            return $data;
+        }
         $data['type'] = 'error';
         try {
             $getPurchase = DB::table('mr_purchase_order')

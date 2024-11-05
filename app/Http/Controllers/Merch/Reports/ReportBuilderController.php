@@ -302,9 +302,7 @@ class ReportBuilderController extends Controller
                 return response()->json($result);
             } elseif ($input['report_type'] == 'planning_report') {
                 $data = $this->planningReport($input);
-                $result['input'] = $input;
-                $result['data'] = $data;
-                return response()->json($result);
+                return response()->json($data);
             } elseif ($input['report_type'] == 'erp_stock') {
                 $data = $this->erpStock($input);
                 $result['input'] = $input;
@@ -668,10 +666,9 @@ class ReportBuilderController extends Controller
     public function planningReport($input)
     {
         $data = [];
-        $buyer = buyer_by_id();
-        $item = item_by_id();
-        // dd($input);
-
+        $buyers = buyer_by_id();
+        $getItem = item_by_id();
+        $units = unit_by_id();
         if(isset($input['unit_category']) && $input['unit_category'] == 'production'){
             $unitName = 'a.prod_unit';
         }else{
@@ -699,27 +696,38 @@ class ReportBuilderController extends Controller
             ->when(isset($input['buyer']) && count($input['buyer']) > 0, function ($q) use ($input) {
                 $q->whereIn('a.mr_buyer_b_id', $input['buyer']);
             });
-
-        $order = $orderQuery->get();
-        // dd($order);
+        $orders = $orderQuery->get();
         // Fetching order IDs
-        $ordIds = $order->pluck('order_id')->unique()->toArray();
+        $ordIds = $orders->pluck('order_id')->unique()->toArray();
 
         $filteredItems = isset($input['items']) && count($input['items']) > 0 ? $input['items'] : [];
         
-        // Fetching ord_bom_cost_bk data
-        /*$getBom = DB::table('mr_order_bom_costing_booking as bom')
-            ->select('bom.mr_cat_item_id as item_id', 'bom.order_id', 'bom.uom', 'bom.id as bom_cost_bk_id','m.clr_name', 'bom.item_description', 'bom.consumption', 'bom.extra_percent', 'bom.garments_qty', 'bom.precost_req_qty', 'bom.precost_unit_price', 'bom.precost_value', DB::raw('CASE WHEN bom.mr_material_category_mcat_id = "1" THEN "Fab" WHEN bom.mr_material_category_mcat_id = "2" THEN "Sewing" ELSE "Finishing" END as main_item'), DB::raw('FORMAT(((bom.consumption / 100) * bom.extra_percent) + bom.consumption, 4) as unit_consumption'), 'bom.mr_material_category_mcat_id as cat_id', DB::raw('CASE WHEN MAX(FORMAT(((bom.consumption / 100) * bom.extra_percent) + bom.consumption, 4) as unit_consumption) THEN "1" ELSE "0" END AS category)')
-            ->leftJoin('mr_material_color as m','bom.clr_id','=','m.clr_id')
-            ->whereIn('bom.order_id', $ordIds)
-            ->when(!empty($filteredItems), function($r) use($filteredItems){
-                $r->whereIn('bom.mr_cat_item_id', $filteredItems);
+        // fabric receive
+        $fabInv = DB::table('mbm_store_inventory.fabric_color_rolls as f')
+            ->select(
+                DB::raw('COALESCE(f.gi_order_id, f.order_id) as order_id'),
+                DB::raw('COALESCE(f.gi_clr_id, f.aw_clr_id) as clr_id'),
+                DB::raw('MIN(g.created_at) as receive_date'),
+                DB::raw('SUM(CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END) as qty'),
+                // DB::raw('CONCAT_WS("-", COALESCE(f.gi_order_id, f.order_id), COALESCE(f.gi_clr_id, f.aw_clr_id)) as ord_clr'), 
+                DB::raw('CONCAT(COALESCE(f.gi_order_id, f.order_id), "-", CASE WHEN p.mr_cat_item_id > 0 THEN p.mr_cat_item_id ELSE "23" END, "-", COALESCE(f.gi_clr_id, f.aw_clr_id)) as ord_clr'),
+                DB::raw('CONCAT_WS("-", COALESCE(f.gi_order_id, f.order_id), CASE WHEN p.mr_cat_item_id > 0 THEN p.mr_cat_item_id ELSE "23" END) as ord_item'),
+                DB::raw('CASE WHEN p.mr_cat_item_id > 0 THEN p.mr_cat_item_id ELSE "23" END as item_id')
+            )
+            ->leftJoin('mbm_store_inventory.gate_in as g', 'f.gi_id', '=', 'g.id')
+            ->leftJoin('cm_pi_details as p', 'f.gi_pi_id', '=', 'p.pi_id')
+            ->where(function ($query) use ($ordIds) {
+                $query->whereIn('f.gi_order_id', $ordIds)
+                    ->orWhereIn('f.order_id', $ordIds);
             })
-            ->orderBy('mr_material_category_mcat_id', 'asc')
-            ->get();*/
+            ->groupBy('ord_clr')
+            ->get();
+        $fabInvOrd = collect($fabInv)->groupBy('ord_item', true);
+        // 
         $getBom = DB::table('mr_order_bom_costing_booking as bom')
-            ->select('bom.mr_cat_item_id as item_id', 'bom.order_id', 'bom.uom', 'bom.id as bom_cost_bk_id', 'm.clr_name', 'bom.item_description', 'bom.consumption', 'bom.extra_percent', 'bom.garments_qty', 'bom.precost_req_qty', 'bom.precost_unit_price', 'bom.precost_value', 'bom.mr_material_category_mcat_id as cat_id',
+            ->select('bom.id', 'bom.mr_cat_item_id as item_id', 'bom.order_id', 'bom.uom', 'bom.id as bom_cost_bk_id', 'm.clr_name', 'bom.item_description', 'bom.consumption', 'bom.extra_percent', 'bom.garments_qty', 'bom.precost_req_qty', 'bom.precost_unit_price', 'bom.precost_value', 'bom.mr_material_category_mcat_id as cat_id',
                 DB::raw('ROUND(((bom.consumption / 100) * bom.extra_percent) + bom.consumption, 4) as unit_consumption'),
+                DB::raw('CONCAT_WS("-", bom.order_id, bom.mr_cat_item_id) as ord_item'),
                 DB::raw('CASE 
                             WHEN bom.mr_material_category_mcat_id = "1" THEN "Fab" 
                             WHEN bom.mr_material_category_mcat_id = "2" THEN "Sewing" 
@@ -732,51 +740,69 @@ class ReportBuilderController extends Controller
                 $query->whereIn('bom.mr_cat_item_id', $filteredItems);
             })
             ->orderBy('bom.mr_material_category_mcat_id', 'asc')
+            ->orderBy('bom.mr_cat_item_id', 'asc')
             ->get();
-        dd(collect($getBom)->where('order_id', 13768));
-
         $ordBOM = $getBom->groupBy('order_id');
-        $getItemIds = collect($getBom)->whereIn('cat_id', [2,3])->unique('item_id')->groupBy('cat_id', true)->map(function($q)use($item){
-            return collect($q)->pluck('item_id')->unique()->map(function($i)use($item){
-                return [$i=>$item[$i]->item_name];
+        $getClr = material_color_by_id();
+        
+        $orderItem = collect($ordBOM)->map(function($ord)use($fabInvOrd, $getClr, $getItem){
+            $mainItemId = collect($ord)->where('cat_id', 1)->sortByDesc('unit_consumption')->pluck('id')->first();
+            return collect($ord)->map(function($item) use ($mainItemId, $fabInvOrd, $getClr, $getItem) {
+                $item->main_item = ($item->id === $mainItemId) ? 1 : 0;
+                
+                $item->ord_receive = isset($fabInvOrd[$item->ord_item])?collect($fabInvOrd[$item->ord_item])
+                    ->map(function($c)use($getClr){
+                        $clrName = $getClr[$c->clr_id]->clr_name??null;
+                        $clrAddtName = $getClr[$c->clr_id]->clr_addt_name??null;
+                        $c->pc_nine = $clrName;
+                        $c->clr_name = $clrAddtName != null?$clrAddtName:$clrName;
+                        return $c;
+                    })->all():[];
+                $item->total_receive = collect($item->ord_receive)->sum('qty')??0;
+                $item->count = collect($item->ord_receive)->count()??1;
+                if($item->main_item == 1){
+                    $item->item_name = 'Shell';
+                    $item->item_id = 23;
+                }else{
+                    $item->item_name = $getItem[$item->item_id]->item_name;
+                }
+                if(in_array($item->item_name, ['Shell', 'Fabric'])){
+                    $item->item_name = 'Shell';
+                    $item->item_id = 23;
+                }
+                if(($item->cat_id == 1 && $item->total_receive > 0) || $item->cat_id != 1){
+                    $item->count = collect($item->ord_receive)->count()??1;
+                    return $item;
+                }
+                
+            })->keyBy('item_id');
+        })->flatten(1)->filter();
+
+        $getItems = collect($orderItem)->unique('item_id')->groupBy('cat_id', true)->map(function($q)use($getItem){
+            return collect($q)->pluck('item_id')->unique()->map(function($i)use($getItem){
+                return [$i=>$getItem[$i]->item_name];
             })->all();
         })->all();
-        $getItemIds[1][] = [
-            23 => 'Fabric'
-        ];
-        ksort($getItemIds);
-        dd($getItemIds);
-        // Fetching the fabric inventory data for orders
-        $fabInv = DB::table('mbm_store_inventory.fabric_color_rolls as f')
-            ->select(
-                DB::raw('COALESCE(f.gi_order_id, f.order_id) as order_id'),
-                DB::raw('COALESCE(f.gi_clr_id, f.aw_clr_id) as clr_id'),
-                DB::raw('MIN(g.created_at) as receive_date'),
-                DB::raw('SUM(CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END) as qty'),
-                DB::raw('CONCAT_WS("-", COALESCE(f.gi_order_id, f.order_id), COALESCE(f.gi_clr_id, f.aw_clr_id)) as ord_clr')
-            )
-            ->leftJoin('mbm_store_inventory.gate_in as g', 'f.gi_id', '=', 'g.id')
-            ->where(function ($query) use ($ordIds) {
-                $query->whereIn('f.gi_order_id', $ordIds)
-                    ->orWhereIn('f.order_id', $ordIds);
-            })
-            ->groupBy('ord_clr')
-            ->get();
-
-        dd($fabInv);
-        // Fetching buyer, supplier and item data
-        $buyer = buyer_by_id();
-        $item = item_by_id();
-        // dd($pi_details);
-
-        $data['items'] = $order;
+        if($orderItem->where('item_id',23)->count() == 0){
+            $getItems[1][] = [
+                23 => 'Shell'
+            ];
+        }
+        ksort($getItems);
+        $orderItemGroup = collect($orderItem)->groupBy('order_id');
+        $orders = collect($orders)->map(function($q)use($units, $buyers, $orderItemGroup){
+            if(isset($orderItemGroup[$q->order_id])){
+                $q->contract_unit_name = $units[$q->contract_unit]['hr_unit_short_name']??null;
+                $q->production_unit_name = $units[$q->production_unit]['hr_unit_short_name']??null;
+                $q->buyer_name = $buyers[$q->mr_buyer_b_id]->b_shortname??null;
+                $q->items = collect($orderItemGroup[$q->order_id])->keyBy('item_id')??[];
+                return $q;
+            }
+        })->sortBy('pcd')->filter();
+        // dd($getItems);
+        $data['items'] = $getItems;
         $data['input'] = $input;
-        $data['sum'] = [
-            'total_received' => round($totalReceived),
-            'total_issued' => round($totalIssued),
-            'total_available' => round($totalAvailable),
-            'total_opening_stock' => round($totalOpeningStock)
-        ];
+        $data['values'] = $orders;
         // dd($data);
         return $data;
     }

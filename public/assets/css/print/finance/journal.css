@@ -1,0 +1,51 @@
+
+.print-hide,.hidden-print{display: none;}
+@media print {
+    *{
+        font-family: Poppins, sans-serif;
+        color:black !important;
+
+    }
+    .print-hide,.hidden-print{display: none;}
+    .heading-show{display: visible;}
+
+    .table-bordered {
+        border: 1px solid #000000;
+    }
+    table {
+    border-collapse: collapse;
+    width: 100%;
+    }
+    .table-bordered thead th, .table-bordered thead td {
+    border-bottom-width: 1px;
+    }
+    .table-bordered thead th {
+    border-bottom: 1px solid #000000;
+    }
+    .table-bordered th, .table-bordered td {
+    border: 1px solid #000000;
+    color:black !important;
+    }
+    .table-bordered td {
+        padding: 3px 10px;
+
+    }
+    table th, table td{font-size:12pt;}
+    .show-print{visibility:visible;}
+    .bg-success{
+        background: white !important;
+        color: black;
+    }
+    .export-table{width: 100%;}
+    p,a,strong,hr,b,span{
+        color:black !important;font-size:12pt;
+    }
+    a{text-decoration: none;}
+    .journal-table th{text-align: center !important;}
+}
+
+@page
+{
+    size: A2;   /* auto is the initial value */
+    margin: 10mm !important;
+}

@@ -2,12 +2,13 @@
 
 namespace App\Models\FixedAssets;
 
-use App\Models\Hr\Location;
 use App\Models\Hr\Unit;
-use App\Models\PmsModels\Accounts\ChartOfAccount;
+use App\Models\Hr\Location;
+use App\Models\PmsModels\Product;
 use App\Models\PmsModels\ProductUnit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Models\PmsModels\Accounts\ChartOfAccount;
 
 class FixedAssetBatch extends Model
 {
@@ -49,6 +50,10 @@ class FixedAssetBatch extends Model
     {
         return $this->belongsTo(ProductUnit::class,'product_unit_id','id');
     }
+    public function product()
+    {
+        return $this->belongsTo(Product::class,'product_id','id');
+    }
 
     public function unit()
     {
@@ -73,6 +78,27 @@ class FixedAssetBatch extends Model
     public function items()
     {
         return $this->hasMany(FixedAssetBatchItem::class);
+    }
+    public function item_depreciations()
+    {
+        return $this->hasMany(FixedAssetBatchItemDepreciation::class);
+    }
+
+    // Accessor for total depreciation amount
+    public function getItemDepreciationsTotalAmountAttribute()
+    {
+        return $this->item_depreciations->sum('amount');
+    }
+
+    // Accessor for last month's depreciation amount
+    public function getItemDepreciationsLastMonthAmountAttribute()
+    {
+        $lastMonthStartDate = date("Y-m-01", strtotime("first day of last month"));
+        $lastMonthEndDate = date("Y-m-t", strtotime("last day of last month"));
+
+        return $this->item_depreciations()
+                    ->whereBetween('date', [$lastMonthStartDate, $lastMonthEndDate])
+                    ->sum('amount');
     }
 
     public static function boot(){

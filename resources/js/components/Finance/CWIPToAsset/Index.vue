@@ -75,10 +75,9 @@
                                         <template v-else>
                                             <template v-if="productList.length > 0">
                                                 <template v-for="(item,i) in productList">
-
                                                     <tr :key="i" >
-                                                        <td class="text-center" :class="item.asset_account_id && parseFloat(item.depreciation_rate) > 0 ? '' : 'bg-danger'">
-                                                            <input type="checkbox" :disabled="item.asset_account_id && parseFloat(item.depreciation_rate) > 0 ? false : true" :id="`id_${item.gris_id}`" v-model="selected_products" :value="item">
+                                                        <td class="text-center" :class="item.asset_account_id && item.expense_account_id && item.accumulated_account_id && parseFloat(item.depreciation_rate) > 0 ? '' : 'bg-danger'">
+                                                            <input type="checkbox" :disabled="item.asset_account_id && item.expense_account_id && item.accumulated_account_id && parseFloat(item.depreciation_rate) > 0 ? false : true" :id="`id_${item.gris_id}`" v-model="selected_products" :value="item">
                                                         </td>
                                                         <td class="text-center" style="font-size: 11px;width:20px;">{{ parseInt(current_page*per_page)+parseInt(i+1) }}</td>
                                                         <td class="text-center" style="font-size: 11px;width:20px;">{{ item.unit_name }}</td>
@@ -398,6 +397,7 @@ export default {
                         this.journal_data = res.data.entry;
                         this.journalModal = true;
                         this.selected_products = [];
+                        this.resetSerach();
                         this.fetchProducts();
                     }
                 })

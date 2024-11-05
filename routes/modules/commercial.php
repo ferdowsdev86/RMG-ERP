@@ -39,6 +39,9 @@ Route::group(['prefix' => 'commercial'], function () {
 
     #--------- Import ------------------ #
     // PI Master_Fabric / Accessories file assign by commercial
+
+	Route::get('import/pi/order-item-costing', 'Commercial\Import\PI\OrderItemCostingController@index');
+
     Route::get('import/pi/search/file_list', 'Commercial\Import\PI\PiForwardingController@searchFile');
     Route::get('import/pi/getBranch', 'Commercial\Import\PI\PiForwardingController@getBranch');
     Route::post('import/pi/saveFileAndBranch', 'Commercial\Import\PI\PiForwardingController@saveFileAndBranch');

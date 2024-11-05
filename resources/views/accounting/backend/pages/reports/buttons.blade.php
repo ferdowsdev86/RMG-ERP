@@ -12,13 +12,13 @@
     @endif
 
     <div class="col-md-{{ !(!isset($searchHide) || !$searchHide) ? 3 : 3 }} pl-0">
-        <!-- <button class="btn btn-sm btn-block btn-success" type="button" onclick="viewPDFReport('{{ isset($url) ? $url : '' }}')"><i class="lar la-file-pdf"></i>&nbsp;PDF</button> -->
-        <a href="javascript:" class="btn btn-sm btn-block btn-success py-2" id="ledger_report_pdf" target="_blank"><i class="lar la-file-pdf"></i>&nbsp;PDF</a>
+        <button class="btn btn-sm btn-block btn-success py-2" type="button" onclick="viewPDFReport('{{ isset($url) ? $url : '' }}')"><i class="lar la-file-pdf"></i>&nbsp;PDF</button>
+        {{-- <a href="javascript:" class="btn btn-sm btn-block btn-success py-2" id="ledger_report_pdf" target="_blank"><i class="lar la-file-pdf"></i>&nbsp;PDF</a> --}}
     </div>
 
     <div class="col-md-{{ !(!isset($searchHide) || !$searchHide) ? 3 : 3 }} pl-0">
-        <!-- <button class="btn btn-sm btn-block btn-primary" type="button" onclick="exportReportToExcel('{{ $title }}')"><i class="lar la-file-excel"></i>&nbsp;Excel</button> -->
-        <button class="btn btn-sm btn-block btn-primary py-2" type="button" id="html2excel"><i class="lar la-file-excel"></i>&nbsp;Excel</button>
+        <button class="btn btn-sm btn-block btn-primary py-2" type="button" onclick="exportReportToExcel('{{ $title }}')"><i class="lar la-file-excel"></i>&nbsp;Excel</button>
+        {{-- <button class="btn btn-sm btn-block btn-primary py-2" type="button" id="html2excel"><i class="lar la-file-excel"></i>&nbsp;Excel</button> --}}
     </div>
 </div>
 

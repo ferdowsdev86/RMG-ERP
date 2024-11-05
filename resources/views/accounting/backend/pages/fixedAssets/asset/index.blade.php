@@ -1,5 +1,5 @@
 @extends('accounting.backend.layouts.master-layout')
-@section('title', config('app.name', 'laravel'). ' | CWIP To Asset')
+@section('title', config('app.name', 'laravel'). ' | Asset List')
 
 @section('main-content')
 <div class="main-content">

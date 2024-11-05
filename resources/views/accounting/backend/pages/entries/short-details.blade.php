@@ -185,7 +185,7 @@
 
                 <p style="margin-top: 0;"><strong>Narration: </strong>{{ $entry->notes }}</p>
 
-                <table class="table mt-5">
+                <table class="table" style="margin-top: 200px;">
                     <tbody>
                         <tr>
                             <td style="width: 25%;border-top: none !important;vertical-align: bottom;" class="text-center pl-4 pr-4">

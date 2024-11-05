@@ -267,7 +267,7 @@
                                 </div>
                                 <div class="card" style="z-index: 9 !important">
                                     <div style="width:190mm;height:89mm;border:1px solid #bbb;position: relative;font-weight: bold;" id="printArea">
-                                        <div style="position: absolute;top: 20mm;left: 1mm;font-size: 12px;border-top: 1px solid black;border-bottom: 1px solid black;rotate: -35deg;font-weight: bold;" v-if="viewData.type == 'cheque'">A/C PAYEE</div>
+                                        <div style="position: absolute;top: 22mm;left: 16mm;font-size: 12px;border-top: 1px solid black;border-bottom: 1px solid black;rotate: -35deg;font-weight: bold;" v-if="viewData.type == 'cheque'">A/C PAYEE</div>
                                         <div style="position: absolute;top: 18mm;right: 16mm;letter-spacing: 4.3mm;font-size: 12px;font-weight: bold;">{{ chequeDateFormat(viewData.cheque_date) }}</div>
                                         <div style="position: absolute;top: 33mm;left: 30mm;text-transform: uppercase;font-size: 12px;font-weight: bold;">
                                             <template v-if="viewData.type == 'cheque'">
@@ -287,13 +287,13 @@
                                         <div style="position: absolute;top: 40mm;left: 45mm;width:80mm;text-transform: uppercase;font-size: 12px;line-height: 20px;font-weight: bold;">
                                            {{ convertNumberToWords(parseFloat(viewData.amount).toFixed(2),'BDT')}} ONLY
                                         </div>
-                                        <div style="position: absolute;top: 40mm;right: 45mm;font-size: 14px;"><span style="font-weight: bold;">= </span><span style="font-weight: bold;">{{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(viewData.amount) }}</span></div>
+                                        <div style="position: absolute;top: 42mm;right: 45mm;font-size: 14px;"><span style="font-weight: bold;"> </span><span style="font-weight: bold;">{{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(viewData.amount) }}</span></div>
                                         <div style="position: absolute;top: 54mm;left: 85mm;font-size: 10px;text-align: center;">
-                                            <p style="margin: 0 0 10mm 0;padding:0;font-size: 10px;font-weight: bold;">{{ viewData.bank_account.name }}</p>
+                                            <p style="margin: 10px 0 10mm 0;padding:0;font-size: 10px;font-weight: bold;">{{ viewData.bank_account.name }}</p>
                                             <p style="margin: 0;padding:0;font-size: 10px;font-weight: bold;">Authorized Signature</p>
                                         </div>
                                         <div style="position: absolute;top: 54mm;left: 140mm;font-size: 10px;text-align: center;">
-                                            <p style="margin: 0 0 10mm 0;padding:0;font-size: 10px;font-weight: bold;">{{ viewData.bank_account.name }}</p>
+                                            <p style="margin: 10px 0 10mm 0;padding:0;font-size: 10px;font-weight: bold;">{{ viewData.bank_account.name }}</p>
                                             <p style="margin: 0;padding:0;font-size: 10px;font-weight: bold;">Authorized Signature</p>
                                         </div>
                                         <div id="print-text" v-if="parseInt(viewData.cheque_book_page.print_status) === 1 && parseInt(viewData.cheque_book_page.is_damaged) === 0">PRINTED</div>

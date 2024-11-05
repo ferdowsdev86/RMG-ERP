@@ -13,6 +13,7 @@ use \App\Models\PmsModels\Accounts\Tag;
 use \App\Models\PmsModels\Accounts\ChartOfAccount;
 use \App\Models\PmsModels\Accounts\Entry;
 use \App\Models\PmsModels\Accounts\EntryItem;
+use App\Models\Transport\TrVehicle;
 use \App\Models\PmsModels\Suppliers;
 use \App\Models\PmsModels\Purchase\PurchaseOrder;
 use \App\Models\PmsModels\Grn\GoodsReceivedItemStockIn;
@@ -326,6 +327,8 @@ class EntryController extends Controller
             }
 
             $accountDefaultSettings = accountDefaultSettings();
+            $vehicles = TrVehicle::select('id','vehicle_no')->get();
+            //return $vehicles;
 
             // $coas = ChartOfAccount::groupBy('account_group_id')->pluck('account_group_id');
             // $groups_n = DB::table('pms.account_groups')->whereIn('id', $coas)->select('id', 'name', 'code')->get();
@@ -340,6 +343,8 @@ class EntryController extends Controller
             // }
             // return $coa_ledger;
 
+            $cc = CostCentre::where('hr_unit_id', $unit->hr_unit_id)->whereNotNull('account_group_id')->get(['id', 'name', 'code']);
+            
             $data = [
                 'title' => 'New '.$entryType->name.' Entry',
                 'suppliers' => Suppliers::has('relQuotations.relPurchaseOrder')
@@ -352,11 +357,12 @@ class EntryController extends Controller
                 'unit' => $unit,
                 'company' => $company,
                 'entryType' => $entryType,
+                'vehicles' => $vehicles,
                 'tags' => Tag::all(),
                 'fiscalYear' => getActiveFiscalYear($company->id),
                 'currencyTypes' => CurrencyType::with(['currencies'])->get(),
                 'costCentres' => getUnitCostCentres(false, $unit->hr_unit_id, 'yes'),
-                'subCostCentres' => getUnitCostCentres(true, $unit->hr_unit_id),
+                'subCostCentres' => $cc,
                 'chartOfAccountsOptions' => chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers(), request()->get('unit')),
                 //'coas' => $coa_ledger,
                 'purchaseOrders' => $purchaseOrders,
@@ -373,6 +379,8 @@ class EntryController extends Controller
 
     public function store(Request $request)
     {
+        //dd($request->all());
+        //dd(count($request->vehicle_id));
         $request->validate([
             'cost_centre_id' => 'required',
             'cost_centre_id.*' => 'required',
@@ -453,7 +461,7 @@ class EntryController extends Controller
                         'debit_credit' => ($request->debit[$key] > 0 ? 'D' : 'C'),
                     ]);
                 }
-            }
+            }            
 
             $entryType = EntryType::where('label', request()->get('type'))->first();
             $unit = Unit::where('hr_unit_id', request()->get('unit'))->first();
@@ -497,6 +505,35 @@ class EntryController extends Controller
                     }
                     */
                 }
+
+                if(isset($request->vehicle_id[0])){
+                    if(count($request->vehicle_id) > 0){
+                        for($vi = 0; $vi < count($request->vehicle_id); $vi++) {
+                            //dd((int) $request->vehicle_id[$vi]);
+                            $opening_balance = supplierOpeningBalance((int) $request->vehicle_id[$vi]);
+                            $v_debit = $request->debit[$vi] ?? 0;
+                            $v_credit = $request->credit[$vi] ?? 0;
+                            $closing_balance = ((($v_debit*-1)+$v_credit))+$opening_balance['balance'];                        
+                            $qry = new SupplierLedgers;
+                            $qry->supplier_id = (int) $request->vehicle_id[$vi];
+                            $qry->supplier_payment_id = 0;
+                            $qry->date = date('Y-m-d', strtotime($request->datetime));
+                            $qry->exchange_rate_id = 3;
+                            $qry->payment_type = 'cash';
+                            $qry->payment_details = '';
+                            $qry->bank_account_id = 0;
+                            $qry->supplier_type = 3;
+                            $qry->entry_id = $entry['entry']->id;
+                            $qry->opening_balance = $opening_balance['balance'];
+                            $qry->debit = $v_debit;
+                            $qry->credit = $v_credit;
+                            $qry->closing_balance = $closing_balance;
+                            $qry->notes = $request->notes;
+                            $qry->save();
+                        }
+                    }
+                }
+                
 
                 DB::commit();
                 return response()->json([

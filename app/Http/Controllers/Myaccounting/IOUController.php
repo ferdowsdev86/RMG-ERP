@@ -182,7 +182,7 @@ class IOUController extends BaseController
                 $row = [];
                 $row[] = $no;
                 $row[] = $value->hr_unit_short_name;
-                $row[] = $due > 0 ? "<input type='checkbox' class='single-iou-select iou-adjust-".$value->id."' data-price='".$due."' data-code='".$value->iou_code."' data-id='".$value->id."'>" : "";
+                $row[] = $due > 0 && isset($request->cash_refund) && $request->cash_refund == 'on' ? "<input type='checkbox' class='single-iou-select iou-adjust-".$value->id."' data-price='".$due."' data-code='".$value->iou_code."' data-id='".$value->id."'>" : "";
                 $row[] = '<a class="view_item font-weight-bold" href="javascript:void(0);" data-code="'.$value->iou_code.'" data-id="'.$value->id.'">'.$value->iou_code.'</a>';
                 $row[] = "<table class='table table-borderless table-sm w-100 m-0'>
                 <tr><td class='text-left p-0' width='30%'><b>Request</b></td><td width='5%'><b>:</b></td><td width='65%' class='text-right p-0'>".(number_format($value->total_amount,2,'.',','))."</td></tr>

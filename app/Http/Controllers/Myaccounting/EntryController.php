@@ -522,7 +522,7 @@ class EntryController extends Controller
                             $qry->payment_type = 'cash';
                             $qry->payment_details = '';
                             $qry->bank_account_id = 0;
-                            $qry->supplier_type = 3;
+                            $qry->supplier_type = 7;
                             $qry->entry_id = $entry['entry']->id;
                             $qry->opening_balance = $opening_balance['balance'];
                             $qry->debit = $v_debit;
@@ -532,8 +532,7 @@ class EntryController extends Controller
                             $qry->save();
                         }
                     }
-                }
-                
+                }                
 
                 DB::commit();
                 return response()->json([

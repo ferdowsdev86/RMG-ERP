@@ -52,7 +52,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="row">
+                    <div class="row mt-3">
                         <div class="col-sm-12 col-md-6">
                             <div class="btn-group" role="group">
                                 <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm  dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -74,6 +74,11 @@
                         </div>
 
                         <div class="col-sm-12 col-md-6" style="display: flex;justify-content: end;align-items: baseline;">
+
+                            <div class="form-group mr-3">
+                                <button type="button" class="btn btn-sm btn-success mr-3 text-white" v-if="approvalData.ids.length" @click="changeApprovalStatus(1)"><i class="fa fa-check-circle"></i> Approve All <span class="badge badge-light">{{ approvalData.ids.length }}</span></button>
+                                <button type="button" class="btn btn-sm btn-danger text-white" v-if="approvalData.ids.length" @click="changeApprovalStatus(2)"><i class="fa fa-times-circle"></i> Reject All <span class="badge badge-light">{{ approvalData.ids.length }}</span></button>
+                            </div>
                             <div class="form-group mr-3">
                                 <button class="btn btn-primary btn-sm" @click="addCashCheque">
                                     <i class="las la-plus-circle"></i> New Cash Cheque
@@ -177,12 +182,9 @@
                                                         </template>
                                                         <template v-else-if="column.key === 'approval_status'">
                                                             <template v-if="parseInt(row.approval_status) === 1">
-                                                                <span class="badge badge-primary">Sent To Approve</span>
-                                                            </template>
-                                                            <template v-else-if="parseInt(row.approval_status) === 2">
                                                                 <span class="badge badge-success">Approved</span>
                                                             </template>
-                                                            <template v-else-if="parseInt(row.approval_status) === 3">
+                                                            <template v-else-if="parseInt(row.approval_status) === 2">
                                                                 <span class="badge badge-danger">Reject</span>
                                                             </template>
                                                             <template v-else>
@@ -466,26 +468,27 @@
                     <div class="modal-body" style="padding: 0px 15px;">
                         <div class="container">
                             <div class="row">
-                                <div class="col-12 text-center">
-                                    <h4 class="m-0 text-dark font-weight-bold">Are you sure to {{ approvalData.status == 1 ? 'approve' : 'reject' }} {{ approvalData.ids.length }} bills?</h4>
+                                <div class="col-12 text-center pt-3">
+                                    <h4 class="m-0 text-dark font-weight-bold">Are you sure to {{ approvalData.status == 1 ? 'approve' : 'reject' }} {{ approvalData.ids.length }} cheques?</h4>
                                     <h5 class="text-dark font-weight-bold">You won't be able to revert this!</h5>
                                 </div>
-                                <div class="col-12" v-if="approvalData.status == 2">
+                                <div class="col-12 pt-3">
                                     <div class="form-group has-float-label" style="margin-bottom: 0px;">
-                                        <textarea class="form-control" rows="2" v-model="approvalData.comment" id="comment"></textarea>
+                                        <textarea class="form-control" row="5" v-model="approvalData.comment" id="comment" style="height: 100px !important"></textarea>
                                         <label for="comment">Comment</label>
                                     </div>
                                 </div>
                             </div>
+                            <div class="col-md-12 d-flex justify-content-between py-5">
+                                <button type="button"
+                                class="btn btn-danger btn-sm text-white" @click="approvalStatusChangeModal = false"><i class="fa fa-times"></i> Close</button>
+                                <button type="button" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back"
+                                class="btn btn-success btn-sm text-white" :disabled="approvalStatusBtnDisable" @click="changeSelectedBillApprovalStatus">
+                                <i v-if="approvalStatusBtnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="las la-check"></i> Yes, Proceed</button>
+                            </div>
                         </div>
                     </div>
-                    <div class="modal-footer d-flex justify-content-between">
-                        <button type="button"
-                        class="btn btn-danger btn-sm text-white" @click="approvalStatusChangeModal = false"><i class="fa fa-times"></i> Close</button>
-                        <button type="button" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back"
-                        class="btn btn-success btn-sm text-white" :disabled="approvalStatusBtnDisable" @click="changeSelectedBillApprovalStatus">
-                        <i v-if="approvalStatusBtnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="las la-check"></i> Yes, Proceed</button>
-                    </div>
+
                 </div>
             </div>
         </div>
@@ -728,6 +731,11 @@ export default {
     },
 
     methods: {
+        changeApprovalStatus(status)
+            {
+                this.approvalData.status = status;
+                this.approvalStatusChangeModal = true;
+            },
         select_all()
         {
             this.selectAll = !this.selectAll;

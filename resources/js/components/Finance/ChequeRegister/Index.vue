@@ -308,7 +308,8 @@
                                         </div>
                                         <div class="col-md-12 mb-3">
                                             <div class="form-group has-float-label">
-                                                <v-select v-model="fields.beneficiary" :options="attributes.beneficiary" label="name" :reduce="beneficiary=>beneficiary.id" :id="'beneficiary'"></v-select>
+                                                <!-- <v-select v-model="fields.beneficiary" :options="attributes.beneficiary" label="name" :reduce="beneficiary=>beneficiary.id" :id="'beneficiary'"></v-select> -->
+                                                <input type="text" v-model="fields.beneficiary" class="form-control">
                                                 <label :for="'beneficiary'">Beneficiary Name</label>
                                             </div>
                                         </div>
@@ -368,18 +369,23 @@
                                         <div style="position: absolute;top: 18mm;right: 16mm;letter-spacing: 4.3mm;font-size: 12px;font-weight: bold;">{{ chequeDateFormat(viewData.cheque_date) }}</div>
                                         <div style="position: absolute;top: 33mm;left: 30mm;text-transform: uppercase;font-size: 12px;font-weight: bold;">
                                             <template v-if="viewData.type == 'cheque'">
-                                                <span style="font-size: 12px;" v-if="(viewData.subject_type).replace(/\\/g, '-') == 'App-Models-Merch-Supplier'">{{ viewData.subject?.sup_name }}</span>
-                                                <span style="font-size: 12px;" v-else-if="(viewData.subject_type).replace(/\\/g, '-') == 'App-Models-Transport-TrSupplier'">{{ viewData.subject?.name  }}</span>
-                                                <span style="font-size: 12px;" v-else-if="(viewData.subject_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ShippingCompany'">{{ viewData.subject?.ship_company_name }}</span>
-                                                <span style="font-size: 12px;" v-else-if="(viewData.subject_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ExportForwarder'">{{ viewData.subject?.name }}</span>
-                                                <span style="font-size: 12px;" v-else-if="(viewData.subject_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-InsuranceCompanyName'">{{ viewData.subject?.company_name }}</span>
-                                                <span style="font-size: 12px;" v-else-if="(viewData.subject_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-CnfAgent'">{{ viewData.subject?.agent_name }}</span>
-                                                <span style="font-size: 12px;" v-else-if="(viewData.subject_type).replace(/\\/g, '-') == 'App-Models-PmsModels-Accounts-BankAccount'">{{ viewData.subject?.bank_name }}</span>
-                                                <span style="font-size: 12px;" v-else>{{ viewData.subject.name }}</span>
+                                                <template v-if="viewData.beneficiary">
+                                                    <span style="font-size: 12px;">{{ viewData.beneficiary }}</span>
+                                                </template>
+                                                <template v-else>
+                                                    <span style="font-size: 12px;" v-if="(viewData.subject_type).replace(/\\/g, '-') == 'App-Models-Merch-Supplier'">{{ viewData.subject?.sup_name }}</span>
+                                                    <span style="font-size: 12px;" v-else-if="(viewData.subject_type).replace(/\\/g, '-') == 'App-Models-Transport-TrSupplier'">{{ viewData.subject?.name  }}</span>
+                                                    <span style="font-size: 12px;" v-else-if="(viewData.subject_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ShippingCompany'">{{ viewData.subject?.ship_company_name }}</span>
+                                                    <span style="font-size: 12px;" v-else-if="(viewData.subject_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ExportForwarder'">{{ viewData.subject?.name }}</span>
+                                                    <span style="font-size: 12px;" v-else-if="(viewData.subject_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-InsuranceCompanyName'">{{ viewData.subject?.company_name }}</span>
+                                                    <span style="font-size: 12px;" v-else-if="(viewData.subject_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-CnfAgent'">{{ viewData.subject?.agent_name }}</span>
+                                                    <span style="font-size: 12px;" v-else-if="(viewData.subject_type).replace(/\\/g, '-') == 'App-Models-PmsModels-Accounts-BankAccount'">{{ viewData.subject?.bank_name }}</span>
+                                                    <span style="font-size: 12px;" v-else>{{ viewData.subject.name }}</span>
+                                                </template>
                                             </template>
                                             <template v-else>
                                                 <span style="font-size: 12px;font-weight: bold;">
-                                                    {{ viewData.subject ? viewData.subject.name : 'CASH' }}
+                                                    {{ 'CASH' }}
                                                 </span>
                                             </template>
                                         </div>
@@ -890,7 +896,7 @@ export default {
                 beneficiary:'',
                 vat:'',
                 tax:'',
-                remarks:''
+                remarks:'',
             };
             this.cashChequeModal = true;
         },

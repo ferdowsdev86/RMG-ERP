@@ -101,7 +101,7 @@ class ChequeRegisterController extends Controller
                     'id' => $q->id,
                     'cheque_no' => $q->cheque_book_page->page_number,
                     'issue_date' => date('d-M-y',strtotime($q->cheque_date)),
-                    'benificiary' => $this->subject_data($q),
+                    'benificiary' => $q->beneficiary ? $q->beneficiary : $this->subject_data($q),
                     'narration' => $q->narration,
                     'cheque_type' => $q->type == 'cash' ? 'Cash' : 'A/C Payee',
                     'tax' => $q->tax,
@@ -123,7 +123,7 @@ class ChequeRegisterController extends Controller
                     'unit' => $unit_bank->unit_name,
                     'bank' => $unit_bank->bank_name,
                     'account_no' => $unit_bank->account_no,
-                    'cheques' => collect($q)->sortBy('id'),
+                    'cheques' => collect($q)->sortBy('cheque_no'),
                     'total_tax' => collect($q)->sum('tax'),
                     'total_vat' => collect($q)->sum('vat'),
                     'total_amount' => collect($q)->sum('amount'),
@@ -217,8 +217,8 @@ class ChequeRegisterController extends Controller
                     'tax' => $request->tax,
                     'narration' => $request->remarks,
                     'cheque_book_page_id' => $cheque_book_page->id,
-                    'subject_type' => $request->beneficiary ? 'App\User' : NULL,
-                    'subject_id' => $request->beneficiary ? $request->beneficiary : NULL
+                    'beneficiary' => $request->beneficiary ?? NULL,
+                    // 'subject_id' => $request->beneficiary ? $request->beneficiary : NULL
                 ]);
 
                 $json_details[] =  ['key'=> 'CHEQUE TYPE','value'=> 'CASH'];

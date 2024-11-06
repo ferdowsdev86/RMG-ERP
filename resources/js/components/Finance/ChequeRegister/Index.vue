@@ -309,7 +309,7 @@
                                         <div class="col-md-12 mb-3">
                                             <div class="form-group has-float-label">
                                                 <!-- <v-select v-model="fields.beneficiary" :options="attributes.beneficiary" label="name" :reduce="beneficiary=>beneficiary.id" :id="'beneficiary'"></v-select> -->
-                                                <input type="number" v-model="fields.beneficiary" class="form-control text-right" min="0" id="amount">
+                                                <input type="text" v-model="fields.beneficiary" class="form-control">
                                                 <label :for="'beneficiary'">Beneficiary Name</label>
                                             </div>
                                         </div>

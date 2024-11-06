@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Myaccounting;
 
 use App, DB, DataTables;
 use Illuminate\Http\Request;
-
+use App\User;
 use \App\Models\PmsModels\Suppliers;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
@@ -48,6 +48,7 @@ class ChequeRegisterController extends Controller
                 ->leftJoin('hr_unit as u','b.unit_id','u.hr_unit_id')
                 ->selectRaw("b.*,u.hr_unit_name,u.hr_unit_short_name,CONCAT(CONCAT(CONCAT(b.bank_name,' (',b.number),') [', u.hr_unit_short_name),']') as bank")
                 ->get();
+                $data['beneficiary'] = User::get(['id', 'name', 'associate_id']);
             return view('accounting.backend.pages.chequeRegister.index', compact('title','data'));
         // }catch (\Throwable $th){
         //     return $this->backWithError($th->getMessage());
@@ -115,11 +116,13 @@ class ChequeRegisterController extends Controller
                     'supplier_ledger_id' => null,
                     'cheque_date' => date('Y-m-d'),
                     'source' => 'bank-payment',
-                    'type' => 'cash',
+                    'type' => $request->beneficiary ? 'cheque' : 'cash',
                     'debit_credit' => 'C',
                     'amount' => $request->amount,
                     'narration' => $request->remarks,
                     'cheque_book_page_id' => $cheque_book_page->id,
+                    'subject_type' => $request->beneficiary ? 'App\User' : NULL,
+                    'subject_id' => $request->beneficiary ? $request->beneficiary : NULL
                 ]);
 
                 $json_details[] =  ['key'=> 'CHEQUE TYPE','value'=> 'CASH'];
@@ -190,7 +193,7 @@ class ChequeRegisterController extends Controller
             //     'cheque_number' => $cheque->cheque_number,
             // ])->sum('amount');
             $title = 'Cheque #'.$cheque->cheque_book_page->page_number;
-
+            
             return viewMPDF('accounting.backend.pages.chequeRegister.cheque', [
                 'title' => $title,
                 'cheque' => $cheque,

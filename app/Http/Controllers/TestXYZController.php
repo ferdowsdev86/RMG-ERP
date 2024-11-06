@@ -70,13 +70,13 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        return $this->aqlBillCheck();
+        // return $this->aqlBillCheck();
         // $input['from_date'] = date('Y-m-d', strtotime('-1 days'));
         // $input['to_date'] = $input['from_date'];
         // $d = $this->storeService->sendMailReceiveReport($input);
         // dd($d);
         // return $this->_convertPlanSMV2NewStyle2();
-        // $d = $this->attSyn->mbmLineDeviceSyn();
+        // $d = $this->attSyn->hoDataSyn();
         // dd($d);
         return "";
     }

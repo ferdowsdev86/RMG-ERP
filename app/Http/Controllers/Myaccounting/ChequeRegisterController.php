@@ -152,9 +152,7 @@ class ChequeRegisterController extends Controller
     private function subject_data($value)
     {
         $name = '';
-        if($value->type == 'cash'){
-            $name = 'CASH';
-        }else{
+
             if(str_replace('\\', '-', $value->subject_type) == 'App-Models-Merch-Supplier'){
                 $name = $value->subject->sup_name;
             }elseif(str_replace('\\', '-', $value->subject_type) == 'App-Models-Transport-TrSupplier'){
@@ -172,7 +170,6 @@ class ChequeRegisterController extends Controller
             }else{
                 $name = $value->subject->name;
             }
-        }
         return $name;
 
 

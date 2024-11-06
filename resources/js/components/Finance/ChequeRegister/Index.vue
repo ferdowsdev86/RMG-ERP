@@ -295,6 +295,18 @@
                                             </div>
                                         </div>
                                         <div class="col-md-12 mb-3">
+                                            <div class="form-group has-float-label has-required">
+                                                <input type="number" v-model="fields.vat" class="form-control text-right" min="0" id="amount">
+                                                <label for="amount">Vat</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12 mb-3">
+                                            <div class="form-group has-float-label has-required">
+                                                <input type="number" v-model="fields.tax" class="form-control text-right" min="0" id="amount">
+                                                <label for="amount">Tax</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12 mb-3">
                                             <div class="form-group has-float-label">
                                                 <v-select v-model="fields.beneficiary" :options="attributes.beneficiary" label="name" :reduce="beneficiary=>beneficiary.id" :id="'beneficiary'"></v-select>
                                                 <label :for="'beneficiary'">Beneficiary Name</label>
@@ -876,6 +888,8 @@ export default {
                 bank_account_id:'',
                 amount:'',
                 beneficiary:'',
+                vat:'',
+                tax:'',
                 remarks:''
             };
             this.cashChequeModal = true;

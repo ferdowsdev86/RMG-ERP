@@ -136,9 +136,13 @@
                                                         </template>
                                                         <template v-else-if="column.key === 'supplier'">
                                                             <template v-if="row.type === 'cash'">
-                                                                <span>{{ row.subject ? row.subject.name : 'N/A' }}</span>
+                                                                <span>CASH</span>
                                                             </template>
                                                             <template v-else>
+                                                                <template v-if="row.beneficiary">
+                                                                    {{ row.beneficiary }}
+                                                                </template>
+                                                               <template v-else>
                                                                 <span v-if="(row.subject_type).replace(/\\/g, '-') == 'App-Models-Merch-Supplier'">{{ row.subject?.sup_name }}</span>
                                                                 <span v-else-if="(row.subject_type).replace(/\\/g, '-') == 'App-Models-Transport-TrSupplier'">{{ row.subject?.name  }}</span>
                                                                 <span v-else-if="(row.subject_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ShippingCompany'">{{ row.subject?.ship_company_name }}</span>
@@ -147,6 +151,7 @@
                                                                 <span v-else-if="(row.subject_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-CnfAgent'">{{ row.subject?.agent_name }}</span>
                                                                 <span v-else-if="(row.subject_type).replace(/\\/g, '-') == 'App-Models-PmsModels-Accounts-BankAccount'">{{ row.subject?.bank_name }}</span>
                                                                 <span v-else>{{ row.subject.name }}</span>
+                                                               </template>
                                                             </template>
                                                         </template>
                                                         <template v-else-if="column.key === 'cheque_book_no'">

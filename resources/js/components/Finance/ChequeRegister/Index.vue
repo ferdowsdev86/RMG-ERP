@@ -68,7 +68,7 @@
                                                         </template>
                                                         <template v-else-if="column.key === 'supplier'">
                                                             <template v-if="row.type === 'cash'">
-                                                                <span>N/A</span>
+                                                                <span>{{ row.subject ? row.subject.name : 'N/A' }}</span>
                                                             </template>
                                                             <template v-else>
                                                                 <span v-if="(row.subject_type).replace(/\\/g, '-') == 'App-Models-Merch-Supplier'">{{ row.subject?.sup_name }}</span>
@@ -215,6 +215,12 @@
                                                 <label for="amount">Withdraw Amount</label>
                                             </div>
                                         </div>
+                                        <div class="col-md-12 mb-3">
+                                            <div class="form-group has-float-label">
+                                                <v-select v-model="fields.beneficiary" :options="attributes.beneficiary" label="name" :reduce="beneficiary=>beneficiary.id" :id="'beneficiary'"></v-select>
+                                                <label :for="'beneficiary'">Beneficiary Name</label>
+                                            </div>
+                                        </div>
                                         <div class="col-md-12">
                                             <div class="form-group has-float-label has-required">
                                                 <textarea v-model="fields.remarks" class="form-control" min="1" style="height:120px !important;" id="remarks"></textarea>
@@ -281,7 +287,9 @@
                                                 <span style="font-size: 12px;" v-else>{{ viewData.subject.name }}</span>
                                             </template>
                                             <template v-else>
-                                                <span style="font-size: 12px;font-weight: bold;">CASH</span>
+                                                <span style="font-size: 12px;font-weight: bold;">
+                                                    {{ viewData.subject ? viewData.subject.name : 'CASH' }}
+                                                </span>
                                             </template>
                                         </div>
                                         <div style="position: absolute;top: 40mm;left: 45mm;width:80mm;text-transform: uppercase;font-size: 12px;line-height: 20px;font-weight: bold;">
@@ -634,6 +642,7 @@ export default {
                 id:'',
                 bank_account_id:'',
                 amount:'',
+                beneficiary:'',
                 remarks:''
             };
             this.cashChequeModal = true;
@@ -667,6 +676,7 @@ export default {
             });
         },
         viewItem(data){
+            console.log(data);
             this.viewData = {};
             this.viewData = {...data};
             this.dialog = true;

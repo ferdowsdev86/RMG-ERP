@@ -98,6 +98,7 @@ class ChequeRegisterController extends Controller
         {
             $data = $query->get()->map(function($q){
                 return (Object)[
+                    'id' => $q->id,
                     'cheque_no' => $q->cheque_book_page->page_number,
                     'issue_date' => date('d-M-y',strtotime($q->cheque_date)),
                     'benificiary' => $this->subject_data($q),
@@ -122,13 +123,12 @@ class ChequeRegisterController extends Controller
                     'unit' => $unit_bank->unit_name,
                     'bank' => $unit_bank->bank_name,
                     'account_no' => $unit_bank->account_no,
-                    'cheques' => collect($q)->sortBy('cheque_no'),
+                    'cheques' => collect($q)->sortBy('id'),
                     'total_tax' => collect($q)->sum('tax'),
                     'total_vat' => collect($q)->sum('vat'),
                     'total_amount' => collect($q)->sum('amount'),
                 ];
             })->values();
-
             $filename = 'Cheque-Register-' . date('Y-m-d') . '.pdf';
             $pdf = PDF::loadView('accounting.backend.pages.chequeRegister.pdf', compact('data','from_date','to_date'), [], [
                 'format' => 'A4-L',

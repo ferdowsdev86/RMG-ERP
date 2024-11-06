@@ -35,17 +35,11 @@ class EmployeeLedgerController extends BaseController
             $unit_id = $request->unit_id;
             $opening_balance = 0;
             $previous_data = DB::table('pms.employee_ledgers as el')
-                ->join('pms.iou', 'iou.id', 'el.subject_id')
-                ->join('hr_unit as u', 'u.hr_unit_id', 'iou.hr_unit_id')
-                ->join('users as us', 'us.id', 'el.employee_id')
-                ->select('u.hr_unit_short_name as unit', 'us.name as employee')
                 ->selectRaw('SUM(el.debit) - SUM(el.credit) as balance')
                 ->where('el.date','<',$from_date)
-                ->when($employee_id,function($q) use ($employee_id){
-                    $q->where('el.employee_id',$employee_id);
-                })
-                ->groupBy('el.employee_id')
+                ->where('el.employee_id',$employee_id)
                 ->first();
+
             if($previous_data)
             {
                 $opening_balance = $previous_data->balance;
@@ -176,7 +170,6 @@ class EmployeeLedgerController extends BaseController
             $data['ledger_data']     = $ledger_data;
             $data['date']     = date('d-M-y',strtotime($from_date)).' To '.date('d-M-y',strtotime($to_date));
             $data['status']          = 'success';
-            //return $data_arr2;
 
             if($employee_id){
                 return view('accounting.backend.pages.employee-ledger.unit-wise', $data);

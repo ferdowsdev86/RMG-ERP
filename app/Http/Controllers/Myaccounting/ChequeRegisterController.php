@@ -43,18 +43,15 @@ class ChequeRegisterController extends Controller
     }
     public function index()
     {
-            $title = 'Cheque Register';
-            $data['banks'] = DB::table('pms.bank_accounts as b')
-            ->leftJoin('hr_unit as u','b.unit_id','u.hr_unit_id')
-            ->selectRaw("b.*,u.hr_unit_name,u.hr_unit_short_name,CONCAT(CONCAT(CONCAT(b.bank_name,' (',b.number),') [', u.hr_unit_short_name),']') as bank")
-            ->get();
-            $data['units'] = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->where('hr_unit_id','<>',5)->get();
-            $data['cheque_approve'] = auth()->user()->canany(['cheque_approve']) || auth()->user()->hasRole('Super Admin') ? true : false;
-            $data['beneficiary'] = User::get(['id', 'name', 'associate_id']);
-            return view('accounting.backend.pages.chequeRegister.index', compact('title','data'));
-        // }catch (\Throwable $th){
-        //     return $this->backWithError($th->getMessage());
-        // }
+        $title = 'Cheque Register';
+        $data['banks'] = DB::table('pms.bank_accounts as b')
+        ->leftJoin('hr_unit as u','b.unit_id','u.hr_unit_id')
+        ->selectRaw("b.*,u.hr_unit_name,u.hr_unit_short_name,CONCAT(CONCAT(CONCAT(b.bank_name,' (',b.number),') [', u.hr_unit_short_name),']') as bank")
+        ->get();
+        $data['units'] = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->where('hr_unit_id','<>',5)->get();
+        $data['cheque_approve'] = auth()->user()->canany(['Cheque Approve']) || auth()->user()->hasRole('Super Admin') ? true : false;
+        $data['beneficiary'] = User::get(['id', 'name', 'associate_id']);
+        return view('accounting.backend.pages.chequeRegister.index', compact('title','data'));
     }
 
     public function dataTable(Request $request)
@@ -195,7 +192,10 @@ class ChequeRegisterController extends Controller
             $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
             ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
             ->where('cb.bank_account_id',$request->bank_account_id)
-            ->whereNull('cbp.entry_id')
+            ->where(function($q){
+                $q->whereNull('cbp.entry_id')
+                ->where('cbp.is_damaged','<>',1);
+            })
             ->select('cbp.*')
             ->orderBy('cbp.id','asc')
             ->first();

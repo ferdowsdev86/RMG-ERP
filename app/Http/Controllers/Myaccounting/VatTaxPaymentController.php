@@ -296,7 +296,10 @@ class VatTaxPaymentController extends Controller
                     $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
                                 ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
                                 ->where('cb.bank_account_id',$request->bank_account_id)
-                                ->whereNull('cbp.entry_id')
+                                ->where(function($q){
+                                    $q->whereNull('cbp.entry_id')
+                                    ->where('cbp.is_damaged','<>',1);
+                                })
                                 ->where('cb.status',1)
                                 ->select('cbp.id')
                                 ->orderBy('cbp.id','asc')

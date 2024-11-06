@@ -213,6 +213,8 @@ class ChequeRegisterController extends Controller
                     'type' => $request->beneficiary ? 'cheque' : 'cash',
                     'debit_credit' => 'C',
                     'amount' => $request->amount,
+                    'vat' => $request->vat,
+                    'tax' => $request->tax,
                     'narration' => $request->remarks,
                     'cheque_book_page_id' => $cheque_book_page->id,
                     'subject_type' => $request->beneficiary ? 'App\User' : NULL,

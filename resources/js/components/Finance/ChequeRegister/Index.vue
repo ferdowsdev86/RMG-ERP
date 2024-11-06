@@ -135,7 +135,7 @@
                                                            {{ row.creator.name }}
                                                         </template>
                                                         <template v-else-if="column.key === 'supplier'">
-                                                            <template v-if="row.type === 'cash'">
+                                                            <template v-if="!row.beneficiary && !row.subject_id">
                                                                 <span>CASH</span>
                                                             </template>
                                                             <template v-else>
@@ -373,7 +373,12 @@
                                         <div style="position: absolute;top: 22mm;left: 16mm;font-size: 12px;border-top: 1px solid black;border-bottom: 1px solid black;rotate: -35deg;font-weight: bold;" v-if="viewData.type == 'cheque'">A/C PAYEE</div>
                                         <div style="position: absolute;top: 18mm;right: 16mm;letter-spacing: 4.3mm;font-size: 12px;font-weight: bold;">{{ chequeDateFormat(viewData.cheque_date) }}</div>
                                         <div style="position: absolute;top: 33mm;left: 30mm;text-transform: uppercase;font-size: 12px;font-weight: bold;">
-                                            <template v-if="viewData.type == 'cheque'">
+                                            <template v-if="!viewData.beneficiary && !viewData.subject_id">
+                                                <span style="font-size: 12px;font-weight: bold;">
+                                                    {{ 'CASH' }}
+                                                </span>
+                                            </template>
+                                            <template v-else>
                                                 <template v-if="viewData.beneficiary">
                                                     <span style="font-size: 12px;">{{ viewData.beneficiary }}</span>
                                                 </template>
@@ -388,11 +393,7 @@
                                                     <span style="font-size: 12px;" v-else>{{ viewData.subject.name }}</span>
                                                 </template>
                                             </template>
-                                            <template v-else>
-                                                <span style="font-size: 12px;font-weight: bold;">
-                                                    {{ 'CASH' }}
-                                                </span>
-                                            </template>
+
                                         </div>
                                         <div style="position: absolute;top: 40mm;left: 45mm;width:80mm;text-transform: uppercase;font-size: 12px;line-height: 20px;font-weight: bold;">
                                            {{ convertNumberToWords(parseFloat(viewData.amount).toFixed(2),'BDT')}} ONLY

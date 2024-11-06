@@ -101,7 +101,7 @@ class ChequeRegisterController extends Controller
                     'id' => $q->id,
                     'cheque_no' => $q->cheque_book_page->page_number,
                     'issue_date' => date('d-M-y',strtotime($q->cheque_date)),
-                    'benificiary' => $q->beneficiary ? $q->beneficiary : $this->subject_data($q),
+                    'benificiary' => empty($q->beneficiary) && empty($q->subject_id) ? 'Cash' : ($q->beneficiary ? $q->beneficiary : $this->subject_data($q)),
                     'narration' => $q->narration,
                     'cheque_type' => $q->type == 'cash' ? 'Cash' : 'A/C Payee',
                     'tax' => $q->tax,

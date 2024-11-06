@@ -48,7 +48,7 @@ class BTBController extends Controller
         ->select('btb.*','f.file_no','b.short_code','s.sup_name',DB::raw("DATE_FORMAT(btb.lc_date,'%d-%b-%Y') as lc_date"),
         'l.lc_type_name','fd.name as from_date_name',
         DB::raw("CASE WHEN btb.interest_type = '1' THEN 'Interest'
-         ELSE 'Without Interest' END AS interest"), DB::raw("CASE WHEN btb.mr_cat_id = '2,3' THEN 'ACC'
+         ELSE 'Without Interest' END AS interest"), DB::raw("CASE WHEN btb.mr_cat_id = '2,3' OR btb.mr_cat_id = '3,2' THEN 'ACC'
          WHEN btb.mr_cat_id = '1' THEN 'FAB'
          WHEN btb.mr_cat_id = '2' THEN 'ACC'
          WHEN btb.mr_cat_id = '3' THEN 'ACC'

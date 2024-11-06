@@ -3033,6 +3033,36 @@
         </div>
         <!-- End :: BOM Monitoring Report -->
 
+        <!-- Start :: Planning Report -->
+        <div v-else-if="fields.report_type === 'planning_report'">
+            <div class="row" v-if="loader">
+                <div class="col">
+                    <div class="panel">
+                        <div class="panel-body pt-5">
+                            <div class="pageload report-section-fixed">
+                                <div class="animationLoading">
+                                    <div id="container-loader">
+                                        <div id="one"></div>
+                                        <div id="two"></div>
+                                        <div id="three"></div>
+                                    </div>
+                                    <div id="four"></div>
+                                    <div id="five"></div>
+                                    <div id="six"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div v-else class="row">
+                <div class="col-sm-12">
+                    <PlanningReport :resultData="resultData"/>
+                </div>
+            </div>
+        </div>
+        <!-- End :: BOM Monitoring Report -->
+
         <!-- Start :: Shipment Plan Report ()-->
         <div v-else-if="fields.report_type === 'shipment_plan'">
             <div class="row" v-if="loader">
@@ -4715,6 +4745,7 @@ import ReservationModal from "./ReservationModal.vue";
 import OrderMonitoringReport from "./OrderMonitoringReport.vue";
 import BomMonitoringDetailReport from "./BomMonitoringDetailReport.vue";
 import MaterialTransaction from "./MaterialTransaction.vue";
+import PlanningReport from "./PlanningReport.vue";
 import OrderToShipReport from "./OrderToShipReport.vue";
 import InvoicePOList from "./InvoicePOList.vue";
 import OrderSummaryModal from "./OrderSummaryModal.vue";
@@ -4730,6 +4761,7 @@ export default {
         OrderMonitoringReport,
         BomMonitoringDetailReport,
         MaterialTransaction,
+        PlanningReport,
         OrderToShipReport,
         InvoicePOList,
         OrderSummaryModal,

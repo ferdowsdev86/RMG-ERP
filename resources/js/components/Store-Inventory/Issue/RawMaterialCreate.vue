@@ -287,7 +287,7 @@
                                                     <tr>
                                                         <th>Orders</th>
                                                         <td colspan="4">: {{ attributes.summary.order }}</td>
-                                                        <th>Package</th>
+                                                        <th>PI</th>
                                                         <td colspan="4">: {{ attributes.summary.pis }}</td>
                                                     </tr>
                                                     <tr>
@@ -309,8 +309,8 @@
                                                         <th style="text-align: center;" width="20%">Color</th>
                                                         <th style="text-align: center;" width="5%">Qty</th>
                                                         <th style="text-align: center;" width="10%">Shrinkage</th>
-                                                        <th style="text-align: center;" width="5%">Width</th>
                                                         <th style="text-align: center;" width="5%">Shade</th>
+                                                        <th style="text-align: center;" width="5%">Width</th>
                                                         <th style="text-align: center;" width="10%">Package</th>
                                                         <th style="text-align: center;" width="20%">Bin</th>
                                                     </tr>
@@ -318,11 +318,11 @@
                                                         <td style="text-align: center;">{{ roll.cutting_req }}</td>
                                                         <td style="text-align: center;">{{ roll.roll_no }}</td>
                                                         <td style="text-align: center;">{{ roll.sup_roll_no }}</td>
-                                                        <td style="text-align: center;">{{ roll.color }}</td>
+                                                        <td style="text-align: center;">{{ roll.color.split(" (")[0] }}</td>
                                                         <td style="text-align: center;">{{ roll.remaining_qty }}</td>
                                                         <td style="text-align: center;">{{ roll.shrinkage_group }}</td>
-                                                        <td style="text-align: center;">{{ roll.fab_widtd }}</td>
                                                         <td style="text-align: center;">{{ roll.shade }}</td>
+                                                        <td style="text-align: center;">{{ roll.fab_width }}</td>
                                                         <td style="text-align: center;">{{ roll.package }}</td>
                                                         <td style="text-align: center;">
                                                             {{ roll.relaxation_status == '2' && roll.roll_stage == '1' ? 'Already Issued for Relaxation' : '' }}

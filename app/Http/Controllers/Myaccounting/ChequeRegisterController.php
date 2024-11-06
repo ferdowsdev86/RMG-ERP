@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Myaccounting;
 
 use App, DB, DataTables;
 use Illuminate\Http\Request;
-
+use App\User;
 use \App\Models\PmsModels\Suppliers;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
@@ -43,13 +43,14 @@ class ChequeRegisterController extends Controller
     }
     public function index()
     {
-                $title = 'Cheque Register';
-                $data['banks'] = DB::table('pms.bank_accounts as b')
-                ->leftJoin('hr_unit as u','b.unit_id','u.hr_unit_id')
-                ->selectRaw("b.*,u.hr_unit_name,u.hr_unit_short_name,CONCAT(CONCAT(CONCAT(b.bank_name,' (',b.number),') [', u.hr_unit_short_name),']') as bank")
-                ->get();
-                $data['units'] = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->where('hr_unit_id','<>',5)->get();
-                $data['cheque_approve'] = auth()->user()->canany(['cheque_approve']) || auth()->user()->hasRole('Super Admin') ? true : false;
+            $title = 'Cheque Register';
+            $data['banks'] = DB::table('pms.bank_accounts as b')
+            ->leftJoin('hr_unit as u','b.unit_id','u.hr_unit_id')
+            ->selectRaw("b.*,u.hr_unit_name,u.hr_unit_short_name,CONCAT(CONCAT(CONCAT(b.bank_name,' (',b.number),') [', u.hr_unit_short_name),']') as bank")
+            ->get();
+            $data['units'] = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->where('hr_unit_id','<>',5)->get();
+            $data['cheque_approve'] = auth()->user()->canany(['cheque_approve']) || auth()->user()->hasRole('Super Admin') ? true : false;
+            $data['beneficiary'] = User::get(['id', 'name', 'associate_id']);
             return view('accounting.backend.pages.chequeRegister.index', compact('title','data'));
         // }catch (\Throwable $th){
         //     return $this->backWithError($th->getMessage());
@@ -209,11 +210,13 @@ class ChequeRegisterController extends Controller
                     'supplier_ledger_id' => null,
                     'cheque_date' => date('Y-m-d'),
                     'source' => 'bank-payment',
-                    'type' => 'cash',
+                    'type' => $request->beneficiary ? 'cheque' : 'cash',
                     'debit_credit' => 'C',
                     'amount' => $request->amount,
                     'narration' => $request->remarks,
                     'cheque_book_page_id' => $cheque_book_page->id,
+                    'subject_type' => $request->beneficiary ? 'App\User' : NULL,
+                    'subject_id' => $request->beneficiary ? $request->beneficiary : NULL
                 ]);
 
                 $json_details[] =  ['key'=> 'CHEQUE TYPE','value'=> 'CASH'];
@@ -397,6 +400,15 @@ class ChequeRegisterController extends Controller
 
     public function approvalStatusUpdate(Request $request)
     {
-
+        $data['status'] = 'error';
+        $result = ChequeRegister::whereIn('id',$request->ids)->update(['approval_status' => $request->status,'approved_by' => auth()->user()->id,'approved_date' => date('Y-m-d')]);
+        if($result)
+        {
+            $data['status'] = 'success';
+            $data['message'] = $request->status == 1 ? 'Approved successfully' : 'Rejected Successfully';
+        }else{
+            $data['message'] = $request->status == 1 ? 'Failed to approve' : 'Failed to rejected';
+        }
+        return response()->json($data);
     }
 }

@@ -254,7 +254,7 @@ class AttendacneSynRepository
                 if($getlastSynTime != ''){
                     $query->where('id', '>=', $getlastSynTime);
                 }
-            $getData = $query->groupBy('emp_code', DB::raw("DATE_FORMAT(punch_time, '%Y-%m-%d %H:%i')"))->distinct()->orderBy('punch_time', 'asc')->limit(10)->get();
+            $getData = $query->limit(10)->get();
             // dd($getData);
             if(count($getData) > 0){
                 $lastIndex = $getData[count($getData)-1];

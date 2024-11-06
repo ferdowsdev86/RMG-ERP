@@ -81,6 +81,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::post('cheque-date-update','Myaccounting\ChequeRegisterController@chequeDateUpdate');
     Route::post('cheque-print-status-update','Myaccounting\ChequeRegisterController@chequePrintStatusUpdate');
     Route::post('cheque-damage-status-update','Myaccounting\ChequeRegisterController@chequeDamageStatusUpdate');
+    Route::post('cheque-register/change-approval-status','Myaccounting\ChequeRegisterController@approvalStatusUpdate');
 
     //--------Cheque Register End-------//
 

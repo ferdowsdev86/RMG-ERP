@@ -345,6 +345,8 @@ class SupplierPaymentService
                                     'cheque_book_page_id' => $cheque_book_page->id,
                                     'subject_type' => 'App\Models\PmsModels\Suppliers',
                                     'subject_id' => $request->supplier_id,
+                                    'vat'=> $request->vat_amount,
+                                    'tax'=> $request->tax_amount,
                                 ]);
                                 if($cheque_register)
                                 {

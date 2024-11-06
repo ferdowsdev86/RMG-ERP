@@ -4,6 +4,55 @@
             <div class="panel panel-info">
                 <div class="panel-body">
                     <div class="row">
+                        <div class="col-md-2">
+                            <div class="form-group has-float-label">
+                                <v-select multiple
+                                    :options="attributes.units"
+                                    label="hr_unit_short_name" placeholder="Select Please"
+                                    id="unit_id" :reduce="(unit) => unit.hr_unit_id"
+                                    v-model="options.filter.unit_id"
+                                ></v-select>
+                                <label for="unit_id">Unit</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group has-float-label">
+                                <v-select multiple
+                                    :options="attributes.banks"
+                                    label="bank" placeholder="Select Please"
+                                    id="bank_id" :reduce="(bank) => bank.id"
+                                    v-model="options.filter.bank_id"
+                                ></v-select>
+                                <label for="bank_id">Bank</label>
+                            </div>
+                        </div>
+                        <div class="col-md-1">
+                            <div class="form-group has-float-label">
+                                <input type="text" id="cheque_no" v-model="options.filter.cheque_no" class="form-control">
+                                <label for="cheque_no">Cheque No</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3 pb-0">
+                            <div class="form-group has-required has-float-label">
+                                <label>Date</label>
+                                <div class="custom-input-div">
+                                    <input class="form-control float-right" id="from_date" type="date" placeholder="Last Shipment Date From..." v-model.lazy="options.filter.from_date" style="height: 28px !important;margin-right: 5px;margin-top: 5px;" />
+                                    <input class="form-control float-right" id="to_date" type="date" placeholder="Last Shipment Date To..." v-model.lazy="options.filter.to_date" style="height: 28px !important;margin-top: 5px;"  />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group has-float-label">
+                                <v-select
+                                    :options="chequeTypes"
+                                    label="key" placeholder="Select Please" id="cheque_type" :reduce="(t) => t.value"
+                                    v-model="options.filter.type"
+                                ></v-select>
+                                <label for="cheque_type">Cheque Type</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
                         <div class="col-sm-12 col-md-6">
                             <div class="btn-group" role="group">
                                 <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm  dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -13,6 +62,14 @@
                                     <a v-for="(show_per_page, show_per_page_index) in showPerPage" :key="show_per_page_index" class="dropdown-item" @click.prevent="loadPerPageData(show_per_page)">{{ show_per_page }}</a>
                                 </div>
                             </div>
+                            <!-- <a :href="`${this.dataUrl}?${queryString}&excel=download`" target="_blank"
+                                class="btn btn-success btn-sm ml-2">
+                                <i class="las la-file-excel"></i> Excel
+                            </a> -->
+                            <a :href="`${this.dataUrl}?${queryString}&pdf=download`" target="_blank"
+                                class="btn btn-danger btn-sm ml-2">
+                                <i class="las la-file-pdf"></i> Pdf
+                            </a>
                             <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm  ml-2"> <i class="la la-refresh"></i> Refresh </a>
                         </div>
 
@@ -38,33 +95,39 @@
                                     <table class="table table-bordered table-sm" id="app-table">
                                         <thead>
                                             <tr>
+                                                <th v-if="attributes.cheque_approve" class="text-center">
+                                                    <div class="custom-control custom-checkbox">
+                                                        <input type="checkbox" class="custom-control-input" id="select_all" v-model="selectAll" @click="select_all()">
+                                                        <label class="custom-control-label" for="select_all"></label>
+                                                    </div>
+                                                </th>
                                                 <th class="text-center table-title" v-for="(column, index) in options.columns" v-if="column.isVisible" :key="index">
                                                     {{ column.title }}
-
-                                                    <template v-if="column.orderable">
-                                                        <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
-                                                            &#8595;
-                                                        </span>
-                                                        <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
-                                                            &#8593;
-                                                        </span>
-                                                        <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
-                                                            &#8593; &#8595;
-                                                        </span>
-                                                    </template>
                                                 </th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             <loader v-if="options.loader" :columns="options.columns" />
                                             <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index" :style="parseInt(row.lc_type_id) == 4 ? 'background:#ffe3b0;' : ''">
+                                                <td v-if="attributes.cheque_approve" :key="row_index+'_checkbox'" class="text-center">
+                                                    <div class="custom-control custom-checkbox">
+                                                        <input type="checkbox" class="custom-control-input" :id="`select_all_${row.id}`" @change="select_single_item()" v-model="approvalData.ids" :value="row.id">
+                                                        <label class="custom-control-label" :for="`select_all_${row.id}`"></label>
+                                                    </div>
+                                                </td>
                                                 <td :style="`text-align:${column.textAlign}`" v-for="(column, column_index) in options.columns" :key="column_index">
                                                     <template v-if="column.type === 'sl'">
                                                         {{ (parseInt(row_index) + parseInt(1)) }}
                                                     </template>
                                                     <template v-else-if="column.type === 'text'">
                                                         <template v-if="column.key === 'bank'">
-                                                            <span v-html="row.bank_account.name+'<br>'+row.bank_account.bank_name+'<br>A/C No.: '+row.bank_account.number"></span>
+                                                            <span v-html="row.bank_account.bank_name+' (A/C No.: '+row.bank_account.number+')'"></span>
+                                                        </template>
+                                                        <template v-else-if="column.key === 'unit'">
+                                                           {{ row.bank_account.unit.hr_unit_short_name }}
+                                                        </template>
+                                                        <template v-else-if="column.key === 'prepared_by'">
+                                                           {{ row.creator.name }}
                                                         </template>
                                                         <template v-else-if="column.key === 'supplier'">
                                                             <template v-if="row.type === 'cash'">
@@ -95,21 +158,35 @@
                                                         </template>
                                                         <template v-else-if="column.key === 'type'">
                                                             <template v-if="row.type === 'cash'">
-                                                                <span class="btn btn-primary btn-sm"> CASH</span>
+                                                                <span class="badge badge-primary"> CASH</span>
                                                             </template>
                                                             <template v-else>
-                                                                <span class="btn btn-success btn-sm">A/C PAYEE</span>
+                                                                <span class="badge badge-success">A/C PAYEE</span>
                                                             </template>
                                                         </template>
                                                         <template v-else-if="column.key === 'status'">
                                                             <template v-if="parseInt(row.cheque_book_page.print_status) === 1 && parseInt(row.cheque_book_page.is_damaged) === 0">
-                                                                <span class="btn btn-primary btn-sm"><i class="fa fa-print" aria-hidden="true"></i> Printed</span>
+                                                                <span class="badge badge-primary"><i class="fa fa-print" aria-hidden="true"></i> Printed</span>
                                                             </template>
                                                             <template v-else-if="parseInt(row.cheque_book_page.print_status) === 1 && parseInt(row.cheque_book_page.is_damaged) === 1">
-                                                                <span class="btn btn-danger btn-sm"><i class="fa fa-exclamation-triangle"></i>Damaged</span>
+                                                                <span class="badge badge-danger"><i class="fa fa-exclamation-triangle"></i>Damaged</span>
                                                             </template>
                                                             <template v-else>
-                                                                <span class="btn btn-warning btn-sm"><i class="fa fa-clock-o" aria-hidden="true"></i> Pending</span>
+                                                                <span class="badge badge-warning"><i class="fa fa-clock-o" aria-hidden="true"></i> Pending</span>
+                                                            </template>
+                                                        </template>
+                                                        <template v-else-if="column.key === 'approval_status'">
+                                                            <template v-if="parseInt(row.approval_status) === 1">
+                                                                <span class="badge badge-primary">Sent To Approve</span>
+                                                            </template>
+                                                            <template v-else-if="parseInt(row.approval_status) === 2">
+                                                                <span class="badge badge-success">Approved</span>
+                                                            </template>
+                                                            <template v-else-if="parseInt(row.approval_status) === 3">
+                                                                <span class="badge badge-danger">Reject</span>
+                                                            </template>
+                                                            <template v-else>
+                                                                <span class="badge badge-warning">Pending</span>
                                                             </template>
                                                         </template>
                                                         <template v-else>
@@ -373,6 +450,38 @@
                 </div>
             </div>
         </div>
+
+        <!-- Start :: All Approval/Reject Modal -->
+        <div id="splTrack-modal" v-if="approvalStatusChangeModal" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
+            <div role="document" class="modal-dialog modal-md">
+                <div class="modal-content">
+                    <div class="modal-body" style="padding: 0px 15px;">
+                        <div class="container">
+                            <div class="row">
+                                <div class="col-12 text-center">
+                                    <h4 class="m-0 text-dark font-weight-bold">Are you sure to {{ approvalData.status == 1 ? 'approve' : 'reject' }} {{ approvalData.ids.length }} bills?</h4>
+                                    <h5 class="text-dark font-weight-bold">You won't be able to revert this!</h5>
+                                </div>
+                                <div class="col-12" v-if="approvalData.status == 2">
+                                    <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                        <textarea class="form-control" rows="2" v-model="approvalData.comment" id="comment"></textarea>
+                                        <label for="comment">Comment</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer d-flex justify-content-between">
+                        <button type="button"
+                        class="btn btn-danger btn-sm text-white" @click="approvalStatusChangeModal = false"><i class="fa fa-times"></i> Close</button>
+                        <button type="button" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back"
+                        class="btn btn-success btn-sm text-white" :disabled="approvalStatusBtnDisable" @click="changeSelectedBillApprovalStatus">
+                        <i v-if="approvalStatusBtnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="las la-check"></i> Yes, Proceed</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- End :: All Approval/Reject Modal -->
     </div>
 </template>
 
@@ -425,6 +534,14 @@ export default {
                         textAlign:'center'
                     },
                     {
+                        title: "Unit",
+                        type: "text",
+                        key: 'unit',
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
                         title: "Bank",
                         type: "text",
                         key: 'bank',
@@ -433,7 +550,7 @@ export default {
                         textAlign:'center'
                     },
                     {
-                        title: "Receiver",
+                        title: "Benificiary",
                         type: "text",
                         key: "supplier",
                         isVisible: true,
@@ -441,7 +558,7 @@ export default {
                         textAlign:'center'
                     },
                     {
-                        title: "Cheque Book No.",
+                        title: "Book No.",
                         type: "text",
                         key: "cheque_book_no",
                         isVisible: true,
@@ -449,7 +566,7 @@ export default {
                         textAlign:'center'
                     },
                     {
-                        title: "Cheque Book Page No.",
+                        title: "Cheque No.",
                         type: "text",
                         key: "cheque_book_page_no",
                         isVisible: true,
@@ -457,7 +574,7 @@ export default {
                         textAlign:'center'
                     },
                     {
-                        title: "Date",
+                        title: "Issue Date",
                         type: "text",
                         key: "cheque_date",
                         isVisible: true,
@@ -481,9 +598,25 @@ export default {
                         textAlign:'center'
                     },
                     {
-                        title: "Status",
+                        title: "Print Status",
                         type: "text",
                         key: "status",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Approval Status",
+                        type: "text",
+                        key: "approval_status",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Prepared By",
+                        type: "text",
+                        key: "prepared_by",
                         isVisible: true,
                         orderable: true,
                         textAlign:'center'
@@ -513,7 +646,24 @@ export default {
                     pdf: "",
                     print: "",
                 },
-                filter: {},
+                filter: {
+                    unit_id:[],
+                    bank_id:[],
+                    from_date:'',
+                    to_date:'',
+                    type:'',
+                    cheque_no:''
+                },
+            },
+            chequeTypes:[{key:'Cash',value:'cash'},{key:'A/C Payee',value:'cheuque'}],
+            selectAll:false,
+            approvalStatusBtnDisable:false,
+            approvalStatusBtnLoader:false,
+            approvalStatusChangeModal:false,
+            approvalData:{
+                ids:[],
+                status:'',
+                comment:''
             },
         };
     },
@@ -522,6 +672,17 @@ export default {
         this.getListData();
 
     },
+    computed: {
+        queryString() {
+            // Merge the request and filter options
+            const params = new URLSearchParams({
+            ...this.options.request,
+            ...this.options.filter
+            });
+
+            return params.toString(); // Generate query string
+        }
+        },
     watch: {
         "options.request.per_page": function () {
             this.getListData();
@@ -533,10 +694,72 @@ export default {
                     this.getListData();
                 }, 700);
         },
+        "options.filter.unit_id": function () {
+            this.getListData();
+        },
+        "options.filter.bank_id": function () {
+            this.getListData();
+        },
+        "options.filter.type": function () {
+            this.getListData();
+        },
+        "options.filter.cheque_no": function () {
+            this.getListData();
+        },
+        "options.filter.to_date": function () {
+            if (this.options.filter.from_date && this.options.filter.to_date) {
+                if (Date.parse(this.options.filter.from_date) > Date.parse(this.options.filter.to_date)) {
+                    $.notify("The to date must be greater than or equal from date", "error");
+                    this.options.filter.to_date = this.options.filter.from_date;
+                } else {
+                    this.getListData();
+                }
+            }
+        },
 
     },
 
     methods: {
+        select_all()
+        {
+            this.selectAll = !this.selectAll;
+            this.approvalData.ids = [];
+            if(this.selectAll && this.options.responseData.length > 0)
+            {
+                this.approvalData.ids = this.options.responseData.map(item => item.id);
+            }
+        },
+        select_single_item()
+        {
+            this.selectAll = this.approvalData.ids.length === this.options.responseData.length ? true : false;
+        },
+        changeSelectedBillApprovalStatus()
+            {
+                if(this.approvalStatusBtnDisable)
+                {
+                    return;
+                }
+                this.approvalStatusBtnDisable = true;
+                this.approvalStatusBtnLoader = true;
+                axios.post("/accounting/cheque-register/change-approval-status",this.approvalData)
+                .then((response) => {
+                    this.approvalStatusBtnLoader = false;
+                    this.approvalStatusBtnDisable = false;
+                    $.notify(response.data.message,response.data.status);
+                    if (response.data.status === 'success') {
+                        this.getListData();
+                        this.selectAll = false;
+                        this.approvalStatusChangeModal = false;
+                        this.approvalData={
+                            ids:[],
+                            status:'',
+                            comment:''
+                        };
+
+                    }
+
+                });
+            },
         //Start::DataTable
         async getListData(url) {
             this.options.loader = true;
@@ -588,8 +811,10 @@ export default {
             this.options.request.search = "";
             for (let keyIndex in this.options.filter) {
                 if (this.options.filter.hasOwnProperty(keyIndex)) {
-                    if (keyIndex === "status") {
-                        this.options.filter[keyIndex] = 1;
+                    if (keyIndex === "unit_id") {
+                        this.options.filter[keyIndex] = [];
+                    }else if (keyIndex === "bank_id") {
+                        this.options.filter[keyIndex] = [];
                     } else {
                         this.options.filter[keyIndex] = "";
                     }
@@ -1231,6 +1456,24 @@ table#app-table tr th {
     left: 30%;
     border: 10px double red;
 }
+span.pull-right.cursor-pointer {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    color: #6a6a6a;
+}
+th.text-center.table-title {
+    vertical-align: middle;
+}
+table th input {
+    width: 100%;
+}
+div#challan_type_name div#vs1__combobox {
+    padding: 0px !important;
+}
+.text-custom {
+color: #827979;
+}
 #print-text
 {
     color: #089bab;
@@ -1244,5 +1487,45 @@ table#app-table tr th {
     left: 30%;
     border: 10px double #089bab;
 }
-
+a#per-page-dropdown {
+    padding: 0 5px;
+    height: 30px !important;
+    border: 1px solid #c4e5e8;
+    border-radius: 5px !important;
+    line-height: 30px;
+}
+a#per-page-dropdown:hover {
+    background-color: white;
+}
+.dropdown-menu {
+    margin: 0.4rem 0 0;
+    padding-left: 0px !important;
+}
+.dropdown-button-menu div:not(:last-child) {
+    border-bottom: 1px solid #ccc;
+}
+.dropdown-menu .btn i {
+    padding-right: 10px;
+    margin: 0;
+}
+.dropdown-menu span.text-black {
+    line-height: 35px;
+    font-size: 14px;
+}
+span.pull-right.cursor-pointer.position-absolute {
+    position: absolute;
+    right: 0;
+    top: 20%;
+}
+a.dropdown-item.btn:hover {
+    background: #f1f1f1;
+}
+.custom-input-div {
+    border: 1px solid #d7dbda;
+    border-radius: 5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px;
+}
 </style>

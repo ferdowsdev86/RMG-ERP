@@ -44,9 +44,6 @@ class EmployeeLedgerController extends BaseController
                 ->when($employee_id,function($q) use ($employee_id){
                     $q->where('el.employee_id',$employee_id);
                 })
-                ->when($unit_id,function($q) use ($unit_id){
-                    $q->where('iou.hr_unit_id',$unit_id);
-                })
                 ->groupBy('el.employee_id')
                 ->first();
             if($previous_data)

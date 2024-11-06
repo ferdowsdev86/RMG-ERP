@@ -249,8 +249,12 @@ function generateReport()
                 if(unit_id){
                     $('#employee_name').text(unit_id);
                 }
+
+                var options = {year: 'numeric', month: 'long', day: 'numeric' };
+                var from_date1  = new Date(from_date);
+                var to_date1  = new Date(to_date);
                 
-                $('#report_date').text('Date: ');
+                $('#report_date').text('Date: '+ from_date1.toLocaleDateString("en-US", options) +' - '+ to_date1.toLocaleDateString("en-US", options));
 
                 //$('#opening_balance b').text('Opening Balance: '+parseFloat(data.opening_balance).toLocaleString('en-US'));
 

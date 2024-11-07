@@ -1,4 +1,6 @@
-@php $global_balance = 0; @endphp
+@php 
+$global_balance = 0; 
+@endphp
 <table class="table table-bordered" id="export_data_excel">
     <tr>
         <td colspan="8">
@@ -100,47 +102,4 @@
     </tr> -->
 </table>
 
-<style>
-.bg-aliceblue{
-    background: aliceblue;
-}
-</style>
-<script type="text/javascript">
-    console.log("{{ $pdf_link }}");
-    //$("#ledger_report_pdf").attr("href", "<?=$pdf_link;?>");
-    function getShortDetails(element) {
-        $.dialog({
-            title: (element.attr('data-entry-type'))+" Voucher #"+(element.attr('data-code')),
-            content: "url:{{ url('accounting/entries') }}/"+(element.attr('data-id'))+"?short-details",
-            animation: 'scale',
-            columnClass: 'col-md-12',
-            closeAnimation: 'scale',
-            backgroundDismiss: true
-        });
-    }
-
-    $(document).on('click','#printBtn',function(){
-        var base_url = window.location.origin;
-        var print = new SimplePrint({
-            styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/finance/journal.css"],
-        });
-
-        print.render(document.getElementById("printArea"));
-    });
-
-    function viewPDFReport(url = '') {
-        var form = $('#report-form');
-        if(form.attr('action')){
-            $('#report_type').val('pdf');
-
-            var link = form.attr('action')+'?';
-            $.each(form.serializeArray(), function(index, val) {
-                link += val['name']+'='+val['value']+'&';
-            });
-
-            window.open(link, '_blank');
-        }else{
-            window.open(url+"?pdf", '_blank');
-        }
-    }
-</script>
+<span id="pdfLink" class="d-none">{{ $pdf_link }}</span>

@@ -674,6 +674,7 @@ class ReportBuilderController extends Controller
         $units = unit_by_id();
         $suppliers = supplier_by_id();
         $articles = article_by_id();
+        $getClr = material_color_by_id();
         if(isset($input['unit_category']) && $input['unit_category'] == 'production'){
             $unitName = 'a.prod_unit';
         }else{
@@ -714,9 +715,28 @@ class ReportBuilderController extends Controller
             ->get()
             ->keyBy('ord_item');
         $filteredItems = isset($input['items']) && count($input['items']) > 0 ? $input['items'] : [];
-        
+        // 
+        $getBom = DB::table('mr_order_bom_costing_booking as bom')
+            ->select('bom.id', 'bom.mr_cat_item_id as item_id', 'bom.order_id', 'bom.uom', 'bom.id as bom_cost_bk_id', 'm.clr_name', 'bom.item_description', 'bom.consumption', 'bom.extra_percent', 'bom.garments_qty', 'bom.precost_req_qty', 'bom.precost_unit_price', 'bom.precost_value', 'bom.mr_material_category_mcat_id as cat_id',
+                DB::raw('ROUND(((bom.consumption / 100) * bom.extra_percent) + bom.consumption, 4) as unit_consumption'),
+                DB::raw('CONCAT_WS("-", bom.order_id, bom.mr_cat_item_id) as ord_item'),
+                DB::raw('CASE 
+                            WHEN bom.mr_material_category_mcat_id = "1" THEN "Fab" 
+                            WHEN bom.mr_material_category_mcat_id = "2" THEN "Sewing" 
+                            ELSE "Finishing" 
+                        END as main_item')
+            )
+            ->leftJoin('mr_material_color as m', 'bom.clr_id', '=', 'm.clr_id')
+            ->whereIn('bom.order_id', $ordIds)
+            ->when(!empty($filteredItems), function ($query) use ($filteredItems) {
+                $query->whereIn('bom.mr_cat_item_id', $filteredItems);
+            })
+            ->orderBy('bom.mr_material_category_mcat_id', 'asc')
+            ->orderBy('bom.mr_cat_item_id', 'asc')
+            ->get();
+        $ordBOM = $getBom->groupBy('order_id');
         // fabric receive
-        $fabInv = DB::table('mbm_store_inventory.fabric_color_rolls as f')
+        /*$fabInv = DB::table('mbm_store_inventory.fabric_color_rolls as f')
             ->select(
                 'g.mr_supplier_id', 
                 'f.art_id',
@@ -743,76 +763,122 @@ class ReportBuilderController extends Controller
             )
             ->get();
 
-        $fabInvOrd = collect($fabInv)->groupBy('ord_item', true);
-        // 
-        $getBom = DB::table('mr_order_bom_costing_booking as bom')
-            ->select('bom.id', 'bom.mr_cat_item_id as item_id', 'bom.order_id', 'bom.uom', 'bom.id as bom_cost_bk_id', 'm.clr_name', 'bom.item_description', 'bom.consumption', 'bom.extra_percent', 'bom.garments_qty', 'bom.precost_req_qty', 'bom.precost_unit_price', 'bom.precost_value', 'bom.mr_material_category_mcat_id as cat_id',
-                DB::raw('ROUND(((bom.consumption / 100) * bom.extra_percent) + bom.consumption, 4) as unit_consumption'),
-                DB::raw('CONCAT_WS("-", bom.order_id, bom.mr_cat_item_id) as ord_item'),
-                DB::raw('CASE 
-                            WHEN bom.mr_material_category_mcat_id = "1" THEN "Fab" 
-                            WHEN bom.mr_material_category_mcat_id = "2" THEN "Sewing" 
-                            ELSE "Finishing" 
-                        END as main_item')
+        $fabInvOrd = collect($fabInv)->groupBy('ord_item', true);*/
+        $fabInvOrd = DB::table('mbm_store_inventory.fabric_color_rolls as f')
+            ->select(
+                'g.mr_supplier_id', 
+                'f.art_id',
+                'f.gi_order_id',
+                'f.order_id',
+                'f.gi_clr_id', 'f.aw_clr_id','g.id as gi_id', 'g.created_at','f.act_yds', 'f.inv_yds',
+                DB::raw('CASE WHEN p.mr_cat_item_id > 0 THEN p.mr_cat_item_id ELSE "23" END as item_id')
             )
-            ->leftJoin('mr_material_color as m', 'bom.clr_id', '=', 'm.clr_id')
-            ->whereIn('bom.order_id', $ordIds)
-            ->when(!empty($filteredItems), function ($query) use ($filteredItems) {
-                $query->whereIn('bom.mr_cat_item_id', $filteredItems);
+            ->leftJoin('mbm_store_inventory.gate_in as g', 'f.gi_id', '=', 'g.id')
+            ->leftJoin('cm_pi_details as p', 'f.gi_pi_id', '=', 'p.pi_id')
+            ->where(function ($query) use ($ordIds) {
+                $query->whereIn('f.gi_order_id', $ordIds)
+                      ->orWhereIn('f.order_id', $ordIds);
             })
-            ->orderBy('bom.mr_material_category_mcat_id', 'asc')
-            ->orderBy('bom.mr_cat_item_id', 'asc')
             ->get();
-        $ordBOM = $getBom->groupBy('order_id');
-        $getClr = material_color_by_id();
         
         $orderItem = collect($ordBOM)->map(function($ord)use($fabInvOrd, $getClr, $getItem, $getPi, $suppliers, $articles){
             $mainItemId = collect($ord)->where('cat_id', 1)->sortByDesc('unit_consumption')->pluck('id')->first();
             return collect($ord)->map(function($item) use ($mainItemId, $fabInvOrd, $getClr, $getItem, $getPi, $suppliers, $articles) {
                 $item->main_item = ($item->id === $mainItemId) ? 1 : 0;
-                
-                $item->ord_receive = isset($fabInvOrd[$item->ord_item])?collect($fabInvOrd[$item->ord_item])
-                    ->map(function($c)use($getClr, $suppliers, $articles){
-                        $clrName = $getClr[$c->clr_id]->clr_name??null;
-                        $clrAddtName = $getClr[$c->clr_id]->clr_addt_name??null;
-                        $c->pc_nine = $clrName;
-                        $c->clr_name = $clrAddtName != null?$clrAddtName:$clrName;
-                        $c->art_name = $articles[$c->art_id]->art_name??null;
-                        $c->mill = $suppliers[$c->mr_supplier_id]->sup_name??null;
-                        return $c;
-                    })->values():[];
-                $item->total_receive = collect($item->ord_receive)->sum('qty')??0;
-                
+                $item->color_count = 1;
+                $item->total_receive = 0;
+                $item->booking_qty = 0;
+                $itemId = $item->item_id;
                 if($item->main_item == 1){
                     $item->item_name = 'Shell';
                     $item->item_id = 23;
                 }else{
                     $item->item_name = $getItem[$item->item_id]->item_name;
                 }
-                if($item->item_id == 23 && !isset($fabInvOrd[$item->ord_item])){
-                    $item->ord_receive[] = [
-                        'mill' => '',
-                        'art_name' => '',
-                        'clr_name' => '',
-                        'pc_nine' => '',
-                        'qty' => '',
-                        'receive_date' => '',
-                    ];
-                }
-                $item->booking_qty = isset($getPi[$item->ord_item])?$getPi[$item->ord_item]->t_pi_qty:0;
-
                 if(in_array($item->item_name, ['Shell', 'Fabric'])){
                     $item->item_name = 'Shell';
                     $item->item_id = 23;
                 }
-                $item->color_count = 1;
-                $item->color_count = collect($item->ord_receive)->count() > 0?collect($item->ord_receive)->count():1;
+
+                // fabric, receive gi order, allocation order wise
+                if($item->item_id == 23){
+                    $item->booking_qty = isset($getPi[$item->ord_item])?$getPi[$item->ord_item]->t_pi_qty:0;
+                    $ordClr = [];
+                    $giOrder = collect($fabInvOrd)->where('gi_order_id', $item->order_id)->where('item_id', $itemId);
+                    if($giOrder != null){
+                        $giClr = collect($giOrder)->pluck('gi_clr_id')->unique();
+                        if(count($giClr) > 0){
+                            $ordClr = $giClr;
+                        }
+                    }
+                    $allocationOrder = collect($fabInvOrd)->where('order_id', $item->order_id)->where('item_id', $itemId);
+                    if($allocationOrder != null){
+                        $allocationClr = collect($allocationOrder)->pluck('aw_clr_id')->unique();
+                        if(count($allocationClr) > 0){
+                            $ordClr = $allocationClr;
+                        }
+                    }
+                    if(count($giClr) > 0 && count($allocationClr) > 0){
+                        $ordClr = array_unique(array_merge($giClr->toArray(), $allocationClr->toArray()));
+                    }
+                    $item->ord_receive = collect($ordClr)->map(function($c)use($allocationOrder, $giOrder,$getClr, $suppliers, $articles){
+                        $mill = '';
+                        $art = '';
+                        $receive_date = '';
+                        $giClr = collect($giOrder)->where('gi_clr_id', $c);
+                        $receiveQty = $giClr->sum('inv_yds')??0;
+                        if($giClr != null){
+                            $mill = $giClr->pluck('mr_supplier_id')->first()??'';
+                            $art = $giClr->pluck('art_id')->first()??'';
+                            $receive_date = $giClr->sortBy('created_at')->pluck('created_at')->first()??'';
+                        }
+                        $alClr = collect($allocationOrder)->where('aw_clr_id', $c);
+                        $allocationQty = $alClr->sum('inv_yds')??0;
+                        if($alClr != null){
+                            if($mill == ''){
+                                $mill = $alClr->pluck('mr_supplier_id')->first()??'';
+                            }
+                            if($art == ''){
+                                $art = $alClr->pluck('art_id')->first()??'';
+                            }
+                            if($receive_date == ''){
+                                $receive_date = $alClr->sortBy('created_at')->pluck('created_at')->first()??'';
+                            }
+                        }
+                        $clrName = $getClr[$c]->clr_name??null;
+                        $clrAddtName = $getClr[$c]->clr_addt_name??null;
+                        return [
+                            'mill' => $suppliers[$mill]->sup_name??null,
+                            'art_name' => $articles[$art]->art_name??null,
+                            'clr_name' => $clrAddtName != null?$clrAddtName:$clrName,
+                            'pc_nine' => $clrName,
+                            'receive_qty' => $receiveQty,
+                            'allocation_qty' => $allocationQty,
+                            'receive_date' => $receive_date,
+                        ];
+                    })->values();
+
+                    if(count($ordClr) == 0){
+                        $item->ord_receive[] = [
+                            'mill' => '',
+                            'art_name' => '',
+                            'clr_name' => '',
+                            'pc_nine' => '',
+                            'receive_qty' => 0,
+                            'allocation_qty' => '',
+                            'receive_date' => '',
+                        ];
+                    }
+                    $item->total_receive = collect($item->ord_receive)->sum('receive_qty')??0;
+                    $item->color_count = collect($item->ord_receive)->count() > 0?collect($item->ord_receive)->count():1;
+                }
+                
                 if(($item->cat_id == 1 && $item->booking_qty > 0) || $item->cat_id != 1){
                     return $item;
                 }
             })->keyBy('item_id');
         })->flatten(1)->filter();
-
+        // dd($orderItem);
         $getItems = collect($orderItem)->unique('item_id')->where('item_id', '!=', 23)->groupBy('cat_id', true)->map(function($q)use($getItem){
             return collect($q)->pluck('item_id')->unique()->map(function($i)use($getItem){
                 // return [$i=>$getItem[$i]->item_name];
@@ -831,7 +897,7 @@ class ReportBuilderController extends Controller
         ksort($getItems);
         $getItemHead = collect($orderItem)->unique('item_id')->where('item_id', '!=', 23)->groupBy('cat_id', true)->map(function($q, $k){
             if($k==1){
-                return (count($q)??0)+9;
+                return (count($q)??0)+10;
             }else{
                 return count($q);
             }
@@ -850,7 +916,7 @@ class ReportBuilderController extends Controller
                 }
             }
         })->sortBy('pcd')->filter();
-        // dd($orders);
+        
         $data['items'] = $getItems;
         $data['items_head'] = $getItemHead;
         $data['input'] = $input;

@@ -208,6 +208,7 @@ class FabricInspectionController extends Controller
             'f.aw_clr_id',
             'f.aw_clr_name',
             'f.aw_clr_code',
+            DB::raw("CONCAT_WS(' | ', f.aw_clr_name, f.aw_clr_addt_name) as color"),
             'f.aw_clr_name as ref_clr_name',
             'g.package',
             // 'f.inspection_entry_status',

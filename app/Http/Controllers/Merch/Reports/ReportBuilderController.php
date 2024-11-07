@@ -6176,9 +6176,11 @@ class ReportBuilderController extends Controller
                 SUM(CASE WHEN dp.status = 'Out' AND dp.mr_operation_type_id = '3' THEN dp.prod_qty ELSE 0 END) as total_finishing"
             )
             ->whereIn('po_id', $getPoIds)
+            ->whereNotIn('dp.prod_unit_id', [8])
             ->groupBy('po_id')
             ->get()
             ->keyBy('po_id');
+        
         $getPacking = DB::table('mbm_production.pr_po_packing')
             ->selectRaw("po_id,SUM(packing_qty) as total_packing")
             ->where('lock_status', 1)

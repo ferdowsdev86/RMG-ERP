@@ -522,6 +522,14 @@ class ShadeShrinkageController extends Controller
         }
         // dd($orders);
 
+        $orderRef = DB::table('mr_order_ref_liability')
+                ->select('order_id')
+                ->whereIn('master_order_id', $orders)
+                // ->where('qty', '<', 0)
+                ->get()->pluck('order_id')->unique()->toArray();
+
+        $orders = array_merge($orders, $orderRef);
+
         $data['orders'] = DB::table('mr_order_entry')->select('order_code as label', 'order_id as value')->whereIn('order_id', $orders)->get();
 
         $orderFromCache = order_by_id();

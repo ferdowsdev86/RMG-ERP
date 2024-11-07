@@ -4450,7 +4450,7 @@
             </div>
         </div>
         <!-- issue details modal -->
-        <div class="modal fade apps-modal" id="issueModal" tabindex="-1" role="dialog" aria-labelledby="appsbomModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+        <div class="modal fade apps-modal" id="issueModal" tabindex="-1" role="dialog" aria-labelledby="appsbomModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false" style="z-index: 5555;">
             <div class="modal-dialog modal-dialog-centered" role="document">
                 <div class="modal-content"
                     style="height:auto; width: 70%; left: 10%; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px; border-radius: 10px; min-height: 100px;">
@@ -4829,7 +4829,7 @@ export default {
             orderDetailsSummary:{},
             orderPODetailsSummary:{},
             issue_modal:{
-                loader:true,
+                loader:false,
                 info:[],
                 qty:0,
             }

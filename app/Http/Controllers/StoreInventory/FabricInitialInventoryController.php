@@ -608,9 +608,11 @@ class FabricInitialInventoryController extends Controller
                         ->get()
                         ->keyBy('order_color');
 
-                        $orderData = collect($pi_wise_order_color)->groupBy('order_color')->map(function($q) use ($order_store_received){
+                        // $piId = null;
+                        $orderData = collect($pi_wise_order_color)->groupBy('order_color')->map(function($q) use ($order_store_received, &$piId){
                             $oc = collect($q)->first();
                             $ord_clr = (Object)[];
+                            // $piId = 
                             $ord_clr->pi_id = $oc->pi_id;
                             $ord_clr->order_id = $oc->order_id;
                             $ord_clr->clr_id = $oc->clr_id;
@@ -629,17 +631,36 @@ class FabricInitialInventoryController extends Controller
                         ->sortBy('delivery_date')
                         ->all();
 
+                        
+
                         // dd($orderData);
                         // $clrOrderData = isset($orderData[])
 
                         if(collect($orderData)->sum('remaining_qty') > 0)
                         {
-                            if((collect($orderData)->sum('remaining_qty')+100) < collect($value['rolls'])->sum('inv_yds'))
-                            {
-                                $data['status'] = 'error';
-                                $data['message'] = $value['clr_name']." total challan receivable qty ".collect($orderData)->sum('remaining_qty')." is less then total roll qty ".collect($value['rolls'])->sum('inv_yds');
-                                return response()->json($data);
-                            }
+                            // $piInfo = DB::table('cm_pi_details')->select('uom', 'gsm')->where('pi_id', $piId)->first();
+                            // if ($piInfo->uom == 3) { // Meter
+                            //     if (((collect($orderData)->sum('remaining_qty')+100) * 1.09361) < collect($value['rolls'])->sum('inv_yds')) {
+                            //         $data['status'] = 'error';
+                            //         $data['message'] = $value['clr_name']." total challan receivable qty ".collect($orderData)->sum('remaining_qty') * 1.09361." is less then total roll qty ".collect($value['rolls'])->sum('inv_yds');
+                                    
+                            //         return response()->json($data);
+                            //     }
+                            // } else if ($piInfo->uom == 11) { // KG
+                            //     $gsm = request()->gsm??$piInfo->gsm;
+                            //     $mtr = collect($value['rolls'])->sum('inv_width') * 1.09361;
+                                
+                            //     (collect($orderData)->sum('remaining_qty') * 1000) / ($gsm * $mtr);
+                            // } else {
+                                if((collect($orderData)->sum('remaining_qty')+100) < collect($value['rolls'])->sum('inv_yds'))
+                                {
+                                    $data['status'] = 'error';
+                                    $data['message'] = $value['clr_name']." total challan receivable qty ".collect($orderData)->sum('remaining_qty')." is less then total roll qty ".collect($value['rolls'])->sum('inv_yds');
+                                    return response()->json($data);
+                                }
+                            // }
+
+                            
                         }
                         $currentIndex = array_key_first($orderData);
                         $lastIndex = array_key_last($orderData);
@@ -822,8 +843,7 @@ class FabricInitialInventoryController extends Controller
                 return $roll;
             });
 
-        $filename = 'Head_cut';
-        $filename .= $rolls_data->first()->package;
+        $filename = $rolls_data->first()->package . '-pkg-' . $rolls_data->first()->clr_group_name . '-roll-' . $rolls_data->count();
         $filename .= '.xlsx';
 
         return Excel::download(new HeadCut($rolls_data), $filename);
@@ -846,16 +866,14 @@ class FabricInitialInventoryController extends Controller
             ->whereIn('sti.unit_id', auth()->user()->unit_permissions())
             // ->where('im.id', $clr_id)
             ->select('sti.*', 'im.gi_id', 'fl.file_no', 'byr.b_name', 'sup.sup_name', 'gi.inv_no',
-            'gi.package','gi.receive_date', 's.stl_no', DB::raw("CASE WHEN im.pm_clr_addt_name IS NOT NULL THEN CONCAT(im.pm_clr_name, ' (', im.pm_clr_addt_name, ')') ELSE im.pm_clr_name END as clr_group_name"))
+            'gi.package', 'gi.challan_no','gi.receive_date', 's.stl_no', DB::raw("CASE WHEN im.pm_clr_addt_name IS NOT NULL THEN CONCAT(im.pm_clr_name, ' (', im.pm_clr_addt_name, ')') ELSE im.pm_clr_name END as clr_group_name"))
             ->orderBy('sti.id', 'asc')->get()->map(function ($roll) use ($units) {
                 $roll->unit = $units[$roll->unit_id]['hr_unit_short_name'];
 
                 return $roll;
             })->groupBy('aw_clr_code');
 
-        // dd($rolls_data);
-        $filename = 'Head_cut';
-        $filename .= $rolls_data->first()->first()->package;
+        $filename = $rolls_data->first()->first()->package . '-pkg-' . preg_replace('/[\/\\\\&$@#,.]/', '', $rolls_data->first()->first()->challan_no) . '-head-cut';
         $filename .= '.xlsx';
 
         return Excel::download(new HeadCutGateInWise($rolls_data), $filename);

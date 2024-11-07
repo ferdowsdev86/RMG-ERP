@@ -1094,7 +1094,7 @@ export default {
                 { key: "Order Consumption Monitoring", value: "order_consumption_monitoring" },
                 { key: "Order PO Details", value: "order_po_details" },
                 { key: "Production Report", value: "production" },
-                // { key: "Planning Report", value: "planning_report" },
+                { key: "Planning Report", value: "planning_report" },
                 { key: "Shipment Schedule", value: "shipment_schedule" },
                 { key: "Shipment Plan", value: "shipment_plan" },
                 { key: "PCD Incorrect", value: "pcd_incorrect" },

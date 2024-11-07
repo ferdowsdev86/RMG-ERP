@@ -98,9 +98,10 @@ class ChequeRegisterController extends Controller
         {
             $data = $query->get()->map(function($q){
                 return (Object)[
+                    'id' => $q->id,
                     'cheque_no' => $q->cheque_book_page->page_number,
                     'issue_date' => date('d-M-y',strtotime($q->cheque_date)),
-                    'benificiary' => $this->subject_data($q),
+                    'benificiary' => empty($q->beneficiary) && empty($q->subject_id) ? 'Cash' : ($q->beneficiary ? $q->beneficiary : $this->subject_data($q)),
                     'narration' => $q->narration,
                     'cheque_type' => $q->type == 'cash' ? 'Cash' : 'A/C Payee',
                     'tax' => $q->tax,
@@ -128,7 +129,6 @@ class ChequeRegisterController extends Controller
                     'total_amount' => collect($q)->sum('amount'),
                 ];
             })->values();
-
             $filename = 'Cheque-Register-' . date('Y-m-d') . '.pdf';
             $pdf = PDF::loadView('accounting.backend.pages.chequeRegister.pdf', compact('data','from_date','to_date'), [], [
                 'format' => 'A4-L',
@@ -152,9 +152,7 @@ class ChequeRegisterController extends Controller
     private function subject_data($value)
     {
         $name = '';
-        if($value->type == 'cash'){
-            $name = 'CASH';
-        }else{
+
             if(str_replace('\\', '-', $value->subject_type) == 'App-Models-Merch-Supplier'){
                 $name = $value->subject->sup_name;
             }elseif(str_replace('\\', '-', $value->subject_type) == 'App-Models-Transport-TrSupplier'){
@@ -172,7 +170,6 @@ class ChequeRegisterController extends Controller
             }else{
                 $name = $value->subject->name;
             }
-        }
         return $name;
 
 
@@ -217,8 +214,8 @@ class ChequeRegisterController extends Controller
                     'tax' => $request->tax,
                     'narration' => $request->remarks,
                     'cheque_book_page_id' => $cheque_book_page->id,
-                    'subject_type' => $request->beneficiary ? 'App\User' : NULL,
-                    'subject_id' => $request->beneficiary ? $request->beneficiary : NULL
+                    'beneficiary' => $request->beneficiary ?? NULL,
+                    // 'subject_id' => $request->beneficiary ? $request->beneficiary : NULL
                 ]);
 
                 $json_details[] =  ['key'=> 'CHEQUE TYPE','value'=> 'CASH'];

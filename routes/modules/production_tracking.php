@@ -207,6 +207,7 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
     Route::get('cut-plan-shades','CutPlanController@shades');
     Route::get('cut-plan-shrinkages','CutPlanController@shrinkages');
     Route::get('cut-plan-marker-statement/{id}','CutPlanController@marker_statement');
+    Route::post('cut-plan-marker-statement-delete','CutPlanController@markerStatementDelete');
     Route::post('cut-plan-marker-statement-store','CutPlanController@marker_statement_store');
     Route::post('cut-plan-marker-cutting-store','CutPlanController@marker_cutting_store');
     Route::post('cut-plan-marker-cutting-delete','CutPlanController@markerCuttingDelete');

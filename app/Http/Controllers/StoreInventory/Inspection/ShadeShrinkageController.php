@@ -347,8 +347,7 @@ class ShadeShrinkageController extends Controller
      */
     public function create(Request $request)
     {
-        if ($request->has('action') && $request->action == 'download') {
-            // return download response;
+        if ($request->has('action') && $request->action == 'download') { // return download response
             return $this->_excelDownload($request);
         }
 

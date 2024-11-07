@@ -141,7 +141,7 @@
                                         <th class="text-center">Remarks</th>
                                         <th class="text-center">Qty</th>
                                         <th class="text-center">Marker Plies</th>
-                                        <!-- <th class="text-center">Generate Bundle Records</th> -->
+                                        <th class="text-center">Action</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -217,6 +217,9 @@
                                                     <input type="qty" min="0" @input="summedMarkerPlies" :id="`shade_qty_${i}_${j}_${k}`" :disabled="marker.lock_status === 1" v-model="shade.shade_qty" class="text-center form-control bg-white" style="width:100%;">
                                                 </td>
                                                 <td v-if="k===0" :rowspan="marker.shades.length" class="text-center va-top" style="width:100px;">{{ marker.st_total_plies }}</td>
+                                                <td v-if="k===0" :rowspan="marker.shades.length" class="text-center va-top">
+                                                    <a v-if="marker.lock_status == 0 && cut.max_marker_id == marker.id" @click="onClickRemoveStatement(marker)" class="btn btn-sm btn-outline-primary"><i class="las la-times"></i></a>
+                                                </td>
                                                 <!-- <td v-if="j===0 && k===0" :rowspan="cut.markers.reduce((acc, item) => acc + item.shades.length, 0)" class="text-center va-top">
                                                     <button v-if="cut?.bg_lock_status === 0"  @click="bundleGenerate(cut)" title="Generate Bundle Record" type="button" class="btn btn-sm c-btn btn-primary"> <i class="fa fa-qrcode"></i>
                                                     </button>
@@ -476,6 +479,24 @@
                     .catch(err=>{
                         console.log(err);
                     });
+            }
+        },
+        async onClickRemoveStatement(marker){
+            if (confirm("Are you sure you to delete marker cut no - "+marker.cut_no+""+marker.st_marker_no+" ?")) {
+                $('.app-loader').show();
+                let url = window.location.origin + '/production/cut-plan-marker-statement-delete';
+                await axios.post(url, {id: marker.id})
+                    .then(res => {
+                        // console.log(res.data)
+                        $('.app-loader').hide();
+                        if (res.data.type === 'success') {
+                            this.viewData();
+                        }
+                        $.notify(res.data.message, res.data.type)
+                    })
+                    .catch(err => {
+                        console.error(err)
+                    })
             }
         }
       },

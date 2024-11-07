@@ -308,5 +308,12 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('unit-list','Myaccounting\FixedAssets\CWIPtoAssetController@unit_list');
     Route::get('cwip-asset-ledger-list','Myaccounting\FixedAssets\CWIPtoAssetController@cwip_asset_account_list');
     Route::get('location-list','Myaccounting\FixedAssets\CWIPtoAssetController@location_list');
+
+    Route::get('cash-requisition','Myaccounting\CashRequisitionController@index');
+    Route::get('cash-requisition-data','Myaccounting\CashRequisitionController@dataTable');
+    Route::post('cash-requisition-change-approval-status','Myaccounting\CashRequisitionController@changeStatus');
+    Route::get('cash-requisition-send-to-approve/{id}','Myaccounting\CashRequisitionController@sendToApprove');
+    Route::post('cash-requisition-store','Myaccounting\CashRequisitionController@store');
+    Route::post('cash-requisition-withdraw','Myaccounting\CashRequisitionController@cashWithdraw');
 });
 Route::get('all-supplier-list', 'Myaccounting\VatTaxPaymentController@supplierList');

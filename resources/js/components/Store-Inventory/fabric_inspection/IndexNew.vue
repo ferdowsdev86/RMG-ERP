@@ -400,7 +400,7 @@ export default {
                 {
                     title: "Color",
                     type: "text",
-                    key: "ref_clr_name",
+                    key: "color",
                     isVisible: true,
                     isFilter: true,
                     orderable: true,

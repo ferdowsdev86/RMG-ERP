@@ -34,6 +34,7 @@ use \App\Models\PmsModels\Purchase\PurchaseOrderEntry;
 use \App\Models\PmsModels\Grn\GoodsReceivedItemStockIn;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use PDF;
+use Rap2hpoutre\FastExcel\FastExcel;
 class ChequeRegisterController extends Controller
 {
     protected $financeService;
@@ -72,7 +73,7 @@ class ChequeRegisterController extends Controller
                 ->orWhere('cheque_registers.number', 'like', "%{$request->search}%");
             });
         })
-        ->when(isset($request->unit_id) && count($unit_id) > 0,function($q) use ($unit_id){
+        ->when(count($unit_id) > 0,function($q) use ($unit_id){
             $q->whereHas('bankAccount.unit',function($u) use ($unit_id){
                 $u->whereIn('unit_id',$unit_id);
             });
@@ -82,8 +83,11 @@ class ChequeRegisterController extends Controller
                 $u->where('page_number','LIKE',"%".$request->cheque_no."%");
             });
         })
-        ->when(isset($request->bank_id) && count($bank_id) > 0,function($q) use ($bank_id){
+        ->when(count($bank_id) > 0,function($q) use ($bank_id){
             $q->whereIn('bank_account_id',$bank_id);
+        })
+        ->when(isset($request->type) && !empty($request->type),function($q) use ($request){
+            $q->where('type',$request->type);
         })
         ->when($from_date && $to_date,function($q) use ($from_date,$to_date){
             $q->whereBetween('cheque_date',[$from_date,$to_date]);
@@ -94,6 +98,13 @@ class ChequeRegisterController extends Controller
         ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
             $q->orderByDesc('cheque_registers.id');
         });
+
+        if(isset($request->excel) && $request->excel == 'download')
+        {
+            $data = $query->get();
+
+            return $this->excelDownload($data);
+        }
 
         if(isset($request->pdf) && $request->pdf == 'download')
         {
@@ -150,6 +161,28 @@ class ChequeRegisterController extends Controller
         return new QueryBuilderBaseDataTableCollection($query);
     }
 
+    private function excelDownload($data)
+    {
+        $filename = storage_path('cheque-register.xlsx');
+       (new FastExcel($data))->export($filename, function($q){
+            return [
+                'Unit' => $q->bankAccount->unit->hr_unit_short_name,
+                'Bank Name' => $q->bankAccount->bank_name.' (A/C No.: '.$q->bankAccount->number.')',
+                'Cheque No' => $q->cheque_book_page->page_number,
+                'Issue Date' => date('d-M-y',strtotime($q->cheque_date)),
+                'Beneficiary' => empty($q->beneficiary) && empty($q->subject_id) ? 'Cash' : ($q->beneficiary ? $q->beneficiary : $this->subject_data($q)),
+                'Narration' => $q->narration,
+                'Cheque Type' => $q->type == 'cash' ? 'Cash' : 'A/C Payee',
+                'TDS Amount' => $q->tax,
+                'Vat' => $q->vat,
+                'Amount' => $q->amount,
+                'Prepared By' => $q->creator->name,
+                'Print Status' => $q->cheque_book_page->print_status == 1 ? 'Printed' : 'Pending',
+            ];
+        });
+        return response()->download($filename)->deleteFileAfterSend(true);
+    }
+
     private function subject_data($value)
     {
         $name = '';
@@ -186,7 +219,7 @@ class ChequeRegisterController extends Controller
             $cost_center = CostCentre::where(['hr_department_id'=>$department_id,'hr_unit_id'=>$bank_account->unit_id])->first();
             $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
             $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
-
+            $cash_accounts= ChartOfAccount::whereIn('account_group_id',[221,222])->pluck('id','unit_id')->toArray();
             $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
             ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
             ->where('cb.bank_account_id',$request->bank_account_id)
@@ -233,7 +266,7 @@ class ChequeRegisterController extends Controller
                 $default_coa = accountDefaultSettings();
                 array_push($item_data, [
                     'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                    'chart_of_account_id' => $default_coa['cash_in_hand_account'],
+                    'chart_of_account_id' => $cash_accounts[$bank_account->unit_id],
                     'debit' => $request->amount,
                     'credit' => 0,
                     'narration' => $request->remarks,

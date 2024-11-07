@@ -68,7 +68,7 @@ class BillTrackingService
         return $query;
     }
 
-    public function journal($billReceive,$approval,$cash_ledger = null)
+    public function journal($billReceive, $approval, $cash_ledger = null, $cheque_type = null)
     {
         $data['status'] = false;
         DB::beginTransaction();
@@ -753,7 +753,7 @@ class BillTrackingService
                                     // 'cheque_number' => $cheque_number,
                                     'cheque_date' => date('Y-m-d'),
                                     'source' => 'bank-payment',
-                                    'type' => 'cheque',
+                                    'type' => $cheque_type ? $cheque_type : 'cheque',
                                     'debit_credit' => 'C',
                                     'amount' => $bill_amount,
                                     'narration' => $approval->comment,

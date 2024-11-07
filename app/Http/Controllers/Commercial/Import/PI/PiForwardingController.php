@@ -375,7 +375,9 @@ class PiForwardingController extends Controller
                 ->orWhere('elc.elc_no', 'like', "%{$request->search}%");
             });
         })
+        ->orderBy('a.audit_status','asc')
         ->orderBy('a.btb_status','asc')
+        // ->orderBy('f.file_no','asc')
         ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
             $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
         })

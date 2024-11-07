@@ -62,10 +62,10 @@
                                     <a v-for="(show_per_page, show_per_page_index) in showPerPage" :key="show_per_page_index" class="dropdown-item" @click.prevent="loadPerPageData(show_per_page)">{{ show_per_page }}</a>
                                 </div>
                             </div>
-                            <!-- <a :href="`${this.dataUrl}?${queryString}&excel=download`" target="_blank"
+                            <a :href="`${this.dataUrl}?${queryString}&excel=download`" target="_blank"
                                 class="btn btn-success btn-sm ml-2">
                                 <i class="las la-file-excel"></i> Excel
-                            </a> -->
+                            </a>
                             <a :href="`${this.dataUrl}?${queryString}&pdf=download`" target="_blank"
                                 class="btn btn-danger btn-sm ml-2">
                                 <i class="las la-file-pdf"></i> Pdf
@@ -690,7 +690,7 @@ export default {
                     cheque_no:''
                 },
             },
-            chequeTypes:[{key:'Cash',value:'cash'},{key:'A/C Payee',value:'cheuque'}],
+            chequeTypes:[{key:'Cash',value:'cash'},{key:'A/C Payee',value:'cheque'}],
             selectAll:false,
             approvalStatusBtnDisable:false,
             approvalStatusBtnLoader:false,

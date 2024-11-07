@@ -80,9 +80,14 @@
                                                             <span v-else></span>
                                                         </template>
                                                         <template v-else-if="column.key === 'audit'">
-                                                            <span :style="`text-transform: ${column.textTransform}`" v-if="row[column.key] == 'pending'" class="badge badge-pill badge-secondary">{{ row[column.key] }}</span>
-                                                            <span :style="`text-transform: ${column.textTransform}`" v-if="row[column.key] == 'approved'" class="badge badge-pill badge-success">{{ row[column.key] }}</span>
-                                                            <span :style="`text-transform: ${column.textTransform}`" v-if="row[column.key] == 'rejected'" class="badge badge-pill badge-danger">{{ row[column.key] }}</span>
+                                                            <template v-if="row['pi_item'] === 'Fabric'">
+                                                                <span :style="`text-transform: ${column.textTransform}`" v-if="row[column.key] == 'pending'" class="badge badge-pill badge-secondary">{{ row[column.key] }}</span>
+                                                                <span :style="`text-transform: ${column.textTransform}`" v-if="row[column.key] == 'approved'" class="badge badge-pill badge-success">{{ row[column.key] }}</span>
+                                                                <span :style="`text-transform: ${column.textTransform}`" v-if="row[column.key] == 'rejected'" class="badge badge-pill badge-danger">{{ row[column.key] }}</span>
+                                                            </template>
+                                                            <template v-else>
+                                                                <span>N/a</span>
+                                                            </template>
                                                         </template>
                                                         <template v-else>
                                                             {{ row[column.key] }}
@@ -133,7 +138,7 @@
                                                                 <i class="fa fa-file"></i>
                                                                 <span class="text-black">File</span>
                                                             </a>
-                                                            <template v-if="hasPermission('PI Audit')">
+                                                            <template v-if="hasPermission('PI Audit') && row['pi_item'] === 'Fabric'">
                                                                 <a v-if="row.audit_status == 0" type="button"  class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="auditApprove(row)">
                                                                     <i class="las la-check-circle"></i>
                                                                     <span class="text-black">Audit Approve</span>
@@ -463,6 +468,14 @@ export default {
                         isVisible: true,
                         orderable: true,
                         textAlign:'right'
+                    },
+                    {
+                        title: "PI For",
+                        type: "text",
+                        key: "pi_item",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'center'
                     },
                     {
                         title: "PI Status",

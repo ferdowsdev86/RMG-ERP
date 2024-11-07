@@ -33,7 +33,7 @@
                                 <th nowrap rowspan="2">Order No</th>
                                 <th nowrap rowspan="2">Style</th>
                                 <th nowrap rowspan="2">Actual PCD</th>
-                                <th :colspan="resultData.items_head[1] || 9" class="bg-warning">Fabrics</th>
+                                <th :colspan="resultData.items_head[1] || 10" class="bg-warning">Fabrics</th>
                                 <th :colspan="resultData.items_head[2] || 1" class="bg-success">Sewing Accessories</th>
                                 <th :colspan="resultData.items_head[3] || 1" class="bg-info">Finishing Accessories</th>
                                 <th rowspan="2">Remarks</th>
@@ -45,6 +45,7 @@
                                 <th nowrap class="bg-warning">Color Name</th>
                                 <th nowrap class="bg-warning">Recv. Date</th>
                                 <th nowrap class="bg-warning">Recv. Qty</th>
+                                <th nowrap class="bg-warning">Alloc. Qty</th>
                                 <th nowrap class="bg-warning">Booking Qty</th>
                                 <th nowrap class="bg-warning">Receive Qty</th>
                                 <th nowrap class="bg-warning">Divi</th>
@@ -65,18 +66,19 @@
                                     <td nowrap :rowspan="ord.color_count">{{ ord.order_code }}</td>
                                     <td nowrap :rowspan="ord.color_count">{{ ord.stl_no }}</td>
                                     <td nowrap :rowspan="ord.color_count">{{ ord.pcd }}</td>
-                                    <template v-if="Array.isArray(ord.items[23]?.ord_receive) && ord.items[23].ord_receive.length > 0">
+                                    <template v-if="ord.items[23]?.ord_receive && ord.items[23].ord_receive.length > 0">
                                         <td nowrap>{{ (ord.items[23] && ord.items[23].ord_receive[0])?ord.items[23].ord_receive[0].mill || '-':'-' }}</td>
                                         <td nowrap>{{ (ord.items[23] && ord.items[23].ord_receive[0])?ord.items[23].ord_receive[0].art_name || '-':'-' }}</td>
                                         <td nowrap>{{ (ord.items[23] && ord.items[23].ord_receive[0])?ord.items[23].ord_receive[0].pc_nine || '-':'-' }}</td>
                                         <td nowrap>{{ (ord.items[23] && ord.items[23].ord_receive[0])?ord.items[23].ord_receive[0].clr_name || '-':'-' }}</td>
                                         <td nowrap>{{ (ord.items[23] && ord.items[23].ord_receive[0])?ord.items[23].ord_receive[0].receive_date || '-':'-' }}</td>
-                                        <td>{{ (ord.items[23] && ord.items[23].ord_receive[0])?ord.items[23].ord_receive[0].qty || '0':'0' }}</td>
+                                        <td>{{ (ord.items[23] && ord.items[23].ord_receive[0])?Math.round(ord.items[23].ord_receive[0].receive_qty) || '0':'0' }}</td>
+                                        <td>{{ (ord.items[23] && ord.items[23].ord_receive[0])?Math.round(ord.items[23].ord_receive[0].allocation_qty) || '0':'0' }}</td>
                                     </template>
 
-                                    <td :rowspan="ord.color_count">{{ ord.items[23]?.booking_qty || 0 }}</td>
-                                    <td :rowspan="ord.color_count">{{ ord.items[23]?.total_receive || 0 }}</td>
-                                    <td :rowspan="ord.color_count">{{ ord.items[23] ? (ord.items[23].booking_qty - ord.items[23].total_receive) : 0 }}</td>
+                                    <td :rowspan="ord.color_count">{{ Math.round(ord.items[23]?.booking_qty) || 0 }}</td>
+                                    <td :rowspan="ord.color_count">{{ Math.round(ord.items[23]?.total_receive) || 0 }}</td>
+                                    <td :rowspan="ord.color_count">{{ ord.items[23] ? Math.round(ord.items[23].booking_qty - ord.items[23].total_receive) : 0 }}</td>
 
                                     <template v-for="item in resultData.items" >
                                         <td :rowspan="ord.color_count" v-for="(th,thkey) in item">{{ ord.items[thkey]?.total_receive || 0 }}</td>
@@ -91,7 +93,8 @@
                                         <td nowrap>{{ clr.pc_nine || '-' }}</td>
                                         <td nowrap>{{ clr.clr_name || '-' }}</td>
                                         <td nowrap>{{ clr.receive_date || '-' }}</td>
-                                        <td>{{ clr.qty || '0' }}</td>
+                                        <td>{{ clr.receive_qty || '0' }}</td>
+                                        <td>{{ clr.allocation_qty || '0' }}</td>
                                     </tr>
                                 </template>
                             </template>

@@ -31,9 +31,9 @@
         <td style="width: 10%"><strong>Ledger</strong></td>
         <td style="width: 10%"><strong>Supplier</strong></td>
         <td style="width: 8%"><strong>Type</strong></td>
-        <td style="width: 9%" class="text-right"><strong>Debit ({{ @$currency->code }})</strong></td>
-        <td style="width: 9%" class="text-right"><strong>Credit ({{ @$currency->code }})</strong></td>
-        <td style="width: 14%" class="text-right"><strong>Closing Balance ({{ @$currency->code }})</strong></td>
+        <td style="width: 9%" class="text-right"><strong>Debit</strong></td>
+        <td style="width: 9%" class="text-right"><strong>Credit</strong></td>
+        <td style="width: 14%" class="text-right"><strong>Closing Balance</strong></td>
     </tr>
     <tr>
         <td style="width: 8%" colspan="6" class="text-right"><strong>Opening Balance</strong></td>
@@ -79,10 +79,6 @@
         }
 
         $exchangeRate = 1;
-        /*if($entry->exchangeRate->currency_id != $currency->id){
-            $exchangeRate = json_decode($entry->exchangeRate->rates, true)[@$currency->id]['rate'];
-        }*/
-
         $total_debit += ($debit > 0 ? $debit*$exchangeRate : 0);
         $total_credit += ($credit > 0 ? $credit*$exchangeRate : 0);
 
@@ -118,9 +114,6 @@
             {{ getEntryVendor($entry) }}
         </td>
         <td>{{ $entry->entryType ? $entry->entryType->name : '' }}</td>
-        <!-- <td class="text-center">{{ @$entry->exchangeRate->currency->code }}</td>
-        <td class="text-right">{{ $debit > 0 ? systemMoneyFormat($debit) : '' }}</td>
-        <td class="text-right">{{ $credit > 0 ? systemMoneyFormat($credit) : '' }}</td> -->
         <td class="text-right">{{ $debit > 0 ? systemMoneyFormat($debit*$exchangeRate) : '' }}</td>
         <td class="text-right">{{ $credit > 0 ? systemMoneyFormat($credit*$exchangeRate) : '' }}</td>
         <td class="text-right">
@@ -136,7 +129,7 @@
     $grand_credit += $total_credit > 0 ? $total_credit : 0;
     @endphp
     <tr>
-        <td colspan="6" class="text-right"><strong>Balance: ({{ @$currency->code }})</strong></td>
+        <td colspan="6" class="text-right"><strong>Balance</strong></td>
         <td class="text-right"><strong>{{ $total_debit > 0 ? systemMoneyFormat($total_debit) : '' }}</strong></td>
         <td class="text-right"><strong>{{ $total_credit > 0 ? systemMoneyFormat($total_credit) : '' }}</strong></td>
         <td class="text-right"><strong>{{ systemMoneyFormat($closing_balance) }}</strong></td>

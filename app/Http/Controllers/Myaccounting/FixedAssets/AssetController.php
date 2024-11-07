@@ -108,9 +108,9 @@ class AssetController extends Controller
 
         $results->getCollection()->transform(function ($batch) {
             // Add custom accessor fields to the existing model attributes
-            $batch->item_depreciations_total_amount = $batch->item_depreciations_total_amount;
-            $batch->item_depreciations_last_month_amount = $batch->item_depreciations_last_month_amount;
-            $batch->current_amount = $batch->value - $batch->item_depreciations_total_amount;
+            $batch->item_depreciations_total_amount = number_format($batch->item_depreciations_total_amount,2,'.','');
+            $batch->item_depreciations_last_month_amount = number_format($batch->item_depreciations_last_month_amount,2,'.','');
+            $batch->current_amount = number_format($batch->value - $batch->item_depreciations_total_amount,2,'.','');
             return $batch;
         });
         return new QueryBuilderBaseDataTableCollection($results);

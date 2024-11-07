@@ -274,6 +274,7 @@ export default {
                     isFilter: false,
                     orderable: true,
                     textAlign: 'right',
+                    render: row => this.numberFormat(row.item_depreciations_last_month_amount)
                 },
                 {
                     title: "Total Dep. Value",
@@ -283,6 +284,7 @@ export default {
                     isFilter: false,
                     orderable: true,
                     textAlign: 'right',
+                    render: row => this.numberFormat(row.item_depreciations_total_amount)
                 },
                 {
                     title: "Current Asset Value",
@@ -292,6 +294,7 @@ export default {
                     isFilter: false,
                     orderable: true,
                     textAlign: 'right',
+                    render: row => this.numberFormat(row.current_amount)
                 },
 
                 // {
@@ -397,8 +400,11 @@ export default {
             this.disposal_type = type;
             this.item_index = index;
             this.item_data = item;
-        }
-
+        },
+        numberFormat(value)
+        {
+            return new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(value);
+        },
     }
 };
 </script>

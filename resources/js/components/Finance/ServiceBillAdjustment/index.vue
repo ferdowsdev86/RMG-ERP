@@ -365,6 +365,17 @@
                                             </div>
                                         </div>
 
+                                        <div class="col-12" v-if="parseFloat(fieldsConfirm.payment_method) == 2 || parseFloat(fieldsConfirm.payment_method) == 4">
+                                            <div class="form-group has-float-label mb-0">
+                                                <v-select
+                                                    v-model="fieldsConfirm.cheque_type"
+                                                    :options="attributes.cheque_types"
+                                                    placeholder="Select Please..."
+                                                ></v-select>
+                                                <label for="cheque_type">Cheque Type</label>
+                                            </div>
+                                        </div>
+
                                         <template v-if="fieldsConfirm.payment_method === 3">
                                             <div class="col-12 pb-0">
                                                 <div class="form-group has-float-label has-required">
@@ -899,7 +910,8 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     amount_paid: 0,
                     receive_amount: 0,
                     iou_balance_narration: "",
-                    iou_balance: 0
+                    iou_balance: 0,
+                    cheque_type:''
                 },
                 search_params: {
                     unit: [],
@@ -1497,6 +1509,10 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     } else if((this.fieldsConfirm.payment_method === 2 || this.fieldsConfirm.payment_method === 4) && !this.fieldsConfirm.bank_id) {
                         flag = true;
                         $.notify('Please select bank','error');
+                    }
+                    else if((this.fieldsConfirm.payment_method === 2 || this.fieldsConfirm.payment_method === 4) && !this.fieldsConfirm.cheque_type) {
+                        flag = true;
+                        $.notify('Please select cheque type','error');
                     }
                     else if((this.fieldsConfirm.payment_method === 1 || this.fieldsConfirm.payment_method === 4) && (this.fieldsConfirm.payable_amount == 0 || this.fieldsConfirm.payable_amount == '')){
                         flag = true;

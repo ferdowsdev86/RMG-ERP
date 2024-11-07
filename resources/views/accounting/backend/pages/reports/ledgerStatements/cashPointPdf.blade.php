@@ -9,9 +9,8 @@
         margin-top: 1.85in;
         margin-bottom: 1.25in;
         header: page-header;
-        footer: page-footer;
-        background: url('assets/idcard/letterhead/{{ $g_entry[0]->cash_ledger }}.png') no-repeat 0 0;
-          background-image-resize: 6;
+        footer: page-footer;        
+        background-image-resize: 6;
       }
 
       html, body, p  {

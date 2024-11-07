@@ -612,7 +612,8 @@ class FabricInitialInventoryController extends Controller
                         $orderData = collect($pi_wise_order_color)->groupBy('order_color')->map(function($q) use ($order_store_received, &$piId){
                             $oc = collect($q)->first();
                             $ord_clr = (Object)[];
-                            // $piId = $ord_clr->pi_id = $oc->pi_id;
+                            // $piId = 
+                            $ord_clr->pi_id = $oc->pi_id;
                             $ord_clr->order_id = $oc->order_id;
                             $ord_clr->clr_id = $oc->clr_id;
                             $ord_clr->order_color = $oc->order_color;

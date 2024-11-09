@@ -44,7 +44,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             <td>
                 <b>
-                    {{ $export['additional_info']->garments_qty??null }}
+                    {{ isset($export['additional_info']) && isset($export['additional_info']->garments_qty) ? $export['additional_info']->garments_qty : null }}
                 </b>
             </td>
             <td colspan="2">
@@ -109,7 +109,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             <td>
                 <b>
-                    {{ $export['additional_info']->group_qty??null }}
+                    {{ isset($export['additional_info']) && isset($export['additional_info']->group_qty) ? $export['additional_info']->group_qty : null }}
                 </b>
             </td>
             <td>
@@ -147,7 +147,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             <td style="font-size: large;">
                 <b>
-                    {{ $export['additional_info']->pc9_or_style??null }}
+                    {{ isset($export['additional_info']) && isset($export['additional_info']->pc9_or_style) ? $export['additional_info']->pc9_or_style : null }}
                 </b>
             </td>
             <td style="font-size: large;">
@@ -162,7 +162,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             <td>
                 <b>
-                    {{ $export['additional_info']->ex_factory_dt??null }}
+                    {{ isset($export['additional_info']) && isset($export['additional_info']->ex_factory_dt) ? $export['additional_info']->ex_factory_dt : null }}
                 </b>
             </td>
             <td>
@@ -172,7 +172,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             <td style="font-size: large;">
                 <b>
-                    {{ $export['additional_info']->wash_detail??null }}
+                    {{ isset($export['additional_info']) && isset($export['additional_info']->wash_detail) ? $export['additional_info']->wash_detail : null }}
                 </b>
             </td>
             <td colspan="2"></td>
@@ -230,7 +230,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             <td style="font-size: large;">
                 <b>
-                    {{ $export['additional_info']->fabric_content??null }}
+                    {{ isset($export['additional_info']) && isset($export['additional_info']->fabric_content) ? $export['additional_info']->fabric_content : null }}
                 </b>
             </td>
             <td colspan="2"></td>
@@ -272,7 +272,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             <td>
                 <b>
-                    {{ $export['additional_info']->group_qty??null }}
+                    {{ isset($export['additional_info']) && isset($export['additional_info']->group_qty) ? $export['additional_info']->group_qty : null }}
                 </b>
             </td>
             <td>
@@ -310,7 +310,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             <td style="font-size: large;">
                 <b>
-                    {{ $export['additional_info']->pc9_or_style??null }}
+                    {{ isset($export['additional_info']) && isset($export['additional_info']->pc9_or_style) ? $export['additional_info']->pc9_or_style : null }}
                 </b>
             </td>
             <td style="font-size: large;">
@@ -325,7 +325,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             <td>
                 <b>
-                    {{ $export['additional_info']->ex_factory_dt??null }}
+                    {{ isset($export['additional_info']) && isset($export['additional_info']->ex_factory_dt) ? $export['additional_info']->ex_factory_dt : null }}
                 </b>
             </td>
             <td>
@@ -335,7 +335,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             <td style="font-size: large;">
                 <b>
-                    {{ $export['additional_info']->wash_detail??null }}
+                    {{ isset($export['additional_info']) && isset($export['additional_info']->wash_detail) ? $export['additional_info']->wash_detail : null }}
                 </b>
             </td>
             <td colspan="2"></td>
@@ -393,7 +393,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             <td style="font-size: large;">
                 <b>
-                    {{ $export['additional_info']->fabric_content??null }}
+                    {{ isset($export['additional_info']) && isset($export['additional_info']->fabric_content) ? $export['additional_info']->fabric_content : null }}
                 </b>
             </td>
             <td colspan="2"></td>
@@ -435,7 +435,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             <td>
                 <b>
-                    {{ $export['additional_info']->group_qty??null }}
+                    {{ isset($export['additional_info']) && isset($export['additional_info']->group_qty) ? $export['additional_info']->group_qty : null }}
                 </b>
             </td>
             <td>
@@ -471,7 +471,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             <td style="font-size: large;">
                 <b>
-                    {{ $export['additional_info']->pc9_or_style??null }}
+                    {{ isset($export['additional_info']) && isset($export['additional_info']->pc9_or_style) ? $export['additional_info']->pc9_or_style : null }}
                 </b>
             </td>
             <td style="font-size: large;">
@@ -486,7 +486,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             <td>
                 <b>
-                    {{ $export['additional_info']->ex_factory_dt??null }}
+                    {{ isset($export['additional_info']) && isset($export['additional_info']->ex_factory_dt) ? $export['additional_info']->ex_factory_dt : null }}
                 </b>
             </td>
             <td>
@@ -496,7 +496,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             <td style="font-size: large;">
                 <b>
-                    {{ $export['additional_info']->wash_detail??null }}
+                    {{ isset($export['additional_info']) && isset($export['additional_info']->wash_detail) ? $export['additional_info']->wash_detail : null }}
                 </b>
             </td>
             <td colspan="2"></td>
@@ -554,7 +554,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             <td style="font-size: large;">
                 <b>
-                    {{ $export['additional_info']->fabric_content??null }}
+                    {{ isset($export['additional_info']) && isset($export['additional_info']->fabric_content) ? $export['additional_info']->fabric_content : null }}
                 </b>
             </td>
             <td colspan="2"></td>
@@ -596,7 +596,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             <td>
                 <b>
-                    {{ $export['additional_info']->group_qty??null }}
+                    {{ isset($export['additional_info']) && isset($export['additional_info']->group_qty) ? $export['additional_info']->group_qty : null }}
                 </b>
             </td>
             <td>
@@ -632,7 +632,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             <td style="font-size: large;">
                 <b>
-                    {{ $export['additional_info']->pc9_or_style??null }}
+                    {{ isset($export['additional_info']) && isset($export['additional_info']->pc9_or_style) ? $export['additional_info']->pc9_or_style : null }}
                 </b>
             </td>
             <td style="font-size: large;">
@@ -647,7 +647,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             <td>
                 <b>
-                    {{ $export['additional_info']->ex_factory_dt??null }}
+                    {{ isset($export['additional_info']) && isset($export['additional_info']->ex_factory_dt) ? $export['additional_info']->ex_factory_dt : null }}
                 </b>
             </td>
             <td>
@@ -657,7 +657,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             <td style="font-size: large;">
                 <b>
-                    {{ $export['additional_info']->wash_detail??null }}
+                    {{ isset($export['additional_info']) && isset($export['additional_info']->wash_detail) ? $export['additional_info']->wash_detail : null }}
                 </b>
             </td>
             <td colspan="2"></td>
@@ -713,7 +713,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             <td style="font-size: large;">
                 <b>
-                    {{ $export['additional_info']->fabric_content??null }}
+                    {{ isset($export['additional_info']) && isset($export['additional_info']->fabric_content) ? $export['additional_info']->fabric_content : null }}
                 </b>
             </td>
             <td colspan="2"></td>
@@ -752,7 +752,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             <td>
                 <b>
-                    {{ $export['additional_info']->group_qty??null }}
+                    {{ isset($export['additional_info']) && isset($export['additional_info']->group_qty) ? $export['additional_info']->group_qty : null }}
                 </b>
             </td>
             <td>
@@ -788,7 +788,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             <td style="font-size: large;">
                 <b>
-                    {{ $export['additional_info']->pc9_or_style??null }}
+                    {{ isset($export['additional_info']) && isset($export['additional_info']->pc9_or_style) ? $export['additional_info']->pc9_or_style : null }}
                 </b>
             </td>
             <td style="font-size: large;">
@@ -803,7 +803,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             <td>
                 <b>
-                    {{ $export['additional_info']->ex_factory_dt??null }}
+                    {{ isset($export['additional_info']) && isset($export['additional_info']->ex_factory_dt) ? $export['additional_info']->ex_factory_dt : null }}
                 </b>
             </td>
             <td>
@@ -813,7 +813,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             <td style="font-size: large;">
                 <b>
-                    {{ $export['additional_info']->wash_detail??null }}
+                    {{ isset($export['additional_info']) && isset($export['additional_info']->wash_detail) ? $export['additional_info']->wash_detail : null }}
                 </b>
             </td>
             <td colspan="2"></td>
@@ -869,7 +869,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             <td style="font-size: large;">
                 <b>
-                    {{ $export['additional_info']->fabric_content??null }}
+                    {{ isset($export['additional_info']) && isset($export['additional_info']->fabric_content) ? $export['additional_info']->fabric_content : null }}
                 </b>
             </td>
             <td colspan="2"></td>
@@ -907,7 +907,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             <td style="font-size: large;background:#ffd966;">
                 <b>
-                    {{ $export['additional_info']->season??null }}
+                    {{ isset($export['additional_info']) && isset($export['additional_info']->season) ? $export['additional_info']->season : null }}
                 </b>
             </td>
             <td>
@@ -917,7 +917,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             <td style="font-size: large;">
                 <b>
-                    {{ $export['additional_info']->fabric_stretchability??null }}
+                    {{ isset($export['additional_info']) && isset($export['additional_info']->fabric_stretchability) ? $export['additional_info']->fabric_stretchability : null }}
                 </b>
             </td>
             <td style="font-size: large;background:#ffd966;">
@@ -927,7 +927,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             <td style="font-size: large;background:#ffd966;">
                 <b>
-                    {{ $export['additional_info']->fabric_weight??null }}
+                    {{ isset($export['additional_info']) && isset($export['additional_info']->fabric_weight) ? $export['additional_info']->fabric_weight : null }}
                 </b>
             </td>
             <td></td>

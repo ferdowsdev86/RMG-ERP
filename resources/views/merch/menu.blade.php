@@ -13,9 +13,27 @@
             <a href="{{ url('/') }}" class="iq-waves-effect"><i class="las la-home"></i><span>Dashboard</span></a>
         </li>
         @if(isset(request()->query()['referrer']) && request()->query()['referrer'] == 'FCL')
+        @php
+            $response = Http::get('http://10.4.10.141:8021/api/fcl-menus/');
+            $other_menus = $response->json();
+        @endphp
+        
+        @foreach($other_menus as $otherMenu)
+        @php
+            $checkSegment = $otherMenu['url'];
+            $otherMenu['url'] = $otherMenu['url'];
+            if(strpos($checkSegment, 'erp.mbm.group') == false){
+                $otherMenu['url'] = $otherMenu['url'].'?referrer=ERP&associateID=20F025017D';
+            }
+        @endphp
         <li>
-            <a href="http://10.4.10.141:3000/fcl/products/?referrer=ERP&associateID=20F025017D" class="iq-waves-effect"><i class="las la-vial"></i><span>Products</span></a>
+            @if($checkSegment == request()->fullUrl())
+            <a class="iq-waves-effect active"><i class="{{ $otherMenu['icon'] }}"></i><span>{{ $otherMenu['title'] }}</span></a>
+            @else
+            <a href="{{ $otherMenu['url'] }}" class="iq-waves-effect"><i class="{{ $otherMenu['icon'] }}"></i><span>{{ $otherMenu['title'] }}</span></a>
+            @endif
         </li>
+        @endforeach
         @else
         @if(auth()->user() != null)
         @if(auth()->user()->canany(['Manage Dashboard','Load Vs Capacity','Capacity Utilization','Style Details','Production Status','Order Details','Order & Po Details']) || $user->hasRole('Super Admin'))

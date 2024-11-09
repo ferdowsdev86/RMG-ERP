@@ -489,9 +489,9 @@ class SupplierController extends Controller
                     }
                 }
             }
-
+            
+            $request['fcl'] = $request->fcl == 'on' ? 1 : NULL;
             $inputs = $request->all();
-
             $supplier = Suppliers::create($inputs);
             $supplier->status = 'Inactive';
             $supplier->code = $this->supplierCode($supplier);
@@ -712,7 +712,7 @@ class SupplierController extends Controller
                     }
                 }
 
-
+                $request['fcl'] = $request->fcl == 'on' ? 1 : NULL;
                 $inputs = $request->all();
                 $supplier->update($inputs);
 

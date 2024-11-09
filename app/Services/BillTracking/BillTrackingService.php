@@ -242,7 +242,14 @@ class BillTrackingService
                         'type' => 'Bill Settlement',
                         'source' =>$billReceive->id,
                     ]);
-
+                    $debitSum = number_format(collect($item_data)->sum('debit'), 2, '.', '');
+                    $creditSum = number_format(collect($item_data)->sum('credit'), 2, '.', '');
+        
+                    if ($debitSum != $creditSum) {
+                        $data['status'] = false;
+                        $data['message'] = 'Journal debit and credit balance mismatch';
+                        return $data;
+                    }
                     $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Settlement', $item_data,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);//LS = Loan Settlement
                     if($billReceive->supplier_id)
                     {
@@ -386,7 +393,14 @@ class BillTrackingService
                                 'source' => $import_bill_master->import_master->id,
                             ]);
                         }
-
+                        $debitSum = number_format(collect($item_data)->sum('debit'), 2, '.', '');
+                        $creditSum = number_format(collect($item_data)->sum('credit'), 2, '.', '');
+            
+                        if ($debitSum != $creditSum) {
+                            $data['status'] = false;
+                            $data['message'] = 'Journal debit and credit balance mismatch';
+                            return $data;
+                        }
                         $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($billReceive->bill_of_date)), 1, '', 'PCS', $item_data, $exchangeRateId, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
 
                         // EmployeeLedger::create([
@@ -439,7 +453,14 @@ class BillTrackingService
                     'type' => 'courier-bill-payment',
                     'source' => $courier->payable_account_id
                 ];
-
+                $debitSum = number_format(collect($items)->sum('debit'), 2, '.', '');
+                $creditSum = number_format(collect($items)->sum('credit'), 2, '.', '');
+    
+                if ($debitSum != $creditSum) {
+                    $data['status'] = false;
+                    $data['message'] = 'Journal debit and credit balance mismatch';
+                    return $data;
+                }
                 $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Courier ('.$courier->short_name.') Bill Payment', $items,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
 
                 $debit_acc_id = $courier->payable_account_id;
@@ -513,6 +534,14 @@ class BillTrackingService
                         'subject_id' => $billReceive->id,
                         'subject_type' => 'Bill Vat & Tax',
                     ];
+                    $debitSum = number_format(collect($vat_tax_item)->sum('debit'), 2, '.', '');
+                    $creditSum = number_format(collect($vat_tax_item)->sum('credit'), 2, '.', '');
+        
+                    if ($debitSum != $creditSum) {
+                        $data['status'] = false;
+                        $data['message'] = 'Journal debit and credit balance mismatch';
+                        return $data;
+                    }
                     $vat_tax_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Vat & Tax', $vat_tax_item,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);//LS = Loan Settlement
                     $data['vat_tax_entry'] = $vat_tax_journal['entry'];
                 }
@@ -638,7 +667,14 @@ class BillTrackingService
                             'source' => $billReceive->id,
                         ]);
                     }
-
+                    $debitSum = number_format(collect($item_data)->sum('debit'), 2, '.', '');
+                    $creditSum = number_format(collect($item_data)->sum('credit'), 2, '.', '');
+        
+                    if ($debitSum != $creditSum) {
+                        $data['status'] = false;
+                        $data['message'] = 'Journal debit and credit balance mismatch';
+                        return $data;
+                    }
                     $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Settlement', $item_data,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);//LS = Loan Settlement
                     $vat_tax_item = [];
                     if($vat_amount > 0 || $tax_amount > 0)
@@ -712,9 +748,17 @@ class BillTrackingService
                             'subject_id' => $billReceive->id,
                             'subject_type' => 'Bill Vat & Tax',
                         ];
-                        $vat_tax_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Vat & Tax', $vat_tax_item,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);//LS = Loan Settlement
-                        $data['vat_tax_entry'] = $vat_tax_journal['entry'];
-                    }
+                            $debitSum = number_format(collect($vat_tax_item)->sum('debit'), 2, '.', '');
+                            $creditSum = number_format(collect($vat_tax_item)->sum('credit'), 2, '.', '');
+                
+                            if ($debitSum != $creditSum) {
+                                $data['status'] = false;
+                                $data['message'] = 'Journal debit and credit balance mismatch';
+                                return $data;
+                            }
+                            $vat_tax_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Vat & Tax', $vat_tax_item,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);//LS = Loan Settlement
+                            $data['vat_tax_entry'] = $vat_tax_journal['entry'];
+                        }
 
                     if($billReceive->supplier_id)
                     {

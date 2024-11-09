@@ -122,6 +122,13 @@ width:  100% !important;
 'div' => 'col-md-4', 'slug' => 'website', 'text' => ucwords('website'), 'placeholder' => ucwords('Supplier website'), 'value' => $supplier->website
 ])
 </div>
+<div class="row">
+    <div class="col-md-2">
+        <label class="font-weight-bold">
+            <input type="checkbox" name="fcl" @if($supplier->fcl) checked @endif>&nbsp;&nbsp;FCL Supplier?
+        </label>    
+    </div>
+</div>
 </div>
 </div>
 </div>

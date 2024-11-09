@@ -37,6 +37,7 @@ class Suppliers extends Model
         'term_condition',
         'deletable',
         'status',
+        'fcl',
         'approved_by',
         'created_by',
         'updated_by'

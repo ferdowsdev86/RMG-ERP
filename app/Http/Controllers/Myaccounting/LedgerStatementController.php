@@ -37,7 +37,7 @@ class LedgerStatementController extends Controller
     }
 
     public function cashPointEmployeeLedger(){
-        $title = 'Report - Cash Point Employee Ledger';
+        $title = 'Cash Point Ledger';
         $cashiers = User::role('Cashier')->get();
         $from = request()->has('from') ? request()->from : date('Y-m-01');
         $to = request()->has('to') ? request()->to : date('Y-m-t');
@@ -45,6 +45,7 @@ class LedgerStatementController extends Controller
         $coa_id = request()->has('coa_id') ? request()->coa_id : '';
         $coa_ids = request()->has('coa_ids') ? request()->coa_ids : '';
         $report_type = request()->has('report_type') ? request()->report_type : '';
+        $empl_info = $employee_id ? User::find($employee_id) : '';
         
         $entries = [];
         $g_entries = [];
@@ -113,7 +114,7 @@ class LedgerStatementController extends Controller
                 $coass = rtrim($coass,',');
             }          
             
-            $pdf_link = url('accounting/cash-point-employee-ledger?report_type=pdf&coa_ids='.$coass.'&from='.$from.'&to='.$to);
+            $pdf_link = url('accounting/cash-point-employee-ledger?report_type=pdf&employee_id='.$employee_id.'&coa_ids='.$coass.'&from='.$from.'&to='.$to);
         }        
 
         try {
@@ -143,12 +144,13 @@ class LedgerStatementController extends Controller
                 'units' => get_cash_ledgers(),                
                 'error'  => false,
                 'msg'    => 'Success',
-                'cashiers' => $cashiers
+                'cashiers' => $cashiers,
+                'empl_info' => $empl_info
             ];
 
             if(request()->has('report_type')){
                 if(request()->report_type == 'pdf'){
-                    return viewMPDF('accounting.backend.pages.reports.ledgerStatements.cashPointPdf', $data, $title, $title, 'a4', 'L');
+                    return viewMPDF('accounting.backend.pages.reports.ledgerStatements.cashPointPdf', $data, $title, $title, 'a4', 'P');
                 }
                 
                 if(request()->report_type == 'report'){

@@ -461,7 +461,21 @@ class ShadeShrinkageController extends Controller
                                             return $_data;
                                         });
 
-                                        // dd($data['inspection_data']);
+        $rolls = $data['inspection_data']->pluck('roll_no')->unique()->toArray();
+
+        $rollFileData = [];
+        $rollFiles = DB::table("mbm_store_inventory.cca_shade_shrinkage_rolls as r")
+            ->select("r.roll_no", "f.name")
+            ->leftJoin('mbm_store_inventory.cca_shade_shrinkage_files as f', 'f.id', 'r.cca_shade_shrinkage_file_id')
+            ->whereIn("r.roll_no", $rolls)->get()->groupBy('roll_no')->map(function ($rolls) use (&$rollFileData) {
+                $rollFileData[$rolls->first()->roll_no] = implode(',', $rolls->pluck('name')->toArray());
+            });
+
+        $data['inspection_data'] = $data['inspection_data']->map(function ($roll) use ($rollFileData) {
+            $roll->files = $rollFileData[$roll->roll_no] ?? '-';
+
+            return $roll;
+        });
 
         if ($data['inspection_data']->count() == 0)
         {   

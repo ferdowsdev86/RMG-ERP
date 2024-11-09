@@ -47,7 +47,8 @@
                                                     <td>{{ data.created_by }}</td>
                                                     <td style="width: 220px;">
                                                         <a :href="getOpenLink(data)" target="_blank" class="btn btn-sm btn-info text-white"><i class="las la-book-open"></i> Open</a>
-                                                        <a :href="downloadableLink + data.hash + '.xslx'" target="_blank" class="btn btn-sm btn-primary text-white"><i class="las la-cloud-download-alt"></i> Download</a>
+                                                        <a v-if="!data.rolls" :href="downloadableLink + data.hash + '.xslx'" target="_blank" class="btn btn-sm btn-warning text-white"><i class="las la-cloud-download-alt"></i> Snapshot</a>
+                                                        <a v-if="data.rolls" :href="getDownloadLink(data)" target="_blank" class="btn btn-sm btn-primary text-white"><i class="las la-cloud-download-alt"></i> Download</a>
                                                     </td>
                                                 </tr>
                                             </template>
@@ -112,6 +113,9 @@
             this.openLink = window.location.href;
         },
         methods: {
+            getDownloadLink(data) {
+                return `${this.openLink}/download?rolls=${encodeURI(data.rolls)}&unit=${data.unit_id}`;
+            },
             getOpenLink(data) {
                 return this.openLink + '/create?' + $.param({'unit_id': data.unit_id, 'challan_id': data._challans, 'color_id': data._colors, 'article_id': data._articles, 'rolls': data.rolls})
             },

@@ -158,6 +158,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
             Route::get('/list', 'ShadeShrinkageController@list');
             Route::post('/save-shade-shrinkage', 'ShadeShrinkageController@saveShadeShrinkage');
             Route::get('/get-colors-by-challans', 'ShadeShrinkageController@getColorsByChallans');
+            Route::get('/download', 'ShadeShrinkageController@downloadExcel')->name('shade-shrinkage-excel');
             Route::get('/download/{hash}', 'ShadeShrinkageController@download')->name('shade-shirnkage-download');
             Route::resource('/', 'ShadeShrinkageController', ['except' => ['show']]);
         });

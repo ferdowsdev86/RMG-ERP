@@ -270,6 +270,7 @@
                                                         Remarks
                                                     </th>
                                                     <th scope="col" rowspan="2" class="text-center bg-primary" style="min-width: 150px;max-width: 150px;">Barcode</th>
+                                                    <th scope="col" rowspan="2" class="text-center bg-primary" style="min-width: 150px;max-width: 150px;">Files</th>
 
                                                 </tr>
                                                 <tr>
@@ -576,6 +577,7 @@
                                                             :options="{ height: 15, width: 0.8, displayValue: false, }">
                                                         </barcode>
                                                     </td>
+                                                    <td>{{ row.files }}</td>
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -811,6 +813,11 @@
                     {
                         column: 12,
                         input_name_prefix: 'remarks',
+                    },
+
+                    {
+                        column: 13,
+                        input_name_prefix: 'files',
                     },
                 ],
                 common_before_wash_length: [],

@@ -116,10 +116,10 @@
             </tr>
         </thead>
         <tbody>
-
+            @php $sl = 1; @endphp
             @foreach($value->cheques as $i => $cheque)
             <tr>
-                <td style="text-align:center;">{{ $i + 1 }}</td>
+                <td style="text-align:center;">{{ $sl++ }}</td>
                 <td style="text-align:center;">{{$cheque->cheque_no}}</td>
                 <td style="text-align:center;text-transform:uppercase;"> {{$cheque->issue_date}} </td>
                 <td style="">{{$cheque->benificiary}}</td>

@@ -29,6 +29,7 @@ use App\Models\Commercial\CFImportBillMaster;
 use App\Models\Commercial\ImportBillCategoryType;
 use App\Models\Commercial\ImportBillCategory;
 use App\Models\Commercial\CFExportBillMaster;
+use App\Models\PmsModels\Suppliers;
 
 use App\Services\Finance\SupplierPaymentService;
 
@@ -61,6 +62,7 @@ class ServiceBillingAdjustmentController extends BaseController{
                 ->get();
         $data['cash_ledgers'] = get_cash_ledgers();
         $data['cheque_types'] = ['A/C Payee','Cash'];
+        $data['suppliers'] = Suppliers::where('status', 'Active')->has('relPayments')->selectRaw("id,CONCAT(name,' | ',code) as name")->get();
         return view('accounting.backend.pages.service-bill-adjustment.index', compact('data'));
     }
 
@@ -103,6 +105,11 @@ class ServiceBillingAdjustmentController extends BaseController{
         ->when(isset($request->unit_id) && !empty($request->unit_id),function($q) use ($request){
             $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
                 $u->where('unit_id',$request->unit_id);
+            });
+        })
+        ->when(isset($request->supplier_id) && !empty($request->supplier_id),function($q) use ($request){
+            $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
+                $u->where('supplier_id',$request->supplier_id);
             });
         })
         ->when(isset($request->department_id) && !empty($request->department_id),function($q) use ($request){

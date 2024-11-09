@@ -768,7 +768,7 @@ class BillTrackingService
                         $data['vat_tax_entry'] = $vat_tax_journal['entry'];
                     }
 
-                    dd($billReceive);
+                    //dd($billReceive);
 
                     if($billReceive->supplier_id)
                     {
@@ -1203,9 +1203,10 @@ class BillTrackingService
                     $stype = 8;
                 }
             }else{
+                $pms_supplier = Suppliers::findOrFail($default_coa['dummy_supplier_id']);
                 $supplier_name = $billReceive->supplier_name;
                 //$credit_account_id = $billReceive->coa_id ? $billReceive->coa_id : $billType->coa_id;
-                $credit_account_id = $default_coa['dummy_supplier_id'];
+                $credit_account_id = $pms_supplier->payable_account_id;
             }
         }
 

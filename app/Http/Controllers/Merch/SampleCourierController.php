@@ -13,7 +13,7 @@ use App\Models\PmsModels\Accounts\ChequeBookPage;
 use App\Models\PmsModels\Accounts\ChequeRegister;
 use App\Models\Commercial\Setup\ShippingCompany;
 use App\Notifications\BillReceive\BillSubmissionNotification;
-
+use App\Services\BillTracking\BillTrackingService;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\Merch\BomCosting;
 use App\Models\Merch\BomOtherCosting;
@@ -40,9 +40,11 @@ use App\Models\Merch\Style;
 class SampleCourierController extends Controller{
 
     public $financeService;
+    protected $billTrackingService;
 
-    public function __construct(FinanceService $financeService){
+    public function __construct(BillTrackingService $billTrackingService, FinanceService $financeService){
         $this->financeService = $financeService;
+        $this->billTrackingService = $billTrackingService;
     }
 
     public function order_create(Request $request){
@@ -829,6 +831,15 @@ class SampleCourierController extends Controller{
             'date' => date('Y-m-d'),
             'created_by' => auth()->user()->id
         ]);
+
+        $this->billTrackingService->payable_create_journal($result); 
+        // if($journal['status'] == false)
+        // {
+        //     $data['type'] = 'error';
+        //     $data['message'] = $journal['message'];
+        //     DB::rollback();
+        //     return response()->json($data);
+        // }
 
         $path = 'assets/files/BillTracking/BillReceive/' . date('ymdHis') . '/';
         if (!is_dir($path)) {

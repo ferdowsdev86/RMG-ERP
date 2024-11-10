@@ -19,8 +19,9 @@
               <li class="active">Direct PI</li> 
               
               <li class="top-nav-btn">
-                
+                @if (!isset(request()->query()['referrer']))
                 <a href="{{ url('/merch/proforma_invoice')}}" class="btn btn-outline-primary btn-sm pull-right"> <i class="fa fa-list"></i> PI List </a> &nbsp;
+                @endif
               </li>
             </ul><!-- /.breadcrumb -->
             

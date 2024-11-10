@@ -62,12 +62,13 @@ $segment5 = request()->segment(5);
                 aria-expanded="false"><i class="lab la-cuttlefish"></i><span>Cutting</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="prod-cutting" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                 @if($user->can('Store Inventory Create Requisition'))
-                <li class="@if($segment2 == 'raw-material' && $segment4 == 'create') active @endif"><a
-                        href="{{ url('production/raw-material/requisitions/create') }}"><i class="las la-folder-plus"></i>Requisition Create</a></li>
+                <li class="@if($segment2 == 'raw-material' && $segment4 == 'create') active @endif"><a href="{{ url('production/raw-material/requisitions/create') }}"><i class="las la-folder-plus"></i>Requisition Create</a></li>
                 @endif
                 @if($user->can('Store Inventory Requisition List'))
-                <li class="@if($segment2 == 'requisition' && $segment3 == 'requisition-operation') active @endif"><a
-                        href="{{ url('store_inventory/requisition/requisition-operation') }}"><i class="las la-list-ul"></i> Requisition List</a></li>
+                <li class="@if($segment2 == 'requisition' && $segment3 == 'requisition-operation') active @endif"><a href="{{ url('store_inventory/requisition/requisition-operation') }}"><i class="las la-list-ul"></i> Requisition List</a></li>
+                @endif
+                @if($user->can('Store Inventory Relaxation'))
+                <li class="@if($segment2 == 'requisition' && $segment3 == 'relaxation') active @endif"><a href="{{ url('store_inventory/requisition/relaxation') }}"><i class="las la-list-ol"></i> Relaxation</a></li>
                 @endif
                 @if($user->can('Store Inventory Requisition List'))
                 <li class="@if($segment2 == 'requisition' && $segment3 == 'requisition-pending') active @endif">

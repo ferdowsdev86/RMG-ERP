@@ -123,12 +123,12 @@
           @endif
          @if(auth()->user()->module_permission('FCL'))
          <li>
-            <a href="https://erpreport.fcltdbd.com/fcl/?referrer=ERP&associateID={{ auth()->user()->associate_id }}&name={{ auth()->user()->name }}" class="iq-waves-effect"><i class="las la-bong"></i><span>FCL</span></a>
+            <a href="https://erpreport.fcltdbd.com/fcl/?referrer=ERP&associateID={{ auth()->user()->associate_id }}&name={{ auth()->user()->name }}&photo={{ url('/') }}{{ auth()->user()->employee->as_pic }}" class="iq-waves-effect"><i class="las la-bong"></i><span>FCL</span></a>
          </li>
          @endif
          @if(auth()->user()->module_permission('Needle'))
          <li>
-            <a href="https://erpreport.fcltdbd.com/needle/?referrer=ERP&associateID={{ auth()->user()->associate_id }}&name={{ auth()->user()->name }}" class="iq-waves-effect"><i class="las la-pencil-alt"></i><span>Needle</span></a>
+            <a href="https://erpreport.fcltdbd.com/needle/?referrer=ERP&associateID={{ auth()->user()->associate_id }}&name={{ auth()->user()->name }}&photo={{ url('/') }}{{ auth()->user()->employee->as_pic }}" class="iq-waves-effect"><i class="las la-pencil-alt"></i><span>Needle</span></a>
          </li>
          @endif
 

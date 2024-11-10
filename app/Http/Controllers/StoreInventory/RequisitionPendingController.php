@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\StoreInventory;
 
 use Exception;
+use App\Models\Hr\Unit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
@@ -30,7 +31,7 @@ class RequisitionPendingController extends Controller
         $issues = $this->_issues($orders);
 
         $articles = article_by_id();
-        $units = unit_by_id();
+        $units = Unit::orderBy('hr_unit_name','DESC')->get()->keyBy('hr_unit_id')->toArray();
 
         $data = [];
         $users = [];

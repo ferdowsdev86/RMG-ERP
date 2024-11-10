@@ -375,7 +375,18 @@ class PiForwardingController extends Controller
                 ->orWhere('elc.elc_no', 'like', "%{$request->search}%");
             });
         })
-        ->orderBy('a.audit_status','asc')
+        ->when($request->has('fabric') && $request->fabric === "true", function ($q) {
+            $q->whereRaw("(SELECT pd.mr_cat_item_mcat_id FROM cm_pi_details as pd WHERE pd.pi_id = a.id LIMIT 1) = 1");
+        })
+        ->when($request->has('accessories') && $request->accessories === "true", function ($q) {
+            $q->whereRaw("(SELECT pd.mr_cat_item_mcat_id FROM cm_pi_details as pd WHERE pd.pi_id = a.id LIMIT 1) = 2");
+        });
+
+        if ($request->has('pending_audit') && $request->pending_audit === "true") {
+          $query = $query->where('a.audit_status', 0);
+        }
+
+        $query = $query->orderBy('a.audit_status','asc')
         ->orderBy('a.btb_status','asc')
         // ->orderBy('f.file_no','asc')
         ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {

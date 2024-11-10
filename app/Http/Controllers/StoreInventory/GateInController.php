@@ -75,6 +75,18 @@ class GateInController extends Controller
                 'boe.control_bank_sub_date',
                 's.sup_name'
             )
+            ->when($request->has('lc_no'), function ($q) use ($request) {
+                $q->where('b.lc_number', 'like', '%'.$request->lc_no.'%');
+            })
+            ->when($request->has('inv_no'), function ($q) use ($request) {
+                $q->where('a.inv_no', 'like', '%'.$request->inv_no.'%');
+            })
+            ->when($request->has('package'), function ($q) use ($request) {
+                $q->where('a.package', $request->package);
+            })
+            ->when($request->has('bill_no'), function ($q) use ($request) {
+                $q->where('a.transp_doc_no1', 'like', '%'.$request->bill_no.'%');
+            })
             //            ->orderByDesc('a.id')
             ->when($request->filled('search'), function ($q) use ($request) {
                 $q->where(function ($q) use ($request) {

@@ -11,16 +11,6 @@ class FixedAssetBatchItemDepreciation extends Model
 	protected $table = 'pms.fixed_asset_batch_item_depreciations';
 	protected $primaryKey = 'id';
     protected $guarded = [];
-    protected $fillable = [
-        'fixed_asset_batch_item_id',
-        'date',
-        'from',
-        'to',
-        'amount',
-        'remarks',
-        'created_by',
-        'updated_by',
-    ];
     protected $dates = [
         'created_at', 'updated_at'
     ];

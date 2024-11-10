@@ -25,7 +25,7 @@ class CashRequisitionController extends Controller
     {
         $data['units'] = unit_by_id();
         $data['department_approve'] = auth()->user()->canany(['Cash Requisition Department Approve']);
-        $data['management_approve'] = auth()->user()->canany(['Cash Requisition Management Approve']);
+        // $data['management_approve'] = auth()->user()->canany(['Cash Requisition Management Approve']);
         $data['cash_disburse']      = auth()->user()->canany(['Cash Requisition Disburse']);
         $data['date']      = date('Y-m-d');
         $data['banks'] = DB::table('pms.bank_accounts as b')
@@ -55,11 +55,11 @@ class CashRequisitionController extends Controller
         ->when(!auth()->user()->hasRole('Super Admin') && auth()->user()->canany(['Cash Requisition Department Approve']),function($q){
             $q->where('cr.status',1);
         })
-        ->when(!auth()->user()->hasRole('Super Admin') && auth()->user()->canany(['Cash Requisition Management Approve']),function($q){
-            $q->where('cr.status',2);
-        })
+        // ->when(!auth()->user()->hasRole('Super Admin') && auth()->user()->canany(['Cash Requisition Management Approve']),function($q){
+        //     $q->where('cr.status',2);
+        // })
         ->when(!auth()->user()->hasRole('Super Admin') && auth()->user()->canany(['Cash Requisition Disburse']),function($q){
-            $q->whereIn('cr.status',[4,6]);
+            $q->whereIn('cr.status',[0,1,4]);
         })
         ->when(!auth()->user()->hasRole('Super Admin'),function($q){
             $q->where('cr.author_id',auth()->user()->id);
@@ -147,7 +147,7 @@ class CashRequisitionController extends Controller
                         $history[] = (Object)[
                             'name' => auth()->user()->name,
                             'status' => 1,
-                            'message' => $request->comment ? $request->comment  : 'Approved and sent to management for cash requisition approval',
+                            'message' => $request->comment ? $request->comment  : 'Approved',
                             'date' => date('d-M-y h:i:s A',)
                         ];
                         $result = $requisition->update([
@@ -163,30 +163,32 @@ class CashRequisitionController extends Controller
                         }
                     }
                 }
-            }elseif (auth()->user()->canany(['Cash Requisition Management Approve'])) {
-                if(!$requisitions->isEmpty())
-                {
-                    foreach ($requisitions as $requisition) {
-                        $history = $requisition->history ? json_decode($requisition->history) : [];
-                        $history[] = (Object)[
-                            'name' => auth()->user()->name,
-                            'status' => 1,
-                            'message' => $request->comment ? $request->comment  : 'Approved and sent to cash disburse',
-                            'date' => date('d-M-y h:i:s A',)
-                        ];
-                        $result = $requisition->update([
-                            'status' => $request->status == 1 ? 4 : 5,
-                            'dept_approved_by' => auth()->user()->id,
-                            'dept_remarks' => $request->comment,
-                            'history' => json_encode($history)
-                        ]);
-                        if($result)
-                        {
-                            $counter++;
-                        }
-                    }
-                }
             }
+
+            // elseif (auth()->user()->canany(['Cash Requisition Management Approve'])) {
+            //     if(!$requisitions->isEmpty())
+            //     {
+            //         foreach ($requisitions as $requisition) {
+            //             $history = $requisition->history ? json_decode($requisition->history) : [];
+            //             $history[] = (Object)[
+            //                 'name' => auth()->user()->name,
+            //                 'status' => 1,
+            //                 'message' => $request->comment ? $request->comment  : 'Approved and sent to cash disburse',
+            //                 'date' => date('d-M-y h:i:s A',)
+            //             ];
+            //             $result = $requisition->update([
+            //                 'status' => $request->status == 1 ? 4 : 5,
+            //                 'dept_approved_by' => auth()->user()->id,
+            //                 'dept_remarks' => $request->comment,
+            //                 'history' => json_encode($history)
+            //             ]);
+            //             if($result)
+            //             {
+            //                 $counter++;
+            //             }
+            //         }
+            //     }
+            // }
             if($total_requsitions == $counter)
             {
                 DB::commit();
@@ -278,11 +280,11 @@ class CashRequisitionController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
-            $bank_account = BankAccount::findOrFail($request->bank_account_id);
+            // $bank_account = BankAccount::findOrFail($request->bank_account_id);
             $cost_center = CostCentre::where(['hr_department_id'=>$request->department_id,'hr_unit_id'=>$request->unit_id])->first();
             $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
-            $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
-            $cash_accounts= ChartOfAccount::whereIn('account_group_id',[221,222])->pluck('id','unit_id')->toArray();
+            // $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
+            // $cash_accounts= ChartOfAccount::whereIn('account_group_id',[221,222])->pluck('id','unit_id')->toArray();
 
             $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
             ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
@@ -313,43 +315,44 @@ class CashRequisitionController extends Controller
                     'narration' => $request->narration,
                     'cheque_book_page_id' => $cheque_book_page->id,
                     'beneficiary' => $request->beneficiary ?? NULL,
+                    'cr_id' => $request->id
                 ]);
 
-                $json_details[] =  ['key'=> 'CHEQUE TYPE','value'=> strtoupper($request->type)];
-                $json_details[] =  ['key'=> 'DATE','value'=> date('d-M-y')];
-                $json_data = (object)[
-                    'source_point' => 'CHEQUE REGISTER',
-                    'show_json_data' => 1,
-                    'details' => $json_details,
-                    'subject_id' => $register->id,
-                    'subject_type' => 'cash_cheque',
-                ];
+                // $json_details[] =  ['key'=> 'CHEQUE TYPE','value'=> strtoupper($request->type)];
+                // $json_details[] =  ['key'=> 'DATE','value'=> date('d-M-y')];
+                // $json_data = (object)[
+                //     'source_point' => 'CHEQUE REGISTER',
+                //     'show_json_data' => 1,
+                //     'details' => $json_details,
+                //     'subject_id' => $register->id,
+                //     'subject_type' => 'cash_cheque',
+                // ];
 
-                $item_data = [];
-                $default_coa = accountDefaultSettings();
-                array_push($item_data, [
-                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                    'chart_of_account_id' => $cash_accounts[$request->unit_id],
-                    'debit' => $request->amount,
-                    'credit' => 0,
-                    'narration' => $request->remarks,
-                    'type' => 'cash_cheque',
-                    'source' => $register->id
-                ]);
-                array_push($item_data, [
-                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                    'chart_of_account_id' =>  $bank_account->chart_of_account_id,
-                    'debit' => 0,
-                    'credit' => $request->amount,
-                    'narration' => $request->remarks,
-                    'type' => 'cash_cheque',
-                    'source' => $register->id,
-                ]);
+                // $item_data = [];
+                // $default_coa = accountDefaultSettings();
+                // array_push($item_data, [
+                //     'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                //     'chart_of_account_id' => $cash_accounts[$request->unit_id],
+                //     'debit' => $request->amount,
+                //     'credit' => 0,
+                //     'narration' => $request->remarks,
+                //     'type' => 'cash_cheque',
+                //     'source' => $register->id
+                // ]);
+                // array_push($item_data, [
+                //     'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                //     'chart_of_account_id' =>  $bank_account->chart_of_account_id,
+                //     'debit' => 0,
+                //     'credit' => $request->amount,
+                //     'narration' => $request->remarks,
+                //     'type' => 'cash_cheque',
+                //     'source' => $register->id,
+                // ]);
 
-                $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Cash Cheque', $item_data,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);//LS = Loan Settlement
-                $register = ChequeRegister::with(['bankAccount','subject','cheque_book_page'])->find($register->id);
-                ChequeBookPage::find($cheque_book_page->id)->update(['entry_id'=>$journal['entry']->id]);
-                $register->update(['entry_id'=>$journal['entry']->id]);
+                // $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Cash Cheque', $item_data,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);//LS = Loan Settlement
+                // $register = ChequeRegister::with(['bankAccount','subject','cheque_book_page'])->find($register->id);
+                // ChequeBookPage::find($cheque_book_page->id)->update(['entry_id'=>$journal['entry']->id]);
+                // $register->update(['entry_id'=>$journal['entry']->id]);
                 $data['value'] = $register;
                 if($register->id)
                 {
@@ -357,7 +360,8 @@ class CashRequisitionController extends Controller
                         'withdraw_date' => $request->withdraw_date,
                         'cheque_register_id' => $register->id,
                         'disburse_by' => auth()->user()->id,
-                        'status' => 6
+                        'cost_center_id' => $cost_center,
+                        'status' => 4
                     ]);
                     $data['status'] = 'success';
                     $data['message'] = 'New cheque registered and page number is '.$cheque_book_page->page_number;

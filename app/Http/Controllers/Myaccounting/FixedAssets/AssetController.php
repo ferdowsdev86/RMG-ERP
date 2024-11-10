@@ -123,19 +123,20 @@ class AssetController extends Controller
         $brandList = collect(brand_by_id())->pluck('br_name', 'br_id');
         $seasonList = collect(season_by_id())->pluck('se_name', 'se_id');
 
-        $filename = 'CWIP-To-Asset-List.xlsx';
+        $filename = 'Asset-List.xlsx';
 
         $exportedFilePath = (new FastExcel($query->get()))->export($filename, function($row) use ($buyerList, $unitList, $brandList, $seasonList) {
             return [
-                'Order No' => $row->order_code,
-                'Order Unit' => $unitList[$row->unit_id] ?? "",
-                'Production Unit' => $unitList[$row->prod_unit] ?? "",
-                'Buyer' => $buyerList[$row->mr_buyer_b_id] ?? "",
-                'Brand' => $brandList[$row->mr_brand_br_id] ?? "",
-                'Season' => $seasonList[$row->mr_season_se_id] ?? "",
-                'Style' => optional($row->style)->stl_no,
-                'Qty' => $row->order_qty,
-                'ODD' => $row->order_delivery_date,
+                'Batch No' => $row->batch,
+                'Unit' => $row->unit->hr_unit_short_name,
+                'Location' => $row->location->hr_location_name,
+                'Reference' => $row->goods_received_items_stock_in->rel_goods_received_items->rel_goods_received_note->grn_reference_no,
+                'Product' => $row->goods_received_items_stock_in->rel_goods_received_items->rel_product->name,
+                'Quantity' => $row->qty.' '.$row->uom->unit_name,
+                'Depreciation Rate (%)' => $row->depreciation_rate,
+                'Asset Value' => $row->value,
+                'Last Month Dep. Value' => $row->order_qty,
+                'Total Dep. Value' => $row->order_delivery_date,
                 'PCD' => $row->pcd,
                 'Bulk Consumption' => !$row->color_bulk_consumption->isEmpty() ? 'Complete' : 'Pending',
             ];
@@ -148,8 +149,18 @@ class AssetController extends Controller
 
     public function show(int $id)
     {
-        $items = FixedAssetBatchItem::where('fixed_asset_batch_id',$id)->get();
+        $items = FixedAssetBatchItem::with('depreciations')->where('fixed_asset_batch_id',$id)->get()->map(function($q){
+            $q->item_depreciations_total_amount = number_format($q->item_depreciations_total_amount,2,'.','');
+            $q->current_value = number_format($q->asset_value - $q->item_depreciations_total_amount,2,'.','');
+            return $q;
+        });
         return response()->json($items);
+    }
+
+    public function assetDepreciations(int $id)
+    {
+        $data = FixedAssetBatchItemDepreciation::where('fixed_asset_batch_item_id',$id)->orderBy('id','asc')->get();
+        return response()->json($data);
     }
 
 

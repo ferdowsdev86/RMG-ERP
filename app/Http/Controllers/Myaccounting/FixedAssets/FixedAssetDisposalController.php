@@ -65,29 +65,33 @@ class FixedAssetDisposalController extends Controller
             ];
             return view('accounting.backend.pages.fixedAssets.fixedAssetDisposal.batches', $data);
         }elseif(request()->get('action') == 'items'){
-
-            $finalAssets = FixedAssetBatchItem::with([
-
-            ])
-            ->when(request()->get('product_id') > 0, function($query){
-                return $query->where('final_asset_id', request()->get('product_id'));
-            })
-            ->when(request()->get('asset_code') > 0, function($query){
-                return $query->where('asset_code', 'LIKE', '%'.request()->get('asset_code').'%');
-            })
-            ->where('is_disposed', 0)
-            ->groupBy('asset_code')
-            ->get();
+            
+            // $finalAssets = FixedAssetBatchItem::with([
+            //     'finalAsset',
+            //     'batch',
+            //     'depreciations',
+            //     'physicalStatuses'
+            // ])
+            // ->when(request()->get('product_id') > 0, function($query){
+            //     return $query->where('final_asset_id', request()->get('product_id'));
+            // })
+            // ->when(request()->get('asset_code') > 0, function($query){
+            //     return $query->where('asset_code', 'LIKE', '%'.request()->get('asset_code').'%');
+            // })
+            // ->where('is_disposed', 0)
+            // ->groupBy('asset_code')
+            // ->get();            
 
             $items = FixedAssetBatchItem::with([
-
+                'batch',
+                'depreciations',
             ])
-            ->when(request()->get('product_id') > 0, function($query){
-                return $query->where('final_asset_id', request()->get('product_id'));
-            })
-            ->when(request()->get('asset_code') > 0, function($query){
-                return $query->where('asset_code', 'LIKE', '%'.request()->get('asset_code').'%');
-            })
+            // ->when(request()->get('product_id') > 0, function($query){
+            //     return $query->where('final_asset_id', request()->get('product_id'));
+            // })
+            // ->when(request()->get('asset_code') > 0, function($query){
+            //     return $query->where('asset_code', 'LIKE', '%'.request()->get('asset_code').'%');
+            // })
             ->where('is_disposed', 0)
             ->get();
 
@@ -95,10 +99,11 @@ class FixedAssetDisposalController extends Controller
                 'product_id' => request()->get('product_id'),
                 'currency_id' => request()->get('currency_id'),
                 'asset_code' => request()->get('asset_code'),
-                'finalAssets' => $finalAssets,
+                //'finalAssets' => $finalAssets,
                 'items' => $items,
             ];
 
+            return view('accounting.backend.pages.fixedAssets.fixedAssetDisposal.demo', $data);
             return view('accounting.backend.pages.fixedAssets.fixedAssetDisposal.items', $data);
         }
     }

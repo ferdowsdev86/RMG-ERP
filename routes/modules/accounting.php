@@ -137,6 +137,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('item-disposal', 'Myaccounting\FixedAssets\DisposalController@itemDisposals');
     Route::post('item-disposal', 'Myaccounting\FixedAssets\DisposalController@itemDisposalStore');
     Route::post('item-disposal/journal', 'Myaccounting\FixedAssets\DisposalController@itemDisposalJournal');
+    Route::post('item-disposal/journal', 'Myaccounting\FixedAssets\DisposalController@itemDisposalJournal');
     Route::get('disposed-items', 'Myaccounting\FixedAssets\DisposalController@disposedItems');
     //disposal
 

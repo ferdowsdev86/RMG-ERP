@@ -243,6 +243,40 @@
                 </div>
             </div>
         </div>
+
+        <div v-if="disposalModal" class="modal fade show" id="disposal-modal-preview"  aria-modal="true" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="right_modal_navbar" style="display: block; background: rgba(0, 0, 0, 0.5)">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="exampleModalLabel">Dispose/Sell Item</h5>
+                        <button type="button" @click="disposalModal = false" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row" v-if="disposalModalLoader"></div>
+                        <div class="row mb-2">
+                            <label class="col-lg-6 font-weight-bold">Asset Code</label>
+                            <div class="col-lg-6 text-right" v-html="disposeFields.asset_code"></div>
+                        </div>
+                        <div class="row mb-2">
+                            <label class="col-lg-6 font-weight-bold">Asset Value</label>
+                            <div class="col-lg-6 text-right" v-html="disposeFields.asset_value"></div>
+                        </div>
+                        <div class="row mb-2" v-if="this.disposal_type == 'sold'">
+                            <label class="col-lg-6 font-weight-bold">Sell Amount</label>
+                            <div class="col-lg-6">
+                                <input type="number" step="0.01" class="form-control text-right" v-model="disposeFields.disposal_amount">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" @click="dispose_item" class="btn btn-primary">Submit</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
     </div>
 </template>
 <script>
@@ -261,8 +295,19 @@ export default {
             btnLoader: false,
             modalType:'Add',
             modalTitle:'',
+            disposalModal: false,
+            disposalModalLoader: false,
             selectedOrderID:'',
             fields: {sizes:[],bulk_consumption:''},
+            disposeFields:{
+                disposal_amount:0,
+                disposal_item_id:"",
+                disposed_type:"",
+                asset_value:0,
+                asset_code:"",
+                ditem:"",
+                dindex:""
+            },
             dataUrl: "/accounting/asset-data",
             columns: [
                 {
@@ -452,7 +497,16 @@ export default {
 
     },
     methods: {
-
+        async dispose_item(){
+            await axios
+                .post(`/accounting/dispose-item`, this.disposeFields)
+                .then((rsp) => {
+                    console.log(rsp);
+                    this.disposalModal = false;
+                    this.disposalModalLoader = false;    
+                    this.getDepreciationData(this.disposeFields.ditem,this.disposeFields.dindex,this.disposeFields.disposed_type);                   
+                });
+        },
         async fetchUnits()
         {
             this.units = [];
@@ -507,7 +561,16 @@ export default {
         {
             this.disposal_type = type;
             this.item_index = index;
-            this.item_data = item;
+            this.item_data = item;            
+            this.disposalModal = true;
+            this.disposalModalLoader = true;
+
+            this.disposeFields.disposal_item_id = item.id;
+            this.disposeFields.disposed_type = type;
+            this.disposeFields.asset_value = item.asset_value;
+            this.disposeFields.asset_code = item.asset_code;
+            this.disposeFields.ditem = item;
+            this.disposeFields.dindex = index;
         },
         numberFormat(value)
         {

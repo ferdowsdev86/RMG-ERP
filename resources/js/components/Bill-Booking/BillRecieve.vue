@@ -473,7 +473,7 @@
                                                             placeholder="Select Please..."></v-select>
                                                     <label for="supplier_id">Supplier</label>
                                                 </div>
-                                                <a @click="custom_supplier = true;fields.supplier_id = null;" class="text-success" style="position:absolute;right:20px;top:-7px;">Others</a>
+                                                <!-- <a @click="custom_supplier = true;fields.supplier_id = null;" class="text-success" style="position:absolute;right:20px;top:-7px;">Others</a> -->
                                             </div>
                                         </template>
                                     </template>

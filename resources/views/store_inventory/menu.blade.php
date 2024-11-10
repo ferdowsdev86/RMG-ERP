@@ -174,7 +174,7 @@
                 @if($user->can('Manage Store Issue'))
                 <li class="@if($segment3 == 'store-issue-pending') active @endif"><a href="{{ url('store_inventory/store-issue-pending') }}"><i class="las la-folder-plus"></i>Pending</a></li>
                 @endif
-                @if($user->can('Store Inventory Relaxation'))
+                @if($user->can('Manage Store Issue'))
                 <li class="@if($segment2 == 'requisition' && $segment3 == 'relaxation') active @endif"><a
                         href="{{ url('store_inventory/requisition/relaxation') }}"><i class="las la-list-ol"></i> Relaxation</a></li>
                 @endif

@@ -135,7 +135,7 @@ class EmployeeLedgerController extends BaseController
             $units = $units->orderBy('unit.hr_unit_short_name', 'asc')
                 ->groupBy('iou.hr_unit_id')
                 ->get();
-            return $employee_id;
+            //return $employee_id;
 
             $data_arr = [];
             foreach($units as $unit){

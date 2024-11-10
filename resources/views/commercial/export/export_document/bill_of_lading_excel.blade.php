@@ -263,7 +263,7 @@
             <td colspan="4" rowspan="1"
                 style=" font-size:11px;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:left;height:100px;">
                 <p>{{$export['export']->warehouse_address? $export['export']->warehouse_address
-                    :$export['export']->cnt_name}}</p>
+                    : Str::upper($export['export']->cnt_name) }}</p>
                 <p>C/NO:</p>
                 <p>MADE IN BANGLADESH</p>
             </td>
@@ -273,18 +273,12 @@
             <td colspan="5" rowspan="1"
                 style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:left;">
                 @if ($export['export']->buyer_id == 49)
-                    @foreach ($export['export']->fabric_description as $fd_key => $fd)
-                        <p>
-                            @if(isset($export['export']->garment_description[$fd_key]))
-                                {{ $export['export']->garment_description[$fd_key] }} - {{ $fd }}
-                            @else
-                                {{ 'Fabric Only: '.$fd }}
-                            @endif
-                        </p>
+                    @foreach ($export['export']->description as $fd_key => $fd)
+                        <p>{{ Str::upper($fd) }}</p>
                     @endforeach
                 @else
                     @foreach ($export['export']->garment_description as $gd)
-                        <p>{{$gd}}</p>
+                        <p>{{Str::upper($gd)}}</p>
                     @endforeach
                 @endif
             </td>

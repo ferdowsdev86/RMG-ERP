@@ -4,27 +4,36 @@ namespace App\Http\Controllers\BillTracking;
 
 use DB;
 use App\User;
+use Carbon\Carbon;
 use App\Models\Hr\Unit;
 use Illuminate\Http\Request;
-use App\Services\Finance\FinanceService;
+use App\Models\Merch\Supplier;
+use App\Models\PmsModels\Suppliers;
+use App\Models\Transport\TrVehicle;
 use App\Http\Controllers\Controller;
+use App\Models\Transport\TrBillType;
+use App\Models\Transport\TrSupplier;
+use Rap2hpoutre\FastExcel\FastExcel;
+use App\Models\Merch\MrSampleCourier;
 use Illuminate\Support\Facades\Cache;
 use App\Models\Merch\MrCommonApproval;
-use App\Models\Merch\MrSampleCourier;
 use App\Models\PmsModels\HrDepartment;
 use App\Models\BillTracking\BillReceive;
 use App\Models\PmsModels\Accounts\Entry;
+use App\Services\Finance\FinanceService;
+use App\Models\Commercial\Setup\CnfAgent;
 use App\Models\BillTracking\GRIRPassModel;
 use App\Models\BillTracking\accountJournal;
 use App\Models\BillTracking\Setup\BillType;
 use App\Models\Commercial\BTBChildInsurance;
 use App\Models\BillTracking\BillReceiveHistory;
 use App\Models\BillTracking\Setup\TransportName;
+use App\Models\Commercial\Setup\ExportForwarder;
+use App\Models\Commercial\Setup\ShippingCompany;
 use App\Services\BillTracking\BillTrackingService;
+use App\Models\Commercial\Setup\InsuranceCompanyName;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Notifications\BillReceive\BillSubmissionNotification;
-use Carbon\Carbon;
-use Rap2hpoutre\FastExcel\FastExcel;
 
 class BillAuditController extends Controller
 {
@@ -38,15 +47,38 @@ class BillAuditController extends Controller
         ini_set('zlib.output_compression', 1);
         ini_set('max_execution_time', 1000);
     }
+    protected const SUPPLIER_TYPE = [
+        1 => 'App\Models\Merch\Supplier',
+        2 => 'App\Models\Transport\TrSupplier',
+        3 => 'App\Models\Commercial\Setup\ShippingCompany',
+        4 => 'App\Models\Commercial\Setup\ExportForwarder',
+        5 => 'App\Models\Commercial\Setup\InsuranceCompanyName',
+        // 6 => 'App\Models\Transport\TrVehicle',
+        6 => 'App\Models\PmsModels\Suppliers',
+        7 => 'App\Models\Commercial\Setup\CnfAgent',
+    ];
     public function index()
     {
         $data['billType'] = BillType::select('id', 'bill_type', 'supplier_type','coa_id','section_type')->get();
         $data['units'] = Unit::get();
         $data['departments'] = HrDepartment::get();
+        $data['transport_bill_types'] = TrBillType::select('id','name','ledger_type')->get();
         $data['users'] = User::selectRaw("id,CONCAT(name,' | ',associate_id) as name")->get();
         $data['audit_admin'] = auth()->user()->canany(['Cost and Freight Bill Audit Head','Bill Approval Audit Head']) ?? false;
         $data['audit_user'] = auth()->user()->canany(['Cost and Freight Bill Audit','Bill Approval Audit']) ?? false;
         $data['audit_users'] = User::permission(['Cost and Freight Bill Audit','Bill Approval Audit','Cost and Freight Bill Audit Head','Bill Approval Audit Head'])->get();
+        $merchant_supplier = Supplier::select("sup_id as id","sup_name as name",DB::raw("'1' as st"),DB::raw("CONCAT_WS('_',sup_id,1) as sup_group"))->addSelect(DB::raw("'App\\\\Models\\\\Merch\\\\Supplier' as subject_type"))->where('status',1)->get()->toArray();
+        $transport_suppliers = TrSupplier::where('status',1)->selectRaw("id,name,'App\\\\Models\\\\Transport\\\\TrSupplier' as subject_type,'2' as st,CONCAT_WS('_',id,2) as sup_group")->get()->toArray();
+        $shipping_supplier = ShippingCompany::select('id', 'ship_company_name as name',DB::raw("'3' as st"),DB::raw("CONCAT_WS('_',id,3) as sup_group"))->addSelect(DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\ShippingCompany' as subject_type"))->get()->toArray();
+        $export_forwarder = ExportForwarder::select('id', 'name',DB::raw("'4' as st"),DB::raw("CONCAT_WS('_',id,4) as sup_group"), DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\ExportForwarder' as subject_type"))->get()->toArray();
+        $insurance_companies = InsuranceCompanyName::select('id', 'company_name as name',DB::raw("'5' as st"),DB::raw("CONCAT_WS('_',id,5) as sup_group"), DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\InsuranceCompanyName' as subject_type"))->get()->toArray();
+        $pms_supplier = Suppliers::select('id', 'name',DB::raw("'6' as st"),DB::raw("CONCAT_WS('_',id,6) as sup_group"), DB::raw("'App\\\\Models\\\\PmsModels\\\\Suppliers' as subject_type"))->get()->toArray();
+        $cnf_agents = CnfAgent::select('id', 'agent_name as name',DB::raw("'7' as st"),DB::raw("CONCAT_WS('_',id,7) as sup_group"), DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\CnfAgent' as subject_type"))->get()->toArray();
+        $suppliers = array_merge($merchant_supplier,$shipping_supplier,$export_forwarder,$transport_suppliers,$insurance_companies,$pms_supplier,$cnf_agents);
+
+        $data['supplier'] = $suppliers;
+        $data['insurance_companies'] = InsuranceCompanyName::select('id','company_name')->get();
+        $data['vehicles'] = TrVehicle::select('id','vehicle_no')->get();
         return view('bill-tracking.bill_audit',compact('data'));
     }
 
@@ -92,7 +124,9 @@ class BillAuditController extends Controller
             });
         })
         ->when(isset($request->from_date) && !empty($request->from_date) && isset($request->to_date) && !empty($request->to_date),function($q) use ($request){
-                $q->whereBetween('created_at',[$request->from_date.' 00:00:01',$request->to_date.' 23:59:59']);
+                $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
+                    $u->whereBetween('bill_of_date',[$request->from_date,$request->to_date]);
+                });
         })
         ->when(isset($request->bill_type_id) && !empty($request->bill_type_id),function($q) use ($request){
             $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
@@ -114,6 +148,33 @@ class BillAuditController extends Controller
                 $u->where('author_id',$request->user_id);
             });
         })
+        ->when(isset($request->transport_bill_type) && !empty($request->transport_bill_type),function($q) use ($request){
+            $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
+                $u->where('transport_bill_type',$request->transport_bill_type);
+            });
+        })
+        ->when(isset($request->vehicle_id) && !empty($request->vehicle_id),function($q) use ($request){
+            $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
+                $u->where([['supplier_id',$request->vehicle_id],['supplier_type','App\Models\Transport\TrVehicle']]);
+            });
+        })
+        ->when(isset($request->tr_supplier_id) && !empty($request->tr_supplier_id),function($q) use ($request){
+            $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
+                $u->where([['supplier_id',$request->tr_supplier_id],['supplier_type','App\Models\Transport\TrSupplier']]);
+            });
+        })
+        ->when(isset($request->insurance_company_id) && !empty($request->insurance_company_id),function($q) use ($request){
+            $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
+                $u->where([['supplier_id',$request->insurance_company_id],['supplier_type','App\Models\Commercial\Setup\InsuranceCompanyName']]);
+            });
+        })
+        ->when(isset($request->other_supplier_id) && !empty($request->other_supplier_id),function($q) use ($request){
+            $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
+                $supplier_explode = explode('_',$request->other_supplier_id);
+                $u->where([['supplier_id',$supplier_explode[0]],['supplier_type',self::SUPPLIER_TYPE[$supplier_explode[1]]]]);
+            });
+        })
+
         ->when(isset($request->causer_id) && !empty($request->causer_id),function($q) use ($request){
             $q->where('causer_id',$request->causer_id);
         })
@@ -131,27 +192,11 @@ class BillAuditController extends Controller
                 $q->orderByDesc('id');
             });
         // }
-            // return $query->get();
-            if ($request->has('type') && $request->type == 'excel') {
-                $exportedFilePath = (new FastExcel($query->get()))->export('audit-list.xlsx', function($row) {
-                    return [
-                        'Unit' => $row->subject->unit->hr_unit_short_name,
-                        'Department' => $row->subject->department->hr_department_name,
-                        'Bill Type' => $row->subject->bill->bill_type ?? '',
-                        'Invoice No' => $row->subject->invoice_no,
-                        'Amount' => $row->subject->amount,
-                        'Bill Sent By & Date' => $row->subject->author->name . ', ' . $row->subject->author->associate_id . ', ' . Carbon::parse($row->subject->bill_of_date)->format('d-M-y'),
-                        'Approved By & Date' => isset($row->creator->name) ? $row->creator->name . ', ' . $row->creator->associate_id . ', ' . Carbon::parse($row->created_at)->format('d-M-y') : '',
-                        'Audited By & Date' => isset($row->approver->name) ? $row->approver->name . ', ' . $row->approver->associate_id . ', ' . Carbon::parse($row->updated_at)->format('d-M-y') : '',
-                    ];
-                });
-            
-                $explodedPath = explode('/', $exportedFilePath);
-                $fileName = $explodedPath[count($explodedPath) - 1];
-            
-                return response()->json(['download' => config('app.url') . '/' . $fileName]);
-            }
-            
+        if(isset($request->excel) && $request->excel == 'download')
+        {
+            $data = $query->get();
+            return $this->excelDownload($data);
+        }
 
         if ($request->per_page == 'All' && $query->count() > 0) {
             $per_page = $query->count();
@@ -165,6 +210,53 @@ class BillAuditController extends Controller
         return new QueryBuilderBaseDataTableCollection($query);
     }
 
+    private function excelDownload($data)
+    {
+        $filename = storage_path('audit-list.xlsx');
+       (new FastExcel($data))->export($filename,function($row){
+
+            return [
+                'Unit' => optional($row->subject->unit)->hr_unit_short_name,
+                'Bill Type' => optional($row->subject->bill)->bill_type.(isset($row->subject->tr_bill_type) ? ' ('.$row->subject->tr_bill_type->name.')' : '') ?? '',
+                'Beneficiary' => $row->subject->supplier_name ? $row->subject->supplier_name : ($row->subject->supplier_id ? $this->subject_data($row) : ''),
+                'Invoice No' => $row->subject->invoice_no,
+                'Invoice Date' => $row->subject->bill_of_date,
+                'Currency' => optional($row->subject->currencyData)->currency_name,
+                'Amount' => $row->subject->amount,
+                'Submitted By' => $row->subject->author->name,
+                'Department' => $row->subject->department->hr_department_name,
+                'Status' => $row->status == 1 ? 'Approved' : ($row->status == 2 ? 'Rejected' : 'Pending'),
+                'Approved By' => $row->creator->name,
+                'Approved Date' => Carbon::parse($row->created_at)->format('d-M-y'),
+                'Audited By' => isset($row->approver->name) ? $row->approver->name : '',
+                'Audited Date' => isset($row->approver->name) ? Carbon::parse($row->updated_at)->format('Y-m-d') : '',
+            ];
+        });
+        return response()->download($filename)->deleteFileAfterSend(true);
+    }
+
+    private function subject_data($value)
+    {
+        $name = '';
+        if(str_replace('\\', '-', $value->subject->supplier_type) == 'App-Models-Merch-Supplier'){
+            $name = $value->subject->supplier->sup_name;
+        }elseif(str_replace('\\', '-', $value->subject->supplier_type) == 'App-Models-Transport-TrVehicle'){
+            $name = $value->subject->supplier->vehicle_no;
+        }elseif(str_replace('\\', '-', $value->subject->supplier_type) == 'App-Models-Transport-TrSupplier'){
+            $name = $value->subject->supplier->name;
+        }elseif(str_replace('\\', '-', $value->subject->supplier_type) == 'App-Models-Commercial-Setup-ShippingCompany'){
+            $name = $value->subject->supplier->ship_company_name;
+        }elseif(str_replace('\\', '-', $value->subject->supplier_type) == 'App-Models-Commercial-Setup-ExportForwarder'){
+            $name = $value->subject->supplier->name;
+        }elseif(str_replace('\\', '-', $value->subject->supplier_type) == 'App-Models-Commercial-Setup-InsuranceCompanyName'){
+            $name = $value->subject->supplier->company_name;
+        }elseif(str_replace('\\', '-', $value->subject->supplier_type) == 'App-Models-Commercial-Setup-CnfAgent'){
+            $name = $value->subject->supplier->agent_name;
+        }else{
+            $name = $value->subject->supplier->name;
+        }
+        return $name;
+    }
 
     public function billRecieve(Request $request, $id)
     {
@@ -363,7 +455,7 @@ class BillAuditController extends Controller
                                             'type' => 'courier-bill-payable',
                                             'source' => $courir->payable_account_id,
                                         ]);
-                        
+
                                         $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'COURIER BILL', $item_data, 135, 0, 0, 0, '', $json_data);
                                     } else {
                                         $journal = $this->billTrackingService->payable_create_journal($billReceive);
@@ -373,7 +465,7 @@ class BillAuditController extends Controller
                                             $data['message'] = $journal['message'];
                                             DB::rollback();
                                             return response()->json($data);
-                                        }    
+                                        }
                                     }
                                 }
                             }

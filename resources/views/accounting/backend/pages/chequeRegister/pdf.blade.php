@@ -123,7 +123,7 @@
                 <td style="text-align:center;">{{$cheque->cheque_no}}</td>
                 <td style="text-align:center;text-transform:uppercase;"> {{$cheque->issue_date}} </td>
                 <td style="">{{$cheque->benificiary}}</td>
-                <td style="">{{$cheque->narration}}</td>
+                <td  style="width: 200px; white-space: pre-wrap;">{{wordwrap($cheque->narration, 40, "\n", true)}}</td>
                 <td style="text-align:center;">{{$cheque->cheque_type}}</td>
                 <td style="text-align:right;">{{number_format($cheque->tax,2,'.',',')}}</td>
                 <td style="text-align:right;">{{number_format($cheque->vat,2,'.',',')}}</td>

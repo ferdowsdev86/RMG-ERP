@@ -3,7 +3,7 @@
         <div class="panel panel-info">
             <div class="panel-body">
                 <div class="row">
-                    <div class="col-sm-12 col-md-10">
+                    <div class="col-sm-12 col-md-4">
                         <div class="btn-group" role="group">
                             <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                 {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
@@ -13,6 +13,23 @@
                             </div>
                         </div>
                         <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm ml-2"> <i class="la la-refresh"></i> Refresh </a>
+                    </div>
+                    <div class="col-sm-12 col-md-6">
+                        <div class="d-flex gap-3 flex-wrap">
+                            <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
+                                <input type="checkbox" class="custom-control-input bg-success me-1" id="customCheck-1" v-model="search_fields.fabric">
+                                <label class="custom-control-label" for="customCheck-1">Fabric</label>
+                            </div>
+                            <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
+                                <input type="checkbox" class="custom-control-input bg-info me-1" id="customCheck-2" v-model="search_fields.accessories">
+                                <label class="custom-control-label" for="customCheck-2">Accessories</label>
+                            </div>
+                            <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
+                                <input type="checkbox" class="custom-control-input bg-warning me-1" id="customCheck-3" v-model="search_fields.pending_audit">
+                                <label class="custom-control-label" for="customCheck-3">Pending Audit</label>
+                            </div>
+                            <a href="javascript:void(0)" class="btn btn-primary btn-sm ml-2" @click="searchPI"> <i class="las la-search"></i> Search </a>
+                        </div>
                     </div>
 
                     <div class="col-sm-12 col-md-2">
@@ -371,6 +388,14 @@ export default {
             fields: {
                 name: "",
                 symbol: "",
+                fabric: false,
+                accessories: false,
+                pending_audit: false,
+            },
+            search_fields: {
+                fabric: false,
+                accessories: false,
+                pending_audit: false,
             },
             fieldsEdit: {
                 name: "",
@@ -564,12 +589,21 @@ export default {
         "options.filter.buyer_id": function () {
             this.getListData();
         },
+        "search_fields.fabric": function () {
+            this.search_fields.accessories = !this.search_fields.fabric;
+        },
+        "search_fields.accessories": function () {
+            this.search_fields.fabric = !this.search_fields.accessories;          
+        }
     },
 
     computed: {
 
     },
     methods: {
+        async searchPI() {
+            this.getListData();
+        },
         async auditApprove(pi) {
             if (confirm(`Are you sure you want to approve PI ${pi.pi_no}?`)) {
                 http.patch(`/commercial/import/pi/audit/${pi.id}/approve`).then(res => {
@@ -616,7 +650,7 @@ export default {
             this.options.meta = {};
             this.options.links = {};
             await axios
-                .get(url ?? this.dataUrl, { params: Object.assign(this.options.request, this.options.filter) })
+                .get(url ?? this.dataUrl, { params: Object.assign(this.options.request, this.options.filter, this.search_fields) })
                 .then((res) => {
                     this.options.responseData = res.data.data;
                     this.options.links = res.data.links;

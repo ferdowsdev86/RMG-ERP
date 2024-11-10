@@ -98,8 +98,8 @@
                                         <tbody>
                                             <loader v-if="options.loader" :columns="options.columns" />
                                             <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index" :style="parseInt(row.lc_type_id) == 4 ? 'background:#ffe3b0;' : ''">
-                                                <td v-if="attributes.department_approve || attributes.management_approve" :key="row_index+'_checkbox'" class="text-center">
-                                                    <div class="custom-control custom-checkbox">
+                                                <td v-if="attributes.department_approve" :key="row_index+'_checkbox'" class="text-center">
+                                                    <div class="custom-control custom-checkbox" v-if="parseInt(row.status) == 1">
                                                         <input type="checkbox" class="custom-control-input" :id="`select_all_${row.id}`" @change="select_single_item()" v-model="approvalData.ids" :value="row.id">
                                                         <label class="custom-control-label" :for="`select_all_${row.id}`"></label>
                                                     </div>
@@ -111,14 +111,13 @@
                                                     <template v-else-if="column.type === 'text'">
                                                         <template v-if="column.key === 'status'">
                                                             <template v-if="attributes.department_approve">
-                                                                <span class="badge badge-warning" v-if="parseInt(row.status) === 2">Pending</span>
-                                                                <span class="badge badge-success" v-else-if="parseInt(row.status) === 4">Approved</span>
-                                                                <span class="badge badge-danger" v-else-if="parseInt(row.status) === 5">Rejected</span>
-                                                                <span class="badge badge-success" v-else-if="parseInt(row.status) === 6">Complete</span>
-                                                                <span class="badge badge-warining" v-else-if="parseInt(row.status) === 0">Pending</span>
-                                                                <span class="badge badge-warining" v-else-if="parseInt(row.status) === 1">Pending</span>
+                                                                <span class="badge badge-warning" v-if="parseInt(row.status) === 0">Pending</span>
+                                                                <span class="badge badge-warning" v-else-if="parseInt(row.status) === 1">Sent To Approve</span>
+                                                                <span class="badge badge-success" v-else-if="parseInt(row.status) === 2">Approved</span>
+                                                                <span class="badge badge-danger" v-else-if="parseInt(row.status) === 3">Rejected</span>
+                                                                <span class="badge badge-success" v-else-if="parseInt(row.status) === 4">Complete</span>
                                                             </template>
-                                                            <template v-else-if="attributes.management_approve">
+                                                            <!-- <template v-else-if="attributes.management_approve">
                                                                 <span class="badge badge-warning" v-if="parseInt(row.status) === 0">Pending</span>
                                                                 <span class="badge badge-warning" v-else-if="parseInt(row.status) === 1">Pending</span>
                                                                 <span class="badge badge-success" v-else-if="parseInt(row.status) === 2">Approved</span>
@@ -126,15 +125,13 @@
                                                                 <span class="badge badge-success" v-else-if="parseInt(row.status) === 4">Management Approved</span>
                                                                 <span class="badge badge-danger" v-else-if="parseInt(row.status) === 5">Management Rejected</span>
                                                                 <span class="badge badge-success" v-else-if="parseInt(row.status) === 6">Complete</span>
-                                                            </template>
+                                                            </template> -->
                                                             <template v-else>
                                                                 <span class="badge badge-warning" v-if="parseInt(row.status) === 0">Pending</span>
-                                                                <span class="badge badge-primary" v-else-if="parseInt(row.status) === 1">Sent To Finance</span>
-                                                                <span class="badge badge-success" v-else-if="parseInt(row.status) === 2">Finance approved & sent to management</span>
-                                                                <span class="badge badge-danger" v-else-if="parseInt(row.status) === 3">Finance Rejected</span>
-                                                                <span class="badge badge-success" v-else-if="parseInt(row.status) === 4">Management Approved</span>
-                                                                <span class="badge badge-danger" v-else-if="parseInt(row.status) === 5">Management Rejected</span>
-                                                                <span class="badge badge-success" v-else-if="parseInt(row.status) === 6">Complete</span>
+                                                                <span class="badge badge-primary" v-else-if="parseInt(row.status) === 1">Sent To Approve</span>
+                                                                <span class="badge badge-success" v-else-if="parseInt(row.status) === 2">Approved</span>
+                                                                <span class="badge badge-danger" v-else-if="parseInt(row.status) === 3">Rejected</span>
+                                                                <span class="badge badge-success" v-else-if="parseInt(row.status) === 4">Complete</span>
                                                             </template>
 
                                                         </template>
@@ -162,7 +159,7 @@
                                                                 <a type="button" v-if="parseInt(row.status) === 0" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                     @click="sendToApprove(row)"><i class="ace-icon fa fa-check-circle text-success bigger-120"></i> <span class="text-black">Send To Approve</span>
                                                                 </a>
-                                                                <a type="button" v-if="parseInt(row.status) === 4 && parseInt(row.status) !== 6" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                <a type="button" v-if="parseInt(row.status) === 2 && parseInt(row.status) !== 4" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                     @click="withDrawCash(row)"><i class="ace-icon fa fa-check-circle text-success bigger-120"></i> <span class="text-black">Withdraw Cash</span>
                                                                 </a>
                                                             </div>
@@ -623,7 +620,7 @@ export default {
             this.approvalData.ids = [];
             if(this.selectAll && this.options.responseData.length > 0)
             {
-                this.approvalData.ids = this.options.responseData.map(item => item.id);
+                this.approvalData.ids = this.options.responseData.filter(item => parseInt(item.status) == 1).map(item => item.id);
             }
         },
         select_single_item()

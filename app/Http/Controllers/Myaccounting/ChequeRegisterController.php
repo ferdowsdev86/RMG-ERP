@@ -66,6 +66,9 @@ class ChequeRegisterController extends Controller
         $query = ChequeRegister::with([
             'bankAccount.unit','subject','cheque_book_page','creator'
         ])
+        ->when(auth()->user()->canany(['Cheque Approve']) && !auth()->user()->hasRole('Super Admin'),function($q){
+            $q->where('approval_status',0);
+        })
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->where('cheque_registers.name', 'like', "%{$request->search}%")
@@ -434,7 +437,7 @@ class ChequeRegisterController extends Controller
     public function approvalStatusUpdate(Request $request)
     {
         $data['status'] = 'error';
-        $result = ChequeRegister::whereIn('id',$request->ids)->update(['approval_status' => $request->status,'approved_by' => auth()->user()->id,'approved_date' => date('Y-m-d')]);
+        $result = ChequeRegister::whereIn('id',$request->ids)->update(['approval_status' => $request->status,'approved_by' => auth()->user()->id,'approved_date' => date('Y-m-d'),'approver_remarks'=>$request->comment]);
         if($result)
         {
             $data['status'] = 'success';

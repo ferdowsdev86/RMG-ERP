@@ -2,7 +2,7 @@
 @section('title', 'Approval')
 @section('main-content')
 @push('css')
-  
+
   <style>
     .avatar-130 {
       border-radius: 10% !important;
@@ -23,29 +23,29 @@
     .title-box { margin-bottom: 30px;}
   </style>
 @endpush
-  @php 
-    $user = auth()->user(); 
+  @php
+    $user = auth()->user();
     $flag = 0;
   @endphp
   <div class="row">
-      
+
       <div class="col-12">
         <div id="breadcrumbs" class="breadcrumbs ace-save-state">
             <ul class="breadcrumb">
                 <li>
                     <a href="/"><i class="ace-icon fa fa-home home-icon"></i>Merchandising</a>
                 </li>
-                
+
                 <li class="active">Approval</li>
             </ul>
         </div>
         <div class="iq-card1 iq-card-block iq-card-stretch iq-card-height">
             <div class="iq-card1-body pb-0">
-               <div class="row"> 
-                    
+               <div class="row">
+
                     <div class="col-lg-12">
                      <div class="iq-card1">
-                        
+
                         <div class="iq-card-body p-0">
                           <div class="hr-section">
                             <section id="features">
@@ -73,6 +73,20 @@
                                         </a>
                                       </div>
                                       @endforeach
+                                      <div class="col-md-3">
+                                        <a class="approval" href="{{ url('accounting/cheque-register') }}" data-count="{{ $data->count??0 }}">
+                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="1s">
+                                              <div class="feature-i iq-bg-success">
+                                                <i class="las la-external-link-alt"></i>
+                                              </div>
+                                              <div class="feature-icon">
+
+                                                  <h5 data-toggle="tooltip" data-placement="top" title="" data-original-title="Cheque Register">Cheque Register</h5>
+                                                  <span class="text-xs text-gray-600">Pending: {{ $chequeRegister }}</span>
+                                              </div>
+                                          </div>
+                                        </a>
+                                      </div>
                                   </div>
                                   @if(count($getData) == 0)
                                   <div class="row">
@@ -82,7 +96,7 @@
                                             <div class="row justify-content-center">
                                               <div class="col-sm-8 text-center">
                                                 <div class="iq-comingsoon-info">
-                                                  <a class="btn filter" style="font-size: 50px; color: rgb(2, 117, 129);"><i class="fa fa-exclamation-circle"></i></a> 
+                                                  <a class="btn filter" style="font-size: 50px; color: rgb(2, 117, 129);"><i class="fa fa-exclamation-circle"></i></a>
                                                   <h2 class="mb-4">No Approval Process Found!</h2>
                                                 </div>
                                               </div>
@@ -90,8 +104,8 @@
                                           </div>
                                       </div>
                                     </div>
-                                  </div>  
-                                  @endif  
+                                  </div>
+                                  @endif
                                 </div>
                             </section>
                           </div>

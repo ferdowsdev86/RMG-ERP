@@ -31,6 +31,10 @@ class ChequeRegister extends Model
     {
         return $this->belongsTo(Entry::class);
     }
+    public function cash_requisition()
+    {
+        return $this->belongsTo(CashRequisition::class,'cr_id','id');
+    }
 
     public function supplierLedger()
     {

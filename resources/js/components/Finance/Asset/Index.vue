@@ -113,6 +113,8 @@
                                                         <th>SL</th>
                                                         <th>Batch Item Code</th>
                                                         <th>Asset Value (BDT)</th>
+                                                        <th>Depreciate Value (BDT)</th>
+                                                        <th>Written Down Value (BDT)</th>
                                                         <th>Disposal Type</th>
                                                         <th>Gain Loss</th>
                                                         <th>Action</th>
@@ -122,7 +124,9 @@
                                                     <tr v-for="(item,i) in batchDetails.items" :key="i">
                                                         <td class="text-center">{{ i+1 }}</td>
                                                         <td class="text-center">{{ item.asset_code }}</td>
-                                                        <td class="text-right">{{ item.asset_value }}</td>
+                                                        <td class="text-right">{{ numberFormat(item.asset_value) }}</td>
+                                                        <td class="text-right">{{ numberFormat(item.item_depreciations_total_amount) }}</td>
+                                                        <td class="text-right">{{ numberFormat(item.current_value) }}</td>
                                                         <td class="text-center">
                                                             <span v-if="item.disposal_type == 'pending'" class="badge badge-warning">Pending</span>
                                                             <span v-else-if="item.disposal_type == 'disposed'" class="badge badge-danger">Disposed</span>
@@ -137,8 +141,95 @@
                                                                 <button type="button" class="btn btn-outline-danger btn-sm mr-3" @click="getDepreciationData(item,i,'disposed')">Dispose</button>
                                                                 <button type="button" class="btn btn-outline-success btn-sm" @click="getDepreciationData(item,i,'sold')">Sell</button>
                                                             </template>
-
+                                                            <button type="button" class="btn btn-outline-primary btn-sm" @click="getDepreciationList(item)">Depreciations</button>
                                                         </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div id="right_modal_item" v-if="depcreciateModal" role="dialog" aria-labelledby="right_modal_item"
+            class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5);">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 100% !important;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="col-md-5 d-flex p-0">
+                            <a class="view prev_btn-job" @click="depcreciateModal = false" data-toggle="tooltip"
+                                data-dismiss="modal" data-placement="top" title=""
+                                data-original-title="Freight Certificate">
+                                <i class="las la-chevron-left"></i>
+                            </a>
+                            <h5 class="modal-title right-modal-title capitalize" id="modal-title-right">{{ depreciateData.asset_code }} Asset Batch Item Depreciations
+                            </h5>
+                        </div>
+                        <div class="col-md-7 d-flex p-0" style="justify-content: end;">
+                            <!-- <button type="button" class="btb btn-sm btn-primary" :disabled="btnDisable" @click="updateBulkConsumption">
+                                <i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-floppy-o" aria-hidden="true"></i>
+                                Save
+                            </button> -->
+                        </div>
+                    </div>
+                    <form style="position: relative;">
+                        <div class="modal-body">
+                            <div class="modal-content-result content-result" id="body_result_section">
+                                <div class="panel">
+                                    <div class="row" v-if="depreciateLoader">
+                                        <div class="col">
+                                            <div class="panel">
+                                                <div class="panel-body pt-5">
+                                                    <div class="pageload report-section-fixed">
+                                                        <div class="animationLoading">
+                                                            <div id="container-loader">
+                                                                <div id="one"></div>
+                                                                <div id="two"></div>
+                                                                <div id="three"></div>
+                                                            </div>
+                                                            <div id="four"></div>
+                                                            <div id="five"></div>
+                                                            <div id="six"></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="panel-body p-0" v-else>
+                                        <div class="container-fluid">
+
+                                            <div class="col-md-12 table-rsponsive p-0" style="height: 500px;overflow-y: scroll;">
+                                                <table class="table table-bordered table-sm" style="width: auto;margin: 0 auto;">
+                                                <thead>
+                                                    <tr class="text-center sticky-header">
+                                                        <th>SL</th>
+                                                        <th>Depreciate Date</th>
+                                                        <th>From Date</th>
+                                                        <th>To Date</th>
+                                                        <th>Per Date Rate</th>
+                                                        <th>Total Days</th>
+                                                        <th>Depreciate Value (BDT)</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr v-for="(item,i) in depreciateData.items" :key="i">
+                                                        <td class="text-center">{{ i+1 }}</td>
+                                                        <td class="text-center">{{ item.date }}</td>
+                                                        <td class="text-center">{{ item.from }}</td>
+                                                        <td class="text-center">{{ item.to }}</td>
+                                                        <td class="text-center">{{ numberFormat(item.per_day_rate) }}</td>
+                                                        <td class="text-center">{{ item.days }}</td>
+                                                        <td class="text-right">{{ numberFormat(item.amount) }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-right" colspan="6"><b>Total</b></td>
+                                                        <td class="text-right"><b>{{ numberFormat(depreciateData.items.reduce((total,{amount}) => parseFloat(total) + parseFloat(amount||0),0)) }}</b></td>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -287,7 +378,7 @@ export default {
                     render: row => this.numberFormat(row.item_depreciations_total_amount)
                 },
                 {
-                    title: "Current Asset Value",
+                    title: "WDV",
                     type: "text",
                     key: "current_amount",
                     isVisible: true,
@@ -347,7 +438,10 @@ export default {
             batchDetails:{},
             disposal_type:'',
             item_index:'',
-            item_data:{}
+            item_data:{},
+            depreciateLoader:false,
+            depcreciateModal:false,
+            depreciateData:{}
         };
     },
     created() {
@@ -391,6 +485,20 @@ export default {
                     this.loader = false;
                     this.batchDetails = {...row,items:response.data};
                     delete this.batchDetails.actions;
+
+                });
+
+        },
+        async getDepreciationList(item)
+        {
+            this.depcreciateModal = true;
+            this.depreciateLoader = true;
+            await axios
+                .get(`/accounting/asset-depreciations/${item.id}`)
+                .then((response) => {
+                    this.depreciateLoader = false;
+                    this.depreciateData = {...item,items:response.data};
+                    // delete this.batchDetails.actions;
 
                 });
 

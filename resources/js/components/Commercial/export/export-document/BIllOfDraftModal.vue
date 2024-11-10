@@ -299,7 +299,7 @@
                         <tr valign="middle">
                           <td colspan="4" rowspan="1"
                             style=" font-size:11px;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:left;">
-                            <p>{{ item.warehouse_address ? item.warehouse_address
+                            <p style="text-transform: uppercase;">{{ item.warehouse_address ? item.warehouse_address
                               : item.cnt_name }}</p>
                             <p>C/NO:</p>
                             <p>MADE IN BANGLADESH</p>
@@ -311,20 +311,13 @@
                             <td colspan="5" rowspan="1"
                                 style="font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:left;">
                                 <template v-if="parseInt(item.buyer_id) === 49">
-                                    <span v-for="(fd, fd_key) in item.fabric_description" :key="fd_key">
-                                        <p>
-                                            <span v-if="item.garment_description[fd_key]">
-                                                {{ item.garment_description[fd_key] }} - {{ fd }}
-                                            </span>
-                                            <span v-else>
-                                                {{ 'Fabric Only: ' + fd }}
-                                            </span>
-                                        </p>
+                                    <span v-for="(fd, fd_key) in item.description" :key="fd_key">
+                                        <p style="text-transform: uppercase;">{{ fd }}</p>
                                     </span>
                                 </template>
                                 <template v-else>
                                   <span v-for="(gd, gd_key) in item.garment_description" :key="gd_key">
-                                    <p>{{ gd }}</p>
+                                    <p style="text-transform: uppercase;">{{ gd }}</p>
                                   </span>
                                 </template>
 

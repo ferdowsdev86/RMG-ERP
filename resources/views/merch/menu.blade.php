@@ -14,16 +14,22 @@
         </li>
         @if(isset(request()->query()['referrer']) && request()->query()['referrer'] == 'FCL')
         @php
-            $response = Http::get('http://10.4.10.141:8021/api/fcl-menus/');
-            $other_menus = $response->json();
+            try {
+                $response = Http::get('https://needleapi.fcltdbd.com/api/fcl-menus/');
+                $other_menus = $response->json();
+            } catch (\Exception $e) {
+                $other_menus = [];
+            }
         @endphp
-        
+        @if(count($other_menus) > 0)
         @foreach($other_menus as $otherMenu)
         @php
             $checkSegment = $otherMenu['url'];
             $otherMenu['url'] = $otherMenu['url'];
             if(strpos($checkSegment, 'erp.mbm.group') == false){
-                $otherMenu['url'] = $otherMenu['url'].'?referrer=ERP&associateID=20F025017D';
+                $otherMenu['url'] = $otherMenu['url'].'?referrer=ERP&associateID='.auth()->user()->associate_id.'&name='.auth()->user()->name;
+            }else{
+                $otherMenu['url'] = str_replace('https://erp.mbm.group', url('/'), $otherMenu['url']);
             }
         @endphp
         <li>
@@ -34,6 +40,7 @@
             @endif
         </li>
         @endforeach
+        @endif
         @else
         @if(auth()->user() != null)
         @if(auth()->user()->canany(['Manage Dashboard','Load Vs Capacity','Capacity Utilization','Style Details','Production Status','Order Details','Order & Po Details']) || $user->hasRole('Super Admin'))

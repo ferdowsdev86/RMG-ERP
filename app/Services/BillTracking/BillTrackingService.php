@@ -84,8 +84,8 @@ class BillTrackingService
             $tax_amount = $billReceive->tax_amount > 0 && $exchangeRate > 0 ? number_format($billReceive->tax_amount *  $exchangeRate,2,'.','') : $billReceive->tax_amount;
             $bill_amount =  $exchangeRate > 0 ? number_format(($billReceive->amount - ($vat_amount + $tax_amount)) *  $exchangeRate,2,'.','') : ($billReceive->amount - ($vat_amount + $tax_amount));
             $bill_rcv_credit_acc_id = $bill_rcv_credit_account = $bill_rcv_credit_acc_id2 = '';
-            $employee_name = $billReceive->submitted_by->name;
-            $employee_id = $billReceive->submitted_by->associate_id;
+            $employee_name = $billReceive->author->name;
+            $employee_id = $billReceive->author->associate_id;
             $vat_acc_id  = $default_coa['vat_payable'];
             $tax_acc_id  = $default_coa['tax_payable'];
             $iouData = [];
@@ -140,7 +140,7 @@ class BillTrackingService
                     $billAmount = $bill_amount + ($billReceive->receivable_amount ? $billReceive->receivable_amount : 0);
                     $iouAmount = collect($iou_list)->map(function($i){
                         return $i->total_amount - ($i->total_rcvd_amount ?? 0);
-                    })->sum();// - $tax_amount - $vat_amount;
+                    })->sum(); //$tax_amount - $vat_amount;
 
 
                     if(($iouAmount + $payable_amount) >= $billAmount)
@@ -610,7 +610,7 @@ class BillTrackingService
                     array_push($item_data, [
                         'cost_centre_id' => $cost_center ? $cost_center->id : null,
                         'chart_of_account_id' => $debit_acc_id,
-                        'debit' => $billReceive->payment_method == 3 || $billReceive->payment_method == 2 ? $billReceive->amount : ($billReceive->payable_amount + $billReceive->cheque_amount),
+                        'debit' => $billReceive->payment_method == 3 || $billReceive->payment_method == 2 ? $bill_amount : ($billReceive->payable_amount + $billReceive->cheque_amount),
                         'credit' => 0,
                         'narration' => $supplier['supplier_name']." ".$billReceive->bill->bill_type." bill settlement :: [Invoice No. ".$billReceive->invoice_no."]",
                         'type' => 'Bill Settlement',
@@ -676,6 +676,13 @@ class BillTrackingService
                     $debitSum = number_format(collect($item_data)->sum('debit'), 2, '.', '');
                     $creditSum = number_format(collect($item_data)->sum('credit'), 2, '.', '');
                     //dd($item_data);
+                    // if($vat_amount > 0 || $tax_amount > 0){
+                    //     $debitSum = $debitSum - $vat_amount - $tax_amount;
+                    //     $creditSum = $creditSum - $vat_amount - $tax_amount;;
+                    // }
+                    
+                    dd($debitSum.', '.$creditSum);
+
                     if ($debitSum != $creditSum) {
                         $data['status'] = false;
                         $data['message'] = 'Journal debit and credit balance mismatch, l-676';

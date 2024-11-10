@@ -269,7 +269,7 @@ class ServiceBillingAdjustmentController extends BaseController{
             $approval = MrCommonApproval::with('process_details')->findOrFail($id);
             if($approval->status == 0)
             {
-                $billReceive = BillReceive::with(['truck_no','invoice','tr_bill_type','bill','subject','submitted_by'])->findOrFail($approval->subject_id);
+                $billReceive = BillReceive::with(['truck_no','invoice','tr_bill_type','bill','subject','author'])->findOrFail($approval->subject_id);
                 $approval->update([
                     'comment' => $request->comment ?? '',
                     'status' => in_array($request->status,[9,14]) || auth()->user()->canany(['Cost and Freight Bill Settlement','Bill Approval Settlement','TT RTGS Settlement','Courier Document Finance Settlement']) ? 1 : 2,

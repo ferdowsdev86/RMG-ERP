@@ -393,16 +393,16 @@ class RollUpdateController extends Controller
                 $data[$roll->roll_no]['inv_qty'] = isset($rollOnInventories[$roll->roll_no]) ? $rollOnInventories[$roll->roll_no]->qty : 0;
                 $data[$roll->roll_no]['inv_remaining_qty'] = isset($rollOnInventories[$roll->roll_no]) ? $rollOnInventories[$roll->roll_no]->remaining_qty : 0;
                 $data[$roll->roll_no]['laysheet_remaining_qty'] = isset($rollOnInventories[$roll->roll_no]) ? $rollOnInventories[$roll->roll_no]->laysheet_remaining_qty : 0;
-                $data[$roll->roll_no]['requisition_no'] = isset($requisition) ? $requisition->requisition_no : '-';
-                $data[$roll->roll_no]['requisition_date'] = isset($requisition) ? $requisition->requisition_date : '-';
-                $data[$roll->roll_no]['requisition_type'] = isset($requisition) ? $requisition->requisition_type : '-';
-                $data[$roll->roll_no]['requisition_qty'] = isset($requisition) ? $requisition->requisition_qty : 0;
-                $data[$roll->roll_no]['requisition_by'] = isset($requisition) ? $requisition->requisition_by : '-';
-                $data[$roll->roll_no]['r_issue_qty'] = isset($requisition) ? $requisition->issue_qty : 0;
-                $data[$roll->roll_no]['issue_no'] = isset($requisition) ? $issue->issue_no : '-';
-                $data[$roll->roll_no]['issue_date'] = isset($requisition) ? $issue->issue_date : '-';
-                $data[$roll->roll_no]['i_issue_qty'] = isset($requisition) ? $issue->issue_qty : 0;
-                $data[$roll->roll_no]['issue_by'] = isset($requisition) ? $issue->issue_by : '-';
+                $data[$roll->roll_no]['requisition_no'] = isset($requisition) && isset($requisition->requisition_no) ? $requisition->requisition_no : '-';
+                $data[$roll->roll_no]['requisition_date'] = isset($requisition) && isset($requisition->requisition_date) ? $requisition->requisition_date : '-';
+                $data[$roll->roll_no]['requisition_type'] = isset($requisition) && isset($requisition->requisition_type) ? $requisition->requisition_type : '-';
+                $data[$roll->roll_no]['requisition_qty'] = isset($requisition) && isset($requisition->requisition_qty) ? $requisition->requisition_qty : 0;
+                $data[$roll->roll_no]['requisition_by'] = isset($requisition) && isset($requisition->requisition_by) ? $requisition->requisition_by : '-';
+                $data[$roll->roll_no]['r_issue_qty'] = isset($requisition) && isset($requisition->issue_qty) ? $requisition->issue_qty : 0;
+                $data[$roll->roll_no]['issue_no'] = isset($issue) && isset($issue->issue_no) ? $issue->issue_no : '-';
+                $data[$roll->roll_no]['issue_date'] = isset($issue) && isset($issue->issue_date) ? $issue->issue_date : '-';
+                $data[$roll->roll_no]['i_issue_qty'] = isset($issue) && isset($issue->issue_qty) ? $issue->issue_qty : 0;
+                $data[$roll->roll_no]['issue_by'] = isset($issue) && isset($issue->issue_by) ? $issue->issue_by : '-';
             });
             unset($rolls);
 

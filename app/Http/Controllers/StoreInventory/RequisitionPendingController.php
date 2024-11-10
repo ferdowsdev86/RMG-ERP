@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\StoreInventory;
 
 use Exception;
+use App\Models\Hr\Unit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
@@ -18,7 +19,7 @@ class RequisitionPendingController extends Controller
         $data["requisition"] = StoreInventoryRequisition::orderBy(
             "id",
             "desc"
-        )->get();
+        )->whereIn('unit_id', auth()->user()->unit_permissions())->get();
 
         $initialInventory = $this->_initialAndInventory();
 
@@ -131,7 +132,7 @@ class RequisitionPendingController extends Controller
                 ->select('r.order_id', 'd.qty', 'd.clr_id', 'd.art_id', 'r.approve_by', DB::raw("CONCAT_WS('-', r.order_id, d.clr_id, d.art_id) as oca"))
                 ->leftJoin("mbm_store_inventory.st_requisition_details as d", "d.requisition_id", "r.id")
                 // st inv order
-                ->where('r.unit_id', ['1, 2, 3'])
+                ->where('r.unit_id', auth()->user()->unit_permissions())
                 ->whereIn('r.order_id', $orders)
                 ->get()->groupBy('oca'); 
     }
@@ -143,7 +144,7 @@ class RequisitionPendingController extends Controller
                 ->leftJoin('mbm_store_inventory.st_issue_details as d', 'd.issue_id', 'i.id')
                 ->leftJoin('mr_order_entry as o', 'o.order_id', 'i.ref_order_id')
                 ->whereIn('d.order_id', $orders)
-                ->whereIn('i.unit_id', [1, 2, 3])->get()->groupBy('oc');
+                ->whereIn('i.unit_id', auth()->user()->unit_permissions())->get()->groupBy('oc');
     }
 
     private function _initialAndInventory()
@@ -172,7 +173,7 @@ class RequisitionPendingController extends Controller
             ->leftJoin('mbm_store_inventory.st_inventory as i', 'i.roll', 'f.roll_no')
             ->leftJoin('mbm_store_inventory.gate_in as g', 'g.id', 'f.gi_id')
             ->leftJoin('mr_order_entry as o', 'o.order_id', 'f.order_id')
-            ->where('f.unit_id', [1, 2, 3])
+            ->where('f.unit_id', auth()->user()->unit_permissions())
             ->orderBy('f.created_at', 'DESC')
             ->get();
     }
@@ -202,7 +203,7 @@ class RequisitionPendingController extends Controller
             }
         }
     
-        $pendingRolls = $query->whereIn('f.unit_id', [1, 2, 3])->orderBy('f.unit_id')->get();
+        $pendingRolls = $query->whereIn('f.unit_id', auth()->user()->unit_permissions())->orderBy('f.unit_id')->get();
 
         return $pendingRolls;
     }

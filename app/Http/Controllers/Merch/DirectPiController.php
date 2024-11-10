@@ -153,7 +153,7 @@ class DirectPiController extends Controller
             }
             DB::commit();
             $result['type'] = 'success';
-            $result['url'] = url('merch/direct-pi/create');
+            $result['url'] = url()->previous();
             $result['message'][] = 'Successfully Created!';
             return $result;
         } catch (\Exception $e) {

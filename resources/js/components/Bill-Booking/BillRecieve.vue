@@ -15,7 +15,7 @@
                                     </div>
                                 </div>
                                 <div class="col-md-2 pb-0" v-if="parseInt(options.filter.bill_type_id) === 1">
-                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                    <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                         <v-select v-model="options.filter.transport_bill_type" id="transport_bill_type" :options="attributes.transport_bill_types"
                                                     label="name" :reduce="(bill_type) => bill_type.id"
                                                     placeholder="Choose Bill Name..."></v-select>
@@ -1522,9 +1522,6 @@ export default {
             this.getDataLoad();
         },
         "options.filter.insurance_company_id": function () {
-            this.getDataLoad();
-        },
-        "options.filter.other_supplier_id": function () {
             this.getDataLoad();
         },
         "options.filter.unit_id": function () {

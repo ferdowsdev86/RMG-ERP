@@ -135,26 +135,29 @@ class EmployeeLedgerController extends BaseController
             $units = $units->orderBy('unit.hr_unit_short_name', 'asc')
                 ->groupBy('iou.hr_unit_id')
                 ->get();
+            //return $employee_id;
 
             $data_arr = [];
             foreach($units as $unit){
-                $edata = DB::table('pms.employee_ledgers as el')
-                ->join('pms.iou', 'iou.id', 'el.subject_id')
-                ->join('hr_unit as u', 'u.hr_unit_id', 'iou.hr_unit_id')
-                ->select(
-                    'u.hr_unit_short_name as unit', 
-                    'el.date',
-                    'el.debit',
-                    'el.credit',
-                    'el.payment_details',
-                    'el.notes',
-                    'el.payment_type'
-                )
-                ->whereBetween('el.date', [$from_date, $to_date])
-                ->where('el.employee_id', $employee_id)
-                ->where('iou.hr_unit_id', $unit->hr_unit_id)
-                ->orderBy('el.date','asc')
-                ->get();
+                // $edata = DB::table('pms.employee_ledgers as el')
+                // ->leftJoin('pms.iou', 'iou.id', 'el.subject_id')
+                // ->leftJoin('hr_unit as u', 'u.hr_unit_id', 'iou.hr_unit_id')
+                // ->select(
+                //     'u.hr_unit_short_name as unit', 
+                //     'el.date',
+                //     'el.debit',
+                //     'el.credit',
+                //     'el.payment_details',
+                //     'el.notes',
+                //     'el.payment_type'
+                // )
+                // ->whereBetween('el.date', [$from_date, $to_date])
+                // ->where('el.employee_id', $employee_id)
+                // ->where('iou.hr_unit_id', $unit->hr_unit_id)
+                // ->orderBy('el.date','asc')
+                // ->get();
+
+                $edata = DB::table('pms.employee_ledgers')->where('employee_id', $employee_id)->whereBetween('date', [$from_date, $to_date])->orderBy('date','asc')->get();
 
                 if(count($edata) > 0){
                     $data_arr[] = (object) [
@@ -164,12 +167,13 @@ class EmployeeLedgerController extends BaseController
                 }                
             }
 
+            //return $data_arr;
             $data['units'] = $data_arr;
             $data['group_ledgers'] = $data_arr2;
             $data['opening_balance'] = $opening_balance;
-            $data['ledger_data']     = $ledger_data;
-            $data['date']     = date('d-M-y',strtotime($from_date)).' To '.date('d-M-y',strtotime($to_date));
-            $data['status']          = 'success';
+            $data['ledger_data'] = $ledger_data;
+            $data['date'] = date('d-M-y',strtotime($from_date)).' To '.date('d-M-y',strtotime($to_date));
+            $data['status'] = 'success';            
 
             if($employee_id){
                 return view('accounting.backend.pages.employee-ledger.unit-wise', $data);

@@ -681,7 +681,7 @@ class BillTrackingService
                     //     $creditSum = $creditSum - $vat_amount - $tax_amount;;
                     // }
                     
-                    dd($debitSum.', '.$creditSum);
+                    //dd($debitSum.', '.$creditSum);
 
                     if ($debitSum != $creditSum) {
                         $data['status'] = false;

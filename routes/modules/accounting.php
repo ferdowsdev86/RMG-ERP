@@ -296,6 +296,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
 
     Route::resource('asset','Myaccounting\FixedAssets\AssetController');
     Route::get('asset-data','Myaccounting\FixedAssets\AssetController@dataTable');
+    Route::get('asset-depreciations/{id}','Myaccounting\FixedAssets\AssetController@assetDepreciations');
 
 
     Route::get('cwip-to-asset','Myaccounting\FixedAssets\CWIPtoAssetController@index');

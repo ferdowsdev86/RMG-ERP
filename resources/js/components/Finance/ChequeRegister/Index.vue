@@ -115,7 +115,7 @@
                                             <loader v-if="options.loader" :columns="options.columns" />
                                             <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index" :style="parseInt(row.lc_type_id) == 4 ? 'background:#ffe3b0;' : ''">
                                                 <td v-if="attributes.cheque_approve" :key="row_index+'_checkbox'" class="text-center">
-                                                    <div class="custom-control custom-checkbox">
+                                                    <div class="custom-control custom-checkbox" v-if="parseInt(row.approval_status) === 0">
                                                         <input type="checkbox" class="custom-control-input" :id="`select_all_${row.id}`" @change="select_single_item()" v-model="approvalData.ids" :value="row.id">
                                                         <label class="custom-control-label" :for="`select_all_${row.id}`"></label>
                                                     </div>
@@ -187,10 +187,10 @@
                                                         </template>
                                                         <template v-else-if="column.key === 'approval_status'">
                                                             <template v-if="parseInt(row.approval_status) === 1">
-                                                                <span class="badge badge-success">Approved</span>
+                                                                <span class="badge badge-success" :title="row.approver_remarks">Approved</span>
                                                             </template>
                                                             <template v-else-if="parseInt(row.approval_status) === 2">
-                                                                <span class="badge badge-danger">Reject</span>
+                                                                <span class="badge badge-danger" :title="row.approver_remarks">Reject</span>
                                                             </template>
                                                             <template v-else>
                                                                 <span class="badge badge-warning">Pending</span>
@@ -766,7 +766,7 @@ export default {
             this.approvalData.ids = [];
             if(this.selectAll && this.options.responseData.length > 0)
             {
-                this.approvalData.ids = this.options.responseData.map(item => item.id);
+                this.approvalData.ids = this.options.responseData.filter(item => parseInt(item.approval_status) == 0).map(item => item.id);
             }
         },
         select_single_item()

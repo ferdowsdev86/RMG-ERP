@@ -52,7 +52,7 @@ class DisposalController extends Controller{
 
         $info->is_disposed = 1;
         $info->disposal_type = $e->disposed_type;
-        $info->disposed_at = 1;
+        $info->disposed_at = date('Y-m-d');
         $info->disposed_by = Auth::id();
         $info->disposal_amount = $e->disposal_amount;
 

@@ -35,17 +35,17 @@
                                 </template>
                                 <template v-else>
 
-                                        <template v-if="options.filter.bill_type_id && options.filter.transport_bill_type">
-                                            <div class="col-md-3 pb-0" v-if="parseInt(attributes.transport_bill_types.find(item => parseInt(item.id) === parseInt(options.filter.transport_bill_type)).ledger_type) === 1">
-                                                <div class="form-group has-float-label has-required" >
+                                        <template v-if="parseInt(options.filter.bill_type_id) === 1">
+                                            <div class="col-md-3 pb-0">
+                                                <div class="form-group has-float-label" >
                                                     <v-select v-model="options.filter.vehicle_id" :options="attributes.vehicles" id="vehicle_id"
                                                             label="vehicle_no" :reduce="(vehicle) => parseInt(vehicle.id)"
                                                             placeholder="Select Please..."></v-select>
                                                     <label for="vehicle_id">Vehicle</label>
                                                 </div>
                                             </div>
-                                            <div class="col-md-3 pb-0" v-else>
-                                                <div class="form-group has-float-label has-required" >
+                                            <div class="col-md-3 pb-0">
+                                                <div class="form-group has-float-label" >
                                                     <v-select v-model="options.filter.tr_supplier_id" :options="attributes.supplier.filter(item => parseInt(item.st) === 2)" id="tr_supplier_id"
                                                             label="name" :reduce="(sup) => parseInt(sup.id)"
                                                             placeholder="Select Please..."></v-select>
@@ -55,7 +55,7 @@
                                         </template>
                                         <template v-else>
                                                 <div class="col-md-3 pb-0">
-                                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                    <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                                         <v-select v-model="options.filter.supplier_index" :options="supplier_list" id="sup_group"
                                                                 label="name" :reduce="(sup) => sup.id"
                                                                 placeholder="Select Please...">

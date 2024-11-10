@@ -97,6 +97,7 @@
                             <div class="form-group has-float-label select-search-group">
                                 <select id="unit_id" name="unit_id" class="form-control">
                                     <option value="">Select Please</option>
+                                    <option value="">All Unit</option>
                                     @foreach ($units as $unit)
                                         <option value="{{ $unit->hr_unit_id }}">{{ $unit->hr_unit_name }}</option>
                                     @endforeach

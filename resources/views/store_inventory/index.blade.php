@@ -42,6 +42,22 @@
       <!-- Wrapper Start -->
       <store-index ></store-index>
    </div>
+    @php
+        $employee = auth()->user()->employee;
+        $imagePath = '/assets/images/user/09.jpg';
+
+        if ($employee) {
+            $defaultImage = $employee->as_gender === 'Female' ? '/assets/images/user/1.jpg' : '/assets/images/user/09.jpg';
+            $imagePath = ($employee->as_pic && file_exists(public_path($employee->as_pic))) ? $employee->as_pic : $defaultImage;
+        }
+    @endphp
+    <script>
+        window.App = {
+            user: @json(auth()->user()),
+            employee: @json(auth()->user()->employee ?? null),
+            employeeImage: '{{ $imagePath }}'
+        };
+   </script>
    <script src="{{ mix('js/store_app.js') }}"></script>
    <script src="{{ mix('assets/js/all.js') }}"></script>
    <script>

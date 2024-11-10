@@ -27,7 +27,7 @@
             $checkSegment = $otherMenu['url'];
             $otherMenu['url'] = $otherMenu['url'];
             if(strpos($checkSegment, 'erp.mbm.group') == false){
-                $otherMenu['url'] = $otherMenu['url'].'?referrer=ERP&associateID='.auth()->user()->associate_id.'&name='.auth()->user()->name;
+                $otherMenu['url'] = $otherMenu['url'].'?referrer=ERP&associateID='.auth()->user()->associate_id.'&name='.auth()->user()->name.'&photo='.url('/').auth()->user()->employee->as_pic;
             }else{
                 $otherMenu['url'] = str_replace('https://erp.mbm.group', url('/'), $otherMenu['url']);
             }

@@ -79,12 +79,12 @@
 				</li>
 				<li class="active">Proforma Invoice List</li>
                 <li class="style-notice-main active text-center" style="flex-grow: 1; text-align: center;">
-                    <strong class="style-notice text-danger">
+                    <!-- <strong class="style-notice text-danger">
                     <i class="las la-quote-left"></i> New version released of PI list. If you get any issue on this version <a class="text-primary" style="text-decoration: underline;" href="{{ url('merch/proforma_invoice_new') }}">click here</a>
                     to show previous version <i class="las la-quote-right"></i>
-                    </strong>
+                    </strong> -->
                   </li>
-                @if (request()->segment(2) != 'checking-info')
+                @if (request()->segment(2) != 'checking-info' && !isset(request()->query()['referrer']))
                 <li class="top-nav-btn">
                     <a class="btn btn-sm btn-primary" href="{{ url('merch/pi/create') }}"><i class="las la-plus"></i> Create PI</a>
                 </li>

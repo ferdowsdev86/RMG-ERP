@@ -731,6 +731,7 @@ class RequisitionController extends Controller
             ->select('sr.*')
             ->orderBy('sr.id', 'desc')
             ->where('sr.status', 1)
+            ->whereIn('sr.unit_id', auth()->user()->unit_permissions())
             ->when($request->filled('search'), function ($q) use ($request, $searchStyleId, $searchOrderId) {
                 if ($searchStyleId->isNotEmpty()) {
                     $q->whereIn('sr.style_id', $searchStyleId);
@@ -795,6 +796,7 @@ class RequisitionController extends Controller
             ->select('sr.*')
             ->orderBy('sr.id', 'desc')
             ->where('sr.status', 0)
+            ->whereIn('sr.unit_id', auth()->user()->unit_permissions())
             ->when($request->filled('search'), function ($q) use ($request, $searchStyleId, $searchOrderId) {
                 if ($searchStyleId->isNotEmpty()) {
                     $q->whereIn('sr.style_id', $searchStyleId);

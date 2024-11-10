@@ -442,8 +442,8 @@ class RollUpdateController extends Controller
         })
         ->select('gi.id as gi_id', 'gi.challan_no','gi.inv_no', 'gi.package', 'gi.mr_supplier_id', 'gi.total_receive_qty', 'gi.total_roll_qty', DB::raw("CONCAT(CONCAT(CONCAT(gi.challan_no, 'package#', IFNULL (gi.package, '0')), '-', CASE WHEN gi.direct_status = 1 THEN 'Dir' ELSE 'Con' END), '-sup-', IFNULL (mr_supplier_id, '')) as challan_key"), 'gi.shrinkage_sheet', 'gi.mr_buyer_b_id as b_id', 'gi.direct_status', 'gi.import_master_id')
             ->orderBy('gi.id', 'desc');
-        $challans = $query->take(20)->get();
-        // dd($challans);
+        $challans = $query->groupBy('gi.id')->take(20)->get();
+        
         $challans = collect($challans)->groupBy('challan_key', true)
             ->map(function($q){
                 $p = $q->first();

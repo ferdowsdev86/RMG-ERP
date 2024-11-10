@@ -176,9 +176,9 @@ class ChequeRegisterController extends Controller
                 'Beneficiary' => empty($q->beneficiary) && empty($q->subject_id) ? 'Cash' : ($q->beneficiary ? $q->beneficiary : $this->subject_data($q)),
                 'Narration' => $q->narration,
                 'Cheque Type' => $q->type == 'cash' ? 'Cash' : 'A/C Payee',
-                'TDS Amount' => $q->tax,
-                'Vat' => $q->vat,
-                'Amount' => $q->amount,
+                'TDS Amount' => number_format($q->tax, 2),
+                'Vat' => number_format($q->vat, 2),
+                'Amount' => number_format($q->amount),
                 'Prepared By' => $q->creator->name,
                 'Print Status' => $q->cheque_book_page->print_status == 1 ? 'Printed' : 'Pending',
             ];

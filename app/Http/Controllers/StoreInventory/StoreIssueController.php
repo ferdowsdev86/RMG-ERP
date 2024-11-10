@@ -59,6 +59,7 @@ class StoreIssueController extends Controller
                     ->leftJoin('mr_material_category as mat','r.item_type','mat.mcat_id')
                     ->leftJoin('mr_material_color as c', 'sid.clr_id', 'c.clr_id')
                     ->select('r.*','mat.mcat_name as item_category','u.name as approval_name','i.issue_no','b.b_shortname as buyer_name', 'sid.clr_id','i.issue_date','s.stl_no', 'o.order_code','i.id as i_id', DB::raw('GROUP_CONCAT(DISTINCT c.clr_name ORDER BY c.clr_name ASC) as color_names'), DB::raw('GROUP_CONCAT(DISTINCT c.clr_addt_name ORDER BY c.clr_addt_name ASC) as clr_addt_name'))
+                    ->whereIn('r.unit_id', auth()->user()->unit_permissions())
                     ->when($request->filled('issue_no'), function ($q) use ($request) {
                         $q->where('i.issue_no', $request->issue_no);
                     })
@@ -851,6 +852,7 @@ class StoreIssueController extends Controller
         $getRequisition = DB::table('mbm_store_inventory.st_requisition as r')
             ->select('r.*', 's.stl_no', 'o.order_code', 'o.order_qty')
             ->where('r.delivery_status', '!=', 1)
+            ->whereIn('r.unit_id', auth()->user()->unit_permissions())
             ->leftJoin('mr_style as s', 'r.style_id', 's.stl_id')
             ->leftJoin('mr_order_entry as o', 'r.order_id', 'o.order_id')
             ->get();
@@ -888,6 +890,7 @@ class StoreIssueController extends Controller
             ->select('r.*', DB::raw('SUBSTRING(s.stl_no, 1, 10) as stl_no'), 'o.order_code', 'o.order_qty', DB::raw('CASE WHEN r.delivery_status = 0 THEN "Pending" WHEN r.delivery_status = 2 THEN "Partial" ELSE "Done" END as status_stage'))
             ->leftJoin('mr_style as s', 'r.style_id', 's.stl_id')
             ->leftJoin('mr_order_entry as o', 'r.order_id', 'o.order_id')
+            ->whereIn('r.unit_id', auth()->user()->unit_permissions())
             ->where('r.delivery_status', '!=', 1)
             ->orderBy('r.id', 'desc')
             ->when($request->filled('search'), function ($q) use ($searchStyleId, $searchOrderId, $request) {

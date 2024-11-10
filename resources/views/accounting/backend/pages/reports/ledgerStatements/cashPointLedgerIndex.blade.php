@@ -83,7 +83,7 @@
                                 <i class="la la-search"></i>&nbsp;Search
                             </button>
                             <a class="btn btn-sm btn-danger py-2" href="{{ url('accounting/cash-point-employee-ledger') }}"><i class="la la-times"></i>&nbsp;Clear</a>
-                            <a class="btn btn-sm btn-success py-2 pdf_link" href="#"><i class="fa fa-file-pdf-o"></i>&nbsp;PDF</a>
+                            <a class="btn btn-sm btn-success py-2 pdf_link" target="_blank" href="#"><i class="fa fa-file-pdf-o"></i>&nbsp;PDF</a>
                             <button class="btn btn-sm btn-primary py-2" type="button" onclick="exportReportToExcel('{{ $title }}')"><i class="lar la-file-excel"></i>&nbsp;Excel</button>
                         </div>                            
                     </div>

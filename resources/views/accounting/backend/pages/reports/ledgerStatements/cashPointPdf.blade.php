@@ -6,12 +6,11 @@
     <title>{{ $title }}</title>
     <style>
       @page {
-        margin-top: 1.85in;
-        margin-bottom: 1.25in;
+        margin-top: 0.35in !important;
+        margin-bottom: 0.6in !important;
         header: page-header;
-        footer: page-footer;
-        background: url('assets/idcard/letterhead/{{ $g_entry[0]->cash_ledger }}.png') no-repeat 0 0;
-          background-image-resize: 6;
+        footer: page-footer;        
+        background-image-resize: 6;
       }
 
       html, body, p  {
@@ -89,7 +88,7 @@
       }
 
       .text-right{
-        text-align:  right !important;
+        text-align: right !important;
       }
       .text-center{
         text-align: center !important;
@@ -97,74 +96,78 @@
       .text-left{
         text-align: left !important;
       }
+      .fs-13{
+        font-size: 13px !important;
+      }
+      .col-6{
+        width: 50% !important;
+      }
     </style>
   </head>
 
   <body>
-    <htmlpageheader name="page-header">
-      <div class="row mb-3 print-header">
-        <div class="col-md-6" style="width: 50%;float:left;padding-top: 140px">
-          <h2><strong>{{ $title }}</strong></h2>
-        </div>
+    <div class="row">
+      <div class="col-lg-12">
+        <table class="w-100 mb-0">
+          <tr>
+            <td colspan="2" class="text-center">
+              <h1><strong>{!! $title !!}</strong></h1>
+            </td>
+          </tr>
+          <tr><td></td><td></td></tr>
+          <tr><td></td><td></td></tr>
+          <tr><td></td><td></td></tr>
+          <tr><td></td><td></td></tr>
+          <tr><td></td><td></td></tr>
+          <tr><td></td><td></td></tr>
+          <tr>
+            <td>Statement From <strong>{{ date('M d, Y', strtotime($from)) }}</strong> To <strong>{{ date('M d, Y', strtotime($to)) }}</strong></td>
+            <td class="text-right">
+              @if(auth()->user()->hasRole('Cashier'))
+              <strong>{{ auth()->user()->name }} [{{ auth()->user()->associate_id }}]</strong>
+              @elseif($empl_info)
+              <strong>{{ $empl_info->name }} [{{ $empl_info->associate_id }}]</strong>
+              @endif
+            </td>
+          </tr>
+        </table>
       </div>
-    </htmlpageheader>
+    </div>
 
     <htmlpagefooter name="page-footer">
-      <table class="table-bordered">
+      <table class="table">
         <tbody>
           <tr>
-            <td colspan="2" style="text-align: center;border: none !important"><br><br>
-                {{ $title }} Printed by <strong>{{ auth()->user()->name  }}</strong>
-            </td>
-          </tr>
-          <tr style="border: none !important">
-            <td style="height: 50px; !important;border: none !important;border-right: none !important">
-
-            </td>
-            <td style="height: 50px; !important;border: none !important;border-left: none !important">
-
-            </td>
-          </tr>
-          <tr>
-            <td colspan="2" style="text-align: right;border: none !important;">
-              <small>Page {PAGENO} of {nb}</small>
-            </td>
+            <td>Printed by <strong>{{ auth()->user()->name  }}</strong></td>
+            <td class="text-right"><small>Page {PAGENO} of {nb}</small></td>
           </tr>
         </tbody>
       </table>
     </htmlpagefooter>
 
     <div class="container">
-        <h5>Ledger statement for </strong> from <strong>{{ date('d-M-Y', strtotime($from)) }}</strong> to <strong>{{ date('d-M-Y', strtotime($to)) }}</strong></h5>
-
         @php $global_balance = 0; @endphp
         <table class="table table-bordered" id="export_data_excel">
             <tr>
-                <td colspan="8">
-                    <h3 class="font-weight-bold">Date: {{ date("M d, Y", strtotime($from)) }} to {{ date("M d, Y", strtotime($to)) }}</h3>
-                </td>
-            </tr>
-            <tr class="text-center">
-                <td style="width: 5%"><strong>Date</strong></td>
-                <td style="width: 8%"><strong>Cost Center</strong></td>
-                <td style="width: 8%"><strong>Reference</strong></td>
-                <td style="width: 10%"><strong>Ledger</strong></td>
-                <td style="width: 8%"><strong>Type</strong></td>
-                <td style="width: 9%" class="text-right"><strong>Debit</strong></td>
-                <td style="width: 9%" class="text-right"><strong>Credit</strong></td>
-                <td style="width: 14%" class="text-right"><strong>Closing Balance</strong></td>
+                <td width="75" class="text-center"><strong>Date</strong></td>
+                <td class="text-center"><strong>Cost Center</strong></td>
+                <td class="text-center"><strong>Reference</strong></td>
+                <td class="text-center"><strong>Ledger</strong></td>
+                <td width="75" class="text-center"><strong>Debit</strong></td>
+                <td width="75" class="text-center"><strong>Credit</strong></td>
+                <td width="85" class="text-center"><strong>Closing Balance</strong></td>
             </tr>
             <tr>
-                <td style="width: 8%" colspan="5" class="text-right"><strong>Opening Balance</strong></td>
-                <td style="width: 9%" class="text-right"><strong> {{ $global_balance > 0 ? $global_balance : '' }}</strong></td>
-                <td style="width: 9%" class="text-right"><strong> {{ $global_balance < 0 ? -$global_balance : '' }}</strong></td>
-                <td style="width: 14%" class="text-right"><strong></strong></td>
+                <td colspan="4" class="text-right"><strong>Opening Balance</strong></td>
+                <td class="text-right"><strong> {{ $global_balance > 0 ? $global_balance : '' }}</strong></td>
+                <td class="text-right"><strong> {{ $global_balance < 0 ? -$global_balance : '' }}</strong></td>
+                <td class="text-right"><strong></strong></td>
             </tr>
             @php $grand_debit = $grand_credit = 0; @endphp
             @foreach($g_entries as $g_entry)
             @if($g_entry->entry_count > 0)
             <tr class="bg-aliceblue">
-                <td colspan="5">
+                <td colspan="4">
                     <h4 class="py-2 font-weight-bold">
                         {{ $g_entry->cash_ledger }}
                     </h4>
@@ -196,16 +199,13 @@
                 }
             @endphp
             <tr>
-                <td>{{ $entry->date }}</td>
+                <td class="text-center">{{ $entry->date }}</td>
                 <td>{{ $item->costCentre->name }}<br>[{{ $item->costCentre->code }}]</td>
-                <td><a href="{{ url('accounting/entries', $entry->id) }}" target="_blank">{{ $entry->code }}</a></td>
+                <td>{{ $entry->code }}</td>
                 <td>
-                    <a class="text-primary" onclick="getShortDetails($(this))" data-id="{{ $entry->id }}" data-entry-type="{{ $entry->entryType->name }}" data-code="{{ $entry->code }}">
-                        <p>Debit: {{ $entry->items->where('debit_credit', 'D')->pluck('chartOfAccount.name')->implode(', ').'['.$entry->items->where('debit_credit', 'D')->pluck('chartOfAccount.code')->implode(', ').']' }}</p>
-                        <p>Credit: {{ $entry->items->where('debit_credit', 'C')->pluck('chartOfAccount.name')->implode(', ').'['.$entry->items->where('debit_credit', 'C')->pluck('chartOfAccount.code')->implode(', ').']' }}</p>
-                    </a>
+                  <p>Debit: {{ $entry->items->where('debit_credit', 'D')->pluck('chartOfAccount.name')->implode(', ').'['.$entry->items->where('debit_credit', 'D')->pluck('chartOfAccount.code')->implode(', ').']' }}</p>
+                  <p>Credit: {{ $entry->items->where('debit_credit', 'C')->pluck('chartOfAccount.name')->implode(', ').'['.$entry->items->where('debit_credit', 'C')->pluck('chartOfAccount.code')->implode(', ').']' }}</p>
                 </td>
-                <td>{{ $entry->entryType ? $entry->entryType->name : '' }}</td>
                 <td class="text-right">{{ $debit > 0 ? $debit : '' }}</td>
                 <td class="text-right">{{ $credit > 0 ? $credit : '' }}</td>
                 <td class="text-right">{{ systemMoneyFormat($row_cl_balance > 0 ? $row_cl_balance : -$row_cl_balance) }}</td>
@@ -217,25 +217,13 @@
             $grand_credit += $total_credit > 0 ? $total_credit : 0;
             @endphp
             <tr>
-                <td colspan="5" class="text-right"><strong>Balance: </strong></td>
+                <td colspan="4" class="text-right"><strong>Balance: </strong></td>
                 <td class="text-right"><strong>{{ $total_debit > 0 ? systemMoneyFormat($total_debit) : '' }}</strong></td>
                 <td class="text-right"><strong>{{ $total_credit > 0 ? systemMoneyFormat($total_credit) : '' }}</strong></td>
                 <td class="text-right"><strong>{{ systemMoneyFormat($row_cl_balance > 0 ? $row_cl_balance : -$row_cl_balance) }}</strong></td>
             </tr>
             @endif
             @endforeach
-            <!-- <tr>
-                <td colspan="5" class="text-right"><strong>Grand Total</strong></td>
-                <td class="text-right"><strong>{{ $grand_debit > 0 ? systemMoneyFormat($grand_debit) : '' }}</strong></td>
-                <td class="text-right"><strong>{{ $grand_credit > 0 ? systemMoneyFormat($grand_credit) : '' }}</strong></td>
-                <td></td>
-            </tr>
-            <tr>
-                <td colspan="5" class="text-right"><strong>Closing Balance</strong></td>
-                <td class="text-right"><strong>{{ $global_balance > 0 ? $global_balance : '' }}</strong></td>
-                <td class="text-right"><strong>{{ $global_balance < 0 ? -$global_balance : '' }}</strong></td>
-                <td></td>
-            </tr> -->
         </table>
     </div>
   </body>

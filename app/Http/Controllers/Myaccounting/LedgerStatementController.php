@@ -37,17 +37,16 @@ class LedgerStatementController extends Controller
     }
 
     public function cashPointEmployeeLedger(){
-        $title = 'Report - Cash Point Employee Ledger';
+        $title = 'Cash Point Ledger';
         $cashiers = User::role('Cashier')->get();
         $from = request()->has('from') ? request()->from : date('Y-m-01');
         $to = request()->has('to') ? request()->to : date('Y-m-t');
-        $hr_unit_id = request()->has('hr_unit_id') ? request()->hr_unit_id : 0;
         $employee_id = request()->has('employee_id') ? request()->employee_id : '';
         $coa_id = request()->has('coa_id') ? request()->coa_id : '';
         $coa_ids = request()->has('coa_ids') ? request()->coa_ids : '';
         $report_type = request()->has('report_type') ? request()->report_type : '';
-
-        $data['data']   = '';
+        $empl_info = $employee_id ? User::find($employee_id) : '';
+        
         $entries = [];
         $g_entries = [];
         $coass = $pdf_link = "";
@@ -90,8 +89,7 @@ class LedgerStatementController extends Controller
                         ->orWhereIn('sub_cost_center_id', $cost_centres);
                     }
     
-                    return $query;
-    
+                    return $query;    
                 });
 
                 if(auth()->user()->hasRole('Cashier')){
@@ -116,18 +114,7 @@ class LedgerStatementController extends Controller
                 $coass = rtrim($coass,',');
             }          
             
-            $pdf_link = url('accounting/cash-point-employee-ledger?report_type=pdf&coa_ids='.$coass.'&from='.$from.'&to='.$to.'&hr_unit_id=');
-
-            //return $g_entries;
-            if($report_type == 'pdf'){
-                $hr_unit_id = explode(",", $hr_unit_id);
-            }
-
-            $hr_unit_id = [];
-            for($ci = 0; $ci < count($coa_id); $ci++){
-                $get_unit_id = ChartOfAccount::find($coa_id[$ci]);
-                $hr_unit_id[] = $get_unit_id->unit_id;
-            }
+            $pdf_link = url('accounting/cash-point-employee-ledger?report_type=pdf&employee_id='.$employee_id.'&coa_ids='.$coass.'&from='.$from.'&to='.$to);
         }        
 
         try {
@@ -157,12 +144,13 @@ class LedgerStatementController extends Controller
                 'units' => get_cash_ledgers(),                
                 'error'  => false,
                 'msg'    => 'Success',
-                'cashiers' => $cashiers
+                'cashiers' => $cashiers,
+                'empl_info' => $empl_info
             ];
 
             if(request()->has('report_type')){
                 if(request()->report_type == 'pdf'){
-                    return viewMPDF('accounting.backend.pages.reports.ledgerStatements.cashPointPdf', $data, $title, $title, 'a4', 'L');
+                    return viewMPDF('accounting.backend.pages.reports.ledgerStatements.cashPointPdf', $data, $title, $title, 'a4', 'P');
                 }
                 
                 if(request()->report_type == 'report'){
@@ -177,7 +165,7 @@ class LedgerStatementController extends Controller
             $data['error'] = true;
             $data['msg'] = $th->getMessage();
 
-            //return $this->backWithError($th->getMessage());
+            return $th->getMessage(); //$this->backWithError($th->getMessage());
         }
 
         return view('accounting.backend.pages.reports.ledgerStatements.cashPointLedgerIndex', $data);

@@ -12,12 +12,36 @@
         <li>
             <a href="{{ url('/') }}" class="iq-waves-effect"><i class="las la-home"></i><span>Dashboard</span></a>
         </li>
+        @if(isset(request()->query()['referrer']) && request()->query()['referrer'] == 'FCL')
+        @php
+            $response = Http::get('http://10.4.10.141:8021/api/fcl-menus/');
+            $other_menus = $response->json();
+        @endphp
+        
+        @foreach($other_menus as $otherMenu)
+        @php
+            $checkSegment = $otherMenu['url'];
+            $otherMenu['url'] = $otherMenu['url'];
+            if(strpos($checkSegment, 'erp.mbm.group') == false){
+                $otherMenu['url'] = $otherMenu['url'].'?referrer=ERP&associateID=20F025017D';
+            }
+        @endphp
+        <li>
+            @if($checkSegment == request()->fullUrl())
+            <a class="iq-waves-effect active"><i class="{{ $otherMenu['icon'] }}"></i><span>{{ $otherMenu['title'] }}</span></a>
+            @else
+            <a href="{{ $otherMenu['url'] }}" class="iq-waves-effect"><i class="{{ $otherMenu['icon'] }}"></i><span>{{ $otherMenu['title'] }}</span></a>
+            @endif
+        </li>
+        @endforeach
+        @else
         @if(auth()->user() != null)
         @if(auth()->user()->canany(['Manage Dashboard','Load Vs Capacity','Capacity Utilization','Style Details','Production Status','Order Details','Order & Po Details']) || $user->hasRole('Super Admin'))
             <li class="{{ $segment2 == ''?'active':'' }}">
                 <a href="{{ url('/merchandising') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Merchandising Dashboard</span></a>
             </li>
         @endif
+
         @if(auth()->user()->canany(['Manage Search Report']) || $user->hasRole('Super Admin'))
             <li class="@if($segment2 == 'reports' && $segment3=='builder') active @endif">
              <a href="{{ url('merch/reports/builder')}}" class="iq-waves-effect"><i class="las la-search"></i><span>Search</span></a>
@@ -730,6 +754,7 @@
                 @csrf
             </form>
         </li>
+        @endif
         @endif
     </ul>
 </nav>

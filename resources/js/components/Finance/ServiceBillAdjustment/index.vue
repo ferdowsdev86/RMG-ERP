@@ -4,7 +4,7 @@
             <div class="panel panel-info">
                 <div class="panel-body">
                     <div class="row">
-                        <div class="col-md-3 pb-0">
+                        <div class="col-md-2 pb-0">
                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                 <v-select v-model="options.filter.bill_type_id" :options="attributes.billType"
                                             label="bill_type" :reduce="bill=>bill.id"
@@ -12,12 +12,20 @@
                                 <label :for="'bill_type_id'">Bill Type</label>
                             </div>
                         </div>
-                        <div class="col-md-3 pb-0">
+                        <div class="col-md-2 pb-0">
                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                 <v-select v-model="options.filter.unit_id" :options="attributes.units"
                                             label="hr_unit_name" :reduce="unit=>unit.hr_unit_id"
                                             :id="'unit_id'"></v-select>
                                 <label :for="'unit_id'">Unit</label>
+                            </div>
+                        </div>
+                        <div class="col-md-2 pb-0">
+                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                <v-select v-model="options.filter.supplier_id" :options="attributes.suppliers"
+                                            label="name" :reduce="supplier=>supplier.id"
+                                            :id="'supplier_id'"></v-select>
+                                <label :for="'supplier_id'">Supplier</label>
                             </div>
                         </div>
                         <div class="col-md-3 pb-0">
@@ -1092,6 +1100,10 @@ import Journal from "./../../Bill-Booking/Journal.vue";
             },
             "options.filter.unit_id": function () {
                 console.log('unit_id');
+                this.getListData();
+            },
+            "options.filter.supplier_id": function () {
+                console.log('supplier_id');
                 this.getListData();
             },
             "options.filter.department_id": function () {

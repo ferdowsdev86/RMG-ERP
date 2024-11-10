@@ -446,7 +446,7 @@ class ExportDocumentController extends Controller
                     'd.po_type',
                     'e.hs_code',
                     'd.clr_id',
-                    'f.clr_name','a.sl_no',
+                    'f.clr_name','a.sl_no',DB::raw("CONCAT_WS(' - ',a.garment_description,a.fabric_description) as description")
                 )
                 ->where('a.export_master_id', $id)
                 ->get();
@@ -491,6 +491,7 @@ class ExportDocumentController extends Controller
 
             $fabric_description = collect($export_po)->pluck('fabric_description')->unique();
             $data['export']->fabric_description = $fabric_description;
+            $data['export']->description = collect($export_po)->pluck('description')->unique();
 
             $total_carton = 0;
             $total_po_qty = 0;

@@ -12,6 +12,57 @@
                                 <label :for="'bill_type_id'">Bill Type</label>
                             </div>
                         </div>
+                        <div class="col-md-2 pb-0" v-if="parseInt(options.filter.bill_type_id) === 1">
+                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                <v-select v-model="options.filter.transport_bill_type" id="transport_bill_type" :options="attributes.transport_bill_types"
+                                            label="name" :reduce="(bill_type) => bill_type.id"
+                                            placeholder="Choose Bill Name..."></v-select>
+                                <label :for="'transport_bill_type'">Bill Name</label>
+                            </div>
+                        </div>
+                        <template v-if="options.filter.bill_type_id && parseInt(options.filter.bill_type_id) === 13">
+                            <div class="col-md-3 pb-0" style="position:relative;">
+                                <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                    <v-select v-model="options.filter.insurance_company_id" :options="attributes.insurance_companies"
+                                    label="company_name" :reduce="company=>company.id" id="insurance_company_id">
+                                    </v-select>
+                                    <label :for="'supplier'">Insurance Company</label>
+                                </div>
+                            </div>
+
+                        </template>
+                        <template v-else>
+
+                                <template v-if="parseInt(options.filter.bill_type_id) === 1">
+                                    <div class="col-md-3 pb-0">
+                                        <div class="form-group has-float-label" >
+                                            <v-select v-model="options.filter.vehicle_id" :options="attributes.vehicles" id="vehicle_id"
+                                                    label="vehicle_no" :reduce="(vehicle) => parseInt(vehicle.id)"
+                                                    placeholder="Select Please..."></v-select>
+                                            <label for="vehicle_id">Vehicle</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 pb-0">
+                                        <div class="form-group has-float-label" >
+                                            <v-select v-model="options.filter.tr_supplier_id" :options="attributes.supplier.filter(item => parseInt(item.st) === 2)" id="tr_supplier_id"
+                                                    label="name" :reduce="(sup) => parseInt(sup.id)"
+                                                    placeholder="Select Please..."></v-select>
+                                            <label for="tr_supplier_id">Supplier</label>
+                                        </div>
+                                    </div>
+                                </template>
+                                <template v-else>
+                                        <div class="col-md-3 pb-0">
+                                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                                <v-select v-model="options.filter.supplier_index" :options="supplier_list" id="sup_group"
+                                                        label="name" :reduce="(sup) => sup.id"
+                                                        placeholder="Select Please...">
+                                                </v-select>
+                                                <label for="sup_group">Supplier</label>
+                                            </div>
+                                        </div>
+                                </template>
+                        </template>
                         <div class="col-md-3 pb-0">
                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                 <v-select v-model="options.filter.unit_id" :options="attributes.units"
@@ -103,9 +154,10 @@
                                         @click.prevent="loadPerPageData(show_per_page)">{{ show_per_page }}</a>
                                 </div>
                             </div>
-                            <button type="button" class="btn btn-outline-success btn-sm ml-2" @click="getListData(dataUrl, 'excel')">
-                                <i class="lar la-file-excel"></i> EXCEL
-                            </button>
+                            <a :href="`${this.dataUrl}?${queryString}&excel=download`" target="_blank"
+                                        class="btn btn-success btn-sm ml-2">
+                                        <i class="las la-file-excel"></i> Excel
+                                    </a>
                             <a href="javascript:void(0)" @click.prevent="refreshTable"
                                 class="btn btn-primary btn-sm  ml-2"> <i class="la la-refresh"></i> Refresh </a>
                         </div>
@@ -849,6 +901,12 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                         max_amount:'',
                         amount:'',
                         causer_id:'',
+                        transport_bill_type:'',
+                        insurance_company_id:'',
+                        vehicle_id:'',
+                        tr_supplier_id:'',
+                        other_supplier_id:'',
+                        supplier_index:''
                     },
                 },
             };
@@ -859,6 +917,24 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
         },
         mounted() {
             this.getListData();
+        },
+        computed:{
+            queryString() {
+                // Merge the request and filter options
+                const params = new URLSearchParams({
+                ...this.options.request,
+                ...this.options.filter
+                });
+
+                return params.toString(); // Generate query string
+            },
+            supplier_list() {
+                let i = 1;
+                const suppliers = this.attributes.supplier.map(item => ({
+                    id: i++,name:item.name,sup_group:item.sup_group
+                }));
+                return suppliers;
+            },
         },
         watch: {
             "options.request.per_page": function () {
@@ -873,6 +949,25 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
             },
             "options.filter.bill_type_id": function () {
                 this.getListData();
+            },
+            "options.filter.transport_bill_type": function () {
+                this.getListData();
+            },
+            "options.filter.vehicle_id": function () {
+                this.getListData();
+            },
+            "options.filter.tr_supplier_id": function () {
+                this.getListData();
+            },
+            "options.filter.insurance_company_id": function () {
+                this.getListData();
+            },
+            "options.filter.supplier_index": function () {
+                this.options.filter.other_supplier_id = this.supplier_list.find(item => parseInt(item.id) === this.options.filter.supplier_index)?.sup_group;
+                if(this.options.filter.other_supplier_id)
+                {
+                    this.getListData();
+                }
             },
             "options.filter.unit_id": function () {
                 this.getListData();

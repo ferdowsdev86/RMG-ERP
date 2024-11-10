@@ -22,57 +22,64 @@
                                         <label :for="'transport_bill_type'">Bill Name</label>
                                     </div>
                                 </div>
-                                <template v-if="insurance_search">
+                                <template v-if="options.filter.bill_type_id && parseInt(options.filter.bill_type_id) === 13">
                                     <div class="col-md-3 pb-0" style="position:relative;">
                                         <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                            <v-select v-model="options.filter.insurance_company_id" @input="fetchInsuranceList" :options="attributes.insurance_companies"
+                                            <v-select v-model="options.filter.insurance_company_id" :options="attributes.insurance_companies"
                                             label="company_name" :reduce="company=>company.id" id="insurance_company_id">
                                             </v-select>
                                             <label :for="'supplier'">Insurance Company</label>
                                         </div>
-                                        <a @click="insuranceListModal = true" class="text-success" style="position:absolute;right:20px;top:-7px;">Insurance List</a>
                                     </div>
 
                                 </template>
                                 <template v-else>
-                                    <template v-if="options.filter.bill_receive_type">
-                                        <template v-if="options.filter.bill_type_id && parseInt(attributes.transport_bill_types.find(item => parseInt(item.id) === parseInt(options.filter.bill_type_id)).ledger_type) === 1">
-                                            <div class="col-md-3 pb-0">
+
+                                        <template v-if="options.filter.bill_type_id && options.filter.transport_bill_type">
+                                            <div class="col-md-3 pb-0" v-if="parseInt(attributes.transport_bill_types.find(item => parseInt(item.id) === parseInt(options.filter.transport_bill_type)).ledger_type) === 1">
                                                 <div class="form-group has-float-label has-required" >
-                                                    <v-select v-model="options.filter.supplier_id" :options="attributes.vehicles" id="vehicle_id"
+                                                    <v-select v-model="options.filter.vehicle_id" :options="attributes.vehicles" id="vehicle_id"
                                                             label="vehicle_no" :reduce="(vehicle) => parseInt(vehicle.id)"
                                                             placeholder="Select Please..."></v-select>
                                                     <label for="vehicle_id">Vehicle</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3 pb-0" v-else>
+                                                <div class="form-group has-float-label has-required" >
+                                                    <v-select v-model="options.filter.tr_supplier_id" :options="attributes.supplier.filter(item => parseInt(item.st) === 2)" id="tr_supplier_id"
+                                                            label="name" :reduce="(sup) => parseInt(sup.id)"
+                                                            placeholder="Select Please..."></v-select>
+                                                    <label for="tr_supplier_id">Supplier</label>
                                                 </div>
                                             </div>
                                         </template>
                                         <template v-else>
                                                 <div class="col-md-3 pb-0">
                                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                                        <v-select v-model="options.filter.supplier_id" :options="searchBillWiseSupplierList" id="supplier_id"
-                                                                label="name" :reduce="(sup) => parseInt(sup.id)"
-                                                                placeholder="Select Please..."></v-select>
-                                                        <label for="supplier_id">Supplier</label>
+                                                        <v-select v-model="options.filter.supplier_index" :options="supplier_list" id="sup_group"
+                                                                label="name" :reduce="(sup) => sup.id"
+                                                                placeholder="Select Please...">
+                                                        </v-select>
+                                                        <label for="sup_group">Supplier</label>
                                                     </div>
                                                 </div>
                                         </template>
-                                    </template>
                                 </template>
-                                <div class="col-md-3 pb-0">
+                                <div class="col-md-2 pb-0">
                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                         <v-select v-model="options.filter.unit_id" :options="attributes.unitList"
-                                                    label="hr_unit_name" :reduce="unit=>unit.hr_unit_id"
+                                                    label="hr_unit_short_name" :reduce="unit=>unit.hr_unit_id"
                                                     :id="'unit_id'"></v-select>
                                         <label :for="'unit_id'">Unit</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-0">
+                                <div class="col-md-2 pb-0">
                                     <div class="form-group m-0 has-float-label select-search-group">
                                         <input class="form-control" id="invoice_no" type="text" v-model.lazy="options.filter.invoice_no" />
                                         <label for="invoice_no">Invoice No.</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-0">
+                                <div class="col-md-2 pb-0">
                                     <div class="form-group m-0 has-float-label select-search-group">
                                         <input class="form-control" id="reference_no" type="text" v-model.lazy="options.filter.reference_no" />
                                         <label for="reference_no">Reference No <i class="fa fa-info-circle" title="Export Invoice No., Import Bl, HBL No."></i></label>
@@ -141,10 +148,13 @@
                                                 @click.prevent="loadPerPageData(show_per_page)">{{ show_per_page }}</a>
                                         </div>
                                     </div>
-
+                                    <a :href="`${this.dataUrl}?${queryString}&excel=download`" target="_blank"
+                                        class="btn btn-success btn-sm ml-2">
+                                        <i class="las la-file-excel"></i> Excel
+                                    </a>
                                     <a href="javascript:void(0)"
                                        @click.prevent="refreshTable"
-                                       class="btn btn-danger btn-sm rounded-pill mr-1">
+                                       class="btn btn-danger btn-sm mr-1">
                                         <i class="la la-refresh"></i> Refresh
                                     </a>
                                 </div>
@@ -1447,6 +1457,10 @@ export default {
                     amount:'',
                     transport_bill_type:'',
                     insurance_company_id:'',
+                    vehicle_id:'',
+                    tr_supplier_id:'',
+                    other_supplier_id:'',
+                    supplier_index:''
                 },
             },
             timer: null,
@@ -1498,6 +1512,21 @@ export default {
         "options.filter.bill_type_id": function () {
             this.getDataLoad();
         },
+        "options.filter.transport_bill_type": function () {
+            this.getDataLoad();
+        },
+        "options.filter.vehicle_id": function () {
+            this.getDataLoad();
+        },
+        "options.filter.tr_supplier_id": function () {
+            this.getDataLoad();
+        },
+        "options.filter.insurance_company_id": function () {
+            this.getDataLoad();
+        },
+        "options.filter.other_supplier_id": function () {
+            this.getDataLoad();
+        },
         "options.filter.unit_id": function () {
             this.getDataLoad();
         },
@@ -1510,6 +1539,13 @@ export default {
         },
         "options.filter.user_id": function () {
             this.getDataLoad();
+        },
+        "options.filter.supplier_index": function () {
+            this.options.filter.other_supplier_id = this.supplier_list.find(item => parseInt(item.id) === this.options.filter.supplier_index)?.sup_group;
+            if(this.options.filter.other_supplier_id)
+            {
+                this.getDataLoad();
+            }
         },
         "options.filter.to_date": function () {
 
@@ -1580,6 +1616,13 @@ export default {
             }
             return suppliers;
         },
+        supplier_list() {
+            let i = 1;
+            const suppliers = this.attributes.supplier.map(item => ({
+                id: i++,name:item.name,sup_group:item.sup_group
+            }));
+            return suppliers;
+        },
         searchBillWiseSupplierList()
         {
             let suppliers = [];
@@ -1590,6 +1633,15 @@ export default {
                 suppliers = this.supplierList;
             }
             return suppliers;
+        },
+        queryString() {
+            // Merge the request and filter options
+            const params = new URLSearchParams({
+            ...this.options.request,
+            ...this.options.filter
+            });
+
+            return params.toString(); // Generate query string
         }
     },
     methods: {

@@ -717,7 +717,7 @@ export default {
 
             return params.toString(); // Generate query string
         }
-        },
+    },
     watch: {
         "options.request.per_page": function () {
             this.getListData();

@@ -55,7 +55,7 @@ use App\Models\Commercial\Setup\InsuranceCompanyName;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Notifications\BillReceive\BillSubmissionNotification;
 use App\Http\Resources\BillTracking\BillReceiveDataTableCollection;
-
+use Rap2hpoutre\FastExcel\FastExcel;
 class BillReceiveController extends Controller
 {
     protected $commService;
@@ -95,13 +95,13 @@ class BillReceiveController extends Controller
                 });
             })->select('id', 'bill_type', 'supplier_type','coa_id','section_type','tt_rtgs')->get();
         }
-        $merchant_supplier = Supplier::select("sup_id as id","sup_name as name",DB::raw("'1' as st"))->addSelect(DB::raw("'App\\\\Models\\\\Merch\\\\Supplier' as subject_type"))->where('status',1)->get()->toArray();
-        $transport_suppliers = TrSupplier::where('status',1)->selectRaw("id,name,'App\\\\Models\\\\Transport\\\\TrSupplier' as subject_type,'2' as st")->get()->toArray();
-        $shipping_supplier = ShippingCompany::select('id', 'ship_company_name as name',DB::raw("'3' as st"))->addSelect(DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\ShippingCompany' as subject_type"))->get()->toArray();
-        $export_forwarder = ExportForwarder::select('id', 'name',DB::raw("'4' as st"), DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\ExportForwarder' as subject_type"))->get()->toArray();
-        $insurance_companies = InsuranceCompanyName::select('id', 'company_name as name',DB::raw("'5' as st"), DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\InsuranceCompanyName' as subject_type"))->get()->toArray();
-        $pms_supplier = Suppliers::select('id', 'name',DB::raw("'6' as st"), DB::raw("'App\\\\Models\\\\PmsModels\\\\Suppliers' as subject_type"))->get()->toArray();
-        $cnf_agents = CnfAgent::select('id', 'agent_name as name',DB::raw("'7' as st"), DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\CnfAgent' as subject_type"))->get()->toArray();
+        $merchant_supplier = Supplier::select("sup_id as id","sup_name as name",DB::raw("'1' as st"),DB::raw("CONCAT_WS('_',sup_id,1) as sup_group"))->addSelect(DB::raw("'App\\\\Models\\\\Merch\\\\Supplier' as subject_type"))->where('status',1)->get()->toArray();
+        $transport_suppliers = TrSupplier::where('status',1)->selectRaw("id,name,'App\\\\Models\\\\Transport\\\\TrSupplier' as subject_type,'2' as st,CONCAT_WS('_',id,2) as sup_group")->get()->toArray();
+        $shipping_supplier = ShippingCompany::select('id', 'ship_company_name as name',DB::raw("'3' as st"),DB::raw("CONCAT_WS('_',id,3) as sup_group"))->addSelect(DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\ShippingCompany' as subject_type"))->get()->toArray();
+        $export_forwarder = ExportForwarder::select('id', 'name',DB::raw("'4' as st"),DB::raw("CONCAT_WS('_',id,4) as sup_group"), DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\ExportForwarder' as subject_type"))->get()->toArray();
+        $insurance_companies = InsuranceCompanyName::select('id', 'company_name as name',DB::raw("'5' as st"),DB::raw("CONCAT_WS('_',id,5) as sup_group"), DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\InsuranceCompanyName' as subject_type"))->get()->toArray();
+        $pms_supplier = Suppliers::select('id', 'name',DB::raw("'6' as st"),DB::raw("CONCAT_WS('_',id,6) as sup_group"), DB::raw("'App\\\\Models\\\\PmsModels\\\\Suppliers' as subject_type"))->get()->toArray();
+        $cnf_agents = CnfAgent::select('id', 'agent_name as name',DB::raw("'7' as st"),DB::raw("CONCAT_WS('_',id,7) as sup_group"), DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\CnfAgent' as subject_type"))->get()->toArray();
         $suppliers = array_merge($merchant_supplier,$shipping_supplier,$export_forwarder,$transport_suppliers,$insurance_companies,$pms_supplier,$cnf_agents);
 
         $data['supplier'] = $suppliers;
@@ -128,7 +128,8 @@ class BillReceiveController extends Controller
 
     public function list(Request $request)
     {
-        $query = BillReceive::with(['subject','truck_no']);
+        // dd($request->all());
+        $query = BillReceive::with(['subject','truck_no','supplier']);
         // ->where('bill_receive_type','<>',94);//94 = Sub Contract Expense (Sewing)
         $userId = auth()->user()->id;
         if (!auth()->user()->hasRole('Super Admin') && !auth()->user()->canany(['Bill Approval Settlement','Bill Approval Finance Reviewer'])) {
@@ -153,6 +154,22 @@ class BillReceiveController extends Controller
         ->when(isset($request->bill_type_id) && !empty($request->bill_type_id),function($q) use ($request){
             $q->where('bill_receive_type',$request->bill_type_id);
         })
+        ->when(isset($request->transport_bill_type) && !empty($request->transport_bill_type),function($q) use ($request){
+            $q->where('transport_bill_type',$request->transport_bill_type);
+        })
+        ->when(isset($request->vehicle_id) && !empty($request->vehicle_id),function($q) use ($request){
+            $q->where([['supplier_id',$request->vehicle_id],['supplier_type','App\Models\Transport\TrVehicle']]);
+        })
+        ->when(isset($request->tr_supplier_id) && !empty($request->tr_supplier_id),function($q) use ($request){
+            $q->where([['supplier_id',$request->tr_supplier_id],['supplier_type','App\Models\Transport\TrSupplier']]);
+        })
+        ->when(isset($request->insurance_company_id) && !empty($request->insurance_company_id),function($q) use ($request){
+            $q->where([['supplier_id',$request->insurance_company_id],['supplier_type','App\Models\Commercial\Setup\InsuranceCompanyName']]);
+        })
+        ->when(isset($request->other_supplier_id) && !empty($request->other_supplier_id),function($q) use ($request){
+            $supplier_explode = explode('_',$request->other_supplier_id);
+            $q->where([['supplier_id',$supplier_explode[0]],['supplier_type',self::SUPPLIER_TYPE[$supplier_explode[1]]]]);
+        })
         ->when(isset($request->unit_id) && !empty($request->unit_id),function($q) use ($request){
             $q->where('unit_id',$request->unit_id);
         })
@@ -165,6 +182,7 @@ class BillReceiveController extends Controller
         ->when(isset($request->user_id) && !empty($request->user_id),function($q) use ($request){
             $q->where('author_id',$request->user_id);
         })
+
         ->when(isset($request->reference_no) && !empty($request->reference_no),function($q) use ($request){
             $q->whereHas('com_invoice',function($query) use ($request) {
                 $query->where('invoice_no','like' ,'%' . $request->reference_no. '%');
@@ -242,6 +260,12 @@ class BillReceiveController extends Controller
         //         });
         // }
 
+        if(isset($request->excel) && $request->excel == 'download')
+        {
+            $data = $query->get();
+            return $this->excelDownload($data);
+        }
+
         if ($request->per_page == 'All' && $query->count() > 0) {
             $per_page = $query->count();
         } else if ($request->per_page == 'All' && $query->count() == 0) {
@@ -252,6 +276,108 @@ class BillReceiveController extends Controller
 
         $query = $query->paginate($per_page);
         return new QueryBuilderBaseDataTableCollection($query);
+    }
+
+    private function excelDownload($data)
+    {
+        $filename = storage_path('bill-list.xlsx');
+       (new FastExcel($data))->export($filename, function($q){
+            return [
+                'Unit' => optional($q->unit)->hr_unit_short_name,
+                'Bill Type' => optional($q->bill)->bill_type.(isset($q->tr_bill_type) ? ' ('.$q->tr_bill_type->name.')' : ''),
+                'Beneficiary' => !empty($q->supplier_name) ? $q->supplier_name : $this->subject_data($q),
+                'Invoice No' => $q->invoice_no,
+                'Invoice Date' => $q->bill_of_date,
+                'Currency' => optional($q->currencyData)->currency_name,
+                'Amount' => number_format($q->amount,2,'.',''),
+                'Prepared By' => $q->author->name,
+                'Department' => optional($q->department)->hr_department_name,
+                'Status' => $this->bill_status($q->status),
+            ];
+        });
+        return response()->download($filename)->deleteFileAfterSend(true);
+    }
+
+    private function bill_status($value)
+    {
+        $status = '';
+        switch ($value) {
+            case '1':
+                $status = 'Sent to HOD';
+                break;
+            case '2':
+                $status = 'HOD Rejected';
+                break;
+            case '3':
+                $status = 'Sent to Merchant';
+                break;
+            case '4':
+                $status = 'Merchant Rejected';
+                break;
+            case '5':
+                $status = 'Sent to Audit';
+                break;
+            case '6':
+                $status = 'Audit Rejected';
+                break;
+            case '7':
+                $status = 'Sent to Finance';
+                break;
+            case '8':
+                $status = 'Finance Rejected';
+                break;
+            case '9':
+                $status = 'Sent To Settlement';
+                break;
+            case '10':
+                $status = 'Sent To Bill Reveiwer';
+                break;
+            case '11':
+                $status = 'Bill Reviewer Accept';
+                break;
+            case '12':
+                $status = 'Bill Reviewer Reject';
+                break;
+            case '13':
+                $status = 'Sent To Audit Review';
+                break;
+            case '14':
+                $status = 'Sent To Finance Reviewer';
+                break;
+            case '15':
+                $status = 'Finance Reviewer Rejected';
+                break;
+            case '16':
+                $status = 'Complete';
+                break;
+            default:
+                $status = 'Pending';
+                break;
+        }
+        return $status;
+    }
+
+    private function subject_data($value)
+    {
+        $name = '';
+        if(str_replace('\\', '-', $value->supplier_type) == 'App-Models-Merch-Supplier'){
+            $name = $value->supplier->sup_name;
+        }elseif(str_replace('\\', '-', $value->supplier_type) == 'App-Models-Transport-TrVehicle'){
+            $name = $value->supplier->vehicle_no;
+        }elseif(str_replace('\\', '-', $value->supplier_type) == 'App-Models-Transport-TrSupplier'){
+            $name = $value->supplier->name;
+        }elseif(str_replace('\\', '-', $value->supplier_type) == 'App-Models-Commercial-Setup-ShippingCompany'){
+            $name = $value->supplier->ship_company_name;
+        }elseif(str_replace('\\', '-', $value->supplier_type) == 'App-Models-Commercial-Setup-ExportForwarder'){
+            $name = $value->supplier->name;
+        }elseif(str_replace('\\', '-', $value->supplier_type) == 'App-Models-Commercial-Setup-InsuranceCompanyName'){
+            $name = $value->supplier->company_name;
+        }elseif(str_replace('\\', '-', $value->supplier_type) == 'App-Models-Commercial-Setup-CnfAgent'){
+            $name = $value->supplier->agent_name;
+        }else{
+            $name = $value->supplier->name;
+        }
+        return $name;
     }
 
     public function store(Request $request)

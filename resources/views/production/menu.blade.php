@@ -67,7 +67,7 @@ $segment5 = request()->segment(5);
                 @if($user->can('Store Inventory Requisition List'))
                 <li class="@if($segment2 == 'requisition' && $segment3 == 'requisition-operation') active @endif"><a href="{{ url('store_inventory/requisition/requisition-operation') }}"><i class="las la-list-ul"></i> Requisition List</a></li>
                 @endif
-                @if($user->can('Store Inventory Relaxation'))
+                @if($user->canany(['Store Inventory Create Requisition', 'Manage Store Issue']))
                 <li class="@if($segment2 == 'requisition' && $segment3 == 'relaxation') active @endif"><a href="{{ url('store_inventory/requisition/relaxation') }}"><i class="las la-list-ol"></i> Relaxation</a></li>
                 @endif
                 @if($user->can('Store Inventory Requisition List'))

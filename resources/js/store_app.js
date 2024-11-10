@@ -41,6 +41,11 @@ if (rolesMetaContent != undefined) {
     window.roles = JSON.parse(rolesMetaContent.getAttribute('content'));
 }
 
+const appData = window.App || {};
+Vue.prototype.$user = appData.user || null;
+Vue.prototype.$employee = appData.employee || null;
+Vue.prototype.$employeeImage = appData.employeeImage || '/assets/images/user/09.jpg'; // Fallback image path
+
 Vue.mixin(mixin);
 
 require('./resources/store');

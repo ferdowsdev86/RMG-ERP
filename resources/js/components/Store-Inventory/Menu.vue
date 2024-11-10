@@ -133,7 +133,7 @@
                     <router-link v-if="canAny(['Manage Store Issue'])" tag="li" :to="{ name: 'storeIssuePending' }" :class="{ active: isActive('store-issue-pending') }">
                         <a class="iq-waves-effect"><i class="las la-folder-plus"></i>Pending</a>
                     </router-link>
-                    <router-link v-if="canAny(['Store Inventory Relaxation'])" tag="li" :to="{ name: 'storeRequisitionRelaxation' }" :class="{ active: isActive('relaxation') }">
+                    <router-link v-if="canAny(['Manage Store Issue'])" tag="li" :to="{ name: 'storeRequisitionRelaxation' }" :class="{ active: isActive('relaxation') }">
                         <a class="iq-waves-effect"><i class="las la-list-ol"></i> Relaxation</a>
                     </router-link>
                     <router-link v-if="canAny(['Store Issue List'])" tag="li" :to="{ name: 'storeIssueList' }" :class="{ active: isActive('store-issue') }">

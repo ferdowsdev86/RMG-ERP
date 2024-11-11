@@ -20,12 +20,16 @@ class OrderItemCostingController extends Controller
 
 			$detail = CmPiDetail::find(request()->pi_details_id);
 			$itemId = $detail->mr_cat_item_id;
-			
+			$bomId = $detail->mr_order_bom_costing_booking_id;
 			$data = $detail->load(['order', 'costings' => function ($q) use ($itemId) {
 				return $q->where('mr_cat_item_id', $itemId);
 			}, 'item', '_uom']);
 
-			// dd($data);
+			$netConsumption = $data->costings->first()->consumption;
+			$extraPer = $data->costings->first()->extra_percent;
+			$extraQty = ($netConsumption > 0 && $extraPer > 0)?(($netConsumption * $extraPer)/100):0;
+            $unitConsumption = number_format((float)$extraQty + $netConsumption, 4, '.', '');
+
 			$_data = [
 				'order' => $data->order->order_code,
 				'item' => $data->item->item_name,
@@ -37,13 +41,13 @@ class OrderItemCostingController extends Controller
 				'costing_uom' => $data->costings->first()->uom,
 				'costing_price' => $data->costings->first()->precost_unit_price,
 				'order_qty' => $data->costings->first()->garments_qty,
-				'unit_consumption' => $data->costings->first()->consumption,
+				'unit_consumption' => $unitConsumption,
 				'booking_qty' => $data->booking_qty,
 				'booking_consumption' => $data->bk_consumption,
 				'booking_unit_price' => $data->bk_unit_price,
 			];
 
-			return response()->json(['message' => 'Costing information retrive successfully!', 'data' => $_data, 'status' => 'success'], 200);
+			return response()->json(['message' => 'Costing information retrieve successfully!', 'data' => $_data, 'status' => 'success'], 200);
 		} catch (Exception $ex) {
 			return response()->json(['message' => $ex->getMessage(), 'status' => 'error'], 400);
 		}

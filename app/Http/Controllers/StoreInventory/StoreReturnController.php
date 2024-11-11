@@ -1355,6 +1355,43 @@ class StoreReturnController extends Controller
     public function rollSearch(Request $request)
     {
         $data['type'] = 'error';
+        // dd($request->all());
+        try {
+            $unitPermissions = auth()->user()->unit_permissions();
+            $getRoll = DB::table('mbm_store_inventory.st_inventory as si')
+                ->select('si.id as inv_id','fcr.roll_no', 'fcr.sup_roll_no', 'fcr.shrinkage_group', 'fcr.shade', DB::raw("CASE WHEN si.laysheet_remaining_qty > 0 THEN si.laysheet_remaining_qty ELSE '0' END as qty"), 'si.order_id', 'si.clr_id', 'fcr.art_id', 'si.unit_id', 'fcr.act_width')
+                ->join('mbm_store_inventory.fabric_color_rolls as fcr', 'si.roll', 'fcr.roll_no')
+                ->whereColumn('si.qty', '!=', 'si.remaining_qty')
+                ->whereIn('fcr.unit_id', $unitPermissions)
+                ->where('si.roll', 'LIKE', '%'.$request->code.'%');
+            $getRoll = $queryRoll->distinct()
+                ->limit(30)
+                ->get()
+                ->toArray();
+            $ordIds = collect($getRoll)->pluck('order_id')->unique();
+            $getOrder = [];
+            if(count($ordIds) > 0){
+                $getOrder = DB::table('mr_order_entry')
+                    ->whereIn('order_id', $ordIds)
+                    ->pluck('order_code', 'order_id');
+            }
+            $getColor = material_color_by_id();
+            $getRoll = collect($getRoll)->map(function($q)use($getOrder, $getColor){
+                $q->order_code = $getOrder[$q->order_id]??null;
+                $q->clr_name = $getColor[$q->clr_id]->clr_name??null;
+                return $q;
+            });
+            $data['values'] = $getRoll;
+            $data['type'] = 'success';
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function rollReturnSearch(Request $request)
+    {
+        $data['type'] = 'error';
         try {
             $unitPermissions = auth()->user()->unit_permissions();
             $getRoll = DB::table('mbm_store_inventory.st_inventory as si')

@@ -158,7 +158,7 @@ export default {
                     {
                         name: 'Data',
                         type: 'pie',
-                        radius: ['35%', '55%'],
+                        radius: ['35%', '70%'],
                         center: ['50%', '50%'],
                         data: this.pieChartData.map(item => ({
                             value: item.value,
@@ -170,12 +170,12 @@ export default {
                         label: {
                             show: true,
                             formatter: params => `${this.numberFormat(params.value)} (${params.percent}%)`,
-                            position: 'outside',
+                            position: 'inside',
                             color: '#000',
                             fontWeight: 'bold',
                             align: 'center',         // Align text properly outside the chart
                             padding: [5,8],
-                            fontSize: 10,
+                            fontSize: 15,
                             overflow: 'truncate',  // Ensures the text is truncated if it's too long
                             width: 150,            // Sets a fixed width for the label
                             ellipsis: '...',       // Adds ellipsis if the text is truncated
@@ -185,26 +185,26 @@ export default {
                             length: 20,   // Adjust the line length from the pie slice
                             length2: 20,  // Adjust the horizontal line length to make more space for the label
                         },
-                        labelLayout: (params) => {
-                            if (params.dataIndex === 0) {
-                                console.log('0');
-                                return {
-                                    x: 100,
-                                    y: 260,
-                                    textAlign: 'center',
-                                    textVerticalAlign: 'bottom',
-                                };
-                            }else {
-                                console.log('1');
-                                return {
-                                    x: 220,
-                                    y: 50,
-                                    textAlign: 'center',
-                                    textVerticalAlign: 'top',
-                                };
-                            }
-                            return {}; // Default for other indices
-                        },
+                        // labelLayout: (params) => {
+                        //     if (params.dataIndex === 0) {
+                        //         console.log('0');
+                        //         return {
+                        //             x: 100,
+                        //             y: 260,
+                        //             textAlign: 'center',
+                        //             textVerticalAlign: 'bottom',
+                        //         };
+                        //     }else {
+                        //         console.log('1');
+                        //         return {
+                        //             x: 220,
+                        //             y: 50,
+                        //             textAlign: 'center',
+                        //             textVerticalAlign: 'top',
+                        //         };
+                        //     }
+                        //     return {}; // Default for other indices
+                        // },
                         itemStyle: {
                             emphasis: {
                                 shadowBlur: 10,

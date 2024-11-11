@@ -2,36 +2,36 @@
 @section('title', config('app.name', 'laravel'). ' | '.$title)
 @section('page-css')
 <style type="text/css">
-    .col-form-label{
-        font-size: 14px;
-        font-weight: 600;
-    }
-    .select2-container--default .select2-results__option[aria-disabled=true] {
-        color: #000 !important;
-        font-weight:  bold !important;
-    }
-    .select2-container{
-        width:  100% !important;
-    }
-    tr td{
-        padding: 10px 3px 10px 3px !important;
-    }
+.col-form-label{
+    font-size: 14px;
+    font-weight: 600;
+}
+.select2-container--default .select2-results__option[aria-disabled=true] {
+    color: #000 !important;
+    font-weight:  bold !important;
+}
+.select2-container{
+    width:  100% !important;
+}
+tr td{
+    padding: 10px 3px 10px 3px !important;
+}
 
-    .with-po, .d-none{
-        display: none;
-    }
-    .p-rel{
-        position: relative;
-    }
-    .p-abs{
-        position: absolute;
-    }
-    .t--10{
-        top: -10px;
-    }
-    .l-12{
-        left: 12px;
-    }
+.with-po, .d-none{
+    display: none;
+}
+.p-rel{
+    position: relative;
+}
+.p-abs{
+    position: absolute;
+}
+.t--10{
+    top: -10px;
+}
+.l-12{
+    left: 12px;
+}
 </style>
 @endsection
 @section('main-content')
@@ -54,8 +54,11 @@
 
         <div class="page-content">
             <div class="card card-info mt-3">
-                <div class="card-header">
-                    <h3 class="card-title mb-0"><i class="fa fa-industry"></i> {{ $unit->hr_unit_name }}</h3>
+                <div class="card-header d-flex align-items-center">
+                    <h3 class="card-title w-50 float-left mb-0"><i class="fa fa-industry"></i> {{ $unit->hr_unit_name }}</h3>
+                    <div class="card-tools w-50 float-left text-right">
+                        <!-- <label class="font-weight-bold"><input type="checkbox" id="iou_adjustment"> IOU Adjustment</label> -->
+                    </div>
                 </div>
                 <div class="card-boby p-3">
                     {{-- 
@@ -251,6 +254,16 @@
                         </div>
                         <div class="row mt-3">
                             <div class="col-md-12">
+                                <label><strong>{{ __('IOU Adjustment Info') }}:</strong></label>
+                                <div>
+                                    <label for="" class="custom_text"></label>
+                                    <input type="hidden" name="employee_id" id="inp_employee_id">
+                                    <input type="hidden" name="iou_id" id="inp_iou_id">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-md-12">
                                 <label for="notes"><strong>{{ __('Narration') }}:</strong></label>
                                 <div class="input-group input-group-md mb-3 d-">
                                     <textarea name="notes" id="notes" class="form-control rounded">{{ old('notes') }}</textarea>
@@ -276,6 +289,39 @@
         <form data-url="{{ url('accounting/entries/missing-journal-entry') }}" data-method="post" id="missing_journal_entry">@csrf
 
         </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="iou_adjustment_modal" role="dialog" aria-labelledby="iou_adjustment_modal_label" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="iou_adjustment_modal_label">Employee IOU Adjustment</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group row">
+            <div class="col-lg-12">
+                <select id="employee_id" class="form-control">
+                    <option value="">Select</option>
+                    @foreach($employees as $employee)
+                    <option value="{{ $employee->id }}">{{ $employee->name.' ['.$employee->associate_id.']' }}</option>
+                    @endforeach
+                </select>
+            </div>
+        </div>
+        <div class="form-group row">
+            <div class="col-lg-12">
+                <select id="iou_id" class="form-control"></select>
+            </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary iou-selection">Select</button>
+      </div>
     </div>
   </div>
 </div>
@@ -335,6 +381,7 @@
         Entries();
 
         $(".cost_centre_id").change();
+        $(".select2").select2();
     }
 
     function remove(element) {
@@ -350,7 +397,69 @@
         });
 
         calculation();
-    }    
+    }
+    
+    $(document).on("change", "#employee_id", function(){
+        var id = $(":selected", this).val();
+        $.ajax({
+            url: "{{ url('accounting/employee-iou-list') }}/"+id,
+            method: "get",
+            beforeSend: function(){
+
+            },
+            success: function(rsp){
+                console.log(rsp);
+                var cont = "<option value=''>Select IOU</option>";
+                $(rsp).each(function(){
+                    var paid_amount = parseFloat(this.paid_amount);
+                    var rcv_amount = parseFloat(this.total_rcvd_amount);
+                    var rem_amount = paid_amount - rcv_amount;
+                    cont += "<option value='"+ this.id +"' data-code='"+this.iou_code+"' data-amount='"+ parseFloat(rem_amount).toFixed(0) +"'>"+ this.iou_code +" [Tk "+parseFloat(rem_amount).toFixed(0)+"]</option>";
+                });
+
+                $("#iou_id").html(cont);
+            },
+            error: function(err){
+                console.log(err);
+            }
+        });
+    });
+
+    $(document).on("click", ".iou-selection", function(){
+        var iou_id = $("#iou_id :selected").val();
+        var iou_code = $("#iou_id :selected").data('code');
+        var employee_id = $("#employee_id :selected").val();
+        var employee_info = $("#employee_id :selected").text();
+        var cont = employee_info+'<br>'+iou_code;
+        $(".custom_text").html(cont);
+
+        $("#inp_employee_id").val(employee_id);
+        $("#inp_iou_id").val(iou_id);
+
+        //console.log(employee_info+', '+employee_id+', '+iou_code+', '+iou_id);
+        $("#iou_adjustment_modal").modal('hide');
+    });
+    
+    $(document).on("change", "#iou_id", function(){
+        var id = $(":selected", this).val();
+        var amount = $(":selected", this).data('amount');
+        //console.log('ID: '+id+', Amount: '+amount);
+    });
+
+    function iou_adjustment_check(){
+        var adj_check = 0;
+        $('.chart_of_account_id').each(function(){
+            if($(":selected", this).val() == 229){
+                adj_check++;
+            }
+        });
+
+        if(adj_check == 0){
+            $(".custom_text").html("N/A");
+            $("#inp_employee_id").val('');
+            $("#inp_iou_id").val('');
+        }
+    }
 
     $(document).on("change", ".chart_of_account_id", function(){
         //var vids = [362, 363, 364, 449, 494];
@@ -362,9 +471,17 @@
             idn.prop('required', true);
             idn2.removeClass('d-none');
         } else {
-            idn.html('').prop('required', false);
+            idn.prop('required', false);
             idn2.addClass('d-none');
         }
+
+        if(val == 229){
+            $("#iou_adjustment_modal").modal('show');
+        } else {
+            $("#iou_adjustment_modal").modal('hide');
+        }
+
+        iou_adjustment_check();
     });
 
     $(document).on("change", ".cost_centre_id", function(){

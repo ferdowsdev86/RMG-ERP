@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Myaccounting;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-
+use App\User;
 use \App\Models\PmsModels\Accounts\Company;
 use \App\Models\PmsModels\Accounts\CostCentre;
 use \App\Models\PmsModels\Accounts\FiscalYear;
@@ -26,12 +26,13 @@ use \App\Models\PmsModels\Purchase\PurchaseOrderEntry;
 use \App\Models\PmsModels\Accounts\CurrencyType;
 use \App\Models\PmsModels\Accounts\Currency;
 use \App\Models\PmsModels\Accounts\ExchangeRate;
-
+use App\Models\PmsModels\EmployeeLedger;
 use App, DB, DataTables, File;
 use App\Models\Hr\Unit;
 use Illuminate\Support\Facades\Auth;
 use App\Services\Finance\FinanceService;
 use App\Imports\Accounting\BankStatementImport;
+use App\Models\PmsModels\IOU;
 use Maatwebsite\Excel\Facades\Excel;
 
 class EntryController extends Controller
@@ -328,7 +329,12 @@ class EntryController extends Controller
 
             $accountDefaultSettings = accountDefaultSettings();
             $vehicles = TrVehicle::select('id','vehicle_no')->get();
-            //return $vehicles;
+            $employees = [];
+            if(request()->has('type') && request()->type == 'journal'){
+                $employees = User::orderBy('name', 'asc')->get(['id', 'name', 'associate_id']);
+            }
+
+            //return $employees;
 
             // $coas = ChartOfAccount::groupBy('account_group_id')->pluck('account_group_id');
             // $groups_n = DB::table('pms.account_groups')->whereIn('id', $coas)->select('id', 'name', 'code')->get();
@@ -358,6 +364,7 @@ class EntryController extends Controller
                 'company' => $company,
                 'entryType' => $entryType,
                 'vehicles' => $vehicles,
+                'employees' => $employees,
                 'tags' => Tag::all(),
                 'fiscalYear' => getActiveFiscalYear($company->id),
                 'currencyTypes' => CurrencyType::with(['currencies'])->get(),
@@ -504,6 +511,32 @@ class EntryController extends Controller
                         saveCheque($paymentInfo['bank_account_id'], $entry['entry']->id, $supplierLedger->id, date('Y-m-d H:i:s', strtotime($request->date.' '.$request->time)), 'supplier-payment', $paymentInfo['payment_type'], $entry['entry']->number, 'C', $this->amount($request)['debit']);
                     }
                     */
+                }
+
+                if(isset($request->employee_id) && isset($request->iou_id)){
+                    // $amount = $entry['entry']->credit;
+                    // $iou_data = IOU::find($request->iou_id);
+                    // $iou_due_amount = $iou_data->total_amount - ($iou_data->total_rcvd_amount ?? 0);
+                    // $adjusted_amount = $iou_due_amount == $amount ? $amount : ($iou_due_amount > $amount ? $amount : $iou_due_amount);
+
+                    // $iou_data->total_rcvd_amount += $adjusted_amount;
+                    // $iou_data->aj_status = $iou_data->total_rcvd_amount == $iou_data->total_amount ? 2 : 1;//1=Partial,2=Full
+                    // $iou_data->save();
+
+                    // EmployeeLedger::create([
+                    //     'employee_id' => $iou_data->employee_id,
+                    //     'date' => date('Y-m-d'),
+                    //     'debit' => 0,
+                    //     'credit' => $amount,
+                    //     'payment_type' => 'cash',
+                    //     'payment_details' => 'IOU Adjustment',
+                    //     'notes' =>  "IOU :: $iou_data->iou_code Adjustment to GR/IR By Employee ". $iou_data->employee->name.' ['.$iou_data->employee->associate_id."]",
+                    //     'bank_account_id' => 0,
+                    //     'exchange_rate_id' => 194,
+                    //     'subject_type' => 'App\Models\PmsModels\Accounts\Entry',
+                    //     'subject_id'   => $entry['entry']->id,
+                    //     'entry_id' => $entry['entry']->id
+                    // ]);
                 }
 
                 if(isset($request->vehicle_id[0])){

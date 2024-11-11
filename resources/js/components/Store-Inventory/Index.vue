@@ -92,8 +92,8 @@ export default {
         
       },
       created() {
-        console.log("User:", this.$user); // Will log user data or null
-        console.log("Employee:", this.$employee); // Will log employee data or null
+        // console.log("User:", this.$user); // Will log user data or null
+        // console.log("Employee:", this.$employee); // Will log employee data or null
       },
       mounted(){
          // console.log(this.$user)

@@ -11,6 +11,11 @@
         </div>
         <div v-else>
             <div class="panel panel-info border-panel">
+                <div class="panel-heading" style="padding: 0; border: 0;">
+                        <a @click="relocationModal = true" class="btn btn-sm btn-success top-right-btn" title="Roll relocation another challan">
+                            <i class="fa fa-exchange"></i> Roll Relocation
+                        </a>
+                    </div>
                 <div class="panel-body">
                     <div class="row">
                         <div class="col-sm-2 pr-0 pb-0">
@@ -535,17 +540,22 @@
                 </div>
             </div>
         </div>
+        <RelocationModal v-if="relocationModal" :attributes="attributes" @hideModal="relocationModal = false"></RelocationModal>
     </div>
     
 </template>
 
 <script>
-    import Pagination from 'vue-pagination-2';
+    import RelocationModal from "./RelocationModal.vue";
+    // import Pagination from 'vue-pagination-2';
     import { http } from '@/http';
 
     export default {
         name: "RollUpdate",
-        components: { Pagination },
+        components: { 
+            // Pagination,
+            RelocationModal,
+        },
         data() {
             return {
                 pageLoader: false,
@@ -619,6 +629,7 @@
                 challan_list: [],
                 disableGetRollBtn: false,
                 disableSaveBtn: false,
+                relocationModal: false,
                 base_result:[],
                 result:[],
                 checked_qty: 0
@@ -1150,7 +1161,7 @@
                     items: [],
                     selected: [],
                 };
-            }
+            },
         },
     };
 </script>

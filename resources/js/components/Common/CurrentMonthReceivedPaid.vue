@@ -190,7 +190,7 @@ export default {
                             if (params.dataIndex === 1) {
                                 // First label: Top left
                                 return {
-                                    x: 150,
+                                    x: 200,
                                     y: 50,
                                     textAlign: 'center',
                                     textVerticalAlign: 'top',
@@ -198,8 +198,8 @@ export default {
                             } else if (params.dataIndex === 0) {
                                 // Second label: Bottom right
                                 return {
-                                    x: 120,
-                                    y: 250,
+                                    x: 100,
+                                    y: 260,
                                     textAlign: 'center',
                                     textVerticalAlign: 'bottom',
                                 };

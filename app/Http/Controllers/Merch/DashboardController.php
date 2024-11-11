@@ -1388,17 +1388,17 @@ class DashboardController extends Controller
             ->orderBy('x.po_ex_fty','asc')
             ->get();
 
-        $orderIds = collect($master_data)->pluck('order_id')->unique()->all();
+            $orderIds = collect($master_data)->pluck('order_id')->unique()->all();
 
-        $order_sales_contracts = DB::table('cm_sales_contract_order as o')
-            ->join('cm_sales_contract_amend as a','o.cm_sales_contract_amend_id','a.id')
-            ->join('cm_sales_contract as s','o.cm_sales_contract_id','s.id')
-            ->selectRaw("o.mr_order_entry_order_id as order_id,s.file_no_id as file_id,s.lc_open_bank_id as bank_id,s.lc_contract_no")
-            ->whereIn('o.mr_order_entry_order_id',$orderIds)
-            ->orderByDesc('o.id')
-            ->get()->groupBy('order_id')->toArray();
+            $order_sales_contracts = DB::table('cm_sales_contract_order as o')
+                ->join('cm_sales_contract_amend as a','o.cm_sales_contract_amend_id','a.id')
+                ->join('cm_sales_contract as s','o.cm_sales_contract_id','s.id')
+                ->selectRaw("o.mr_order_entry_order_id as order_id,s.file_no_id as file_id,s.lc_open_bank_id as bank_id,s.lc_contract_no")
+                ->whereIn('o.mr_order_entry_order_id',$orderIds)
+                ->orderByDesc('o.id')
+                ->get()->groupBy('order_id')->toArray();
 
-        $data['master_data'] = collect($master_data)->groupBy('po_id')->map(function($q) use ($banks,$files,$order_sales_contracts,$units, $month){
+            $data['master_data'] = collect($master_data)->groupBy('po_id')->map(function($q) use ($banks,$files,$order_sales_contracts,$units, $month){
                 $po = $q->first();
                 $contract_no = isset($order_sales_contracts[$po->order_id]) ? $order_sales_contracts[$po->order_id][0]->lc_contract_no : null;
                 $file_id = isset($order_sales_contracts[$po->order_id]) ? $order_sales_contracts[$po->order_id][0]->file_id : null;
@@ -1432,7 +1432,7 @@ class DashboardController extends Controller
                 $po_data->qty = $po->po_qty; // po qty
                 $po_data->po_qty = $po->export_master_id != 0 ? $po->inv_qty : 0; // export qty
                 $po_data->expected_dt = $po->expected_dt;
-                $po_data->export_status = $q->where('export_master_id','<>',0)->count() > 0 ? 1 : 2;
+
 
                 $po_data->total_invoice_qty = $po->total_invoice_qty;
                 $po_data->invoice_value = $po->invoice_value;
@@ -1475,6 +1475,14 @@ class DashboardController extends Controller
                     $po_data->rdt = $po->rdt;
                     $po_data->rim_value = $po->rim_value;
                     $po_data->invoice_no = $po->invoice_no;
+                }
+                $po_data->export_status = $q->where('export_master_id','<>',0)->count() > 0 ? 1 : 2;
+                if($po_data->export_status == 1)
+                {
+                    if(empty($po_data->bl_expected_dt) && empty($po_data->invoice_expected_dt))
+                    {
+                        $po_data->export_status = 2;
+                    }
                 }
 
                 if($po_data->rdt)
@@ -1602,6 +1610,11 @@ class DashboardController extends Controller
         $data['without_bank_po_data'] = $without_bank_month_wise_not_yet_ship_stage_data;
         $data['order_data'] = $order_data;
         $data['months']     = $months;
+        $data['current_month_received'] =  DB::table('mbmcomm.export_master as e')
+        ->join('mbmcomm.cm_bank_advice_child as a', 'e.id', 'a.export_master_id')
+        ->whereBetween("a.rdt", [$from_date, date('Y-m-t',strtotime($from_date))])
+        ->whereIn("e.lc_type", [1,2])
+        ->sum('a.rim_value');
         return response()->json($data);
     }
 

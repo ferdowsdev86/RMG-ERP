@@ -92,10 +92,12 @@ class LedgerStatementController extends Controller
                     return $query;    
                 });
 
-                if(auth()->user()->hasRole('Cashier')){
-                    $entries = $entries->where('created_by', Auth::id());
-                } else if($employee_id){
+                if($employee_id){
                     $entries = $entries->where('created_by', $employee_id);
+                } else {
+                    if(auth()->user()->hasRole('Cashier')){
+                        $entries = $entries->where('created_by', Auth::id());
+                    }
                 }
 
                 $entries = $entries->orderBy('date','asc')->get();

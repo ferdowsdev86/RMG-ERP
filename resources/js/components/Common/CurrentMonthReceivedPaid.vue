@@ -173,12 +173,39 @@ export default {
                             position: 'outside',
                             color: '#000',
                             fontWeight: 'bold',
-                            overflow: 'break',       // Allow the label to wrap to a new line if necessary
                             align: 'center',         // Align text properly outside the chart
                             padding: [5,8],
                             fontSize: 10,
+                            overflow: 'truncate',  // Ensures the text is truncated if it's too long
+                            width: 150,            // Sets a fixed width for the label
+                            ellipsis: '...',       // Adds ellipsis if the text is truncated
                         },
-
+                        labelLine: {
+                            show: true,
+                            length: 20,   // Adjust the line length from the pie slice
+                            length2: 20,  // Adjust the horizontal line length to make more space for the label
+                        },
+                        labelLayout: (params) => {
+                            // Custom positioning based on data index
+                            if (params.dataIndex === 1) {
+                                // First label: Top left
+                                return {
+                                    x: 150,
+                                    y: 50,
+                                    textAlign: 'center',
+                                    textVerticalAlign: 'top',
+                                };
+                            } else if (params.dataIndex === 0) {
+                                // Second label: Bottom right
+                                return {
+                                    x: 120,
+                                    y: 250,
+                                    textAlign: 'center',
+                                    textVerticalAlign: 'bottom',
+                                };
+                            }
+                            return {}; // Default for other indices
+                        },
                         itemStyle: {
                             emphasis: {
                                 shadowBlur: 10,

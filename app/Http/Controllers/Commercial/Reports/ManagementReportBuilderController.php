@@ -3960,7 +3960,7 @@ class ManagementReportBuilderController extends Controller
 
             $po_data->po_qty = $po->export_master_id != 0 ? $po->inv_qty : 0; // export qty
             $po_data->expected_dt = $po->expected_dt;
-            $po_data->export_status = $q->where('export_master_id','<>',0)->count() > 0 ? 1 : 2;
+
 
             $po_data->total_invoice_qty = $po->total_invoice_qty;
             $po_data->invoice_value = $po->invoice_value;
@@ -4003,6 +4003,15 @@ class ManagementReportBuilderController extends Controller
                 $po_data->rdt = $po->rdt;
                 $po_data->rim_value = $po->rim_value;
                 $po_data->invoice_no = $po->invoice_no;
+            }
+
+            $po_data->export_status = $q->where('export_master_id','<>',0)->count() > 0 ? 1 : 2;
+            if($po_data->export_status == 1)
+            {
+                if(empty($po_data->bl_expected_dt) && empty($po_data->invoice_expected_dt))
+                {
+                    $po_data->export_status = 2;
+                }
             }
 
             if($po_data->rdt)

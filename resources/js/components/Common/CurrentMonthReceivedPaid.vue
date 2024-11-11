@@ -1,6 +1,6 @@
 <template>
     <div>
-        <div class="card border flex-grow-1 m-2" style="width: 340px;">
+        <div class="card border flex-grow-1 m-2" style="width: 380px;">
             <div class="card-header bg-primary">
                 <h5 class="font-weight-bold text-white">{{ currentMonth }} Received VS Paid</h5>
             </div>
@@ -186,22 +186,21 @@ export default {
                             length2: 20,  // Adjust the horizontal line length to make more space for the label
                         },
                         labelLayout: (params) => {
-                            // Custom positioning based on data index
-                            if (params.dataIndex === 1) {
-                                // First label: Top left
-                                return {
-                                    x: 200,
-                                    y: 50,
-                                    textAlign: 'center',
-                                    textVerticalAlign: 'top',
-                                };
-                            } else if (params.dataIndex === 0) {
+                            if (params.dataIndex === 0) {
                                 // Second label: Bottom right
                                 return {
                                     x: 100,
                                     y: 260,
                                     textAlign: 'center',
                                     textVerticalAlign: 'bottom',
+                                };
+                            }else {
+                                // First label: Top left
+                                return {
+                                    x: 200,
+                                    y: 50,
+                                    textAlign: 'center',
+                                    textVerticalAlign: 'top',
                                 };
                             }
                             return {}; // Default for other indices

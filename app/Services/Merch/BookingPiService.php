@@ -2818,7 +2818,9 @@ class BookingPiService
                 'booking_sup_id' => $pi->mr_supplier_sup_id,
                 "pi_status" => "Active",
                 "sc_amend_id" => $scAmendId,
+                'cancel_status' => isset($res->cancel_status) ? $res->cancel_status : 0,
                 'created_by'=>auth()->user()->id])->all();
+
             $bookingCode = $randOrder . $pi->mr_supplier_sup_id;
             // process pi master
             $pi_master_id = $this->bookingPiRepository->storePiMaster($pi_master);

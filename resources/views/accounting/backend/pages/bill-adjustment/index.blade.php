@@ -491,9 +491,10 @@
                     <i class="fa fa-angle-left"  data-dismiss="modal" style="border:1px solid #bababa;padding:5px 10px;border-radius:5px;cursor:pointer;font-weight:bold;" onclick="$('#journalModal').addClass('d-none');$('#journalModal').removeClass('show');"></i>
                     Journal Details
                 </h4>
-                <button type="button" class="btn btn-danger" onclick="$('#journalModal').addClass('d-none');$('#journalModal').removeClass('show');" data-dismiss="modal"><i class="fa fa-times-circle"></i> Close</button>
+                <a href="javascript:" class="btn btn-sm btn-primary" onclick="return printFunction();">Print</a>
+                <!-- <button type="button" class="btn btn-danger" onclick="$('#journalModal').addClass('d-none');$('#journalModal').removeClass('show');" data-dismiss="modal"><i class="fa fa-times-circle"></i> Close</button> -->
             </div>
-            <div class="modal-body">
+            <div class="modal-body" id="printArea">
 
             </div>
         </div>
@@ -954,7 +955,7 @@ function printFunction() {
         styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/finance/iou-report.css"],
     });
 
-    print.render(document.getElementById("body"));
+    print.render(document.getElementById("printArea"));
 }
 
 function store_data(){

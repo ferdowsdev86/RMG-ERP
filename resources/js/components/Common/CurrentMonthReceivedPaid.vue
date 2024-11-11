@@ -187,7 +187,7 @@ export default {
                         },
                         labelLayout: (params) => {
                             if (params.dataIndex === 0) {
-                                // Second label: Bottom right
+                                console.log('0');
                                 return {
                                     x: 100,
                                     y: 260,
@@ -195,9 +195,9 @@ export default {
                                     textVerticalAlign: 'bottom',
                                 };
                             }else {
-                                // First label: Top left
+                                console.log('1');
                                 return {
-                                    x: 200,
+                                    x: 220,
                                     y: 50,
                                     textAlign: 'center',
                                     textVerticalAlign: 'top',

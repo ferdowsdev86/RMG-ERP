@@ -227,7 +227,7 @@ class BillAuditController extends Controller
                 'Department' => $row->subject->department->hr_department_name,
                 'Status' => $row->status == 1 ? 'Approved' : ($row->status == 2 ? 'Rejected' : 'Pending'),
                 'Approved By' => $row->creator->name,
-                'Approved Date' => Carbon::parse($row->created_at)->format('d-M-y'),
+                'Approved Date' => Carbon::parse($row->created_at)->format('Y-m-d'),
                 'Audited By' => isset($row->approver->name) ? $row->approver->name : '',
                 'Audited Date' => isset($row->approver->name) ? Carbon::parse($row->updated_at)->format('Y-m-d') : '',
                 'Remarks' => $row->comment,

@@ -73,7 +73,7 @@ class ImportPaymentDataOracleTransfer extends Command
 
             $imports = collect($imports)->groupBy('cm_bank_acpt_id')->map(function($q){
                 $data = collect($q)->sortByDesc('tdd')->first();
-                $data->tdno1 = implode(', ',collect($q)->pluck('tdno1')->all());
+                $data->tdno1 =  collect($q)->pluck('tdno1')->first();;
                 $data->value = number_format(collect($q)->sum('value'),2,'.','');
                 return $data;
             })->where('amt_pd','>',0);

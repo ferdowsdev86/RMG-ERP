@@ -52,7 +52,7 @@
                             <label for="cash_point_ledger" class="custom-input-label"><strong>Unit Name</strong></label>
                         </div>
 
-                        @if(!auth()->user()->hasRole('Cashier'))
+                        @if(auth()->user()->canany(['Cash Point Ledger', 'Cash Point Employee Ledger']) || auth()->user()->hasRole('Central Cashier'))
                         <div class="col-md-3">
                             <select name="employee_id" class="form-control" id="employee_id">
                                 <option value="">Select</option>

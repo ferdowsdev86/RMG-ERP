@@ -230,6 +230,7 @@ class BillAuditController extends Controller
                 'Approved Date' => Carbon::parse($row->created_at)->format('d-M-y'),
                 'Audited By' => isset($row->approver->name) ? $row->approver->name : '',
                 'Audited Date' => isset($row->approver->name) ? Carbon::parse($row->updated_at)->format('Y-m-d') : '',
+                'Remarks' => $row->comment,
             ];
         });
         return response()->download($filename)->deleteFileAfterSend(true);

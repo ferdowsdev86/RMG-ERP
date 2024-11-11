@@ -112,27 +112,32 @@ class ChequeRegisterController extends Controller
         if(isset($request->pdf) && $request->pdf == 'download')
         {
             $data = $query->get()->map(function($q){
-                return (Object)[
-                    'id' => $q->id,
-                    'cheque_no' => $q->cheque_book_page->page_number,
-                    'issue_date' => date('d-M-y',strtotime($q->cheque_date)),
-                    'benificiary' => empty($q->beneficiary) && empty($q->subject_id) ? 'Cash' : ($q->beneficiary ? $q->beneficiary : $this->subject_data($q)),
-                    'narration' => $q->narration,
-                    'cheque_type' => $q->type == 'cash' ? 'Cash' : 'A/C Payee',
-                    'tax' => $q->tax,
-                    'vat' => $q->vat,
-                    'amount' => $q->amount,
-                    'prepared_by' => $q->creator->name,
-                    'sign_by1' => 'Mr. Mehroz Sir / Mr. Kamran Sir',
-                    'sign_by2' => 'Mr. Arif Sir',
-                    'bank_id' => $q->bank_account_id,
-                    'bank_name' => $q->bankAccount->bank_name,
-                    'account_no' => $q->bankAccount->number,
-                    'unit_id' => $q->bankAccount->unit_id,
-                    'unit_name' => $q->bankAccount->unit->hr_unit_short_name,
-                    'unit_bank' => $q->bank_account_id.'_'.$q->bankAccount->unit_id
-                ];
-            })->groupBy('unit_bank')->map(function($q){
+                if($q->cheque_book_page->is_damaged != 1)
+                {
+                    return (Object)[
+                        'id' => $q->id,
+                        'cheque_no' => $q->cheque_book_page->page_number,
+                        'issue_date' => date('d-M-y',strtotime($q->cheque_date)),
+                        'benificiary' => empty($q->beneficiary) && empty($q->subject_id) ? 'Cash' : ($q->beneficiary ? $q->beneficiary : $this->subject_data($q)),
+                        'narration' => $q->narration,
+                        'cheque_type' => $q->type == 'cash' ? 'Cash' : 'A/C Payee',
+                        'tax' => $q->tax,
+                        'vat' => $q->vat,
+                        'amount' => $q->amount,
+                        'prepared_by' => $q->creator->name,
+                        'sign_by1' => 'Mr. Mehroz Sir / Mr. Kamran Sir',
+                        'sign_by2' => 'Mr. Arif Sir',
+                        'bank_id' => $q->bank_account_id,
+                        'bank_name' => $q->bankAccount->bank_name,
+                        'account_no' => $q->bankAccount->number,
+                        'unit_id' => $q->bankAccount->unit_id,
+                        'unit_name' => $q->bankAccount->unit->hr_unit_short_name,
+                        'unit_bank' => $q->bank_account_id.'_'.$q->bankAccount->unit_id
+                    ];
+                }
+                return null;
+
+            })->filter()->groupBy('unit_bank')->map(function($q){
                 $unit_bank = $q->first();
                 return (Object)[
                     'unit' => $unit_bank->unit_name,
@@ -396,7 +401,10 @@ class ChequeRegisterController extends Controller
                 $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
                 ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
                 ->where('cb.bank_account_id',$chequeRegister->bank_account_id)
-                ->whereNull('cbp.entry_id')
+                ->where(function($q){
+                    $q->whereNull('cbp.entry_id')
+                    ->where('cbp.is_damaged','<>',1);
+                })
                 ->select('cbp.*')
                 ->orderBy('cbp.id','asc')
                 ->first();

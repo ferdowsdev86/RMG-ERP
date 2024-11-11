@@ -13,5 +13,7 @@ class EmployeeLedger extends Model
         'created_at', 'updated_at'
     ];
 
-
+    public function subject(){
+        return $this->morphTo();
+    }
 }

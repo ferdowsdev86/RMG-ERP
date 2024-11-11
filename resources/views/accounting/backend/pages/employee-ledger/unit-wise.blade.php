@@ -18,11 +18,11 @@
             </tr>
         </thead>
         @php $total_debit = $total_credit = 0; $sl = 1; $balance = 0; @endphp
-        @foreach($units as $unit)
+        @foreach($data as $unit)
         <tr style="background: aliceblue;">
             <td colspan="8"><strong>{{ $unit->unit }}</strong></td>
         </tr>
-        @foreach(json_decode($unit->data) as $k => $dt)
+        @foreach(json_decode($unit->items) as $k => $dt)
             @php
 
             if($sl == 1){
@@ -42,7 +42,7 @@
             <td style="text-align:center;text-transform:capitalize;vertical-align: top;">{{ $dt->payment_type }}</td>
             <td style="text-align:right;vertical-align: top;">{{ $dt->debit }}</td>
             <td style="text-align:right;vertical-align: top;">{{ $dt->credit }}</td>
-            <td style="text-align:right;vertical-align: top;">{{ $balance }}</td>
+            <td style="text-align:right;vertical-align: top;">{{ number_format($balance, 2) }}</td>
         </tr>
         @endforeach
         

@@ -1817,6 +1817,10 @@
                                                         </td>
                                                         <td class="text-left text-danger">
                                                             <a @click="notShippedModalShow('po_stage_current_data')">{{ resultData.summary.po_stage_current_qty }}</a>
+                                                            &nbsp;&nbsp;
+                                                            <button @click="showChangedData('po_stage_changed_data')" v-if="parseInt(resultData.summary.po_stage_changed_qty) > 0" class="btn btn-xs btn-success">Increase: {{ resultData.summary.po_stage_changed_qty }}</button>
+                                                            <button @click="showChangedData('po_stage_changed_data')" v-else-if="parseInt(resultData.summary.po_stage_changed_qty) < 0" class="btn btn-xs btn-danger">Decrease: {{ resultData.summary.po_stage_changed_qty }}</button>
+                                                            <button v-else class="btn btn-xs btn-secondary">Deviation: 0</button>
                                                         </td>
 
                                                         <td class="text-left ">
@@ -1830,6 +1834,11 @@
                                                         </td>
                                                         <td class="text-left text-danger">
                                                             <a @click="notShippedModalShow('order_stage_data')">{{ resultData.summary.order_stage_qty }}</a>
+                                                            &nbsp;&nbsp;
+                                                            <button @click="showChangedData('order_stage_changed_data')" v-if="parseInt(resultData.summary.order_stage_changed_qty) > 0" class="btn btn-xs btn-success">Increase: {{ resultData.summary.order_stage_changed_qty }}</button>
+                                                            <button @click="showChangedData('order_stage_changed_data')" v-else-if="parseInt(resultData.summary.order_stage_changed_qty) < 0" class="btn btn-xs btn-danger">Decrease: {{ resultData.summary.order_stage_changed_qty }}</button>
+                                                            <button v-else class="btn btn-xs btn-secondary">Deviation: 0</button>
+
                                                         </td>
 
                                                         <td class="text-left ">
@@ -2814,6 +2823,155 @@
                     </div>
                 </div>
                 <!-- end:: summary modal -->
+
+                <div id="right_modal_item" v-if="changedModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
+                    <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 940% !important;">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <div class="row w-100">
+                                    <div class="col-md-8">
+                                        <a style="float:left;" data-toggle="tooltip" data-dismiss="modal" data-placement="top"
+                                            title="" data-original-title="Back" class="view prev_btn"
+                                            @click="changedModal=false;"><i class="las la-chevron-left"></i></a>
+                                        <h5 style="float:left;" id="modal-title-right" class="modal-title right-modal-title text-center">{{ changedTitle === 'order_stage_changed_data' ? 'Order Stage Changed Details' : 'PO Stage Changed Details' }} - Summary </h5>
+                                    </div>
+                                    <div class="col-md-4 text-right">
+                                        <button type="button" class="btn btn-sm btn-success hidden-print"
+                                            @click="excelChangedDownload(changedTitle)" data-toggle="tooltip" data-placement="top" title="Download Details"
+                                            data-original-title="Excel Download" style="font-size: 14px">
+                                            <i class="fa fa-file-excel-o"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-body">
+                                <div class="col-md-12 p-0" id="printArea">
+                                    <div class="panel">
+                                        <div class="panel-body pt-0" id="report-section" style="height:80vh;overflow:scroll;">
+                                            <table class="table table-bordered table-sm" border="1" id="dataTable" style="width: 100%;margin:0 auto;">
+                                                <thead class="bg-primary">
+                                                    <tr class="sticky-head-with-bg">
+                                                        <template v-if="changedTitle == 'order_stage_changed_data'">
+                                                            <th style="text-align: center;" class="font-weight-bold">SL</th>
+                                                            <th style="text-align: center;" class="font-weight-bold">Unit</th>
+                                                            <th style="text-align: center;" class="font-weight-bold">Buyer</th>
+                                                            <th style="text-align: center;" class="font-weight-bold">Bank</th>
+                                                            <th style="text-align: center;" class="font-weight-bold">File No</th>
+                                                            <th style="text-align: center;" class="font-weight-bold">As unit</th>
+                                                            <th style="text-align: center;" class="font-weight-bold">Contract No.</th>
+                                                            <th style="text-align: center;" class="font-weight-bold">Order No.</th>
+                                                            <th style="text-align: center;" class="font-weight-bold">Current Qty</th>
+                                                            <th style="text-align: center;" class="font-weight-bold">Old Qty</th>
+                                                            <th style="text-align: center;" class="font-weight-bold">Deviation Qty</th>
+                                                            <th style="text-align: center;" class="font-weight-bold">Current Value ($)</th>
+                                                            <th style="text-align: center;" class="font-weight-bold">Old Value ($)</th>
+                                                            <th style="text-align: center;" class="font-weight-bold">Deviation Value ($)</th>
+                                                            <th style="text-align: center;" class="font-weight-bold">Delivery Date</th>
+                                                            <th style="text-align: center;" class="font-weight-bold">Expected Date</th>
+                                                            <th style="text-align: center;" class="font-weight-bold">Changed Date</th>
+                                                            <th style="text-align: center;" class="font-weight-bold">Buyer Ageing</th>
+                                                        </template>
+                                                        <template v-else>
+                                                            <th style="text-align: center;" class="font-weight-bold">SL</th>
+                                                            <th style="text-align: center;" class="font-weight-bold">Unit</th>
+                                                            <th style="text-align: center;" class="font-weight-bold">Buyer</th>
+                                                            <th style="text-align: center;" class="font-weight-bold">Bank</th>
+                                                            <th style="text-align: center;" class="font-weight-bold">File No</th>
+                                                            <th style="text-align: center;" class="font-weight-bold">As unit</th>
+                                                            <th style="text-align: center;" class="font-weight-bold">Contract No.</th>
+                                                            <th style="text-align: center;" class="font-weight-bold">Order No.</th>
+                                                            <th style="text-align: center;" class="font-weight-bold">PO No.</th>
+                                                            <th style="text-align: center;" class="font-weight-bold">Current Qty</th>
+                                                            <th style="text-align: center;" class="font-weight-bold">Old Qty</th>
+                                                            <th style="text-align: center;" class="font-weight-bold">Deviation Qty</th>
+                                                            <th style="text-align: center;" class="font-weight-bold">Current Value ($)</th>
+                                                            <th style="text-align: center;" class="font-weight-bold">Old Value ($)</th>
+                                                            <th style="text-align: center;" class="font-weight-bold">Deviation Value ($)</th>
+                                                            <th style="text-align: center;" class="font-weight-bold">PO Ex-Fty</th>
+                                                            <th style="text-align: center;" class="font-weight-bold">Expected Date</th>
+                                                            <th style="text-align: center;" class="font-weight-bold">Changed Date</th>
+                                                            <th style="text-align: center;" class="font-weight-bold">Buyer Ageing</th>
+                                                        </template>
+
+
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <template v-if="changedTitle == 'order_stage_changed_data'">
+                                                        <tr v-for="(order,i) in  changedData" :key="i">
+                                                            <td style="text-align: center;">{{ i+1 }}</td>
+                                                            <td style="text-align: center;">{{ order.unit }}</td>
+                                                            <td style="text-align: center;">{{ order.buyer }}</td>
+                                                            <td style="text-align: center;">{{ order.bank }}</td>
+                                                            <td style="text-align: center;">{{ order.file_no }}</td>
+                                                            <td style="text-align: center;">{{ order.file_unit }}</td>
+                                                            <td style="text-align: center;">{{ order.contract_no }}</td>
+                                                            <td style="text-align: center;">{{ order.order_code }}</td>
+                                                            <td style="text-align: center;">{{ order.po_no }}</td>
+                                                            <td style="text-align: center;">{{ order.order_qty }}</td>
+                                                            <td style="text-align: center;">{{ order.old_qty }}</td>
+                                                            <td style="text-align: center;">{{ order.changed_qty }}</td>
+                                                            <td style="text-align: right;">{{ order.value }}</td>
+                                                            <td style="text-align: right;">{{ order.old_value }}</td>
+                                                            <td style="text-align: right;">{{ order.changed_value }}</td>
+                                                            <td style="text-align: center;">{{ order.po_ex_fty }}</td>
+                                                            <td style="text-align: center;">{{ order.expected_dt }}</td>
+                                                            <td style="text-align: center;">{{ order.changed_date }}</td>
+                                                            <td style="text-align: center;">{{ order.buyer_ageing }}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td colspan="8" style="text-align:right;"><b>Total</b></td>
+                                                            <td style="text-align:center;"><b>{{ changedData.reduce((total,{order_qty}) => parseInt(total) + parseInt(order_qty||0),0) }}</b></td>
+                                                            <td style="text-align:center;"><b>{{ changedData.reduce((total,{old_qty}) => parseInt(total) + parseInt(old_qty||0),0) }}</b></td>
+                                                            <td style="text-align:center;"><b>{{ changedData.reduce((total,{changed_qty}) => parseInt(total) + parseInt(changed_qty||0),0) }}</b></td>
+                                                            <td style="text-align:right;"><b>{{ changedData.reduce((total,{value}) => parseInt(total) + parseInt(value||0),0) }}</b></td>
+                                                            <td style="text-align:right;"><b>{{ changedData.reduce((total,{old_value}) => parseInt(total) + parseInt(old_value||0),0) }}</b></td>
+                                                            <td style="text-align:right;"><b>{{ changedData.reduce((total,{changed_value}) => parseInt(total) + parseInt(changed_value||0),0) }}</b></td>
+                                                            <td colspan="4"></td>
+                                                        </tr>
+                                                    </template>
+                                                    <template v-else>
+                                                        <tr v-for="(order,i) in  changedData" :key="i">
+                                                            <td style="text-align: center;">{{ i+1 }}</td>
+                                                            <td style="text-align: center;">{{ order.unit }}</td>
+                                                            <td style="text-align: center;">{{ order.buyer }}</td>
+                                                            <td style="text-align: center;">{{ order.bank }}</td>
+                                                            <td style="text-align: center;">{{ order.file_no }}</td>
+                                                            <td style="text-align: center;">{{ order.file_unit }}</td>
+                                                            <td style="text-align: center;">{{ order.contract_no }}</td>
+                                                            <td style="text-align: center;">{{ order.order_code }}</td>
+                                                            <td style="text-align: center;">{{ order.po_no }}</td>
+                                                            <td style="text-align: center;">{{ order.qty }}</td>
+                                                            <td style="text-align: center;">{{ order.old_qty }}</td>
+                                                            <td style="text-align: center;">{{ order.changed_qty }}</td>
+                                                            <td style="text-align: right;">{{ order.value }}</td>
+                                                            <td style="text-align: right;">{{ order.old_value }}</td>
+                                                            <td style="text-align: right;">{{ order.changed_value }}</td>
+                                                            <td style="text-align: center;">{{ order.po_ex_fty }}</td>
+                                                            <td style="text-align: center;">{{ order.expected_dt }}</td>
+                                                            <td style="text-align: center;">{{ order.changed_date }}</td>
+                                                            <td style="text-align: center;">{{ order.buyer_ageing }}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td colspan="9" style="text-align:right;"><b>Total</b></td>
+                                                            <td style="text-align:center;"><b>{{ changedData.reduce((total,{qty}) => parseInt(total) + parseInt(qty||0),0) }}</b></td>
+                                                            <td style="text-align:center;"><b>{{ changedData.reduce((total,{old_qty}) => parseInt(total) + parseInt(old_qty||0),0) }}</b></td>
+                                                            <td style="text-align:center;"><b>{{ changedData.reduce((total,{changed_qty}) => parseInt(total) + parseInt(changed_qty||0),0) }}</b></td>
+                                                            <td style="text-align:right;"><b>{{ changedData.reduce((total,{value}) => parseInt(total) + parseInt(value||0),0) }}</b></td>
+                                                            <td style="text-align:right;"><b>{{ changedData.reduce((total,{old_value}) => parseInt(total) + parseInt(old_value||0),0) }}</b></td>
+                                                            <td style="text-align:right;"><b>{{ changedData.reduce((total,{changed_value}) => parseInt(total) + parseInt(changed_value||0),0) }}</b></td>
+                                                            <td colspan="4"></td>
+                                                        </tr>
+                                                    </template>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
             <!-- End ::  Monthly Receivable As Per Plan Report -->
 
@@ -3308,6 +3466,9 @@ export default {
             notShippedModal:false,
             shortShippedSummaryData:[],
             report_title:'',
+            changedData:[],
+            changedModal:false,
+            changedTitle:null
         };
     },
     props: ["attributes", "fields", "availcolumn","static_reports"],
@@ -3414,6 +3575,12 @@ export default {
     },
 
     methods: {
+        showChangedData(title)
+        {
+            this.changedTitle = title;
+            this.changedData = this.resultData.details_data[title];
+            this.changedModal = true;
+        },
         notShippedModalShow(title)
         {
             this.report_title = title;
@@ -3757,6 +3924,16 @@ export default {
             document.body.appendChild(a);
             a.href = url;
             a.download = (report_title === 'po_stage_current_data' ? 'not-yet-ship' : 'not-yet-po')+".xls";
+            a.click();
+            setTimeout(function() {window.URL.revokeObjectURL(url);},0);
+        },
+        excelChangedDownload(report_title) {
+            var myBlob =  new Blob( [$("#printArea").html()] , {type:'application/vnd.ms-excel'});
+            var url = window.URL.createObjectURL(myBlob);
+            var a = document.createElement("a");
+            document.body.appendChild(a);
+            a.href = url;
+            a.download = (report_title === 'order_stage_changed_data' ? 'order-stage-changed-details' : 'po-stage-changed-details')+".xls";
             a.click();
             setTimeout(function() {window.URL.revokeObjectURL(url);},0);
         },

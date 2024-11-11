@@ -3878,7 +3878,28 @@ class ManagementReportBuilderController extends Controller
             ->orderByDesc('o.id')
             ->get()->groupBy('order_id')->toArray();
 
-        $order_data = collect($order_data)->map(function($q) use ($banks,$files,$order_sales_contracts,$units){
+
+        $orderHistory = DB::table('activity_log')
+            ->select('subject_id', 'properties', 'created_at', 'causer_id')
+            ->where('log_name', 'order')
+            ->where('description', 'updated')
+            ->whereBetween('created_at', [$from_date.' 00:00:01', $to_date.' 23:59:59'])
+            ->whereRaw("JSON_EXTRACT(properties, '$.attributes.order_qty') IS NOT NULL")
+            ->orderBy('id', 'asc')
+            ->get()
+            ->keyBy('subject_id');
+
+        $poHistory = DB::table('activity_log')
+            ->select('subject_id', 'properties', 'created_at', 'causer_id')
+            ->where('log_name', 'po')
+            ->where('description', 'updated')
+            ->whereBetween('created_at', ["{$from_date} 00:00:01", "{$to_date} 23:59:59"])
+            ->whereRaw("JSON_EXTRACT(properties, '$.attributes.po_qty') IS NOT NULL")
+            ->orderBy('id', 'asc')
+            ->get()
+            ->keyBy('subject_id');
+
+        $order_data = collect($order_data)->map(function($q) use ($banks,$files,$order_sales_contracts,$units,$orderHistory){
             $contract_no = isset($order_sales_contracts[$q->order_id]) ? $order_sales_contracts[$q->order_id][0]->lc_contract_no : null;
             $file_id = isset($order_sales_contracts[$q->order_id]) ? $order_sales_contracts[$q->order_id][0]->file_id : null;
             $file_unit_id = $file_id && isset($files[$file_id]) ? $files[$file_id]->hr_unit : null;
@@ -3887,11 +3908,18 @@ class ManagementReportBuilderController extends Controller
             $q->bank = $bank_id && isset($banks[$bank_id]) ? $banks[$bank_id] : null;
             $q->contract_no = $contract_no;
             $q->file_unit = $file_unit_id ?  ($units[$file_unit_id] ?? null) : null;
+            $q->changed_status = isset($orderHistory[$q->order_id]) ? 1 : 0;
+            $q->old_qty = isset($orderHistory[$q->order_id]) ? (json_decode($orderHistory[$q->order_id]->properties)->old->order_qty ?? 0) : 0;
+            $q->change_date = isset($orderHistory[$q->order_id]) ? $orderHistory[$q->order_id]->created_at : null;
+            $q->changed_qty = $q->changed_status == 1 ? ($q->order_qty - $q->old_qty) : 0;
+            $q->old_value = number_format($q->old_qty * $q->selling_fob);
+            $q->changed_value = number_format($q->changed_qty * $q->selling_fob);
             return $q;
         });
 
 
-        $data['master_data'] = collect($master_data)->groupBy('po_id')->map(function($q) use ($banks,$files,$order_sales_contracts,$units, $from_date, $to_date){
+        $data['master_data'] = collect($master_data)->groupBy('po_id')->map(function($q) use ($banks,$files,$order_sales_contracts,$units,
+        $from_date, $to_date,$poHistory){
             $po = $q->first();
             $contract_no = isset($order_sales_contracts[$po->order_id]) ? $order_sales_contracts[$po->order_id][0]->lc_contract_no : null;
             $file_id = isset($order_sales_contracts[$po->order_id]) ? $order_sales_contracts[$po->order_id][0]->file_id : null;
@@ -3922,9 +3950,17 @@ class ManagementReportBuilderController extends Controller
 
             $po_data->selling_fob = $po->unit_price ?? $po->selling_fob;
             $po_data->qty = $po->po_qty; // po qty
+
+            $po_data->changed_status = isset($poHistory[$po->po_id]) ? 1 : 0;
+            $po_data->old_qty = isset($poHistory[$po->po_id]) ? (json_decode($poHistory[$po->po_id]->properties)->attributes->po_qty ?? 0) : 0;
+            $po_data->change_date = isset($poHistory[$po->po_id]) ? $poHistory[$po->po_id]->created_at : null;
+            $po_data->changed_qty = $po_data->changed_status == 1 ? ($po_data->qty - $po_data->old_qty) : 0;
+            $po_data->old_value = number_format($po_data->old_qty * $po->selling_fob);
+            $po_data->changed_value = number_format($po_data->changed_qty * $po_data->selling_fob);
+
             $po_data->po_qty = $po->export_master_id != 0 ? $po->inv_qty : 0; // export qty
             $po_data->expected_dt = $po->expected_dt;
-            $po_data->export_status = $q->where('export_master_id','<>',0)->count() > 0 ? 1 : 2;
+
 
             $po_data->total_invoice_qty = $po->total_invoice_qty;
             $po_data->invoice_value = $po->invoice_value;
@@ -3967,6 +4003,15 @@ class ManagementReportBuilderController extends Controller
                 $po_data->rdt = $po->rdt;
                 $po_data->rim_value = $po->rim_value;
                 $po_data->invoice_no = $po->invoice_no;
+            }
+
+            $po_data->export_status = $q->where('export_master_id','<>',0)->count() > 0 ? 1 : 2;
+            if($po_data->export_status == 1)
+            {
+                if(empty($po_data->bl_expected_dt) && empty($po_data->invoice_expected_dt))
+                {
+                    $po_data->export_status = 2;
+                }
             }
 
             if($po_data->rdt)
@@ -4025,6 +4070,8 @@ class ManagementReportBuilderController extends Controller
             }
             return $po_data;
         })->sortBy('sorting_no')->values();
+
+
         // dd(count($data['master_data']));
         // $data['po_ex_factory_data'] = collect($po_exfactory_data)->whereNotIn('po_id',collect($data['master_data'])->pluck('po_id')->all());
 
@@ -4178,6 +4225,7 @@ class ManagementReportBuilderController extends Controller
         $invoiceBlStageData = count($blCurrentData) > 0
             ? array_merge($invCurrentData->toArray(), $blCurrentData->toArray())
             : $invCurrentData->toArray();
+
         // dd(collect($invoiceBlStageData)->pluck('po_id'));
         // invoice wise group
         // $exportCurrExpectedData = $rdtPo->groupBy('invoice_no');
@@ -4487,6 +4535,8 @@ class ManagementReportBuilderController extends Controller
         $data['po_stage_bank'] = $unitBankData;
         $totalOrderQty = collect($order_data)->sum('order_qty')??0;
         $totalOrderValue = collect($order_data)->sum('value')??0;
+        $totalOrderChangedQty = collect($order_data)->sum('changed_qty')??0;
+        $totalOrderChangedValue = collect($order_data)->sum('changed_value')??0;
 
         $data['unit_bank_summary'] = [
             'invoice' => $invoiceBankSummary,
@@ -4513,13 +4563,14 @@ class ManagementReportBuilderController extends Controller
         //     'total_value' => $exportValue,
         // ];
         // dd($order_data, $currentMonPoData, $invoiceBlStageData, $exportReceiveData);
-        // dd($order_data, $currentMonPoData);
+        // dd($currentMonPoData);
 
         $data['details_data'] = [
             // 'total_value' => round($totalValue),
             // 'total_rim_received_value' => round($totalRimValue, 2),
             // 'total_qty' => round($poQty),
             'po_short_data' => $shortData,
+            'order_stage_changed_data' => collect($order_data)->where('changed_qty','>',0)->all(),
             'order_stage_data' => collect($order_data)->groupBy('po_ex_month')->map(function($m,$key){
                 $month = (Object)[];
                 $month->month =  date('M-y',strtotime($key));
@@ -4563,6 +4614,7 @@ class ManagementReportBuilderController extends Controller
             //     $unit->value  = number_format(collect($unit->buyers)->sum('value'),2,'.','');
             //     return $unit;
             // })->values()->keyBy('unit_id'),
+            'po_stage_changed_data' => collect($currentMonPoData)->where('changed_qty','>',0)->all(),
             'po_stage_current_data' => collect($currentMonPoData)->groupBy('po_ex_month')->map(function($m,$key){
                 $month = (Object)[];
                 $month->month =  date('M-y',strtotime($key));
@@ -4626,6 +4678,10 @@ class ManagementReportBuilderController extends Controller
             'total_qty' => round($poQty),
             'order_stage_qty' => round($totalOrderQty),
             'order_stage_value' => round($totalOrderValue),
+            'order_stage_changed_qty' => round($totalOrderChangedQty),
+            'order_stage_changed_value' => round($totalOrderChangedValue),
+            'po_stage_changed_qty' => round(collect($currentMonPoData)->where('changed_qty','>',0)->sum('changed_qty')),
+            'po_stage_changed_value' => round(collect($currentMonPoData)->where('changed_qty','>',0)->sum('changed_value')),
             'po_stage_qty' => round($poStageQty),
             'po_stage_short_qty' => round($shortQty),
             'po_stage_current_qty' => round($currentMonthExportedQty),

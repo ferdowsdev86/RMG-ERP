@@ -577,7 +577,7 @@ export default {
         onInputChange(roll) {
             let code = roll.roll_no;
             if(code !== null && code.length > 3){
-               axios.get(this.url+'/store_inventory/search-store-roll-autocomplete', {
+               axios.get(this.url+'/store_inventory/search-store-return-roll-autocomplete', {
                     params: {code: code}
                 })
                 .then(response => {

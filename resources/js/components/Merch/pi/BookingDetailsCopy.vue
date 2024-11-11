@@ -103,9 +103,9 @@
                         </div>
                         <div class="col-xs-12 col-sm-2">
                             <div  class="form-group has-float-label has-required">
-                                <v-select id="sales_contract" class="select-data" v-model="pi.cancel_status" :options="cancel_status"
+                                <v-select id="cancel_status" class="select-data" v-model="cancel" :options="cancel_status"
                                     label="key" :reduce="(c) => c.value" placeholder="Select Please..."></v-select>
-                                <label for="sales_contract">Cancel Status</label>
+                                <label for="cancel_status">Cancel Status</label>
                             </div>
                         </div>
                     </div>
@@ -522,7 +522,8 @@
                 },
                 block_pi:[],
                 item_key:{},
-                cancel_status:[{key:'Yes',value:'1'},{key:'No',value:'0'}]
+                cancel_status:[{key:'Yes',value:'1'},{key:'No',value:'0'}],
+                cancel:'0'
             }
         },
         props:['pi', 'pi_details', 'attributes', 'new_items','articles'],
@@ -534,7 +535,7 @@
                 }, 2000);
             }, 400);
             this.pi.unit_id = parseInt(this.pi.unit_id);
-            this.pi.cancel_status = '0';
+            this.cancel = '0';
             // console.log(this.pi, this.pi_details, this.attributes)
             this.summaryCalChange();
         },
@@ -958,6 +959,7 @@
                     const config = { headers: { "Content-Type": "multipart/form-data" } };
                     let res = this.cal_summary
                     res.pi = this.pi;
+                    res.cancel_status = this.cancel;
                     res.pi_details = this.pi_details;
                     formData.append("res", JSON.stringify(res));
                     axios.post(this.url+'/merch/pi-revise-common-store', formData, config)

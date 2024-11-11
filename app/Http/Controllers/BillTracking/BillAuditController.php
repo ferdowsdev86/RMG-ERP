@@ -222,14 +222,15 @@ class BillAuditController extends Controller
                 'Invoice No' => $row->subject->invoice_no,
                 'Invoice Date' => $row->subject->bill_of_date,
                 'Currency' => optional($row->subject->currencyData)->currency_name,
-                'Amount' => $row->subject->amount,
+                'Amount' => (float) $row->subject->amount,
                 'Submitted By' => $row->subject->author->name,
                 'Department' => $row->subject->department->hr_department_name,
                 'Status' => $row->status == 1 ? 'Approved' : ($row->status == 2 ? 'Rejected' : 'Pending'),
                 'Approved By' => $row->creator->name,
-                'Approved Date' => Carbon::parse($row->created_at)->format('d-M-y'),
+                'Approved Date' => Carbon::parse($row->created_at)->format('Y-m-d'),
                 'Audited By' => isset($row->approver->name) ? $row->approver->name : '',
                 'Audited Date' => isset($row->approver->name) ? Carbon::parse($row->updated_at)->format('Y-m-d') : '',
+                'Remarks' => $row->comment,
             ];
         });
         return response()->download($filename)->deleteFileAfterSend(true);

@@ -3,9 +3,11 @@ namespace App\Http\Controllers\Myaccounting;
 
 use DB;
 use App\User;
-use Illuminate\Http\Request;
 use App\Models\Hr\Unit;
+use Illuminate\Http\Request;
+use App\Models\PmsModels\IOU;
 use App\Http\Controllers\BaseController;
+use App\Models\BillTracking\BillReceive;
 use App\Models\PmsModels\EmployeeLedger;
 
 class EmployeeLedgerController extends BaseController
@@ -29,9 +31,9 @@ class EmployeeLedgerController extends BaseController
     {
         $data['status'] = 'error';
         //try {
+            $employee_id = $request->employee_id;
             $from_date = $request->from_date;
             $to_date = $request->to_date;
-            $employee_id = $request->employee_id;
             $unit_id = $request->unit_id;
             $opening_balance = 0;
             $previous_data = DB::table('pms.employee_ledgers as el')
@@ -44,6 +46,56 @@ class EmployeeLedgerController extends BaseController
             {
                 $opening_balance = $previous_data->balance;
             }
+
+            $data['data'] = EmployeeLedger::with(['subject'])
+            ->when(isset($request->unit_id),function($q) use ($request){
+                $q->whereHasMorph('subject',
+                [
+                    BillReceive::class,
+                    IOU::class
+                ],
+                function ($query, $type) use($request) {
+                    if($type == "App\Models\BillTracking\BillReceive")
+                    {
+                        $query->where('unit_id', $request->unit_id);
+                    }elseif ($type == "App\Models\PmsModels\IOU") {
+                        $query->where('hr_unit_id', $request->unit_id);
+                }
+            });
+            })
+            ->where('employee_id', $employee_id)
+            ->whereBetween('date', [$from_date, $to_date])
+            ->orderBy('date','asc')
+            ->get()->map(function($q){
+                return (Object)[
+                    'unit_id' => $q->subject_id ?  $q->subject->unit->hr_unit_id : 1,
+                    'unit_name' => $q->subject_id ?  $q->subject->unit->hr_unit_short_name : 'MBM',
+                    'date' => $q->date,
+                    'payment_details' => $q->payment_details,
+                    'notes' => $q->notes,
+                    'payment_type' => $q->payment_type,
+                    'debit' => $q->debit,
+                    'credit' => $q->credit,
+                ];
+            })->sortBy('unit_id')->groupBy('unit_id')->map(function($q){
+                return (Object)[
+                    'unit' => $q->first()->unit_name,
+                    'items' => collect($q)->sortBy('date'),
+                    'debit' => $q->sum('debit'),
+                    'credit' => $q->sum('credit')
+                ];
+            });
+
+            $data['opening_balance'] = $opening_balance;
+            if($employee_id){
+                return view('accounting.backend.pages.employee-ledger.unit-wise', $data);
+            }
+
+            return $data;
+
+           
+            
+            
 
             $ledger_data = DB::table('pms.employee_ledgers as el')
                 ->join('pms.iou', 'iou.id', 'el.subject_id')
@@ -139,33 +191,37 @@ class EmployeeLedgerController extends BaseController
 
             $data_arr = [];
             foreach($units as $unit){
-                // $edata = DB::table('pms.employee_ledgers as el')
-                // ->leftJoin('pms.iou', 'iou.id', 'el.subject_id')
-                // ->leftJoin('hr_unit as u', 'u.hr_unit_id', 'iou.hr_unit_id')
-                // ->select(
-                //     'u.hr_unit_short_name as unit', 
-                //     'el.date',
-                //     'el.debit',
-                //     'el.credit',
-                //     'el.payment_details',
-                //     'el.notes',
-                //     'el.payment_type'
-                // )
-                // ->whereBetween('el.date', [$from_date, $to_date])
-                // ->where('el.employee_id', $employee_id)
-                // ->where('iou.hr_unit_id', $unit->hr_unit_id)
-                // ->orderBy('el.date','asc')
-                // ->get();
+                $edata = EmployeeLedger::with(['subject'])
+                ->when($unit->hr_unit_id,function($q) use ($unit){
+                    $q->whereHasMorph('subject',
+                    [
+                        BillReceive::class,
+                        IOU::class
+                    ],
+                    function ($query, $type) use($unit) {
+                        if($type == "App\Models\BillTracking\BillReceive")
+                        {
+                            $query->where('unit_id', $unit->hr_unit_id);
+                        }elseif ($type == "App\Models\PmsModels\IOU") {
+                            $query->where('hr_unit_id', $unit->hr_unit_id);
+                    }
+                });
+                })
+                ->where('employee_id', $employee_id)
+                ->whereBetween('date', [$from_date, $to_date])
+                ->orderBy('date','asc')
+                ->get();
 
-                $edata = DB::table('pms.employee_ledgers')->where('employee_id', $employee_id)->whereBetween('date', [$from_date, $to_date])->orderBy('date','asc')->get();
-
+                //return $edata;
                 if(count($edata) > 0){
                     $data_arr[] = (object) [
                         'unit' => $unit->name,
                         'data' => $edata
                     ];    
-                }                
+                }
             }
+
+            
 
             //return $data_arr;
             $data['units'] = $data_arr;

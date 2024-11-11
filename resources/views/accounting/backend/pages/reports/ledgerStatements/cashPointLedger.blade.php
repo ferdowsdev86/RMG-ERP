@@ -81,20 +81,20 @@ $global_balance = 0;
     $grand_credit += $total_credit > 0 ? $total_credit : 0;
     @endphp
     <tr>
-        <td colspan="5" class="text-right"><strong>Balance: </strong></td>
+        <td colspan="5" class="text-right"><strong>Total: </strong></td>
         <td class="text-right"><strong>{{ $total_debit > 0 ? systemMoneyFormat($total_debit) : '' }}</strong></td>
         <td class="text-right"><strong>{{ $total_credit > 0 ? systemMoneyFormat($total_credit) : '' }}</strong></td>
         <td class="text-right"><strong>{{ systemMoneyFormat($row_cl_balance > 0 ? $row_cl_balance : -$row_cl_balance) }}</strong></td>
     </tr>
     @endif
     @endforeach
-    <!-- <tr>
+    <tr>
         <td colspan="5" class="text-right"><strong>Grand Total</strong></td>
         <td class="text-right"><strong>{{ $grand_debit > 0 ? systemMoneyFormat($grand_debit) : '' }}</strong></td>
         <td class="text-right"><strong>{{ $grand_credit > 0 ? systemMoneyFormat($grand_credit) : '' }}</strong></td>
         <td></td>
     </tr>
-    <tr>
+    <!-- <tr>
         <td colspan="5" class="text-right"><strong>Closing Balance</strong></td>
         <td class="text-right"><strong>{{ $global_balance > 0 ? $global_balance : '' }}</strong></td>
         <td class="text-right"><strong>{{ $global_balance < 0 ? -$global_balance : '' }}</strong></td>

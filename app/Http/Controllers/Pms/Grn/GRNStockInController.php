@@ -27,6 +27,7 @@ use App\Models\PmsModels\Purchase\PurchaseOrderItem;
 use App\Models\PmsModels\Grn\GoodsReceivedItemStockIn;
 use App\Models\PmsModels\InventoryModels\InventoryActionControl;
 use App\Models\PmsModels\Accounts\CostCentre;
+use App\Models\Hr\Unit;
 
 class GRNStockInController extends Controller
 {
@@ -303,6 +304,7 @@ class GRNStockInController extends Controller
         //$fdt = request()->has('fdt') && request()->fdt != '' ? request()->fdt : $date;
         $fdt = isset($_GET['fdt']) ? $_GET['fdt'] : $date;
         $tdt = isset($_GET['tdt']) ? $_GET['tdt'] : $date;
+        $unit_id = isset($_GET['unit_id']) ? $_GET['unit_id'] : '';
         $arr = GoodsReceivedNote::with([
             'relPurchaseOrder',
             'relGoodsReceivedItems',
@@ -318,7 +320,11 @@ class GRNStockInController extends Controller
                 ->where('inventory_account_id', '>', 0)
                 ->where('cwip_asset_account_id', 0);
         })
-        ->whereHas('relPurchaseOrder', function($q){
+        ->whereHas('relPurchaseOrder', function($q) use($unit_id){
+            if($unit_id){
+                $q->where('hr_unit_id', $unit_id);
+            }
+
             return $q->where('is_service', 0);
         })
         ->whereHas('relPurchaseOrder.relPurchaseOrderItems.inventory_coa', function($q){
@@ -377,6 +383,7 @@ class GRNStockInController extends Controller
                 'grn_id'        => $ftc->id,
                 'gross_price'   => $ftc->gross_price,
                 'unit_id'       => $ftc->relPurchaseOrder->hr_unit_id,
+                'unit_name'     => $ftc->relPurchaseOrder->unit->hr_unit_short_name,
                 'grn_date'      => $ftc->grn_date,
                 'po_id'         => $ftc->relPurchaseOrder->id,
                 'po_ref_no'     => $ftc->relPurchaseOrder->reference_no,
@@ -386,8 +393,6 @@ class GRNStockInController extends Controller
                 'cost_centers'  => $cost_centers
             ];
         }
-
-        //return $qry;
         
         return view('pms.backend.pages.grn.grn-expense-process', [
             'title' => "GRN Expense Process List",
@@ -396,6 +401,8 @@ class GRNStockInController extends Controller
             'links' => $arr->links(),
             'fdt' => $fdt,
             'tdt' => $tdt,
+            'unit_id' => $unit_id,
+            'units' => Unit::all()
         ]);
     }
 

@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Myaccounting;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-
+use App\User;
 use \App\Models\PmsModels\Accounts\Company;
 use \App\Models\PmsModels\Accounts\CostCentre;
 use \App\Models\PmsModels\Accounts\FiscalYear;
@@ -328,7 +328,12 @@ class EntryController extends Controller
 
             $accountDefaultSettings = accountDefaultSettings();
             $vehicles = TrVehicle::select('id','vehicle_no')->get();
-            //return $vehicles;
+            $employees = [];
+            if(request()->has('type') && request()->type == 'journal'){
+                $employees = User::orderBy('name', 'asc')->get(['id', 'name', 'associate_id']);
+            }
+
+            //return $employees;
 
             // $coas = ChartOfAccount::groupBy('account_group_id')->pluck('account_group_id');
             // $groups_n = DB::table('pms.account_groups')->whereIn('id', $coas)->select('id', 'name', 'code')->get();
@@ -358,6 +363,7 @@ class EntryController extends Controller
                 'company' => $company,
                 'entryType' => $entryType,
                 'vehicles' => $vehicles,
+                'employees' => $employees,
                 'tags' => Tag::all(),
                 'fiscalYear' => getActiveFiscalYear($company->id),
                 'currencyTypes' => CurrencyType::with(['currencies'])->get(),

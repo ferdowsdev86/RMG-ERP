@@ -589,11 +589,15 @@ export default {
         "options.filter.buyer_id": function () {
             this.getListData();
         },
-        "search_fields.fabric": function () {
-            this.search_fields.accessories = !this.search_fields.fabric;
+        "search_fields.fabric": function (p, n) {
+            if (this.search_fields.fabric == true) {
+                this.search_fields.accessories = false;
+            }
         },
-        "search_fields.accessories": function () {
-            this.search_fields.fabric = !this.search_fields.accessories;          
+        "search_fields.accessories": function (p, n) {
+            if (this.search_fields.accessories == true) {
+                this.search_fields.fabric = false;
+            }
         }
     },
 

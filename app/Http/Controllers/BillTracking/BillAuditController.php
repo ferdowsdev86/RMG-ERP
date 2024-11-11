@@ -222,7 +222,7 @@ class BillAuditController extends Controller
                 'Invoice No' => $row->subject->invoice_no,
                 'Invoice Date' => $row->subject->bill_of_date,
                 'Currency' => optional($row->subject->currencyData)->currency_name,
-                'Amount' => $row->subject->amount,
+                'Amount' => (float) $row->subject->amount,
                 'Submitted By' => $row->subject->author->name,
                 'Department' => $row->subject->department->hr_department_name,
                 'Status' => $row->status == 1 ? 'Approved' : ($row->status == 2 ? 'Rejected' : 'Pending'),

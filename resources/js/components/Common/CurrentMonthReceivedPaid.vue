@@ -1,6 +1,6 @@
 <template>
     <div>
-        <div class="card border flex-grow-1 m-2" style="width: 340px;">
+        <div class="card border flex-grow-1 m-2" style="width: 380px;">
             <div class="card-header bg-primary">
                 <h5 class="font-weight-bold text-white">{{ currentMonth }} Received VS Paid</h5>
             </div>
@@ -173,12 +173,38 @@ export default {
                             position: 'outside',
                             color: '#000',
                             fontWeight: 'bold',
-                            overflow: 'break',       // Allow the label to wrap to a new line if necessary
                             align: 'center',         // Align text properly outside the chart
                             padding: [5,8],
                             fontSize: 10,
+                            overflow: 'truncate',  // Ensures the text is truncated if it's too long
+                            width: 150,            // Sets a fixed width for the label
+                            ellipsis: '...',       // Adds ellipsis if the text is truncated
                         },
-
+                        labelLine: {
+                            show: true,
+                            length: 20,   // Adjust the line length from the pie slice
+                            length2: 20,  // Adjust the horizontal line length to make more space for the label
+                        },
+                        labelLayout: (params) => {
+                            if (params.dataIndex === 0) {
+                                console.log('0');
+                                return {
+                                    x: 100,
+                                    y: 260,
+                                    textAlign: 'center',
+                                    textVerticalAlign: 'bottom',
+                                };
+                            }else {
+                                console.log('1');
+                                return {
+                                    x: 220,
+                                    y: 50,
+                                    textAlign: 'center',
+                                    textVerticalAlign: 'top',
+                                };
+                            }
+                            return {}; // Default for other indices
+                        },
                         itemStyle: {
                             emphasis: {
                                 shadowBlur: 10,

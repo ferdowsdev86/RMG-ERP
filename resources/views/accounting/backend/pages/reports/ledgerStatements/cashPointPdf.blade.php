@@ -123,10 +123,12 @@
           <tr>
             <td>Statement From <strong>{{ date('M d, Y', strtotime($from)) }}</strong> To <strong>{{ date('M d, Y', strtotime($to)) }}</strong></td>
             <td class="text-right">
-              @if(auth()->user()->hasRole('Cashier'))
-              <strong>{{ auth()->user()->name }} [{{ auth()->user()->associate_id }}]</strong>
-              @elseif($empl_info)
+              @if($empl_info)
               <strong>{{ $empl_info->name }} [{{ $empl_info->associate_id }}]</strong>
+              @else
+                @if(auth()->user()->hasRole('Cashier'))
+                <strong>{{ auth()->user()->name }} [{{ auth()->user()->associate_id }}]</strong>
+                @endif
               @endif
             </td>
           </tr>

@@ -128,6 +128,9 @@ class BillAuditController extends Controller
                     $u->whereBetween('bill_of_date',[$request->from_date,$request->to_date]);
                 });
         })
+        ->when(isset($request->from_audit_date) && !empty($request->from_audit_date) && isset($request->to_audit_date) && !empty($request->to_audit_date),function($q) use ($request){
+            $q->where('status','<>',0)->whereBetween('updated_at',[$request->from_audit_date.' 00:00:01',$request->to_audit_date.' 23:59:59']);
+        })
         ->when(isset($request->bill_type_id) && !empty($request->bill_type_id),function($q) use ($request){
             $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
                 $u->where('bill_receive_type',$request->bill_type_id);

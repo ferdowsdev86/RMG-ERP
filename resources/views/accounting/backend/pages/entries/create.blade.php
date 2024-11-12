@@ -783,4 +783,16 @@ tr td{
     //     });
     // });
 </script>
+
+<script src="{{ asset('assets/js/simple-print.min.js') }}"></script>
+<script type="text/javascript">
+$(document).on('click','#printBtn',function(){
+    var base_url = window.location.origin;
+    var print = new SimplePrint({
+        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/finance/journal.css"],
+    });
+
+    print.render(document.getElementById("printArea"));
+});
+</script>
 @endsection

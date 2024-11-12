@@ -1358,12 +1358,19 @@ class StoreReturnController extends Controller
         // dd($request->all());
         try {
             $unitPermissions = auth()->user()->unit_permissions();
-            $getRoll = DB::table('mbm_store_inventory.st_inventory as si')
-                ->select('si.id as inv_id','fcr.roll_no', 'fcr.sup_roll_no', 'fcr.shrinkage_group', 'fcr.shade', DB::raw("CASE WHEN si.laysheet_remaining_qty > 0 THEN si.laysheet_remaining_qty ELSE '0' END as qty"), 'si.order_id', 'si.clr_id', 'fcr.art_id', 'si.unit_id', 'fcr.act_width')
+            $queryRoll = DB::table('mbm_store_inventory.st_inventory as si')
+                ->select('si.id as inv_id','fcr.roll_no', 'fcr.sup_roll_no', 'fcr.shrinkage_group', 'fcr.shade', 'si.remaining_qty as qty', 'si.order_id', 'si.clr_id', 'fcr.art_id', 'si.unit_id', 'fcr.act_width', 'gi.challan_no', 'gi.gate_in_code', 'gi.package', DB::raw("CONCAT_WS('-', fcr.roll_no, fcr.sup_roll_no) as full_roll"))
                 ->join('mbm_store_inventory.fabric_color_rolls as fcr', 'si.roll', 'fcr.roll_no')
-                ->whereColumn('si.qty', '!=', 'si.remaining_qty')
+                ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', 'gi.id')
+                ->where('si.remaining_qty', '>', 0)
                 ->whereIn('fcr.unit_id', $unitPermissions)
                 ->where('si.roll', 'LIKE', '%'.$request->code.'%');
+            if(isset($request->unit_id) && $request->unit_id != null){
+                $queryRoll->where('fcr.unit_id', $request->unit_id);
+            }
+            if(isset($request->order_ids) && count($request->order_ids) > 0){
+                $queryRoll->whereIn('si.order_id', $request->order_ids);
+            }
             $getRoll = $queryRoll->distinct()
                 ->limit(30)
                 ->get()
@@ -1379,6 +1386,7 @@ class StoreReturnController extends Controller
             $getRoll = collect($getRoll)->map(function($q)use($getOrder, $getColor){
                 $q->order_code = $getOrder[$q->order_id]??null;
                 $q->clr_name = $getColor[$q->clr_id]->clr_name??null;
+                $q->clr_addt_name = $getColor[$q->clr_id]->clr_addt_name??null;
                 return $q;
             });
             $data['values'] = $getRoll;

@@ -48,11 +48,15 @@
         </ul><!-- /.breadcrumb -->
     </div>
     <div class="row">
-       <div class="col-lg-2 pr-0">
+        @if (!isset(request()->query()['referrer']))
+        <div class="col-lg-2 pr-0">
            <!-- include library menu here  -->
+           
            @include('merch.setup.materials')
+           
        </div>
-       <div class="col-lg-10 mail-box-detail">
+       @endif
+       <div class="@if (!isset(request()->query()['referrer'])) col-sm-10 @else col-sm-12 @endif mail-box-detail">
             <div class="iq-accordion career-style mat-style  ">
                 <div class="iq-card iq-accordion-block ">
                    <div class="active-mat clearfix">

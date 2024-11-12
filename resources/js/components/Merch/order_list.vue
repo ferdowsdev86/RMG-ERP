@@ -277,7 +277,7 @@
                                                         </div>
                                                         <div class="col-sm-3 pr-0">
                                                             <div class="form-group has-required has-float-label">
-                                                                <input type="date" class="form-control" :id="'delivery-ex-factory_stl'+ord.mr_style_stl_id" placeholder="Order Delivery/Ex-factory Date" required="required" v-model="ord.order_delivery_date" autocomplete="off" @change="onChangeDeliveryDate(ord)" />
+                                                                <input type="date" class="form-control" :id="'delivery-ex-factory_stl'+ord.mr_style_stl_id" placeholder="Order Delivery/Ex-factory Date" required="required" v-model="ord.order_delivery_date" :min="ord.min_delivery_date" autocomplete="off" @change="onChangeDeliveryDate(ord)" />
                                                                 <label :for="'delivery-ex-factory_stl'+ord.mr_style_stl_id" > Order Ex-factory </label>
                                                             </div>
                                                         </div>

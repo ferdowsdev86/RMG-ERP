@@ -216,8 +216,7 @@
 											</div>
 											<div class="col">
 												<div class="form-group has-required has-float-label">
-													<input type="date" class="form-control loader-fields" id="delivery-date" name="order_delivery_date" placeholder="Enter Order Delivery/Ex-factory Date"
-														required="required" value="{{ date('Y-m-d') }}" autocomplete="off"  />
+													<input type="date" class="form-control loader-fields" id="delivery-date" name="order_delivery_date" placeholder="Enter Order Delivery/Ex-factory Date" required="required" value="{{ date('Y-m-d', strtotime('+61 days')) }}" min="{{ date('Y-m-d', strtotime('+61 days')) }}" autocomplete="off"  />
 													<label for="delivery-date"> Order Ex-factory </label>
 												</div>
 												<div class="form-group has-required has-float-label">
@@ -225,8 +224,7 @@
 													<label for="month">Production Month</label>
 												</div>
 												<div class="form-group has-required has-float-label">
-													<input type="date" class="form-control loader-fields" id="pcd-date" name="pcd"
-														placeholder="Enter Planned Cut Date" required="required"
+													<input type="date" class="form-control loader-fields" id="pcd-date" name="pcd" placeholder="Enter Planned Cut Date" required="required"
 														value="" autocomplete="off" />
 													<label for="pcd-date"> PCD </label>
 												</div>

@@ -5,9 +5,9 @@
                 <div class="d-flex flex-wrap justify-content-start">
                     <CurrentMonthReceivedPaid v-if="permission.monthly_received_paid" />
                     <ReceivablePayable  v-if="permission.monthly_receivable_payable" />
-                    <div class="card border flex-grow-1 m-2" style="max-width: 325px;"  v-if="permission.monthly_receivable_as_per_plan">
+                    <div class="card border flex-grow-1 m-2" style="max-width: 285px;"  v-if="permission.monthly_receivable_as_per_plan">
                         <div class="card-header bg-primary">
-                            <h5 class="font-weight-bold text-white">Monthly Receivable As Per Plan Report</h5>
+                            <h5 class="font-weight-bold text-white">Monthly Receivable As Per Plan</h5>
                         </div>
                         <div class="card-body" style="align-items: center;display: flex;justify-content: center;">
                             <a target="_blank" class="btn btn-md btn-outline-success" :href="`/commercial/management-reports/builder?report_type=monthly_receivable_as_per_plan&date_type=1&from_date=${this.from_date}&to_date=${this.to_date}`"><i class="fa fa-money fa-3x" aria-hidden="true"></i> <br>Click To See Details</a>

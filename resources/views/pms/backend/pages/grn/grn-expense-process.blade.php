@@ -87,6 +87,15 @@ input::placeholder {
                                     <label class="custom-input-label">To Date</label>
                                 </div>
                                 <div class="col-lg-2">
+                                    <select name="unit_id" id="unit_id" class="form-control">
+                                        <option value="">Select</option>
+                                        @foreach($units as $unit)
+                                        <option value="{{ $unit->hr_unit_id }}" @if($unit_id == $unit->hr_unit_id) selected @endif>{{ $unit->hr_unit_short_name }}</option>
+                                        @endforeach
+                                    </select>
+                                    <label class="custom-input-label">Unit</label>
+                                </div>
+                                <div class="col-lg-2">
                                     <button type="button" class="btn btn-primary search">Search</button>
                                 </div>
                             </div>    
@@ -99,7 +108,7 @@ input::placeholder {
                                 <thead>
                                     <tr class="text-center bg-primary">
                                         <th>Sl</th>
-                                        <!-- <th>Requisition Ref No</th> -->
+                                        <th>Unit</th>
                                         <th>Item</th>
                                         <th>Department</th>
                                         <th>Supplier</th>
@@ -114,6 +123,7 @@ input::placeholder {
                                 @foreach($qry as $kk => $ftc)
                                 <tr>
                                     <td class="text-center sln">{{ ($page_number - 1) * 25 + ($sl++) }}</td>
+                                    <td class="text-center">{{ $ftc->unit_name }}</td>
                                     <td>
                                         <table class='table table-bordered mb-0'>
                                         @foreach($ftc->items as $item)
@@ -298,10 +308,21 @@ input::placeholder {
 </div>
 @endsection
 @section('page-script')
+<script src="{{ asset('assets/js/simple-print.min.js') }}"></script>
 <script>
 $(function(){
     $(".sub_cost_center_id").next(".select2-container").addClass("d-none");
     $('select').selectpicker();
+});
+
+$(document).on('click','#printBtn',function()
+{
+    var base_url = window.location.origin;
+    var print = new SimplePrint({
+        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/finance/journal.css"],
+    });
+
+    print.render(document.getElementById("printArea"));
 });
 
 $(".modal").on('hide.bs.modal', function(){

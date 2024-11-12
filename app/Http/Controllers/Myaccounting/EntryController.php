@@ -601,8 +601,8 @@ class EntryController extends Controller
                         'bank_account_id' => 0,
                         'exchange_rate_id' => 194,
                         'subject_type' => 'App\Models\PmsModels\Accounts\Entry',
-                        'subject_id'   => $entry['entry']->id,
-                        'entry_id'   => $entry['entry']->id
+                        'subject_id' => '',
+                        'entry_id' => $entry['entry']->id
                     ]);
                 }
 

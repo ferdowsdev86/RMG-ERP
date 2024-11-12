@@ -1117,6 +1117,7 @@ class OrderController extends Controller
         $getMasterOrd = DB::table('mr_order_ref_liability as r')
             ->leftJoin('mr_order_entry as o', 'r.master_order_id', 'o.order_id')
             ->whereIn('r.order_id', $ordIds)
+            ->where('r.qty', '>', 0)
             ->pluck('o.order_code', 'r.order_id');
         
         $results->getCollection()->transform(function ($q) use ($getMasterOrd) {
@@ -3078,6 +3079,11 @@ class OrderController extends Controller
             // update order
             if ($ordId->order_qty != $order['order_qty']) {
                 $order_qty_changed = true;
+            }
+            // check pcd
+            if(date('Y-m-d', strtotime($ordId->created_at)) > date('Y-m-d', strtotime($order["pcd"]))){
+                $result["message"] = "Order created date ".date('Y-m-d', strtotime($ordId->created_at)).' can not be greater then PCD '.date('Y-m-d', strtotime($order["pcd"]));
+                return $result;
             }
             $unitChangeStatus = ($order['previous_prod_unit'] != $order['prod_unit'])?1:0;
             $old_qty = $ordId->order_qty;

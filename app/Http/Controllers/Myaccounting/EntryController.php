@@ -13,6 +13,7 @@ use \App\Models\PmsModels\Accounts\Tag;
 use \App\Models\PmsModels\Accounts\ChartOfAccount;
 use \App\Models\PmsModels\Accounts\Entry;
 use \App\Models\PmsModels\Accounts\EntryItem;
+use App\Models\PmsModels\IOUAdjustment;
 use App\Models\Transport\TrVehicle;
 use \App\Models\PmsModels\Suppliers;
 use \App\Models\PmsModels\Purchase\PurchaseOrder;
@@ -513,30 +514,50 @@ class EntryController extends Controller
                     */
                 }
 
-                if(isset($request->employee_id) && isset($request->iou_id)){
-                    // $amount = $entry['entry']->credit;
-                    // $iou_data = IOU::find($request->iou_id);
-                    // $iou_due_amount = $iou_data->total_amount - ($iou_data->total_rcvd_amount ?? 0);
-                    // $adjusted_amount = $iou_due_amount == $amount ? $amount : ($iou_due_amount > $amount ? $amount : $iou_due_amount);
+                $iouData = '';
+                $billAmount = $entry['entry']->credit;
+                if(isset($request->employee_id)){
+                    $iou_list = IOUAdjustment::with('debit_coa','employee')
+                    ->where([['created_by', $request->employee_id],['aj_status','<>',2]])
+                    ->whereNotNull('paid_by')
+                    ->orderBy('id','asc')
+                    ->get();
 
-                    // $iou_data->total_rcvd_amount += $adjusted_amount;
-                    // $iou_data->aj_status = $iou_data->total_rcvd_amount == $iou_data->total_amount ? 2 : 1;//1=Partial,2=Full
-                    // $iou_data->save();
+                    if(!$iou_list->isEmpty()){
+                        $iouAmount = collect($iou_list)->map(function($i){
+                            return $i->total_amount - ($i->total_rcvd_amount ?? 0);
+                        })->sum();
 
-                    // EmployeeLedger::create([
-                    //     'employee_id' => $iou_data->employee_id,
-                    //     'date' => date('Y-m-d'),
-                    //     'debit' => 0,
-                    //     'credit' => $amount,
-                    //     'payment_type' => 'cash',
-                    //     'payment_details' => 'IOU Adjustment',
-                    //     'notes' =>  "IOU :: $iou_data->iou_code Adjustment to GR/IR By Employee ". $iou_data->employee->name.' ['.$iou_data->employee->associate_id."]",
-                    //     'bank_account_id' => 0,
-                    //     'exchange_rate_id' => 194,
-                    //     'subject_type' => 'App\Models\PmsModels\Accounts\Entry',
-                    //     'subject_id'   => $entry['entry']->id,
-                    //     'entry_id' => $entry['entry']->id
-                    // ]);
+
+                        if(($iouAmount) >= $billAmount)
+                        {                            
+                            $total_aj_amount = 0;
+                            foreach ($iou_list as $key => $iou) {
+                                if($billAmount > 0){
+                                    $iou_data = IOUAdjustment::find($iou->id);
+                                    $employee_name = $iou_data->employee->name;
+                                    $associate_id = $iou_data->employee->associate_id;
+                                    $iou_total_aj_amount = 0;
+                                    $iou_due_amount = $iou_data->total_amount - ($iou_data->total_rcvd_amount ?? 0);
+                                    $adjusted_amount = $iou_due_amount == $billAmount ? $billAmount : ($iou_due_amount > $billAmount ? $billAmount : $iou_due_amount);
+                                    $billAmount -= $adjusted_amount;
+                                    $iou_data->total_rcvd_amount += $adjusted_amount;
+                                    $iou_total_aj_amount += $adjusted_amount;
+                                    $total_aj_amount += $adjusted_amount;
+                                    $iou_data->aj_status = $iou_data->total_rcvd_amount == $iou_data->total_amount ? 2 : 1;//1=Partial,2=Full
+                                    $iou_data->update();
+                                    $iouData .= $iou_data->iou_code.', ';
+                                    //$bill_rcv_credit_account = 'IOU No. '.rtrim(implode(', ',$iouData),', ').' Adjustment '.$employee_name.' ['.$associate_id.']';
+                                }
+                            }
+                        }else{
+                            $data['message'] = "IOU amount $iouAmount not enough to adjust bill!";
+                            return $data;
+                        }
+                    }else{
+                        $data['message'] = 'No IOU Data Found to Adjust!';
+                        return $data;
+                    }
                 }
 
                 if(isset($request->vehicle_id[0])){
@@ -565,6 +586,24 @@ class EntryController extends Controller
                             $qry->save();
                         }
                     }
+                }
+                
+                if(isset($request->employee_id) && $iouData){
+                    $adj_amount = Entry::find($entry['entry']->id);
+                    EmployeeLedger::create([
+                        'employee_id' => $request->employee_id,
+                        'date' => date('Y-m-d'),
+                        'debit' => 0,
+                        'credit' => $adj_amount->credit,
+                        'payment_type' => 'cash',
+                        'payment_details' => 'IOU Adjustment',
+                        'notes' => "IOU :: $iouData Adjustment",
+                        'bank_account_id' => 0,
+                        'exchange_rate_id' => 194,
+                        'subject_type' => 'App\Models\PmsModels\Accounts\Entry',
+                        'subject_id'   => $entry['entry']->id,
+                        'entry_id'   => $entry['entry']->id
+                    ]);
                 }
 
                 DB::commit();

@@ -313,7 +313,7 @@ tr td{
                 </select>
             </div>
         </div>
-        <div class="form-group row">
+        <div class="form-group row d-none">
             <div class="col-lg-12">
                 <select id="iou_id" class="form-control"></select>
             </div>
@@ -399,52 +399,52 @@ tr td{
         calculation();
     }
     
-    $(document).on("change", "#employee_id", function(){
-        var id = $(":selected", this).val();
-        $.ajax({
-            url: "{{ url('accounting/employee-iou-list') }}/"+id,
-            method: "get",
-            beforeSend: function(){
+    // $(document).on("change", "#employee_id", function(){
+    //     var id = $(":selected", this).val();
+    //     $.ajax({
+    //         url: "{{ url('accounting/employee-iou-list') }}/"+id,
+    //         method: "get",
+    //         beforeSend: function(){
 
-            },
-            success: function(rsp){
-                console.log(rsp);
-                var cont = "<option value=''>Select IOU</option>";
-                $(rsp).each(function(){
-                    var paid_amount = parseFloat(this.paid_amount);
-                    var rcv_amount = parseFloat(this.total_rcvd_amount);
-                    var rem_amount = paid_amount - rcv_amount;
-                    cont += "<option value='"+ this.id +"' data-code='"+this.iou_code+"' data-amount='"+ parseFloat(rem_amount).toFixed(0) +"'>"+ this.iou_code +" [Tk "+parseFloat(rem_amount).toFixed(0)+"]</option>";
-                });
+    //         },
+    //         success: function(rsp){
+    //             console.log(rsp);
+    //             var cont = "<option value=''>Select IOU</option>";
+    //             $(rsp).each(function(){
+    //                 var paid_amount = parseFloat(this.paid_amount);
+    //                 var rcv_amount = parseFloat(this.total_rcvd_amount);
+    //                 var rem_amount = paid_amount - rcv_amount;
+    //                 cont += "<option value='"+ this.id +"' data-code='"+this.iou_code+"' data-amount='"+ parseFloat(rem_amount).toFixed(0) +"'>"+ this.iou_code +" [Tk "+parseFloat(rem_amount).toFixed(0)+"]</option>";
+    //             });
 
-                $("#iou_id").html(cont);
-            },
-            error: function(err){
-                console.log(err);
-            }
-        });
-    });
+    //             $("#iou_id").html(cont);
+    //         },
+    //         error: function(err){
+    //             console.log(err);
+    //         }
+    //     });
+    // });
 
     $(document).on("click", ".iou-selection", function(){
-        var iou_id = $("#iou_id :selected").val();
-        var iou_code = $("#iou_id :selected").data('code');
+        //var iou_id = $("#iou_id :selected").val();
+        //var iou_code = $("#iou_id :selected").data('code');
         var employee_id = $("#employee_id :selected").val();
         var employee_info = $("#employee_id :selected").text();
-        var cont = employee_info+'<br>'+iou_code;
+        var cont = employee_info;//+'<br>'+iou_code;
         $(".custom_text").html(cont);
 
         $("#inp_employee_id").val(employee_id);
-        $("#inp_iou_id").val(iou_id);
+        //$("#inp_iou_id").val(iou_id);
 
         //console.log(employee_info+', '+employee_id+', '+iou_code+', '+iou_id);
         $("#iou_adjustment_modal").modal('hide');
     });
     
-    $(document).on("change", "#iou_id", function(){
-        var id = $(":selected", this).val();
-        var amount = $(":selected", this).data('amount');
-        //console.log('ID: '+id+', Amount: '+amount);
-    });
+    // $(document).on("change", "#iou_id", function(){
+    //     var id = $(":selected", this).val();
+    //     var amount = $(":selected", this).data('amount');
+    //     //console.log('ID: '+id+', Amount: '+amount);
+    // });
 
     function iou_adjustment_check(){
         var adj_check = 0;

@@ -765,12 +765,18 @@ class BillingController extends Controller
                         if (isset($poAdvance[0]->status) && in_array($poAdvance[0]->status, ['audited', 'approved'])) {
                             $actions .= '<a class="btn btn-xs btn-success"><i class="la la-check"></i> Approved</a>';
                         } else {
-                            $actions .= '<div class="form-group"><select class="changeStatus form-control" onchange="changeStatus($(this))" style="width: 100%" bill-type="po-advance" po-id="' . $values->id . '" id="changeStatus' . $values->id . '">';
+                            if(auth()->user()->canany(['Bill Approval Audit','Bill Approval Audit Head']))
+                            {
+                                $actions .= '<div class="form-group"><select class="changeStatus form-control" onchange="changeStatus($(this))" style="width: 100%" bill-type="po-advance" po-id="' . $values->id . '" id="changeStatus' . $values->id . '">';
 
-                            $actions .= '<option ' . (isset($poAdvance[0]->status) && $poAdvance[0]->status === 'pending' ? 'selected' : "") . ' value="pending">Pending</option>';
-                            $actions .= '<option ' . (isset($poAdvance[0]->status) && $poAdvance[0]->status === 'audited' ? 'selected' : "") . ' value="audited">Approved</option>';
-                            $actions .= '<option ' . (isset($poAdvance[0]->status) && $poAdvance[0]->status === 'canceled' ? 'selected' : "") . ' value="canceled">Halt</option>';
-                            $actions .= '</select></div>';
+                                $actions .= '<option ' . (isset($poAdvance[0]->status) && $poAdvance[0]->status === 'pending' ? 'selected' : "") . ' value="pending">Pending</option>';
+                                $actions .= '<option ' . (isset($poAdvance[0]->status) && $poAdvance[0]->status === 'audited' ? 'selected' : "") . ' value="audited">Approved</option>';
+                                $actions .= '<option ' . (isset($poAdvance[0]->status) && $poAdvance[0]->status === 'canceled' ? 'selected' : "") . ' value="canceled">Halt</option>';
+                                $actions .= '</select></div>';
+                            }else{
+                                $actions .= '<a class="btn btn-xs btn-warning"> Pending</a>';
+                            }
+
                         }
 
                         return $actions;

@@ -347,10 +347,12 @@ $getUnitName = getUnitCode($purchaseOrder->id);
                 </tr>
             </thead>
             <tbody>
-
+                @php
+                    $i=1;
+                @endphp
                 @foreach($products as $key=>$item)
                 <tr>
-                    <td class="text-center">{{$key+1}}</td>
+                    <td class="text-center">{{$i++}}</td>
                     <td>{{isset($item->relProduct->name)?$item->relProduct->name:''}}
                         {{ getProductAttributesFaster($item->relProduct) }}</td>
                     <td style="text-align: center;">
@@ -491,7 +493,7 @@ $getUnitName = getUnitCode($purchaseOrder->id);
         @else
         {!! $purchaseOrder->remarks !!}
         @endif
-       
+
     </div>
     <br />
     <br />

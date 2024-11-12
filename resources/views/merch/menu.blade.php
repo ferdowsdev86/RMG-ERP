@@ -32,9 +32,9 @@
                 $otherMenu['url'] = str_replace('https://erp.mbm.group', url('/'), $otherMenu['url']);
             }
         @endphp
-        <li>
+        <li class="@if($checkSegment == request()->fullUrl()) active @endif">
             @if($checkSegment == request()->fullUrl())
-            <a class="iq-waves-effect active"><i class="{{ $otherMenu['icon'] }}"></i><span>{{ $otherMenu['title'] }}</span></a>
+            <a class="iq-waves-effect"><i class="{{ $otherMenu['icon'] }}"></i><span>{{ $otherMenu['title'] }}</span></a>
             @else
             <a href="{{ $otherMenu['url'] }}" class="iq-waves-effect"><i class="{{ $otherMenu['icon'] }}"></i><span>{{ $otherMenu['title'] }}</span></a>
             @endif

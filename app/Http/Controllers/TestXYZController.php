@@ -70,7 +70,7 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        // return $this->buyerAttProcessWithSalary();
+        // return $this->outTimeSecUpdate();
         // $input['from_date'] = date('Y-m-d', strtotime('-1 days'));
         // $input['to_date'] = $input['from_date'];
         // $d = $this->storeService->sendMailReceiveReport($input);
@@ -8028,12 +8028,13 @@ class TestXYZController extends Controller
         $data = [];
         $unit = 1;
         $tableName = get_att_table($unit);
-        $monthYear = '2024-09';
+        $monthYear = '2024-10';
         $getData = DB::table($tableName)
             ->where('in_date', 'like', $monthYear.'%')
             ->whereIn('as_id', $data)
             ->whereNotNull('out_time')
             ->get();
+        // dd($getData);
         $x = [];
         foreach ($getData as $key => $value) {
             $outTime = date('H:i:s', strtotime($value->out_time));

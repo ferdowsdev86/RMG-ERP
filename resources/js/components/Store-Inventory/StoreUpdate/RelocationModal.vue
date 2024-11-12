@@ -1,6 +1,6 @@
 <template>
 	<div class="modal right fade" id="right_modal_common" tabindex="-1" role="dialog" aria-labelledby="right_modal_common" aria-hidden="true" data-backdrop="static" data-keyboard="false">
-      <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:82% !important;">
+      <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:95% !important;">
         <div class="modal-content">
             <div class="modal-header">
                 <div class="row w-100">
@@ -68,8 +68,10 @@
                                                             <th nowrap class="vertical-align" width="50">Yds
                                                             </th>
                                                             <th nowrap class="vertical-align" width="50">Challan</th>
+                                                            <th nowrap class="vertical-align" width="50">PKG</th>
                                                             <th nowrap class="vertical-align" width="50">Order</th>
                                                             <th nowrap class="vertical-align" width="50">Color</th>
+                                                            <th nowrap class="vertical-align" width="50">Addt Color</th>
                                                             <th nowrap class="vertical-align" width="50">Shrinkage</th>
                                                             <th nowrap class="vertical-align" width="50">Shade</th>
                                                             <!-- <th nowrap class="vertical-align" width="80">B/Width</th> -->
@@ -93,15 +95,17 @@
                                                                         :get-suggestion-value="getItemValue"
                                                                         :input-props="{id:'autosuggest__input', placeholder:'Roll No', class:'form-control', autofocus:'autofocus'}">
                                                                         <div slot-scope="{suggestion}" style="display: flex; align-items: center;">
-                                                                          <div style="{ display: 'flex', color: 'navyblue'}">{{ suggestion.item.roll_no }}</div>
+                                                                          <div style="{ display: 'flex', color: 'navyblue'}">{{ suggestion.item.full_roll }}</div>
                                                                         </div>
                                                                     </vue-autosuggest>
                                                                 </td>
                                                                 <td class="text-center">{{ roll.sup_roll_no }}</td>
                                                                 <td class="text-center">{{ roll.qty }}</td>
                                                                 <td class="text-center">{{ roll.challan_no }}</td>
+                                                                <td class="text-center">{{ roll.package }}</td>
                                                                 <td class="text-center">{{ roll.order_code }}</td>
                                                                 <td class="text-center">{{ roll.clr_name }}</td>
+                                                                <td class="text-center">{{ roll.clr_addt_name }}</td>
                                                                 <td class="text-center">{{ roll.shrinkage_group }}</td>
                                                                 <td class="text-center">{{ roll.shade }}</td>
                                                                 <td class="text-center">{{ roll.act_width }}</td>
@@ -120,12 +124,25 @@
                                         
                                     </div>
                                     <div class="modal-footer">
-					                    
-					                    <div class="inner_buttons">
-					                        <button class=" btn btn-sm btn-outline-success confirm-disbursed" id="modal_data" type="submit" tabindex="0" >
-					                        <i class="las la-save"></i> Submit
-					                        </button>
-					                    </div>
+                                    	<div class="row">
+                                    		<div class="col-sm-8">
+                                    			<div class="form-group has-float-label has-required">
+					                                <v-select v-model="fields.gi_id" :filterable="false" :options="challan_list" label="challan_key" :reduce="(challan) =>challan.gi_id" id="challan_id" @search="onChallanSearch" placeholder="Search challan/invoice No. ...">
+					                                    <template slot="no-options">
+					                                        Type to search Challan/Invoice No. ...
+					                                    </template>
+					                                </v-select>
+					                                <label for="challan_id">Challan/Invoice No.</label>
+					                            </div>
+                                    		</div>
+                                    		<div class="col-sm-4">
+                                    			<div class="inner_buttons">
+							                        <button class=" btn btn-sm btn-outline-success confirm-disbursed" id="modal_data" type="submit" tabindex="0" >
+							                        <i class="las la-save"></i> Submit
+							                        </button>
+							                    </div>
+                                    		</div>
+                                    	</div>
 					                </div>
                                 </div>
                             </div>
@@ -152,9 +169,11 @@
 	            },
 	            getRolls:[],
 	            order_list:[],
+	            challan_list: [],
 	            fields: {
 	            	unit_id: '',
 	            	order_ids: [],
+	            	gi_id:null
 	            },
                 emptyItem: {
 	                inv_id: '',
@@ -264,6 +283,30 @@
 	                }, 1000);
 	            }
 	        },
+	        onChallanSearch(search, loading) {
+                if(this.fields.unit_id == null){
+                    $.notify('Unit can not be null', 'error');
+                    return ;
+                }
+                if (search.length && search.length > 3) {
+                    clearTimeout(this.delayTimeout);
+                    this.delayTimeout = setTimeout(() => {
+                        loading(true);
+                        this.challan_list = [];
+                        axios.get(`/store_inventory/challan-invoice-seach?search_text=${search}&unit_id=${this.fields.unit_id}`)
+                            .then((response) => {
+                                this.challan_list = response.data;
+                            })
+                            .catch((error) => {
+                                console.log(error);
+                                this.errors = true;
+                            })
+                            .finally(() => {
+                                loading(false);
+                            });
+                    }, 1000);
+                }
+            },
         },
     };
 </script>

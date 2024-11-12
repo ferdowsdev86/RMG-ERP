@@ -296,7 +296,7 @@ class AjaxSearchController extends Controller
             ->where('p.status', $request->prd_status);
         }
         $query->where('s.stl_no','LIKE',"%{$request->search_text}%")
-            ->select(DB::raw("CONCAT_WS('-', s.stl_no, ms.se_name) as stl_no"), 's.stl_id as mr_style_stl_id', 's.mr_season_se_id', 's.stl_year', 's.prd_type_id', DB::raw("'0' as qty"), DB::raw("null as lsa_status"), 's.stl_product_name', DB::raw('date(now()) as order_delivery_date'), 's.mr_buyer_b_id')
+            ->select(DB::raw("CONCAT_WS('-', s.stl_no, ms.se_name) as stl_no"), 's.stl_id as mr_style_stl_id', 's.mr_season_se_id', 's.stl_year', 's.prd_type_id', DB::raw("'0' as qty"), DB::raw("null as lsa_status"), 's.stl_product_name', DB::raw('DATE_ADD(CURDATE(), INTERVAL 61 DAY) AS order_delivery_date'), DB::raw('DATE_ADD(CURDATE(), INTERVAL 61 DAY) AS min_delivery_date'), 's.mr_buyer_b_id')
             ->orderBy('s.stl_id', 'desc');
         $orders = $query->take(30)->get();
         return response()->json($orders);

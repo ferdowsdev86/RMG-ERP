@@ -154,6 +154,7 @@ export default {
                     top: 0,
                     data: this.pieChartData.map(item => item.name),
                 },
+                
                 series: [
                     {
                         name: 'Data',

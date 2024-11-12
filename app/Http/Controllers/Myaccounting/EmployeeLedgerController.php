@@ -9,6 +9,8 @@ use App\Models\PmsModels\IOU;
 use App\Http\Controllers\BaseController;
 use App\Models\BillTracking\BillReceive;
 use App\Models\PmsModels\EmployeeLedger;
+use App\Models\PmsModels\Accounts\Entry;
+use App\Models\PmsModels\Accounts\EntryItem;
 
 class EmployeeLedgerController extends BaseController
 {
@@ -52,15 +54,15 @@ class EmployeeLedgerController extends BaseController
                 $q->whereHasMorph('subject',
                 [
                     BillReceive::class,
-                    IOU::class
+                    IOU::class,
+                    Entry::class
                 ],
                 function ($query, $type) use($request) {
-                    if($type == "App\Models\BillTracking\BillReceive")
-                    {
+                    if($type == "App\Models\BillTracking\BillReceive"){
                         $query->where('unit_id', $request->unit_id);
                     }elseif ($type == "App\Models\PmsModels\IOU") {
                         $query->where('hr_unit_id', $request->unit_id);
-                }
+                    }
             });
             })
             ->where('employee_id', $employee_id)

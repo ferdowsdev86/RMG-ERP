@@ -6,7 +6,7 @@
                 <div class="panel-body">
                     <div class="row">
                         <div class="col-md-3 pb-0">
-                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                 <v-select v-model="options.filter.bill_type_id" :options="attributes.billType"
                                     label="bill_type" :reduce="bill=>bill.id" :id="'bill_type_id'"></v-select>
                                 <label :for="'bill_type_id'">Bill Type</label>
@@ -22,7 +22,7 @@
                         </div>
                         <template v-if="options.filter.bill_type_id && parseInt(options.filter.bill_type_id) === 13">
                             <div class="col-md-3 pb-0" style="position:relative;">
-                                <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                     <v-select v-model="options.filter.insurance_company_id" :options="attributes.insurance_companies"
                                     label="company_name" :reduce="company=>company.id" id="insurance_company_id">
                                     </v-select>
@@ -64,14 +64,14 @@
                                 </template>
                         </template>
                         <div class="col-md-3 pb-0">
-                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                 <v-select v-model="options.filter.unit_id" :options="attributes.units"
                                     label="hr_unit_name" :reduce="unit=>unit.hr_unit_id" :id="'unit_id'"></v-select>
                                 <label :for="'unit_id'">Unit</label>
                             </div>
                         </div>
                         <div class="col-md-3 pb-0">
-                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                 <v-select v-model="options.filter.department_id" :options="attributes.departments"
                                     label="hr_department_name" :reduce="department=>department.hr_department_id"
                                     :id="'department_id'"></v-select>
@@ -79,14 +79,14 @@
                             </div>
                         </div>
                         <div class="col-md-3 pb-0">
-                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                 <v-select v-model="options.filter.user_id" :options="attributes.users" label="name"
                                     :reduce="users=>users.id" :id="'user_id'"></v-select>
                                 <label :for="'user_id'">Employee</label>
                             </div>
                         </div>
                         <div class="col-md-3 pb-0 mb-0">
-                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                 <v-select v-model="options.filter.causer_id" :options="attributes.audit_users" label="name"
                                     :reduce="users=>users.id" :id="'user_id'"></v-select>
                                 <label :for="'user_id'">Auditor</label>
@@ -108,7 +108,7 @@
                             </div>
                         </div>
                         <div class="col-md-3 pb-0 mb-0">
-                            <div class="form-group has-required has-float-label" style="margin-bottom: 0px;">
+                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                 <label>Amount Range</label>
                                 <div class="custom-input-div">
                                     <div style="position: relative;margin-right: 5px;">
@@ -126,15 +126,28 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-3 py-0">
-                            <div class="form-group has-required has-float-label">
-                                <label>Date</label>
+                        <div class="col-md-3 pb-0 mb-0">
+                            <div class="form-group has-float-label">
+                                <label>iIll Date</label>
                                 <div class="custom-input-div">
                                     <input class="form-control" id="from_date" type="date"
                                         placeholder="Last Shipment Date From..." v-model.lazy="options.filter.from_date"
                                         style="height: 28px !important;margin-right: 5px;margin-top: 5px;" />
                                     <input class="form-control" id="to_date" type="date"
                                         placeholder="Last Shipment Date To..." v-model.lazy="options.filter.to_date"
+                                        style="height: 28px !important;margin-top: 5px;" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 pb-0 mb-0">
+                            <div class="form-group has-float-label">
+                                <label>Audit Date</label>
+                                <div class="custom-input-div">
+                                    <input class="form-control" id="from_date" type="date"
+                                        placeholder="Last Shipment Date From..." v-model.lazy="options.filter.from_audit_date"
+                                        style="height: 28px !important;margin-right: 5px;margin-top: 5px;" />
+                                    <input class="form-control" id="to_date" type="date"
+                                        placeholder="Last Shipment Date To..." v-model.lazy="options.filter.to_audit_date"
                                         style="height: 28px !important;margin-top: 5px;" />
                                 </div>
                             </div>
@@ -906,7 +919,9 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                         vehicle_id:'',
                         tr_supplier_id:'',
                         other_supplier_id:'',
-                        supplier_index:''
+                        supplier_index:'',
+                        from_audit_date:'',
+                        to_audit_date:'',
                     },
                 },
             };
@@ -1009,6 +1024,28 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                     if (Date.parse(this.options.filter.from_date) > Date.parse(this.options.filter.to_date)) {
                         $.notify("The to date must be greater than or equal from date", "error");
                         this.options.filter.to_date = this.options.filter.from_date;
+                    } else {
+                        this.getListData();
+                    }
+                }
+            },
+            "options.filter.from_audit_date": function () {
+
+                if (this.options.filter.from_audit_date && this.options.filter.to_audit_date) {
+                    if (Date.parse(this.options.filter.from_audit_date) > Date.parse(this.options.filter.to_audit_date)) {
+                        $.notify("The to audit date must be greater than or equal from audit date", "error");
+                        this.options.filter.to_audit_date = this.options.filter.from_audit_date;
+                    } else {
+                        this.getListData();
+                    }
+                }
+            },
+            "options.filter.to_audit_date": function () {
+
+                if (this.options.filter.from_audit_date && this.options.filter.to_audit_date) {
+                    if (Date.parse(this.options.filter.from_audit_date) > Date.parse(this.options.filter.to_audit_date)) {
+                        $.notify("The to audit date must be greater than or equal from audit date", "error");
+                        this.options.filter.to_audit_date = this.options.filter.from_audit_date;
                     } else {
                         this.getListData();
                     }

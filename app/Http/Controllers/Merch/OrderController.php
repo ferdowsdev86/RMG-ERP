@@ -3298,6 +3298,11 @@ class OrderController extends Controller
             $data['message'] = 'This style season not found';
             return $data;
         }
+
+        if(isset($input['pcd']) && date('Y-m-d') > $input['pcd']){
+            $data['message'] = 'PCD should be greater than today date';
+            return $data;
+        }
         
         try {
             $ordYearMonth = explode("-", $input["yr_mon"]);

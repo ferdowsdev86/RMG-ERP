@@ -1,6 +1,7 @@
 <?php
 namespace App\Services\Finance;
 
+use App\Models\Merch\Supplier;
 use Illuminate\Support\Facades\DB;
 use App\Models\PmsModels\Suppliers;
 use App\Models\PmsModels\BillingMaster;
@@ -331,6 +332,7 @@ class SupplierPaymentService
                             ->first();
                             if($cheque_book_page)
                             {
+                                $supplierInfo = Suppliers::find($request->supplier_id);
                                 $cheque_register = ChequeRegister::create([
                                     'bank_account_id' => $request->bank_account_id,
                                     'entry_id' =>  $journal['entry']->id,
@@ -347,6 +349,7 @@ class SupplierPaymentService
                                     'subject_id' => $request->supplier_id,
                                     'vat'=> $request->vat_amount,
                                     'tax'=> $request->tax_amount,
+                                    'beneficiary'=> $request->cheque_type == 'Cash' ? 'CASH' : @$supplierInfo->name,
                                 ]);
                                 if($cheque_register)
                                 {

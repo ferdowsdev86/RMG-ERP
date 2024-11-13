@@ -69,6 +69,13 @@ $segment4 = request()->segment(4);
         <li class="{{ $segment2 == 'line_efficiency_analysis' ? 'active' : '' }}">
             <a href="{{ url('/ind_eng/line_efficiency_analysis') }}" class="iq-waves-effect"><i class="fa fa-line-chart" aria-hidden="true"></i><span>Line Efficiency Analysis</span></a>
         </li>
+
+        <li>
+            <a href="https://erpreport.fcltdbd.com/industrial_engineering/finishing-efficiency/?referrer=ERP&associateID={{ auth()->user()->associate_id }}&name={{ auth()->user()->name }}&photo={{ url('/') }}{{ auth()->user()->employee->as_pic }}" class="iq-waves-effect"><i class="fa fa-area-chart" aria-hidden="true"></i><span>Finishing Efficiency</span></a>
+        </li>
+        <li>
+            <a href="https://erpreport.fcltdbd.com/industrial_engineering/finishing-input/?referrer=ERP&associateID={{ auth()->user()->associate_id }}&name={{ auth()->user()->name }}&photo={{ url('/') }}{{ auth()->user()->employee->as_pic }}" class="iq-waves-effect"><i class="fa fa-keyboard-o" aria-hidden="true"></i><span>Finishing Input</span></a>
+        </li>
     </ul>
 </nav>    
    </ul>

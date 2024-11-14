@@ -1058,6 +1058,16 @@ class ShadeShrinkageController extends Controller
             
             $unit_data = unit_by_id()[$receiverUnitId] ?? null;
             
+            $data['gate']->shrinkage_sheet = implode(',', $data['gate']->pluck('shrinkage_sheet')->unique()->map(function ($x) {
+                if ($x == '0') {
+                    return 'All Cotton & Spandex';
+                }
+
+                if ($x == '1') {
+                    return 'Bi-stretch';
+                }
+            })->toArray());
+            
             $data['gate']->packages = implode(',', $data['gate']->pluck('package')->unique()->toArray());
             $data['gate']->challan_no = implode(',', $data['gate']->pluck('challan_no')->unique()->toArray());
             $data['gate']->unit_name = $unit_data['hr_unit_name'] ?? null;

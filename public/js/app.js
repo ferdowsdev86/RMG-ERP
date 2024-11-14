@@ -4213,6 +4213,186 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
 
 /***/ }),
 
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Global-Setting/FabricDashboard.vue?vue&type=script&lang=js&":
+/*!*****************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Global-Setting/FabricDashboard.vue?vue&type=script&lang=js& ***!
+  \*****************************************************************************************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony default export */ __webpack_exports__["default"] = ({
+  name: "FabricDashboard",
+  data: function data() {
+    return {
+      fields: {
+        unit_id: null,
+        summary_month: null,
+        cut_start_month: null,
+        cut_complete_month: null
+      },
+      summary_data: [],
+      stock_summary_data: [],
+      cut_start_data: [],
+      cut_complete_data: [],
+      storeSummaryLoader: false,
+      cutStartLoader: false,
+      cutCompleteLoader: false,
+      storeStockLoader: false,
+      detailsModal: false,
+      detailsData: [],
+      modal_title: '',
+      type: ''
+    };
+  },
+  props: ['attributes'],
+  created: function created() {
+    this.fields.unit_id = this.attributes.default_unit;
+    this.fields.summary_month = this.attributes.current_month;
+    this.fields.cut_start_month = this.attributes.current_month;
+    this.fields.cut_complete_month = this.attributes.current_month;
+  },
+  mounted: function mounted() {
+    this.fetchAll();
+  },
+  methods: {
+    fetchAll: function fetchAll() {
+      this.storeSummaryData();
+      this.storeStockData();
+      this.cutStartData();
+      this.cutCompleteData();
+    },
+    storeSummaryData: function storeSummaryData() {
+      var _this = this;
+      if (this.fields.summary_month) {
+        this.storeSummaryLoader = true;
+        axios.get('/fabric-usage-dashboard-data', {
+          params: {
+            unit_id: this.fields.unit_id,
+            summary_month: this.fields.summary_month,
+            type: 'store_summary'
+          }
+        }).then(function (response) {
+          _this.storeSummaryLoader = false;
+          _this.summary_data = response.data;
+        })["catch"](function (error) {
+          console.error('API error:', error);
+        });
+      }
+    },
+    storeStockData: function storeStockData() {
+      var _this2 = this;
+      this.storeStockLoader = true;
+      axios.get('/store_inventory/gate-in-to-inventory-report', {
+        params: {
+          unit: this.fields.unit_id,
+          category: 1,
+          has_inventory: true,
+          has_stock: true,
+          has_leftover: true
+        }
+      }).then(function (response) {
+        _this2.storeStockLoader = false;
+        _this2.stock_summary_data = response.data.summary;
+      })["catch"](function (error) {
+        console.error('API error:', error);
+      });
+    },
+    cutStartData: function cutStartData() {
+      var _this3 = this;
+      if (this.fields.cut_start_month) {
+        this.cutStartLoader = true;
+        axios.get('/fabric-usage-dashboard-data', {
+          params: {
+            unit_id: this.fields.unit_id,
+            cut_start_month: this.fields.cut_start_month,
+            type: 'cut_start'
+          }
+        }).then(function (response) {
+          _this3.cutStartLoader = false;
+          _this3.cut_start_data = response.data;
+        })["catch"](function (error) {
+          console.error('API error:', error);
+        });
+      }
+    },
+    cutCompleteData: function cutCompleteData() {
+      var _this4 = this;
+      if (this.fields.cut_complete_month) {
+        this.cutCompleteLoader = true;
+        axios.get('/fabric-usage-dashboard-data', {
+          params: {
+            unit_id: this.fields.unit_id,
+            cut_complete_month: this.fields.cut_complete_month,
+            type: 'cut_complete'
+          }
+        }).then(function (response) {
+          _this4.cutCompleteLoader = false;
+          _this4.cut_complete_data = response.data;
+        })["catch"](function (error) {
+          console.error('API error:', error);
+        });
+      }
+    },
+    detailsModalData: function detailsModalData(title) {
+      var type = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : null;
+      this.modal_title = title;
+      this.type = type;
+      if (title === 'store_summary_details') {
+        this.detailsData = this.summary_data[type];
+      } else if (title === 'cut_start_details') {
+        this.detailsData = this.cut_start_data;
+      } else if (title === 'cut_complete_details') {
+        this.detailsData = this.cut_complete_data;
+      }
+      this.detailsModal = true;
+    },
+    excelDownload: function excelDownload() {
+      var myBlob = new Blob([$("#report-section-fixed").html()], {
+        type: 'application/vnd.ms-excel'
+      });
+      var url = window.URL.createObjectURL(myBlob);
+      var a = document.createElement("a");
+      document.body.appendChild(a);
+      a.href = url;
+      a.download = this.modal_title + ".xls";
+      a.click();
+      setTimeout(function () {
+        window.URL.revokeObjectURL(url);
+      }, 0);
+    },
+    numberFormat: function numberFormat(value) {
+      return new Intl.NumberFormat('en-IN').format(value);
+    },
+    addNewLine: function addNewLine(invoices) {
+      // Split the invoices string by ', '
+      var parts = invoices.split(', ');
+
+      // Define the threshold for new line insertion
+      // let threshold = containsMBLorHBL ? 2 : 3;
+      var threshold = 3;
+
+      // Join the parts array, adding a newline after every threshold element
+      var result = parts.reduce(function (acc, cur, index) {
+        // Add current part to the accumulator
+        acc += cur.trim();
+
+        // Add newline after every threshold element
+        if ((index + 1) % threshold === 0 && index !== parts.length - 1) {
+          acc += '<br>';
+        } else {
+          acc += ', ';
+        }
+        return acc;
+      }, '');
+      return result;
+    }
+  }
+});
+
+/***/ }),
+
 /***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Global-Setting/UOMConversion.vue?vue&type=script&lang=js&":
 /*!***************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Global-Setting/UOMConversion.vue?vue&type=script&lang=js& ***!
@@ -9917,6 +10097,943 @@ render._withStripped = true;
 
 /***/ }),
 
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Global-Setting/FabricDashboard.vue?vue&type=template&id=4eaaab71&scoped=true&":
+/*!***************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Global-Setting/FabricDashboard.vue?vue&type=template&id=4eaaab71&scoped=true& ***!
+  \***************************************************************************************************************************************************************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
+var render = function render() {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "container-fluid px-0"
+  }, [_c("div", {
+    staticClass: "panel panel-info"
+  }, [_c("div", {
+    staticClass: "panel-head"
+  }, [_c("div", {
+    staticClass: "form-group d-flex py-2 mb-0 pl-3",
+    staticStyle: {
+      "border-bottom": "1px solid #dee2e6"
+    }
+  }, _vm._l(_vm.attributes.units, function (unit, i) {
+    return _c("div", {
+      key: i,
+      staticClass: "form-check"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.fields.unit_id,
+        expression: "fields.unit_id"
+      }],
+      staticClass: "form-check-input",
+      attrs: {
+        type: "radio",
+        name: "exampleRadios",
+        id: "unit_".concat(i)
+      },
+      domProps: {
+        value: i,
+        checked: _vm._q(_vm.fields.unit_id, i)
+      },
+      on: {
+        change: [function ($event) {
+          return _vm.$set(_vm.fields, "unit_id", i);
+        }, function ($event) {
+          return _vm.fetchAll();
+        }]
+      }
+    }), _vm._v(" "), _c("label", {
+      staticClass: "form-check-label mr-3",
+      attrs: {
+        "for": "unit_".concat(i)
+      }
+    }, [_c("b", [_vm._v(_vm._s(unit))])])]);
+  }), 0)]), _vm._v(" "), _c("div", {
+    staticClass: "panel-body px-0 pt-0"
+  }, [_c("div", {
+    staticClass: "d-flex flex-wrap justify-content-start"
+  }, [_c("div", {
+    staticClass: "card border flex-grow-1 m-2",
+    staticStyle: {
+      "min-width": "300px"
+    }
+  }, [_vm._m(0), _vm._v(" "), _c("div", {
+    staticClass: "card-body"
+  }, [_c("table", {
+    staticClass: "table table-borderless table-sm",
+    staticStyle: {
+      width: "100%"
+    }
+  }, [_c("tbody", [_vm.storeStockLoader ? [_vm._m(1)] : [_c("tr", {
+    staticClass: "text-center"
+  }, [_c("td", {
+    staticStyle: {
+      cursor: "pointer"
+    }
+  }, [_c("a", {
+    staticStyle: {
+      "text-decoration": "none"
+    },
+    attrs: {
+      href: "/store_inventory/gate-in-to-inventory?unit=".concat(_vm.fields.unit_id, "&category=1"),
+      target: "_blank"
+    }
+  }, [_c("b", {
+    staticClass: "text-success"
+  }, [_c("i", {
+    staticClass: "fa fa-cube fa-2x",
+    attrs: {
+      "aria-hidden": "true"
+    }
+  }), _vm._v(" " + _vm._s(_vm.numberFormat(_vm.stock_summary_data.inventory_qty)))])])]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      cursor: "pointer"
+    }
+  }, [_c("a", {
+    staticStyle: {
+      "text-decoration": "none"
+    },
+    attrs: {
+      href: "/store_inventory/gate-in-to-inventory?unit=".concat(_vm.fields.unit_id, "&category=1"),
+      target: "_blank"
+    }
+  }), _c("b", {
+    staticStyle: {
+      color: "#ce8603"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-th-large fa-2x",
+    attrs: {
+      "aria-hidden": "true"
+    }
+  }), _vm._v(" " + _vm._s(_vm.numberFormat(_vm.stock_summary_data.stock_qty)))])]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      cursor: "pointer"
+    }
+  }, [_c("a", {
+    staticStyle: {
+      "text-decoration": "none"
+    },
+    attrs: {
+      href: "/store_inventory/gate-in-to-inventory?unit=".concat(_vm.fields.unit_id, "&category=1"),
+      target: "_blank"
+    }
+  }), _c("b", {
+    staticClass: "text-primary"
+  }, [_c("i", {
+    staticClass: "fa fa-archive fa-2x",
+    attrs: {
+      "aria-hidden": "true"
+    }
+  }), _vm._v(" " + _vm._s(_vm.numberFormat(_vm.stock_summary_data.leftover)))])])]), _vm._v(" "), _vm._m(2)]], 2)])])]), _vm._v(" "), _c("div", {
+    staticClass: "card border flex-grow-1 m-2",
+    staticStyle: {
+      "min-width": "300px"
+    }
+  }, [_c("div", {
+    staticClass: "card-header bg-primary"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_vm._m(3), _vm._v(" "), _c("div", {
+    staticClass: "col-md-6 py-2"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.summary_month,
+      expression: "fields.summary_month"
+    }],
+    staticClass: "form-control bg-white float-right",
+    staticStyle: {
+      width: "150px",
+      height: "25px"
+    },
+    attrs: {
+      type: "month",
+      id: "cut_start_month"
+    },
+    domProps: {
+      value: _vm.fields.summary_month
+    },
+    on: {
+      change: _vm.storeSummaryData,
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "summary_month", $event.target.value);
+      }
+    }
+  })])])]), _vm._v(" "), _c("div", {
+    staticClass: "card-body"
+  }, [_c("table", {
+    staticClass: "table table-borderless table-sm",
+    staticStyle: {
+      width: "100%"
+    }
+  }, [_c("tbody", [_vm.storeSummaryLoader ? [_vm._m(4)] : [_c("tr", {
+    staticClass: "text-center"
+  }, [_c("td", {
+    staticStyle: {
+      cursor: "pointer"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.detailsModalData("store_summary_details", "receive_data");
+      }
+    }
+  }, [_c("b", {
+    staticClass: "text-success"
+  }, [_c("i", {
+    staticClass: "fa fa-cubes fa-2x",
+    attrs: {
+      "aria-hidden": "true"
+    }
+  }), _vm._v(" " + _vm._s(_vm.numberFormat(_vm.summary_data.total_receive_qty)))])]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      cursor: "pointer"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.detailsModalData("store_summary_details", "issue_data");
+      }
+    }
+  }, [_c("b", {
+    staticStyle: {
+      color: "#ce8603"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-text-o fa-2x",
+    attrs: {
+      "aria-hidden": "true"
+    }
+  }), _vm._v(" " + _vm._s(_vm.numberFormat(_vm.summary_data.total_issue_qty)))])]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      cursor: "pointer"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.detailsModalData("store_summary_details", "return_data");
+      }
+    }
+  }, [_c("b", {
+    staticClass: "text-primary"
+  }, [_c("i", {
+    staticClass: "fa fa-retweet fa-2x",
+    attrs: {
+      "aria-hidden": "true"
+    }
+  }), _vm._v(" " + _vm._s(_vm.numberFormat(_vm.summary_data.total_return_qty)))])])]), _vm._v(" "), _vm._m(5)]], 2)])])]), _vm._v(" "), _c("div", {
+    staticClass: "card border flex-grow-1 m-2",
+    staticStyle: {
+      "min-width": "300px"
+    }
+  }, [_c("div", {
+    staticClass: "card-header bg-primary"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_vm._m(6), _vm._v(" "), _c("div", {
+    staticClass: "col-md-6 py-2"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.cut_start_month,
+      expression: "fields.cut_start_month"
+    }],
+    staticClass: "form-control bg-white float-right",
+    staticStyle: {
+      width: "150px",
+      height: "25px"
+    },
+    attrs: {
+      type: "month",
+      id: "cut_start_month"
+    },
+    domProps: {
+      value: _vm.fields.cut_start_month
+    },
+    on: {
+      change: function change($event) {
+        return _vm.cutStartData();
+      },
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "cut_start_month", $event.target.value);
+      }
+    }
+  })])])]), _vm._v(" "), _c("div", {
+    staticClass: "card-body"
+  }, [_c("table", {
+    staticClass: "table table-bordered table-sm",
+    staticStyle: {
+      width: "100%"
+    }
+  }, [_vm._m(7), _vm._v(" "), _c("tbody", [_vm.cutStartLoader ? [_vm._m(8)] : [_c("tr", {
+    staticClass: "text-center",
+    staticStyle: {
+      cursor: "pointer"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.detailsModalData("cut_start_details");
+      }
+    }
+  }, [_c("td", [_vm._v(_vm._s(_vm.cut_start_data.total_order))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.cut_start_data.total_order_qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.cut_start_data.total_required_qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.cut_start_data.total_issue_qty))])])]], 2)])])]), _vm._v(" "), _c("div", {
+    staticClass: "card border flex-grow-1 m-2",
+    staticStyle: {
+      "max-width": "465px"
+    }
+  }, [_c("div", {
+    staticClass: "card-header bg-primary"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_vm._m(9), _vm._v(" "), _c("div", {
+    staticClass: "col-md-6 py-2"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.cut_complete_month,
+      expression: "fields.cut_complete_month"
+    }],
+    staticClass: "form-control bg-white float-right",
+    staticStyle: {
+      width: "150px",
+      height: "25px"
+    },
+    attrs: {
+      type: "month",
+      id: "cut_start_month"
+    },
+    domProps: {
+      value: _vm.fields.cut_complete_month
+    },
+    on: {
+      change: function change($event) {
+        return _vm.cutCompleteData();
+      },
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "cut_complete_month", $event.target.value);
+      }
+    }
+  })])])]), _vm._v(" "), _c("div", {
+    staticClass: "card-body"
+  }, [_c("table", {
+    staticClass: "table table-bordered table-sm",
+    staticStyle: {
+      width: "100%"
+    }
+  }, [_vm._m(10), _vm._v(" "), _c("tbody", [_vm.cutCompleteLoader ? [_vm._m(11)] : [_c("tr", {
+    staticClass: "text-center",
+    staticStyle: {
+      cursor: "pointer"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.detailsModalData("cut_complete_details");
+      }
+    }
+  }, [_c("td", [_vm._v(_vm._s(_vm.cut_complete_data.total_order))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.cut_complete_data.total_order_qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.cut_complete_data.total_used_qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.cut_complete_data.total_short_qty))])])]], 2)])])])])])]), _vm._v(" "), _vm.detailsModal ? _c("div", {
+    staticClass: "modal fade right show",
+    staticStyle: {
+      display: "block",
+      background: "rgba(0,0,0,0.5)"
+    },
+    attrs: {
+      role: "dialog",
+      "aria-labelledby": "right_modal_item",
+      id: "right_modal_item",
+      "aria-modal": "true"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-lg",
+    staticStyle: {
+      width: "100% !important"
+    },
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content"
+  }, [_c("div", {
+    staticClass: "modal-header"
+  }, [_c("div", {
+    staticClass: "col-md-6 d-flex py-0"
+  }, [_c("a", {
+    staticClass: "view prev_btn-job",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Back to List"
+    },
+    on: {
+      click: function click($event) {
+        _vm.detailsModal = false;
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-chevron-left"
+  })]), _vm._v(" "), _c("h5", {
+    staticClass: "modal-title right-modal-title text-center capitalize",
+    staticStyle: {
+      "text-transform": "capitalize"
+    },
+    attrs: {
+      id: "modal-title-right"
+    }
+  }, [_vm._v(_vm._s(_vm.modal_title.replace(/_/g, " ")))])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-6 text-right py-0"
+  }, [_c("button", {
+    staticClass: "btn btn-sm btn-success hidden-print pull-right",
+    attrs: {
+      type: "button",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "Download Excel",
+      "data-original-title": "Excel Download"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.excelDownload();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-excel-o"
+  })])])]), _vm._v(" "), _c("div", {
+    staticClass: "modal-body p-3"
+  }, [_c("div", {
+    staticStyle: {
+      height: "85vh",
+      overflow: "scroll",
+      width: "100% Im !important"
+    },
+    attrs: {
+      id: "report-section-fixed"
+    }
+  }, [_vm.modal_title === "store_summary_details" ? [_vm.type === "receive_data" ? [_c("table", {
+    staticClass: "table table-striped table-sm table-bordered w-100 custom-modal-table mb-0 w-100 erp-received",
+    attrs: {
+      border: "1"
+    }
+  }, [_vm._m(12), _vm._v(" "), _c("tbody", [_vm.detailsData.length === 0 ? [_vm._m(13)] : [_c("tr", {
+    staticClass: "sticky-head2 bg-white"
+  }, [_vm._m(14), _vm._v(" "), _c("td", {
+    staticClass: "text-right"
+  }, [_c("b", [_vm._v(_vm._s(_vm.detailsData.reduce(function (total, _ref) {
+    var receive_qty = _ref.receive_qty;
+    return parseInt(total) + parseInt(receive_qty || 0);
+  }, 0)))])]), _vm._v(" "), _c("td")]), _vm._v(" "), _vm._l(_vm.detailsData, function (item, i) {
+    return _c("tr", {
+      key: i
+    }, [_c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.receive_date))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.supplier))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.buyer))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.challan_no))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.stl_no))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.pi_no))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.lc_number))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.se_id))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.order_code))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.order_qty))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.pcd))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.order_delivery_date))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.consumption))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.pi_qty))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.file_no))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.gate_in_code))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.item_name))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.color))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.art_name))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.roll))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item["package"]))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.uom))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.receive_qty))])]);
+  })]], 2)])] : [_c("table", {
+    staticClass: "table table-striped table-sm table-bordered w-100 custom-modal-table mb-0 w-100",
+    attrs: {
+      border: "1"
+    }
+  }, [_c("thead", [_c("tr", {
+    staticClass: "sticky-head"
+  }, [_c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("SL")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("Unit")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("Buyer")]), _vm._v(" "), _vm.type === "receive_data" ? _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("Consignment/PI")]) : _vm._e(), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("Style")]), _vm._v(" "), _vm.type !== "receive_data" ? _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("Order")]) : _vm._e(), _vm._v(" "), _vm.type !== "receive_data" ? _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("Order Qty")]) : _vm._e(), _vm._v(" "), _vm.type !== "receive_data" ? _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("Delivery Date")]) : _vm._e(), _vm._v(" "), _vm.type !== "receive_data" ? _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("Color")]) : _vm._e(), _vm._v(" "), _vm.type === "issue_data" ? _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("Consumption")]) : _vm._e(), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("Qty (Yds)")]), _vm._v(" "), _vm.type === "issue_data" ? _c("th", {
+    staticClass: "text-center bg-primary text-white",
+    staticStyle: {
+      "white-space": "nowrap"
+    }
+  }, [_vm._v("Issue Date")]) : _vm.type === "receive_data" ? _c("th", {
+    staticClass: "text-center bg-primary text-white",
+    staticStyle: {
+      "white-space": "nowrap"
+    }
+  }, [_vm._v("Receive Date")]) : _vm.type === "return_data" ? _c("th", {
+    staticClass: "text-center bg-primary text-white",
+    staticStyle: {
+      "white-space": "nowrap"
+    }
+  }, [_vm._v("Return Date")]) : _vm._e()])]), _vm._v(" "), _c("tbody", [_c("tr", {
+    staticClass: "sticky-head2 bg-white"
+  }, [_c("td", {
+    staticClass: "text-right",
+    attrs: {
+      colspan: _vm.type === "receive_data" ? 5 : _vm.type === "issue_data" ? 9 : 8
+    }
+  }, [_c("b", [_vm._v("Total:")])]), _vm._v(" "), _c("td", {
+    staticClass: "text-right"
+  }, [_c("b", [_vm._v(_vm._s(_vm.detailsData.reduce(function (total, _ref2) {
+    var qty = _ref2.qty;
+    return parseInt(total) + parseInt(qty || 0);
+  }, 0)))])]), _vm._v(" "), _c("td")]), _vm._v(" "), _vm._l(_vm.detailsData, function (item, i) {
+    return _c("tr", {
+      key: i
+    }, [_c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(_vm.attributes.units[item.unit_id]))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center",
+      staticStyle: {
+        "white-space": "nowrap"
+      }
+    }, [_vm._v(_vm._s(_vm.attributes.buyers[item.b_id]))]), _vm._v(" "), _vm.type === "receive_data" ? _c("td", {
+      staticClass: "text-center",
+      domProps: {
+        innerHTML: _vm._s(item.reference_no ? _vm.addNewLine(item.reference_no) : null)
+      }
+    }) : _vm._e(), _vm._v(" "), _c("td", {
+      staticClass: "text-center",
+      staticStyle: {
+        "text-wrap": "balance"
+      },
+      domProps: {
+        innerHTML: _vm._s(item.stl_no ? _vm.addNewLine(item.stl_no) : null)
+      }
+    }), _vm._v(" "), _vm.type !== "receive_data" ? _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.order_code || "-"))]) : _vm._e(), _vm._v(" "), _vm.type !== "receive_data" ? _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.order_qty || "-"))]) : _vm._e(), _vm._v(" "), _vm.type !== "receive_data" ? _c("td", {
+      staticClass: "text-center",
+      staticStyle: {
+        "white-space": "nowrap"
+      }
+    }, [_vm._v(_vm._s(item.order_delivery_date || "-"))]) : _vm._e(), _vm._v(" "), _vm.type !== "receive_data" ? _c("td", {
+      staticClass: "text-center",
+      staticStyle: {
+        "white-space": "nowrap"
+      }
+    }, [_vm._v(_vm._s(item.clr_name || "-"))]) : _vm._e(), _vm._v(" "), _vm.type === "issue_data" ? _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.approved_consumption))]) : _vm._e(), _vm._v(" "), _c("td", {
+      staticClass: "text-right"
+    }, [_vm._v(_vm._s(Math.round(item.qty)))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center",
+      staticStyle: {
+        "white-space": "nowrap"
+      }
+    }, [_vm._v(_vm._s(item.date))])]);
+  })], 2)])]] : _vm.modal_title === "cut_start_details" ? [_c("table", {
+    staticClass: "table table-striped table-sm table-bordered w-100 custom-modal-table mb-0 w-100",
+    attrs: {
+      border: "1"
+    }
+  }, [_vm._m(15), _vm._v(" "), _c("tbody", [_c("tr", {
+    staticClass: "sticky-head2 bg-white"
+  }, [_vm._m(16), _vm._v(" "), _c("td", {
+    staticClass: "text-right"
+  }, [_c("b", [_vm._v(_vm._s(_vm.detailsData.total_order_qty))])]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", {
+    staticClass: "text-right"
+  }, [_c("b", [_vm._v(_vm._s(_vm.detailsData.total_required_qty))])]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", {
+    staticClass: "text-right"
+  }, [_c("b", [_vm._v(_vm._s(_vm.detailsData.total_requisition_qty))])]), _vm._v(" "), _c("td", {
+    staticClass: "text-right"
+  }, [_c("b", [_vm._v(_vm._s(_vm.detailsData.total_issue_qty))])]), _vm._v(" "), _c("td")]), _vm._v(" "), _vm._l(_vm.detailsData.requisition_data, function (item, i) {
+    return _c("tr", {
+      key: i
+    }, [_c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(_vm.attributes.units[item.unit_id]))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(_vm.attributes.buyers[item.b_id]))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.stl_no || "-"))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.order_code || "-"))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.order_qty || "-"))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.order_delivery_date || "-"))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.clr_name || "-"))]), _vm._v(" "), _c("td", {
+      staticClass: "text-right"
+    }, [_vm._v(_vm._s(item.clr_qty))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.bulk_consumption))]), _vm._v(" "), _c("td", {
+      staticClass: "text-right"
+    }, [_vm._v(_vm._s(item.required_qty))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.req_consumption))]), _vm._v(" "), _c("td", {
+      staticClass: "text-right"
+    }, [_vm._v(_vm._s(item.qty))]), _vm._v(" "), _c("td", {
+      staticClass: "text-right"
+    }, [_vm._v(_vm._s(item.issue_qty))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.date))])]);
+  })], 2)])] : _vm.modal_title === "cut_complete_details" ? [_c("table", {
+    staticClass: "table table-striped table-sm table-bordered w-100 custom-modal-table mb-0 w-100",
+    attrs: {
+      border: "1"
+    }
+  }, [_vm._m(17), _vm._v(" "), _c("tbody", [_c("tr", {
+    staticClass: "sticky-head2 bg-white"
+  }, [_vm._m(18), _vm._v(" "), _c("td", {
+    staticClass: "text-right"
+  }, [_c("b", [_vm._v(_vm._s(_vm.detailsData.total_order_qty))])]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", {
+    staticClass: "text-right"
+  }, [_c("b", [_vm._v(_vm._s(_vm.detailsData.total_issue_qty))])]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", {
+    staticClass: "text-right"
+  }, [_c("b", [_vm._v(_vm._s(_vm.detailsData.total_used_qty))])]), _vm._v(" "), _c("td", {
+    staticClass: "text-right"
+  }, [_c("b", [_vm._v(_vm._s(_vm.detailsData.total_short_qty))])]), _vm._v(" "), _c("td")]), _vm._v(" "), _vm._l(_vm.detailsData.cut_complete, function (item, i) {
+    return _c("tr", {
+      key: i
+    }, [_c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(_vm.attributes.units[item.unit_id]))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(_vm.attributes.buyers[item.b_id]))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.stl_no || "-"))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.order_code || "-"))]), _vm._v(" "), _c("td", {
+      staticClass: "text-right"
+    }, [_vm._v(_vm._s(item.order_qty || "-"))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.order_delivery_date || "-"))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.clr_name || "-"))]), _vm._v(" "), _c("td", {
+      staticClass: "text-right"
+    }, [_vm._v(_vm._s(item.clr_qty))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.consumption))]), _vm._v(" "), _c("td", {
+      staticClass: "text-right"
+    }, [_vm._v(_vm._s(item.issue_qty))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.achieve_consumption))]), _vm._v(" "), _c("td", {
+      staticClass: "text-right"
+    }, [_vm._v(_vm._s(item.fabric_req_qty))]), _vm._v(" "), _c("td", {
+      staticClass: "text-right",
+      "class": parseInt(item.short_qty) > 0 ? "text-success" : "text-danger"
+    }, [_vm._v(_vm._s(item.short_qty))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.complete_date))])]);
+  })], 2)])] : _vm._e()], 2)])])])]) : _vm._e()]);
+};
+var staticRenderFns = [function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "card-header bg-primary"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-md-12 py-2"
+  }, [_c("h6", {
+    staticClass: "m-0 font-weight-bold text-white"
+  }, [_vm._v("Fabric Stock Summary")])])])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("tr", [_c("td", {
+    staticClass: "text-center text-primary",
+    attrs: {
+      colspan: "3"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-spinner fa-spin fa-2x"
+  })])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("tr", {
+    staticClass: "text-center"
+  }, [_c("td", [_c("b", {
+    staticClass: "text-success"
+  }, [_vm._v("Total Inventory (Yds)")])]), _vm._v(" "), _c("td", [_c("b", {
+    staticStyle: {
+      color: "#ce8603"
+    }
+  }, [_vm._v("Total Stock (Yds)")])]), _vm._v(" "), _c("td", [_c("b", {
+    staticClass: "text-primary"
+  }, [_vm._v("Total Leftover (Yds)")])])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "col-md-6 py-2"
+  }, [_c("h6", {
+    staticClass: "m-0 font-weight-bold text-white"
+  }, [_vm._v("Fabric Issue & Receive Summary")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("tr", [_c("td", {
+    staticClass: "text-center text-primary",
+    attrs: {
+      colspan: "3"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-spinner fa-spin fa-2x"
+  })])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("tr", {
+    staticClass: "text-center"
+  }, [_c("td", [_c("b", {
+    staticClass: "text-success"
+  }, [_vm._v("Total Receive (Yds)")])]), _vm._v(" "), _c("td", [_c("b", {
+    staticStyle: {
+      color: "#ce8603"
+    }
+  }, [_vm._v("Total Issue (Yds)")])]), _vm._v(" "), _c("td", [_c("b", {
+    staticClass: "text-primary"
+  }, [_vm._v("Total Return (Yds)")])])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "col-md-6 py-2"
+  }, [_c("h6", {
+    staticClass: "m-0 font-weight-bold text-white"
+  }, [_vm._v("No Of Cutting Start")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("thead", [_c("tr", {
+    staticClass: "text-center"
+  }, [_c("th", [_vm._v("Order")]), _vm._v(" "), _c("th", [_vm._v("Qty")]), _vm._v(" "), _c("th", [_vm._v("Fabric Required (Yds)")]), _vm._v(" "), _c("th", [_vm._v("Fabric Requisition (Yds)")])])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("tr", [_c("td", {
+    staticClass: "text-center text-primary",
+    attrs: {
+      colspan: "4"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-spinner fa-spin fa-2x"
+  })])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "col-md-6 py-2"
+  }, [_c("h6", {
+    staticClass: "m-0 font-weight-bold text-white"
+  }, [_vm._v("No Of Cutting Complete")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("thead", [_c("tr", {
+    staticClass: "text-center"
+  }, [_c("th", [_vm._v("Order")]), _vm._v(" "), _c("th", [_vm._v("Qty")]), _vm._v(" "), _c("th", [_vm._v("Fabric Used (Yds)")]), _vm._v(" "), _c("th", [_vm._v("Fabric Short (Yds)")])])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("tr", [_c("td", {
+    staticClass: "text-center text-primary",
+    attrs: {
+      colspan: "4"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-spinner fa-spin fa-2x"
+  })])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("thead", {
+    staticClass: "bg-primary"
+  }, [_c("tr", {
+    staticClass: "text-center"
+  }, [_c("th", [_vm._v("SL")]), _vm._v(" "), _c("th", [_vm._v("Receive Date")]), _vm._v(" "), _c("th", [_vm._v("Supplier")]), _vm._v(" "), _c("th", [_vm._v("Buyer")]), _vm._v(" "), _c("th", [_vm._v("Invoice/Challan")]), _vm._v(" "), _c("th", [_vm._v("Style")]), _vm._v(" "), _c("th", [_vm._v("PO/PI")]), _vm._v(" "), _c("th", [_vm._v("LC Number")]), _vm._v(" "), _c("th", [_vm._v("Season")]), _vm._v(" "), _c("th", [_vm._v("Order")]), _vm._v(" "), _c("th", [_vm._v("Garments Qty")]), _vm._v(" "), _c("th", [_vm._v("PCD")]), _vm._v(" "), _c("th", [_vm._v("DCD")]), _vm._v(" "), _c("th", [_vm._v("Booking Consumption")]), _vm._v(" "), _c("th", [_vm._v("Booking Qty")]), _vm._v(" "), _c("th", [_vm._v("File No")]), _vm._v(" "), _c("th", [_vm._v("GRN No")]), _vm._v(" "), _c("th", [_vm._v("Item")]), _vm._v(" "), _c("th", [_vm._v("Description")]), _vm._v(" "), _c("th", [_vm._v("Color")]), _vm._v(" "), _c("th", [_vm._v("Fabric Article")]), _vm._v(" "), _c("th", [_vm._v("Roll")]), _vm._v(" "), _c("th", [_vm._v("PKG")]), _vm._v(" "), _c("th", [_vm._v("UOM")]), _vm._v(" "), _c("th", [_vm._v("Receive Qty")])])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("tr", [_c("td", {
+    staticClass: "text-center text-danger",
+    attrs: {
+      colspan: "25"
+    }
+  }, [_c("b", [_vm._v("No Data Found")])])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-right",
+    attrs: {
+      colspan: "24"
+    }
+  }, [_c("b", [_vm._v("Total:")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("thead", [_c("tr", {
+    staticClass: "sticky-head"
+  }, [_c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("SL")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("Unit")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("Buyer")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("Style")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("Order")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("Order Qty")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("Delivery Date")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("Color")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("Color Qty")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("Bulk Cons.")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("Required Qty (Yds)")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("Issue Cons.")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("Req. Qty (Yds)")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("Issue Qty (Yds)")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("Requisition Date")])])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-right",
+    attrs: {
+      colspan: "8"
+    }
+  }, [_c("b", [_vm._v("Total:")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("thead", [_c("tr", {
+    staticClass: "sticky-head"
+  }, [_c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("SL")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("Unit")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("Buyer")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("Style")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("Order")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("Order Qty")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("Delivery Date")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("Color")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("Color Qty")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("Issue Cons.")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("Issue Qty (Yds)")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("Ach. Cons.")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("Used Qty (Yds)")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("Short Qty (Yds)")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("Complete Date")])])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-right",
+    attrs: {
+      colspan: "8"
+    }
+  }, [_c("b", [_vm._v("Total:")])]);
+}];
+render._withStripped = true;
+
+
+/***/ }),
+
 /***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Global-Setting/UOMConversion.vue?vue&type=template&id=9aea9fea&":
 /*!*************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Global-Setting/UOMConversion.vue?vue&type=template&id=9aea9fea& ***!
@@ -14620,7 +15737,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.report-header[data-v-4d75f976]{display: none;}\n.wd100[data-v-4d75f976]{width: 100px !important;}\n.form-control[data-v-4d75f976]{\r\n    height: 35px !important;\n}\n.form-group label[data-v-4d75f976]{\r\n    color:black !important;\n}\n.vs__search[data-v-4d75f976]{\r\n    height: 20px !important;\n}\n.modal-header[data-v-4d75f976] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.modal-header[data-v-4d75f976] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-4d75f976] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-4d75f976] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\r\n  z-index: 99999;\n}\n#amendment_section td[data-v-4d75f976]{\r\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-4d75f976],#charge_section td[data-v-4d75f976]{\r\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-4d75f976]{border: 1px solid #eee;}\n.cursor-pointer[data-v-4d75f976]{\r\n    cursor: pointer;\n}\n.font12[data-v-4d75f976]{\r\n    font-size: 12px !important;\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-4d75f976],\r\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-4d75f976],\r\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-4d75f976]{\r\n    font-size: 12px !important;\n}\n.delete_title[data-v-4d75f976]{\r\n    width: 400px;\r\n    margin: 0 auto;\r\n    font-weight: bold;\n}\n.action-btn[data-v-4d75f976]::after\r\n{\r\n    display: none !important;\n}\n.card[data-v-4d75f976] {\r\n    z-index: 0;\r\n    border: none;\r\n    position: relative;\r\n    display: flex;\r\n    flex-direction: column;\r\n    min-width: 0;\r\n    word-wrap: break-word;\r\n    background-color: #fff;\r\n    background-clip: border-box;\r\n    border-radius: 0.25rem;\n}\n.card-body[data-v-4d75f976] {\r\n    flex: 1 1 auto;\r\n    min-height: 1px;\r\n    padding-top: 20px !important;\r\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-4d75f976] {\r\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-4d75f976] {\r\n  position: absolute;\r\n  top: -13px;\r\n  left: 15px;\r\n  background: white;\r\n  padding: 0px 5px 5px 5px;\r\n  font-weight: 500;\n}\n.form-group[data-v-4d75f976]{\r\n    margin-bottom: 0px !important;\n}\n.bt-1[data-v-4d75f976] {\r\n  border-top: 1px solid #000;\r\n  width:137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-4d75f976]{\r\n    border:1px solid #000;\n}\n.bb-2[data-v-4d75f976] {\r\n  border-bottom: 2px solid #000;\n}\n.bb-2 p[data-v-4d75f976]{\r\n  margin-left: 10px !important;\r\n  font-family: \"Z003\";\r\n  font-size: 20px !important;\n}\n.br-2[data-v-4d75f976] {\r\n  border-right: 3px solid #000;\r\n  margin-top: 5px;\n}\n.fixed-a4-height[data-v-4d75f976]{\r\n  height:800px !important;\r\n  min-height:800px !important;\n}\n.icon-input[data-v-4d75f976] {\r\n    position: relative;\n}\n.icon-input i[data-v-4d75f976] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.sticky-head[data-v-4d75f976]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\n}\n.table-title[data-v-4d75f976] {\r\n    background-color: #089bab;\r\n    color: #ffffff;\n}\n.per_page[data-v-4d75f976] {\r\n    border: 1px solid #089bab;\n}\n.has-search[data-v-4d75f976] {\r\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-4d75f976] {\r\n    position: absolute;\r\n    width: 25px;\r\n    height: 25px;\r\n    pointer-events: none;\r\n    color: #aaa;\r\n    background: white;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    margin-top: 5px;\r\n    margin-left: 2px;\r\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-4d75f976] {\r\n    position: relative;\r\n    /*z-index: 2;*/\r\n    display: block;\r\n    width: 27.375rem;\r\n    height: 0;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.search-input[data-v-4d75f976] {\r\n    border-radius: 5px !important;\r\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-4d75f976]:hover {\r\n    background-color: #089bab !important;\r\n    color: #ffffff !important;\n}\n.scroll[data-v-4d75f976] {\r\n    height: 140px;\r\n    width: 100%;\r\n    overflow-y: auto;\n}\n.scroll[data-v-4d75f976]:active::-webkit-scrollbar-thumb,\r\n.scroll[data-v-4d75f976]:focus::-webkit-scrollbar-thumb,\r\n.scroll[data-v-4d75f976]:hover::-webkit-scrollbar-thumb {\r\n    visibility: visible;\n}\n.scroll[data-v-4d75f976]::-webkit-scrollbar-thumb {\r\n    background-color: darkgrey;\r\n    visibility: hidden;\n}\n.scroll[data-v-4d75f976]::-webkit-scrollbar {\r\n    width: 4px;\r\n    height: 4px;\n}\n.row-pagination[data-v-4d75f976] {\r\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-4d75f976] {\r\n    left: -50px !important;\n}\r\n\r\n/*Scrollable and fixed column table*/\n.table-container[data-v-4d75f976] {\r\n    width: 100%;\r\n    height: 550px;\r\n    overflow: scroll;\n}\ntable#app-table th[data-v-4d75f976],\r\ntable#app-table td[data-v-4d75f976] {\r\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-4d75f976]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 11;\r\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-4d75f976]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable#app-table tr th[data-v-4d75f976] {\r\n    position: sticky;\r\n    top: 0;\r\n    z-index: 10;\r\n    background: #089bab;\n}\n.custom-label-warning[data-v-4d75f976] {\r\n    background: orange !important;\r\n    color: #fff !important;\n}\n.custom-label-success[data-v-4d75f976] {\r\n    background: #2fa360 !important;\r\n    color: #fff !important;\n}\r\n", ""]);
+exports.push([module.i, "\n.report-header[data-v-4d75f976]{display: none;}\n.wd100[data-v-4d75f976]{width: 100px !important;}\n.form-control[data-v-4d75f976]{\n    height: 35px !important;\n}\n.form-group label[data-v-4d75f976]{\n    color:black !important;\n}\n.vs__search[data-v-4d75f976]{\n    height: 20px !important;\n}\n.modal-header[data-v-4d75f976] {\n  position: sticky;\n  top: 0;\n  background-color: inherit;\n  z-index: 1055;\n}\n.modal-header[data-v-4d75f976] {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  padding: 1rem 1rem;\n  border-bottom: 1px solid #dee2e6;\n  border-top-left-radius: calc(0.3rem - 1px);\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-4d75f976] {\n  position: fixed;\n  bottom: 0;\n  right: 0;\n  width:100%;\n  background-color: inherit;\n  z-index: 1055;\n  background: #fff;\n}\n.modal-footer[data-v-4d75f976] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: flex-end;\n  padding: 0.75rem;\n  border-top: 1px solid #dee2e6;\n  border-bottom-right-radius: calc(0.3rem - 1px);\n  border-bottom-left-radius: calc(0.3rem - 1px);\n  z-index: 99999;\n}\n#amendment_section td[data-v-4d75f976]{\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-4d75f976],#charge_section td[data-v-4d75f976]{\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-4d75f976]{border: 1px solid #eee;}\n.cursor-pointer[data-v-4d75f976]{\n    cursor: pointer;\n}\n.font12[data-v-4d75f976]{\n    font-size: 12px !important;\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-4d75f976],\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-4d75f976],\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-4d75f976]{\n    font-size: 12px !important;\n}\n.delete_title[data-v-4d75f976]{\n    width: 400px;\n    margin: 0 auto;\n    font-weight: bold;\n}\n.action-btn[data-v-4d75f976]::after\n{\n    display: none !important;\n}\n.card[data-v-4d75f976] {\n    z-index: 0;\n    border: none;\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    min-width: 0;\n    word-wrap: break-word;\n    background-color: #fff;\n    background-clip: border-box;\n    border-radius: 0.25rem;\n}\n.card-body[data-v-4d75f976] {\n    flex: 1 1 auto;\n    min-height: 1px;\n    padding-top: 20px !important;\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-4d75f976] {\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-4d75f976] {\n  position: absolute;\n  top: -13px;\n  left: 15px;\n  background: white;\n  padding: 0px 5px 5px 5px;\n  font-weight: 500;\n}\n.form-group[data-v-4d75f976]{\n    margin-bottom: 0px !important;\n}\n.bt-1[data-v-4d75f976] {\n  border-top: 1px solid #000;\n  width:137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-4d75f976]{\n    border:1px solid #000;\n}\n.bb-2[data-v-4d75f976] {\n  border-bottom: 2px solid #000;\n}\n.bb-2 p[data-v-4d75f976]{\n  margin-left: 10px !important;\n  font-family: \"Z003\";\n  font-size: 20px !important;\n}\n.br-2[data-v-4d75f976] {\n  border-right: 3px solid #000;\n  margin-top: 5px;\n}\n.fixed-a4-height[data-v-4d75f976]{\n  height:800px !important;\n  min-height:800px !important;\n}\n.icon-input[data-v-4d75f976] {\n    position: relative;\n}\n.icon-input i[data-v-4d75f976] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.sticky-head[data-v-4d75f976]{\n    position:sticky;\n    top:0;\n    background: #fff;\n}\n.table-title[data-v-4d75f976] {\n    background-color: #089bab;\n    color: #ffffff;\n}\n.per_page[data-v-4d75f976] {\n    border: 1px solid #089bab;\n}\n.has-search[data-v-4d75f976] {\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-4d75f976] {\n    position: absolute;\n    width: 25px;\n    height: 25px;\n    pointer-events: none;\n    color: #aaa;\n    background: white;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    margin-top: 5px;\n    margin-left: 2px;\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-4d75f976] {\n    position: relative;\n    /*z-index: 2;*/\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-4d75f976] {\n    border-radius: 5px !important;\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-4d75f976]:hover {\n    background-color: #089bab !important;\n    color: #ffffff !important;\n}\n.scroll[data-v-4d75f976] {\n    height: 140px;\n    width: 100%;\n    overflow-y: auto;\n}\n.scroll[data-v-4d75f976]:active::-webkit-scrollbar-thumb,\n.scroll[data-v-4d75f976]:focus::-webkit-scrollbar-thumb,\n.scroll[data-v-4d75f976]:hover::-webkit-scrollbar-thumb {\n    visibility: visible;\n}\n.scroll[data-v-4d75f976]::-webkit-scrollbar-thumb {\n    background-color: darkgrey;\n    visibility: hidden;\n}\n.scroll[data-v-4d75f976]::-webkit-scrollbar {\n    width: 4px;\n    height: 4px;\n}\n.row-pagination[data-v-4d75f976] {\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-4d75f976] {\n    left: -50px !important;\n}\n\n/*Scrollable and fixed column table*/\n.table-container[data-v-4d75f976] {\n    width: 100%;\n    height: 550px;\n    overflow: scroll;\n}\ntable#app-table th[data-v-4d75f976],\ntable#app-table td[data-v-4d75f976] {\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-4d75f976]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 11;\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-4d75f976]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 10;\n    background: #fff;\n}\ntable#app-table tr th[data-v-4d75f976] {\n    position: sticky;\n    top: 0;\n    z-index: 10;\n    background: #089bab;\n}\n.custom-label-warning[data-v-4d75f976] {\n    background: orange !important;\n    color: #fff !important;\n}\n.custom-label-success[data-v-4d75f976] {\n    background: #2fa360 !important;\n    color: #fff !important;\n}\n", ""]);
 
 // exports
 
@@ -14639,7 +15756,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.vs__search,\r\n.vs__search:focus {\r\n -webkit-appearance:none;\r\n -moz-appearance:none;\r\n appearance:none;\r\n background:none;\r\n border:1px solid transparent;\r\n border-left:none;\r\n box-shadow:none;\r\n color:var(--vs-search-input-color);\r\n flex-grow:1;\r\n font-size:var(--vs-font-size);\r\n line-height:var(--vs-line-height);\r\n margin:4px 0 0;\r\n max-width:100%;\r\n outline:none;\r\n padding:0 7px;\r\n width:0;\r\n z-index:1;\r\n height: 20px;\n}\r\n", ""]);
+exports.push([module.i, "\n.vs__search,\n.vs__search:focus {\n -webkit-appearance:none;\n -moz-appearance:none;\n appearance:none;\n background:none;\n border:1px solid transparent;\n border-left:none;\n box-shadow:none;\n color:var(--vs-search-input-color);\n flex-grow:1;\n font-size:var(--vs-font-size);\n line-height:var(--vs-line-height);\n margin:4px 0 0;\n max-width:100%;\n outline:none;\n padding:0 7px;\n width:0;\n z-index:1;\n height: 20px;\n}\n", ""]);
 
 // exports
 
@@ -14658,7 +15775,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.report-header[data-v-5dcba29b] {\r\n    display: none;\n}\n.wd100[data-v-5dcba29b] {\r\n    width: 100px !important;\n}\n.form-control[data-v-5dcba29b] {\r\n    height: 35px !important;\n}\n.form-group label[data-v-5dcba29b] {\r\n    color: black !important;\n}\n.vs__search[data-v-5dcba29b] {\r\n    height: 20px !important;\n}\n.modal-header[data-v-5dcba29b] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-5dcba29b] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-5dcba29b] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\n}\n.modal-footer[data-v-5dcba29b] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\r\n    z-index: 99999;\n}\n#amendment_section td[data-v-5dcba29b] {\r\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-5dcba29b],\r\n#charge_section td[data-v-5dcba29b] {\r\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-5dcba29b] {\r\n    border: 1px solid #eee;\n}\n.cursor-pointer[data-v-5dcba29b] {\r\n    cursor: pointer;\n}\n.font12[data-v-5dcba29b] {\r\n    font-size: 12px !important;\n}\n.v-data-table>.v-data-table__wrapper>table>tbody>tr>td[data-v-5dcba29b],\r\n.v-data-table>.v-data-table__wrapper>table>tfoot>tr>td[data-v-5dcba29b],\r\n.v-data-table>.v-data-table__wrapper>table>thead>tr>td[data-v-5dcba29b] {\r\n    font-size: 12px !important;\n}\n.delete_title[data-v-5dcba29b] {\r\n    width: 400px;\r\n    margin: 0 auto;\r\n    font-weight: bold;\n}\n.action-btn[data-v-5dcba29b]::after {\r\n    display: none !important;\n}\n.card[data-v-5dcba29b] {\r\n    z-index: 0;\r\n    border: none;\r\n    position: relative;\r\n    display: flex;\r\n    flex-direction: column;\r\n    min-width: 0;\r\n    word-wrap: break-word;\r\n    background-color: #fff;\r\n    background-clip: border-box;\r\n    border-radius: 0.25rem;\n}\n.card-body[data-v-5dcba29b] {\r\n    flex: 1 1 auto;\r\n    min-height: 1px;\r\n    padding-top: 20px !important;\r\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-5dcba29b] {\r\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-5dcba29b] {\r\n    position: absolute;\r\n    top: -13px;\r\n    left: 15px;\r\n    background: white;\r\n    padding: 0px 5px 5px 5px;\r\n    font-weight: 500;\n}\n.form-group[data-v-5dcba29b] {\r\n    margin-bottom: 0px !important;\n}\n.bt-1[data-v-5dcba29b] {\r\n    border-top: 1px solid #000;\r\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered>tbody>tr>td[data-v-5dcba29b] {\r\n    border: 1px solid #000;\n}\n.bb-2[data-v-5dcba29b] {\r\n    border-bottom: 2px solid #000;\n}\n.bb-2 p[data-v-5dcba29b] {\r\n    margin-left: 10px !important;\r\n    font-family: \"Z003\";\r\n    font-size: 20px !important;\n}\n.br-2[data-v-5dcba29b] {\r\n    border-right: 3px solid #000;\r\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-5dcba29b] {\r\n    height: 800px !important;\r\n    min-height: 800px !important;\n}\n.icon-input[data-v-5dcba29b] {\r\n    position: relative;\n}\n.icon-input i[data-v-5dcba29b] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.sticky-head[data-v-5dcba29b] {\r\n    position: sticky;\r\n    top: 0;\r\n    background: #fff;\n}\n.table-title[data-v-5dcba29b] {\r\n    background-color: #089bab;\r\n    color: #ffffff;\n}\n.per_page[data-v-5dcba29b] {\r\n    border: 1px solid #089bab;\n}\n.has-search[data-v-5dcba29b] {\r\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-5dcba29b] {\r\n    position: absolute;\r\n    width: 25px;\r\n    height: 25px;\r\n    pointer-events: none;\r\n    color: #aaa;\r\n    background: white;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    margin-top: 5px;\r\n    margin-left: 2px;\r\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-5dcba29b] {\r\n    position: relative;\r\n    /*z-index: 2;*/\r\n    display: block;\r\n    width: 27.375rem;\r\n    height: 0;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.search-input[data-v-5dcba29b] {\r\n    border-radius: 5px !important;\r\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-5dcba29b]:hover {\r\n    background-color: #089bab !important;\r\n    color: #ffffff !important;\n}\n.scroll[data-v-5dcba29b] {\r\n    height: 140px;\r\n    width: 100%;\r\n    overflow-y: auto;\n}\n.scroll[data-v-5dcba29b]:active::-webkit-scrollbar-thumb,\r\n.scroll[data-v-5dcba29b]:focus::-webkit-scrollbar-thumb,\r\n.scroll[data-v-5dcba29b]:hover::-webkit-scrollbar-thumb {\r\n    visibility: visible;\n}\n.scroll[data-v-5dcba29b]::-webkit-scrollbar-thumb {\r\n    background-color: darkgrey;\r\n    visibility: hidden;\n}\n.scroll[data-v-5dcba29b]::-webkit-scrollbar {\r\n    width: 4px;\r\n    height: 4px;\n}\n.row-pagination[data-v-5dcba29b] {\r\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-5dcba29b] {\r\n    left: -50px !important;\n}\r\n\r\n/*Scrollable and fixed column table*/\n.table-container[data-v-5dcba29b] {\r\n    width: 100%;\r\n    height: 550px;\r\n    overflow: scroll;\n}\ntable#app-table th[data-v-5dcba29b],\r\ntable#app-table td[data-v-5dcba29b] {\r\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-5dcba29b]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 11;\r\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-5dcba29b]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable#app-table tr th[data-v-5dcba29b] {\r\n    position: sticky;\r\n    top: 0;\r\n    z-index: 10;\r\n    background: #089bab;\n}\n.custom-label-warning[data-v-5dcba29b] {\r\n    background: orange !important;\r\n    color: #fff !important;\n}\n.custom-label-success[data-v-5dcba29b] {\r\n    background: #2fa360 !important;\r\n    color: #fff !important;\n}\n.floating-title[data-v-5dcba29b] {\r\n    position: absolute;\r\n    top: -13px;\r\n    left: 15px;\r\n    background: #9c0000;\r\n    padding: 0px 5px;\r\n    color: white;\n}\nul[data-v-5dcba29b] {\r\n    list-style:none;\r\n    text-align: left;\n}\r\n", ""]);
+exports.push([module.i, "\n.report-header[data-v-5dcba29b] {\n    display: none;\n}\n.wd100[data-v-5dcba29b] {\n    width: 100px !important;\n}\n.form-control[data-v-5dcba29b] {\n    height: 35px !important;\n}\n.form-group label[data-v-5dcba29b] {\n    color: black !important;\n}\n.vs__search[data-v-5dcba29b] {\n    height: 20px !important;\n}\n.modal-header[data-v-5dcba29b] {\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-5dcba29b] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-5dcba29b] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n}\n.modal-footer[data-v-5dcba29b] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n    z-index: 99999;\n}\n#amendment_section td[data-v-5dcba29b] {\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-5dcba29b],\n#charge_section td[data-v-5dcba29b] {\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-5dcba29b] {\n    border: 1px solid #eee;\n}\n.cursor-pointer[data-v-5dcba29b] {\n    cursor: pointer;\n}\n.font12[data-v-5dcba29b] {\n    font-size: 12px !important;\n}\n.v-data-table>.v-data-table__wrapper>table>tbody>tr>td[data-v-5dcba29b],\n.v-data-table>.v-data-table__wrapper>table>tfoot>tr>td[data-v-5dcba29b],\n.v-data-table>.v-data-table__wrapper>table>thead>tr>td[data-v-5dcba29b] {\n    font-size: 12px !important;\n}\n.delete_title[data-v-5dcba29b] {\n    width: 400px;\n    margin: 0 auto;\n    font-weight: bold;\n}\n.action-btn[data-v-5dcba29b]::after {\n    display: none !important;\n}\n.card[data-v-5dcba29b] {\n    z-index: 0;\n    border: none;\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    min-width: 0;\n    word-wrap: break-word;\n    background-color: #fff;\n    background-clip: border-box;\n    border-radius: 0.25rem;\n}\n.card-body[data-v-5dcba29b] {\n    flex: 1 1 auto;\n    min-height: 1px;\n    padding-top: 20px !important;\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-5dcba29b] {\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-5dcba29b] {\n    position: absolute;\n    top: -13px;\n    left: 15px;\n    background: white;\n    padding: 0px 5px 5px 5px;\n    font-weight: 500;\n}\n.form-group[data-v-5dcba29b] {\n    margin-bottom: 0px !important;\n}\n.bt-1[data-v-5dcba29b] {\n    border-top: 1px solid #000;\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered>tbody>tr>td[data-v-5dcba29b] {\n    border: 1px solid #000;\n}\n.bb-2[data-v-5dcba29b] {\n    border-bottom: 2px solid #000;\n}\n.bb-2 p[data-v-5dcba29b] {\n    margin-left: 10px !important;\n    font-family: \"Z003\";\n    font-size: 20px !important;\n}\n.br-2[data-v-5dcba29b] {\n    border-right: 3px solid #000;\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-5dcba29b] {\n    height: 800px !important;\n    min-height: 800px !important;\n}\n.icon-input[data-v-5dcba29b] {\n    position: relative;\n}\n.icon-input i[data-v-5dcba29b] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.sticky-head[data-v-5dcba29b] {\n    position: sticky;\n    top: 0;\n    background: #fff;\n}\n.table-title[data-v-5dcba29b] {\n    background-color: #089bab;\n    color: #ffffff;\n}\n.per_page[data-v-5dcba29b] {\n    border: 1px solid #089bab;\n}\n.has-search[data-v-5dcba29b] {\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-5dcba29b] {\n    position: absolute;\n    width: 25px;\n    height: 25px;\n    pointer-events: none;\n    color: #aaa;\n    background: white;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    margin-top: 5px;\n    margin-left: 2px;\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-5dcba29b] {\n    position: relative;\n    /*z-index: 2;*/\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-5dcba29b] {\n    border-radius: 5px !important;\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-5dcba29b]:hover {\n    background-color: #089bab !important;\n    color: #ffffff !important;\n}\n.scroll[data-v-5dcba29b] {\n    height: 140px;\n    width: 100%;\n    overflow-y: auto;\n}\n.scroll[data-v-5dcba29b]:active::-webkit-scrollbar-thumb,\n.scroll[data-v-5dcba29b]:focus::-webkit-scrollbar-thumb,\n.scroll[data-v-5dcba29b]:hover::-webkit-scrollbar-thumb {\n    visibility: visible;\n}\n.scroll[data-v-5dcba29b]::-webkit-scrollbar-thumb {\n    background-color: darkgrey;\n    visibility: hidden;\n}\n.scroll[data-v-5dcba29b]::-webkit-scrollbar {\n    width: 4px;\n    height: 4px;\n}\n.row-pagination[data-v-5dcba29b] {\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-5dcba29b] {\n    left: -50px !important;\n}\n\n/*Scrollable and fixed column table*/\n.table-container[data-v-5dcba29b] {\n    width: 100%;\n    height: 550px;\n    overflow: scroll;\n}\ntable#app-table th[data-v-5dcba29b],\ntable#app-table td[data-v-5dcba29b] {\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-5dcba29b]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 11;\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-5dcba29b]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 10;\n    background: #fff;\n}\ntable#app-table tr th[data-v-5dcba29b] {\n    position: sticky;\n    top: 0;\n    z-index: 10;\n    background: #089bab;\n}\n.custom-label-warning[data-v-5dcba29b] {\n    background: orange !important;\n    color: #fff !important;\n}\n.custom-label-success[data-v-5dcba29b] {\n    background: #2fa360 !important;\n    color: #fff !important;\n}\n.floating-title[data-v-5dcba29b] {\n    position: absolute;\n    top: -13px;\n    left: 15px;\n    background: #9c0000;\n    padding: 0px 5px;\n    color: white;\n}\nul[data-v-5dcba29b] {\n    list-style:none;\n    text-align: left;\n}\n", ""]);
 
 // exports
 
@@ -14677,7 +15794,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.report-header[data-v-6eec0718]{display: none;}\n.wd100[data-v-6eec0718]{width: 100px !important;}\n.form-control[data-v-6eec0718]{\r\n    height: 35px !important;\n}\n.form-group label[data-v-6eec0718]{\r\n    color:black !important;\n}\n.vs__search[data-v-6eec0718]{\r\n    height: 20px !important;\n}\n.modal-header[data-v-6eec0718] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.modal-header[data-v-6eec0718] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-6eec0718] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-6eec0718] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\r\n  z-index: 99999;\n}\n#amendment_section td[data-v-6eec0718]{\r\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-6eec0718],#charge_section td[data-v-6eec0718]{\r\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-6eec0718]{border: 1px solid #eee;}\n.cursor-pointer[data-v-6eec0718]{\r\n    cursor: pointer;\n}\n.font12[data-v-6eec0718]{\r\n    font-size: 12px !important;\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-6eec0718],\r\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-6eec0718],\r\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-6eec0718]{\r\n    font-size: 12px !important;\n}\n.delete_title[data-v-6eec0718]{\r\n    width: 400px;\r\n    margin: 0 auto;\r\n    font-weight: bold;\n}\n.action-btn[data-v-6eec0718]::after\r\n{\r\n    display: none !important;\n}\n.card[data-v-6eec0718] {\r\n    z-index: 0;\r\n    border: none;\r\n    position: relative;\r\n    display: flex;\r\n    flex-direction: column;\r\n    min-width: 0;\r\n    word-wrap: break-word;\r\n    background-color: #fff;\r\n    background-clip: border-box;\r\n    border-radius: 0.25rem;\n}\n.card-body[data-v-6eec0718] {\r\n    flex: 1 1 auto;\r\n    min-height: 1px;\r\n    padding-top: 20px !important;\r\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-6eec0718] {\r\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-6eec0718] {\r\n  position: absolute;\r\n  top: -13px;\r\n  left: 15px;\r\n  background: white;\r\n  padding: 0px 5px 5px 5px;\r\n  font-weight: 500;\n}\n.form-group[data-v-6eec0718]{\r\n    margin-bottom: 0px !important;\n}\n.bt-1[data-v-6eec0718] {\r\n  border-top: 1px solid #000;\r\n  width:137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-6eec0718]{\r\n    border:1px solid #000;\n}\n.bb-2[data-v-6eec0718] {\r\n  border-bottom: 2px solid #000;\n}\n.bb-2 p[data-v-6eec0718]{\r\n  margin-left: 10px !important;\r\n  font-family: \"Z003\";\r\n  font-size: 20px !important;\n}\n.br-2[data-v-6eec0718] {\r\n  border-right: 3px solid #000;\r\n  margin-top: 5px;\n}\n.fixed-a4-height[data-v-6eec0718]{\r\n  height:800px !important;\r\n  min-height:800px !important;\n}\n.icon-input[data-v-6eec0718] {\r\n    position: relative;\n}\n.icon-input i[data-v-6eec0718] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.sticky-head[data-v-6eec0718]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\n}\n.table-title[data-v-6eec0718] {\r\n    background-color: #089bab;\r\n    color: #ffffff;\n}\n.per_page[data-v-6eec0718] {\r\n    border: 1px solid #089bab;\n}\n.has-search[data-v-6eec0718] {\r\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-6eec0718] {\r\n    position: absolute;\r\n    width: 25px;\r\n    height: 25px;\r\n    pointer-events: none;\r\n    color: #aaa;\r\n    background: white;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    margin-top: 5px;\r\n    margin-left: 2px;\r\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-6eec0718] {\r\n    position: relative;\r\n    /*z-index: 2;*/\r\n    display: block;\r\n    width: 27.375rem;\r\n    height: 0;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.search-input[data-v-6eec0718] {\r\n    border-radius: 5px !important;\r\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-6eec0718]:hover {\r\n    background-color: #089bab !important;\r\n    color: #ffffff !important;\n}\n.scroll[data-v-6eec0718] {\r\n    height: 140px;\r\n    width: 100%;\r\n    overflow-y: auto;\n}\n.scroll[data-v-6eec0718]:active::-webkit-scrollbar-thumb,\r\n.scroll[data-v-6eec0718]:focus::-webkit-scrollbar-thumb,\r\n.scroll[data-v-6eec0718]:hover::-webkit-scrollbar-thumb {\r\n    visibility: visible;\n}\n.scroll[data-v-6eec0718]::-webkit-scrollbar-thumb {\r\n    background-color: darkgrey;\r\n    visibility: hidden;\n}\n.scroll[data-v-6eec0718]::-webkit-scrollbar {\r\n    width: 4px;\r\n    height: 4px;\n}\n.row-pagination[data-v-6eec0718] {\r\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-6eec0718] {\r\n    left: -50px !important;\n}\r\n\r\n/*Scrollable and fixed column table*/\n.table-container[data-v-6eec0718] {\r\n    width: 100%;\r\n    height: 550px;\r\n    overflow: scroll;\n}\ntable#app-table th[data-v-6eec0718],\r\ntable#app-table td[data-v-6eec0718] {\r\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-6eec0718]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 11;\r\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-6eec0718]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable#app-table tr th[data-v-6eec0718] {\r\n    position: sticky;\r\n    top: 0;\r\n    z-index: 10;\r\n    background: #089bab;\n}\n.custom-label-warning[data-v-6eec0718] {\r\n    background: orange !important;\r\n    color: #fff !important;\n}\n.custom-label-success[data-v-6eec0718] {\r\n    background: #2fa360 !important;\r\n    color: #fff !important;\n}\r\n", ""]);
+exports.push([module.i, "\n.report-header[data-v-6eec0718]{display: none;}\n.wd100[data-v-6eec0718]{width: 100px !important;}\n.form-control[data-v-6eec0718]{\n    height: 35px !important;\n}\n.form-group label[data-v-6eec0718]{\n    color:black !important;\n}\n.vs__search[data-v-6eec0718]{\n    height: 20px !important;\n}\n.modal-header[data-v-6eec0718] {\n  position: sticky;\n  top: 0;\n  background-color: inherit;\n  z-index: 1055;\n}\n.modal-header[data-v-6eec0718] {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  padding: 1rem 1rem;\n  border-bottom: 1px solid #dee2e6;\n  border-top-left-radius: calc(0.3rem - 1px);\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-6eec0718] {\n  position: fixed;\n  bottom: 0;\n  right: 0;\n  width:100%;\n  background-color: inherit;\n  z-index: 1055;\n  background: #fff;\n}\n.modal-footer[data-v-6eec0718] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: flex-end;\n  padding: 0.75rem;\n  border-top: 1px solid #dee2e6;\n  border-bottom-right-radius: calc(0.3rem - 1px);\n  border-bottom-left-radius: calc(0.3rem - 1px);\n  z-index: 99999;\n}\n#amendment_section td[data-v-6eec0718]{\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-6eec0718],#charge_section td[data-v-6eec0718]{\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-6eec0718]{border: 1px solid #eee;}\n.cursor-pointer[data-v-6eec0718]{\n    cursor: pointer;\n}\n.font12[data-v-6eec0718]{\n    font-size: 12px !important;\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-6eec0718],\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-6eec0718],\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-6eec0718]{\n    font-size: 12px !important;\n}\n.delete_title[data-v-6eec0718]{\n    width: 400px;\n    margin: 0 auto;\n    font-weight: bold;\n}\n.action-btn[data-v-6eec0718]::after\n{\n    display: none !important;\n}\n.card[data-v-6eec0718] {\n    z-index: 0;\n    border: none;\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    min-width: 0;\n    word-wrap: break-word;\n    background-color: #fff;\n    background-clip: border-box;\n    border-radius: 0.25rem;\n}\n.card-body[data-v-6eec0718] {\n    flex: 1 1 auto;\n    min-height: 1px;\n    padding-top: 20px !important;\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-6eec0718] {\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-6eec0718] {\n  position: absolute;\n  top: -13px;\n  left: 15px;\n  background: white;\n  padding: 0px 5px 5px 5px;\n  font-weight: 500;\n}\n.form-group[data-v-6eec0718]{\n    margin-bottom: 0px !important;\n}\n.bt-1[data-v-6eec0718] {\n  border-top: 1px solid #000;\n  width:137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-6eec0718]{\n    border:1px solid #000;\n}\n.bb-2[data-v-6eec0718] {\n  border-bottom: 2px solid #000;\n}\n.bb-2 p[data-v-6eec0718]{\n  margin-left: 10px !important;\n  font-family: \"Z003\";\n  font-size: 20px !important;\n}\n.br-2[data-v-6eec0718] {\n  border-right: 3px solid #000;\n  margin-top: 5px;\n}\n.fixed-a4-height[data-v-6eec0718]{\n  height:800px !important;\n  min-height:800px !important;\n}\n.icon-input[data-v-6eec0718] {\n    position: relative;\n}\n.icon-input i[data-v-6eec0718] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.sticky-head[data-v-6eec0718]{\n    position:sticky;\n    top:0;\n    background: #fff;\n}\n.table-title[data-v-6eec0718] {\n    background-color: #089bab;\n    color: #ffffff;\n}\n.per_page[data-v-6eec0718] {\n    border: 1px solid #089bab;\n}\n.has-search[data-v-6eec0718] {\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-6eec0718] {\n    position: absolute;\n    width: 25px;\n    height: 25px;\n    pointer-events: none;\n    color: #aaa;\n    background: white;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    margin-top: 5px;\n    margin-left: 2px;\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-6eec0718] {\n    position: relative;\n    /*z-index: 2;*/\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-6eec0718] {\n    border-radius: 5px !important;\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-6eec0718]:hover {\n    background-color: #089bab !important;\n    color: #ffffff !important;\n}\n.scroll[data-v-6eec0718] {\n    height: 140px;\n    width: 100%;\n    overflow-y: auto;\n}\n.scroll[data-v-6eec0718]:active::-webkit-scrollbar-thumb,\n.scroll[data-v-6eec0718]:focus::-webkit-scrollbar-thumb,\n.scroll[data-v-6eec0718]:hover::-webkit-scrollbar-thumb {\n    visibility: visible;\n}\n.scroll[data-v-6eec0718]::-webkit-scrollbar-thumb {\n    background-color: darkgrey;\n    visibility: hidden;\n}\n.scroll[data-v-6eec0718]::-webkit-scrollbar {\n    width: 4px;\n    height: 4px;\n}\n.row-pagination[data-v-6eec0718] {\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-6eec0718] {\n    left: -50px !important;\n}\n\n/*Scrollable and fixed column table*/\n.table-container[data-v-6eec0718] {\n    width: 100%;\n    height: 550px;\n    overflow: scroll;\n}\ntable#app-table th[data-v-6eec0718],\ntable#app-table td[data-v-6eec0718] {\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-6eec0718]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 11;\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-6eec0718]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 10;\n    background: #fff;\n}\ntable#app-table tr th[data-v-6eec0718] {\n    position: sticky;\n    top: 0;\n    z-index: 10;\n    background: #089bab;\n}\n.custom-label-warning[data-v-6eec0718] {\n    background: orange !important;\n    color: #fff !important;\n}\n.custom-label-success[data-v-6eec0718] {\n    background: #2fa360 !important;\n    color: #fff !important;\n}\n", ""]);
 
 // exports
 
@@ -14696,7 +15813,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.report-header[data-v-0db3c452]{display: none;}\n.wd100[data-v-0db3c452]{width: 100px !important;}\n.form-control[data-v-0db3c452]{\r\n    height: 35px !important;\n}\n.form-group label[data-v-0db3c452]{\r\n    color:black !important;\n}\n.vs__search[data-v-0db3c452]{\r\n    height: 20px !important;\n}\n.modal-header[data-v-0db3c452] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.modal-header[data-v-0db3c452] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-0db3c452] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-0db3c452] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\r\n  z-index: 99999;\n}\n#amendment_section td[data-v-0db3c452]{\r\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-0db3c452],#charge_section td[data-v-0db3c452]{\r\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-0db3c452]{border: 1px solid #eee;}\n.cursor-pointer[data-v-0db3c452]{\r\n    cursor: pointer;\n}\n.font12[data-v-0db3c452]{\r\n    font-size: 12px !important;\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-0db3c452],\r\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-0db3c452],\r\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-0db3c452]{\r\n    font-size: 12px !important;\n}\n.delete_title[data-v-0db3c452]{\r\n    width: 400px;\r\n    margin: 0 auto;\r\n    font-weight: bold;\n}\n.action-btn[data-v-0db3c452]::after\r\n{\r\n    display: none !important;\n}\n.card[data-v-0db3c452] {\r\n    z-index: 0;\r\n    border: none;\r\n    position: relative;\r\n    display: flex;\r\n    flex-direction: column;\r\n    min-width: 0;\r\n    word-wrap: break-word;\r\n    background-color: #fff;\r\n    background-clip: border-box;\r\n    border-radius: 0.25rem;\n}\n.card-body[data-v-0db3c452] {\r\n    flex: 1 1 auto;\r\n    min-height: 1px;\r\n    padding-top: 20px !important;\r\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-0db3c452] {\r\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-0db3c452] {\r\n  position: absolute;\r\n  top: -13px;\r\n  left: 15px;\r\n  background: white;\r\n  padding: 0px 5px 5px 5px;\r\n  font-weight: 500;\n}\n.form-group[data-v-0db3c452]{\r\n    margin-bottom: 0px !important;\n}\n.bt-1[data-v-0db3c452] {\r\n  border-top: 1px solid #000;\r\n  width:137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-0db3c452]{\r\n    border:1px solid #000;\n}\n.bb-2[data-v-0db3c452] {\r\n  border-bottom: 2px solid #000;\n}\n.bb-2 p[data-v-0db3c452]{\r\n  margin-left: 10px !important;\r\n  font-family: \"Z003\";\r\n  font-size: 20px !important;\n}\n.br-2[data-v-0db3c452] {\r\n  border-right: 3px solid #000;\r\n  margin-top: 5px;\n}\n.fixed-a4-height[data-v-0db3c452]{\r\n  height:800px !important;\r\n  min-height:800px !important;\n}\n.icon-input[data-v-0db3c452] {\r\n    position: relative;\n}\n.icon-input i[data-v-0db3c452] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.sticky-head[data-v-0db3c452]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\n}\n.table-title[data-v-0db3c452] {\r\n    background-color: #089bab;\r\n    color: #ffffff;\n}\n.per_page[data-v-0db3c452] {\r\n    border: 1px solid #089bab;\n}\n.has-search[data-v-0db3c452] {\r\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-0db3c452] {\r\n    position: absolute;\r\n    width: 25px;\r\n    height: 25px;\r\n    pointer-events: none;\r\n    color: #aaa;\r\n    background: white;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    margin-top: 5px;\r\n    margin-left: 2px;\r\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-0db3c452] {\r\n    position: relative;\r\n    /*z-index: 2;*/\r\n    display: block;\r\n    width: 27.375rem;\r\n    height: 0;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.search-input[data-v-0db3c452] {\r\n    border-radius: 5px !important;\r\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-0db3c452]:hover {\r\n    background-color: #089bab !important;\r\n    color: #ffffff !important;\n}\n.scroll[data-v-0db3c452] {\r\n    height: 140px;\r\n    width: 100%;\r\n    overflow-y: auto;\n}\n.scroll[data-v-0db3c452]:active::-webkit-scrollbar-thumb,\r\n.scroll[data-v-0db3c452]:focus::-webkit-scrollbar-thumb,\r\n.scroll[data-v-0db3c452]:hover::-webkit-scrollbar-thumb {\r\n    visibility: visible;\n}\n.scroll[data-v-0db3c452]::-webkit-scrollbar-thumb {\r\n    background-color: darkgrey;\r\n    visibility: hidden;\n}\n.scroll[data-v-0db3c452]::-webkit-scrollbar {\r\n    width: 4px;\r\n    height: 4px;\n}\n.row-pagination[data-v-0db3c452] {\r\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-0db3c452] {\r\n    left: -50px !important;\n}\r\n\r\n/*Scrollable and fixed column table*/\n.table-container[data-v-0db3c452] {\r\n    width: 100%;\r\n    height: 550px;\r\n    overflow: scroll;\n}\ntable#app-table th[data-v-0db3c452],\r\ntable#app-table td[data-v-0db3c452] {\r\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-0db3c452]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 11;\r\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-0db3c452]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable#app-table tr th[data-v-0db3c452] {\r\n    position: sticky;\r\n    top: 0;\r\n    z-index: 10;\r\n    background: #089bab;\n}\n.custom-label-warning[data-v-0db3c452] {\r\n    background: orange !important;\r\n    color: #fff !important;\n}\n.custom-label-success[data-v-0db3c452] {\r\n    background: #2fa360 !important;\r\n    color: #fff !important;\n}\r\n", ""]);
+exports.push([module.i, "\n.report-header[data-v-0db3c452]{display: none;}\n.wd100[data-v-0db3c452]{width: 100px !important;}\n.form-control[data-v-0db3c452]{\n    height: 35px !important;\n}\n.form-group label[data-v-0db3c452]{\n    color:black !important;\n}\n.vs__search[data-v-0db3c452]{\n    height: 20px !important;\n}\n.modal-header[data-v-0db3c452] {\n  position: sticky;\n  top: 0;\n  background-color: inherit;\n  z-index: 1055;\n}\n.modal-header[data-v-0db3c452] {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  padding: 1rem 1rem;\n  border-bottom: 1px solid #dee2e6;\n  border-top-left-radius: calc(0.3rem - 1px);\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-0db3c452] {\n  position: fixed;\n  bottom: 0;\n  right: 0;\n  width:100%;\n  background-color: inherit;\n  z-index: 1055;\n  background: #fff;\n}\n.modal-footer[data-v-0db3c452] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: flex-end;\n  padding: 0.75rem;\n  border-top: 1px solid #dee2e6;\n  border-bottom-right-radius: calc(0.3rem - 1px);\n  border-bottom-left-radius: calc(0.3rem - 1px);\n  z-index: 99999;\n}\n#amendment_section td[data-v-0db3c452]{\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-0db3c452],#charge_section td[data-v-0db3c452]{\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-0db3c452]{border: 1px solid #eee;}\n.cursor-pointer[data-v-0db3c452]{\n    cursor: pointer;\n}\n.font12[data-v-0db3c452]{\n    font-size: 12px !important;\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-0db3c452],\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-0db3c452],\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-0db3c452]{\n    font-size: 12px !important;\n}\n.delete_title[data-v-0db3c452]{\n    width: 400px;\n    margin: 0 auto;\n    font-weight: bold;\n}\n.action-btn[data-v-0db3c452]::after\n{\n    display: none !important;\n}\n.card[data-v-0db3c452] {\n    z-index: 0;\n    border: none;\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    min-width: 0;\n    word-wrap: break-word;\n    background-color: #fff;\n    background-clip: border-box;\n    border-radius: 0.25rem;\n}\n.card-body[data-v-0db3c452] {\n    flex: 1 1 auto;\n    min-height: 1px;\n    padding-top: 20px !important;\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-0db3c452] {\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-0db3c452] {\n  position: absolute;\n  top: -13px;\n  left: 15px;\n  background: white;\n  padding: 0px 5px 5px 5px;\n  font-weight: 500;\n}\n.form-group[data-v-0db3c452]{\n    margin-bottom: 0px !important;\n}\n.bt-1[data-v-0db3c452] {\n  border-top: 1px solid #000;\n  width:137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-0db3c452]{\n    border:1px solid #000;\n}\n.bb-2[data-v-0db3c452] {\n  border-bottom: 2px solid #000;\n}\n.bb-2 p[data-v-0db3c452]{\n  margin-left: 10px !important;\n  font-family: \"Z003\";\n  font-size: 20px !important;\n}\n.br-2[data-v-0db3c452] {\n  border-right: 3px solid #000;\n  margin-top: 5px;\n}\n.fixed-a4-height[data-v-0db3c452]{\n  height:800px !important;\n  min-height:800px !important;\n}\n.icon-input[data-v-0db3c452] {\n    position: relative;\n}\n.icon-input i[data-v-0db3c452] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.sticky-head[data-v-0db3c452]{\n    position:sticky;\n    top:0;\n    background: #fff;\n}\n.table-title[data-v-0db3c452] {\n    background-color: #089bab;\n    color: #ffffff;\n}\n.per_page[data-v-0db3c452] {\n    border: 1px solid #089bab;\n}\n.has-search[data-v-0db3c452] {\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-0db3c452] {\n    position: absolute;\n    width: 25px;\n    height: 25px;\n    pointer-events: none;\n    color: #aaa;\n    background: white;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    margin-top: 5px;\n    margin-left: 2px;\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-0db3c452] {\n    position: relative;\n    /*z-index: 2;*/\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-0db3c452] {\n    border-radius: 5px !important;\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-0db3c452]:hover {\n    background-color: #089bab !important;\n    color: #ffffff !important;\n}\n.scroll[data-v-0db3c452] {\n    height: 140px;\n    width: 100%;\n    overflow-y: auto;\n}\n.scroll[data-v-0db3c452]:active::-webkit-scrollbar-thumb,\n.scroll[data-v-0db3c452]:focus::-webkit-scrollbar-thumb,\n.scroll[data-v-0db3c452]:hover::-webkit-scrollbar-thumb {\n    visibility: visible;\n}\n.scroll[data-v-0db3c452]::-webkit-scrollbar-thumb {\n    background-color: darkgrey;\n    visibility: hidden;\n}\n.scroll[data-v-0db3c452]::-webkit-scrollbar {\n    width: 4px;\n    height: 4px;\n}\n.row-pagination[data-v-0db3c452] {\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-0db3c452] {\n    left: -50px !important;\n}\n\n/*Scrollable and fixed column table*/\n.table-container[data-v-0db3c452] {\n    width: 100%;\n    height: 550px;\n    overflow: scroll;\n}\ntable#app-table th[data-v-0db3c452],\ntable#app-table td[data-v-0db3c452] {\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-0db3c452]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 11;\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-0db3c452]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 10;\n    background: #fff;\n}\ntable#app-table tr th[data-v-0db3c452] {\n    position: sticky;\n    top: 0;\n    z-index: 10;\n    background: #089bab;\n}\n.custom-label-warning[data-v-0db3c452] {\n    background: orange !important;\n    color: #fff !important;\n}\n.custom-label-success[data-v-0db3c452] {\n    background: #2fa360 !important;\n    color: #fff !important;\n}\n", ""]);
 
 // exports
 
@@ -14715,7 +15832,26 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.report-header[data-v-478f0e2e]{display: none;}\n.wd100[data-v-478f0e2e]{width: 100px !important;}\n.form-control[data-v-478f0e2e]{\r\n    height: 35px !important;\n}\n.form-group label[data-v-478f0e2e]{\r\n    color:black !important;\n}\n.vs__search[data-v-478f0e2e]{\r\n    height: 20px !important;\n}\n.modal-header[data-v-478f0e2e] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.modal-header[data-v-478f0e2e] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-478f0e2e] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-478f0e2e] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\r\n  z-index: 99999;\n}\n#amendment_section td[data-v-478f0e2e]{\r\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-478f0e2e],#charge_section td[data-v-478f0e2e]{\r\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-478f0e2e]{border: 1px solid #eee;}\n.cursor-pointer[data-v-478f0e2e]{\r\n    cursor: pointer;\n}\n.font12[data-v-478f0e2e]{\r\n    font-size: 12px !important;\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-478f0e2e],\r\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-478f0e2e],\r\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-478f0e2e]{\r\n    font-size: 12px !important;\n}\n.delete_title[data-v-478f0e2e]{\r\n    width: 400px;\r\n    margin: 0 auto;\r\n    font-weight: bold;\n}\n.action-btn[data-v-478f0e2e]::after\r\n{\r\n    display: none !important;\n}\n.card[data-v-478f0e2e] {\r\n    z-index: 0;\r\n    border: none;\r\n    position: relative;\r\n    display: flex;\r\n    flex-direction: column;\r\n    min-width: 0;\r\n    word-wrap: break-word;\r\n    background-color: #fff;\r\n    background-clip: border-box;\r\n    border-radius: 0.25rem;\n}\n.card-body[data-v-478f0e2e] {\r\n    flex: 1 1 auto;\r\n    min-height: 1px;\r\n    padding-top: 20px !important;\r\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-478f0e2e] {\r\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-478f0e2e] {\r\n  position: absolute;\r\n  top: -13px;\r\n  left: 15px;\r\n  background: white;\r\n  padding: 0px 5px 5px 5px;\r\n  font-weight: 500;\n}\n.form-group[data-v-478f0e2e]{\r\n    margin-bottom: 0px !important;\n}\n.bt-1[data-v-478f0e2e] {\r\n  border-top: 1px solid #000;\r\n  width:137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-478f0e2e]{\r\n    border:1px solid #000;\n}\n.bb-2[data-v-478f0e2e] {\r\n  border-bottom: 2px solid #000;\n}\n.bb-2 p[data-v-478f0e2e]{\r\n  margin-left: 10px !important;\r\n  font-family: \"Z003\";\r\n  font-size: 20px !important;\n}\n.br-2[data-v-478f0e2e] {\r\n  border-right: 3px solid #000;\r\n  margin-top: 5px;\n}\n.fixed-a4-height[data-v-478f0e2e]{\r\n  height:800px !important;\r\n  min-height:800px !important;\n}\n.icon-input[data-v-478f0e2e] {\r\n    position: relative;\n}\n.icon-input i[data-v-478f0e2e] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.sticky-head[data-v-478f0e2e]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\n}\n.table-title[data-v-478f0e2e] {\r\n    background-color: #089bab;\r\n    color: #ffffff;\n}\n.per_page[data-v-478f0e2e] {\r\n    border: 1px solid #089bab;\n}\n.has-search[data-v-478f0e2e] {\r\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-478f0e2e] {\r\n    position: absolute;\r\n    width: 25px;\r\n    height: 25px;\r\n    pointer-events: none;\r\n    color: #aaa;\r\n    background: white;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    margin-top: 5px;\r\n    margin-left: 2px;\r\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-478f0e2e] {\r\n    position: relative;\r\n    /*z-index: 2;*/\r\n    display: block;\r\n    width: 27.375rem;\r\n    height: 0;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.search-input[data-v-478f0e2e] {\r\n    border-radius: 5px !important;\r\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-478f0e2e]:hover {\r\n    background-color: #089bab !important;\r\n    color: #ffffff !important;\n}\n.scroll[data-v-478f0e2e] {\r\n    height: 140px;\r\n    width: 100%;\r\n    overflow-y: auto;\n}\n.scroll[data-v-478f0e2e]:active::-webkit-scrollbar-thumb,\r\n.scroll[data-v-478f0e2e]:focus::-webkit-scrollbar-thumb,\r\n.scroll[data-v-478f0e2e]:hover::-webkit-scrollbar-thumb {\r\n    visibility: visible;\n}\n.scroll[data-v-478f0e2e]::-webkit-scrollbar-thumb {\r\n    background-color: darkgrey;\r\n    visibility: hidden;\n}\n.scroll[data-v-478f0e2e]::-webkit-scrollbar {\r\n    width: 4px;\r\n    height: 4px;\n}\n.row-pagination[data-v-478f0e2e] {\r\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-478f0e2e] {\r\n    left: -50px !important;\n}\r\n\r\n/*Scrollable and fixed column table*/\n.table-container[data-v-478f0e2e] {\r\n    width: 100%;\r\n    height: 550px;\r\n    overflow: scroll;\n}\ntable#app-table th[data-v-478f0e2e],\r\ntable#app-table td[data-v-478f0e2e] {\r\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-478f0e2e]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 11;\r\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-478f0e2e]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable#app-table tr th[data-v-478f0e2e] {\r\n    position: sticky;\r\n    top: 0;\r\n    z-index: 10;\r\n    background: #089bab;\n}\n.custom-label-warning[data-v-478f0e2e] {\r\n    background: orange !important;\r\n    color: #fff !important;\n}\n.custom-label-success[data-v-478f0e2e] {\r\n    background: #2fa360 !important;\r\n    color: #fff !important;\n}\r\n", ""]);
+exports.push([module.i, "\n.report-header[data-v-478f0e2e]{display: none;}\n.wd100[data-v-478f0e2e]{width: 100px !important;}\n.form-control[data-v-478f0e2e]{\n    height: 35px !important;\n}\n.form-group label[data-v-478f0e2e]{\n    color:black !important;\n}\n.vs__search[data-v-478f0e2e]{\n    height: 20px !important;\n}\n.modal-header[data-v-478f0e2e] {\n  position: sticky;\n  top: 0;\n  background-color: inherit;\n  z-index: 1055;\n}\n.modal-header[data-v-478f0e2e] {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  padding: 1rem 1rem;\n  border-bottom: 1px solid #dee2e6;\n  border-top-left-radius: calc(0.3rem - 1px);\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-478f0e2e] {\n  position: fixed;\n  bottom: 0;\n  right: 0;\n  width:100%;\n  background-color: inherit;\n  z-index: 1055;\n  background: #fff;\n}\n.modal-footer[data-v-478f0e2e] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: flex-end;\n  padding: 0.75rem;\n  border-top: 1px solid #dee2e6;\n  border-bottom-right-radius: calc(0.3rem - 1px);\n  border-bottom-left-radius: calc(0.3rem - 1px);\n  z-index: 99999;\n}\n#amendment_section td[data-v-478f0e2e]{\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-478f0e2e],#charge_section td[data-v-478f0e2e]{\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-478f0e2e]{border: 1px solid #eee;}\n.cursor-pointer[data-v-478f0e2e]{\n    cursor: pointer;\n}\n.font12[data-v-478f0e2e]{\n    font-size: 12px !important;\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-478f0e2e],\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-478f0e2e],\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-478f0e2e]{\n    font-size: 12px !important;\n}\n.delete_title[data-v-478f0e2e]{\n    width: 400px;\n    margin: 0 auto;\n    font-weight: bold;\n}\n.action-btn[data-v-478f0e2e]::after\n{\n    display: none !important;\n}\n.card[data-v-478f0e2e] {\n    z-index: 0;\n    border: none;\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    min-width: 0;\n    word-wrap: break-word;\n    background-color: #fff;\n    background-clip: border-box;\n    border-radius: 0.25rem;\n}\n.card-body[data-v-478f0e2e] {\n    flex: 1 1 auto;\n    min-height: 1px;\n    padding-top: 20px !important;\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-478f0e2e] {\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-478f0e2e] {\n  position: absolute;\n  top: -13px;\n  left: 15px;\n  background: white;\n  padding: 0px 5px 5px 5px;\n  font-weight: 500;\n}\n.form-group[data-v-478f0e2e]{\n    margin-bottom: 0px !important;\n}\n.bt-1[data-v-478f0e2e] {\n  border-top: 1px solid #000;\n  width:137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-478f0e2e]{\n    border:1px solid #000;\n}\n.bb-2[data-v-478f0e2e] {\n  border-bottom: 2px solid #000;\n}\n.bb-2 p[data-v-478f0e2e]{\n  margin-left: 10px !important;\n  font-family: \"Z003\";\n  font-size: 20px !important;\n}\n.br-2[data-v-478f0e2e] {\n  border-right: 3px solid #000;\n  margin-top: 5px;\n}\n.fixed-a4-height[data-v-478f0e2e]{\n  height:800px !important;\n  min-height:800px !important;\n}\n.icon-input[data-v-478f0e2e] {\n    position: relative;\n}\n.icon-input i[data-v-478f0e2e] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.sticky-head[data-v-478f0e2e]{\n    position:sticky;\n    top:0;\n    background: #fff;\n}\n.table-title[data-v-478f0e2e] {\n    background-color: #089bab;\n    color: #ffffff;\n}\n.per_page[data-v-478f0e2e] {\n    border: 1px solid #089bab;\n}\n.has-search[data-v-478f0e2e] {\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-478f0e2e] {\n    position: absolute;\n    width: 25px;\n    height: 25px;\n    pointer-events: none;\n    color: #aaa;\n    background: white;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    margin-top: 5px;\n    margin-left: 2px;\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-478f0e2e] {\n    position: relative;\n    /*z-index: 2;*/\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-478f0e2e] {\n    border-radius: 5px !important;\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-478f0e2e]:hover {\n    background-color: #089bab !important;\n    color: #ffffff !important;\n}\n.scroll[data-v-478f0e2e] {\n    height: 140px;\n    width: 100%;\n    overflow-y: auto;\n}\n.scroll[data-v-478f0e2e]:active::-webkit-scrollbar-thumb,\n.scroll[data-v-478f0e2e]:focus::-webkit-scrollbar-thumb,\n.scroll[data-v-478f0e2e]:hover::-webkit-scrollbar-thumb {\n    visibility: visible;\n}\n.scroll[data-v-478f0e2e]::-webkit-scrollbar-thumb {\n    background-color: darkgrey;\n    visibility: hidden;\n}\n.scroll[data-v-478f0e2e]::-webkit-scrollbar {\n    width: 4px;\n    height: 4px;\n}\n.row-pagination[data-v-478f0e2e] {\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-478f0e2e] {\n    left: -50px !important;\n}\n\n/*Scrollable and fixed column table*/\n.table-container[data-v-478f0e2e] {\n    width: 100%;\n    height: 550px;\n    overflow: scroll;\n}\ntable#app-table th[data-v-478f0e2e],\ntable#app-table td[data-v-478f0e2e] {\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-478f0e2e]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 11;\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-478f0e2e]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 10;\n    background: #fff;\n}\ntable#app-table tr th[data-v-478f0e2e] {\n    position: sticky;\n    top: 0;\n    z-index: 10;\n    background: #089bab;\n}\n.custom-label-warning[data-v-478f0e2e] {\n    background: orange !important;\n    color: #fff !important;\n}\n.custom-label-success[data-v-478f0e2e] {\n    background: #2fa360 !important;\n    color: #fff !important;\n}\n", ""]);
+
+// exports
+
+
+/***/ }),
+
+/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Global-Setting/FabricDashboard.vue?vue&type=style&index=0&id=4eaaab71&scoped=true&lang=css&":
+/*!************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Global-Setting/FabricDashboard.vue?vue&type=style&index=0&id=4eaaab71&scoped=true&lang=css& ***!
+  \************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-loader/lib/css-base.js */ "./node_modules/css-loader/lib/css-base.js")(false);
+// imports
+
+
+// module
+exports.push([module.i, "\n.custom-modal-table th[data-v-4eaaab71],\n.custom-modal-table td[data-v-4eaaab71]{\n    font-size: 10px !important;\n}\n.modal-header[data-v-4eaaab71] {\n  position: sticky;\n  top: 0;\n  background-color: inherit;\n  z-index: 1055;\n}\n.modal-header[data-v-4eaaab71] {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  padding: 1rem 1rem;\n  border-bottom: 1px solid #dee2e6;\n  border-top-left-radius: calc(0.3rem - 1px);\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.sticky-head[data-v-4eaaab71]{\n    position: sticky;\n    top: 0;\n    background: #089bab;\n    z-index: 999;\n}\n.sticky-head2[data-v-4eaaab71]{\n    position: sticky;\n    top: 28px;\n    background: #fff;\n    color: black;\n    z-index: 999;\n}\n.erp-received th[data-v-4eaaab71],\n.erp-received td[data-v-4eaaab71]{\n    white-space: nowrap;\n}\n", ""]);
 
 // exports
 
@@ -67871,6 +69007,36 @@ if(false) {}
 
 
 var content = __webpack_require__(/*! !../../../../node_modules/css-loader??ref--6-1!../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../node_modules/postcss-loader/src??ref--6-2!../../../../node_modules/vue-loader/lib??vue-loader-options!./BankPSF.vue?vue&type=style&index=0&id=478f0e2e&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Global-Setting/BankPSF.vue?vue&type=style&index=0&id=478f0e2e&scoped=true&lang=css&");
+
+if(typeof content === 'string') content = [[module.i, content, '']];
+
+var transform;
+var insertInto;
+
+
+
+var options = {"hmr":true}
+
+options.transform = transform
+options.insertInto = undefined;
+
+var update = __webpack_require__(/*! ../../../../node_modules/style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
+
+if(content.locals) module.exports = content.locals;
+
+if(false) {}
+
+/***/ }),
+
+/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Global-Setting/FabricDashboard.vue?vue&type=style&index=0&id=4eaaab71&scoped=true&lang=css&":
+/*!****************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Global-Setting/FabricDashboard.vue?vue&type=style&index=0&id=4eaaab71&scoped=true&lang=css& ***!
+  \****************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+
+var content = __webpack_require__(/*! !../../../../node_modules/css-loader??ref--6-1!../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../node_modules/postcss-loader/src??ref--6-2!../../../../node_modules/vue-loader/lib??vue-loader-options!./FabricDashboard.vue?vue&type=style&index=0&id=4eaaab71&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Global-Setting/FabricDashboard.vue?vue&type=style&index=0&id=4eaaab71&scoped=true&lang=css&");
 
 if(typeof content === 'string') content = [[module.i, content, '']];
 
@@ -132488,6 +133654,93 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
+/***/ "./resources/js/components/Global-Setting/FabricDashboard.vue":
+/*!********************************************************************!*\
+  !*** ./resources/js/components/Global-Setting/FabricDashboard.vue ***!
+  \********************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _FabricDashboard_vue_vue_type_template_id_4eaaab71_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./FabricDashboard.vue?vue&type=template&id=4eaaab71&scoped=true& */ "./resources/js/components/Global-Setting/FabricDashboard.vue?vue&type=template&id=4eaaab71&scoped=true&");
+/* harmony import */ var _FabricDashboard_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./FabricDashboard.vue?vue&type=script&lang=js& */ "./resources/js/components/Global-Setting/FabricDashboard.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport *//* harmony import */ var _FabricDashboard_vue_vue_type_style_index_0_id_4eaaab71_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./FabricDashboard.vue?vue&type=style&index=0&id=4eaaab71&scoped=true&lang=css& */ "./resources/js/components/Global-Setting/FabricDashboard.vue?vue&type=style&index=0&id=4eaaab71&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+
+
+
+
+
+/* normalize component */
+
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
+  _FabricDashboard_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
+  _FabricDashboard_vue_vue_type_template_id_4eaaab71_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _FabricDashboard_vue_vue_type_template_id_4eaaab71_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  false,
+  null,
+  "4eaaab71",
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/components/Global-Setting/FabricDashboard.vue"
+/* harmony default export */ __webpack_exports__["default"] = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/js/components/Global-Setting/FabricDashboard.vue?vue&type=script&lang=js&":
+/*!*********************************************************************************************!*\
+  !*** ./resources/js/components/Global-Setting/FabricDashboard.vue?vue&type=script&lang=js& ***!
+  \*********************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_FabricDashboard_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/babel-loader/lib??ref--4-0!../../../../node_modules/vue-loader/lib??vue-loader-options!./FabricDashboard.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Global-Setting/FabricDashboard.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_FabricDashboard_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/Global-Setting/FabricDashboard.vue?vue&type=style&index=0&id=4eaaab71&scoped=true&lang=css&":
+/*!*****************************************************************************************************************************!*\
+  !*** ./resources/js/components/Global-Setting/FabricDashboard.vue?vue&type=style&index=0&id=4eaaab71&scoped=true&lang=css& ***!
+  \*****************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_FabricDashboard_vue_vue_type_style_index_0_id_4eaaab71_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/style-loader!../../../../node_modules/css-loader??ref--6-1!../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../node_modules/postcss-loader/src??ref--6-2!../../../../node_modules/vue-loader/lib??vue-loader-options!./FabricDashboard.vue?vue&type=style&index=0&id=4eaaab71&scoped=true&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Global-Setting/FabricDashboard.vue?vue&type=style&index=0&id=4eaaab71&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_FabricDashboard_vue_vue_type_style_index_0_id_4eaaab71_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_FabricDashboard_vue_vue_type_style_index_0_id_4eaaab71_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__);
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_FabricDashboard_vue_vue_type_style_index_0_id_4eaaab71_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_FabricDashboard_vue_vue_type_style_index_0_id_4eaaab71_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+
+
+/***/ }),
+
+/***/ "./resources/js/components/Global-Setting/FabricDashboard.vue?vue&type=template&id=4eaaab71&scoped=true&":
+/*!***************************************************************************************************************!*\
+  !*** ./resources/js/components/Global-Setting/FabricDashboard.vue?vue&type=template&id=4eaaab71&scoped=true& ***!
+  \***************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_FabricDashboard_vue_vue_type_template_id_4eaaab71_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/babel-loader/lib??ref--4-0!../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!../../../../node_modules/vue-loader/lib??vue-loader-options!./FabricDashboard.vue?vue&type=template&id=4eaaab71&scoped=true& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Global-Setting/FabricDashboard.vue?vue&type=template&id=4eaaab71&scoped=true&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_FabricDashboard_vue_vue_type_template_id_4eaaab71_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_FabricDashboard_vue_vue_type_template_id_4eaaab71_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+
+
+
+/***/ }),
+
 /***/ "./resources/js/components/Global-Setting/UOMConversion.vue":
 /*!******************************************************************!*\
   !*** ./resources/js/components/Global-Setting/UOMConversion.vue ***!
@@ -132589,6 +133842,7 @@ Vue.component('bank-coa', __webpack_require__(/*! ../components/Global-Setting/B
 Vue.component('bank-psf', __webpack_require__(/*! ../components/Global-Setting/BankPSF.vue */ "./resources/js/components/Global-Setting/BankPSF.vue")["default"]);
 Vue.component('bf-dad', __webpack_require__(/*! ../components/Global-Setting/BFDad.vue */ "./resources/js/components/Global-Setting/BFDad.vue")["default"]);
 Vue.component('bank-others-withdraw', __webpack_require__(/*! ../components/Global-Setting/BankOthersWithdraw.vue */ "./resources/js/components/Global-Setting/BankOthersWithdraw.vue")["default"]);
+Vue.component('fabric-dashbaord', __webpack_require__(/*! ../components/Global-Setting/FabricDashboard.vue */ "./resources/js/components/Global-Setting/FabricDashboard.vue")["default"]);
 
 /***/ }),
 
@@ -132610,8 +133864,8 @@ Vue.component('bank-others-withdraw', __webpack_require__(/*! ../components/Glob
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! E:\projects\erpdev\resources\js\app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! /home/omee/Desktop/projects/erpdev/resources/js/app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! /home/omee/Desktop/projects/erpdev/resources/sass/app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

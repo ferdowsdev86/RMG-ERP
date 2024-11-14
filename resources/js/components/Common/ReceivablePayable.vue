@@ -4,7 +4,7 @@
             <div class="card-header bg-primary">
                 <h5 class="font-weight-bold text-white">Bank Wise Receivable VS Payable {{months.length > 0 ? '('+months[0].month+' To '+months[2].month+')': null}}</h5>
             </div>
-            <div class="card-body" style="align-items: center;display: flex;justify-content: center;min-height: 340px;">
+            <div class="card-body pb-0" style="align-items: center;display: flex;justify-content: center;min-height: 340px;">
                 <template v-if="loader">
                         <div style="width:100%;margin: 0 auto;text-align: center;"><i class="fa fa-spinner fa-spin fa-3x fa-fw text-primary"></i></div>
                 </template>
@@ -12,7 +12,7 @@
                         <table class="table table-bordered table-sm summary-table" style="width: 100%;">
                             <thead>
                                 <tr>
-                                    <th class="text-center" rowspan="2" style="vertical-align: top;"><i class="fa fa-university" aria-hidden="true"></i> Bank</th>
+                                    <th class="text-center" rowspan="2" style="vertical-align: middle;"><i class="fa fa-university" aria-hidden="true"></i> Bank</th>
                                     <template v-if="months.length > 0">
                                         <th colspan="2" class="text-center"  style="vertical-align: top;" v-for="(month,i) in months" :key="i"><i class="fa fa-calendar" aria-hidden="true"></i> {{ month.month }}</th>
                                     </template>
@@ -37,7 +37,7 @@
                             <tbody>
                                 <template v-if="Object.values(bankData).length > 0">
                                     <tr v-for="(b,i) in Object.values(bankData)" :key="i">
-                                        <td class="text-center">{{ b.bank }}</td>
+                                        <td class="text-left"> <b>{{ b.bank }}</b></td>
                                         <template v-for="(month,j) in months">
                                             <td :key="i+'_'+j+'_r'" class="text-right text-primary" style="cursor: pointer;" @click="showDetails(b,month,1)">{{ b.month_data[month.month].total_receivable }}</td>
                                             <td :key="i+'_'+j+'_p'" class="text-right text-primary" style="cursor: pointer;" @click="showDetails(b,month,2)">{{ b.month_data[month.month].total_payable }}</td>
@@ -46,7 +46,7 @@
                                 </template>
                                 <template v-if="months.length > 0 && (Object.values(without_bank_po_data).length > 0 || Object.values(order_data).length > 0)">
                                     <tr>
-                                        <td>No Bank</td>
+                                        <td><b>No Bank</b></td>
                                         <template v-for="(month,i) in months">
                                             <td class="text-right text-primary" style="cursor: pointer;vertical-align: top;" @click="showOtherDetails(month,3)" :key="i+'_1'">{{ parseFloat(without_bank_po_data[month.month].po_value) + parseFloat(order_data[month.month].length > 0 ? order_data[month.month].reduce((total,{po_value}) => parseFloat(total) + parseFloat(po_value||0),0) : 0) }}</td>
                                             <td class="text-right"  style="vertical-align: top;" :key="i+'_2'">0.00</td>
@@ -56,8 +56,35 @@
                                 <tr v-if="Object.values(bankData).length > 0 || Object.values(without_bank_po_data).length > 0 || Object.values(order_data).length > 0">
                                     <td><b>Total</b></td>
                                     <template v-for="(month,i) in months">
-                                        <td :key="i+'_t'" class="text-right"><b>{{ numberFormat(parseFloat(totals[month.month]?.total_receivable||0) + parseFloat(without_bank_po_data[month.month].po_value) + parseFloat(order_data[month.month].length > 0 ? order_data[month.month].reduce((total,{po_value}) => parseFloat(total) + parseFloat(po_value||0),0) : 0)) }}</b></td>
-                                        <td :key="i+'_t'" class="text-right"><b>{{ numberFormat(totals[month.month]?.total_payable) }}</b></td>
+                                        <td :key="i+'_t1'" class="text-right"><b>{{ numberFormat(parseFloat(totals[month.month]?.total_receivable||0) + parseFloat(without_bank_po_data[month.month].po_value) + parseFloat(order_data[month.month].length > 0 ? order_data[month.month].reduce((total,{po_value}) => parseFloat(total) + parseFloat(po_value||0),0) : 0),0) }}</b></td>
+                                        <td :key="i+'_t2'" class="text-right"><b>{{ numberFormat(totals[month.month]?.total_payable,0) }}</b></td>
+                                    </template>
+                                </tr>
+                                <tr>
+                                    <td><b>Received</b></td>
+                                    <template v-for="(month,i) in months">
+                                        <template v-if="i===0">
+                                            <td :key="i+'_t1'" class="text-right"><b>{{ numberFormat(current_month_received,0) }}</b></td>
+                                            <td :key="i+'_t2'" class="text-right"><b>-</b></td>
+                                        </template>
+                                        <template v-else>
+                                            <td :key="i+'_t1'" class="text-right"><b>0.00</b></td>
+                                            <td :key="i+'_t2'" class="text-right"><b>-</b></td>
+                                        </template>
+                                    </template>
+                                </tr>
+                                <tr>
+                                    <td><b>Grand Total</b></td>
+                                    <template v-for="(month,i) in months">
+                                        <template v-if="i===0">
+                                            <td :key="i+'_t1'" class="text-right"><b>{{ numberFormat(parseFloat(current_month_received) + parseFloat(totals[month.month]?.total_receivable||0) + parseFloat(without_bank_po_data[month.month].po_value) + parseFloat(order_data[month.month].length > 0 ? order_data[month.month].reduce((total,{po_value}) => parseFloat(total) + parseFloat(po_value||0),0) : 0),0) }}</b></td>
+                                            <td :key="i+'_t2'" class="text-right"><b>{{ numberFormat(totals[month.month]?.total_payable,0) }}</b></td>
+                                        </template>
+                                        <template v-else>
+                                            <td :key="i+'_t1'" class="text-right"><b>{{ numberFormat(parseFloat(totals[month.month]?.total_receivable||0) + parseFloat(without_bank_po_data[month.month].po_value) + parseFloat(order_data[month.month].length > 0 ? order_data[month.month].reduce((total,{po_value}) => parseFloat(total) + parseFloat(po_value||0),0) : 0),0) }}</b></td>
+                                            <td :key="i+'_t2'" class="text-right"><b>{{ numberFormat(totals[month.month]?.total_payable,0) }}</b></td>
+                                        </template>
+
                                     </template>
                                 </tr>
                             </tbody>
@@ -152,14 +179,14 @@
                                             <tbody>
                                                 <tr class="sticky-head3" v-if="detailsData.confirm_data.length > 0 && detailsData.not_yet_ship_data.length > 0">
                                                     <td colspan="12" style="text-align: right"><b>Grand Total</b></td>
-                                                    <td><b>{{ numberFormat(detailsData.total_receivable) }}</b></td>
+                                                    <td><b>{{ numberFormat(detailsData.total_receivable,2) }}</b></td>
                                                     <td colspan="7"></td>
                                                 </tr>
                                                 <template v-if="detailsData.confirm_data.length > 0">
                                                     <tr>
                                                         <td colspan="11"><b>Receivable (Confirm)</b></td>
                                                         <td><b>Total</b></td>
-                                                        <td><b>{{ numberFormat(detailsData.confirm_total) }}</b></td>
+                                                        <td><b>{{ numberFormat(detailsData.confirm_total,2) }}</b></td>
                                                         <td colspan="7"></td>
                                                     </tr>
                                                     <tr v-for="(data,i) in detailsData.confirm_data" :key="i+'_c'">
@@ -189,7 +216,7 @@
                                                     <tr>
                                                         <td colspan="12"><b>Receivable (Not Yet Ship)</b></td>
                                                         <td><b>Total</b></td>
-                                                        <td><b>{{ numberFormat(detailsData.not_yet_ship_total) }}</b></td>
+                                                        <td><b>{{ numberFormat(detailsData.not_yet_ship_total,2) }}</b></td>
                                                         <td colspan="7"></td>
                                                     </tr>
                                                     <tr v-for="(data,i) in detailsData.not_yet_ship_data" :key="i+'_c'">
@@ -245,14 +272,14 @@
                                             <tbody>
                                                 <tr class="sticky-head3" v-if="detailsData.without_bank_po_data.length > 0 && detailsData.order_data.length > 0">
                                                     <td colspan="12" style="text-align: right"><b>Grand Total</b></td>
-                                                    <td><b>{{ numberFormat(parseFloat(detailsData.without_bank_po_value)+parseFloat(detailsData.order_value)) }}</b></td>
+                                                    <td><b>{{ numberFormat(parseFloat(detailsData.without_bank_po_value)+parseFloat(detailsData.order_value),2) }}</b></td>
                                                     <td colspan="7"></td>
                                                 </tr>
                                                 <template v-if="detailsData.without_bank_po_data.length > 0">
                                                     <tr>
                                                         <td colspan="11"><b>Receivable (Not Yet Ship)</b></td>
                                                         <td><b>Total</b></td>
-                                                        <td><b>{{ numberFormat(detailsData.without_bank_po_value) }}</b></td>
+                                                        <td><b>{{ numberFormat(detailsData.without_bank_po_value,2) }}</b></td>
                                                         <td colspan="7"></td>
                                                     </tr>
                                                     <tr v-for="(data,i) in detailsData.without_bank_po_data" :key="i+'_c'">
@@ -282,7 +309,7 @@
                                                     <tr>
                                                         <td colspan="11"><b>Receivable (Not Yet PO)</b></td>
                                                         <td><b>Total</b></td>
-                                                        <td><b>{{ numberFormat(detailsData.order_value) }}</b></td>
+                                                        <td><b>{{ numberFormat(detailsData.order_value,2) }}</b></td>
                                                         <td colspan="7"></td>
                                                     </tr>
                                                     <tr v-for="(data,i) in detailsData.order_data" :key="i+'_c'">
@@ -339,7 +366,8 @@ export default {
             totals:{},
             type:null,
             import_columns:["unit","bank","file_no","supplier","lc_no","bl_no","acceptance_date","days","supplier_due_date","payment_date","currency","value","exchange_rate"],
-            numericColumns:['value','interest_amount','rim','paid_amount','days_of_int','exchange_rate']
+            numericColumns:['value','interest_amount','rim','paid_amount','days_of_int','exchange_rate'],
+            current_month_received:0
         }
     },
     mounted() {
@@ -359,6 +387,7 @@ export default {
                     this.bankData = response.data.bank_month;
                     this.without_bank_po_data = response.data.without_bank_po_data;
                     this.order_data = response.data.order_data;
+                    this.current_month_received = response.data.current_month_received;
                     this.totals = {};
 
                     Object.values(this.bankData).forEach(bank => {
@@ -429,9 +458,10 @@ export default {
                 po_no:'',
             };
         },
-        numberFormat(value)
+        numberFormat(value,decimal)
         {
-            return new Intl.NumberFormat('en-IN').format(value);
+            return new Intl.NumberFormat('en-IN',{  minimumFractionDigits: decimal,
+                maximumFractionDigits: decimal  }).format(value);
         },
         excelDownload() {
             var myBlob =  new Blob( [$("#printArea").html()] , {type:'application/vnd.ms-excel'});

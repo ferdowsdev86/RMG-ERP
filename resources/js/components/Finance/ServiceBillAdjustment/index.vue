@@ -4,7 +4,7 @@
             <div class="panel panel-info">
                 <div class="panel-body">
                     <div class="row">
-                        <div class="col-md-3 pb-0">
+                        <div class="col-md-2 pb-0">
                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                 <v-select v-model="options.filter.bill_type_id" :options="attributes.billType"
                                             label="bill_type" :reduce="bill=>bill.id"
@@ -12,12 +12,20 @@
                                 <label :for="'bill_type_id'">Bill Type</label>
                             </div>
                         </div>
-                        <div class="col-md-3 pb-0">
+                        <div class="col-md-2 pb-0">
                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                 <v-select v-model="options.filter.unit_id" :options="attributes.units"
                                             label="hr_unit_name" :reduce="unit=>unit.hr_unit_id"
                                             :id="'unit_id'"></v-select>
                                 <label :for="'unit_id'">Unit</label>
+                            </div>
+                        </div>
+                        <div class="col-md-2 pb-0">
+                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                <v-select v-model="options.filter.supplier_id" :options="attributes.suppliers"
+                                            label="name" :reduce="supplier=>supplier.id"
+                                            :id="'supplier_id'"></v-select>
+                                <label :for="'supplier_id'">Supplier</label>
                             </div>
                         </div>
                         <div class="col-md-3 pb-0">
@@ -351,6 +359,30 @@
                                             </div>
                                         </div>
 
+                                        <div class="col-12" v-if="parseFloat(fieldsConfirm.payment_method) == 1 || parseFloat(fieldsConfirm.payment_method) == 4">
+                                            <div class="form-group has-float-label has-required mb-0">
+                                                <select class="form-control" v-model="fieldsConfirm.cash_ledger" placeholder="Select Please..." id="cash_ledger" style="line-height: 25px;">
+                                                    <option value="">Select Cash Ledger</option>
+                                                    <optgroup v-for="(option, k) in attributes.cash_ledgers" :key="k" v-bind:label="option.name">
+                                                        <option v-for="(cl_val, kk) in option.coas" :key="kk" :value="cl_val.id">
+                                                            [{{ cl_val.code }}] {{ cl_val.name }}
+                                                        </option>
+                                                    </optgroup>
+                                                </select>
+                                                <label for="cash_ledger">Cash Ledger</label>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12" v-if="parseFloat(fieldsConfirm.payment_method) == 2 || parseFloat(fieldsConfirm.payment_method) == 4">
+                                            <div class="form-group has-float-label mb-0">
+                                                <v-select
+                                                    v-model="fieldsConfirm.cheque_type"
+                                                    :options="attributes.cheque_types"
+                                                    placeholder="Select Please..."
+                                                ></v-select>
+                                                <label for="cheque_type">Cheque Type</label>
+                                            </div>
+                                        </div>
 
                                         <template v-if="fieldsConfirm.payment_method === 3">
                                             <div class="col-12 pb-0">
@@ -862,6 +894,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     expense_head: "",
                     cost_center: "",
                     bank_id:'',
+                    cash_ledger:'',
                     coa_id:'',
                     bill_receive_type:'',
                     payment_method:'',
@@ -885,7 +918,8 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     amount_paid: 0,
                     receive_amount: 0,
                     iou_balance_narration: "",
-                    iou_balance: 0
+                    iou_balance: 0,
+                    cheque_type:''
                 },
                 search_params: {
                     unit: [],
@@ -1066,6 +1100,10 @@ import Journal from "./../../Bill-Booking/Journal.vue";
             },
             "options.filter.unit_id": function () {
                 console.log('unit_id');
+                this.getListData();
+            },
+            "options.filter.supplier_id": function () {
+                console.log('supplier_id');
                 this.getListData();
             },
             "options.filter.department_id": function () {
@@ -1474,22 +1512,26 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                 //     flag = true;
                 //     $.notify('Payment Method is required','error');
                 // }
-                if(this.attributes.finance_user)
-                {
-                    if(this.fieldsConfirm.payment_method === 3)
-                    {
-                        if(parseInt(this.fieldsConfirm.iou_adjust) === 2 && !this.fieldsConfirm.iou_id)
-                        {
+                if(this.attributes.finance_user) {
+                    if(this.fieldsConfirm.payment_method === 3) {
+                        if(parseInt(this.fieldsConfirm.iou_adjust) === 2 && !this.fieldsConfirm.iou_id) {
                             flag = true;
                             $.notify('Please select IOU','error');
                         }
-                    }else if((this.fieldsConfirm.payment_method === 2 || this.fieldsConfirm.payment_method === 4) && !this.fieldsConfirm.bank_id)
-                    {
+                    } else if((this.fieldsConfirm.payment_method === 2 || this.fieldsConfirm.payment_method === 4) && !this.fieldsConfirm.bank_id) {
                         flag = true;
                         $.notify('Please select bank','error');
                     }
-                    if(this.ledger_selection && !this.fieldsConfirm.coa_id)
-                    {
+                    else if((this.fieldsConfirm.payment_method === 2 || this.fieldsConfirm.payment_method === 4) && !this.fieldsConfirm.cheque_type) {
+                        flag = true;
+                        $.notify('Please select cheque type','error');
+                    }
+                    else if((this.fieldsConfirm.payment_method === 1 || this.fieldsConfirm.payment_method === 4) && (this.fieldsConfirm.payable_amount == 0 || this.fieldsConfirm.payable_amount == '')){
+                        flag = true;
+                        $.notify('Please input cash amount','error');
+                    }
+
+                    if(this.ledger_selection && !this.fieldsConfirm.coa_id) {
                         flag = true;
                         $.notify('Please select debit ledger head','error');
                     }

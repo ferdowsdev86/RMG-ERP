@@ -16,7 +16,7 @@
                 </ul><!-- /.breadcrumb -->
             </div>
             @include('inc/message')
-            <fabric-initial-inventory :attributes="{{ json_encode($data) }}"/>
+            <fabric-initial-inventory />
         </div>
     </div><!--main-content-->
 @endsection

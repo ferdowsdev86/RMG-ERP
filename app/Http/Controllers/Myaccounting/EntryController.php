@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Myaccounting;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-
+use App\User;
 use \App\Models\PmsModels\Accounts\Company;
 use \App\Models\PmsModels\Accounts\CostCentre;
 use \App\Models\PmsModels\Accounts\FiscalYear;
@@ -13,6 +13,8 @@ use \App\Models\PmsModels\Accounts\Tag;
 use \App\Models\PmsModels\Accounts\ChartOfAccount;
 use \App\Models\PmsModels\Accounts\Entry;
 use \App\Models\PmsModels\Accounts\EntryItem;
+use App\Models\PmsModels\IOUAdjustment;
+use App\Models\Transport\TrVehicle;
 use \App\Models\PmsModels\Suppliers;
 use \App\Models\PmsModels\Purchase\PurchaseOrder;
 use \App\Models\PmsModels\Grn\GoodsReceivedItemStockIn;
@@ -25,12 +27,13 @@ use \App\Models\PmsModels\Purchase\PurchaseOrderEntry;
 use \App\Models\PmsModels\Accounts\CurrencyType;
 use \App\Models\PmsModels\Accounts\Currency;
 use \App\Models\PmsModels\Accounts\ExchangeRate;
-
+use App\Models\PmsModels\EmployeeLedger;
 use App, DB, DataTables, File;
 use App\Models\Hr\Unit;
 use Illuminate\Support\Facades\Auth;
 use App\Services\Finance\FinanceService;
 use App\Imports\Accounting\BankStatementImport;
+use App\Models\PmsModels\IOU;
 use Maatwebsite\Excel\Facades\Excel;
 
 class EntryController extends Controller
@@ -260,7 +263,7 @@ class EntryController extends Controller
     //             }
     //         }
     //     }
-        
+
     //     $data = [];
     //     foreach($arr as $ftc){
     //         $bank_info = DB::table('pms.bank_accounts as ba')
@@ -278,7 +281,7 @@ class EntryController extends Controller
     //             'ag2.code as group2_code',
     //         )->where('ba.number', $ftc['account_number']);
     //         $bank = $bank_info->exists() ? $bank_info->first() : '';
-            
+
     //         $data[] = [
     //             "ledger_head" => $bank ? $bank->ledger_head : '',
     //             "ledger_code" => $bank ? $bank->ledger_code : '',
@@ -299,7 +302,7 @@ class EntryController extends Controller
     //             "most_related_source" => $ftc['most_related_source'],
     //         ];
     //     }
-        
+
     //     return $data;
     // }
 
@@ -326,6 +329,13 @@ class EntryController extends Controller
             }
 
             $accountDefaultSettings = accountDefaultSettings();
+            $vehicles = TrVehicle::select('id','vehicle_no')->get();
+            $employees = [];
+            if(request()->has('type') && request()->type == 'journal'){
+                $employees = User::orderBy('name', 'asc')->get(['id', 'name', 'associate_id']);
+            }
+
+            //return $employees;
 
             // $coas = ChartOfAccount::groupBy('account_group_id')->pluck('account_group_id');
             // $groups_n = DB::table('pms.account_groups')->whereIn('id', $coas)->select('id', 'name', 'code')->get();
@@ -340,6 +350,8 @@ class EntryController extends Controller
             // }
             // return $coa_ledger;
 
+            $cc = CostCentre::where('hr_unit_id', $unit->hr_unit_id)->whereNotNull('account_group_id')->get(['id', 'name', 'code']);
+
             $data = [
                 'title' => 'New '.$entryType->name.' Entry',
                 'suppliers' => Suppliers::has('relQuotations.relPurchaseOrder')
@@ -352,11 +364,13 @@ class EntryController extends Controller
                 'unit' => $unit,
                 'company' => $company,
                 'entryType' => $entryType,
+                'vehicles' => $vehicles,
+                'employees' => $employees,
                 'tags' => Tag::all(),
                 'fiscalYear' => getActiveFiscalYear($company->id),
                 'currencyTypes' => CurrencyType::with(['currencies'])->get(),
                 'costCentres' => getUnitCostCentres(false, $unit->hr_unit_id, 'yes'),
-                'subCostCentres' => getUnitCostCentres(true, $unit->hr_unit_id),
+                'subCostCentres' => $cc,
                 'chartOfAccountsOptions' => chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers(), request()->get('unit')),
                 //'coas' => $coa_ledger,
                 'purchaseOrders' => $purchaseOrders,
@@ -373,6 +387,8 @@ class EntryController extends Controller
 
     public function store(Request $request)
     {
+        //dd($request->all());
+        //dd(count($request->vehicle_id));
         $request->validate([
             'cost_centre_id' => 'required',
             'cost_centre_id.*' => 'required',
@@ -498,6 +514,98 @@ class EntryController extends Controller
                     */
                 }
 
+                $iouData = '';
+                $billAmount = $entry['entry']->credit;
+                if(isset($request->employee_id)){
+                    $iou_list = IOUAdjustment::with('debit_coa','employee')
+                    ->where([['created_by', $request->employee_id],['aj_status','<>',2]])
+                    ->whereNotNull('paid_by')
+                    ->orderBy('id','asc')
+                    ->get();
+
+                    if(!$iou_list->isEmpty()){
+                        $iouAmount = collect($iou_list)->map(function($i){
+                            return $i->total_amount - ($i->total_rcvd_amount ?? 0);
+                        })->sum();
+
+
+                        if(($iouAmount) >= $billAmount)
+                        {                            
+                            $total_aj_amount = 0;
+                            foreach ($iou_list as $key => $iou) {
+                                if($billAmount > 0){
+                                    $iou_data = IOUAdjustment::find($iou->id);
+                                    $employee_name = $iou_data->employee->name;
+                                    $associate_id = $iou_data->employee->associate_id;
+                                    $iou_total_aj_amount = 0;
+                                    $iou_due_amount = $iou_data->total_amount - ($iou_data->total_rcvd_amount ?? 0);
+                                    $adjusted_amount = $iou_due_amount == $billAmount ? $billAmount : ($iou_due_amount > $billAmount ? $billAmount : $iou_due_amount);
+                                    $billAmount -= $adjusted_amount;
+                                    $iou_data->total_rcvd_amount += $adjusted_amount;
+                                    $iou_total_aj_amount += $adjusted_amount;
+                                    $total_aj_amount += $adjusted_amount;
+                                    $iou_data->aj_status = $iou_data->total_rcvd_amount == $iou_data->total_amount ? 2 : 1;//1=Partial,2=Full
+                                    $iou_data->update();
+                                    $iouData .= $iou_data->iou_code.', ';
+                                    //$bill_rcv_credit_account = 'IOU No. '.rtrim(implode(', ',$iouData),', ').' Adjustment '.$employee_name.' ['.$associate_id.']';
+                                }
+                            }
+                        }else{
+                            $data['message'] = "IOU amount $iouAmount not enough to adjust bill!";
+                            return $data;
+                        }
+                    }else{
+                        $data['message'] = 'No IOU Data Found to Adjust!';
+                        return $data;
+                    }
+                }
+
+                if(isset($request->vehicle_id[0])){
+                    if(count($request->vehicle_id) > 0){
+                        for($vi = 0; $vi < count($request->vehicle_id); $vi++) {
+                            //dd((int) $request->vehicle_id[$vi]);
+                            $opening_balance = supplierOpeningBalance((int) $request->vehicle_id[$vi]);
+                            $v_debit = $request->debit[$vi] ?? 0;
+                            $v_credit = $request->credit[$vi] ?? 0;
+                            $closing_balance = ((($v_debit*-1)+$v_credit))+$opening_balance['balance'];
+                            $qry = new SupplierLedgers;
+                            $qry->supplier_id = (int) $request->vehicle_id[$vi];
+                            $qry->supplier_payment_id = 0;
+                            $qry->date = date('Y-m-d', strtotime($request->datetime));
+                            $qry->exchange_rate_id = 3;
+                            $qry->payment_type = 'cash';
+                            $qry->payment_details = '';
+                            $qry->bank_account_id = 0;
+                            $qry->supplier_type = 7;
+                            $qry->entry_id = $entry['entry']->id;
+                            $qry->opening_balance = $opening_balance['balance'];
+                            $qry->debit = $v_debit;
+                            $qry->credit = $v_credit;
+                            $qry->closing_balance = $closing_balance;
+                            $qry->notes = $request->notes;
+                            $qry->save();
+                        }
+                    }
+                }
+                
+                if(isset($request->employee_id) && $iouData){
+                    $adj_amount = Entry::find($entry['entry']->id);
+                    EmployeeLedger::create([
+                        'employee_id' => $request->employee_id,
+                        'date' => date('Y-m-d'),
+                        'debit' => 0,
+                        'credit' => $adj_amount->credit,
+                        'payment_type' => 'cash',
+                        'payment_details' => 'IOU Adjustment',
+                        'notes' => "IOU :: $iouData Adjustment",
+                        'bank_account_id' => 0,
+                        'exchange_rate_id' => 194,
+                        'subject_type' => 'App\Models\PmsModels\Accounts\Entry',
+                        'subject_id' => '',
+                        'entry_id' => $entry['entry']->id
+                    ]);
+                }
+
                 DB::commit();
                 return response()->json([
                     'success' => true,
@@ -547,7 +655,7 @@ class EntryController extends Controller
     {
 
         if(request()->has('source')){
-            $item = EntryItem::with('entry')->findOrFail($id);
+            $item = EntryItem::with(['entry','costCentre.unit'])->findOrFail($id);
             // dd($item->toArray());
             return view('accounting.backend.pages.entries.source', [
                 'item' => $item
@@ -586,7 +694,7 @@ class EntryController extends Controller
             'items.costCentre.company',
             'items.subCostCenter.company',
         ])->findOrFail($id);
-        
+
         //return $entry->items[0]->costCentre->unit;
 
         $systemCurrency = systemCurrency();

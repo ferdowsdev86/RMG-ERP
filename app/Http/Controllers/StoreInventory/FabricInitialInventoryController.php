@@ -30,6 +30,7 @@ use App\Models\StoreInventory\InspectionFabric;
 use App\Models\StoreInventory\InspectionMaster;
 use App\Models\StoreInventory\InspectionResult;
 use Illuminate\Http\Resources\Json\JsonResource;
+use App\Exports\StoreInventory\HeadCutGateInWise;
 use App\Models\StoreInventory\StAccessoriesDetail;
 use App\Models\StoreInventory\InspectionFabricDraft;
 use App\Models\StoreInventory\InspectionMasterDraft;
@@ -51,11 +52,22 @@ class FabricInitialInventoryController extends Controller
 
     public function index()
     {
-        $data['supplier'] = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
-        $data['uom'] = collect(uom_by_id())->pluck('measurement_short_name', 'id');
+        return view('store_inventory/fabric_initial_inventory');
+    }
+    public function fabAttributes()
+    {
+        $result['type'] = 'error';
+        try {
+            $data['supplier'] = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
+            $data['uom'] = collect(uom_by_id())->pluck('measurement_short_name', 'id');
 
-        $data['packing_draft_status'] = auth()->user()->can('Packing Draft');
-        return view('store_inventory/fabric_initial_inventory', compact('data'));
+            $data['packing_draft_status'] = auth()->user()->can('Packing Draft');
+            $result['values'] = $data;
+            $result['type'] = 'success';
+        } catch (\Exception $e) {
+            $result['message'] = $e->getMessage();
+        }
+        return response()->json($result);
     }
 
     function list(Request $request)
@@ -413,7 +425,7 @@ class FabricInitialInventoryController extends Controller
                     $order->pi_qty = $piOrder->pi_qty;
                     $order->import_qty = $piOrder->pi_qty;
                     $order->received_qty = isset($order_store_received[$piOrder->pi_id.'_'.$piOrder->order_id.'_'.$piOrder->clr_id]) ? $order_store_received[$piOrder->pi_id.'_'.$piOrder->order_id.'_'.$piOrder->clr_id]->qty : 0;
-                    $order->remaining_qty = $order->import_qty - $order->received_qty > 0 ? ($order->import_qty - $order->received_qty) : 0;
+                    $order->remaining_qty = $order->pi_qty - $order->received_qty > 0 ? ($order->pi_qty - $order->received_qty) : 0;
                     return $order;
                 });
                 $clr->import_qty = collect($clr->orders)->sum('import_qty');
@@ -441,7 +453,7 @@ class FabricInitialInventoryController extends Controller
                     $order->pi_qty = $piOrder->pi_qty;
                     $order->import_qty = $piOrder->qty;
                     $order->received_qty = isset($order_store_received[$piOrder->pi_id.'_'.$piOrder->order_id.'_'.$piOrder->clr_id]) ? $order_store_received[$piOrder->pi_id.'_'.$piOrder->order_id.'_'.$piOrder->clr_id]->qty : 0;
-                    $order->remaining_qty = $order->import_qty - $order->received_qty > 0 ? ($order->import_qty - $order->received_qty) : 0;
+                    $order->remaining_qty = $order->pi_qty - $order->received_qty > 0 ? ($order->pi_qty - $order->received_qty) : 0;
                     return $order;
                 });
                 $clr->import_qty = collect($clr->orders)->sum('import_qty');
@@ -531,7 +543,7 @@ class FabricInitialInventoryController extends Controller
                             ->leftJoin('mr_order_entry as o', 'icp.order_id', 'o.order_id')
                             ->where('ic.import_id',  $gateIn->import_master_id)
                             ->where('icp.mr_cat_item_mcat_id',1)
-                            ->selectRaw("icp.order_id,o.order_code,o.order_delivery_date,ic.cm_pi_master_id as pi_id,icp.clr_id,icp.qty as import_qty,
+                            ->selectRaw("icp.order_id,o.order_code,o.order_delivery_date,ic.cm_pi_master_id as pi_id,icp.clr_id,icp.qty as import_qty,icp.pi_qty,
                             CONCAT_WS('_',ic.cm_pi_master_id,icp.order_id,icp.clr_id) as order_color")
                             // ->groupBy('icp.order_id','icp.clr_id')
                             ->orderBy('o.order_delivery_date','asc')
@@ -546,7 +558,8 @@ class FabricInitialInventoryController extends Controller
                             ->leftJoin('mr_order_entry as o', 'pd.order_id', 'o.order_id')
                             ->where('dgi.gate_in_id',$request->gi_id)
                             ->where('pd.mr_cat_item_mcat_id',1)
-                            ->selectRaw("pd.id,pd.order_id,o.order_code,dgi.pi_id,pd.clr_id,o.order_delivery_date,pd.pi_qty as import_qty,CONCAT_WS('_',dgi.pi_id,pd.order_id,pd.clr_id) as order_color")
+                            ->selectRaw("pd.id,pd.order_id,o.order_code,dgi.pi_id,pd.clr_id,o.order_delivery_date,pd.pi_qty as import_qty,pd.pi_qty,
+                            CONCAT_WS('_',dgi.pi_id,pd.order_id,pd.clr_id) as order_color")
                             // ->groupBy('pd.order_id','pd.clr_id')
                             ->orderBy('o.order_delivery_date','asc')
                             // ->orderByRaw('SUM(pd.pi_qty) asc')
@@ -561,7 +574,7 @@ class FabricInitialInventoryController extends Controller
                                 ->leftJoin('mr_order_entry as o','pd.order_id','o.order_id')
                                 ->where('dgi.gate_in_id',$request->gi_id)
                                 ->where('pd.mr_cat_item_mcat_id',1)
-                                ->selectRaw("pd.id,dgi.pi_id,pd.order_id,o.order_code,o.order_delivery_date,cs.clr_id,cs.pi_qty as import_qty,CONCAT_WS('_',dgi.pi_id,pd.order_id,cs.clr_id) as order_color")
+                                ->selectRaw("pd.id,dgi.pi_id,pd.order_id,o.order_code,o.order_delivery_date,cs.clr_id,cs.pi_qty as import_qty,cs.pi_qty,CONCAT_WS('_',dgi.pi_id,pd.order_id,cs.clr_id) as order_color")
                                 // ->groupBy('pd.order_id','cs.clr_id')
                                 ->get()->groupBy('id');
 
@@ -595,17 +608,20 @@ class FabricInitialInventoryController extends Controller
                         ->get()
                         ->keyBy('order_color');
 
-                        $orderData = collect($pi_wise_order_color)->groupBy('order_color')->map(function($q) use ($order_store_received){
+                        // $piId = null;
+                        $orderData = collect($pi_wise_order_color)->groupBy('order_color')->map(function($q) use ($order_store_received, &$piId){
                             $oc = collect($q)->first();
                             $ord_clr = (Object)[];
+                            // $piId = 
                             $ord_clr->pi_id = $oc->pi_id;
                             $ord_clr->order_id = $oc->order_id;
                             $ord_clr->clr_id = $oc->clr_id;
                             $ord_clr->order_color = $oc->order_color;
                             $ord_clr->delivery_date = $oc->order_delivery_date;
+                            $ord_clr->pi_qty = collect($q)->sum('pi_qty');
                             $ord_clr->import_qty = collect($q)->sum('import_qty');
                             $ord_clr->received_qty = isset($order_store_received[$ord_clr->order_color]) ? $order_store_received[$ord_clr->order_color]->received_qty : 0;
-                            $ord_clr->remaining_qty = $ord_clr->import_qty - $ord_clr->received_qty;
+                            $ord_clr->remaining_qty = $ord_clr->pi_qty - $ord_clr->received_qty;
                             return collect($ord_clr)->all();
                         })
                         ->where('remaining_qty','>',0)
@@ -615,17 +631,36 @@ class FabricInitialInventoryController extends Controller
                         ->sortBy('delivery_date')
                         ->all();
 
+                        
+
                         // dd($orderData);
                         // $clrOrderData = isset($orderData[])
 
                         if(collect($orderData)->sum('remaining_qty') > 0)
                         {
-                            if((collect($orderData)->sum('remaining_qty')+100) < collect($value['rolls'])->sum('inv_yds'))
-                            {
-                                $data['status'] = 'error';
-                                $data['message'] = $value['clr_name']." total challan receivable qty ".collect($orderData)->sum('remaining_qty')." is less then total roll qty ".collect($value['rolls'])->sum('inv_yds');
-                                return response()->json($data);
-                            }
+                            // $piInfo = DB::table('cm_pi_details')->select('uom', 'gsm')->where('pi_id', $piId)->first();
+                            // if ($piInfo->uom == 3) { // Meter
+                            //     if (((collect($orderData)->sum('remaining_qty')+100) * 1.09361) < collect($value['rolls'])->sum('inv_yds')) {
+                            //         $data['status'] = 'error';
+                            //         $data['message'] = $value['clr_name']." total challan receivable qty ".collect($orderData)->sum('remaining_qty') * 1.09361." is less then total roll qty ".collect($value['rolls'])->sum('inv_yds');
+                                    
+                            //         return response()->json($data);
+                            //     }
+                            // } else if ($piInfo->uom == 11) { // KG
+                            //     $gsm = request()->gsm??$piInfo->gsm;
+                            //     $mtr = collect($value['rolls'])->sum('inv_width') * 1.09361;
+                                
+                            //     (collect($orderData)->sum('remaining_qty') * 1000) / ($gsm * $mtr);
+                            // } else {
+                                if((collect($orderData)->sum('remaining_qty')+100) < collect($value['rolls'])->sum('inv_yds'))
+                                {
+                                    $data['status'] = 'error';
+                                    $data['message'] = $value['clr_name']." total challan receivable qty ".collect($orderData)->sum('remaining_qty')." is less then total roll qty ".collect($value['rolls'])->sum('inv_yds');
+                                    return response()->json($data);
+                                }
+                            // }
+
+                            
                         }
                         $currentIndex = array_key_first($orderData);
                         $lastIndex = array_key_last($orderData);
@@ -786,6 +821,8 @@ class FabricInitialInventoryController extends Controller
 
     public function export_head_cut($gi_id, $clr_id)
     {
+        $units = unit_by_id();
+
         $rolls_data = DB::table('mbm_store_inventory.fabric_color_rolls as sti')
             ->join('mbm_store_inventory.fabric_colors as im', 'sti.fc_id', 'im.id')
             ->join('mbm_store_inventory.gate_in as gi', 'im.gi_id', 'gi.id')
@@ -797,13 +834,49 @@ class FabricInitialInventoryController extends Controller
             ->leftJoin('mr_buyer as byr', 's.mr_buyer_b_id', 'byr.b_id')
             ->where('sti.gi_id', $gi_id)
             ->where('im.id', $clr_id)
+            ->whereIn('sti.unit_id', auth()->user()->unit_permissions())
             ->select('sti.*', 'im.gi_id', 'fl.file_no', 'byr.b_name', 'sup.sup_name', 'gi.inv_no',
             'gi.package','gi.receive_date', 's.stl_no', DB::raw("CASE WHEN im.pm_clr_addt_name IS NOT NULL THEN CONCAT(im.pm_clr_name, ' (', im.pm_clr_addt_name, ')') ELSE im.pm_clr_name END as clr_group_name"))
-            ->orderBy('sti.id', 'asc')->get();
-        $filename = 'Head_cut';
-        $filename .= $rolls_data->first()->package;
+            ->orderBy('sti.id', 'asc')->get()->map(function ($roll) use ($units) {
+                $roll->unit = $units[$roll->unit_id]['hr_unit_short_name'];
+
+                return $roll;
+            });
+
+        $filename = $rolls_data->first()->package . '-pkg-' . $rolls_data->first()->clr_group_name . '-roll-' . $rolls_data->count();
         $filename .= '.xlsx';
+
         return Excel::download(new HeadCut($rolls_data), $filename);
+    }
+
+    public function export_head_cut_with_gate_in_code($gateInCode)
+    {
+        $units = unit_by_id();
+        
+        $rolls_data = DB::table('mbm_store_inventory.fabric_color_rolls as sti')
+            ->join('mbm_store_inventory.fabric_colors as im', 'sti.fc_id', 'im.id')
+            ->join('mbm_store_inventory.gate_in as gi', 'im.gi_id', 'gi.id')
+            ->leftJoin('mbmcomm.import_master as imp', 'gi.import_master_id', 'imp.id')
+            ->leftJoin('mbmcomm.btb_master as btb', 'imp.btb_master_id', 'btb.id')
+            ->leftJoin('cm_file as fl', 'btb.file_id', 'fl.id')
+            ->leftJoin('mr_supplier as sup', 'btb.mr_supplier_id', 'sup.sup_id')
+            ->leftJoin('mr_style as s', 'sti.stl_id', 's.stl_id')
+            ->leftJoin('mr_buyer as byr', 's.mr_buyer_b_id', 'byr.b_id')
+            ->where('gi.gate_in_code', $gateInCode)
+            ->whereIn('sti.unit_id', auth()->user()->unit_permissions())
+            // ->where('im.id', $clr_id)
+            ->select('sti.*', 'im.gi_id', 'fl.file_no', 'byr.b_name', 'sup.sup_name', 'gi.inv_no',
+            'gi.package', 'gi.challan_no','gi.receive_date', 's.stl_no', DB::raw("CASE WHEN im.pm_clr_addt_name IS NOT NULL THEN CONCAT(im.pm_clr_name, ' (', im.pm_clr_addt_name, ')') ELSE im.pm_clr_name END as clr_group_name"))
+            ->orderBy('sti.id', 'asc')->get()->map(function ($roll) use ($units) {
+                $roll->unit = $units[$roll->unit_id]['hr_unit_short_name'];
+
+                return $roll;
+            })->groupBy('aw_clr_code');
+
+        $filename = $rolls_data->first()->first()->package . '-pkg-' . preg_replace('/[\/\\\\&$@#,.]/', '', $rolls_data->first()->first()->challan_no) . '-head-cut';
+        $filename .= '.xlsx';
+
+        return Excel::download(new HeadCutGateInWise($rolls_data), $filename);
     }
 
     public function packingDraft(Request $request)

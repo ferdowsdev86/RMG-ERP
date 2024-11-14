@@ -380,7 +380,7 @@ class GRNController extends Controller
                 ])->findOrFail($id);
             }else{
                 $last_amend = [];
-                if($po->is_send != 'yes' && !in_array($po->send_to_gate_in,[1,3]))
+                if($po->is_send != 'yes' && !in_array($po->send_to_gate_in,[1,2]))
                 {
                     return $this->backWithError("No Available Data Found!");
                 }
@@ -394,6 +394,7 @@ class GRNController extends Controller
                     'relQuotation.relSuppliers',
                     'purchaseOrderRequisitions','amends'
                 ])->findOrFail($id);
+
             }
             // ->whereHas('purchaseOrderRequisitions.requisition.requisitionItems.product', function($query){
             //     return $query->where('is_service', 0);
@@ -522,7 +523,8 @@ class GRNController extends Controller
         DB::beginTransaction();
         try{
             $prefix = $request->prefix;
-            $refNo = uniqueCode(20,$prefix,'pms.goods_received_notes','id');
+
+            $refNo = uniqueCode(23,$prefix,'pms.goods_received_notes','id');
 
             if(GoodsReceivedNote::where('reference_no',$refNo)->exists())
             {
@@ -535,7 +537,7 @@ class GRNController extends Controller
             }
 
             $gprefix='GRN-'.date('y', strtotime(date('Y-m-d'))).'-'.explode('-',$refNo)[3].'-';
-            $grnReferenceNo=uniqueCode(16,$gprefix,'pms.goods_received_notes','id');
+            $grnReferenceNo=uniqueCode(20,$gprefix,'pms.goods_received_notes','id');
             if(isset($request->product_id[0])){
                 foreach ($request->product_id as $key=>$productId){
                     if ($request->qty[$productId]!=0) {

@@ -66,6 +66,8 @@ class AnalyticsController extends Controller
     				$result['url'] = url('hr/buyer');
     			}else if(strpos($keyword, 'job card') !== false){
     				$result['url'] = url('hr/operation/job_card');
+    			}else if(strpos($keyword, 'actual jobcard') !== false || strpos($keyword, 'actual job card') !== false){
+    				$result['url'] = url('hr/operation/job_card?tb=mode');
     			}else if(strpos($keyword, 'ot process') !== false || strpos($keyword, 'ot modify') !== false || strpos($keyword, 'overtime process') !== false || strpos($keyword, 'overtime modify') !== false || strpos($keyword, 'out time modify') !== false){
     				$result['url'] = url('hr/operation/support-process/ot-modify');
     			}else if(strpos($keyword, 'rectify') !== false){

@@ -2,7 +2,12 @@
     <div>
         <div class="panel">
             <div class="panel-body pb-0">
-                <div class="row">
+                <div v-if="pageLoader">
+                    <div class="pageload report-section-fixed">
+                        <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
+                    </div>
+                </div>
+                <div v-else class="row">
                     <!-- Left Side Start:: Search Input Fileds -->
                     <div class="col-sm-8 report-top-section">
                         <div class="row"  v-if="!['accessories_status','updated_roll_details'].includes(fields.report_type)">
@@ -370,7 +375,7 @@
                             </div>
 
                             
-<!--
+                            <!--
                             <div class="form-group has-float-label" v-if="fields.report_type == 'four_point_inspection'">
                                 <textarea class="form-control" id="comment" style="min-height:100px;" v-model="fields.comment"></textarea>
                                 <label for="challan_no">Comment</label>
@@ -465,6 +470,8 @@ export default {
     data() {
         return {
             base_url: window.location.origin,
+            attributes:[],
+            pageLoader: true,
             errors: [],
             reportShow:false,
             columnSection: true,
@@ -543,7 +550,7 @@ export default {
             ]
         };
     },
-    props: ["attributes"],
+    // props: ["attributes"],
     router,
     computed: {
         columnSequence() {
@@ -561,29 +568,43 @@ export default {
         },
     },
     created() {
-        this.orders = this.attributes.orders;
-        this.items = this.attributes.items;
-        // console.log()
+        this.loadAttributes();
     },
     mounted() {
-        if (window.location.search.split('?')[1] != undefined) {
-            if (window.location.search.split('?')[1].split("&")[0].split('=')[1] == 'four_point_inspection') {
-                this.fields.report_type = 'four_point_inspection';
-            }
-        }
-        if (
-            this.attributes.input.report_type !== undefined &&
-            this.attributes.input.report_type !== ""
-        ) {
-            this.reportChange();
-
-        } else {
-            this.fields.report_type = this.getType[0]["value"];
-            this.reportChange();
-        }
-
+        // 
     },
     methods: {
+        loadAttributes() {
+            this.pageLoader = true;
+            axios.get(`/store_inventory/reports/builder-attributes`)
+            .then((response) => {
+                if(response.data.type == 'success'){
+                    this.attributes = response.data.values;
+                    this.orders = this.attributes.orders;
+                    this.items = this.attributes.items;
+                    this.pageLoader = false;
+
+                    if (this.$route.query.report_type != undefined) {
+                        if (this.$route.query.report_type == 'four_point_inspection') {
+                            this.fields.report_type = 'four_point_inspection';
+                        }
+                    }
+                    if (this.fields.report_type !== undefined && this.fields.report_type !== "") {
+                        this.reportChange();
+
+                    } else {
+                        this.fields.report_type = this.getType[0]["value"];
+                        this.reportChange();
+                    }
+                }else{
+                    $.notify(response.data.message, response.data.type);
+                }
+            })
+            .catch((error) => {
+                console.log(error);
+            })
+        },
+        
         getClrs() {
             this.clrs = [];
             this.fields.clr_id = ''

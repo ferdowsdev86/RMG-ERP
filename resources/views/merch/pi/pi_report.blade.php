@@ -326,5 +326,44 @@ function excelDownload() {
 
         }
 
+    $(document).on('click', '.pi_order', function() {
+        $("#audit-modal-body").html('<div class="loading-select left"><img src="{{ asset("images/loader.gif")}}" /></div>');
+        
+        $("#audit-modal").modal('show')
+
+        // $.notify("Requesting to the server ...", "info");
+        $.ajax({
+            url: "/commercial/import/pi/order-item-costing",
+            type: 'GET',
+            // Fetch the stored token from localStorage and set in the header
+            headers: {'X-CSRF-TOKEN': '{{ csrf_token() }}'},
+            data: { pi_details_id: $(this).attr('data-pi-id') },
+            success: function( data, textStatus, jqXHR ) {
+                if (textStatus == 'success') {
+                    // $.notify(data.message, data.status)
+
+                    let _data = data.data
+
+                    //$("#audit-modal-body").html('<table class="table table-bordered"><thead><tr><th>PI</th><th>Item</th><th>PI UOM</th><th>PI Unit Price</th><th>PI Qty.</th><th>Order</th><th>Order Qty.</th><th>Unit Consumption</th><th>Costing Qty.</th><th>Costing Price</th><th>Costing UOM</th></tr></thead><tbody><tr><td>'+_data.pi_no+'</td><td>'+_data.item+'</td><td>'+_data.pi_uom+'</td><td>'+_data.pi_unit_price+'</td><td>'+_data.pi_qty+'</td><td>'+_data.order+'</td><td>'+_data.order_qty+'</td><td>'+_data.unit_consumption+'</td><td>'+_data.costing_qty+'</td><td>'+_data.costing_price+'</td><td>'+_data.costing_uom+'</td></tr></tbody><table>');
+
+                    $("#audit-modal-body").html('<table class="table table-bordered"><thead><tr><th>Item</th><th>Order</th><th>Order Qty.</th><th>Costing Consumption</th><th>Costing Price</th><th>Booking Qty.</th><th>Booking Consumption</th><th>Booking Price</th><th>UOM</th></tr></thead><tbody><tr><td>'+_data.item+'</td><td>'+_data.order+'</td><td>'+_data.order_qty+'</td><td>'+_data.unit_consumption+'</td><td>'+_data.costing_price+'</td><td>'+_data.booking_qty+'</td><td>'+_data.booking_consumption+'</td><td>'+_data.booking_unit_price+'</td><td>'+_data.costing_uom+'</td></tr></tbody><table>');
+
+                    
+                }
+            },
+            error: function( jqXHR, textStatus, errorThrown ) {
+                if (textStatus == 'error') {
+                    let errorResponse = jQuery.parseJSON(jqXHR.responseText)
+                    $.notify(errorResponse.message, errorResponse.status)
+                }
+            }
+        });
+    });
+
+    $(document).on('click', '.close-modal', function () {
+        let targetId = $(this).attr('data-target');
+
+        $(`#${targetId}`).modal('hide');
+    });
 </script>
 @endpush

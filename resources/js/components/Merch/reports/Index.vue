@@ -1094,6 +1094,7 @@ export default {
                 { key: "Order Consumption Monitoring", value: "order_consumption_monitoring" },
                 { key: "Order PO Details", value: "order_po_details" },
                 { key: "Production Report", value: "production" },
+                { key: "Planning Report", value: "planning_report" },
                 { key: "Shipment Schedule", value: "shipment_schedule" },
                 { key: "Shipment Plan", value: "shipment_plan" },
                 { key: "PCD Incorrect", value: "pcd_incorrect" },
@@ -1518,6 +1519,34 @@ export default {
                 }else{
                     $.notify(msg, "error");
                 }
+            }  else if (this.fields.report_type === "planning_report") {
+                let flag = true;
+                let msg = '';
+                if (this.fields.ex_factory_from == '') {
+                    flag = false;
+                    msg = 'from Date is required!';
+                } else if (this.fields.ex_factory_to == '') {
+                    flag = false;
+                    msg = 'To Date is required!';
+                } else if (
+                    Date.parse(this.fields.to_date) <
+                    Date.parse(this.fields.from_date)
+                ) {
+                    flag = false;
+                    msg = 'To date must be greater than or equal from date';
+                }
+                if(this.fields.order !== '' && this.fields.order !== null){
+                    flag = true;
+                }
+                if (flag == true) {
+                    this.reportShow = true;
+                    this.$router.push({
+                        name: "filterReport",
+                        params: { report_type: data },
+                    });
+                }else{
+                    $.notify(msg, "error");
+                }
             } else {
                 this.reportShow = true;
                 this.$router.push({
@@ -1877,41 +1906,130 @@ export default {
                     { sl: 4, name: "buyer" },
                     { sl: 5, name: "brand" },
                     { sl: 6, name: "product_type" },
+                    { sl: 7, name: "season" },
+                    { sl: 8, name: "pc_nine" },
+                    { sl: 9, name: "style" },
+                    { sl: 10, name: "order_no" },
+                    { sl: 11, name: "group_qty" },
+                    { sl: 12, name: "order_delivery_date" },
+                    { sl: 13, name: "po_no" },
+                    { sl: 14, name: "color_name" },
+                    { sl: 15, name: "planed_ex_factory" },
+                    { sl: 16, name: "hod_as_per_po" },
+                    { sl: 17, name: "orginal_ex_factory" },
+                    { sl: 18, name: "po_qty" },
+                    { sl: 19, name: "line_number" },
+                    { sl: 20, name: "cutting_start_date" },
+                    { sl: 21, name: "total_cutting" },
+                    { sl: 22, name: "cutting_balance" },
+                    { sl: 23, name: "cutting_percent" },
+                    { sl: 24, name: "cutting_wip" },
+                    { sl: 25, name: "input_date" },
+                    { sl: 26, name: "total_input_qty" },
+                    { sl: 27, name: "total_sewing" },
+                    { sl: 28, name: "sewing_balance" },
+                    { sl: 29, name: "sewing_wip" },
+                    { sl: 30, name: "total_wash_send" },
+                    { sl: 31, name: "total_wash_rev" },
+                    // { sl: 32, name: "wash" },
+                    { sl: 33, name: "wash_wip" },
+                    { sl: 34, name: "finishing_input" },
+                    { sl: 35, name: "total_finishing" },
+                    { sl: 36, name: "finishing_balance" },
+                    { sl: 37, name: "finishing_wip" },
+                    { sl: 38, name: "packing" },
+                    { sl: 39, name: "inspection_offer_date" },
+                    { sl: 40, name: "inspection_pass_date" },
+                    { sl: 41, name: "fm_finalized_date" },
+                    { sl: 42, name: "ship_qty" },
+                    { sl: 43, name: "ship_date" },
+                    { sl: 44, name: "delay_code" },
+                    { sl: 45, name: "countries" },
+                    { sl: 46, name: "lacl_approval_date" },
+                    { sl: 47, name: "planning_input_date" },
+                    { sl: 48, name: "planning_output_end_date" },
+                ];
+                this.availableColumn = [
+                    { sl: 1, name: "sales_contract_unit" },
+                    { sl: 2, name: "production_unit" },
+                    { sl: 3, name: "vendor_code" },
+                    { sl: 4, name: "buyer" },
+                    { sl: 5, name: "brand" },
+                    { sl: 6, name: "product_type" },
+                    { sl: 7, name: "season" },
+                    { sl: 8, name: "pc_nine" },
+                    { sl: 9, name: "style" },
+                    { sl: 10, name: "order_no" },
+                    { sl: 11, name: "group_qty" },
+                    { sl: 12, name: "order_delivery_date" },
+                    { sl: 13, name: "po_no" },
+                    { sl: 14, name: "color_name" },
+                    { sl: 15, name: "planed_ex_factory" },
+                    { sl: 16, name: "hod_as_per_po" },
+                    { sl: 17, name: "orginal_ex_factory" },
+                    { sl: 18, name: "po_qty" },
+                    { sl: 19, name: "line_number" },
+                    { sl: 20, name: "cutting_start_date" },
+                    { sl: 21, name: "total_cutting" },
+                    { sl: 22, name: "cutting_balance" },
+                    { sl: 23, name: "cutting_percent" },
+                    { sl: 24, name: "cutting_wip" },
+                    { sl: 25, name: "input_date" },
+                    { sl: 26, name: "total_input_qty" },
+                    { sl: 27, name: "total_sewing" },
+                    { sl: 28, name: "sewing_balance" },
+                    { sl: 29, name: "sewing_wip" },
+                    { sl: 30, name: "total_wash_send" },
+                    { sl: 31, name: "total_wash_rev" },
+                    // { sl: 32, name: "wash" },
+                    { sl: 33, name: "wash_wip" },
+                    { sl: 34, name: "finishing_input" },
+                    { sl: 35, name: "total_finishing" },
+                    { sl: 36, name: "finishing_balance" },
+                    { sl: 37, name: "finishing_wip" },
+                    { sl: 38, name: "packing" },
+                    { sl: 39, name: "inspection_offer_date" },
+                    { sl: 40, name: "inspection_pass_date" },
+                    { sl: 41, name: "fm_finalized_date" },
+                    { sl: 42, name: "ship_qty" },
+                    { sl: 43, name: "ship_date" },
+                    { sl: 44, name: "delay_code" },
+                    { sl: 45, name: "countries" },
+                    { sl: 46, name: "lacl_approval_date" },
+                    { sl: 47, name: "planning_input_date" },
+                    { sl: 48, name: "planning_output_end_date" },
+                ];
+            } else if (this.fields.report_type === "planning_report") {
+                this.styleSection = true;
+                this.orderSection = true;
+                this.unitCatFlag = true;
+                this.exFactoryDateSection = true;
+                this.styles = styles;
+                this.orders = orders;
+                this.fields.ex_factory_date = this.attributes.date;
+                this.fields.columns = [
+                    { sl: 1, name: "ex_factory_date" },
+                    { sl: 2, name: "buyer" },
+                    { sl: 3, name: "brand" },
+                    { sl: 4, name: "order_no" },
+                    { sl: 5, name: "order_qty" },
+                    { sl: 6, name: "style" },
                     { sl: 7, name: "pc_nine" },
-                    { sl: 8, name: "style" },
-                    { sl: 9, name: "order_no" },
-                    { sl: 10, name: "order_qty" },
-                    { sl: 11, name: "po_no" },
-                    { sl: 12, name: "color_name" },
-                    { sl: 13, name: "planed_ex_factory" },
-                    { sl: 14, name: "hod_as_per_po" },
-                    { sl: 15, name: "orginal_ex_factory" },
-                    { sl: 16, name: "po_qty" },
-                    { sl: 17, name: "line_number" },
-                    { sl: 18, name: "cutting_start_date" },
-                    { sl: 19, name: "total_cutting" },
-                    { sl: 20, name: "cutting_wip" },
-                    { sl: 21, name: "input_date" },
-                    { sl: 22, name: "total_input_qty" },
-                    { sl: 23, name: "total_sewing" },
-                    { sl: 24, name: "sewing_wip" },
-                    { sl: 25, name: "total_wash_send" },
-                    { sl: 26, name: "total_wash_rev" },
-                    { sl: 27, name: "wash" },
-                    { sl: 28, name: "wash_wip" },
-                    { sl: 29, name: "total_finishing" },
-                    { sl: 30, name: "finishing_wip" },
-                    { sl: 31, name: "packing" },
-                    { sl: 32, name: "inspection_offer_date" },
-                    { sl: 33, name: "inspection_pass_date" },
-                    { sl: 34, name: "fm_finalized_date" },
-                    { sl: 35, name: "ship_qty" },
-                    { sl: 36, name: "ship_date" },
-                    { sl: 37, name: "delay_code" },
-                    { sl: 38, name: "countries" },
-                    { sl: 39, name: "lacl_approval_date" },
-                    { sl: 40, name: "planning_input_date" },
-                    { sl: 41, name: "planning_output_end_date" },
+                    { sl: 8, name: "color_name" },
+                    // { sl: 9, name: "po_no" },
+                    // { sl: 10, name: "po_qty" },
+                ];
+                this.availableColumn = [
+                    { sl: 1, name: "ex_factory_date" },
+                    { sl: 2, name: "buyer" },
+                    { sl: 3, name: "brand" },
+                    { sl: 4, name: "order_no" },
+                    { sl: 5, name: "order_qty" },
+                    { sl: 6, name: "style" },
+                    { sl: 7, name: "pc_nine" },
+                    { sl: 8, name: "color_name" },
+                    // { sl: 9, name: "po_no" },
+                    // { sl: 10, name: "po_qty" },
                 ];
             } else if (this.fields.report_type === "pi_details") {
                 this.styleSection = true;
@@ -2081,6 +2199,11 @@ export default {
                 this.styles = styles;
                 this.orders = orders;
             } else if (this.fields.report_type === "raw_material_monitoring") {
+                this.styleSection = true;
+                this.orderSection = true;
+                this.styles = styles;
+                this.orders = orders;
+            } else if (this.fields.report_type === "planning_report") {
                 this.styleSection = true;
                 this.orderSection = true;
                 this.styles = styles;

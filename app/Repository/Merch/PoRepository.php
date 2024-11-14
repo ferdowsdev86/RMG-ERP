@@ -616,7 +616,7 @@ class PoRepository implements PoInterface
                 ->where('po_ex_fty', $po->po_gdd)
                 ->get();
 
-            foreach ($getPo as $key => $value) {
+            /*foreach ($getPo as $key => $value) {
                 $colorCode = trim(preg_replace('/([\t\n\r])/', '', $color[$value->clr_id]->clr_name??''));
                 $value->COLOR_CODE = $colorCode;
                 // $value->COLOR_CODE = $color[$value->COLOR_ID]->clr_name??'';
@@ -647,7 +647,7 @@ class PoRepository implements PoInterface
                     ->insert($value);
                 }
 
-            }
+            }*/
             return 'success';
         } catch (\Exception $e) {
             $poNo = $po->po_no??'';
@@ -749,7 +749,7 @@ class PoRepository implements PoInterface
             $body .= '</tbody></table>';
             $mail['body'] = $body;
 
-            $users = User::whereIn('email',['ali.zinnah@mbm.group', 'ferdows.alam@mbm.group', 'reyad@cuttingedgebd.com', 'sium@cuttingedgebd.com', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com', 'abu.sayid@aql-bd.com', 'ashiqur.rahman@mbm.group', 'zobayear@mbmdhaka.com', 'mamun.mia@cuttingedgebd.com', 'cutting.section@aql-bd.com', 'samiul.alim@mbmdhaka.com', 'cutting.section@cuttingedgebd.com', 'cutting@mbmdhaka.com'])->get();
+            $users = User::whereIn('email',['ferdows.alam@mbm.group', 'reyad@cuttingedgebd.com', 'sium@cuttingedgebd.com', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com', 'abu.sayid@aql-bd.com', 'ashiqur.rahman@mbm.group', 'zobayear@mbmdhaka.com', 'mamun.mia@cuttingedgebd.com', 'cutting.section@aql-bd.com', 'samiul.alim@mbmdhaka.com', 'cutting.section@cuttingedgebd.com', 'cutting@mbmdhaka.com'])->get();
             // dd($users);
             foreach ($users as $user) {
                 $user->notify(

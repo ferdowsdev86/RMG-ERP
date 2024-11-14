@@ -29,6 +29,7 @@ use App\Models\Commercial\CFImportBillMaster;
 use App\Models\Commercial\ImportBillCategoryType;
 use App\Models\Commercial\ImportBillCategory;
 use App\Models\Commercial\CFExportBillMaster;
+use App\Models\PmsModels\Suppliers;
 
 use App\Services\Finance\SupplierPaymentService;
 
@@ -59,6 +60,9 @@ class ServiceBillingAdjustmentController extends BaseController{
                 ->leftJoin('hr_unit as u','b.unit_id','u.hr_unit_id')
                 ->selectRaw("b.*,CONCAT(CONCAT(CONCAT(b.bank_name,' (',b.number),') [', u.hr_unit_short_name),']') as bank")
                 ->get();
+        $data['cash_ledgers'] = get_cash_ledgers();
+        $data['cheque_types'] = ['A/C Payee','Cash'];
+        $data['suppliers'] = Suppliers::where('status', 'Active')->has('relPayments')->selectRaw("id,CONCAT(name,' | ',code) as name")->get();
         return view('accounting.backend.pages.service-bill-adjustment.index', compact('data'));
     }
 
@@ -101,6 +105,11 @@ class ServiceBillingAdjustmentController extends BaseController{
         ->when(isset($request->unit_id) && !empty($request->unit_id),function($q) use ($request){
             $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
                 $u->where('unit_id',$request->unit_id);
+            });
+        })
+        ->when(isset($request->supplier_id) && !empty($request->supplier_id),function($q) use ($request){
+            $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
+                $u->where('supplier_id',$request->supplier_id);
             });
         })
         ->when(isset($request->department_id) && !empty($request->department_id),function($q) use ($request){
@@ -260,7 +269,7 @@ class ServiceBillingAdjustmentController extends BaseController{
             $approval = MrCommonApproval::with('process_details')->findOrFail($id);
             if($approval->status == 0)
             {
-                $billReceive = BillReceive::with(['truck_no','invoice','tr_bill_type','bill','subject','submitted_by'])->findOrFail($approval->subject_id);
+                $billReceive = BillReceive::with(['truck_no','invoice','tr_bill_type','bill','subject','author'])->findOrFail($approval->subject_id);
                 $approval->update([
                     'comment' => $request->comment ?? '',
                     'status' => in_array($request->status,[9,14]) || auth()->user()->canany(['Cost and Freight Bill Settlement','Bill Approval Settlement','TT RTGS Settlement','Courier Document Finance Settlement']) ? 1 : 2,
@@ -332,6 +341,7 @@ class ServiceBillingAdjustmentController extends BaseController{
                             $billReceive->cheque_amount = $request->cheque_amount ? $request->cheque_amount : 0;
                             $billReceive->receivable_amount = $request->receivable_amount > 0 ? $request->receivable_amount : 0;
                             $billReceive->total_iou_amount = $request->total_iou_amount > 0 ? $request->total_iou_amount : 0;
+                            $billReceive->total_paid = $billReceive->total_paid + $request->payable_amount + $request->cheque_amount + $request->receivable_amount + ($request->payment_method == 3 ? $billReceive->amount : 0);
                             $comment = 'Fiance Settlement Done';
                             $nextProcess = null;
                         }
@@ -441,7 +451,7 @@ class ServiceBillingAdjustmentController extends BaseController{
                             ]);    
                         }
 
-                        $journal = $this->billTrackingService->journal($billReceive,$approval);
+                        $journal = $this->billTrackingService->journal($billReceive, $approval, $request->cash_ledger, $request->cheque_type);
 
                         if($journal['status'] == false)
                         {

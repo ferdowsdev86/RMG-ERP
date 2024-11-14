@@ -1,23 +1,13 @@
 <template>
     <div>
-        <div class="breadcrumbs ace-save-state" id="breadcrumbs">
-            <ul class="breadcrumb align-center">
-                <li>
-                    <i class="ace-icon fa fa-home home-icon"></i>
-                    <a href="#">Store</a>
-                </li>
-                <li class="active">Direct Gate In</li>
-                <li class="top-nav-btn">
-                    <a href="javascript:void(0)" class="btn btn-sm btn-primary" title="Add New Daily Line Target Setup" @click="create">
-                        <i class="fa fa-plus"></i> Add New Direct Gate In
-                    </a>
-                </li>
-            </ul>
-        </div>
-        <v-spacer></v-spacer>
         <div class="row">
             <div class="col-sm-12 col-md-12">
                 <div class="panel panel-info">
+                    <div class="panel-heading" style="padding: 0; border: 0;">
+                        <a href="javascript:void(0)" class="btn btn-sm btn-primary top-right-btn" title="Add New Daily Line Target Setup" @click="create">
+                            <i class="fa fa-plus"></i> Add New Direct Gate In
+                        </a>
+                    </div>
                     <div class="panel-body">
                         <div class="row">
                             <div class="col-sm-12 col-md-10">
@@ -495,13 +485,13 @@ export default {
         };
     },
 
-    props: ["dbdata"],
+    // props: ["dbdata"],
 
     mounted() {
         this.getListData();
     },
     created() {
-        this.tableData = this.dbdata;
+        this.tableData = [];
     },
     watch: {
         "options.request.per_page": function () {

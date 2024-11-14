@@ -1,6 +1,13 @@
 <template>
     <div class="panel panel-info">
-        <div class="panel-body">
+        <div v-if="pageLoader">
+            <div class="panel-body">
+                <div class="pageload report-section-fixed">
+                    <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
+                </div>
+            </div>
+        </div>
+        <div v-else class="panel-body">
             <div class="row mb-1">
                 <div class="col-sm-12 col-md-12">
                     <div class="row">
@@ -314,19 +321,7 @@
                 </table>
             </template>
         </div>
-        <!-- <div class="panel-body">
-            <div class="iq-card iq-accordion-block accordion-active">
-                <div class="accordion-details">
-                    <div class="panel">
-                        <div class="panel-head"></div>
-                        
-                    </div>
-                </div>
-            </div>
-            
-            
-        </div>  -->
-
+        
         <FabricInspectionModal v-if="fabricInspectionModal" :item="fabricInspectionData" @hideModal="fabricInspectionModal = false" />
         <GroupFabricInspectionModal v-if="enableGrpShadeShrinkage" :data="grpShadeShrinkageData" :checked_rows="checkedRows" @hideModal="enableGrpShadeShrinkage = false"></GroupFabricInspectionModal>
     </div>
@@ -352,6 +347,8 @@ export default {
     },
     data() {
         return {
+            data: [],
+            pageLoader: false,
             fabricInspectionModal: false,
             fabricInspectionData: null,
             dataUrl: "/store_inventory/inspection/fabric-inspection-data",
@@ -380,6 +377,7 @@ export default {
                     isFilter: true,
                     orderable: true,
                     textAlign: 'center',
+                    width: '80px'
                 },
                 {
                     title: "Challan No",
@@ -402,7 +400,7 @@ export default {
                 {
                     title: "Color",
                     type: "text",
-                    key: "ref_clr_name",
+                    key: "color",
                     isVisible: true,
                     isFilter: true,
                     orderable: true,
@@ -516,7 +514,7 @@ export default {
         };
     },
 
-    props: ["data"],
+    // props: ["data"],
     // mounted() {
     //     // adding eventBus listener
     //     eventBus.$on('checked', (x) => {
@@ -534,12 +532,9 @@ export default {
     //     eventBus.$off('unchecked')
     // },
     created() {
-        this.tableData = this.data.tableData;
-
-        this.getData();
+        this.loadAttributes();
     },
     computed: {
-
         grpShadeShrinkage() {
             let index = this.columns.findIndex(c => c.key == 'checked'); 
             if (index != -1) {
@@ -550,7 +545,7 @@ export default {
         grpShadeShrinkageBtnTxt() {
             let index = this.columns.findIndex(c => c.key == 'checked'); 
             if (index != -1) {
-                return 'Back Group Shade Shirnkage';
+                return 'Back Group Shade Shrinkage';
             }
             return 'Group Shade Shrinkage';
         },
@@ -595,6 +590,23 @@ export default {
         },
     },
     methods: {
+        loadAttributes() {
+            this.pageLoader = true;
+            axios.get(`/store_inventory/inspection/fabric-inspection-attributes`)
+            .then((response) => {
+                if(response.data.type == 'success'){
+                    this.data = response.data.values;
+                    // this.tableData = this.data.tableData;
+                    this.getData();
+                    this.pageLoader = false;
+                }else{
+                    $.notify(response.data.message, response.data.type);
+                }
+            })
+            .catch((error) => {
+                console.log(error);
+            })
+        },
         printFunction(url) {
             window.open(url, "_blank", "height=600,width=800");
         },

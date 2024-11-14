@@ -12,12 +12,43 @@
         <li>
             <a href="{{ url('/') }}" class="iq-waves-effect"><i class="las la-home"></i><span>Dashboard</span></a>
         </li>
+        @if(isset(request()->query()['referrer']) && request()->query()['referrer'] == 'FCL')
+        @php
+            try {
+                $response = Http::get('https://needleapi.fcltdbd.com/api/fcl-menus/');
+                $other_menus = $response->json();
+            } catch (\Exception $e) {
+                $other_menus = [];
+            }
+        @endphp
+        @if(count($other_menus) > 0)
+        @foreach($other_menus as $otherMenu)
+        @php
+            $checkSegment = $otherMenu['url'];
+            $otherMenu['url'] = $otherMenu['url'];
+            if(strpos($checkSegment, 'erp.mbm.group') == false){
+                $otherMenu['url'] = $otherMenu['url'].'?referrer=ERP&associateID='.auth()->user()->associate_id.'&name='.auth()->user()->name.'&photo='.url('/').auth()->user()->employee->as_pic;
+            }else{
+                $otherMenu['url'] = str_replace('https://erp.mbm.group', url('/'), $otherMenu['url']);
+            }
+        @endphp
+        <li class="@if($checkSegment == request()->fullUrl()) active @endif">
+            @if($checkSegment == request()->fullUrl())
+            <a class="iq-waves-effect"><i class="{{ $otherMenu['icon'] }}"></i><span>{{ $otherMenu['title'] }}</span></a>
+            @else
+            <a href="{{ $otherMenu['url'] }}" class="iq-waves-effect"><i class="{{ $otherMenu['icon'] }}"></i><span>{{ $otherMenu['title'] }}</span></a>
+            @endif
+        </li>
+        @endforeach
+        @endif
+        @else
         @if(auth()->user() != null)
         @if(auth()->user()->canany(['Manage Dashboard','Load Vs Capacity','Capacity Utilization','Style Details','Production Status','Order Details','Order & Po Details']) || $user->hasRole('Super Admin'))
             <li class="{{ $segment2 == ''?'active':'' }}">
                 <a href="{{ url('/merchandising') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Merchandising Dashboard</span></a>
             </li>
         @endif
+
         @if(auth()->user()->canany(['Manage Search Report']) || $user->hasRole('Super Admin'))
             <li class="@if($segment2 == 'reports' && $segment3=='builder') active @endif">
              <a href="{{ url('merch/reports/builder')}}" class="iq-waves-effect"><i class="las la-search"></i><span>Search</span></a>
@@ -362,8 +393,22 @@
         {{-- @endif --}}
 
         @if(auth()->user()->canany(['Sub Contract']) || $user->hasRole('Super Admin'))
-        <li class="{{ $segment2 == 'sub-contract'?'active':'' }}">
-            <a href="{{url('merch/sub-contract')}}" class="iq-waves-effect"><i class="las la-share-square"></i><span>Sub Contract</span></a>
+        <li class="@if($segment2 == 'sub-contract') active @endif">
+            <a href="#sub-contract" class="iq-waves-effect collapsed" data-toggle="collapse"
+                aria-expanded="false"><i class="las la-address-book"></i><span>Sub Contract</span><i
+                    class="las la-angle-right iq-arrow-right"></i></a>
+            <ul id="sub-contract" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                <li class="{{ $segment2 == 'sub-contract' ? 'active' : '' }}">
+                    <a href="{{url('merch/sub-contract')}}" class="iq-waves-effect">
+                        <i class="las la-share-square"></i><span>Sub Contract List</span>
+                    </a>
+                </li>
+                <li class="{{ $segment3 == 'invoices' ? 'active' : '' }}">
+                    <a href="{{url('merch/sub-contract/invoices')}}" class="iq-waves-effect">
+                        <i class="las la-share-square"></i><span>Invoice List</span>
+                    </a>
+                </li>
+            </ul>
         </li>
         @endif
         @if(auth()->user()->canany(['Sample Shipment']) || $user->hasRole('Super Admin'))
@@ -554,6 +599,12 @@
                         </li>
                     @endif
 
+                    @if(auth()->user()->canany(['Item Manage', 'Item List', 'Color Manage', 'Color List']) || $user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'setup' && $segment3=='item') active @endif">
+                            <a href="{{ url('merch/setup/colors') }}"><i class="las la-folder-plus"></i>Materials Color</a>
+                        </li>
+                    @endif
+
                     @if(auth()->user()->canany(['Article Manage', 'Article List']) || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'setup' && $segment3=='article') active @endif">
                             <a href="{{ url('merch/setup/article') }}"><i class="las la-folder-plus"></i> Article </a>
@@ -710,6 +761,7 @@
                 @csrf
             </form>
         </li>
+        @endif
         @endif
     </ul>
 </nav>

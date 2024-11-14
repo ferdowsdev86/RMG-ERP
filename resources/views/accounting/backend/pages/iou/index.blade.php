@@ -121,13 +121,17 @@
         </div>
 
         <div class="page-content">
-            <div class="panel panel-info">
+            <div class="panel panel-info" style="position: relative">
+                <a href="javascript:" class="btn btn-sm btn-primary cash-adjustment" style="position: absolute; top: 15px; width: 100px; left: 0; right: 0; margin: auto; display: none; z-index: 999">Cash Adjust</a>
                 <div class="panel-body table-responsive">
                     <table id="dataTable" class="table table-bordered table-sm dtable custom-tbl" style="width:100%;">
                         <thead>
                             <tr>
                                 <th class="bg-primary text-white text-center">SL.</th>
                                 <th class="bg-primary text-white text-center">Unit</th>
+                                <th class="bg-primary text-white text-center">
+                                    <!-- <input type="checkbox" class="all-iou-select"> -->
+                                </th>
                                 <th class="bg-primary text-white text-center">IOU No</th>
                                 <th class="bg-primary text-white text-center">Request/Paid/Payable</th>
                                 <th class="bg-primary text-white text-center">Adjustment/Due</th>
@@ -305,7 +309,6 @@
                                         @endif
                                     </select>
                                 </div>
-
                                 <label for="unit_id">Unit</label>
                             </div>
                         </div>
@@ -324,7 +327,6 @@
                                         @endif
                                     </select>
                                 </div>
-
                                 <label for="department_id">Department</label>
                             </div>
                         </div>
@@ -336,9 +338,9 @@
                                         <option value="">Select Please</option>
                                     </select>
                                 </div>
-
                                 <label for="user_id">Employee</label>
                             </div>
+                            <label><input type="checkbox" name="cash_refund" id="cash_refund"> Cash Refund</label>
                         </div>
                         <div class="col-md-12">
                             <div class="form-group has-float-label">
@@ -376,7 +378,6 @@
                                         @endif
                                     </select>
                                 </div>
-
                                 <label for="paidby">Paid By</label>
                             </div>
                         </div>
@@ -415,6 +416,27 @@
     </div>
 </div>
 <!-- END :: Modal -->
+
+<div class="modal fade" id="IOUCashAdjModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">        
+        <form action="{{ url('accounting/iou-cash-adjustment') }}" method="post" id="iou_cash_adjustment_form">@csrf
+            <div class="modal-header">
+                <h5 class="modal-title">IOU Cash Adjustment</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+            </div>
+            <div class="modal-footer">
+                <div class="form-error"></div>
+                <button type="submit" class="btn btn-primary submit-btn">Submit</button>
+            </div>
+        </form>
+    </div>
+  </div>
+</div>
 @endsection
 
 @section('page-script')
@@ -454,10 +476,12 @@
                     data.user_id = $("#form-filter #user_id").val();
                     data.unit_id = $("#form-filter #unit_id").val();
                     data.department_id = $("#form-filter #department_id").val();
+                    data.cash_refund = $("#form-filter #cash_refund").is(":checked") ? 'on' : 'off';
                     data._token = "{{csrf_token()}}";
                 }
             },
-            "columnDefs": [{
+            "columnDefs": [
+                {
                     "targets": [12],
                     "orderable": false,
                     "className": "text-center"
@@ -469,8 +493,7 @@
                 {
                     "targets": [3,4],
                     "className": "text-right"
-                },
-
+                }
             ],
             "dom": "<'row'<'col-sm-12 col-md-6'l><'col-sm-12 col-md-6' <'float-right'B>>>" +
                 "<'row'<'col-sm-12'tr>>" +
@@ -824,5 +847,119 @@
 
         print.render(document.getElementById("printId"));
     }
+
+    $(document).on("click", ".remove-iou-from-list", function(){
+        var iou_id = $(this).parent('td').find('.iou_adjust_id').val();
+        $(".iou-adjust-"+iou_id).prop("checked", false);
+        $(this).parents("tr").remove();
+        adjustableIOUAmountCalc();
+    });
+
+    $(document).on("click", ".cash-adjustment", function(){
+        var cont = "<tr class='text-center'><th>Sl</th><th>IOU Number</th><th>Amount</th><th></th></tr>";        
+        $(".single-iou-select:checked").each(function(i){            
+            cont += "<tr><td class='text-center'>"+(i+1)+"</td><td class='iou-code'>"+ $(this).data('code') +"</td><td class='text-right'>"+ $(this).data('price') +"</td><td class='text-center'><i class='fa fa-times-circle fa-2x text-red remove-iou-from-list'></i><input type='hidden' value='"+$(this).data('id')+"' class='iou_adjust_id' name='iou_adjust_id[]'><input type='hidden' value='"+$(this).data('price')+"' name='iou_adjust_amount[]' class='iou_adjust_price'></td></tr>";
+        });
+
+        cont += "<tr><th class='text-right' colspan='2'>Total</th><th class='iou_total_adjustable text-right'>0</th><th></th></tr>";
+        cont = "<table class='table table-bordered'>"+cont+"</table>";
+        
+        $("#IOUCashAdjModal").modal("show");
+        $("#IOUCashAdjModal .modal-body").html(cont);
+        
+        setTimeout(function(){
+            adjustableIOUAmountCalc();
+        }, 500);        
+    });
+
+    function adjustableIOUAmountCalc(){
+        var adjust_amount = 0;
+        $(".iou_adjust_price").each(function(){
+            adjust_amount += parseFloat($(this).val());
+        });
+        $(".iou_total_adjustable").html(adjust_amount);
+    }
+
+    $(document).on("click", ".single-iou-select", function(){
+        var tsLng = $(".single-iou-select").length;
+        var ckLng = $(".single-iou-select:checked").length;
+        if(ckLng > 0){
+            $(".cash-adjustment").show();
+        } else {
+            $(".cash-adjustment").hide();
+        }
+
+        if(tsLng == ckLng){
+            $(".all-iou-select").prop("checked", true);
+        } else {
+            $(".all-iou-select").prop("checked", false);
+        }
+    });
+
+    $(document).on("click", ".all-iou-select", function(){
+        if($(this).is(":checked")){
+            $(".single-iou-select").prop("checked", true);
+        } else {
+            $(".single-iou-select").prop("checked", false);
+        }
+
+        adjustableIOUAmountCalc();
+    });
+
+    $("#iou_cash_adjustment_form").on("submit", function(e){
+        e.preventDefault();
+        var ts = $(this);
+        var myform = document.getElementById(ts.attr("id"));
+        var formData = new FormData(myform);
+        var btn_txt = ts.find(".submit-btn").text();
+        $.ajax({
+            url: ts.attr("action"),
+            method: "post",
+            data: formData,
+            cache: false,
+            processData: false,
+            contentType: false,
+            beforeSend: function(){
+                ts.find(".submit-btn").prop("disabled", true).html("<i class='fa fa-spin fa-spinner'></i>");
+            },
+            success: function (rsp) {
+                console.log(rsp);
+                if(rsp.status == 'success'){
+                    $(".form-error").html("<div class='alert alert-success align-items-center'><i class='fa fa-check'></i> "+ rsp.message +"</div>");
+                    ts.find(".submit-btn").prop("disabled", true).html("<i class='fa fa-check'></i>");
+                    table.ajax.reload();
+
+                    $("#IOUCashAdjModal").modal("hide");
+                    $("#IOUCashAdjModal form").trigger("reset");
+                    $(".cash-adjustment").hide();
+                    setTimeout(function(){
+                        $(".form-error").html('');
+                        ts.find(".submit-btn").prop("disabled", false).html(btn_txt);
+                    }, 1000);
+                } else {
+                    $(".form-error").html("<div class='alert alert-danger align-items-center'><i class='fa fa-warning'></i> "+ rsp.message +"</div>");
+                    ts.find(".submit-btn").prop("disabled", false).html(btn_txt);
+                }
+            },
+            error: function(err, sts, txt){
+                console.log(err);
+                var exception = err.responseJSON.exception;
+                var page_not_found = err.status;
+                var msg = page_not_found == 404 ? 'Not found' : err.responseJSON.message +"<br>File: "+err.responseJSON.file+"<br>Line no: "+err.responseJSON.line;
+                var errCont = "";
+                var rspTxt = $.parseJSON(err.responseText);
+                rspTxt = rspTxt.errors;
+                if(rspTxt){
+                    $.each(rspTxt, function (key, val) {
+                        var key = Object.keys(val)[0];
+                        errCont += val[key]+"<br>";
+                    });
+                }
+                msg = errCont ? errCont : msg;
+                $(".form-error").html("<div class='alert alert-danger align-items-center'><i class='fa fa-warning'></i> "+ msg +"</div>");
+                ts.find(".submit-btn").prop("disabled", false).html(btn_txt);
+            }
+        });
+    });
 </script>
 @endsection

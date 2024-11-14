@@ -47,7 +47,7 @@ class VatTaxPaymentController extends Controller
             })->values();
             $data['cost_centers'] = unitWiseCostCenters(0,'no');
             $data['units'] = DB::table('hr_unit')->select('hr_unit_short_name','hr_unit_id')->get();
-
+            $data['cash_ledgers'] = get_cash_ledgers();
             return view('accounting.backend.pages.vat-tax.index', compact('data'));
         }else{
             return $this->backWithError('Don\'t have permission to access this page!');
@@ -224,6 +224,7 @@ class VatTaxPaymentController extends Controller
 
     public function store(Request $request)
     {
+        //dd($request->all());
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
@@ -247,7 +248,7 @@ class VatTaxPaymentController extends Controller
             $accountDefaultSettings = accountDefaultSettings();
             $debit_account = $request->type == 1 ? $accountDefaultSettings['vat_payable'] : $accountDefaultSettings['tax_payable'];
             if($request->payment_type == 1){
-                $credit_account = $accountDefaultSettings['cash_in_hand_account'];
+                $credit_account = $request->cash_ledger; //$accountDefaultSettings['cash_in_hand_account'];
             }else{
                 $bankAccount = BankAccount::find($request->bank_account_id);
                 $credit_account = $bankAccount->chart_of_account_id ? $bankAccount->chart_of_account_id : $accountDefaultSettings['bank_account'];
@@ -295,7 +296,10 @@ class VatTaxPaymentController extends Controller
                     $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
                                 ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
                                 ->where('cb.bank_account_id',$request->bank_account_id)
-                                ->whereNull('cbp.entry_id')
+                                ->where(function($q){
+                                    $q->whereNull('cbp.entry_id')
+                                    ->where('cbp.is_damaged','<>',1);
+                                })
                                 ->where('cb.status',1)
                                 ->select('cbp.id')
                                 ->orderBy('cbp.id','asc')

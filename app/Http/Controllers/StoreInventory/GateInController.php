@@ -44,7 +44,8 @@ class GateInController extends Controller
      */
     public function index()
     {
-        return view('store_inventory/gate_in');
+        // return view('store_inventory/gate_in');
+        return view('store_inventory.index');
     }
 
     public function listData(Request $request)
@@ -74,6 +75,18 @@ class GateInController extends Controller
                 'boe.control_bank_sub_date',
                 's.sup_name'
             )
+            ->when($request->has('lc_no'), function ($q) use ($request) {
+                $q->where('b.lc_number', 'like', '%'.$request->lc_no.'%');
+            })
+            ->when($request->has('inv_no'), function ($q) use ($request) {
+                $q->where('a.inv_no', 'like', '%'.$request->inv_no.'%');
+            })
+            ->when($request->has('package'), function ($q) use ($request) {
+                $q->where('a.package', $request->package);
+            })
+            ->when($request->has('bill_no'), function ($q) use ($request) {
+                $q->where('a.transp_doc_no1', 'like', '%'.$request->bill_no.'%');
+            })
             //            ->orderByDesc('a.id')
             ->when($request->filled('search'), function ($q) use ($request) {
                 $q->where(function ($q) use ($request) {
@@ -649,11 +662,12 @@ class GateInController extends Controller
                                 if($color)
                                 {
                                     $color_pi_clr = $color->order_color ? json_decode($color->order_color) : [];
+
                                     $importOrderData = DB::table('mbmcomm.import_child_pi as icp')
                                         ->join('mbmcomm.import_child as ic', 'icp.import_child_id', 'ic.id')
                                         ->join('mr_order_entry as o', 'icp.order_id', 'o.order_id')
                                         ->where('ic.import_id', $id)
-                                        ->selectRaw("icp.order_id,icp.clr_id,o.order_delivery_date,ic.cm_pi_master_id as pi_id,SUM(icp.qty) as import_qty,
+                                        ->selectRaw("icp.order_id,icp.clr_id,o.order_delivery_date,ic.cm_pi_master_id as pi_id,SUM(icp.pi_qty) as pi_qty,SUM(icp.qty) as import_qty,
                                         CONCAT_WS('_',ic.cm_pi_master_id,icp.order_id,icp.clr_id) as order_color")
                                         ->groupBy('ic.cm_pi_master_id','icp.order_id','icp.clr_id')
                                         ->orderBy('o.order_delivery_date','asc')
@@ -669,7 +683,7 @@ class GateInController extends Controller
 
                                     $orderData = collect($importOrderData)->map(function($q) use ($order_store_received){
                                         $q->received_qty = isset($order_store_received[$q->order_color]) ? $order_store_received[$q->order_color]->received_qty : 0;
-                                        $q->remaining_qty = $q->import_qty - $q->received_qty;
+                                        $q->remaining_qty = $q->import_qty;
                                         return collect($q)->all();
                                     })->where('remaining_qty','>',0)
                                     ->whereIn('clr_id',collect($color_pi_clr)->pluck('clr_id')->unique()->all())

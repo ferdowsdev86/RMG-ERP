@@ -1113,6 +1113,18 @@ class OrderController extends Controller
 
         $perPage = $request->input('per_page', 20);
         $results = $perPage === 'All' ? $query->get() : $query->paginate($perPage);
+        $ordIds = collect($results->items())->pluck('order_id')->toArray();
+        $getMasterOrd = DB::table('mr_order_ref_liability as r')
+            ->leftJoin('mr_order_entry as o', 'r.master_order_id', 'o.order_id')
+            ->whereIn('r.order_id', $ordIds)
+            ->where('r.qty', '>', 0)
+            ->pluck('o.order_code', 'r.order_id');
+        
+        $results->getCollection()->transform(function ($q) use ($getMasterOrd) {
+            $q->master_flag = isset($getMasterOrd[$q->order_id])?1:0;
+            $q->master_order = $getMasterOrd[$q->order_id] ?? '';
+            return $q;
+        });
         return new QueryBuilderBaseDataTableCollection($results);
     }
 
@@ -2757,6 +2769,7 @@ class OrderController extends Controller
             $getOrder = DB::table('mr_order_entry')
                 ->select('order_id as ERP_ID', 'mr_style_stl_id as stl_id', 'order_delivery_date as GDD', 'order_qty as QTY', 'order_code as MBM_ORDER', 'order_month as MON', 'order_year as YR', 'unit_id as COMPANY', 'prod_unit as COMPANY_PROD', 'pcd as PCD', 'res_id as RES_ID')
                 ->where('order_year', '>', 2022)
+                ->whereIn('order_type', [1,3,5])
                 ->get();
 
             $getOrcOrder = $oracleDB
@@ -2912,8 +2925,8 @@ class OrderController extends Controller
 
     public function modifyUpdate(Request $request)
     {
-        // dd($request->all());
         $data['type'] = 'error';
+        // dd($request->all());
         DB::beginTransaction();
         try {
             // master order update
@@ -2925,9 +2938,22 @@ class OrderController extends Controller
             }
             // master po assign
             if(isset($request->order_info['po_ids']) && count($request->order_info['po_ids']) > 0){
+                // PO Ex-Factory is PCD Variant
+                // $poExFty = PurchaseOrder::whereIn('po_id', $request->order_info['po_ids'])->min('po_ex_fty');
+                $minExFacPo = PurchaseOrder::whereIn('po_id', $request->order_info['po_ids'])
+                    ->orderBy('po_ex_fty', 'asc')
+                    ->select('po_ex_fty', 'po_no')
+                    ->first();
+                $poExFty = $minExFacPo->po_ex_fty;
+                $poPcdSet = date('Y-m-d', strtotime('+21 days', strtotime($request->order_info['pcd'])));
+                if($poPcdSet > $poExFty){
+                    $data['message'] = "PO No - ".$minExFacPo->po_no.", PO Ex-factory date(".$poExFty."), Order No -".$request->order_info['order_code'].", Order PCD date (".$request->order_info['pcd']."), PCD should be at least 21 days(".$poPcdSet.") as per PO ex factory ";
+                    return $data; 
+                }
                 PurchaseOrder::whereIn('po_id', $request->order_info['po_ids'])
                     ->update(['mr_order_entry_order_id' => $request->order_info['order_id']]);
             }
+            
             // check remainingLiability
             if(isset($request->remaining_flag) && $request->remaining_flag){
                 $remaing_info = [];
@@ -2977,6 +3003,16 @@ class OrderController extends Controller
                         }
                         // child po assign
                         if(isset($bucket['po_ids']) && count($bucket['po_ids']) > 0){
+                            $minExFacPo = PurchaseOrder::whereIn('po_id', $bucket['po_ids'])
+                                ->orderBy('po_ex_fty', 'asc')
+                                ->select('po_ex_fty', 'po_no')
+                                ->first();
+                            $poExFty = $minExFacPo->po_ex_fty;
+                            $poPcdSet = date('Y-m-d', strtotime('+21 days', strtotime($childOrder['pcd'])));
+                            if($poPcdSet > $poExFty){
+                                $data['message'] = "PO No - ".$minExFacPo->po_no.", PO Ex-factory date(".$poExFty."), Order No - ".$childOrder['order_code'].", Order PCD date (".$childOrder['pcd']."), PCD should be at least 21 days(".$poPcdSet.") as per PO ex factory ";
+                                return $data; 
+                            }
                             PurchaseOrder::whereIn('po_id', $bucket['po_ids'])
                                 ->update(['mr_order_entry_order_id' => $ordId]);
                         }
@@ -3043,6 +3079,11 @@ class OrderController extends Controller
             // update order
             if ($ordId->order_qty != $order['order_qty']) {
                 $order_qty_changed = true;
+            }
+            // check pcd
+            if(date('Y-m-d', strtotime($ordId->created_at)) > date('Y-m-d', strtotime($order["pcd"]))){
+                $result["message"] = "Order created date ".date('Y-m-d', strtotime($ordId->created_at)).' can not be greater then PCD '.date('Y-m-d', strtotime($order["pcd"]));
+                return $result;
             }
             $unitChangeStatus = ($order['previous_prod_unit'] != $order['prod_unit'])?1:0;
             $old_qty = $ordId->order_qty;
@@ -3257,6 +3298,11 @@ class OrderController extends Controller
             $data['message'] = 'This style season not found';
             return $data;
         }
+
+        if(isset($input['pcd']) && date('Y-m-d') > $input['pcd']){
+            $data['message'] = 'PCD should be greater than today date';
+            return $data;
+        }
         
         try {
             $ordYearMonth = explode("-", $input["yr_mon"]);
@@ -3286,10 +3332,10 @@ class OrderController extends Controller
             }
 
             // dd($checkOrder);
-            if ($checkOrder == true) {
-                $data["message"] = "Order Already Exists";
-                return $data;
-            }
+            // if ($checkOrder == true) {
+            //     $data["message"] = "Order Already Exists";
+            //     return $data;
+            // }
             $style = Style::find($input["mr_style_stl_id"]);
             $input["mr_team_id"] = $style->mr_team_id ?? null;
             $input['order_type'] = (isset($input['order_type']) && $input['order_type'] != null)?$input['order_type']:1;
@@ -3351,7 +3397,6 @@ class OrderController extends Controller
             unset($ordOtherCosting["id"]);
             OrderBomOtherCosting::insert($ordOtherCosting);
             
-
             // order oracle store
             if(config('app.env') != 'local' && (float)$style->stl_smv > 0){
                 $this->orderOrcStore($input["mr_style_stl_id"], $orderId);
@@ -3363,6 +3408,7 @@ class OrderController extends Controller
             $data['stl_id'] = $input["mr_style_stl_id"];
             $data['order_id'] = $orderId;
             $data['order_code'] = $order->order_code;
+            $data['pcd'] = $order->pcd;
         } catch (\Exception $e) {
             $bug = $e->getMessage();
             $data["message"] = $bug;

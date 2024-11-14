@@ -2228,7 +2228,7 @@ class OrderBookingController extends Controller
                                 $cs->clr_id = $cns[0]->clr_id;
                                 $cs->remarks = $cns[0]->remarks;
                                 $cs->additional_color = $cns[0]->additional_color;
-                                if($booking_buyer_id == 68 && empty($cs->additional_color))
+                                if($booking_buyer_id == 68 && empty($cs->additional_color) && $bd->mr_material_category_mcat_id == 1)
                                 {
                                     $clr_addt_name_missing = true;
                                     $clr_addt_name_missing_order[] = $bd->order_code;

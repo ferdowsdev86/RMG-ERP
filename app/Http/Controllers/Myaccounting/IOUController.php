@@ -127,12 +127,16 @@ class IOUController extends BaseController
     public function dataTable(Request $request)
     {
         if($request->ajax()){
+            //dd($request->all());
             $departments = department_by_id();
             if (!empty($request->iou_no)) {
                 $this->model->setIOUCode($request->iou_no);
             }
             if (!empty($request->unit_id)) {
                 $this->model->setUnitID($request->unit_id);
+            }
+            if (!empty($request->cash_refund)) {
+                $this->model->setCashRefund($request->cash_refund);
             }
             if (!empty($request->department_id)) {
                 $this->model->setDepartmentID($request->department_id);
@@ -172,10 +176,13 @@ class IOUController extends BaseController
                     $action .= ' <a class="dropdown-item btn btn-sm cancel_item" href="javascript:void(0);" data-id="'.$value->id.'" data-code="'.$value->iou_code.'"><i class="fa fa-money text-success mr-2"></i> Cash Refund</a>';
                 }
 
+                $due = $value->paid_status > 0 && $value->aj_status == 1 ? $value->total_amount - $value->total_rcvd_amount : 0;
+
                 $no++;
                 $row = [];
                 $row[] = $no;
                 $row[] = $value->hr_unit_short_name;
+                $row[] = $due > 0 && isset($request->cash_refund) && $request->cash_refund == 'on' ? "<input type='checkbox' class='single-iou-select iou-adjust-".$value->id."' data-price='".$due."' data-code='".$value->iou_code."' data-id='".$value->id."'>" : "";
                 $row[] = '<a class="view_item font-weight-bold" href="javascript:void(0);" data-code="'.$value->iou_code.'" data-id="'.$value->id.'">'.$value->iou_code.'</a>';
                 $row[] = "<table class='table table-borderless table-sm w-100 m-0'>
                 <tr><td class='text-left p-0' width='30%'><b>Request</b></td><td width='5%'><b>:</b></td><td width='65%' class='text-right p-0'>".(number_format($value->total_amount,2,'.',','))."</td></tr>
@@ -232,7 +239,8 @@ class IOUController extends BaseController
                 'iou_data' => $iou_data,
                 'advanceCategories' => AdvanceCategory::all(),
                 'receving_coa' => ChartOfAccount::where('code',1020608)->selectRaw("id,name,code")->first(),
-                'payment_type' => self::payment_types
+                'payment_type' => self::payment_types,
+                'cash_ledgers' => get_cash_ledgers()
             ];
 
             return view('accounting.backend.pages.iou.create', $data);
@@ -267,8 +275,9 @@ class IOUController extends BaseController
                 }
 
                 $paid_status = $paid_amount >= $iou_data->total_amount ? 2 : 1;
+                $request['cr_coa_id'] = $request->cash_ledger;
                 $iou_data->update(collect($request->all())
-                ->except(['update_id','total_amount','payable_amount','due_amount','paid_amount'])->merge(['paid_by'=>auth()->user()->id,'paid_date'=>date('Y-m-d H:i:s'),'paid_amount'=>$paid_amount,'paid_status'=>$paid_status])->all());
+                ->except(['update_id','total_amount','payable_amount','due_amount','paid_amount', 'cash_ledger'])->merge(['paid_by'=>auth()->user()->id,'paid_date'=>date('Y-m-d H:i:s'),'paid_amount'=>$paid_amount,'paid_status'=>$paid_status])->all());
                 $iou = IOU::with(['employee','po','fiscalYear','cost_center','currency','debit_coa','credit_coa'])->findOrFail($request->update_id);
                 PurchaseOrder::whereIn('id',collect($iou->po)->pluck('id')->all())->update([
                     'cash_status' => "approved",
@@ -307,6 +316,8 @@ class IOUController extends BaseController
                     'type' => 'iou',
                     'source' => $iou->id
                 ]);
+                //dd($item_data);
+
                 $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'IOU', $item_data,$exchangeRateId, 0, 0, 0, $iou->cost_center_id, $json_data);
                 if($journal['success'] == true){
                     $bank_account = BankAccount::where('chart_of_account_id',$iou->cr_coa_id)->first();
@@ -337,6 +348,106 @@ class IOUController extends BaseController
             }else{
                 $data['message'] = 'IOU Data Payment Fully Done';
             }
+            //dd('ok');
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function iou_cash_adjustment(Request $e){
+        //dd($e->all());
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            $iou_cash_adjustments = $e->iou_adjust_id;
+            $iou_codes = '';
+            $iou_adj_amounts = 0;
+            $cost_center = "";
+            $cr_account = $dr_account = "";
+            $employee_info = "";
+            $emp_id = "";
+            for($i = 0; $i < count($iou_cash_adjustments); $i++){
+                $iou_data = IOU::findOrFail($iou_cash_adjustments[$i]);
+                $amount = $e->iou_adjust_amount[$i] + $iou_data->total_rcvd_amount;
+
+                if($iou_data && in_array($iou_data->paid_status,[1,2]) && $iou_data->aj_status == 1){
+                    $iou_codes .= $iou_data->iou_code.', ';
+                    $iou_adj_amounts += $e->iou_adjust_amount[$i];
+                    $cost_center = $iou_data->cost_center_id;
+                    $cr_account = $iou_data->cr_coa_id;
+                    $dr_account = $iou_data->dr_coa_id;
+                    $employee_info = $iou_data->employee;
+                    $emp_id = $iou_data->employee_id;
+                    
+                    $iou_data->update([
+                        'total_rcvd_amount' => $amount,
+                        'aj_status' => 2
+                    ]);
+                }    
+            }
+
+            $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
+            $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
+            $json_data = (object)[
+                'source_point' => 'IOU CASH REFUNDED',
+                'show_json_data' => 1,
+                'details' => [
+                    ['key'=> 'IOU NO.','value'=> rtrim($iou_codes, ', ')],
+                    ['key'=> 'EMPLOYEE','value'=> $employee_info->name.' ['.$employee_info->associate_id.']'],
+                    ['key'=> 'AMOUNT','value'=> $iou_adj_amounts],
+                    ['key'=> 'DATE','value'=> date('d-M-Y')],
+                ],
+                'subject_id' => '',
+                'subject_type' => 'iou_cash_refunded'
+            ];
+
+            $item_data = [];
+            array_push($item_data, [
+                'cost_centre_id' => $cost_center,
+                'chart_of_account_id' => $dr_account,
+                'debit' => $iou_adj_amounts,
+                'credit' => 0,
+                'narration' => "IOU :: ".rtrim($iou_codes, ', ')." cash debit ",
+                'type' => 'iou_cash_refunded',
+                'source' => ''
+            ]);
+            array_push($item_data, [
+                'cost_centre_id' => $cost_center,
+                'chart_of_account_id' => $cr_account,
+                'debit' => 0,
+                'credit' => $iou_adj_amounts,
+                'narration' => "IOU :: ".rtrim($iou_codes, ', ')." employee advance credit ". $employee_info->name.' ['.$employee_info->associate_id.']',
+                'type' => 'iou_cash_refunded',
+                'source' => '',
+            ]);
+
+            $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'IOU CASH REFUNDED', $item_data,$exchangeRateId, 0, 0, 0,$cost_center, $json_data);
+            if($journal['success'] == true){
+                EmployeeLedger::create([
+                    'employee_id' => $emp_id,
+                    'date' => date('Y-m-d'),
+                    'debit' => 0,
+                    'credit' => $iou_adj_amounts,
+                    'payment_type' => 'cash',
+                    'payment_details' => 'IOU Cash Refunded',
+                    'notes' => "IOU :: ".rtrim($iou_codes, ', ')." cash refunded",
+                    'bank_account_id' => 0,
+                    'exchange_rate_id' => $exchangeRateId,
+                    'subject_type' => 'App\Models\PmsModels\IOU',
+                    'subject_id'   => '',
+                    'entry_id' => $journal['entry']->id
+                ]);
+                $data['status'] = 'success';
+                $data['message'] = 'Data has been saved';
+            }else{
+                DB::rollback();
+                $data['message'] = 'Failed to create journal';
+                return response()->json($data);
+            }
+            
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();

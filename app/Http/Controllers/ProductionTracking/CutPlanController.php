@@ -21,6 +21,8 @@ use App\Models\ProductionTracking\CutPlanMarkerStatement;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\Merch\OrderColorConsumption;
 use App\Models\ProductionTracking\CutPlanMarkerStatementSize;
+use App\Models\ProductionTracking\Laysheet;
+use App\Models\ProductionTracking\LaysheetRoll;
 use App\Models\ProductionTracking\CutPlanOrderColorAchieveConumption;
 use App\Models\StoreInventory\StStocks;
 
@@ -50,7 +52,7 @@ class CutPlanController extends Controller
         ->leftJoin('hr_unit as u','cpm.unit_id','u.hr_unit_id')
         ->leftJoin('mr_buyer as mb','cpm.b_id','mb.b_id')
         ->leftJoin('mr_material_color as mmc','cpm.clr_id','mmc.clr_id')
-        ->selectRaw("cpm.*,ms.stl_no,moe.order_code,moe.order_qty,mmc.clr_name,
+        ->selectRaw("cpm.*,ms.stl_no,moe.order_code,moe.order_qty,mmc.clr_name,DATE_FORMAT(cpm.created_at,'%d-%b-%Y') as created_at,
         mb.b_shortname as b_name,mse.se_name,u.hr_unit_name, CONCAT(mmc.clr_name, ' | ', mmc.clr_addt_name) as clr_code_name")
         ->whereIn('cpm.unit_id', auth()->user()->unit_permissions())
         ->when($request->filled('search'), function ($q) use ($request) {
@@ -931,6 +933,7 @@ class CutPlanController extends Controller
         ->where('ms.cpm_id',$id)
         ->orderBy('ms.id')
         ->get();
+
         $getBundle = [];
         $maxBundleId = '';
         if(count($marker_statements) > 0){
@@ -953,6 +956,7 @@ class CutPlanController extends Controller
                         'total_plies' => (int) $q[0]->total_plies,
                         'used_plies'  => collect($q)->sum('st_total_plies'),
                         'lock_status' => collect($q)->where('lock_status',1)->count() > 0 ? 1 : 0,
+                        'max_marker_id' => collect($q)->max('id'),
                         'bg_lock_status' => (int) $q[0]->bg_lock_status,
                         'cut_no' => $q[0]->cut_no,
                         'total_cut' => count($q),
@@ -982,6 +986,41 @@ class CutPlanController extends Controller
                 'cpm_id' => $id,
                 'cuts'  => []
             ];
+        }
+        return response()->json($data);
+    }
+
+    public function markerStatementDelete(Request $request)
+    {
+        // dd($request->all());
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            // get lay sheet
+            $laySheet = Laysheet::where('cpms_id', $request->id)->first();
+            if($laySheet != null){
+                $getRoll = LaysheetRoll::where('ls_id', $laySheet->id)->pluck('roll_no')->unique();
+                // get inventory
+                if(count($getRoll) > 0){
+                    DB::table('mbm_store_inventory.st_inventory')->whereIn('roll', $getRoll)->update(['laysheet_status'=>0, 'laysheet_remaining_qty'=>null]);
+                    // delete lay sheet roll
+                    LaysheetRoll::where('ls_id', $laySheet->id)->delete();
+                }
+                // lay sheet delete
+                Laysheet::where('cpms_id', $request->id)->delete();
+            }
+            // statement size delete
+            CutPlanMarkerStatementSize::where('cp_marker_st_id', $request->id)->delete();
+            // get statement
+            $getStatement = CutPlanMarkerStatement::findOrFail($request->id);
+            $getStatement->delete();
+
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Successfully deleted';
+        } catch (\Exception $e) {
+            DB::rollBack();
+            $data['message'] = $e->getMessage();
         }
         return response()->json($data);
     }

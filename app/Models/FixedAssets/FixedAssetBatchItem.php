@@ -11,23 +11,7 @@ class FixedAssetBatchItem extends Model
 	protected $table = 'pms.fixed_asset_batch_items';
 	protected $primaryKey = 'id';
     protected $guarded = [];
-    protected $fillable = [
-        'fixed_asset_batch_id',
-        'final_asset_id',
-        'asset_code',
-        'asset_value',
 
-        'is_disposed',
-        'disposal_type',
-        'disposal_amount',
-        'gain_loss',
-        'disposal_remarks',
-        'disposed_at',
-        'disposed_by',
-
-        'created_by',
-        'updated_by',
-    ];
     protected $dates = [
         'created_at', 'updated_at'
     ];
@@ -54,7 +38,12 @@ class FixedAssetBatchItem extends Model
 
     public function depreciations()
     {
-        return $this->hasMany(FixedAssetBatchItemDepreciation::class, 'fixed_asset_batch_item_id', 'id');
+        return $this->hasMany(FixedAssetBatchItemDepreciation::class, 'fixed_asset_batch_item_id', 'id')->orderBy('id','asc');
+    }
+
+    public function getItemDepreciationsTotalAmountAttribute()
+    {
+        return $this->depreciations->sum('amount');
     }
 
     public function physicalStatuses()

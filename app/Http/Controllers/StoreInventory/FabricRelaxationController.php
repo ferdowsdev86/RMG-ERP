@@ -18,31 +18,8 @@ class FabricRelaxationController extends Controller
      */
     public function index()
     {
-        $data["buyerList"] = DB::table("mr_buyer")
-            ->select("b_id", "b_shortname")
-            ->get();
-        
-        $data["unitList"] = DB::table("hr_unit")
-            ->select("hr_unit_id", "hr_unit_short_name")
-            ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
-            ->whereIn('hr_unit_id', [1,2,3,8])
-            ->get();
-        $unitIds = array_column($data["unitList"]->toArray(), 'hr_unit_id');
-        
-        $data['unit_id'] = '';
-        $data['buyer_id'] = '';
-        if(in_array(1, $unitIds)){
-            $data['unit_id'] = '1';
-            $data['buyer_id'] = '68';
-        }elseif(in_array(2, $unitIds)){
-            $data['unit_id'] = '2';
-        }elseif(in_array(3, $unitIds)){
-            $data['unit_id'] = '3';
-        }elseif(in_array(8, $unitIds)){
-            $data['unit_id'] = '8';
-        }
-        $data['current_date'] = date('Y-m-d');
-        return view('store_inventory.requisition.relaxation_list', compact("data"));
+        // return view('store_inventory.requisition.relaxation_list');
+        return view('store_inventory.index');
     }
 
     public function list(Request $request)

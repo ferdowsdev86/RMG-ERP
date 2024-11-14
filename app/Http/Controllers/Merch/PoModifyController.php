@@ -121,10 +121,10 @@ class PoModifyController extends Controller
 
             // Check if attached file is missing
             if (($getPo->po_no != $modifyPO->po_no) || ($getPo->po_qty != $modifyPO->po_qty) || ($getPo->selling_fob != $modifyPO->selling_fob)) {
-                if ($request->modify_po_file == null || $request->modify_po_file == 'undefined') {
-                    $data['message'] = 'PO ('.$modifyPO->po_no.') Attached file missing!';
-                    return $data;
-                }
+                // if ($request->modify_po_file == null || $request->modify_po_file == 'undefined') {
+                //     $data['message'] = 'PO ('.$modifyPO->po_no.') Attached file missing!';
+                //     return $data;
+                // }
             }
             $splitInfo = [];
             $remainingPo = null;
@@ -583,7 +583,7 @@ class PoModifyController extends Controller
             
             // check new po file
             $splitInfo = [];
-            if($request->check_split){
+            if($request->check_split && $request->check_split != 'false'){
                 $getNewInfo = $this->poModifyFile($request, $request->modify_new_po_file, 'modify_new_po_file');
                 if($getNewInfo['type'] == 'error'){
                     return $getNewInfo;
@@ -638,7 +638,7 @@ class PoModifyController extends Controller
             }
             // get mail
             if(count($splitPo['mail']) > 0){
-                $users = User::whereIn('email',['ali.zinnah@mbm.group', 'ferdows.alam@mbm.group', 'reyad@cuttingedgebd.com', 'sium@cuttingedgebd.com', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com', 'abu.sayid@aql-bd.com', 'ashiqur.rahman@mbm.group', 'zobayear@mbmdhaka.com', 'mamun.mia@cuttingedgebd.com', 'cutting.section@aql-bd.com', 'samiul.alim@mbmdhaka.com', 'cutting.section@cuttingedgebd.com', 'cutting@mbmdhaka.com'])->get();
+                $users = User::whereIn('email',['ferdows.alam@mbm.group', 'reyad@cuttingedgebd.com', 'sium@cuttingedgebd.com', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com', 'abu.sayid@aql-bd.com', 'ashiqur.rahman@mbm.group', 'zobayear@mbmdhaka.com', 'mamun.mia@cuttingedgebd.com', 'cutting.section@aql-bd.com', 'samiul.alim@mbmdhaka.com', 'cutting.section@cuttingedgebd.com', 'cutting@mbmdhaka.com'])->get();
                     
                 foreach ($users as $user) {
                     $user->notify(

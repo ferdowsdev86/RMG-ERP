@@ -50,7 +50,7 @@
                                             <td><b>Type</b></td>
                                             <td><b>:</b> {{ item.type === 1 ? 'Official' : 'Unofficial' }}</td>
                                             <td><b>Supplier</b></td>
-                                            <td><b>:</b> {{ item.supplier_id ? Object.values($parent.attributes.suppliers).find(sup => parseInt(sup.sup_id) === parseInt(item.supplier_id)).sup_name : 'N/A' }}</td>
+                                            <td><b>:</b> {{ item.supplier_id ? Object.values($parent.attributes.suppliers).find(sup => parseInt(sup.id) === parseInt(item.supplier_id)).sup_name : 'N/A' }}</td>
                                         </tr>
                                         <tr>
                                             <td><b>Contract Date</b></td>
@@ -60,13 +60,13 @@
                                             <td><b>Status</b></td>
                                             <td><b>:</b> {{ item.status === 1 ? 'Closed' : 'Open' }}</td>
                                         </tr>
-                                        <tr>
+                                        <!-- <tr>
                                             <template v-if="item.type === 2">
                                                 <td v-if="item.type === 2"><b>Line</b></td>
                                                 <td v-if="item.type === 2"><b>:</b> {{ Object.values($parent.attributes.unit_wise_lines).find(line => parseInt(line.hr_line_id) === parseInt(item.hr_line_id)).hr_line_name }}</td>
                                             </template>
                                             <template v-else><td colspan="6"></td></template>
-                                        </tr>
+                                        </tr> -->
                                     </tbody>
                                  </table>
                                  <table class="table table-bordered table-sm" style="width: 100%;">
@@ -81,9 +81,9 @@
                                             <th class="text-center">Rcvd. Qty</th>
                                             <th class="text-center">Remaining Qty</th>
                                             <th class="text-center">CM</th>
-                                            <th class="text-center">Value ($)</th>
-                                            <th class="text-center">Rcvd. Value ($)</th>
-                                            <th class="text-center">Remaining Value ($)</th>
+                                            <th class="text-center">Value</th>
+                                            <th class="text-center">Rcvd. Value</th>
+                                            <th class="text-center">Remaining Value</th>
                                         </tr>
                                     </thead>
                                     <tbody>

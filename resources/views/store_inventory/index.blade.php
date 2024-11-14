@@ -11,9 +11,8 @@
    <title>@yield('title') - MBM ERP</title>
    <!-- Favicon -->
    <link rel="shortcut icon" href="{{ asset('images/mbm.ico')}} " />
-
-   <link href="{{ asset('css/vuetify.min.css') }}" rel="stylesheet">
    <!-- Styles -->
+   <link href="{{ asset('css/vuetify.min.css') }}" rel="stylesheet">
    <link href="{{ mix('css/app.css') }}" rel="stylesheet" media='screen,print'>
    <link rel="stylesheet" href="{{ mix('assets/css/all.css') }}" media='screen,print'>
    @stack('css')
@@ -22,7 +21,12 @@
    {{-- merchandising css --}}
    <!-- Responsive CSS -->
    <link rel="stylesheet" href="{{ asset('assets/css/responsive.css') }}" media='screen,print'>
-   @stack('head-script')
+   @if (isset($roles))
+    <meta name="roles" content="{{ json_encode($roles) }}">
+    @endif
+    @if (isset($permissions))
+    <meta name="permissions" content="{{ json_encode($permissions) }}">
+    @endif
 </head>
 
 <body
@@ -36,12 +40,31 @@
    <!-- loader END -->
    <div id="app">
       <!-- Wrapper Start -->
-      <store-index :attributes="{{ json_encode($data) }}"></store-index>
+      <store-index ></store-index>
    </div>
+    @php
+        $employee = auth()->user()->employee;
+        $imagePath = '/assets/images/user/09.jpg';
+
+        if ($employee) {
+            $defaultImage = $employee->as_gender === 'Female' ? '/assets/images/user/1.jpg' : '/assets/images/user/09.jpg';
+            $imagePath = ($employee->as_pic && file_exists(public_path($employee->as_pic))) ? $employee->as_pic : $defaultImage;
+        }
+    @endphp
+    <script>
+        window.App = {
+            user: @json(auth()->user()),
+            employee: @json(auth()->user()->employee ?? null),
+            employeeImage: '{{ $imagePath }}'
+        };
+   </script>
    <script src="{{ mix('js/store_app.js') }}"></script>
    <script src="{{ mix('assets/js/all.js') }}"></script>
    <script>
-      var count = 0;
+        $(document).ready(function(){
+            $('body').addClass('sidebar-main');
+        });
+        var count = 0;
         var refreshIntervalId =setInterval(function(){
             count++;
             jQuery(document).ready(function() {

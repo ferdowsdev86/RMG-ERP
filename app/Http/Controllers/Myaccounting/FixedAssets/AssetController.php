@@ -1,0 +1,167 @@
+<?php
+namespace App\Http\Controllers\Myaccounting\FixedAssets;
+
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use Rap2hpoutre\FastExcel\FastExcel;
+use App\Models\PmsModels\Accounts\Entry;
+use App\Models\FixedAssets\FixedAssetBatch;
+use App\Models\PmsModels\Accounts\EntryItem;
+use App\Models\PmsModels\Accounts\CostCentre;
+use App\Models\PmsModels\Accounts\FiscalYear;
+use App\Models\FixedAssets\FixedAssetBatchItem;
+use App\Models\PmsModels\Accounts\ChartOfAccount;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\FixedAssets\FixedAssetBatchItemDepreciation;
+
+class AssetController extends Controller
+{
+    public function index()
+    {
+        return auth()->user()->canany(['CWIP To Asset']) ? view('accounting.backend.pages.fixedAssets.asset.index') : $this->backWithError('Unauthorized');
+    }
+
+    public function dataTable(Request $request)
+    {
+        $query = FixedAssetBatch::with(['subject','uom','location','item_depreciations','goodsReceivedItemsStockIn.relGoodsReceivedItems.relProduct',
+        'goodsReceivedItemsStockIn.relGoodsReceivedItems.relGoodsReceivedNote','unit'])
+                ->when($request->filled('search'), function ($q) use ($request) {
+                    $q->where('batch', 'like', "%{$request->search}%")
+                    ->orWhere(function($q) use ($request){
+                        $q->whereHas('unit',function($s) use ($request){
+                            $s->where(function($t) use ($request){
+                                $t->where('hr_unit_name', 'like', "%{$request->search}%")->orWhere('hr_unit_short_name', 'like', "%{$request->search}%");
+                            });
+                        });
+                    })
+                    ->orWhere(function($q) use ($request){
+                        $q->whereHas('costCentre',function($s) use ($request){
+                            $s->where('name', 'like', "%{$request->search}%");
+                        });
+                    });
+                })
+                ->when($request->filled('filter'), function ($q) use ($request) {
+                    $filter = json_decode($request->filter, true);
+                    if ($filter) {
+                        foreach ($filter as $name => $value) {
+                            $value = trim($value);
+                            if (!empty($value)) {
+                                switch ($name) {
+                                    case 'order_consumption_code':
+                                        $q->where('order_code','LIKE',"%". $value."%");
+                                        break;
+                                    case 'unit_id':
+                                        $q->where('unit_id', $value);
+                                        break;
+                                    case 'prod_unit':
+                                        $q->where('prod_unit', $value);
+                                        break;
+                                    case 'mr_buyer_b_id':
+                                        $q->where('mr_buyer_b_id', $value);
+                                        break;
+                                    case 'mr_brand_br_id':
+                                        $q->where('mr_brand_br_id', $value);
+                                        break;
+                                    case 'mr_season_se_id':
+                                        $q->where('mr_season_se_id', $value);
+                                        break;
+                                    case 'bulk_consumption':
+                                        $q->where('bulk_consumption', $value);
+                                        break;
+                                    case 'order_qty':
+                                        $q->where('bulk_consumption', $value);
+                                        break;
+                                    case 'stl_no':
+                                        $q->whereHas('style',function($s) use ($value){
+                                            $s->where('stl_no', 'like', "%{$value}%");
+                                        });
+                                        break;
+                                }
+                            }
+                        }
+                    }
+                })
+                ->when($request->filled('range'),function($q) use ($request){
+                    $range = json_decode($request->range, true);
+                    if(!empty($range['from']) && !empty($range['to']))
+                    {
+                        $q->whereBetween('depreciation_start_date',[$range['from'],$range['to']]);
+                    }
+                })
+                ->when($request->filled('orderBy'),function($q) use ($request){
+                    $q->orderBy($request->orderBy,$request->orderDir);
+                })
+                ->when(!$request->filled('orderBy'),function($q){
+                    $q->orderByDesc('id');
+                });
+
+
+
+        if ($request->export == 'excel') {
+            return $this->exportToExcel($query);
+        }
+
+        $perPage = $request->input('per_page', 15);
+        $results = $perPage === 'All' ? $query->get() : $query->paginate($perPage);
+
+        $results->getCollection()->transform(function ($batch) {
+            // Add custom accessor fields to the existing model attributes
+            $batch->item_depreciations_total_amount = number_format($batch->item_depreciations_total_amount,2,'.','');
+            $batch->item_depreciations_last_month_amount = number_format($batch->item_depreciations_last_month_amount,2,'.','');
+            $batch->current_amount = number_format($batch->value - $batch->item_depreciations_total_amount,2,'.','');
+            return $batch;
+        });
+        return new QueryBuilderBaseDataTableCollection($results);
+    }
+
+    private function exportToExcel($query)
+    {
+        $unitList = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+        $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+        $brandList = collect(brand_by_id())->pluck('br_name', 'br_id');
+        $seasonList = collect(season_by_id())->pluck('se_name', 'se_id');
+
+        $filename = 'Asset-List.xlsx';
+
+        $exportedFilePath = (new FastExcel($query->get()))->export($filename, function($row) use ($buyerList, $unitList, $brandList, $seasonList) {
+            return [
+                'Batch No' => $row->batch,
+                'Unit' => $row->unit->hr_unit_short_name,
+                'Location' => $row->location->hr_location_name,
+                'Reference' => $row->goods_received_items_stock_in->rel_goods_received_items->rel_goods_received_note->grn_reference_no,
+                'Product' => $row->goods_received_items_stock_in->rel_goods_received_items->rel_product->name,
+                'Quantity' => $row->qty.' '.$row->uom->unit_name,
+                'Depreciation Rate (%)' => $row->depreciation_rate,
+                'Asset Value' => $row->value,
+                'Last Month Dep. Value' => $row->order_qty,
+                'Total Dep. Value' => $row->order_delivery_date,
+                'PCD' => $row->pcd,
+                'Bulk Consumption' => !$row->color_bulk_consumption->isEmpty() ? 'Complete' : 'Pending',
+            ];
+        });
+
+        $explodedPath = explode('/', $exportedFilePath);
+        $fileName = end($explodedPath);
+        return response()->json(['download' => config('app.url') . '/' . $fileName]);
+    }
+
+    public function show(int $id)
+    {
+        $items = FixedAssetBatchItem::with('depreciations')->where('fixed_asset_batch_id',$id)->get()->map(function($q){
+            $q->item_depreciations_total_amount = number_format($q->item_depreciations_total_amount,2,'.','');
+            $q->current_value = number_format($q->asset_value - $q->item_depreciations_total_amount,2,'.','');
+            return $q;
+        });
+        return response()->json($items);
+    }
+
+    public function assetDepreciations(int $id)
+    {
+        $data = FixedAssetBatchItemDepreciation::where('fixed_asset_batch_item_id',$id)->orderBy('id','asc')->get();
+        return response()->json($data);
+    }
+
+
+}

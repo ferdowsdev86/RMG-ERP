@@ -30,10 +30,7 @@
                             <a class="prev_btn btn btn-danger btn-sm mr-3" data-toggle="tooltip" data-dismiss="modal"
                                 @click="$emit('hideModal')"><i class="las la-times"></i> Close
                             </a>
-                            <!-- <button type="button" class="btn btn-primary btn-sm" :disabled="loader" @click="save" tabindex="0">
-                                <i v-if="btnLoader === true" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-save"></i>
-                                Save
-                            </button> -->
+                            
                         </div>
                     </div>
 
@@ -90,6 +87,7 @@
                                             </th>
                                             <th scope="col" class="text-center" style="width: 110px; background: rgb(108, 178, 235) !important;">Four Point</th>
                                             <th scope="col" class="text-center" style="width: 110px; background: rgb(108, 178, 235) !important;">Shade Shrinkage</th>
+                                            <th scope="col" class="text-center" style="width: 110px; background: rgb(108, 178, 235) !important;">Yds.</th>
                                             <th scope="col" class="text-center" style="width: 110px; background: rgb(108, 178, 235) !important;">
                                                 <div class="custom-control custom-checkbox">
                                                     <input type="checkbox" class="custom-control-input bg-success" id="checkall" v-model="checkAllStatus" @click="checkAll()">
@@ -128,6 +126,9 @@
                                             <td class="text-center" :class="row.shade_shrinkage_status == 'No' ? 'bg-danger' : 'bg-success'">
                                                 {{ row.shade_shrinkage_status }}
                                             </td>
+                                            <td class="text-center">
+                                                {{ row.inv_yds }}
+                                            </td>
                                             <td>
                                                 <input :disabled="row.disabled" type="checkbox" :id="`check_${index}`" :name="`check_${index}`" style="margin-right: 5px;" v-model="row.checked" />
                                             </td>
@@ -152,6 +153,13 @@
                         <div class="col-md-2 pb-0">
                             <button type="button" class="btn btn-sm btn-primary" @click="transfer">Transfer</button>
                         </div>
+
+                        <div class="col-md-2 pb-0">
+                            <button type="button" class="btn btn-danger btn-sm" :disabled="loader" @click="save" tabindex="0">
+                                <i v-if="btnLoader === true" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-times"></i> Clear Inprocess
+                            </button>
+                        </div>
+                        
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -407,21 +415,25 @@ export default {
                 }
             });
             if (counter === 0) {
-                self.btnLoader = true;
-                let ids = [];
-                this.inspection_data.map(r => {
-                    if (r.checked) { 
-                        ids.push(r.id);
-                    }
-                });
+                let concent = confirm("Are you sure you want to clear the checked rolls from inprocess?");
 
-                http.get("/store_inventory/transfer-to-bin-without-stock", {
-                    params: { "ids": ids, "unit": this.unit }
-                }).then(res => {
-                    $.notify(res.data.message, "success");
+                if (concent) {
+                    self.btnLoader = true;
+                    let ids = [];
+                    this.inspection_data.map(r => {
+                        if (r.checked) { 
+                            ids.push(r.id);
+                        }
+                    });
 
-                    this.$emit('hideModal');
-                });
+                    http.get("/store_inventory/transfer-to-bin-without-stock", {
+                        params: { "ids": ids, "unit": this.unit }
+                    }).then(res => {
+                        $.notify(res.data.message, "success");
+
+                        this.$emit('hideModal');
+                    });
+                }
             } else {
                 $.notify('Please select order', 'error');
             }

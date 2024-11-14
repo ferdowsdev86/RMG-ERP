@@ -21,9 +21,15 @@ use App\Models\Merch\MaterialColorAttach;
 use App\Models\Merch\MrMaterialSubCategory;
 use App\Models\PmsModels\Accounts\AccountGroup;
 use App\Http\Controllers\Merch\ShortCodeLib as ShortCodeLib;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
 class MaterialController extends Controller
 {
+    public function index()
+    {
+        return view('merch.setup.colors');
+    }
+    
     public function itemForm()
     {
         $groups = AccountGroup::where('code',10201)->get();
@@ -571,6 +577,56 @@ class MaterialController extends Controller
         $tape_color = MrTapeColor::pluck('tape_color', 'id');
         $article = Article::whereNotNull('art_name')->pluck('art_name','id');
         return view('merch.setup.color', compact('color', 'tape_color','article'));
+    }
+
+    public function colorData(Request $request)
+    {  
+        $query = DB::table("mr_material_color as mmc")
+            ->select("mmc.*","mmca.*")
+            ->leftJoin('mr_mat_color_attach as mmca','mmc.clr_id','mmca.clr_id')
+            ->when($request->filled('search'), function ($q) use ($request) {
+                $value = $request->search;
+                $colors = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
+                $filteredColors = $colors->filter(function ($clr_name) use ($value) {
+                    return stripos($clr_name, $value) !== false;
+                })->keys()->toArray();
+                
+                $q->WhereIn('mmc.clr_id', $filteredColors);
+            })
+            ->when($request->filled('filter'), function ($q) use ($request) {
+                $filter = json_decode($request->filter, true);
+                if ($filter) {
+                    foreach ($filter as $name => $value) {
+                        $value = trim($value);
+                        if (!empty($value)) {
+                            switch ($name) {
+                                case 'clr_name':
+                                    $colors = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
+                                    $filteredColors = $colors->filter(function ($cnt_name) use ($value) {
+                                        return stripos($cnt_name, $value) !== false;
+                                    })->keys()->toArray();
+                                    $q->whereIn('mmc.clr_id', $filteredColors);
+                                    break;
+                                default:
+                                    $q->where($name, 'like', "%{$value}%");
+                                    break;
+                            }
+                        }
+                    }
+                }                
+            });                    
+
+        $perPage = $request->filled('per_page') ? $request->per_page : 20;
+
+        if ($perPage === 'All' && $query->count() > 0) {
+            $perPage = $query->count();
+        } else if ($perPage === 'All' && $query->count() == 0) {
+            $perPage = 1;
+        }
+
+        $results = $query->paginate($perPage);
+
+        return new QueryBuilderBaseDataTableCollection($results);
     }
 
     /// Color Store

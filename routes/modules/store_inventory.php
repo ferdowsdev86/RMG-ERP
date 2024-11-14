@@ -6,6 +6,7 @@ Route::get('store_inventory/pi/view/{pi_id}', 'Merch\ProformaInvoice\ProformaInv
 Route::get('store_inventory/checking-info', 'Merch\ProformaInvoice\ProformaInvoiceController@showList');
 Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], function () {
     Route::get('/', 'DashboardController@index');
+    Route::get('/attributes', 'DashboardController@attributes');
 
     // Route::get('/thread-stock-format', 'ThreadStockDataController@index');
     // Route::get('/download-thread-stock-data-format', 'ThreadStockDataController@downloadExcelFormat');
@@ -14,6 +15,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::post('color-list', 'Reports\ReportBuilderController@colorList');
     //Transfer Inventory
     Route::resource('transfer-inventory', 'TransferInventoryController');
+    Route::get('transfer-inventory-attributes', 'TransferInventoryController@attributes');
     Route::get('transfer-inventory-data', 'TransferInventoryController@dataTable');
     Route::post('challan-list', 'TransferInventoryController@challan_list');
     Route::get('roll-list/{gi_id}', 'TransferInventoryController@roll_list');
@@ -31,6 +33,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     //Reports
     Route::group(['prefix' => 'reports', 'namespace' => 'Reports'], function () {
         Route::get('builder', 'ReportBuilderController@index');
+        Route::get('builder-attributes', 'ReportBuilderController@attributes');
         Route::get('builder/data', 'ReportBuilderController@report_data');
         Route::post('four-point-inspection/pass-this-challan', 'ReportBuilderController@passThisChallan');
         Route::post('store_receive_pi_goods', 'ReportBuilderController@store_receive_pi_goods');
@@ -62,6 +65,9 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
     Route::group(['prefix' => 'gate_in'], function () {
         Route::get('download-details', 'GateInController@downloadDetails')->middleware('verify_same_origin');
+        /*Route::get('/', function (){
+            return view('store_inventory.index');
+        });*/
         Route::resource('/', GateInController::class);
         Route::get('/list-data', 'GateInController@listData');
         Route::get('/gate-in-export-csv', 'GateInController@exportCsv');
@@ -95,7 +101,11 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/export-Print', 'ChallanReceivedController@exportPrint');
     });
     //Initial Inventory Fabric
-    Route::get('initial-inventory-fabric','FabricInitialInventoryController@index');
+    // Route::get('initial-inventory-fabric','FabricInitialInventoryController@index');
+    Route::get('initial-inventory-fabric', function (){
+        return view('store_inventory.index');
+    });
+    Route::get('initial-inventory-fabric-attributes','FabricInitialInventoryController@fabAttributes');
     Route::post('back-to-the-draft-mode','FabricInitialInventoryController@packingDraft');
     Route::get('initial-inventory-fabric-list','FabricInitialInventoryController@list');
     Route::get('initial-inventory-fabric-gate-in-data/{id}','FabricInitialInventoryController@gate_in_data');
@@ -103,10 +113,12 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::post('initial-inventory-fabric-head-cut-update','FabricInitialInventoryController@head_cut_roll_data_update');
     Route::get('initial-inventory-fabric-package-roll-list/{id}','FabricInitialInventoryController@package_roll_list');
     Route::get('initial-inventory-fabric-head-cut-excel/{gi_id}/{clr_id}', 'FabricInitialInventoryController@export_head_cut');
+    Route::get('initial-inventory-fabric-head-cut-excel-with-gate-in-code/{gateInCode}', 'FabricInitialInventoryController@export_head_cut_with_gate_in_code');
     Route::post('initial-inventory-fabric-color-list', 'FabricInitialInventoryController@color_list');
 
     Route::group(['prefix' => 'initial_inventory'], function () {
         Route::resource('/', InitialInventoryController::class);
+        Route::get('/initial-inventory-accessories-attributes', 'InitialInventoryController@accessAttributes');
         Route::get('/export-csv', 'InitialInventoryController@exportCsv');
         Route::get('/export-excel', 'InitialInventoryController@exportExcel');
         Route::get('/pdf', 'InitialInventoryController@pdf');
@@ -135,6 +147,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     });
     Route::group(['prefix' => 'proforma_invoice'], function () {
         Route::get('/', 'PiForwardingController@showList');
+        Route::get('/attributes', 'PiForwardingController@attributes');
     });
     /* inspection */
     Route::group(['prefix' => 'inspection','namespace' => 'Inspection'], function() {
@@ -145,12 +158,14 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
             Route::get('/list', 'ShadeShrinkageController@list');
             Route::post('/save-shade-shrinkage', 'ShadeShrinkageController@saveShadeShrinkage');
             Route::get('/get-colors-by-challans', 'ShadeShrinkageController@getColorsByChallans');
+            Route::get('/download', 'ShadeShrinkageController@downloadExcel')->name('shade-shrinkage-excel');
             Route::get('/download/{hash}', 'ShadeShrinkageController@download')->name('shade-shirnkage-download');
             Route::resource('/', 'ShadeShrinkageController', ['except' => ['show']]);
         });
 
         /* fabric inspection */
         Route::resource('/fabric-inspection', 'FabricInspectionController');
+        Route::get('/fabric-inspection-attributes', 'FabricInspectionController@attributes');
         Route::get('/fabric-inspection-data', 'FabricInspectionController@dataTable');
         Route::get('/fabric-inspection-new', 'FabricInspectionController@new');
         Route::get('/shrinkage-group-data', 'FabricInspectionController@shrinkageGroupData');
@@ -176,7 +191,10 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/export-print-fabric-inspection-roll', 'FabricInspectionController@exportPrintrollList');
 
         /* Start :: Four Point Inspection */
-        Route::get('four-point-inspection', 'FourPointInspectionController@index');
+        // Route::get('four-point-inspection', 'FourPointInspectionController@index');
+        Route::get('four-point-inspection', function (){
+            return view('store_inventory.index');
+        });
         Route::get('four-point-inspection-table-data', 'FourPointInspectionController@list');
         Route::get('four-point-inspection/fabric-roll/{barcode}', 'FourPointInspectionController@fabric_roll_data');
         Route::post('four-point-inspection/store', 'FourPointInspectionController@store');
@@ -293,7 +311,10 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
     });
 
-    Route::get('wash-color-assign', 'WashColorAssignController@index');
+    // Route::get('wash-color-assign', 'WashColorAssignController@index');
+    Route::get('wash-color-assign', function (){
+        return view('store_inventory.index');
+    });
     Route::get('wash-color-roll', 'WashColorAssignController@roll');
     Route::post('wash-color-roll-filter', 'WashColorAssignController@rollFilter');
     Route::post('wash-color-update', 'WashColorAssignController@update');
@@ -301,6 +322,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
     Route::group(['middleware' => ['can:Roll Update']], function () {
         Route::resource('roll-update', RollUpdateController::class)->only(['index', 'store']);
+        Route::get('roll-update-attributes', 'RollUpdateController@attributes');
     });
 
     Route::group(['middleware' => ['can:Roll Unbin']], function () {
@@ -340,7 +362,11 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('stock_qty_list', 'StockController@stockQty');
     Route::get('stock_data_list', 'StockController@dataTable');
 
-    Route::get('gate-in-to-inventory', 'GateIn2InventoryController@index');
+    // Route::get('gate-in-to-inventory', 'GateIn2InventoryController@index');
+    Route::get('gate-in-to-inventory', function (){
+        return view('store_inventory.index');
+    });
+    Route::get('gate-in-to-inventory-attributes', 'GateIn2InventoryController@attributes');
     Route::get('gate-in-to-inventory-report', 'GateIn2InventoryController@getReport');
     Route::get('fix-order-stock', 'GateIn2InventoryController@fixNow');
     Route::post('fix-order-stock', 'GateIn2InventoryController@postFixNow');
@@ -354,6 +380,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     // roll wise
     Route::get('order-wise-roll-info', 'GateIn2InventoryController@ordRoll');
     Route::post('order-wise-roll-update', 'GateIn2InventoryController@ordRollUpdate');
+    Route::patch('sync-total', 'GateIn2InventoryController@syncTotal');
 
     Route::post('move-to-inprocess', 'GateIn2InventoryController@moveToInprocess');
 
@@ -377,7 +404,10 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 });
 
 Route::group(['prefix' => 'store_inventory/reports'], function () {
-    Route::get('builder', 'StoreInventory\Reports\ReportBuilderController@index');
+    // Route::get('builder', 'StoreInventory\Reports\ReportBuilderController@index');
+    Route::get('builder', function (){
+        return view('store_inventory.index');
+    });
     Route::group(['prefix' => 'builder'], function () {
         Route::get('data', 'StoreInventory\Reports\ReportBuilderController@report_data');
     });
@@ -392,12 +422,16 @@ Route::group(['prefix' => 'store_inventory/reports'], function () {
 
 // issue pending
 Route::group(['prefix' => 'store_inventory','namespace' => 'StoreInventory'], function () {
-    Route::get('store-issue-pending', 'StoreIssueController@issuePending');
+    // Route::get('store-issue-pending', 'StoreIssueController@issuePending');
+    Route::get('store-issue-pending', function (){
+        return view('store_inventory.index');
+    });
     Route::get('store-issue-pending/{id}', 'StoreIssueController@pendingView');
     Route::get('store-issue-get-roll', 'StoreIssueController@getRoll');
     Route::get('store-issue-pending-list', 'StoreIssueController@issuePendingList');
     Route::get('store-issue-pending-list-data', 'StoreIssueController@issuePendingListdata');
     Route::resource('store-issue', 'StoreIssueController');
+    Route::get('store-issue-attributes', 'StoreIssueController@issueAttributes');
     Route::get('stock-order-wise-items', 'StoreIssueController@ordItems');
     Route::get('stock-shrinkage-wise-items', 'StoreIssueController@ordShrinkageItems');
     Route::post('manual-issue', 'StoreIssueController@manualStore');
@@ -430,6 +464,7 @@ Route::group(['prefix' => 'store_inventory','namespace' => 'StoreInventory'], fu
     Route::post('cutting-end-bits-return', 'StoreReturnController@endBitRollReturn'); 
     Route::post('cutting-end-bits-return-store', 'StoreReturnController@endBitRollReturnStore'); 
     Route::get('search-store-roll-autocomplete', 'StoreReturnController@rollSearch'); 
+    Route::get('search-store-return-roll-autocomplete', 'StoreReturnController@rollReturnSearch'); 
 });
 
 // direct issue

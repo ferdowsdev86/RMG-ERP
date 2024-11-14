@@ -677,7 +677,7 @@
                                                             <br>
                                                             <br>
                                                             Dear Sir,<br><br>
-                                                            With reference to the FE Circular No. {{[1,4].includes(parseInt(viewData.incentive_type)) ? '39,01 dated 10th October 19,7th January 2020' : '05 dated 12th February, 2024'}} issued by
+                                                            With reference to the FE Circular No. {{parseInt(viewData.incentive_type) === 1 ? '39,01 dated 10th October 19,7th January 2020' : (parseInt(viewData.incentive_type) === 0.5 ? '05 dated 12th February, 2024' : '12 dated 30th June, 2024')}} issued by
                                                             the foreign Currency Regulations Department of Bangladesh Bank Head Office, Dhaka on above,
                                                             we enclose the certified true Copies of the following documents for Export File No.
                                                             {{ viewData.file_no+'/'+viewData.b_shortname }} (Contract No. {{ viewData.sales_contract_text }} ({{ viewData.sc_code }})
@@ -688,7 +688,7 @@
                                                             <br>
                                                             <br>
                                                             Dear Sir, <br><br>
-                                                            With reference to the FE Circular No. {{[1,2,4].includes(parseInt(viewData.incentive_type)) ? '21 dated 09th November, 2010' : '05 dated 12th February, 2024'}} issued by the foreign
+                                                            With reference to the FE Circular No. {{parseInt(viewData.incentive_type) === 4 ? '21 dated 09th November, 2010' : (parseInt(viewData.incentive_type) === 3 ? '05 dated 12th February, 2024' : '12 dated 30th June, 2024')}} issued by the foreign
                                                             Currency Regulations Department of Bangladesh Bank Head Office, Dhaka on above, we enclose
                                                             the certified true Copies of the following documents for Export File No. {{ viewData.file_no+'/'+viewData.b_shortname }}
                                                             (Contract No. {{ viewData.sales_contract_text }} ({{ viewData.sc_code }}) {{ viewData.erp_code }}) support of our Claim for US$ {{ viewData.total_incentive_value }}

@@ -30,7 +30,7 @@
                                         <div class="col-5">
                                             <div class="row">
                                                 <div class="col-4" style="position: relative; padding-bottom: 0;">
-                                                    <button @click="openShadeShrinkageSaveAsFileModal = true" type="button" class="btn btn-info"><i class="las la-save"></i> Save as File</button>
+                                                    <button v-if="checkedCount > 0" @click="openShadeShrinkageSaveAsFileModal = true" type="button" class="btn btn-info"><i class="las la-save"></i> Save as File</button>
                                                 </div>
                                                 <div class="col-md-1">
                                                 <button type="button" class="btn bg-success btn-sm" @click="additional_info_modal()">
@@ -187,10 +187,14 @@
                                             <thead class="sticky-top">
                                                 <tr>
                                                     <th scope="col" rowspan="2" class="text-center bg-primary first_column fixed-column" style="min-width: 60px; max-width: 60px;position: sticky;left: 0px;top: 0;" :style="!additional_info_dialog?'z-index: 1;' : ''">
+                                                        <input type="checkbox" name="check_all" id="check_all" v-model="checkAllRolls">
+                                                    </th>
+
+                                                    <th scope="col" rowspan="2" class="text-center bg-primary first_column fixed-column" style="min-width: 60px; max-width: 60px;position: sticky;left: 60px;top: 0;" :style="!additional_info_dialog?'z-index: 1;' : ''">
                                                         Sl&nbsp;NO
                                                     </th>
                                                     
-                                                    <th scope="col" rowspan="2" class="text-center fixed-column" style="min-width: 148px; max-width: 148px; background-color: #0db5c8;position: sticky;left: 60px;z-index: 1;top: 0;">
+                                                    <th scope="col" rowspan="2" class="text-center fixed-column" style="min-width: 148px; max-width: 148px; background-color: #0db5c8;position: sticky;left: 120px;z-index: 1;top: 0;">
                                                         <v-select v-model="filter.roll" :options="filters.rolls" label="label" :reduce="(sheet) => sheet.value" id="roll_list" placeholder="Select a roll" autocomplete="off">
                                                             <template v-slot:option="option">
                                                                 <i class="las la-toilet-paper"></i>
@@ -201,7 +205,7 @@
                                                         <!-- <input v-model="filter_roll_no" type="text" name="filter" id="filter_roll_no" class="form-control" autocomplete="off" placeholder="Roll No." :readonly="Object.keys(inspection_data).length == 0"
                                                             style="background: aliceblue; " /> -->
                                                     </th>
-                                                    <th scope="col" colspan="3" class="text-center bg-primary third_column fixed-column" style="min-width: 240px; max-width: 240px;position: sticky;top: 0;z-index: 1;left: 208px;">
+                                                    <th scope="col" colspan="3" class="text-center bg-primary third_column fixed-column" style="min-width: 240px; max-width: 240px;position: sticky;top: 0;z-index: 1;left: 268px;">
                                                         Supplier
                                                     </th>
                                                     <th scope="col" rowspan="2" class="text-center fixed-column" style="min-width: 200px;max-width: 200px; position: relative; background-color: #0cb1c4;position: sticky;top: 0;z-index: 0;">
@@ -262,23 +266,41 @@
                                                         Shrinkage Avg.&nbsp;Width
                                                     </th>
 
-                                                    <th scope="col" rowspan="2" class="text-center bg-primary" style="min-width: 150px;max-width: 150px;">
-                                                        Remarks
+                                                    <th scope="col" rowspan="2" class="text-center fixed-column" style="min-width: 148px; max-width: 148px; background-color: #0db5c8;position: sticky;z-index: 1;top: 0;">
+                                                        <!-- <v-select v-model="filter.roll" :options="filters.rolls" label="label" :reduce="(sheet) => sheet.value" id="roll_list" placeholder="Select a roll" autocomplete="off">
+                                                            <template v-slot:option="option">
+                                                                <i class="las la-toilet-paper"></i>
+                                                                {{ option.label }}
+                                                            </template>
+                                                        </v-select> -->
+
+                                                        <!-- <input v-model="filter_roll_no" type="text" name="filter" id="filter_roll_no" class="form-control" autocomplete="off" placeholder="Roll No." :readonly="Object.keys(inspection_data).length == 0"
+                                                            style="background: aliceblue; " /> -->
+                                                    <!-- </th>
+                                                    <th scope="col" rowspan="2" class="text-center bg-primary" style="min-width: 150px;max-width: 150px;"> -->
+                                                        <v-select v-model="filter.remarks" :options="filters.remarks" label="label" :reduce="(item) => item" id="remarks" placeholder="Select a remarks" autocomplete="off">
+                                                            <template v-slot:option="option">
+                                                                <i class="las la-toilet-paper"></i>
+                                                                {{ option.label }}
+                                                            </template>
+                                                        </v-select>
+                                                        <!-- Remarks -->
                                                     </th>
                                                     <th scope="col" rowspan="2" class="text-center bg-primary" style="min-width: 150px;max-width: 150px;">Barcode</th>
+                                                    <th scope="col" rowspan="2" class="text-center bg-primary" style="min-width: 170px;max-width: 170px;">Files</th>
 
                                                 </tr>
                                                 <tr>
-                                                    <th scope="col" class="text-center bg-primary sup_roll_column" style=" min-width: 80px; max-width: 80px;position: sticky;left: 208px;top: 23.5px;">
+                                                    <th scope="col" class="text-center bg-primary sup_roll_column" style=" min-width: 80px; max-width: 80px;position: sticky;left: 268px;top: 23.5px;">
                                                         <input v-model="filter_sup_roll_no" type="text" name="filter"
                                                             id="filter_sup_roll_no" class="form-control" autocomplete="off"
                                                             placeholder="Sup Roll" :readonly="Object.keys(inspection_data).length == 0" style="background: aliceblue;" />
                                                     </th>
-                                                    <th scope="col" class="text-center bg-primary sup_len" style=" min-width: 80px; max-width: 80px;position: sticky;left: 288px;top: 23.5px;">
+                                                    <th scope="col" class="text-center bg-primary sup_len" style=" min-width: 80px; max-width: 80px;position: sticky;left: 348px;top: 23.5px;">
                                                         <input v-model="filter_inv_yds" type="text" name="filter" id="filter_inv_yds" class="form-control" autocomplete="off" placeholder="Len (Yds.)" :readonly="Object.keys(inspection_data).length == 0" style="background: aliceblue;" />
                                                     </th>
 
-                                                    <th scope="col" rowspan="2" class="text-center bg-primary" style=" min-width: 80px; max-width: 80px;position: sticky;left: 368px;top: 23.5px;">
+                                                    <th scope="col" rowspan="2" class="text-center bg-primary" style=" min-width: 80px; max-width: 80px;position: sticky;left: 428px;top: 23.5px;">
                                                         Supplier Len&nbsp;(Mtr.)
                                                     </th>
 
@@ -370,18 +392,21 @@
 
                                                 <tr v-for="(row, index) in filteredInspectionData" :key="index">
                                                     <td class="text-center" style="min-width: 60px; max-width: 60px; position: sticky; left: 0; z-index: 2;" :style="row.is_disabled ? 'background: #5dc34b' : 'background: white'">
+                                                        <input type="checkbox" name="check" :id="`check_${index}`" v-model="row.checked">
+                                                    </td>
+                                                    <td class="text-center" style="min-width: 60px; max-width: 60px; position: sticky; left: 60px; z-index: 2;" :style="row.is_disabled ? 'background: #5dc34b' : 'background: white'">
                                                         {{ row.serial }}
                                                     </td>
-                                                    <td class="text-center" style="min-width: 148px; max-width: 148px; position: sticky; left: 60px; z-index: 2;" :style="row.is_disabled ? 'background: #5dc34b' : 'background: white'">
+                                                    <td class="text-center" style="min-width: 148px; max-width: 148px; position: sticky; left: 120px; z-index: 2;" :style="row.is_disabled ? 'background: #5dc34b' : 'background: white'">
                                                         {{ row.roll_no ?? '' }}
                                                     </td>
-                                                    <td class="text-center" style="min-width: 80px; max-width: 80px; position: sticky; left: 208px; z-index: 2;" :style="row.is_disabled ? 'background: #5dc34b' : 'background: white'">
+                                                    <td class="text-center" style="min-width: 80px; max-width: 80px; position: sticky; left: 268px; z-index: 2;" :style="row.is_disabled ? 'background: #5dc34b' : 'background: white'">
                                                         {{ row.sup_roll_no ?? '' }}
                                                     </td>
-                                                    <td class="text-center" style="min-width: 80px; max-width: 80px; position: sticky; left: 288px; z-index: 2;" :style="row.is_disabled ? 'background: #5dc34b' : 'background: white'">
+                                                    <td class="text-center" style="min-width: 80px; max-width: 80px; position: sticky; left: 348px; z-index: 2;" :style="row.is_disabled ? 'background: #5dc34b' : 'background: white'">
                                                         {{ row.inv_yds }}
                                                     </td>
-                                                    <td class="text-center" style="min-width: 80px; max-width: 80px; position: sticky; left: 368px; z-index: 2;" :style="row.is_disabled ? 'background: #5dc34b' : 'background: white'">
+                                                    <td class="text-center" style="min-width: 80px; max-width: 80px; position: sticky; left: 428px; z-index: 2;" :style="row.is_disabled ? 'background: #5dc34b' : 'background: white'">
                                                         {{ row.inv_mtr }}
                                                     </td>
                                                     <td class="text-center" :class="row.after_clr_id ? '' : 'table-danger'" style="min-width: 200px;max-width: 200px;" :style="row.is_disabled ? 'background: #8bdb7d' : 'background: white'">
@@ -569,6 +594,7 @@
                                                             :options="{ height: 15, width: 0.8, displayValue: false, }">
                                                         </barcode>
                                                     </td>
+                                                    <td style="min-width: 170px;max-width: 170px; text-align: center;">{{ row.files }}</td>
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -711,6 +737,7 @@
         },
         data() {
             return {
+                checkAllRolls: false,
                 openShadeShrinkageSaveAsFileModal: false,
                 shadeShrinkageSavingAttributes: {
                     title: 'Saving the Shade Shrinkage as File',
@@ -804,6 +831,11 @@
                         column: 12,
                         input_name_prefix: 'remarks',
                     },
+
+                    {
+                        column: 13,
+                        input_name_prefix: 'files',
+                    },
                 ],
                 common_before_wash_length: [],
                 common_before_wash_width: [],
@@ -841,6 +873,7 @@
                    length_1: null,
                    width_1: null,
                    act_width: null,
+                   remarks: null,
                 },
                 filter: {
                     roll: null,
@@ -855,6 +888,13 @@
             };
         },
         mounted(){
+
+            let remarks = this.attributes.inspection_data.map(data => {
+                return data.remarks == null ? '(blank)' : data.remarks
+            })
+
+            this.filters.remarks = remarks.filter((item, index) => remarks.indexOf(item) === index);
+            
 
             let rolls = this.tableData.map(data => {
                 return data.roll_no;
@@ -951,59 +991,61 @@
                 let actWidth = [];
                 if (this.filteredInspectionDataWithPagination != undefined) {
                     this.filteredInspectionDataWithPagination.map((roll) => {
-                        let key = roll.order_code.length == 0 ? '(blank)' : roll.order_code;
-                        if (!orders.includes(key)) {
-                            orders.push(key)
-                        }
-
-                        if (colors[key] != undefined) {
-                            if (!colors[key].includes(roll.aw_clr_name)) {
-                                colors[key].push(roll.aw_clr_name)
+                        if (roll.order_code) {
+                            let key = roll.order_code.length == 0 ? '(blank)' : roll.order_code;
+                            if (!orders.includes(key)) {
+                                orders.push(key)
                             }
 
-                            // colors[roll.order_code].push(roll.aw_clr_name)
-                        } else {
-                            colors[key] = [];
-                            colors[key].push(roll.aw_clr_name)
-                        }
-                        
-                        // colors[key] = colors[key] != undefined ? ', ' + roll.aw_clr_name : roll.aw_clr_name;
+                            if (colors[key] != undefined) {
+                                if (!colors[key].includes(roll.aw_clr_name)) {
+                                    colors[key].push(roll.aw_clr_name)
+                                }
 
-                        rollCount[key] = rollCount[key] != undefined ? rollCount[key] + 1 : 1;
+                                // colors[roll.order_code].push(roll.aw_clr_name)
+                            } else {
+                                colors[key] = [];
+                                colors[key].push(roll.aw_clr_name)
+                            }
+                            
+                            // colors[key] = colors[key] != undefined ? ', ' + roll.aw_clr_name : roll.aw_clr_name;
 
-                        yds[key] = yds[key] != undefined ? yds[key] + parseFloat(roll.inv_yds) : parseFloat(roll.inv_yds);
+                            rollCount[key] = rollCount[key] != undefined ? rollCount[key] + 1 : 1;
 
-                        if (actWidth[key] != undefined) {
-                            if (!actWidth[key].includes(roll.act_width)) {
+                            yds[key] = yds[key] != undefined ? yds[key] + parseFloat(roll.inv_yds) : parseFloat(roll.inv_yds);
+
+                            if (actWidth[key] != undefined) {
+                                if (!actWidth[key].includes(roll.act_width)) {
+                                    actWidth[key].push(roll.act_width)
+                                }
+
+                                // shrinkages[roll.order_code].push(roll.shrinkage_group)
+                            } else {
+                                actWidth[key] = [];
                                 actWidth[key].push(roll.act_width)
                             }
 
-                            // shrinkages[roll.order_code].push(roll.shrinkage_group)
-                        } else {
-                            actWidth[key] = [];
-                            actWidth[key].push(roll.act_width)
-                        }
+                            if (shrinkages[key] != undefined) {
+                                if (!shrinkages[key].includes(roll.shrinkage_group)) {
+                                    shrinkages[key].push(roll.shrinkage_group)
+                                }
 
-                        if (shrinkages[key] != undefined) {
-                            if (!shrinkages[key].includes(roll.shrinkage_group)) {
+                                // shrinkages[roll.order_code].push(roll.shrinkage_group)
+                            } else {
+                                shrinkages[key] = [];
                                 shrinkages[key].push(roll.shrinkage_group)
                             }
 
-                            // shrinkages[roll.order_code].push(roll.shrinkage_group)
-                        } else {
-                            shrinkages[key] = [];
-                            shrinkages[key].push(roll.shrinkage_group)
-                        }
+                            if (shades[key] != undefined) {
+                                if (!shades[key].includes(roll.shade)) {
+                                    shades[key].push(roll.shade)
+                                }
 
-                        if (shades[key] != undefined) {
-                            if (!shades[key].includes(roll.shade)) {
+                                // shades[roll.order_code].push(roll.shade)
+                            } else {
+                                shades[key] = [];
                                 shades[key].push(roll.shade)
                             }
-
-                            // shades[roll.order_code].push(roll.shade)
-                        } else {
-                            shades[key] = [];
-                            shades[key].push(roll.shade)
                         }
                     });
 
@@ -1192,6 +1234,17 @@
                         }
                     });
                 }
+                if (this.filter != null && this.filter.remarks && this.filter.remarks != null && this.filter.remarks && this.filter.remarks.trim().length != 0) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        // console.log(value.remarks);
+
+                        if (this.filter.remarks == '(blank)') {
+                            return value.remarks == null;
+                        } else {
+                            return value.remarks?.toLowerCase().includes(this.filter.remarks.replace(/\s/g, ""));
+                        }
+                    });
+                }
                 // return filteredInspection;
                 const inspection_data = _.chunk(filteredInspection,30);
                 this.total_page = inspection_data.length;
@@ -1314,8 +1367,146 @@
                 // this.current_page = this.total_page === 1 ? 0 : ((this.total_page - 1) < this.current_page ? 0 : this.current_page);
                 // return inspection_data[this.current_page];
             },
+
+            checkedCount() {
+                return this.inspection_data.filter(roll => roll.checked).length
+            }
+        },
+        watch: {
+            checkAllRolls(p, n) {
+                console.log("checked all");
+                let filteredInspection = this.attributes.inspection_data;
+                
+                // console.log(this.filter.roll)
+                // if (this.filter.roll != null) {
+                //     console.log(this.filter.roll.replace(/\s/g, ""))
+                // }
+                if (this.filter != null && this.filter.roll && this.filter.roll != null && this.filter.roll && this.filter.roll.trim().length != 0) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        return value.roll_no
+                            ?.toLowerCase()
+                            .includes(
+                                this.filter.roll.replace(/\s/g, "")
+                            );
+                    });
+                }
+                if (this.filter_sup_roll_no && this.filter_sup_roll_no.trim().length != 0) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        return value.sup_roll_no
+                            ?.toLowerCase()
+                            .includes(
+                                this.filter_sup_roll_no.trim().toLowerCase()
+                            );
+                    });
+                }
+                if (this.filter_length_1 && this.filter_length_1.trim().length != 0) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        return parseFloat(value.wash_data[0].length_1) === parseFloat(this.filter_length_1);
+                    });
+                }
+                if (this.filter_width_1 && this.filter_width_1.trim().length != 0) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        return parseFloat(value.wash_data[0].width_1) === parseFloat(this.filter_width_1);
+                    });
+                }
+                if (this.filter_inv_yds && this.filter_inv_yds.trim().length != 0) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        return value.inv_yds
+                            ?.toLowerCase()
+                            .includes(
+                                this.filter_inv_yds.trim().toLowerCase()
+                            );
+                    });
+                }
+                if (this.filter != null && this.filter.shrinkage_group != null) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        if (this.filter.shrinkage_group == '') {
+                            if (value.shrinkage_group == null) {
+                                return true;
+                            }
+                            
+                        } else {
+                            return value.shrinkage_group?.toLowerCase().includes(this.filter.shrinkage_group.replace(/\s/g, ""));
+                        }
+                        
+                    });
+                }
+                if (this.filter != null && this.filter.shade != null) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        if (this.filter.shade == '') {
+                            if (value.shade == null) {
+                                return true;
+                            }
+                            
+                        } else {
+                            return value.shade?.toLowerCase().includes(this.filter.shade?.toLowerCase().replace(/\s/g, ""));
+                        }
+                    });
+                }
+                if (this.filter != null && this.filter.act_width != null) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        if (this.filter.act_width == '') {
+                            if (value.act_width == null) {
+                                return true;
+                            }
+                            
+                        } else {
+                            return value.act_width?.toLowerCase().includes(this.filter.act_width.replace(/\s/g, ""));
+                        }
+                    });
+                }
+                if (this.filter != null && this.filter.length_1 != null) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        if (this.filter.length_1 == '') {
+                            if (value.length_1 == null) {
+                                return true;
+                            }
+                            
+                        } else {
+                            return value.length_1?.toLowerCase().includes(this.filter.length_1.replace(/\s/g, ""));
+                        }
+                    });
+                }
+                if (this.filter != null && this.filter.width_1 != null) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        if (this.filter.width_1 == '') {
+                            if (value.width_1 == null) {
+                                return true;
+                            }
+                            
+                        } else {
+                            return value.width_1?.toLowerCase().includes(this.filter.width_1.replace(/\s/g, ""));
+                        }
+                    });
+                }
+                if (this.filter != null && this.filter.remarks && this.filter.remarks != null && this.filter.remarks && this.filter.remarks.trim().length != 0) {
+                    filteredInspection = filteredInspection.filter((value) => {
+                        // console.log(value.remarks);
+
+                        if (this.filter.remarks == '(blank)') {
+                            return value.remarks == null;
+                        } else {
+                            return value.remarks?.toLowerCase().includes(this.filter.remarks.replace(/\s/g, ""));
+                        }
+                    });
+                }
+
+                let filteredRolls = filteredInspection.map(data => {
+                    return data.roll_no;
+                })
+                console.log(filteredInspection.length, filteredRolls)
+
+                this.inspection_data.map(data => {
+                    if (filteredRolls.includes(data.roll_no)) {
+                        data.checked = this.checkAllRolls
+                    }
+                });
+            }
         },
         methods: {
+            closePrint() {
+                this.allPrint = false;
+            },
             async getRollByColor(color) {
                 $('.app-loader').show();
                 // console.log(color.value)
@@ -1361,12 +1552,12 @@
             async saveShadeShrinkageFile(fileName) {
                 $('.app-loader').show();
                 this.shadeShrinkageSavingAttributes.disabledSaveBtn = true;
-                await http.post(`store_inventory/inspection/shade-shrinkages/save-as-file?filename=${fileName}&${$.param(this.attributes.file_settings)}`)
+                await http.post(`store_inventory/inspection/shade-shrinkages/save-as-file?filename=${fileName}&${$.param(this.attributes.file_settings)}`, { inspection_data: this.inspection_data, shrinkage_sheet: this.shrinkage_sheet })
                         .then(res => { 
                             $('.app-loader').hide();
                             if (res.status == 201) {
                                 this.shadeShrinkageSavingAttributes.disabledSaveBtn = false;
-                                this.shadeShrinkageSavingAttributes.download = res.data.downloadable + '.xslx';
+                                this.shadeShrinkageSavingAttributes.download = res.data.downloadable;
 
                                 $.notify(res.data.message, 'success')
                             }
@@ -1704,18 +1895,18 @@
             calculate_avg_length(row, index) {
                 let avg = 0;
                 avg = parseFloat(row.wash_data[index].length_1 ? row.wash_data[index].length_1 : 0) + parseFloat(row.wash_data[index].length_2 ? row.wash_data[index].length_2 : 0) + parseFloat(row.wash_data[index].length_3 ? row.wash_data[index].length_3 : 0);
-                avg = parseFloat(avg / 3).toFixed(2);
+                avg = parseFloat(avg / 3).toFixed(1);
                 row.wash_data[index].avg_length = avg;
 
                 let shrinkageGroup = 0;
                 shrinkageGroup = (((parseFloat(avg) - parseFloat(row.wash_data[index].before_wash_length ? row.wash_data[index].before_wash_length : 0)) / parseFloat(row.wash_data[index].before_wash_length ? row.wash_data[index].before_wash_length : 0)) * 100);
-                row.wash_data[index].shrinkage_length = parseFloat(shrinkageGroup).toFixed(2) + ' %';
+                row.wash_data[index].shrinkage_length = parseFloat(shrinkageGroup).toFixed(1) + ' %';
 
                 let avg_shrinkage_length = 0;
                 Object.values(row.wash_data).forEach(val => {
                     avg_shrinkage_length += parseFloat(val.shrinkage_length || 0);
                 });
-                row.avg_shrinkage_length = parseFloat(avg_shrinkage_length / this.number_of_wash).toFixed(2) + ' %';
+                row.avg_shrinkage_length = parseFloat(avg_shrinkage_length / this.number_of_wash).toFixed(1) + ' %';
                 this.calculate_shrinkage_group(row);
             },
             width_1_input(row, index) {
@@ -1725,18 +1916,18 @@
             calculate_avg_width(row, index) {
                 let avg = 0;
                 avg = parseFloat(row.wash_data[index].width_1 ? row.wash_data[index].width_1 : 0) + parseFloat(row.wash_data[index].width_2 ? row.wash_data[index].width_2 : 0) + parseFloat(row.wash_data[index].width_3 ? row.wash_data[index].width_3 : 0);
-                avg = parseFloat(avg / 3).toFixed(2);
+                avg = parseFloat(avg / 3).toFixed(1);
                 row.wash_data[index].avg_width = avg;
 
                 let shrinkageGroup = 0;
                 shrinkageGroup = (((parseFloat(avg) - parseFloat(row.wash_data[index].before_wash_width ? row.wash_data[index].before_wash_width : 0)) / parseFloat(row.wash_data[index].before_wash_width ? row.wash_data[index].before_wash_width : 0)) * 100);
-                row.wash_data[index].shrinkage_width = parseFloat(shrinkageGroup).toFixed(2) + ' %';
+                row.wash_data[index].shrinkage_width = parseFloat(shrinkageGroup).toFixed(1) + ' %';
 
                 let avg_shrinkage_width = 0;
                 Object.values(row.wash_data).forEach(val => {
                     avg_shrinkage_width += parseFloat(val.shrinkage_width || 0);
                 });
-                row.avg_shrinkage_width = parseFloat(avg_shrinkage_width / this.number_of_wash).toFixed(2) + ' %';
+                row.avg_shrinkage_width = parseFloat(avg_shrinkage_width / this.number_of_wash).toFixed(1) + ' %';
                 this.calculate_shrinkage_group(row);
             },
             calculate_shrinkage_group(row) {

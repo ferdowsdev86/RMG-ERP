@@ -12,6 +12,15 @@
 
     </div>
 </div>
+
+{{-- <p class="mb-5">
+    <b>Orders:</b>
+    @foreach ($piOrders as $order)
+        <span class="pi_order comma-separator" id="pi_{{ $order['id'] }}" data-pi-id="{{ $order['id'] }}"
+            style="cursor: pointer;" class="mr-2">{{ $order['order'] }}</span>
+    @endforeach
+</p> --}}
+
 <div class="row fs-10 print-zipper m-0">
     <div class="col-sm-12 table-responsive">
         <table class="table table-bordered" style="width: 100% !important;">
@@ -174,5 +183,7 @@
             </tr>
             </tbody>
         </table>
+
+        @include('merch.pi.audit_modal')
     </div>
 </div>

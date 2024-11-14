@@ -3,7 +3,7 @@
         <div class="panel panel-info">
             <div class="panel-body">
                 <div class="row">
-                    <div class="col-sm-12 col-md-10">
+                    <div class="col-sm-12 col-md-4">
                         <div class="btn-group" role="group">
                             <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                 {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
@@ -13,6 +13,23 @@
                             </div>
                         </div>
                         <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm ml-2"> <i class="la la-refresh"></i> Refresh </a>
+                    </div>
+                    <div class="col-sm-12 col-md-6">
+                        <div class="d-flex gap-3 flex-wrap">
+                            <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
+                                <input type="checkbox" class="custom-control-input bg-success me-1" id="customCheck-1" v-model="search_fields.fabric">
+                                <label class="custom-control-label" for="customCheck-1">Fabric</label>
+                            </div>
+                            <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
+                                <input type="checkbox" class="custom-control-input bg-info me-1" id="customCheck-2" v-model="search_fields.accessories">
+                                <label class="custom-control-label" for="customCheck-2">Accessories</label>
+                            </div>
+                            <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
+                                <input type="checkbox" class="custom-control-input bg-warning me-1" id="customCheck-3" v-model="search_fields.pending_audit">
+                                <label class="custom-control-label" for="customCheck-3">Pending Audit</label>
+                            </div>
+                            <a href="javascript:void(0)" class="btn btn-primary btn-sm ml-2" @click="searchPI"> <i class="las la-search"></i> Search </a>
+                        </div>
                     </div>
 
                     <div class="col-sm-12 col-md-2">
@@ -79,6 +96,16 @@
                                                             <span v-else-if="parseInt(row.tt_approval_status) === 0 && parseInt(row.tt_foc_type) !== 0" class="label label-danger">Pending</span>
                                                             <span v-else></span>
                                                         </template>
+                                                        <template v-else-if="column.key === 'audit'">
+                                                            <template v-if="row['pi_item'] === 'Fabric'">
+                                                                <span :style="`text-transform: ${column.textTransform}`" v-if="row[column.key] == 'pending'" class="badge badge-pill badge-secondary">{{ row[column.key] }}</span>
+                                                                <span :style="`text-transform: ${column.textTransform}`" v-if="row[column.key] == 'approved'" class="badge badge-pill badge-success">{{ row[column.key] }}</span>
+                                                                <span :style="`text-transform: ${column.textTransform}`" v-if="row[column.key] == 'rejected'" class="badge badge-pill badge-danger">{{ row[column.key] }}</span>
+                                                            </template>
+                                                            <template v-else>
+                                                                <span>N/a</span>
+                                                            </template>
+                                                        </template>
                                                         <template v-else>
                                                             {{ row[column.key] }}
                                                         </template>
@@ -128,6 +155,17 @@
                                                                 <i class="fa fa-file"></i>
                                                                 <span class="text-black">File</span>
                                                             </a>
+                                                            <template v-if="hasPermission('PI Audit') && row['pi_item'] === 'Fabric'">
+                                                                <a v-if="row.audit_status == 0" type="button"  class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="auditApprove(row)">
+                                                                    <i class="las la-check-circle"></i>
+                                                                    <span class="text-black">Audit Approve</span>
+                                                                </a>
+                                                                <a v-if="row.audit_status == 0" type="button"  class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="auditRejectModal(row)">
+                                                                    <i class="las la-times-circle"></i>
+                                                                    <span class="text-black">Audit Reject</span>
+                                                                </a>
+                                                            </template>
+                                                            
                                                         </div>
                                                     </div>
                                                     <!-- </center> -->
@@ -294,10 +332,33 @@
                 </v-card-actions>
             </v-card>
         </v-dialog> -->
+
+        <div v-if="audit.modalDisplay" class="modal fade show" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-modal="true" role="dialog" style="display: block;">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title" id="exampleModalLabel"><b>Audit Reject PI: {{ audit.auditable.pi_no }}</b></h4>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @click="audit.modalDisplay = false"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label for="exampleFormControlTextarea1"><b></b>Rejection Note</b></label>
+                            <textarea v-model="audit.rejectionNote" class="form-control my-2" id="exampleFormControlTextarea1" rows="5"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-danger" data-bs-dismiss="modal" @click="audit.modalDisplay = false">Close</button>
+                        <button type="button" class="btn btn-warning" @click="auditReject">Reject</button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
 <script>
+import { http } from "@/http";
+
 export default {
     name: "PIForwarding",
     data() {
@@ -327,6 +388,14 @@ export default {
             fields: {
                 name: "",
                 symbol: "",
+                fabric: false,
+                accessories: false,
+                pending_audit: false,
+            },
+            search_fields: {
+                fabric: false,
+                accessories: false,
+                pending_audit: false,
             },
             fieldsEdit: {
                 name: "",
@@ -426,6 +495,14 @@ export default {
                         textAlign:'right'
                     },
                     {
+                        title: "PI For",
+                        type: "text",
+                        key: "pi_item",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'center'
+                    },
+                    {
                         title: "PI Status",
                         type: "text",
                         key: "tt_payment",
@@ -441,7 +518,15 @@ export default {
                         orderable: true,
                         textAlign:'center'
                     },
-
+                    {
+                        title: "Audit Status",
+                        type: "text",
+                        key: "audit",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'center',
+                        textTransform: 'capitalize'
+                    },
                     {
                         title: "Action",
                         type: "action",
@@ -468,11 +553,16 @@ export default {
                 },
                 filter: {},
             },
+            audit: {
+                modalDisplay: false,
+                auditable: null,
+                rejectionNote: null,
+            }
         };
     },
 
     mounted() {
-
+        // console.log("Pi audit permission: " + this.hasPermission('PI Audit'));
         this.getListData();
         // this.$nextTick(() => {
         //     $(document).on("click.bs.dropdown", ".column-hide-show",
@@ -499,12 +589,64 @@ export default {
         "options.filter.buyer_id": function () {
             this.getListData();
         },
+        "search_fields.fabric": function (p, n) {
+            if (this.search_fields.fabric == true) {
+                this.search_fields.accessories = false;
+            }
+        },
+        "search_fields.accessories": function (p, n) {
+            if (this.search_fields.accessories == true) {
+                this.search_fields.fabric = false;
+            }
+        }
     },
 
     computed: {
 
     },
     methods: {
+        async searchPI() {
+            this.getListData();
+        },
+        async auditApprove(pi) {
+            if (confirm(`Are you sure you want to approve PI ${pi.pi_no}?`)) {
+                http.patch(`/commercial/import/pi/audit/${pi.id}/approve`).then(res => {
+                    if (res.status == 200) {
+                        let index = this.options.responseData.findIndex(d => {
+                            return d.id == pi.id
+                        });
+
+                        if (index != -1) {
+                            this.options.responseData[index].audit_status = 1
+                            this.options.responseData[index].audit = 'approved'
+                        }
+                    }
+                })
+            }
+            
+        },
+        auditRejectModal(pi) {
+            this.audit.auditable = pi;
+            this.audit.modalDisplay = true;
+        },
+        async auditReject() {
+            if (confirm(`Are you sure you want to reject PI ${this.audit.auditable.pi_no}?`)) {
+                http.patch(`/commercial/import/pi/audit/${this.audit.auditable.id}/reject`, {"notes": this.audit.rejectionNote}).then(res => {
+                    if (res.status == 200) {
+                        let index = this.options.responseData.findIndex(d => d.id == this.audit.auditable.id);
+
+                        if (index != -1) {
+                            this.options.responseData[index].audit_status = 2
+                            this.options.responseData[index].audit = 'reject'
+                        }
+
+                        this.audit.auditable = null;
+                        this.audit.modalDisplay = false;
+                    }
+                })
+            }
+        },
+
         //Start::DataTable
         async getListData(url) {
             this.options.loader = true;
@@ -512,7 +654,7 @@ export default {
             this.options.meta = {};
             this.options.links = {};
             await axios
-                .get(url ?? this.dataUrl, { params: Object.assign(this.options.request, this.options.filter) })
+                .get(url ?? this.dataUrl, { params: Object.assign(this.options.request, this.options.filter, this.search_fields) })
                 .then((res) => {
                     this.options.responseData = res.data.data;
                     this.options.links = res.data.links;

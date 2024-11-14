@@ -22,7 +22,7 @@
             </ul>
         </div>
         <div class="page-content"> 
-            <store-inv-issue-create :attributes="{{ json_encode($data)}}"></store-inv-issue-create>
+            <store-inv-issue-create></store-inv-issue-create>
         </div><!-- /.page-content -->
     </div>
 </div>

@@ -3033,6 +3033,36 @@
         </div>
         <!-- End :: BOM Monitoring Report -->
 
+        <!-- Start :: Planning Report -->
+        <div v-else-if="fields.report_type === 'planning_report'">
+            <div class="row" v-if="loader">
+                <div class="col">
+                    <div class="panel">
+                        <div class="panel-body pt-5">
+                            <div class="pageload report-section-fixed">
+                                <div class="animationLoading">
+                                    <div id="container-loader">
+                                        <div id="one"></div>
+                                        <div id="two"></div>
+                                        <div id="three"></div>
+                                    </div>
+                                    <div id="four"></div>
+                                    <div id="five"></div>
+                                    <div id="six"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div v-else class="row">
+                <div class="col-sm-12">
+                    <PlanningReport :resultData="resultData"/>
+                </div>
+            </div>
+        </div>
+        <!-- End :: BOM Monitoring Report -->
+
         <!-- Start :: Shipment Plan Report ()-->
         <div v-else-if="fields.report_type === 'shipment_plan'">
             <div class="row" v-if="loader">
@@ -3638,6 +3668,12 @@
                                             style="font-size: 14px">
                                             <i class="fa fa-file-excel-o"></i>
                                         </button>
+                                        <button v-else-if="fields.report_type === 'production'" type="button" class="btn btn-sm btn-success hidden-print"
+                                            @click="excelDownloadHtml('production-report')" data-toggle="tooltip" data-placement="top"
+                                            title="Download Details" data-original-title="Excel Download"
+                                            style="font-size: 14px">
+                                            <i class="fa fa-file-excel-o"></i>
+                                        </button>
                                         <a v-else :href="urldata+'&show_details='+showDetails"
                                             target="_blank"
                                             class="btn btn-sm btn-info hidden-print"
@@ -4162,6 +4198,51 @@
                                                     </tr>
                                                 </template>
                                             </template>
+                                            <template v-else-if="fields.production">
+                                                <template v-for="(data) in sortedData">
+                                                    <template v-for="(d, key) in data">
+                                                        <tr :key="key">
+                                                            <td nowrap v-for="(
+                                                                col, key2
+                                                            ) in columnSequence" :key="key2">
+                                                                
+                                                                <template>
+                                                                    <a v-if="col.name === 'pi_no'" target="_blank" style="white-space:nowrap; text-wrap: nowrap; display:flex;cursor: pointer;" class="text-success" :href="base_url+'/merch/proforma_invoice/pi_report/'+d.pi_id">
+                                                                        {{ d[col.name] }}
+                                                                    </a>
+                                                                    <a v-else-if="col.name === 'booking_no'" target="_blank" style="white-space:nowrap; text-wrap: nowrap; display:flex;cursor: pointer;" class="text-success" :href="base_url+'/merch/order_po_booking/booking_report/'+d.booking_no">
+                                                                        {{ d[col.name] }}
+                                                                    </a>
+                                                                    <a v-else-if="col.name === 'order_code'" target="_blank" style="cursor: pointer" class="text-success" :href="base_url+'/merch/orders/costingView/'+d.order_id+'/view'">
+                                                                        {{ d[col.name] }}
+                                                                    </a>
+                                                                    <p v-else-if="col.name === 'pi_date' || col.name === 'stl_no'" style="white-space:nowrap; text-wrap: nowrap; display:flex;">
+                                                                        {{ d[col.name] }}
+                                                                    </p>
+                                                                    <a v-else-if="col.name === 'supplier'" class="text-black" data-toggle="tooltip" data-placement="top" title="" :data-original-title="d.supplier_full" style="white-space:nowrap; text-wrap: nowrap; display:flex;">
+                                                                        {{ d[col.name] }}
+                                                                    </a>
+
+                                                                    <p v-else>
+                                                                        {{ d[col.name] }}
+                                                                    </p>
+                                                                </template>
+
+                                                            </td>
+                                                            <td class="d-none hidden_button" v-if="
+                                                                    fields.report_type ===
+                                                                        'order_details' ||
+                                                                    fields.report_type ===
+                                                                        'shipment_schedule' ||
+                                                                    fields.report_type ===
+                                                                        'style_details'
+                                                                " v-html="d['button']">
+                                                                
+                                                            </td>
+                                                        </tr>
+                                                    </template>
+                                                </template>
+                                            </template>
                                             <template v-else>
                                                 <template v-for="(d, key) in sortedData">
                                                     <tr :key="key">
@@ -4369,7 +4450,7 @@
             </div>
         </div>
         <!-- issue details modal -->
-        <div class="modal fade apps-modal" id="issueModal" tabindex="-1" role="dialog" aria-labelledby="appsbomModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+        <div class="modal fade apps-modal" id="issueModal" tabindex="-1" role="dialog" aria-labelledby="appsbomModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false" style="z-index: 5555;">
             <div class="modal-dialog modal-dialog-centered" role="document">
                 <div class="modal-content"
                     style="height:auto; width: 70%; left: 10%; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px; border-radius: 10px; min-height: 100px;">
@@ -4664,6 +4745,7 @@ import ReservationModal from "./ReservationModal.vue";
 import OrderMonitoringReport from "./OrderMonitoringReport.vue";
 import BomMonitoringDetailReport from "./BomMonitoringDetailReport.vue";
 import MaterialTransaction from "./MaterialTransaction.vue";
+import PlanningReport from "./PlanningReport.vue";
 import OrderToShipReport from "./OrderToShipReport.vue";
 import InvoicePOList from "./InvoicePOList.vue";
 import OrderSummaryModal from "./OrderSummaryModal.vue";
@@ -4679,6 +4761,7 @@ export default {
         OrderMonitoringReport,
         BomMonitoringDetailReport,
         MaterialTransaction,
+        PlanningReport,
         OrderToShipReport,
         InvoicePOList,
         OrderSummaryModal,
@@ -4746,7 +4829,7 @@ export default {
             orderDetailsSummary:{},
             orderPODetailsSummary:{},
             issue_modal:{
-                loader:true,
+                loader:false,
                 info:[],
                 qty:0,
             }
@@ -6011,6 +6094,16 @@ export default {
             document.body.appendChild(a);
             a.href = url;
             a.download = "oroder-consumption-monitoring.xls";
+            a.click();
+            setTimeout(function() {window.URL.revokeObjectURL(url);},0);
+        },
+        excelDownloadHtml(reportName){
+            var myBlob =  new Blob( [$("#areaSection").html()] , {type:'application/vnd.ms-excel'});
+            var url = window.URL.createObjectURL(myBlob);
+            var a = document.createElement("a");
+            document.body.appendChild(a);
+            a.href = url;
+            a.download = reportName+".xls";
             a.click();
             setTimeout(function() {window.URL.revokeObjectURL(url);},0);
         },

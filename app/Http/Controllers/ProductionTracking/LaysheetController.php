@@ -15,6 +15,7 @@ use App\Models\ProductionTracking\CutPlanMaster;
 use App\Models\ProductionTracking\CutPlanPoSize;
 use App\Models\ProductionTracking\CutPlanMarkerStatement;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\ProductionTracking\BundleCutMaster;
 use App\Models\ProductionTracking\CutPlanMarkerStatementSize;
 use App\Models\ProductionTracking\Sewing\DailyProductionSize;
 
@@ -310,7 +311,7 @@ class LaysheetController extends Controller
         $inventory_rolls = DB::table('mbm_store_inventory.st_issue as s')
         ->join('mbm_store_inventory.st_issue_roll as sr', function ($join) {
             $join->on('s.id', '=', 'sr.issue_id')
-                ->whereRaw('sr.issue_id = (SELECT MAX(issue_id) FROM mbm_store_inventory.st_issue_roll WHERE roll_no = sr.roll_no AND sr.laysheet_status <> 1)');
+                ->whereRaw('sr.issue_id = (SELECT MAX(issue_id) FROM mbm_store_inventory.st_issue_roll WHERE roll_no = sr.roll_no)');
         })
         ->join('mbm_store_inventory.st_inventory as si', 'sr.roll_no', '=', 'si.roll')
         ->join('mbm_store_inventory.fabric_color_rolls as f', 'si.roll', '=', 'f.roll_no')
@@ -394,31 +395,50 @@ class LaysheetController extends Controller
             }
             $cutPlanMarker = CutPlanMarker::find($request->cp_marker_id);
             $cutPlanMarkerStatement = CutPlanMarkerStatement::find($request->cpms_id);
-            $markerStatemtnData = [
-                'shrinkage' => max($shrinkage_group),
-                'shades' => json_encode($shades),
-                'st_shade' => implode(',',collect($rolls)->pluck('shade')->unique()->all()),
-                'st_total_plies' => $request->total_lay,
-                'st_date' => $request->laysheet_date,
-                'st_cut_date' => $request->laysheet_date,
-                'st_total_item_qty' => $cutPlanMarker->total_cut_qty * $request->total_lay,
-                'st_marker_cw' => $request->marker_width,
-                'st_yds' => $request->lay_length_yds,
-                'st_inches' => $request->lay_length_inch,
-                'st_net_yds' => $request->total_fabric_used_qty,
-                'st_net_yds_extra' => ceil($request->total_fabric_used_qty + ($request->total_fabric_used_qty * 0.02)),
-                'st_m_eff' => $request->marker_efficiency,
-                'st_pattern' => $request->pattern_group,
-                'st_sg' => implode('+',collect($request->sg_group)->sort()->all()),
-                'laysheet_status' => 1,
-                'st_remarks' => $request->remarks
-            ];
+            if($cutPlanMarkerStatement->lock_status == 1)
+            {
+                $markerStatemtnData = [
+                    'shrinkage' => max($shrinkage_group),
+                    'st_shade' => implode(',',collect($rolls)->pluck('shade')->unique()->all()),
+                    'st_date' => $request->laysheet_date,
+                    'st_cut_date' => $request->laysheet_date,
+                    'st_marker_cw' => $request->marker_width,
+                    'st_yds' => $request->lay_length_yds,
+                    'st_inches' => $request->lay_length_inch,
+                    'st_net_yds' => $request->total_fabric_used_qty,
+                    'st_net_yds_extra' => ceil($request->total_fabric_used_qty + ($request->total_fabric_used_qty * 0.02)),
+                    'st_m_eff' => $request->marker_efficiency,
+                    'st_pattern' => $request->pattern_group,
+                    'st_sg' => implode('+',collect($request->sg_group)->sort()->all()),
+                    'laysheet_status' => 1,
+                    'st_remarks' => $request->remarks
+                ];
+            }else{
+                $markerStatemtnData = [
+                    'shrinkage' => max($shrinkage_group),
+                    'shades' => json_encode($shades),
+                    'st_shade' => implode(',',collect($rolls)->pluck('shade')->unique()->all()),
+                    'st_total_plies' => $request->total_lay,
+                    'st_date' => $request->laysheet_date,
+                    'st_cut_date' => $request->laysheet_date,
+                    'st_total_item_qty' => $cutPlanMarker->total_cut_qty * $request->total_lay,
+                    'st_marker_cw' => $request->marker_width,
+                    'st_yds' => $request->lay_length_yds,
+                    'st_inches' => $request->lay_length_inch,
+                    'st_net_yds' => $request->total_fabric_used_qty,
+                    'st_net_yds_extra' => ceil($request->total_fabric_used_qty + ($request->total_fabric_used_qty * 0.02)),
+                    'st_m_eff' => $request->marker_efficiency,
+                    'st_pattern' => $request->pattern_group,
+                    'st_sg' => implode('+',collect($request->sg_group)->sort()->all()),
+                    'laysheet_status' => 1,
+                    'st_remarks' => $request->remarks
+                ];
+            }
 
             $cutPlanMarkerStatement->update($markerStatemtnData);
 
             $markerTotalUsedPlies = CutPlanMarkerStatement::where('cp_marker_id',$request->cp_marker_id)->sum('st_total_plies');
             $cutPlanMarker->update(['used_plies'=>$markerTotalUsedPlies]);
-
 
             $laysheet = Laysheet::create(collect($request->all())->except([
                 "table_no","marker_no","cp_table_id","cp_table_width", "po_no","start_time","end_time","rolls",
@@ -868,5 +888,67 @@ class LaysheetController extends Controller
         return response()->json($data);
     }
 
+    public function panelReplacementSheet(int $id)
+    {
+        $laysheet = Laysheet::findOrFail($id);
+        $bundleCut = BundleCutMaster::where('st_marker_id',$laysheet->cpms_id)->first();
+        if($bundleCut)
+        {
+            $direction = $laysheet->shade_type == 1 ? 'desc' : 'asc';
+            $lay = 0;
+            $rolls = DB::table('mbm_production.laysheet_rolls')
+            ->selectRaw("id,roll_no,shade,lay")
+            ->where('ls_id',$id)
+            ->orderBy('id',$direction)
+            ->get()->map(function($q) use (&$lay){
+                $lay = $q->lay + $lay;
+                $q->pcs = $lay;
+                return $q;
+            });
+
+            $jsonResponse   = $this->cutPlanMarkerSizeRatio($laysheet->cpm_id,$laysheet->cp_marker_id);
+            $cut_plan_data  = $jsonResponse->getData(true);
+            $marker_sizes   = collect($cut_plan_data['marker_sizes'])->where('cut_qty','>',0)->values()->sortBy('size_index')->all();
+
+            $sizes = [];
+            foreach($marker_sizes as $size)
+            {
+                for ($i=0; $i < $size['cut_qty']; $i++) {
+                    $sizes[] = $size['size_no'];
+                }
+            }
+
+            $start_point = $bundleCut->start_no;
+            $roll_size_data = [];
+            $start = $start_point;
+            foreach ($sizes as $sk => $size) {
+                foreach ($rolls as $roll) {
+                    $end = $start+($roll->lay-1);
+                    if(!isset($roll_size_data[$roll->roll_no]))
+                    {
+                        $roll_size_data[$roll->roll_no]['roll_no']  = $roll->roll_no;
+                        $roll_size_data[$roll->roll_no]['shade'] = $roll->shade;
+                        $roll_size_data[$roll->roll_no]['lay']   = $roll->lay;
+                        $roll_size_data[$roll->roll_no]['pcs']   = $roll->pcs;
+                    }
+                    $roll_size_data[$roll->roll_no]['sizes'][$sk]['start'] = $start;
+                    $roll_size_data[$roll->roll_no]['sizes'][$sk]['end']   = $end;
+                    $start = $end+1;
+                }
+            }
+
+            $data = [
+                'sizes' => $sizes,
+                'roll_size' => array_values($roll_size_data)
+            ];
+        }else{
+            $data = [
+                'sizes' => [],
+                'roll_size' => []
+            ];
+        }
+
+        return response()->json($data);
+    }
 
 }

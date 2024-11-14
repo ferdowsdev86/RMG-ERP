@@ -84,7 +84,7 @@
                                                     </thead>
                                                     <tbody>
                                                         <tr v-for="(payment,i) in reportData" :key="i">
-                                                            <td><input type="checkbox" :id="`bill_id_${payment.id}`" :name="`bill_id_${payment.id}`" v-model="checked_bill" :value="payment.id" @change="checkBill()" /></td>
+                                                            <td><input type="checkbox" :id="`bill_id_${payment.id}`" :name="`bill_id_${payment.id}`" v-model="checked_bill" :value="payment.id" @change="checkBill()" v-if="parseFloat(payment.due_amount) > 0"></td>
                                                             <td style="text-align: center;">{{(i+1)}}</td>
                                                             <td style="text-align: center;white-space: nowrap;vertical-align: top;">
                                                                 <table class="table table-borderless table-sm">
@@ -149,6 +149,16 @@
                                                                                 <td class="text-center" style="width: 5%;"><b>:</b></td>
                                                                                 <td class="text-right"><b>{{ numberFormat(payment.bill_amount) }}</b></td>
                                                                             </tr>
+                                                                            <tr v-if="parseFloat(payment.vat_paid) > 0">
+                                                                                <td class="text-left"><b>Vat Amount</b></td>
+                                                                                <td class="text-center" style="width: 5%;"><b>:</b></td>
+                                                                                <td class="text-right"><b>{{ numberFormat(payment.vat_paid) }}</b></td>
+                                                                            </tr>
+                                                                            <tr v-if="parseFloat(payment.tax) > 0">
+                                                                                <td class="text-left"><b>Tax Amount</b></td>
+                                                                                <td class="text-center" style="width: 5%;"><b>:</b></td>
+                                                                                <td class="text-right"><b>{{ numberFormat(payment.tax) }}</b></td>
+                                                                            </tr> 
                                                                             <tr>
                                                                                 <td class="text-left"><b>Paid Amount</b></td>
                                                                                 <td class="text-center" style="width: 5%;"><b>:</b></td>
@@ -200,22 +210,20 @@
                                                                     </tbody>
                                                                 </table>
                                                             </td>
-                                                            <td style="text-align: right;white-space: nowrap;">{{ numberFormat(payment.amount) }}</td>
-                                                            <td style="text-align: right;padding: 0 3px;">
-                                                                <input type="number" :disabled="payment.bill_type == 'PO Advance'" :class="payment.bill_type !== 'PO Advance' ? 'bg-white' : ''"
-                                                                 v-model="payment.vat_amount" @input="calculateAll()" class="form-control text-right" />
+                                                            <td style="text-align: right;white-space: nowrap;">
+                                                                {{ numberFormat(payment.amount) }}
                                                             </td>
                                                             <td style="text-align: right;padding: 0 3px;">
-                                                                <input type="number" :disabled="payment.bill_type == 'PO Advance'" @input="setTax(payment)" :class="payment.bill_type !== 'PO Advance' ? 'bg-white' : ''"
-                                                                v-model="payment.tax_pct" class="form-control text-right" />
+                                                                <input type="number" v-model="payment.vat_amount" @input="setVatAmount(payment)" class="form-control text-right" :disabled="payment.due_amount == 0">
                                                             </td>
                                                             <td style="text-align: right;padding: 0 3px;">
-                                                                <input type="number" :disabled="payment.bill_type == 'PO Advance'" @input="setTaxAmount(payment)" :class="payment.bill_type !== 'PO Advance' ? 'bg-white' : ''"
-                                                                v-model="payment.tax_amount" class="form-control text-right" />
+                                                                <input type="number" @input="setTax(payment)" v-model="payment.tax_pct" class="form-control text-right" :disabled="payment.due_amount == 0">
+                                                            </td>
+                                                            <td style="text-align: right;padding: 0 3px;">
+                                                                <input type="number" @input="setTaxAmount(payment)" v-model="payment.tax_amount" class="form-control text-right" :disabled="payment.due_amount == 0">
                                                             </td>
                                                             <td style="text-align: right;white-space: nowrap;">
-                                                                <input type="number" :disabled="payment.bill_type == 'PO Advance'" :class="payment.bill_type !== 'PO Advance' ? 'bg-white' : ''"
-                                                                v-model="payment.payable_amount" @input="calculateAll()" class="form-control text-right" />
+                                                                <input type="number" v-model="payment.payable_amount" @input="calculateAll(payment)" class="form-control text-right" :disabled="payment.due_amount == 0">
                                                             </td>
 
                                                         </tr>
@@ -266,7 +274,20 @@
                                                         <label for="payment_type">Payment Type</label>
                                                     </div>
                                                 </div>
-                                                <div class="col-md-4" v-if="fields.payment_type && fields.payment_type !== 'Cash'">
+                                                <div class="col-md-2" v-if="fields.payment_type && fields.payment_type !== 'Cheque'">
+                                                    <div class="form-group has-float-label select-search-group has-required">
+                                                        <select class="form-control selectpicker" v-model="fields.cash_ledger" placeholder="Select Please..." id="cash_ledger">
+                                                            <option value="">Select Cash Ledger</option>
+                                                            <optgroup v-for="(option, k) in attributes.cash_ledgers" :key="k" v-bind:label="option.name">
+                                                                <option v-for="(cl_val, kk) in option.coas" :key="kk" :value="cl_val.id">
+                                                                    [{{ cl_val.code }}] {{ cl_val.name }}
+                                                                </option>
+                                                            </optgroup>
+                                                        </select>
+                                                        <label for="cash_ledger">Cash Ledger</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-2" v-if="fields.payment_type && fields.payment_type !== 'Cash'">
                                                     <div class="form-group has-float-label select-search-group has-required">
                                                         <v-select
                                                             v-model="fields.bank_account_id"
@@ -334,6 +355,7 @@ export default {
                 date_time:'',
                 payment_type:'',
                 bank_account_id:'',
+                cash_ledger: '',
                 cheque_type:'',
                 notes:'',
                 sub_total_amount:'',
@@ -341,7 +363,7 @@ export default {
                 tax_amount:'',
                 total_amount:'',
                 cash_amount:'',
-                cheque_amount:'',
+                cheque_amount:'',                
                 bills:[]
             },
         };
@@ -382,7 +404,8 @@ export default {
                 await axios
                     .post('/pms/accounts/billing-list', {supplier_id:this.fields.supplier_id,bill_type:this.fields.bill_type})
                     .then((res) => {
-                        this.report_data = res.data;
+                        console.log(res.data);
+                        this.report_data = res.data;                        
                         this.loader = false;
                     })
                     .catch((err) => {
@@ -462,28 +485,51 @@ export default {
 
         setTax(payment)
         {
-            payment.tax_amount = parseFloat(payment.tax_pct) > 0 ? Math.ceil(parseFloat(payment.sub_total_amount) * parseFloat(payment.tax_pct/100)) : 0;
-            payment.payable_amount = parseFloat(payment.amount) - parseFloat(payment.tax_amount);
+            let stotal = payment.sub_total_amount;
+            if(payment.bill_type == 'PO Advance'){
+                stotal = payment.sub_total_amount - payment.vat_amount;
+            }
+
+            payment.tax_amount = parseFloat(payment.tax_pct) > 0 ? Math.ceil(parseFloat(stotal) * parseFloat(payment.tax_pct/100)) : 0;
+            payment.payable_amount = parseFloat(payment.amount) - parseFloat(payment.vat_amount) - parseFloat(payment.tax_amount);
             this.calculateAll();
         },
         setTaxAmount(payment)
         {
-            payment.payable_amount = parseFloat(payment.tax_amount) > 0 ? parseFloat(payment.amount) - parseFloat(payment.tax_amount) : 0;
+            let stotal2 = payment.amount;
+            if(payment.bill_type == 'PO Advance'){
+                stotal2 = parseFloat(payment.amount) - parseFloat(payment.vat_amount);
+            }
+
+            payment.payable_amount = parseFloat(payment.tax_amount) > 0 ? parseFloat(stotal2) - parseFloat(payment.tax_amount) : 0;
+            console.log('1: '+payment.payable_amount);
             this.calculateAll();
         },
-        calculateAll()
+        setVatAmount(payment){
+            if(payment.bill_type == 'PO Advance'){
+                payment.payable_amount = parseFloat(payment.vat_amount) > 0 ? parseFloat(payment.amount) - parseFloat(payment.vat_amount) - parseFloat(payment.tax_amount) : 0;
+                console.log('2: '+payment.payable_amount);
+                this.setTax(payment);
+                this.calculateAll(payment.bill_type, payment.vat_amount);    
+            }
+
+            console.log('3: '+payment.payable_amount);
+        },
+        calculateAll(billType = null, vatAmount = 0)
         {
+
+            console.log(3);
             let [sub_total_amount,vat_amount,tax_amount] = [0,0,0];
             this.report_data.forEach((item) => {
                 if(item.checked)
                 {
                     sub_total_amount += parseFloat(item.payable_amount || 0);
-                    vat_amount += parseFloat(item.vat_amount || 0);
+                    vat_amount += billType == 'PO Advance' ? parseFloat(vatAmount || 0) : parseFloat(item.vat_amount || 0);
                     tax_amount += parseFloat(item.tax_amount || 0);
                 }
             });
             this.fields.sub_total_amount = Math.round(parseFloat(sub_total_amount));
-            this.fields.vat_amount = Math.round(parseFloat(vat_amount));
+            this.fields.vat_amount = billType === 'PO Advance' ? Math.round(parseFloat(vatAmount || 0)) : Math.round(parseFloat(vat_amount));
             this.fields.tax_amount = Math.round(parseFloat(tax_amount));
             this.fields.total_amount = Math.round(parseFloat(this.fields.sub_total_amount) + parseFloat(this.fields.vat_amount) + parseFloat(this.fields.tax_amount));
         },
@@ -520,6 +566,12 @@ export default {
                 flag = true;
                 $.notify('Please checked at least one bill!','error');
             }
+            // if(this.fields.payment_type && this.fields.payment_type !== 'Cheque'){
+            //     if(!this.fields.cash_ledger){
+            //         flag = true;
+            //         $.notify('Please Select Cash Ledger','error');    
+            //     }                
+            // }
             if(!flag)
             {
                 this.btnDisable = true;

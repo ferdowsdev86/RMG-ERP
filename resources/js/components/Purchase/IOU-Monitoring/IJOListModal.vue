@@ -56,14 +56,14 @@
                                                    <td class="text-center">{{i+1}}</td>
                                                    <td class="text-center">{{ ijo.unit.hr_unit_short_name }}</td>
                                                    <td class="text-center">{{ ijo.reference_no }}</td>
-                                                   <td class="text-right" v-if="parseInt(type) === 1">{{ $parent.numberFormat(ijo.gross_price) }}</td>
+                                                   <td class="text-right" v-if="parseInt(type) === 1">{{ parseInt(ijo.send_to_gate_in) === 1 ? $parent.numberFormat(ijo.rel_purchase_order_items.filter(item => parseInt(item.send_to_gate_in) === 1).reduce((total,{total_price}) => parseFloat(total) + parseFloat(total_price||0),0)) : $parent.numberFormat(ijo.gross_price) }}</td>
                                                    <td class="text-right" v-else>{{ $parent.numberFormat(ijo.rel_good_receive_note.reduce((total,item) => parseFloat(total) + parseFloat(item.gross_price||0),0))}}</td>
                                                    <td class="text-center">{{ijo.iou?.iou_code}}</td>
                                                    <td class="text-center">{{ parseInt(type) === 1 ? $parent.dateFormat(ijo.updated_at) : $parent.dateFormat(ijo.rel_good_receive_note[0].received_date) }}</td>
                                                </tr>
                                                <tr>
                                                     <td colspan="3" class="text-right"><b>Total</b></td>
-                                                    <td class="text-right"><b>{{ parseInt(type) === 1 ? $parent.numberFormat(ijo_list.reduce((total,item) => parseFloat(total) + parseFloat(item.gross_price||0),0)) : totalGrossPrice() }}</b></td>
+                                                    <td class="text-right"><b>{{ parseInt(type) === 1 ? $parent.numberFormat(ijo_list.reduce((total,item) => parseFloat(total) + (parseInt(item.send_to_gate_in) === 1 ? item.rel_purchase_order_items.filter(ijo_item => parseInt(ijo_item.send_to_gate_in) === 1).reduce((total_item_price,{total_price}) => parseFloat(total_item_price) + parseFloat(total_price||0),0) : parseFloat(item.gross_price||0)),0)) : totalGrossPrice() }}</b></td>
                                                     <td colspan="2"></td>
                                                 </tr>
                                            </template>

@@ -13,7 +13,7 @@
                 </ul><!-- /.breadcrumb -->
             </div>
             @include('inc/message')
-            <transfer-inventory :attributes="{{ json_encode($data) }}"/>
+            <transfer-inventory />
         </div>
     </div><!--main-content-->
 @endsection

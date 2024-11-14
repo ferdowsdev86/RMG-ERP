@@ -34,29 +34,63 @@ class ReportBuilderController extends Controller
 
     public function index(Request $request)
     {
-        $data['lastSegment']    = request()->segment(count(request()->segments()));
-        $data['input']          = $request->all();
-        $data['unitList']  = collect(unit_authorization_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
-        $data['buyers'] = collect(buyer_by_id())->map(function ($buyer) {
-            return collect($buyer)->only(['b_id', 'b_name']);
-        })->values();
-        $data['styles'] = DB::table('mr_style')->select('stl_id', 'stl_no')->get();
-        $data['orders'] = DB::table('mr_order_entry')
-            ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
-            ->select('order_id', 'order_code')
-            ->get();
-        $data['items'] = DB::table('mr_cat_item')
-            ->select('id', 'item_name')
-            ->get();
-        $data['colors'] = material_color_by_id();
-        // $data['articles'] = article_by_id();
-        // $data['uoms'] = uom_by_id();
-        // $data['shades'] = thread_shade_by_id();
-        $data['texs'] = thread_tex_by_id();
-        // $data['tapes'] = tape_color_by_id();
-        $data['sizes'] = size_by_id();
-        $data['locationList']  = collect(location_by_id())->whereIn('hr_location_id', auth()->user()->location_permissions())->pluck('hr_location_short_name', 'hr_location_id');
-        return view('store_inventory.reports.index', compact('data'));
+        // $data['lastSegment']    = request()->segment(count(request()->segments()));
+        // $data['input']          = $request->all();
+        // $data['unitList']  = collect(unit_authorization_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+        // $data['buyers'] = collect(buyer_by_id())->map(function ($buyer) {
+        //     return collect($buyer)->only(['b_id', 'b_name']);
+        // })->values();
+        // $data['styles'] = DB::table('mr_style')->select('stl_id', 'stl_no')->get();
+        // $data['orders'] = DB::table('mr_order_entry')
+        //     ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
+        //     ->select('order_id', 'order_code')
+        //     ->get();
+        // $data['items'] = DB::table('mr_cat_item')
+        //     ->select('id', 'item_name')
+        //     ->get();
+        // $data['colors'] = material_color_by_id();
+        // // $data['articles'] = article_by_id();
+        // // $data['uoms'] = uom_by_id();
+        // // $data['shades'] = thread_shade_by_id();
+        // $data['texs'] = thread_tex_by_id();
+        // // $data['tapes'] = tape_color_by_id();
+        // $data['sizes'] = size_by_id();
+        // $data['locationList']  = collect(location_by_id())->whereIn('hr_location_id', auth()->user()->location_permissions())->pluck('hr_location_short_name', 'hr_location_id');
+        return view('store_inventory.reports.index');
+    }
+
+    public function attributes(Request $request)
+    {
+        $result['type'] = 'error';
+        try {
+            $data['lastSegment']    = request()->segment(count(request()->segments()));
+            $data['input']          = $request->all();
+            $data['unitList']  = collect(unit_authorization_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+            $data['buyers'] = collect(buyer_by_id())->map(function ($buyer) {
+                return collect($buyer)->only(['b_id', 'b_name']);
+            })->values();
+            $data['styles'] = DB::table('mr_style')->select('stl_id', 'stl_no')->get();
+            $data['orders'] = DB::table('mr_order_entry')
+                ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
+                ->select('order_id', 'order_code')
+                ->get();
+            $data['items'] = DB::table('mr_cat_item')
+                ->select('id', 'item_name')
+                ->get();
+            $data['colors'] = material_color_by_id();
+            // $data['articles'] = article_by_id();
+            // $data['uoms'] = uom_by_id();
+            // $data['shades'] = thread_shade_by_id();
+            $data['texs'] = thread_tex_by_id();
+            // $data['tapes'] = tape_color_by_id();
+            $data['sizes'] = size_by_id();
+            $data['locationList']  = collect(location_by_id())->whereIn('hr_location_id', auth()->user()->location_permissions())->pluck('hr_location_short_name', 'hr_location_id');
+            $result['values'] = $data;
+            $result['type'] = 'success';
+        } catch (\Exception $e) {
+            $result['message'] = $e->getMessage();
+        }
+        return response()->json($result);
     }
 
     public function getColorByChallan(Request $request)
@@ -820,7 +854,15 @@ class ReportBuilderController extends Controller
                                 ->when($from_date && $to_date,function($q) use ($from_date,$to_date){
                                     $q->whereBetween('f.fp_date',[$from_date,$to_date]);
                                 });
-        $inspection_master->total_yds = number_format($fabric_inspection->get()->sum('act_yds'),2,'.','');
+        $inspection_master->total_yds = number_format(
+            $fabric_inspection->get()->map(function ($_data) {
+                $_data->act_yds = (float)$_data->act_yds;
+
+                return $_data;
+            })->sum('act_yds'),
+            2,
+            '.',
+            '');
 
         $fabric_inspection = $fabric_inspection->when(isset($input['clr_id']), function ($q) use ($input) {
                                     $q->where('c.pm_clr_id', $input['clr_id']);
@@ -830,13 +872,22 @@ class ReportBuilderController extends Controller
                                 });
         if (isset($input['clr_id'])) {
             $colorWiseRollCount = $fabric_inspection->get()->count();
-            $colorWiseYds = number_format(collect($fabric_inspection->get())->sum('inv_yds'),2,'.','');
+            $colorWiseYds = number_format(collect($fabric_inspection->get())->map(function ($_data) {
+                $_data->inv_yds = (float)$_data->inv_yds;
+
+                return $_data;
+            })->sum('inv_yds'),2,'.','');
         }
+
         $inspection_master->total_rolls = $fabric_inspection->get()->count();
 
         $fabric_inspection = $fabric_inspection->where('f.fp_status', 1)->orderBy('f.fp_date', 'ASC')->get();
 
-        $inspection_master->total_inspected_yds = collect($fabric_inspection)->sum('act_yds');
+        $inspection_master->total_inspected_yds = collect($fabric_inspection)->map(function ($_data) {
+            $_data->act_yds = (float)$_data->act_yds;
+
+            return $_data;
+        })->sum('act_yds');
         $inspection_master->total_inspected_rolls = collect($fabric_inspection)->count();
         $total_fab_avg_width = collect($fabric_inspection)->sum('fabric_width_avg');
         $inspection_master->total_avg_width = $total_fab_avg_width > 0 && $inspection_master->total_inspected_rolls > 0 ? ($total_fab_avg_width/$inspection_master->total_inspected_rolls)  : 0;

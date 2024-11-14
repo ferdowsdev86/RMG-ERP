@@ -3,7 +3,6 @@
 Route::group(['prefix' => 'hr','namespace' => 'Hr'], function(){
 	Route::get('/', 'DashboardController@index');
 
-
 	// Administrator
 	Route::group(['prefix' => 'adminstrator','namespace' => 'Adminstrator'], function(){
 		Route::get('users', 'UserController@index');
@@ -256,7 +255,6 @@ Route::group(['prefix' => 'hr/search/','namespace' => 'Hr\Search', 'middleware' 
 
 });
 
-
 // attendance
 Route::get('hr/timeattendance/daily_attendance_list', 'Hr\TimeAttendance\AttendanceController@dailyAttendance');
 Route::get('hr/timeattendance/daily_attendance_data', 'Hr\TimeAttendance\AttendanceController@getAttendanceData');
@@ -318,7 +316,6 @@ Route::get('hr/operation/attendance-form/report', 'Hr\Operation\AttendanceFormCo
 
 //Attendance Report
 Route::get('hr/operation/attendance-operation', 'Hr\TimeAttendance\AttendanceController@attendanceReport')->middleware(['permission:Attendance Operation']);
-
 
 // Route::get('hr/timeattendance/attendance_report_data', 'Hr\TimeAttendance\AttendanceController@attendanceReportData')->middleware(['permission:Attendance Operation']);
 Route::get('hr/timeattendance/attendance_report_data', 'Hr\Operation\AttendanceOperationController@attendanceReportData')->middleware(['permission:Attendance Operation']);
@@ -412,8 +409,6 @@ Route::post('hr/shift_roaster/save_roaster', 'Hr\ShiftRoaster\ShiftRoasterContro
 Route::get('hr/shift_roaster/roaster_view_data', 'Hr\ShiftRoaster\ShiftRoasterController@getRoasterData');
 Route::get('hr/shift_roaster/roaster_save_changes', 'Hr\ShiftRoaster\ShiftRoasterController@roasterSaveChanges');
 Route::get('hr/shift_roaster/roaster_updated_changes', 'Hr\ShiftRoaster\ShiftRoasterController@roasterUpdatedChanges');
-
-
 
 //Leave approval for worker
 Route::group(['prefix' => 'hr/timeattendance/','namespace' => 'Hr\TimeAttendance'], function(){
@@ -860,7 +855,6 @@ Route::get('hr/setup/shift/{hr_shift_id}','Hr\Setup\ShiftController@shiftDelete'
 Route::post('hr/setup/shift/update','Hr\Setup\ShiftController@shiftUpdateStore');
 
 //---------HR / Setup-----------//
-
 //unit
 Route::middleware(['permission:Basic Setup'])->group( function () {
 
@@ -1284,7 +1278,6 @@ Route::get('hr/operation/unit-wise-salary-sheet', 'Hr\Reports\SalaryReportContro
 // salary bank sheet
 Route::get('hr/reports/bank-part-salary-report', 'Hr\Reports\SalaryReportController@bankSheetReport');
 
-
 // bill announce
 Route::get('hr/reports/bill-announcement', 'Hr\Reports\BillReportController@index');
 Route::get('hr/reports/bill-announcement-report', 'Hr\Reports\BillReportController@report');
@@ -1350,7 +1343,6 @@ Route::get('hr/reports/daily-attendance-activity', 'Hr\Reports\DailyActivityRepo
 
 Route::get('hr/reports/daily-attendance-management', 'Hr\Reports\DailyActivityReportController@management');
 
-
 Route::get('hr/reports/daily-attendance-activity-report', 'Hr\Reports\DailyActivityReportController@attendanceReport');
 Route::get('hr/reports/daily-present-absent-activity-report', 'Hr\Reports\DailyActivityReportController@presentAbsentReport');
 
@@ -1363,12 +1355,9 @@ Route::get('hr/reports/hourly_ot', 'Hr\Reports\DailyActivityReportController@hou
 
 Route::get('hr/reports/hourly_ot_lnf', 'Hr\Reports\DailyActivityReportController@hourly_ot_lnf');
 
-
 Route::get('hr/reports/linechangedaily', 'Hr\Reports\DailyActivityReportController@linechangedaily');
 
-
 Route::get('hr/reports/habitual-absent-excel', 'Hr\Reports\DailyActivityReportController@habitualabsentexcel');
-
 
 Route::get('hr/reports/activity-report-excle', 'Hr\Reports\DailyActivityReportController@activityExcle');
 // monthly report
@@ -1455,7 +1444,6 @@ Route::get('hr/reports/earnleavepayment_table', 'Hr\Reports\earnLeaveController@
 
 Route::post('hr/reports/earnleavepaymentstore', 'Hr\Reports\earnLeaveController@earnLeavePaymentStore');
 
-
 //Extra OT Sheet
 
 Route::get('hr/reports/extraotsheet', 'Hr\Reports\extraOtSheetController@extraOtSheet');
@@ -1475,9 +1463,7 @@ Route::get('hr/reports/salary-sheet-generate', 'Hr\Reports\SalarySheetGenerateCo
 Route::post('hr/reports/salary-sheet-generate', 'Hr\Reports\SalarySheetGenerateController@process');
 Route::post('hr/reports/salary-sheet-generate-process', 'Hr\Reports\SalarySheetGenerateController@processSalary');
 
-
 //Multiple Salary Sheet
-
 // Route::get('hr/reports/salary-sheet-custom-multi-search', 'Hr\Reports\SalarySheetCustomController@multiSearch');
 
 Route::get('hr/reports/salary-sheet-custom_buyer', 'Hr\BuyerMode\BmodeSalarySheetController@index');
@@ -1553,7 +1539,6 @@ Route::post('hr/reports/group_attendance', 'Hr\Reports\GroupAttendanceController
 Route::get('hr/logs/desg_update_log', 'Hr\Logs\LogController@designationLog');
 Route::post('hr/logs/desg_update_log_data', 'Hr\Logs\LogController@designationLogData');
 
-
 // hr late count default
 Route::get('hr/setup/late_count_default', 'Hr\Setup\HrLateCountController@showForm');
 Route::post('hr/setup/save_late_count_default', 'Hr\Setup\HrLateCountController@saveLateCountDefault');
@@ -1582,7 +1567,6 @@ Route::post('hr/setup/bonus_type_save', 'Hr\Setup\BonusTypeController@entrySave'
 Route::get('hr/setup/bonus_type_edit', 'Hr\Setup\BonusTypeController@editDataFetch');
 Route::post('hr/setup/bonus_type_update', 'Hr\Setup\BonusTypeController@entryUpdate');
 Route::get('hr/setup/bonus_type_delete/{id}', 'Hr\Setup\BonusTypeController@entryDelete');
-
 
 //----Employee Bonus
 Route::get('hr/operation/employee_bonus', 'Hr\Operation\EmployeeBonusController@index');
@@ -1790,9 +1774,6 @@ Route::get('hr/reports/analytics', 'Hr\AnalyticsController@index');
 Route::get('hr/employee/files', 'Hr\Employee\FileController@index');
 Route::post('hr/employee/get-file', 'Hr\Employee\FileController@getFile');
 Route::get('hr/employee/get-history/{id}', 'Hr\Employee\FileController@gethistory');
-
-
-
 
 // Buyer Mode
 Route::group(['prefix' => 'hr/buyer','namespace' => 'Hr\Buyer'], function(){

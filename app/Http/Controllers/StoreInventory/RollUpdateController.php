@@ -19,6 +19,7 @@ use App\Models\StoreInventory\GateInDetails;
 use Illuminate\Pagination\LengthAwarePaginator;
 use App\Models\StoreInventory\WarehouseInventory;
 use App\Exports\StoreInventory\WarehouseInventoryReportExport;
+use App\Exports\StoreInventory\ExportFabricInspectionCutMultiNew;
 
 class RollUpdateController extends Controller
 {
@@ -30,26 +31,8 @@ class RollUpdateController extends Controller
     public function index()
     {
         if (!request()->wantsJson()) { // normal web response
-            $data["unitList"] = DB::table("hr_unit")
-                ->select("hr_unit_id", "hr_unit_short_name")
-                ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
-                ->whereIn('hr_unit_id', [1,2,3])
-                ->get();
-            $unitIds = array_column($data["unitList"]->toArray(), 'hr_unit_id');
-            
-            $data['unit_id'] = '';
-            if(in_array(1, $unitIds)){
-                $data['unit_id'] = '1';
-            }elseif(in_array(2, $unitIds)){
-                $data['unit_id'] = '2';
-            }elseif(in_array(3, $unitIds)){
-                $data['unit_id'] = '3';
-            }elseif(in_array(8, $unitIds)){
-                $data['unit_id'] = '8';
-            }
-            $data['order_extend_status'] = auth()->user()->can('Order Extend');
-            
-            return view("store_inventory.update_store.roll-update", compact('data'));
+            // return view("store_inventory.update_store.roll-update");
+            return view("store_inventory.index");
         }
         
         try {
@@ -177,6 +160,36 @@ class RollUpdateController extends Controller
             return response()->json(['type' => 'error', 'message' => $ex->getMessage()], 400);
         }
         
+    }
+
+    public function attributes()
+    {
+        $result['type'] = 'error';
+        try {
+            $data["unitList"] = DB::table("hr_unit")
+                ->select("hr_unit_id", "hr_unit_short_name")
+                ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
+                ->whereIn('hr_unit_id', [1,2,3])
+                ->get();
+            $unitIds = array_column($data["unitList"]->toArray(), 'hr_unit_id');
+            
+            $data['unit_id'] = '';
+            if(in_array(1, $unitIds)){
+                $data['unit_id'] = '1';
+            }elseif(in_array(2, $unitIds)){
+                $data['unit_id'] = '2';
+            }elseif(in_array(3, $unitIds)){
+                $data['unit_id'] = '3';
+            }elseif(in_array(8, $unitIds)){
+                $data['unit_id'] = '8';
+            }
+            $data['order_extend_status'] = auth()->user()->can('Order Extend');
+            $result['values'] = $data;
+            $result['type'] = 'success';
+        } catch (\Exception $e) {
+            $result['message'] = $e->getMessage();
+        }
+        return response()->json($result);
     }
 
     /**
@@ -336,17 +349,38 @@ class RollUpdateController extends Controller
             $pos = collect(po_by_id())->keyBy('po_id');
             $articles = article_by_id();
 
+            // Inventory
             $rollOnInventories = DB::table('mbm_store_inventory.st_inventory as i')
-                                    ->select('i.roll', 'i.qty', 'i.remaining_qty')
+                                    ->select('i.roll', 'i.qty', 'i.remaining_qty', 'i.laysheet_remaining_qty')
                                     ->where('roll', 'LIKE', '%'.$request->roll_no.'%')
-                                    ->get()->keyBy('roll_no');
+                                    ->get()->keyBy('roll');
+
+            // dd($rollOnInventories);
 
             $rollNoInInventories = array_unique($rollOnInventories->pluck('roll')->toArray());
             $rollNos = array_merge($rollNos, $rollNoInInventories);
             unset($rollNoInInventories);
+
+            // Requisition
+            $requisition = DB::table('mbm_store_inventory.st_requisition_details as d')
+                ->select('r.requisition_no', 'r.requisition_date', 'u.name as requisition_by', DB::raw("CASE WHEN r.requisition_type = 1 THEN 'Initial' WHEN r.requisition_type = 2 THEN 'Bulk' WHEN r.requisition_type = 3 THEN 'Size Side' WHEN r.requisition_type = 4 THEN 'FTL' END as requisition_type"), 'r.requisition_qty', 'r.issue_qty')
+                ->leftJoin('mbm_store_inventory.st_requisition as r', 'r.id', 'd.requisition_id')
+                ->leftJoin('users as u', 'u.id', 'r.created_by')
+                ->where('d.qty_seg', 'LIKE', '%'.$request->roll_no.'%')
+                ->get()->first();
+
+            // Issue
+            $issue = DB::table('mbm_store_inventory.st_issue_roll as r')
+                        ->select('i.issue_no', 'i.issue_date', 'i.issue_qty', 'u.name as issue_by')
+                        ->leftJoin('mbm_store_inventory.st_issue as i', 'i.id', 'r.issue_id')
+                        ->leftJoin('users as u', 'u.id', 'i.created_by')
+                        ->where('r.roll_no', $request->roll_no)
+                        ->get()->first();
+            
+            // dd($issue);
            
             $data = [];
-            $rolls->map(function ($roll) use (&$data, $rollOnInventories, $styles, $orders, $articles, $colors) {
+            $rolls->map(function ($roll) use (&$data, $rollOnInventories, $requisition, $issue, $styles, $orders, $articles, $colors) {
 
                 $data[$roll->roll_no] = collect($roll)->toArray();
 
@@ -358,10 +392,21 @@ class RollUpdateController extends Controller
                 $data[$roll->roll_no]['after_color_grp'] = !is_null($roll->aw_clr_id) && isset($colors[$roll->aw_clr_id]) ? $colors[$roll->aw_clr_id]->clr_name . '(' . $colors[$roll->aw_clr_id]->clr_addt_name . ')' : 'N/a';
 
                 $data[$roll->roll_no]['inv_qty'] = isset($rollOnInventories[$roll->roll_no]) ? $rollOnInventories[$roll->roll_no]->qty : 0;
-                $data[$roll->roll_no]['inv_remaining_qty'] = isset($rollOnInventories[$roll->roll_no]) ? $rollOnInventories[$roll->roll_no]->inv_remaining_qty : 0;
+                $data[$roll->roll_no]['inv_remaining_qty'] = isset($rollOnInventories[$roll->roll_no]) ? $rollOnInventories[$roll->roll_no]->remaining_qty : 0;
+                $data[$roll->roll_no]['laysheet_remaining_qty'] = isset($rollOnInventories[$roll->roll_no]) ? $rollOnInventories[$roll->roll_no]->laysheet_remaining_qty : 0;
+                $data[$roll->roll_no]['requisition_no'] = isset($requisition) && isset($requisition->requisition_no) ? $requisition->requisition_no : '-';
+                $data[$roll->roll_no]['requisition_date'] = isset($requisition) && isset($requisition->requisition_date) ? $requisition->requisition_date : '-';
+                $data[$roll->roll_no]['requisition_type'] = isset($requisition) && isset($requisition->requisition_type) ? $requisition->requisition_type : '-';
+                $data[$roll->roll_no]['requisition_qty'] = isset($requisition) && isset($requisition->requisition_qty) ? $requisition->requisition_qty : 0;
+                $data[$roll->roll_no]['requisition_by'] = isset($requisition) && isset($requisition->requisition_by) ? $requisition->requisition_by : '-';
+                $data[$roll->roll_no]['r_issue_qty'] = isset($requisition) && isset($requisition->issue_qty) ? $requisition->issue_qty : 0;
+                $data[$roll->roll_no]['issue_no'] = isset($issue) && isset($issue->issue_no) ? $issue->issue_no : '-';
+                $data[$roll->roll_no]['issue_date'] = isset($issue) && isset($issue->issue_date) ? $issue->issue_date : '-';
+                $data[$roll->roll_no]['i_issue_qty'] = isset($issue) && isset($issue->issue_qty) ? $issue->issue_qty : 0;
+                $data[$roll->roll_no]['issue_by'] = isset($issue) && isset($issue->issue_by) ? $issue->issue_by : '-';
             });
             unset($rolls);
-            
+
             $page = $request->has('page') ? $request->page : 1;
             $perPage = 14;
             if ($request->has('per_page')) $perPage = $request->per_page;
@@ -398,8 +443,8 @@ class RollUpdateController extends Controller
         })
         ->select('gi.id as gi_id', 'gi.challan_no','gi.inv_no', 'gi.package', 'gi.mr_supplier_id', 'gi.total_receive_qty', 'gi.total_roll_qty', DB::raw("CONCAT(CONCAT(CONCAT(gi.challan_no, 'package#', IFNULL (gi.package, '0')), '-', CASE WHEN gi.direct_status = 1 THEN 'Dir' ELSE 'Con' END), '-sup-', IFNULL (mr_supplier_id, '')) as challan_key"), 'gi.shrinkage_sheet', 'gi.mr_buyer_b_id as b_id', 'gi.direct_status', 'gi.import_master_id')
             ->orderBy('gi.id', 'desc');
-        $challans = $query->take(20)->get();
-        // dd($challans);
+        $challans = $query->groupBy('gi.id')->take(20)->get();
+        
         $challans = collect($challans)->groupBy('challan_key', true)
             ->map(function($q){
                 $p = $q->first();
@@ -548,8 +593,8 @@ class RollUpdateController extends Controller
 
             // Remove trailing commas from $giInIds and retrieve rolls
             $rolls = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
-                ->select('fcr.id as fab_id', 'fcr.unit_id', 'fcr.gi_id as gate_in_id', 'fcr.gi_details_id', 'fcr.inspection_result_id as inspection_id', 'fcr.sup_roll_no', 'fcr.roll_no', 'fcr.shrinkage_group', 'fcr.shade', 'fcr.remarks', 'fcr.aw_clr_id', 'fcr.aw_clr_name', 'fcr.aw_clr_addt_name', 'fcr.inv_width', 'fcr.inv_yds', 'fcr.stl_id', 'fcr.order_id', 'fcr.po_id', 'fcr.art_id', 'fcr.lot_no', 'fcr.group_name','fcr.act_width','fcr.relaxation_status',
-                    'fcr.act_yds', 'fcr.avg_shrinkage_length', 'fcr.avg_shrinkage_width',
+                ->select('fcr.id as fab_id', 'fcr.unit_id', 'fcr.gi_id as gate_in_id', 'fcr.gi_details_id', 'fcr.inspection_result_id as inspection_id', 'fcr.sup_roll_no', 'fcr.roll_no', 'fcr.shrinkage_group', 'fcr.shade', 'fcr.remarks', 'fcr.aw_clr_id', 'fcr.aw_clr_name', 'fcr.aw_clr_addt_name', 'fcr.inv_width', 'fcr.inv_yds', 'fcr.stl_id', 'fcr.order_id', 'fcr.po_id', 'fcr.art_id', 'fcr.lot_no', 'fcr.group_name','fcr.act_width','fcr.relaxation_status', 'fcr.gi_order_id', 'fcr.gi_clr_id',
+                    'fcr.act_yds', 'fcr.inv_mtr', 'fcr.avg_shrinkage_length', 'fcr.avg_shrinkage_width',
                     DB::raw("CONCAT(aw_clr_name, '-', IFNULL (aw_clr_addt_name, '')) as color_name")
                 )
                 ->whereIn('fcr.gi_id', $giInIds)
@@ -657,6 +702,7 @@ class RollUpdateController extends Controller
                 $order->clr_qty = $order->clr_data->sum('clr_qty')??0;
                 return $order;
             })->keyBy('order_id');
+
             
             // Retrieve order IDs and related data
             $getOrdIds = $rolls->pluck('order_id')->unique();
@@ -751,6 +797,10 @@ class RollUpdateController extends Controller
                     $roll->order_qty = $getGiChildPi[$roll->gi_details_id]->garment_qty??$roll->garment_qty;
                     $roll->clr_qty = $getGiChildPi[$roll->gi_details_id]->garment_qty??$roll->garment_qty;
                 }
+                // 
+                $roll->gi_order_id = $roll->gi_order_id != null?$roll->gi_order_id:$roll->order_id;
+                $roll->gi_clr_id = $roll->gi_clr_id != null?$roll->gi_clr_id:$roll->aw_clr_id;
+                $roll->gi_ord_clr = $roll->gi_order_id.'-'.$roll->gi_clr_id;
                 $roll->checked = false;
                 return $roll;
             });
@@ -771,6 +821,24 @@ class RollUpdateController extends Controller
             }else{
                 $shrinkageSheet = [];
             }
+            // pi order allocation
+            $piOrdAllow = collect($rolls)->groupBy('gi_ord_clr', true)
+                ->map(function($q)use($getOrder, $getColor){
+                    $p = (object)[];
+                    $ord = $q->first();
+                    $clrName = $getColor[$ord->gi_clr_id]->clr_name??null;
+                    $clrAddName = $getColor[$ord->gi_clr_id]->clr_addt_name??null;
+                    $p->order_id = $ord->gi_order_id;
+                    $p->clr_id = $ord->gi_clr_id;
+                    $p->order_code = $getOrder[$ord->gi_order_id]->order_code??null;
+                    $p->order_qty = $getOrder[$ord->gi_order_id]->order_qty??0;
+                    $p->stl_no = $getOrder[$ord->gi_order_id]->stl_no??null;
+                    $p->clr_name = $clrName.' '.$clrAddName;
+                    $p->roll = $q->count()??0;
+                    $p->yds = $q->sum('act_yds')??0;
+                    return $p;
+                });
+
             // dd($orderInfo);
             $rollSummary = collect($rolls)->groupBy('order_id')->map(function($q){
                 $p = (object)[];
@@ -825,6 +893,7 @@ class RollUpdateController extends Controller
             $data['shrinkage_sheet'] = $shrinkageSheet;
             $data['pi_info'] = $piInfo;
             $data['order_clr_info'] = $orderPoData;
+            $data['pi_order_clr_info'] = $piOrdAllow;
             // dd($data['order_clr_info']);
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
@@ -1328,7 +1397,7 @@ class RollUpdateController extends Controller
         if ($request->has('download')) {
             $exploded = explode('/', $request->download);
             $fileName = $exploded[count($exploded) - 1];
-            
+
             return Storage::download($request->download, $fileName, ['Content-Type' => 'application/octet-stream', 'Content-Disposition' => 'attachment; filename="' . $fileName . '"']);
         }
 
@@ -1346,6 +1415,7 @@ class RollUpdateController extends Controller
                 's.sup_name',
                 'b.b_name',
                 'g.package',
+                'st.stl_no',
                 'o.mr_style_stl_id as stl_id',
                 'g.challan_no',
                 'f.aw_clr_name',
@@ -1359,6 +1429,7 @@ class RollUpdateController extends Controller
                 'art.art_name',
                 'g.shrinkage_sheet',
                 'g.mr_buyer_b_id',
+                'f.unit_id'
             )
             // ->leftJoin('mbm_store_inventory.st_inspection_master AS inm', 'f.inspection_id', 'inm.id')
             // ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'f.gi_child_id', 'gid.id')
@@ -1368,6 +1439,7 @@ class RollUpdateController extends Controller
             ->leftJoin('mr_supplier AS s', 'g.mr_supplier_id', 's.sup_id')
             ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
             ->leftJoin('mr_order_entry as o', 'o.order_id', 'f.order_id')
+            ->leftJoin('mr_style AS st', 'o.mr_style_stl_id', 'st.stl_id')
             // ->leftJoin('mr_style AS st', 'o.mr_style_stl_id', 'st.stl_id')
             // ->leftJoin('mr_style AS gst', 'gid.stl_id', 'gst.stl_id')
             ->leftJoin('mr_material_color AS clr', 'f.aw_clr_id', 'clr.clr_id')
@@ -1375,6 +1447,7 @@ class RollUpdateController extends Controller
             ->whereIn('f.roll_no', $request->rolls);
 
         $data['inspection_data'] = $query->get();
+        $unitId = $data['inspection_data']->pluck('unit_id')->unique()->first();
 
         $data['challan_nos'] = implode(', ', $data['inspection_data']->pluck('challan_no')->unique()->toArray());
         $data['packages'] = implode(' Rolls, ', $data['inspection_data']->pluck('package')->unique()->toArray());
@@ -1600,8 +1673,18 @@ class RollUpdateController extends Controller
         $data['gate'] = DB::table('mbm_store_inventory.gate_in')->whereIn('id', $gateIns)->get()->map(function($x) {
             return collect($x);
         });
+
+        $data['gate']->shrinkage_sheet = implode(',', $data['gate']->pluck('shrinkage_sheet')->unique()->map(function ($x) {
+            if ($x == '0') {
+                return 'All Cotton & Spandex';
+            }
+
+            if ($x == '1') {
+                return 'Bi-stretch';
+            }
+        })->toArray());
             
-        $receiverUnitId = $data['gate']->first()['receiver_unit_id'];
+        $receiverUnitId = $data['inspection_data']->first()->unit_id;
         $unit_data = unit_by_id()[$receiverUnitId] ?? null;
         if (is_null($unit_data)) {
             throw new UserDisplayableException("You do not have the unit permission to download this Shade Shrinkage Report. Challan: " . $data['gate']->challan_no . " and Color: " . $request->ref_clr_name);
@@ -1622,7 +1705,17 @@ class RollUpdateController extends Controller
         DB::enableQueryLog();
         $data['additional_info'] = DB::table('mbm_store_inventory.st_inspection_fabric_additional_info')->whereIn('gate_in_id', $gateIns)->whereIn('reference_clr_id', $clrIds)->whereIn('stl_id', $styles)->first();
         
-        // dd($orderIdList);
+        $artIds = null_clean_array($data['inspection_data']->pluck('art_id')->unique()->toArray());
+        $constructions = '';
+        $compositions = '';
+        if (count($artIds) > 0) {
+            $articles = DB::table("mr_article")->select('construction', 'composition')->whereIn('id', $artIds)->get();
+            $constructions = implode(', ', $articles->pluck('construction')->unique()->toArray());
+            $compositions = implode(', ', $articles->pluck('composition')->unique()->toArray());
+        }
+        
+        $data['gate']->composition = $compositions;
+        $data['gate']->construction = $constructions;
 
         $orderIdList = $data['inspection_data']->pluck('order_id')->unique()->values()->toArray();
         
@@ -1725,12 +1818,21 @@ class RollUpdateController extends Controller
                                     ->where('art_id', $articleId)
                                     ->get()->first();
 
+        $filename = preg_replace('/[^a-zA-Z0-9\-_\.]/', '', $filename);
         $filename .= '.xlsx';
         // $filename = Str::random(9) . Str::random(11) .'.xlsx';
 
         $path = Str::random(40);
 
-        Excel::store(new RollExcel($data), $path.'/'.$filename);
+        
+
+        if ($unitId == 1) {
+            Excel::store(new RollExcel($data), $path.'/'.$filename);
+        }
+
+        if ($unitId == 2) {
+            Excel::store(new ExportFabricInspectionCutMultiNew($data), $path.'/'.$filename);
+        }
 
         return response()->json(['message' => 'File Generated!', 'download' => url()->current() . '?download=' . $path.'/'.$filename]);
         // return Excel::download(new RollExcel($data), $filename);

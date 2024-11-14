@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Merch;
 use App\Http\Controllers\Controller;
 use App\Models\Hr\LeaveApproval;
 use App\Models\Merch\MrCommonApproval;
+use App\Models\PmsModels\Accounts\ChequeRegister;
 use App\Notifications\Merch\NotifyWithEmail;
 use App\User;
 use DB;
@@ -16,7 +17,7 @@ class ApprovalSectionController extends Controller
     {
         $getData = MrCommonApproval::select('id', 'notified_id', 'approval_name', 'description', 'permission')
             // ->whereNotIn('approval_name', ['cf_bill', 'tt_rtgs_bill', 'sales_contract_amend'])
-            ->whereIn('approval_name', ['pi_tt_payment', 'bill_approval', 'order_costing', 'tt_rtgs_bill', 'courier_document_approval'])
+            ->whereIn('approval_name', ['pi_tt_payment', 'bill_approval', 'order_costing', 'tt_rtgs_bill', 'courier_document_approval', 'sub_contract_audit'])
             ->where('status', 0)
             ->get();
         if(!auth()->user()->hasRole('Super Admin')){
@@ -37,6 +38,8 @@ class ApprovalSectionController extends Controller
                     $url = url('merch/order/costing-approval-list');
                 }elseif($k == 'courier_document_approval'){
                     $url = url('accounting/courier-document-approval');
+                }elseif($k == 'sub_contract_audit'){
+                    $url = url('merch/sub-contract-approval');
                 }elseif($k == 'sales_contract_amend'){
                     $url = url('merch/sales_contract/sales_contract_list');
                 }elseif($k == 'pi_tt_payment'){
@@ -53,6 +56,8 @@ class ApprovalSectionController extends Controller
                     $name = 'Sales Contract';
                 }elseif($k == 'courier_document_approval'){
                     $name = 'Courier Document';
+                }elseif($k == 'sub_contract_audit'){
+                    $name = 'Sub Contract';
                 }elseif($k == 'bill_approval' || $k == 'tt_rtgs_bill'){
                     $name = 'Bill Tracking';
                 }else{
@@ -160,8 +165,8 @@ class ApprovalSectionController extends Controller
             }
 
         }
-
-        return view('merch/approval_section.index', compact('getData'));
+        $chequeRegister = ChequeRegister::where('approval_status',0)->count();
+        return view('merch/approval_section.index', compact('getData','chequeRegister'));
     }
 
     public function typeWise($type)
@@ -214,7 +219,7 @@ class ApprovalSectionController extends Controller
                                 'created_by' => auth()->user()->id,
                                 'created_at' => date('Y-m-d H:i:s')
                             ];
-                            
+
                             $buyer = $getBuyer[$singleData->mr_buyer_b_id]->b_name??'';
                             $mail_notification_data = $approval;
                             $mail_notification_data['notifiable_type'] = $type;
@@ -249,12 +254,12 @@ class ApprovalSectionController extends Controller
 
                             Cache::forget('typewise_approval_count');
                         }
-                        
+
                     }
                 }else{
                     $status = 2;
                 }
-                
+
                 $query->update(['causer_id'=>auth()->user()->id,'updated_by'=>auth()->user()->id,'comment'=>$request->comment, 'status'=>$status]);
                 if($flag == 0){
                     $singleData->update(['approval'=>$status]);

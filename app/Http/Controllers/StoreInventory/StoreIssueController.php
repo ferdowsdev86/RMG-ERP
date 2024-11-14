@@ -42,9 +42,7 @@ class StoreIssueController extends Controller
 
     public function issue()
     {
-        //
-        $getRequisition = [];
-        return view('store_inventory.issue.list',compact('getRequisition'));
+        return view('store_inventory.issue.list');
     }
 
 
@@ -61,6 +59,7 @@ class StoreIssueController extends Controller
                     ->leftJoin('mr_material_category as mat','r.item_type','mat.mcat_id')
                     ->leftJoin('mr_material_color as c', 'sid.clr_id', 'c.clr_id')
                     ->select('r.*','mat.mcat_name as item_category','u.name as approval_name','i.issue_no','b.b_shortname as buyer_name', 'sid.clr_id','i.issue_date','s.stl_no', 'o.order_code','i.id as i_id', DB::raw('GROUP_CONCAT(DISTINCT c.clr_name ORDER BY c.clr_name ASC) as color_names'), DB::raw('GROUP_CONCAT(DISTINCT c.clr_addt_name ORDER BY c.clr_addt_name ASC) as clr_addt_name'))
+                    ->whereIn('r.unit_id', auth()->user()->unit_permissions())
                     ->when($request->filled('issue_no'), function ($q) use ($request) {
                         $q->where('i.issue_no', $request->issue_no);
                     })
@@ -392,36 +391,49 @@ class StoreIssueController extends Controller
      */
     public function create()
     {   
-        $data["buyerList"] = DB::table("mr_buyer")
-            ->select("b_id", "b_shortname")
-            ->get();
-        $data["uomList"] = DB::table("uom")
-            ->select("id", "measurement_name", "measurement_short_name")
-            ->get();
-        $data["unitList"] = DB::table("hr_unit")
-            ->select("hr_unit_id", "hr_unit_short_name")
-            ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
-            ->whereIn('hr_unit_id', [1,2,3,8])
-            ->get();
-        $unitIds = array_column($data["unitList"]->toArray(), 'hr_unit_id');
-        $data["departments"] = DB::table("hr_department")
-            ->select("hr_department_id", "hr_department_name")
-            ->get();
-        
-        $data['unit_id'] = '';
-        $data['buyer_id'] = '';
-        if(in_array(1, $unitIds)){
-            $data['unit_id'] = '1';
-            $data['buyer_id'] = '68';
-        }elseif(in_array(2, $unitIds)){
-            $data['unit_id'] = '2';
-        }elseif(in_array(3, $unitIds)){
-            $data['unit_id'] = '3';
-        }elseif(in_array(8, $unitIds)){
-            $data['unit_id'] = '8';
+        // return view('store_inventory.issue.create');
+        return view('store_inventory.index');
+    }
+
+    public function issueAttributes()
+    {
+        $result['type'] = 'error';
+        try {
+            $data["buyerList"] = DB::table("mr_buyer")
+                ->select("b_id", "b_shortname")
+                ->get();
+            $data["uomList"] = DB::table("uom")
+                ->select("id", "measurement_name", "measurement_short_name")
+                ->get();
+            $data["unitList"] = DB::table("hr_unit")
+                ->select("hr_unit_id", "hr_unit_short_name")
+                ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
+                ->whereIn('hr_unit_id', [1,2,3,8])
+                ->get();
+            $unitIds = array_column($data["unitList"]->toArray(), 'hr_unit_id');
+            $data["departments"] = DB::table("hr_department")
+                ->select("hr_department_id", "hr_department_name")
+                ->get();
+            
+            $data['unit_id'] = '';
+            $data['buyer_id'] = '';
+            if(in_array(1, $unitIds)){
+                $data['unit_id'] = '1';
+                $data['buyer_id'] = '68';
+            }elseif(in_array(2, $unitIds)){
+                $data['unit_id'] = '2';
+            }elseif(in_array(3, $unitIds)){
+                $data['unit_id'] = '3';
+            }elseif(in_array(8, $unitIds)){
+                $data['unit_id'] = '8';
+            }
+            $data['current_date'] = date('Y-m-d');
+            $result['values'] = $data;
+            $result['type'] = 'success';
+        } catch (\Exception $e) {
+            $result['message'] = $e->getMessage();
         }
-        $data['current_date'] = date('Y-m-d');
-        return view('store_inventory.issue.create', compact("data"));
+        return response()->json($result);
     }
 
     /**
@@ -831,7 +843,7 @@ class StoreIssueController extends Controller
     public function issuePending($value='')
     {
         $getRequisition = [];
-        return view('store_inventory.issue.pending-list',compact('getRequisition'));
+        return view('store_inventory.issue.pending-list');
     }
 
     public function issuePendingList(Request $request)
@@ -840,6 +852,7 @@ class StoreIssueController extends Controller
         $getRequisition = DB::table('mbm_store_inventory.st_requisition as r')
             ->select('r.*', 's.stl_no', 'o.order_code', 'o.order_qty')
             ->where('r.delivery_status', '!=', 1)
+            ->whereIn('r.unit_id', auth()->user()->unit_permissions())
             ->leftJoin('mr_style as s', 'r.style_id', 's.stl_id')
             ->leftJoin('mr_order_entry as o', 'r.order_id', 'o.order_id')
             ->get();
@@ -877,6 +890,7 @@ class StoreIssueController extends Controller
             ->select('r.*', DB::raw('SUBSTRING(s.stl_no, 1, 10) as stl_no'), 'o.order_code', 'o.order_qty', DB::raw('CASE WHEN r.delivery_status = 0 THEN "Pending" WHEN r.delivery_status = 2 THEN "Partial" ELSE "Done" END as status_stage'))
             ->leftJoin('mr_style as s', 'r.style_id', 's.stl_id')
             ->leftJoin('mr_order_entry as o', 'r.order_id', 'o.order_id')
+            ->whereIn('r.unit_id', auth()->user()->unit_permissions())
             ->where('r.delivery_status', '!=', 1)
             ->orderBy('r.id', 'desc')
             ->when($request->filled('search'), function ($q) use ($searchStyleId, $searchOrderId, $request) {

@@ -14,9 +14,24 @@ class TransferInventoryController extends Controller
     }
     public function index()
     {
-        $data = $this->transferInventory->index();
-        $data['transferPermission'] = auth()->user()->canany(['Transfer Inventory With Existing Data']);
-        return view('store_inventory.transfer-inventory.index', compact('data'));
+        // $data = $this->transferInventory->index();
+        // $data['transferPermission'] = auth()->user()->canany(['Transfer Inventory With Existing Data']);
+        // return view('store_inventory.transfer-inventory.index');
+        return view('store_inventory.index');
+    }
+
+    public function attributes()
+    {
+        $result['type'] = 'error';
+        try {
+            $data = $this->transferInventory->index();
+            $data['transferPermission'] = auth()->user()->canany(['Transfer Inventory With Existing Data']);
+            $result['values'] = $data;
+            $result['type'] = 'success';
+        } catch (\Exception $e) {
+            $result['message'] = $e->getMessage();
+        }
+        return response()->json($result);
     }
 
     public function dataTable(Request $request)

@@ -37,7 +37,7 @@ class ShadeShrinkageController extends Controller
         })->toArray();
 
         $query = DB::table('mbm_store_inventory.cca_shade_shrinkage_files as f')
-                    ->select("f.name", "u.name as created_by", "f.challans", "f.hash", "f.articles", "f.colors", "f.unit_id", DB::raw("DATE_FORMAT(f.created_at, '%d %M %u %H:%i') as created_at"))
+                    ->select("f.id", "f.name", "u.name as created_by", "f.challans", "f.hash", "f.articles", "f.colors", "f.unit_id", DB::raw("DATE_FORMAT(f.created_at, '%d %M %u %H:%i') as created_at"))
                     ->leftJoin('users as u', 'u.id', 'f.created_by');
         
         if (request()->search) {
@@ -46,10 +46,16 @@ class ShadeShrinkageController extends Controller
 
         $query = $query->orderBy('f.id', 'desc');
 
+        $fileIds = $query->pluck('id')->toArray();
+
+        $rollInfos = DB::table('mbm_store_inventory.cca_shade_shrinkage_rolls')->whereIn('cca_shade_shrinkage_file_id', $fileIds)->get()->groupBy('cca_shade_shrinkage_file_id');
+
+        // dd($rollInfos);
+
         $paginator = new Paginator();
-        $results = $paginator->paginatewithCallback(request(), $query, url()->current(), function ($_data) {
+        $results = $paginator->paginatewithCallback(request(), $query, url()->current(), function ($_data) use ($rollInfos) {
             $clns = [];
-            $_data->pluck('challans')->unique()->map(function ($cln) use (&$clns) {
+            $_data->pluck('challans')->unique()->map(function ($cln) use (&$clns, $rollInfos) {
                 $clns = array_merge($clns, explode(',', $cln));
             });
             $gateIn = DB::table('mbm_store_inventory.gate_in')->select('id', 'challan_no')->whereIn('id', $clns)->get()->keyBy('id')->toArray();
@@ -58,8 +64,8 @@ class ShadeShrinkageController extends Controller
 
             $colors = material_color_by_id();
             
-            return $_data->map(function ($item) use ($gateIn, $articles, $colors) {
-
+            return $_data->map(function ($item) use ($gateIn, $articles, $colors, $rollInfos) {
+                $item->rolls = isset($rollInfos[$item->id]) ? implode(',', $rollInfos[$item->id]->pluck('roll_no')->toArray()) : '';
 
                 // $item->challans = explode(',', $item->challans);
                 // $item->articles = explode(',', $item->articles);
@@ -175,34 +181,86 @@ class ShadeShrinkageController extends Controller
      */
     public function saveAsFile(Request $request)
     {
+        DB::beginTransaction();
         try {
-            $data = $this->_excelDownload($request, true); // return data
+            $checkedRolls = collect($request->inspection_data)->filter(function ($_data) {
+                return $_data['checked'];
+            })->values()->pluck('roll_no')->unique()->toArray();
+            // save operation first
+            $savedRolls = $this->saveShadeShrinkage($request, 'array');
+            $checkedRollsInCollection = collect($savedRolls)->whereIn('roll_no', $checkedRolls);
+            $challanIds = null_clean_array($checkedRollsInCollection->pluck('challan')->unique()->filter()->values()->toArray());
+            $orderIds = null_clean_array($checkedRollsInCollection->pluck('order_id')->unique()->filter()->values()->toArray());
+            $awClrIds = null_clean_array($checkedRollsInCollection->pluck('aw_clr_id')->unique()->filter()->values()->toArray());
+            $artIds = null_clean_array($checkedRollsInCollection->pluck('art_id')->unique()->filter()->values()->toArray());
+            // dd($challanIds, $orderIds, $awClrIds, $artIds);
+            // dd(collect($savedRolls)->whereIn('roll_no', $checkedRolls));
 
-            $path = Str::random(96);
+            // $data = $this->_excelDownload($request, true, $checkedRolls); // return data
+
+            // $path = Str::random(96);
             
-            Excel::store(new ExportFabricInspectionMultiNew($data), $path.'/'.$request->filename.'.xlsx');
-            $content = Storage::get($path.'/'.$request->filename.'.xlsx');
+            // Excel::store(new ExportFabricInspectionMultiNew($data), $path.'/'.$request->filename.'.xlsx');
+            // $content = Storage::get($path.'/'.$request->filename.'.xlsx');
 
-            $hash = hash('md5', $content);
+            // $hash = hash('md5', $content);
   
             $filename = $request->filename . '.xlsx';
             $insert = DB::table('mbm_store_inventory.cca_shade_shrinkage_files')->updateOrInsert([
-                'hash' => $hash
-            ], [
                 'unit_id' => $request->unit_id,
                 'name' => $filename,
-                'file_path' => $path,
-                'challans' => implode(',', $request->challan_id),
-                'colors' => implode(',', $request->color_id),
-                'articles' => implode(',', $request->article_id),
+                // 'file_path' => $path,
+                'challans' => implode(',', $challanIds),
+                'orders' => implode(',', $orderIds),
+                'colors' => implode(',', $awClrIds),
+                'articles' => implode(',', $artIds),
                 'created_by' => auth()->user()->id,
                 'created_at' => Carbon::now(),
             ]);
+            // dd($insert);
 
             if ($insert) {
-                return response()->json(['message' => 'The file has been saved!', 'downloadable' => route('shade-shirnkage-download',$hash)], 201);
+                $inserts = [];
+                $lastInsertedRow = DB::table('mbm_store_inventory.cca_shade_shrinkage_files')->select('id')->where([
+                    'unit_id' => $request->unit_id,
+                    'name' => $filename,
+                    // 'file_path' => $path,
+                    'challans' => implode(',', $challanIds),
+                    'orders' => implode(',', $orderIds),
+                    'colors' => implode(',', $awClrIds),
+                    'articles' => implode(',', $artIds),
+                    'created_by' => auth()->user()->id,
+                    'created_at' => Carbon::now(),
+                ])->get()->first();
+
+                collect($checkedRolls)->map(function ($roll) use ($lastInsertedRow, &$inserts, $savedRolls) {
+                    if (!isset($savedRolls[$roll])) {
+                        throw new UserDisplayableException("Something went wrong!");
+                    }
+                    $inserts[] = [
+                        'cca_shade_shrinkage_file_id' => $lastInsertedRow->id,
+                        'roll_no' => $savedRolls[$roll]->roll_no,
+                        'order_id' => $savedRolls[$roll]->order_id,
+                        'clr_id' => $savedRolls[$roll]->aw_clr_id,
+                        'art_id' => $savedRolls[$roll]->art_id,
+                        'created_by' => auth()->user()->id,
+                        'created_at' => Carbon::now(),
+                    ];
+                });
+
+                DB::table("mbm_store_inventory.cca_shade_shrinkage_rolls")->insert($inserts);
+
+                DB::commit();
+
+                return response()->json([
+                    'message' => 'The file has been saved!', 
+                    // 'downloadable' => route('shade-shirnkage-download',$hash),
+                    'downloadable' => route('shade-shrinkage-excel') . '?rolls=' . implode(',', $checkedRolls) . '&unit=' . $request->unit_id,
+                ], 201);
             }
         } catch (Exception $exception) {
+            DB::rollBack();
+
             return response()->json(['type' => 'error', 'message' => $exception->getMessage()], 400);
         }
     }
@@ -297,8 +355,7 @@ class ShadeShrinkageController extends Controller
      */
     public function create(Request $request)
     {
-        if ($request->has('action') && $request->action == 'download') {
-            // return download response;
+        if ($request->has('action') && $request->action == 'download') { // return download response
             return $this->_excelDownload($request);
         }
 
@@ -365,7 +422,8 @@ class ShadeShrinkageController extends Controller
                                             "fcr.avg_shrinkage_length",
                                             "fcr.avg_shrinkage_width",
                                             "fcr.stl_id",
-                                            "fcr.order_id",
+                                            DB::raw("COALESCE(fcr.order_id, fcr.gi_order_id) as order_id"),
+                                            // "fcr.order_id",
                                             "fcr.art_id",
                                             'g.d_gate_in_master_id',
                                             'g.import_master_id',
@@ -389,17 +447,43 @@ class ShadeShrinkageController extends Controller
                                         ->where('fcr.unit_id', $unitId)
                                         ->whereIn('fcr.gi_id', $_gateIns);
 
-        if (!is_null($referenceClrIds) && count($referenceClrIds) > 0) {
+        if (!isset($request->rolls) && (!is_null($referenceClrIds) && count($referenceClrIds) > 0)) {
             $query = $query->whereIn('fcr.aw_clr_id', $referenceClrIds);
         }
 
-        if (!is_null($arts) && count($arts) > 0) {
+        if (isset($request->rolls)) {
+            $rolls = explode(',', $request->rolls);
+
+            $query = $query->whereIn('fcr.roll_no', $rolls);
+        }
+
+        if (!isset($request->rolls) && (!is_null($arts) && count($arts) > 0)) {
             $query = $query->whereIn('fcr.art_id', $arts);
         }
                                         
         $data['inspection_data'] = $query->orderBy('g.challan_no')
                                         ->orderBy('fcr.roll_no')
-                                        ->get();
+                                        ->get()->map(function ($_data) {
+                                            $_data->checked = false;
+
+                                            return $_data;
+                                        });
+
+        $rolls = $data['inspection_data']->pluck('roll_no')->unique()->toArray();
+
+        $rollFileData = [];
+        $rollFiles = DB::table("mbm_store_inventory.cca_shade_shrinkage_rolls as r")
+            ->select("r.roll_no", "f.name")
+            ->leftJoin('mbm_store_inventory.cca_shade_shrinkage_files as f', 'f.id', 'r.cca_shade_shrinkage_file_id')
+            ->whereIn("r.roll_no", $rolls)->get()->groupBy('roll_no')->map(function ($rolls) use (&$rollFileData) {
+                $rollFileData[$rolls->first()->roll_no] = implode(',', $rolls->pluck('name')->toArray());
+            });
+
+        $data['inspection_data'] = $data['inspection_data']->map(function ($roll) use ($rollFileData) {
+            $roll->files = $rollFileData[$roll->roll_no] ?? '-';
+
+            return $roll;
+        });
 
         if ($data['inspection_data']->count() == 0)
         {   
@@ -416,6 +500,10 @@ class ShadeShrinkageController extends Controller
         })->toArray();
 
         $orders = [];
+        // dd($data['inspection_data']->pluck('order_id')->unique()->toArray());
+        $orders = null_clean_array($data['inspection_data']->pluck('order_id')->unique()->toArray());
+        $orders = array_merge($orders, null_clean_array($data['inspection_data']->pluck('gi_order_id')->unique()->toArray()));
+        // dd($orders);
         $colors = [];
         if (count($directGateInIds) > 0) {
             $colors = DB::table('mbm_store_inventory.direct_gate_in_master as m')
@@ -434,10 +522,10 @@ class ShadeShrinkageController extends Controller
                 ->leftJoin('cm_pi_master as pm', 'pm.id', 'c.pi_id')
                 ->leftJoin('cm_pi_details as pd', 'pd.pi_id', 'pm.id')
                 ->whereIn('m.id', $directGateInIds)
-                ->get()->keyBy('order_id')->unique()->toArray();
+                ->get()->keyBy('order_id')->pluck('order_id')->unique()->toArray();
             }
         }
-
+        
         $importMasterIds = $data['inspection_data']->pluck('import_master_id')->unique()->filter(function ($x) {
             return !is_null($x);
         })->toArray();
@@ -450,33 +538,45 @@ class ShadeShrinkageController extends Controller
                 ->select('icp.order_id')
                 ->leftJoin('mbmcomm.import_child_pi as icp', 'icp.import_child_id', 'ic.id')
                 ->whereIn('ic.import_id', $importMasterIds)
-                ->get()->keyBy('order_id')->unique()->toArray() // array from query result
+                ->get()->keyBy('order_id')->pluck('order_id')->unique()->toArray() // array from query result
             );
         }
+        // dd($orders);
+
+        $orderRef = DB::table('mr_order_ref_liability')
+                ->select('order_id')
+                ->whereIn('master_order_id', $orders)
+                // ->where('qty', '<', 0)
+                ->get()->pluck('order_id')->unique()->toArray();
+
+        $orders = array_merge($orders, $orderRef);
+
+        $data['orders'] = DB::table('mr_order_entry')->select('order_code as label', 'order_id as value')->whereIn('order_id', $orders)->get();
 
         $orderFromCache = order_by_id();
         
-        $data['orders'] = collect($orders)->map(function($order) use ($orderFromCache) {
-            if (isset($orderFromCache[$order->order_id])) {
-                return [
-                    'label' => $orderFromCache[$order->order_id]['order_code'],
-                    'value' => $order->order_id
-                ];
-            }
+        // $data['orders'] = collect($orders)->map(function($order) use ($orderFromCache) {
+        //     if (isset($orderFromCache[$order->order_id])) {
+        //         return [
+        //             'label' => $orderFromCache[$order->order_id]['order_code'],
+        //             'value' => $order->order_id
+        //         ];
+        //     }
 
-            return false;
-        })->filter()->toArray();
+        //     return false;
+        // })->filter()->toArray();
 
+        // dd($data['orders']);
         $colorIds = DB::table('mr_purchase_order as po')
         ->select('po.clr_id')
-        ->whereIn('po.mr_order_entry_order_id', collect($orders)->pluck('order_id')->toArray())->get()->pluck('clr_id')->unique()->toArray();
+        ->whereIn('po.mr_order_entry_order_id', collect($orders))->get()->pluck('clr_id')->unique()->toArray();
 
         if (count($colorIds) == 0) {
             $colorIds = DB::table('mr_style as stl')
                 ->select('sc.clr_id')
                 ->leftJoin('mr_order_entry as o', 'o.mr_style_stl_id', 'stl.stl_id')
                 ->leftJoin('mr_style_color as sc', 'sc.stl_id', 'stl.stl_id')
-                ->whereIn('o.order_id', collect($orders)->pluck('order_id')->toArray())
+                ->whereIn('o.order_id', $orders)
                 ->get()->pluck('clr_id')->unique()->toArray();
         }
 
@@ -604,8 +704,8 @@ class ShadeShrinkageController extends Controller
 
             $q->article = isset($articlesFromCache[$q->art_id]) ? $articlesFromCache[$q->art_id]->art_name : '';
             $q->composition = isset($articlesFromCache[$q->art_id]) ? $articlesFromCache[$q->art_id]->composition : '';
-            $q->order_code = isset($ordersFromCache[$q->order_id]) ? $ordersFromCache[$q->order_id]['order_code'] : '';
-            $q->order_qty = isset($ordersFromCache[$q->order_id]) ? $ordersFromCache[$q->order_id]['order_qty'] : '';
+            // $q->order_code = isset($ordersFromCache[$q->order_id]) ? $ordersFromCache[$q->order_id]['order_code'] : '';
+            // $q->order_qty = isset($ordersFromCache[$q->order_id]) ? $ordersFromCache[$q->order_id]['order_qty'] : '';
 
             return $q;
         });
@@ -706,15 +806,36 @@ class ShadeShrinkageController extends Controller
         $data['filters']['aw_clr_addt_name'] = array_values($data['filters']['aw_clr_addt_name']);
         $data['filters']['art_name'] = array_values($data['filters']['art_name']);
 
+        $orderIds = null_clean_array($data['inspection_data']->pluck('order_id')->unique()->toArray());
+
+        $_orders = [];
+        if (count($orderIds) > 0) {
+            $_orders = DB::table("mr_order_entry as o")
+                        ->select('o.order_id', 'o.order_code', 'o.unit_id', 'o.order_month', 'o.order_year', DB::raw("DATE_FORMAT(o.order_delivery_date, '%d-%m-%y') as ex_factory_date"), 'o.order_qty', DB::raw("DATE_FORMAT(o.pcd, '%d-%m-%y') as pcd"), 's.stl_no')
+                        ->leftJoin('mr_style as s', 's.stl_id', 'o.mr_style_stl_id')
+                        ->whereIn('o.order_id', $orderIds)
+                        ->get()->keyBy('order_id')->toArray();
+        }
+
         $serial = 1;
-        $data['inspection_data'] = $data['inspection_data']->map(function ($row) use ($inventory, &$serial) {
+        $data['inspection_data'] = $data['inspection_data']->map(function ($row) use ($inventory, &$serial, $_orders) {
             $row->serial = $serial;
             $row->is_disabled = isset($inventory[$row->roll_no]);
+
+            $key = $row->order_id;
+
+            $row->order_code = !is_null($key) && isset($_orders[$key]) ? $_orders[$key]->order_code : null;
+            if (!is_null($key) && isset($_orders[$key])) {
+                $row->stl_no = $_orders[$key]->stl_no;
+            }
+            $row->order_qty = !is_null($key) && isset($_orders[$key]) ? $_orders[$key]->order_qty : null;
 
             $serial++;
             
             return $row;
         })->values()->toArray();
+
+        // dd($data['inspection_data']);
 
         // $gateInId = $request->challan_id[0]['gi_id'];
         // $colorId = $request->color_id[0];
@@ -741,7 +862,7 @@ class ShadeShrinkageController extends Controller
         return view('store_inventory.inspection.fabric.shade_shrinkage_create', compact('data'));
     }
 
-    private function _excelDownload(Request $request, $saveStatus = false)
+    private function _excelDownload(Request $request, $saveStatus = false, $checkedRolls = [])
     {
         $data['type'] = 'error';
         try {
@@ -780,6 +901,10 @@ class ShadeShrinkageController extends Controller
                                             ->leftJoin('mr_order_entry as o', 'o.order_id', 'fcr.order_id')
                                             ->leftJoin('mr_style AS st', 'o.mr_style_stl_id', 'st.stl_id');
 
+            if (count($checkedRolls) > 0) {
+                $query = $query->whereIn('fcr.roll_no', $checkedRolls);
+            }
+
             if(count($gateIns) > 0) {
                 $query = $query->whereIn('g.id', $gateIns);
             }
@@ -793,6 +918,400 @@ class ShadeShrinkageController extends Controller
             }
 
             $data['inspection_data'] = $query->get();
+
+            $orderIds = null_clean_array($data['inspection_data']->pluck('order_id')->unique()->toArray());
+
+            $orders = [];
+            if (count($orderIds) > 0) {
+                $orders = DB::table("mr_order_entry as o")
+                            ->select('o.order_id', 'o.order_code', 'o.unit_id', 'o.order_month', 'o.order_year', DB::raw("DATE_FORMAT(o.order_delivery_date, '%d-%m-%y') as ex_factory_date"), 'o.order_qty', DB::raw("DATE_FORMAT(o.pcd, '%d-%m-%y') as pcd"), 's.stl_no')
+                            ->leftJoin('mr_style as s', 's.stl_id', 'o.mr_style_stl_id')
+                            ->whereIn('o.order_id', $orderIds)
+                            ->get()->keyBy('order_id')->toArray();
+            }
+
+            $data['inspection_data'] = $data['inspection_data']->map(function ($_data) use ($orders) {
+                $key = $_data->order_id;
+
+                $_data->order_code = !is_null($key) && isset($orders[$key]) ? $orders[$key]->order_code : null;
+                $_data->stl_no = !is_null($key) && isset($orders[$key]) ? $orders[$key]->stl_no : $_data->stl_no;
+
+                return $_data;
+            });
+            
+            $artIds = null_clean_array($data['inspection_data']->pluck('art_id')->unique()->toArray());
+            $constructions = '';
+            $compositions = '';
+            if (count($artIds) > 0) {
+                $articles = DB::table("mr_article")->select('construction', 'composition')->whereIn('id', $artIds)->get();
+                $constructions = implode(', ', $articles->pluck('construction')->unique()->toArray());
+                $compositions = implode(', ', $articles->pluck('composition')->unique()->toArray());
+            }
+
+            $data['orders'] = implode(', ', array_unique($data['inspection_data']->pluck('order_code')->toArray()));
+
+            $color = material_color_by_id();
+
+            $st_inspection_fabric_child = DB::table('mbm_store_inventory.fabric_wash_shrinkages')->whereIn('fcr_id', $data['inspection_data']->pluck('id'))->get();
+
+            collect($data['inspection_data'])->map(function ($q) use ($st_inspection_fabric_child, $color) {
+                $child = $st_inspection_fabric_child->where('fcr_id', $q->id)->sortBy('serial');
+                if ($child->count() == 0) {
+                    $wash = [];
+                    array_push($wash, [
+                        'id' => null,
+                        'before_wash_length' => '50',
+                        'length_1' => null,
+                        'length_2' => null,
+                        'length_3' => null,
+                        'before_wash_width' => '50',
+                        'width_1' => null,
+                        'width_2' => null,
+                        'width_3' => null,
+                        'avg_length' => null,
+                        'avg_width' => null,
+                        'shrinkage_length' => null,
+                        'shrinkage_width' => null,
+                    ]);
+
+                    $q->wash_data = collect($wash);
+                } else {
+                    $q->wash_data = $child->values();
+                }
+
+                // $q->color_addt_name = isset($color[$q->ref_clr_id]) && isset($color[$q->ref_clr_id]->clr_addt_name) ? $color[$q->ref_clr_id]->clr_addt_name : '';
+
+                return $q;
+            });
+
+            $no_of_wash = 0;
+            $data['inspection_data']->map(function($data) use (&$no_of_wash) {
+                if ($data->wash_data->count() > $no_of_wash) {
+                    $no_of_wash = $data->wash_data->count();
+                }
+            });
+
+            $shrinkage_sheet = null;
+            $buyer_id = null;
+            if (isset($data['inspection_data'][0])) {
+                $shrinkage_sheet = $data['inspection_data'][0]->shrinkage_sheet;
+                $buyer_id = $data['inspection_data'][0]->mr_buyer_b_id;
+            }
+
+            $shrinkage_group_id =  collect($data['inspection_data'])->unique('shrinkage_group')->whereNotNull('shrinkage_group')->pluck('shrinkage_group');
+
+            if (count($shrinkage_group_id) > 0) {
+                $data_shrinkage_group = DB::table('mbm_store_inventory.st_shrinkage_group')
+                ->select('min_length_percentage', 'max_length_percentage', 'min_width_percentage', 'max_width_percentage', 'group')
+                    ->whereIn('group', $shrinkage_group_id);
+
+                if ($buyer_id == '68' && $shrinkage_sheet == '1') {
+                    $data_shrinkage_group->where('buyer_id', $buyer_id);
+                } else {
+                    $data_shrinkage_group->where('buyer_id', 0);
+                }
+                if ($no_of_wash == 1) {
+                    $data_shrinkage_group->where('stage', 'one');
+                } else {
+                    $data_shrinkage_group->where('stage', 'many');
+                }
+                $data_shrinkage_group = $data_shrinkage_group->get()->keyBy('group');
+
+                $inspection_data_all = $data['inspection_data'];
+
+                $data['shrinkageGroupData'] = collect($data['inspection_data']->unique('shrinkage_group')->whereNotNull('shrinkage_group')->groupBy(['shrinkage_group']))->map(function ($value, $key) use ($data_shrinkage_group, $inspection_data_all) {
+
+                    $data = $value[0];
+                    $countAllData = collect($inspection_data_all)->where('shrinkage_group', $key)->count();
+
+                    $data_sg = $data_shrinkage_group[$data->shrinkage_group]??'';
+                    if($data_sg != ''){
+                        $value->shrinkage_string = 'SG# ' . $key . ' : L= ' . $data_sg->min_length_percentage . ' to ' . $data_sg->max_length_percentage . ' %, ' . 'W= ' . $data_sg->min_width_percentage . ' to ' . $data_sg->max_width_percentage . ' %= ' . $countAllData . ' rl ';
+                    }else{
+                        $value->shrinkage_string = 'SG# ' . $key . ' : L= ' . '' . ' to ' . '' . ' %, ' . 'W= ' . '' . ' to ' . '' . ' %= ' . $countAllData . ' rl ';
+                    }
+
+                    return $value->shrinkage_string;
+                });
+            } else {
+                $data['shrinkageGroupData'] = [];
+            }
+
+            $color = material_color_by_id();
+
+            $po_list = DB::table('mr_purchase_order')->whereIn('po_id', collect($data['inspection_data'])->pluck('po_id')->unique()->all())->select('po_id', 'po_no', 'clr_id')->get();
+
+            collect($po_list)->map(function ($q) use ($color) {
+                $q->po_no = $q->po_no . ' | ' . $color[$q->clr_id]->clr_name ?? null;
+                return $q;
+            })->values()->all();
+            
+            $po_list = $po_list->keyBy('po_id');
+            $data['invoice_no'] = collect($data['inspection_data'])->first()->inv_no;
+            $data['clr_name'] = collect($data['inspection_data'])->first()->aw_clr_name;
+
+            $data['gate'] = DB::table('mbm_store_inventory.gate_in')->whereIn('id', $gateIns)->get()->map(function($x) {
+                return collect($x);
+            });
+            
+            $receiverUnitId = $data['inspection_data'][0]->unit_id;
+            
+            $unit_data = unit_by_id()[$receiverUnitId] ?? null;
+            
+            $data['gate']->shrinkage_sheet = implode(',', $data['gate']->pluck('shrinkage_sheet')->unique()->map(function ($x) {
+                if ($x == '0') {
+                    return 'All Cotton & Spandex';
+                }
+
+                if ($x == '1') {
+                    return 'Bi-stretch';
+                }
+            })->toArray());
+            
+            $data['gate']->packages = implode(',', $data['gate']->pluck('package')->unique()->toArray());
+            $data['gate']->challan_no = implode(',', $data['gate']->pluck('challan_no')->unique()->toArray());
+            $data['gate']->unit_name = $unit_data['hr_unit_name'] ?? null;
+            $data['gate']->hr_unit_logo = $unit_data['hr_unit_logo'] ?? null;
+            $data['gate']->pkg_uom_name = uom_by_id()[$data['gate']->first()['pkg_uom_id']]->measurement_name ?? null;
+            $data['gate']->current_date = date('d-M-y');
+            $data['gate']->buyer_name = buyer_by_id()[$data['gate']->first()['mr_buyer_b_id']]->b_shortname ?? null;
+            $data['gate']->supplier_name = supplier_by_id()[$data['gate']->first()['mr_supplier_id']]->sup_name ?? null;
+            
+            $data['gate']->art_name = $data['inspection_data']->first()->art_name ?? null;
+            $data['gate']->color = $request->ref_clr_name ?? null;
+            $data['exp_type'] = $request->type;
+            
+            $filename = 'Ins_PKG_' . $data['gate']->first()['package'] . '_' . str_replace('/', '-', $data['gate']->color);
+
+            $gateInId = collect($request->challan_id)->values()->toArray()[0];
+            $colorId = collect($request->color_id)->values()->toArray()[0];
+            $articleId = collect($request->article_id)->values()->toArray()[0];
+
+            $data['additional_info'] = DB::table("mbm_store_inventory.st_inspection_fabric_additional_info")
+                                        ->select('gate_in_id', 'ref_clr_name', 'reference_clr_id', 'reference_clr_code', 'stl_id', 'garments_qty', 'group_qty', 'ex_factory_dt', 'season', 'pc9_or_style', 'wash_detail', 'fabric_content', 'fabric_stretchability', 'fabric_weight', 'measurement_complete_dt')
+                                        ->where('gate_in_id', $gateInId)
+                                        ->where('reference_clr_id', $colorId)
+                                        ->where('art_id', $articleId)
+                                        ->get()->first();
+                                    
+
+            $data['gate']->composition = $compositions;
+            $data['gate']->construction = $constructions;
+            
+            if ($saveStatus) {
+                return $data;
+            }
+
+            if ($request->type == '4') {
+                $filename .= '.xlsx';
+
+                return Excel::download(new ExportFabricInspectionCutMultiNew($data), $filename);
+            }
+            if ($request->type == '2') {
+                $filename .= '.xlsx';
+                
+                return Excel::download(new ExportFabricInspectionMultiNew($data), $filename);
+            }
+            if ($request->type == '3') {
+                $filename .= '.pdf';
+                $export = $data;
+                $export['pivot_data'] = $data['inspection_data']->groupBy(['shrinkage_group', 'shade', 'act_width']);
+                
+                $pdf = PDF::loadView('store_inventory.inspection.fabric.fabric_inspection_export_type_two_pdf_grp_new', compact('export'));
+
+                return $pdf->stream($filename);
+            }
+
+            $filename .= '.xlsx';
+
+            return Excel::download(new ExportFabricInspectionNew($data), $filename);
+        } catch (Exception $e) {
+            unset($data);
+
+            $data['status'] = 'error';
+            $data['message'] = $e->getMessage();
+
+            return abort(403, $e->getMessage());
+        }
+    }
+    public function saveShadeShrinkage(Request $request, $response = 'http')
+    {
+        DB::beginTransaction();
+        try{
+            $fabricColorRolls = $request->inspection_data;
+            // dd($fabricColorRolls);
+            // update gate in shrinkage sheet
+            $rolls = collect($fabricColorRolls)->pluck('roll_no')->unique()->toArray();
+            // $giIds = DB::table('mbm_store_inventory.fabric_color_rolls')->select('gi_id')->whereIn('roll_no', $rolls)->get()->pluck('gi_id')->unique()->toArray();
+            // dd($giIds);
+            DB::table("mbm_store_inventory.gate_in as g")->leftJoin('mbm_store_inventory.fabric_color_rolls as r', 'r.gi_id', 'g.id')->whereIn('roll_no', $rolls)->update([
+                'shrinkage_sheet' => $request->shrinkage_sheet
+            ]);
+
+            $colors = material_color_by_id();
+            // dd($colors);
+            // update fabric color rolls
+            foreach($request->inspection_data as $data) {
+                $roll = DB::table('mbm_store_inventory.fabric_color_rolls')->where('roll_no', $data['roll_no'])->first();
+                $clrCode = $roll->aw_clr_code;;
+                if ($roll->aw_clr_id != $data['aw_clr_id']) {
+                    $clrCode = DB::table('mbm_store_inventory.fabric_color_rolls')->where('roll_no', $data['roll_no'])->max('aw_clr_code') + 1;
+                }
+                // dd($clrCode);
+                DB::table('mbm_store_inventory.fabric_color_rolls')->where('roll_no', $data['roll_no'])->update([
+                    'shrinkage_group' => $data['shrinkage_group'],
+                    'shade' => $data['shade'],
+                    'act_width' => $data['act_width'],
+                    'remarks' => $data['remarks'],
+                    'po_id' => $data['po_id'],
+                    'cutable_width' => $data['cutable_width'],
+                    'avg_shrinkage_length' => $data['avg_shrinkage_length'],
+                    'avg_shrinkage_width' => $data['avg_shrinkage_width'],
+                    'art_id' => $data['art_id'],
+                    'aw_clr_id' => $data['aw_clr_id'],
+                    'aw_clr_name' => isset($colors[$data['aw_clr_id']]) ? $colors[$data['aw_clr_id']]->clr_name : '',
+                    'aw_clr_addt_name' => isset($colors[$data['aw_clr_id']]) ? $colors[$data['aw_clr_id']]->clr_addt_name : '',
+                    'aw_clr_code' => $clrCode,
+                    'wash_shrinkage_status' => 1,
+                    'updated_by' => auth()->user()->id,
+                    'updated_at' => Carbon::now(),
+                ]);
+
+                // update fabric wash shrinkage
+                foreach($data['wash_data'] as $wKey => $wData) {
+                    FabricWashShrinkage::updateOrCreate([
+                        'id' => $wData['id'],
+                        'fcr_id' => $data['id'],
+                        'gi_id' => $data['gate_in_id']
+                    ],[
+                        'before_wash_width' => $wData['before_wash_width'],
+                        'before_wash_length' => $wData['before_wash_length'],
+                        'length_1' => $wData['length_1'],
+                        'length_2' => $wData['length_2'],
+                        'length_3' => $wData['length_3'],
+                        'width_1' => $wData['width_1'],
+                        'width_2' => $wData['width_2'],
+                        'width_3' => $wData['width_3'],
+                        'avg_length' => $wData['avg_length'],
+                        'avg_width' => $wData['avg_width'],
+                        'shrinkage_length' => $wData['shrinkage_length'],
+                        'shrinkage_width' => $wData['shrinkage_width'],
+                        'serial' => $wKey,
+                        'updated_by' => auth()->user()->id,
+                        'updated_at' => Carbon::now(),
+                    ]);
+                }
+
+                // DB::raw('IFNULL(fws.before_wash_length, 50) AS before_wash_length'),
+                // DB::raw('IFNULL(fws.before_wash_width, 50) AS before_wash_width'),
+            }
+
+            DB::commit();
+
+            if ($response == 'array') {
+                return DB::table('mbm_store_inventory.fabric_color_rolls')->select('gi_id as challan', 'roll_no', 'order_id', 'aw_clr_id', 'art_id')->whereIn('roll_no', $rolls)->get()->keyBy('roll_no')->toArray();
+            }
+
+            if ($response == 'http') {
+                return response()->json(['message' => 'Shade shrinkage data has been updated', 'type' => 'success'], 200);
+            }
+            
+        } catch (Exception $exception) {
+            DB::rollBack();
+
+            return response()->json(['message' => $exception->getMessage(), 'type' => 'error'], 400);
+        } 
+    }
+
+    /**
+     * Response success after creation
+     * 
+     * @param \Illuminate\Http\Request $request
+     * @return mixed|\Illuminate\Http\JsonResponse
+     */
+    public function store(Request $request)
+    {
+        // create the file
+        // store the file
+        // create the row
+
+        return response()->json([], 201);
+    }
+
+    /**
+     * Download the shade shrinkage file
+     * 
+     * @param mixed $hash
+     * @return mixed
+     */
+    public function download($hash)
+    {
+        $hash = explode('.', $hash)[0];
+        $file = DB::table('mbm_store_inventory.cca_shade_shrinkage_files')->select('file_path', 'name')->where('hash', $hash)->first();
+        if ($file) {
+            return Storage::download($file->file_path.'/'.$file->name, $file->name, ['Content-Type' => 'application/octet-stream', 'Content-Disposition' => 'attachment; filename="' . $file->name . '"']);
+        }
+
+        return response()->json(['message' => 'Unable to find the shade shrinkage file'], 400);
+    }
+
+    public function downloadExcel(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            $rolls = explode(',', $request->rolls);
+            $unit = $request->unit;
+
+            $query = DB::table('mbm_store_inventory.fabric_color_rolls AS fcr')
+                                            ->select(
+                                                'fcr.*',
+                                                DB::raw("COALESCE(fcr.order_id, fcr.gi_order_id) as order_id"),
+                                                DB::raw("COALESCE((CASE WHEN fcr.stl_id = '0' THEN NULL ELSE fcr.stl_id END),fcr.stl_id) as stl_id"),
+                                                'im.imp_code',
+                                                'im.inv_no',
+                                                's.sup_name',
+                                                'b.b_name',
+                                                'g.package',
+                                                'st.stl_no',
+                                                'g.challan_no',
+                                                'clr.clr_name',
+                                                'fcr.aw_clr_name',
+                                                'fcr.aw_clr_id',
+                                                'fcr.gi_id',
+                                                'art.composition',
+                                                'art.art_name',
+                                                'g.shrinkage_sheet',
+                                                'g.mr_buyer_b_id',
+                                            )
+                                            ->leftJoin('mbm_store_inventory.gate_in AS g', 'fcr.gi_id', 'g.id')
+                                            ->leftJoin('mbmcomm.import_master AS im', 'g.import_master_id', 'im.id')
+                                            ->leftJoin('mr_supplier AS s', 'g.mr_supplier_id', 's.sup_id')
+                                            ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
+                                            ->leftJoin('mr_material_color AS clr', 'fcr.aw_clr_id', 'clr.clr_id')
+                                            ->leftJoin('mr_article AS art', 'fcr.art_id', 'art.id')
+                                            ->leftJoin('mr_order_entry as o', 'o.order_id', 'fcr.order_id')
+                                            ->leftJoin('mr_style AS st', 'o.mr_style_stl_id', 'st.stl_id');
+
+            if (count($rolls) > 0) {
+                $query = $query->whereIn('fcr.roll_no', $rolls);
+            }
+
+            // if(count($gateIns) > 0) {
+            //     $query = $query->whereIn('g.id', $gateIns);
+            // }
+            
+            // if(!is_null($clrIds) && count($clrIds) > 0) {
+            //     $query = $query->whereIn('fcr.aw_clr_id', $clrIds);
+            // }
+            
+            // if(!is_null($articles) && count($articles) > 0) {
+            //     $query = $query->whereIn('fcr.art_id', $articles);
+            // }
+
+            $data['inspection_data'] = $query->get();
+            $gateIns = $data['inspection_data']->pluck('gi_id')->unique()->filter()->values()->toArray();
+            $colorIds = $data['inspection_data']->pluck('aw_clr_id')->unique()->filter()->values()->toArray();
+            $articleIds = $data['inspection_data']->pluck('art_id')->unique()->filter()->values()->toArray();
 
             $orderIds = null_clean_array($data['inspection_data']->pluck('order_id')->unique()->toArray());
 
@@ -948,48 +1467,50 @@ class ShadeShrinkageController extends Controller
             
             $filename = 'Ins_PKG_' . $data['gate']->first()['package'] . '_' . str_replace('/', '-', $data['gate']->color);
 
-            $gateInId = collect($request->challan_id)->values()->toArray()[0];
-            $colorId = collect($request->color_id)->values()->toArray()[0];
-            $articleId = collect($request->article_id)->values()->toArray()[0];
+            // dd($gateIns, $colorIds, $articleIds);
+            $gateInId = $gateIns[0];
+            $colorId = $colorIds[0];
+            $articleId = $articleIds[0];
 
             $data['additional_info'] = DB::table("mbm_store_inventory.st_inspection_fabric_additional_info")
                                         ->select('gate_in_id', 'ref_clr_name', 'reference_clr_id', 'reference_clr_code', 'stl_id', 'garments_qty', 'group_qty', 'ex_factory_dt', 'season', 'pc9_or_style', 'wash_detail', 'fabric_content', 'fabric_stretchability', 'fabric_weight', 'measurement_complete_dt')
                                         ->where('gate_in_id', $gateInId)
                                         ->where('reference_clr_id', $colorId)
                                         ->where('art_id', $articleId)
-                                        ->get()->first();
-                                    
+                                        ->get();
+            
+            // dd($data['additional_info']);
 
             $data['gate']->composition = $compositions;
             $data['gate']->construction = $constructions;
             
-            if ($saveStatus) {
-                return $data;
-            }
+            // if ($saveStatus) {
+            //     return $data;
+            // }
 
-            if ($request->type == '4') {
+            if ($unit == 2) {
                 $filename .= '.xlsx';
 
                 return Excel::download(new ExportFabricInspectionCutMultiNew($data), $filename);
             }
-            if ($request->type == '2') {
+            if ($unit == 1) {
                 $filename .= '.xlsx';
                 
                 return Excel::download(new ExportFabricInspectionMultiNew($data), $filename);
             }
-            if ($request->type == '3') {
-                $filename .= '.pdf';
-                $export = $data;
-                $export['pivot_data'] = $data['inspection_data']->groupBy(['shrinkage_group', 'shade', 'act_width']);
+            // if ($request->type == '3') {
+            //     $filename .= '.pdf';
+            //     $export = $data;
+            //     $export['pivot_data'] = $data['inspection_data']->groupBy(['shrinkage_group', 'shade', 'act_width']);
                 
-                $pdf = PDF::loadView('store_inventory.inspection.fabric.fabric_inspection_export_type_two_pdf_grp_new', compact('export'));
+            //     $pdf = PDF::loadView('store_inventory.inspection.fabric.fabric_inspection_export_type_two_pdf_grp_new', compact('export'));
 
-                return $pdf->stream($filename);
-            }
+            //     return $pdf->stream($filename);
+            // }
 
-            $filename .= '.xlsx';
+            // $filename .= '.xlsx';
 
-            return Excel::download(new ExportFabricInspectionNew($data), $filename);
+            // return Excel::download(new ExportFabricInspectionNew($data), $filename);
         } catch (Exception $e) {
             unset($data);
 
@@ -998,119 +1519,6 @@ class ShadeShrinkageController extends Controller
 
             return abort(403, $e->getMessage());
         }
-    }
-    public function saveShadeShrinkage(Request $request)
-    {
-        DB::beginTransaction();
-        try{
-            $fabricColorRolls = $request->inspection_data;
-            // dd($fabricColorRolls);
-            // update gate in shrinkage sheet
-            $rolls = collect($fabricColorRolls)->pluck('roll_no')->unique()->toArray();
-            // $giIds = DB::table('mbm_store_inventory.fabric_color_rolls')->select('gi_id')->whereIn('roll_no', $rolls)->get()->pluck('gi_id')->unique()->toArray();
-            // dd($giIds);
-            DB::table("mbm_store_inventory.gate_in as g")->leftJoin('mbm_store_inventory.fabric_color_rolls as r', 'r.gi_id', 'g.id')->whereIn('roll_no', $rolls)->update([
-                'shrinkage_sheet' => $request->shrinkage_sheet
-            ]);
-
-            $colors = material_color_by_id();
-            // dd($colors);
-            // update fabric color rolls
-            foreach($request->inspection_data as $data) {
-                $roll = DB::table('mbm_store_inventory.fabric_color_rolls')->where('roll_no', $data['roll_no'])->first();
-                $clrCode = $roll->aw_clr_code;;
-                if ($roll->aw_clr_id != $data['aw_clr_id']) {
-                    $clrCode = DB::table('mbm_store_inventory.fabric_color_rolls')->where('roll_no', $data['roll_no'])->max('aw_clr_code') + 1;
-                }
-                // dd($clrCode);
-                DB::table('mbm_store_inventory.fabric_color_rolls')->where('roll_no', $data['roll_no'])->update([
-                    'shrinkage_group' => $data['shrinkage_group'],
-                    'shade' => $data['shade'],
-                    'act_width' => $data['act_width'],
-                    'remarks' => $data['remarks'],
-                    'po_id' => $data['po_id'],
-                    'cutable_width' => $data['cutable_width'],
-                    'avg_shrinkage_length' => $data['avg_shrinkage_length'],
-                    'avg_shrinkage_width' => $data['avg_shrinkage_width'],
-                    'art_id' => $data['art_id'],
-                    'aw_clr_id' => $data['aw_clr_id'],
-                    'aw_clr_name' => isset($colors[$data['aw_clr_id']]) ? $colors[$data['aw_clr_id']]->clr_name : '',
-                    'aw_clr_addt_name' => isset($colors[$data['aw_clr_id']]) ? $colors[$data['aw_clr_id']]->clr_addt_name : '',
-                    'aw_clr_code' => $clrCode,
-                    'wash_shrinkage_status' => 1,
-                    'updated_by' => auth()->user()->id,
-                    'updated_at' => Carbon::now(),
-                ]);
-
-                // update fabric wash shrinkage
-                foreach($data['wash_data'] as $wKey => $wData) {
-                    FabricWashShrinkage::updateOrCreate([
-                        'id' => $wData['id'],
-                        'fcr_id' => $data['id'],
-                        'gi_id' => $data['gate_in_id']
-                    ],[
-                        'before_wash_width' => $wData['before_wash_width'],
-                        'before_wash_length' => $wData['before_wash_length'],
-                        'length_1' => $wData['length_1'],
-                        'length_2' => $wData['length_2'],
-                        'length_3' => $wData['length_3'],
-                        'width_1' => $wData['width_1'],
-                        'width_2' => $wData['width_2'],
-                        'width_3' => $wData['width_3'],
-                        'avg_length' => $wData['avg_length'],
-                        'avg_width' => $wData['avg_width'],
-                        'shrinkage_length' => $wData['shrinkage_length'],
-                        'shrinkage_width' => $wData['shrinkage_width'],
-                        'serial' => $wKey,
-                        'updated_by' => auth()->user()->id,
-                        'updated_at' => Carbon::now(),
-                    ]);
-                }
-
-                // DB::raw('IFNULL(fws.before_wash_length, 50) AS before_wash_length'),
-                // DB::raw('IFNULL(fws.before_wash_width, 50) AS before_wash_width'),
-            }
-
-            DB::commit();
-
-            return response()->json(['message' => 'Shade shrinkage data has been updated', 'type' => 'success'], 200);
-        } catch (Exception $exception) {
-            DB::rollBack();
-
-            return response()->json(['message' => $exception->getMessage(), 'type' => 'error'], 400);
-        } 
-    }
-
-    /**
-     * Response success after creation
-     * 
-     * @param \Illuminate\Http\Request $request
-     * @return mixed|\Illuminate\Http\JsonResponse
-     */
-    public function store(Request $request)
-    {
-        // create the file
-        // store the file
-        // create the row
-
-        return response()->json([], 201);
-    }
-
-    /**
-     * Download the shade shrinkage file
-     * 
-     * @param mixed $hash
-     * @return mixed
-     */
-    public function download($hash)
-    {
-        $hash = explode('.', $hash)[0];
-        $file = DB::table('mbm_store_inventory.cca_shade_shrinkage_files')->select('file_path', 'name')->where('hash', $hash)->first();
-        if ($file) {
-            return Storage::download($file->file_path.'/'.$file->name, $file->name, ['Content-Type' => 'application/octet-stream', 'Content-Disposition' => 'attachment; filename="' . $file->name . '"']);
-        }
-
-        return response()->json(['message' => 'Unable to find the shade shrinkage file'], 400);
     }
 
     public function delete(Request $request, $ssId)
@@ -1141,7 +1549,7 @@ class ShadeShrinkageController extends Controller
         })
         ->select('gi.id as gi_id', 'gi.challan_no','gi.inv_no', 'gi.package', 'gi.mr_supplier_id', 'gi.total_receive_qty', 'gi.total_roll_qty', DB::raw("CONCAT_WS(', package#', gi.challan_no, gi.package) as challan_key"), 'gi.shrinkage_sheet', 'gi.mr_buyer_b_id as b_id')
             ->orderBy('gi.id', 'desc');
-        $challans = $query->take(20)->get();
+        $challans = $query->get();
         
         $challanIds = collect($challans)->pluck('gi_id')->unique();
 
@@ -1175,6 +1583,7 @@ class ShadeShrinkageController extends Controller
                 })->values();
 
         }
+        
         return response()->json($challans);
     }
 

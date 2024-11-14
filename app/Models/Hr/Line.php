@@ -5,7 +5,7 @@ namespace App\Models\Hr;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\Traits\LogsActivity;
-
+use App\Models\Hr\Floor;
 class Line extends Model
 {
 	use SoftDeletes, LogsActivity;
@@ -20,6 +20,7 @@ class Line extends Model
     protected $dates = [
         'created_at', 'updated_at', 'deleted_at'
     ];
+    protected $with="floor";
 
     const OPR_CUTTING = 1;
     const OPR_SEWING = 2;
@@ -37,5 +38,10 @@ class Line extends Model
 
     public static function getSelectedLineIdName($floor_id){
     	return Line::select(['hr_line_id','hr_line_name'])->where('hr_line_floor_id',$floor_id)->get();
+    }
+
+    public function floor()
+    {
+        return $this->belongsTo(Floor::class,'hr_line_floor_id','hr_floor_id');
     }
 }

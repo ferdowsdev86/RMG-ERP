@@ -492,7 +492,8 @@
                                                                             <input type="number" v-model="item.max_cut_qty" @input="callMarkerEachRow(item,i)" min="1" :max="fields.max_marker_pcs" :id="`marker_max_cut_qty_${i}`" class="text-center custom-input bg-white"/>
                                                                         </template>
                                                                         <template v-else>
-                                                                            <input type="number" v-model="item.max_cut_qty" :disabled="(i !== (fields.markers.length - 1))" @input="callMarkerEachRow(item,i)" min="1" :max="fields.max_marker_pcs" :id="`marker_max_cut_qty_${i}`" class="text-center custom-input bg-white"/>
+                                                                            <!-- :disabled="(i !== (fields.markers.length - 1))" -->
+                                                                            <input type="number" v-model="item.max_cut_qty" @input="callMarkerEachRow(item,i)" min="1" :max="fields.max_marker_pcs" :id="`marker_max_cut_qty_${i}`" class="text-center custom-input bg-white"/>
                                                                         </template>
 
                                                                     </td>
@@ -1135,6 +1136,14 @@ export default {
                         title: "Total Qty",
                         type: "text",
                         key: "total_marker_item_qty",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Date",
+                        type: "text",
+                        key: "created_at",
                         isVisible: true,
                         orderable: true,
                         textAlign:'center'

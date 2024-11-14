@@ -96,6 +96,12 @@ if(!function_exists('supplier_by_id')){
     }
 }
 
+if(!function_exists('sub_contract_suppliers')){
+    function sub_contract_suppliers(){
+        return DB::table('sub_contract_supplier')->get()->keyBy('id')->toArray();
+    }
+}
+
 if(!function_exists('article_by_id')){
     function article_by_id()
     {

@@ -17,6 +17,23 @@ use App\Models\PmsModels\Accounts\ChequeBookPage;
 use App\Models\PmsModels\Accounts\UnrealizedCurrencyEventSetting;
 use Illuminate\Support\Facades\DB;
 
+function get_cash_ledgers(){
+    $groups = AccountGroup::whereIn('id', [221,222])->get();
+    $arr = [];
+    foreach($groups as $group){
+        $coas = ChartOfAccount::where('account_group_id', $group->id)->get(['id', 'code', 'name', 'unit_id']);
+        $arr[] = (object) [
+            'id'    => $group->id,
+            'name'  => $group->name,
+            'code'  => $group->code,
+            'unit_id' => auth()->user()->employee->as_unit_id,
+            'coas'  => $coas
+        ];
+    }
+
+    return $arr;
+}
+
 function getCostCentres($ledger = false, $company_id = 0){
     $companies = Company::has('costCentres')
     ->with([
@@ -56,18 +73,18 @@ function unitWiseCostCenters($unit_id = 0,$with_common='no')
     $data[] = ['id' => null, 'selectable' => false, 'value' => '','account_group'=>null,'company_id'=>null];
     if(!$units->isEmpty()){
         foreach($units as $key => $unit){
-            $data[] = ['id' => null, 'selectable' => false, 'value' => $unit->hr_unit_name,'account_group'=>null,'company_id'=>$unit->company_id];
+            $data[] = ['id' => null, 'selectable' => false, 'value' => $unit->hr_unit_name,'account_group'=>null,'company_id'=>$unit->company_id,'unit_id' => $unit->hr_unit_id];
             foreach($unit->cost_centers as $key => $costCentre){
                 if($with_common == 'no')
                 {
                     if($costCentre->account_group_id)
                     {
                         $data[] = ['id' => $costCentre->id, 'selectable' => true, 'value' => '  ['.$costCentre->code.'] '.$costCentre->name,
-                        'account_group' => $costCentre->account_group_id,'company_id' => $costCentre->company_id,'department_id' => $costCentre->hr_department_id];
+                        'account_group' => $costCentre->account_group_id,'company_id' => $costCentre->company_id,'department_id' => $costCentre->hr_department_id,'unit_id' => $unit->hr_unit_id];
                     }
                 }else{
                     $data[] = ['id' => $costCentre->id, 'selectable' => true, 'value' => '  ['.$costCentre->code.'] '.$costCentre->name,
-                    'account_group' => $costCentre->account_group_id,'company_id' => $costCentre->company_id,'department_id' => $costCentre->hr_department_id];
+                    'account_group' => $costCentre->account_group_id,'company_id' => $costCentre->company_id,'department_id' => $costCentre->hr_department_id,'unit_id' => $unit->hr_unit_id];
                 }
             }
         }
@@ -105,7 +122,7 @@ function getUnitCostCentres($ledger = false, $unit_id = 0,$with_common='no'){
                     }
                 }
             }
-            
+
             $costCentres .= '</optgroup>';
         }
 
@@ -330,7 +347,7 @@ function chartOfAccountsOptions($groups, $chosen = 0, $step = 0, $all = [], $uni
 
     $data = '';
     if($groups->count() > 0){
-        foreach ($groups as $key => $group) {            
+        foreach ($groups as $key => $group) {
             $data .= '<option disabled style="color: red !important">'.spaces($step).'['.$group->code.'] '.$group->name.'</option>';
 
             $accounts = $all['accounts']->where('account_group_id', $group->id);
@@ -342,7 +359,7 @@ function chartOfAccountsOptions($groups, $chosen = 0, $step = 0, $all = [], $uni
                             $data .=    '<option data-closing-balance="0" value="'.$account->id.'" '.($chosen == $account->id ? 'selected' : '').'>'.spaces($step+2).'['.$account->code.' - U'.$account->unit_id.' - G'.$account->account_group_id.'] '.$account->name.'</option>';
                         } else if(!in_array($group->id, [157,211])) {
                             $data .=    '<option data-closing-balance="0" value="'.$account->id.'" '.($chosen == $account->id ? 'selected' : '').'>'.spaces($step+2).'['.$account->code.'] '.$account->name.'</option>';
-                        }    
+                        }
                     } else {
                         $data .=    '<option data-closing-balance="0" value="'.$account->id.'" '.($chosen == $account->id ? 'selected' : '').'>'.spaces($step+2).'['.$account->code.'] '.$account->name.'</option>';
                     }
@@ -363,7 +380,7 @@ function getAllGroupAndLedgers($terms = null){
     $qry = ChartOfAccount::with([
         'exchangeRate.currency','hr_unit'
     ]);
-    
+
     if($terms){
         $qry = $qry->select('id', 'code', 'name', 'account_group_id')
         ->where("name", "like", "%".$terms."%")
@@ -393,11 +410,11 @@ function getAllGroupAndLedgers2($terms = null){
             ->orWhere("coa.code", "like", "%".$terms);
         });
     }
-    
+
     $master_qry = $master_qry->groupBy('coa.account_group_id')->get();
 
     $master_data = [];
-    foreach($master_qry as $master_ftc){ 
+    foreach($master_qry as $master_ftc){
         $coa = DB::table('pms.chart_of_accounts')
             ->select(
                 'id', 'code', 'name'
@@ -410,7 +427,7 @@ function getAllGroupAndLedgers2($terms = null){
                     ->orWhere("code", "like", "%".$terms);
                 });
             }
-            
+
         $coa = $coa->get()->toArray();
 
         $mdata = (object) [
@@ -421,7 +438,7 @@ function getAllGroupAndLedgers2($terms = null){
             'strlen' => strlen($master_ftc->code),
             'main' => $coa
         ];
-        
+
         $parent_qry1 = DB::table('pms.account_groups')->select('id', 'parent_id', 'name', 'code')->where('id', $master_ftc->parent_id);
         if($parent_qry1->exists()){
             $parent_qry1 = $parent_qry1->first();
@@ -432,7 +449,7 @@ function getAllGroupAndLedgers2($terms = null){
                 'code' => $parent_qry1->code,
                 'parent_id' => $parent_qry1->parent_id,
                 'data' => $mdata
-            ];    
+            ];
 
             $parent_qry2 = DB::table('pms.account_groups')->select('id', 'parent_id', 'name', 'code')->where('id', $parent_qry1->parent_id);
             if($parent_qry2->exists()){
@@ -447,7 +464,7 @@ function getAllGroupAndLedgers2($terms = null){
 
                 $parent_qry3 = DB::table('pms.account_groups')->select('id', 'parent_id', 'name', 'code')->where('id', $parent_qry2->parent_id);
                 if($parent_qry3->exists()){
-                    $parent_qry3 = $parent_qry3->first();                    
+                    $parent_qry3 = $parent_qry3->first();
                     $abc = (object) [
                         'id' =>  '1.'.$parent_qry3->id,
                         'name' => $parent_qry3->name,
@@ -627,10 +644,17 @@ function isPositive($class, $type){
 
 function ledgerBalance($group, $account, $type, $from = false, $to = false, $currency_id = 1, $exchangeRates = [], $entryItems = [], $all = [], $company_id = 0, $fiscal_year_id = 0, $carryForwarded = []){
 
-    $items = $entryItems->where('entry.date', '>=', $from)
-    ->where('entry.date', '<=', $to)
-    ->where('chart_of_account_id', $account->id)
-    ->where('debit_credit', $type);
+    if($from && $to){
+       $items = $entryItems->where('entry.date', '>=', $from)
+        ->where('entry.date', '<=', $to)
+        ->where('chart_of_account_id', $account->id)
+        ->where('debit_credit', $type);
+    } else if($to) {
+        $items = $entryItems->where('entry.date', '>=', $to)
+        ->where('chart_of_account_id', $account->id)
+        ->where('debit_credit', $type);
+    }
+
     $items = $items->filter(function ($entity, $key) use($currency_id) {
         return isset($entity->entry->exchangeRate->currency_id) && $entity->entry->exchangeRate->currency_id == $currency_id;
     });
@@ -652,10 +676,17 @@ function ledgerBalance($group, $account, $type, $from = false, $to = false, $cur
         foreach($exchangeRates as $key => $exchangeRate){
             $rate = (isset(json_decode($exchangeRate->rates, true)[$currency_id]['rate']) ? json_decode($exchangeRate->rates, true)[$currency_id]['rate'] : 1);
 
-            $itemAmounts = $entryItems->where('entry.date', '>=', $from)
-            ->where('entry.date', '<=', $to)
-            ->where('chart_of_account_id', $account->id)
-            ->where('debit_credit', $type);
+            if($from && $to){
+                $itemAmounts = $entryItems->where('entry.date', '>=', $from)
+                ->where('entry.date', '<=', $to)
+                ->where('chart_of_account_id', $account->id)
+                ->where('debit_credit', $type);
+            } else if($to){
+                $itemAmounts = $entryItems->where('entry.date', '>=', $to)
+                ->where('chart_of_account_id', $account->id)
+                ->where('debit_credit', $type);
+            }
+
             $itemAmounts = $itemAmounts->filter(function ($entity, $key) use($exchangeRate) {
                 return isset($entity->entry->exchange_rate_id) && $entity->entry->exchange_rate_id == $exchangeRate->id;
             });
@@ -670,15 +701,17 @@ function ledgerBalance($group, $account, $type, $from = false, $to = false, $cur
 }
 
 function ledgerClosingBalance($group, $account, $from = false, $to = false, $currency_id = 1, $exchangeRates = [], $entryItems = [], $all = [], $company_id = 0, $fiscal_year_id = 0, $carryForwarded = []){
-    $fiscalYear = \App\Models\PmsModels\Accounts\FiscalYear::find($fiscal_year_id);
+    //$fiscalYear = \App\Models\PmsModels\Accounts\FiscalYear::find($fiscal_year_id);
     $opening_balance = 0;
     $debit = 0;
     $credit = 0;
     if(isset($account->id)){
         $opening_balance = ledgerOpeningBalance($group, $account, $currency_id, $company_id, $fiscal_year_id, $carryForwarded);
 
-        $opening_debit = ledgerBalance($group, $account, 'D', $fiscalYear->start, date('Y-m-d', strtotime($from.' -1 days')), $currency_id, $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded);
-        $opening_credit = ledgerBalance($group, $account, 'C', $fiscalYear->start, date('Y-m-d', strtotime($from.' -1 days')), $currency_id, $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded);
+        //$opening_debit = ledgerBalance($group, $account, 'D', $fiscalYear->start, date('Y-m-d', strtotime($from.' -1 days')), $currency_id, $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded);
+        $opening_debit = ledgerBalance($group, $account, 'D', $from, $to, $currency_id, $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded);
+        //$opening_credit = ledgerBalance($group, $account, 'C', $fiscalYear->start, date('Y-m-d', strtotime($from.' -1 days')), $currency_id, $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded);
+        $opening_credit = ledgerBalance($group, $account, 'C', $from, $to, $currency_id, $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded);
 
         $debit = ledgerBalance($group, $account, 'D', $from, $to, $currency_id, $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded);
         $credit = ledgerBalance($group, $account, 'C', $from, $to, $currency_id, $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded);
@@ -958,9 +991,9 @@ function balanceSheet($group, $from, $to, $currency_id = 1, $step = 0, $link = t
             $delete = (!isset($group->parent->id) && ($childrenGroups->count() > 0 || $chartOfAccounts->count() > 0)) || (isset($group->parent->id) && ($childrenGroups->count() > 0 || $chartOfAccounts->count() > 0)) ? false : true;
 
             $data .= '<tr class="group-'.$group->id.'">
-                            <td><strong>'.spaces($step).'['.$group->code.'] '.$group->name.'</strong></td>
-                            <td style="text-align: right"><strong>'.systemMoneyFormat(groupClosingBalance($group, $from, $to, $currency_id, [], $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded)['balance']).'</strong></td>
-                       </tr>';
+                        <td><strong>'.spaces($step).'['.$group->code.'] '.$group->name.'</strong></td>
+                        <td style="text-align: right"><strong>'.systemMoneyFormat(groupClosingBalance($group, $from, $to, $currency_id, [], $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded)['balance']).'</strong></td>
+                    </tr>';
 
 
             if($chartOfAccounts->count() > 0){

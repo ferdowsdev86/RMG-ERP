@@ -207,6 +207,7 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
     Route::get('cut-plan-shades','CutPlanController@shades');
     Route::get('cut-plan-shrinkages','CutPlanController@shrinkages');
     Route::get('cut-plan-marker-statement/{id}','CutPlanController@marker_statement');
+    Route::post('cut-plan-marker-statement-delete','CutPlanController@markerStatementDelete');
     Route::post('cut-plan-marker-statement-store','CutPlanController@marker_statement_store');
     Route::post('cut-plan-marker-cutting-store','CutPlanController@marker_cutting_store');
     Route::post('cut-plan-marker-cutting-delete','CutPlanController@markerCuttingDelete');
@@ -227,6 +228,7 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
     Route::get('laysheet-send-for-approval/{id}','LaysheetController@sendForApproval');
     Route::get('laysheet-change-status/{id}/{status}','LaysheetController@changeStatus');
     Route::post('order-color-issued-rolls','LaysheetController@order_color_issued_rolls');
+    Route::get('laysheet-panel-replacement/{id}','LaysheetController@panelReplacementSheet');
 
     Route::get('cut-cad-marker-requisition','CutCadMarkerRequisitionController@index');
     Route::get('cut-cad-marker-requisition-data','CutCadMarkerRequisitionController@dataTable');

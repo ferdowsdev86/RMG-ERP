@@ -47,6 +47,7 @@ Vue.component('thread_tex_consumption', require('./../components/Merch/setup/Thr
 Vue.component('mr-country-setup', require('./../components/Merch/setup/Country.vue').default);
 Vue.component('brand-setup', require('./../components/Merch/setup/Brand.vue').default);
 Vue.component('buyer_wise_supplier', require('./../components/Merch/setup/BuyerWiseSupplier.vue').default);
+Vue.component('colors', require('./../components/Merch/setup/Colors.vue').default);
 
 // tracking
 Vue.component('ord-tracking-create', require('./../components/Merch/tracking/Create.vue').default);
@@ -75,6 +76,8 @@ Vue.component('support_bom', require('./../components/Merch/support/Bom.vue').de
 // po modify
 Vue.component('po-modify', require('./../components/Merch/po/Modify.vue').default);
 Vue.component('sub-contract', require('./../components/Merch/SubContract/Index.vue').default);
+Vue.component('approval-list', require('./../components/Merch/SubContract/ApprovalList.vue').default);
+Vue.component('invoice-list', require('./../components/Merch/SubContract/InvoiceList.vue').default);
 Vue.component('sample-shipment', require('./../components/Merch/SampleShipment/Index.vue').default);
 Vue.component('debit-note', require('./../components/Merch/DebitNote/Index.vue').default);
 

@@ -24,9 +24,156 @@ class SubContractController extends Controller
             return $this->backWithError('You don\'t have permission to access this page');
         }
         $data['units'] = unit_by_id()->values();
+        $data['unit_wise_lines'] = DB::table('hr_line')->select('hr_line_id','hr_line_name','hr_line_unit_id')->where('contract_status',1)->get();       
+        $data['suppliers'] = sub_contract_suppliers();
+        //return $data['suppliers'];
+        return view('merch.sub-contract.index', compact('data'));
+    }
+
+    public function invoices(){
+        $data['units'] = unit_by_id()->values();
+        $data['suppliers'] = sub_contract_suppliers();
+        return view('merch.sub-contract.invoices', compact('data'));
+    }
+
+    public function getContractList($inv_no){
+        $qry = SubContract::where('invoice_no', $inv_no)->get();
+        return $qry;
+    }
+
+    public function getInvoices(Request $request){
+        $qry = DB::table('mbm_bt.bill_receive as br')
+        ->join('hr_unit as unit', 'unit.hr_unit_id', 'br.unit_id')
+        ->join('sub_contract_supplier as scs', 'scs.id', 'br.supplier_id')
+        ->select(
+            'br.*',
+            'unit.hr_unit_short_name as unit',
+            'scs.sup_name as supplier'
+        )
+        ->where('br.bill_receive_type', 94)
+        ->when(isset($request->unit_id) && !empty($request->unit_id),function($q) use ($request){
+            $q->where('br.unit_id', $request->unit_id);
+        })
+        ->when(isset($request->supplier_id) && !empty($request->supplier_id),function($q) use ($request){
+            $q->where('br.supplier_id',$request->supplier_id);
+        })
+        ->when(isset($request->invoice_no) && !empty($request->invoice_no),function($q) use ($request){
+            $q->where('br.invoice_no', 'like', '%'.$request->invoice_no.'%');
+        })
+        ->when(isset($request->from_date) && isset($request->to_date),function($q) use ($request){
+            $q->whereBetween('br.bill_of_date', [request()->from_date, request()->to_date]);
+        })
+        ->get();
+
+        return $qry;
+    }
+
+    public function supplierContractList($supplier_id){
+        $data['qry'] = SubContract::whereBillStatus(0)->whereStatus(3)->whereSupplierId($supplier_id)->get();
+        $data['adjustable'] = SubContract::whereBillStatus(1)->whereIsAdjusted(0)->sum(DB::raw('total_value - total_rcvd_value'));
+        return $data;
+    }
+
+    public function pendingApprovalData(){
+        $qry = DB::table('mr_common_approval as mca')
+        ->join('sub_contracts as msc', 'msc.id', 'mca.subject_id')
+        ->join('hr_unit as unit', 'unit.hr_unit_id', 'msc.unit_id')
+        ->leftJoin('sub_contract_supplier as supplier', 'supplier.id', 'msc.supplier_id')
+        ->select(
+            'msc.*',
+            'mca.id as mca_id',
+            'unit.hr_unit_name as shipper',
+            'supplier.sup_name as supplier',
+            'mca.status as mca_status',
+        )
+        ->where('mca.approval_name', 'sub_contract_audit')
+        ->where('mca.status', 0)        
+        ->latest()
+        ->get();
+        
+        return $qry;
+    }
+
+    public function auditApproval(Request $e){
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            $qry = SubContract::find($e->record_id);
+            $qry->status = 3;
+            $qry->save();
+
+            $qry = MrCommonApproval::find($e->approval_id);
+            $qry->status = 1;
+            $qry->comment = $e->comments;
+            $qry->save();
+
+            $data['status'] = 'success';
+            $data['message'] = 'Successfully Audited';
+
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function pendingApprovalList(){
+        $data['units'] = unit_by_id()->values();
         $data['unit_wise_lines'] = DB::table('hr_line')->select('hr_line_id','hr_line_name','hr_line_unit_id')->where('contract_status',1)->get();
-        $data['suppliers'] = supplier_by_id();
-        return view('merch.sub-contract.index',compact('data'));
+        $data['suppliers'] = sub_contract_suppliers();
+        return view('merch.sub-contract.approval-list', compact('data'));
+    }
+
+    public function sendToAudit($id){
+        $qry = SubContract::find($id);
+
+        $approval_name = 'sub_contract_audit';
+        $description = 'Sub Contract Audit';
+        
+        $getProcess = SubContract::getAuditProcess();
+        if($getProcess != null && count($getProcess->active_process) > 0){
+            $firstStage = $getProcess->active_process[0];                
+            $users = User::where('associate_id', auth()->user()->employee->reporting_to)->get();
+
+            // $flag = 1;
+            // if($users->isEmpty()){
+            //     $flag = 0;
+            // }
+
+            // if($flag == 0){
+            //     $data['error'] = true;
+            //     $data['msg'] = 'Date successfully saved';
+            //     return response()->json($data);
+            // }
+
+            $approval = [
+                'process_id'    => $firstStage->id,
+                'approval_name' => $approval_name,
+                'description'   => $description,
+                'subject_type'  => 'App\Models\Merch\SubContract',
+                'subject_id'    => $qry->id,
+                'causer_type'   => 'App\User',
+                'position'      => 1,
+                'stage_status'  => $firstStage->serial,
+                'permission'    => $firstStage->permission,
+                'created_by'    => auth()->user()->id,
+                'created_at'    => date('Y-m-d H:i:s')
+            ];
+
+            $notified_users = [];
+            if(!$users->isEmpty()){
+                foreach ($users as $user) {
+                    array_push($notified_users,$user->id);
+                }
+            }
+            $approval['notified_id'] = implode(",", $notified_users);
+            MrCommonApproval::insertOrIgnore($approval);    
+        }
+
+        $qry->status = 2;
+        $qry->save();
+        return $qry->status;
     }
 
     public function dataTable(Request $request)
@@ -70,10 +217,19 @@ class SubContractController extends Controller
 
     public function store(Request $request)
     {
-        $data['status'] = 'error';
+        $data['status'] = 'error';        
         DB::beginTransaction();
         try {
-            $subContract = SubContract::create(collect($request->all())->except(['id','order_list'])->merge(['created_by' => auth()->user()->id])->all());
+            
+            if($request['supplier_name']){
+                $supplier_id = DB::table('sub_contract_supplier')->insertGetId([
+                    'sup_name' => $request['supplier_name']
+                ]);
+                $request['supplier_id'] = $supplier_id;
+            }
+
+            //dd(collect($request->all()));
+            $subContract = SubContract::create(collect($request->all())->except(['id','order_list','supplier_name', 'contract_id', 'selected_contract_id', 'bill_adjustment', 'previous_dues'])->merge(['created_by' => auth()->user()->id])->all());            
             if($subContract)
             {
                 $orderList = [];
@@ -106,7 +262,7 @@ class SubContractController extends Controller
         ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
         ->join('mr_buyer as b','o.mr_buyer_b_id','b.b_id')
         ->selectRaw("so.id,o.order_id,o.order_code,s.stl_id,s.stl_no,b.b_id,b.b_shortname,so.order_cm,so.order_qty,
-        so.value,so.received_qty,so.received_value,o.order_delivery_date")
+        so.value,so.received_qty,so.received_value,o.order_delivery_date, '0' as shipped_qty")
         ->where('so.sub_contract_id',$id)
         ->get();
         return response()->json($subContract);
@@ -179,8 +335,11 @@ class SubContractController extends Controller
         try {
             $subContract = SubContract::find($request->id);
             $subContract->update(collect($request->all())->only(['total_rcvd_qty','total_rcvd_value'])
-            ->merge(['updated_by' => auth()->user()->id,'status' => $request->total_qty == $request->total_rcvd_qty ? 1 : 0,
-            'received_status' => $request->total_qty == $request->total_rcvd_qty ? 2 : 1])->all());
+            ->merge([
+                'updated_by' => auth()->user()->id,
+                //'status' => $request->total_qty == $request->total_rcvd_qty ? 1 : 0,            
+                'received_status' => $request->total_qty == $request->total_rcvd_qty ? 2 : 1
+            ])->all());
             if($subContract)
             {
                 foreach ($request->order_list as $key => $value) {
@@ -201,140 +360,138 @@ class SubContractController extends Controller
 
     public function billSubmit(Request $request)
     {
-        $data['status'] = 'error';
+        $data['status'] = 'error';        
         DB::beginTransaction();
         try {
-            $input = json_decode($request->item);
-            $subContract = SubContract::find($input->id);
-            $subContract->bill_status = 1;
-            $subContract->invoice_no = $input->invoice_no;
-            $subContract->invoice_date = $input->invoice_date;
-            $subContract->remarks = $input->remarks;
-            $subContract->update();
+            $input = json_decode($request->getContent());
+            $amount = 0;
+            for($i = 0; $i < count($input->contract_id); $i++){
+                $subContract = SubContract::find($input->contract_id[$i]);
+                $subContract->bill_status = 1;
+                $subContract->is_adjusted = 1;
+                $subContract->invoice_no = $input->invoice_no;
+                $subContract->invoice_date = $input->invoice_date;
+                $subContract->update();
+
+                $amount += $subContract->total_value;
+            }
+            
             $departmentId = auth()->user()->employee->as_department_id;
+
             $cost_center = CostCentre::where([
-                'hr_unit_id' => $subContract->unit_id,
+                'hr_unit_id' => $input->unit_id,
                 'hr_department_id' => $departmentId,
             ])->first();
-            if(BillReceive::where([
-                'unit_id' => $subContract->unit_id,
+
+            $bill = BillReceive::create([
+                'code' => 'BL'.date('ymdHis'),
                 'invoice_no' => $input->invoice_no,
-                'supplier_id' => $subContract->supplier_id,
-                'supplier_type' => 'App\Models\Merch\Supplier'
-            ])->exists())
-            {
-                $data['message'] = 'This invoice no already submitted';
-            }else{
+                'bill_receive_type' => 94,//Sub Contract Bill Type
+                'transport_bill_type' => null,
+                'department_id' => auth()->user()->employee->as_department_id,
+                'amount' => $amount,
+                //'remarks' => $input->remarks,
+                'currency' => 2,//BDT
+                'cost_center' => $cost_center->id,
+                'unit_id' => $input->unit_id,
+                'supplier_id' => $input->supplier_id,
+                'supplier_name' => null,
+                'supplier_type' => 'App\Models\Merch\Supplier',
+                'bill_of_date' => $input->invoice_date,
+                'created_by' => auth()->user()->id,
+                'author_id' => auth()->user()->id,
+                'status' => 5,//Sent to audit stage
+                'subject_id' => '',//$subContract->id,
+                'subject_type' => 'App\Models\Merch\SubContract',
+            ]);
 
-                $bill = BillReceive::create([
-                    'code' => 'BL'.date('ymdHis'),
-                    'invoice_no' => $input->invoice_no,
-                    'bill_receive_type' => 94,//Sub Contract Bill Type
-                    'transport_bill_type' => null,
-                    'department_id' => auth()->user()->employee->as_department_id,
-                    'amount' => $subContract->total_rcvd_value,
-                    'remarks' => $input->remarks,
-                    'currency' => 1,//USD
-                    'cost_center' => $cost_center->id,
-                    'unit_id' => $subContract->unit_id,
-                    'supplier_id' => $subContract->supplier_id,
-                    'supplier_name' => null,
-                    'supplier_type' => 'App\Models\Merch\Supplier',
-                    'bill_of_date' => $input->invoice_date,
-                    'created_by' => auth()->user()->id,
-                    'author_id' => auth()->user()->id,
-                    'status' => 5,//Sent to audit stage
-                    'subject_id' => $subContract->id,
-                    'subject_type' => 'App\Models\Merch\SubContract',
-                ]);
-
-                if ($request->hasFile("files")) {
-                    foreach ($request->files as $files) {
-                        $bill_receive_file = [];
-                        foreach ($files as $file) {
-                            $filename = time() . "-" . preg_replace('/[^a-zA-Z0-9.]/','-',$file->getClientOriginalName());
-                            $directory = 'assets/files/BillTracking/BillReceive/' . date('ymdHis') . '/';
-                            if (!is_dir($directory)) {
-                                mkdir($directory, 0755, true);
-                            }
-
-                            $file->move(public_path($directory), $filename);
-                            $dir = $directory . $filename;
-                            $bill_receive_file[] = [
-                                'bill_receive_id' => $bill->id,
-                                'file_path' => $dir,
-                                'file_name' => preg_replace('/[^a-zA-Z0-9.]/','-',$file->getClientOriginalName()),
-                                'extension' => $file->getClientOriginalExtension()
-                            ];
+            if ($request->hasFile("files")) {
+                foreach ($request->files as $files) {
+                    $bill_receive_file = [];
+                    foreach ($files as $file) {
+                        $filename = time() . "-" . preg_replace('/[^a-zA-Z0-9.]/','-',$file->getClientOriginalName());
+                        $directory = 'assets/files/BillTracking/BillReceive/' . date('ymdHis') . '/';
+                        if (!is_dir($directory)) {
+                            mkdir($directory, 0755, true);
                         }
-                        DB::table('mbm_bt.bill_receive_file')->insert($bill_receive_file);
-                    }
-                    if(DB::table('mbm_bt.bill_receive_file')->where('bill_receive_id',$bill->id)->count() > 0)
-                    {
-                        BillReceive::findOrFail($bill->id)->update(['file_path'=>1]);
-                    }
-                }
-                $billReceive = BillReceive::with('bill')->findOrFail($bill->id);
-                $bill_name = $billReceive->bill->bill_type;
-                $getProcess  = BillReceive::getBillProcess();
-                $approval_name = 'bill_approval';
-                $description = 'Bill';
-                $flag = 1;
-                if($getProcess != null && count($getProcess->active_process) > 0){
-                    $firstStage = $getProcess->active_process[1];
 
-                    $users = User::with('employee')->permission($firstStage->permission)->get();
-                    if($users->isEmpty()){
-                        $flag = 0;
+                        $file->move(public_path($directory), $filename);
+                        $dir = $directory . $filename;
+                        $bill_receive_file[] = [
+                            'bill_receive_id' => $bill->id,
+                            'file_path' => $dir,
+                            'file_name' => preg_replace('/[^a-zA-Z0-9.]/','-',$file->getClientOriginalName()),
+                            'extension' => $file->getClientOriginalExtension()
+                        ];
                     }
-                    if($flag == 0){
-                        $data['message'] = 'No approval person found!';
-                        return response()->json($data);
-                    }
-                    $approval = [
-                        'process_id' => $firstStage->id,
-                        'approval_name' => $approval_name,
-                        'description' => $description,
-                        'subject_type' => 'App\Models\BillTracking\BillReceive',
-                        'subject_id' => $bill->id,
-                        'causer_type' => 'App\User',
-                        'position' => 1,
-                        'stage_status' => $firstStage->serial,
-                        'permission' => $firstStage->permission,
-                        'created_by' => auth()->user()->id,
-                        'created_at' => date('Y-m-d H:i:s')
-                    ];
-                    $approve_data_exist = false;
-                    $approve_data_exist = !MrCommonApproval::where('approval_name',$approval_name)
-                    ->where('permission',$firstStage->permission)
-                    ->where('status',0)
-                    ->where('subject_id',$bill->id)->exists();
-                    if($approve_data_exist)
-                    {
-                        $notified_users = [];
-                        if(!$users->isEmpty())
-                        {
-                            foreach ($users as $user) {
-                                array_push($notified_users,$user->id);
-                                $notification_data = [];
-                                $notification_data['url'] = url('/bill-audit');
-                                $notification_data['title'] = "New ".strtolower($bill_name)." bill sent for approval. Bill Invoice No. $billReceive->invoice_no";
-                                $user->notify(new BillSubmissionNotification($notification_data));
-                            }
-                        }
-                        $approval['notified_id'] = implode(",",$notified_users);
-                        MrCommonApproval::insertOrIgnore($approval);
-                    }
-                    Cache::forget('typewise_approval_count');
+                    DB::table('mbm_bt.bill_receive_file')->insert($bill_receive_file);
                 }
-                if($bill)
+                if(DB::table('mbm_bt.bill_receive_file')->where('bill_receive_id',$bill->id)->count() > 0)
                 {
-                    $data['status'] = 'success';
-                    $data['message'] = 'Bill saved and sent to audit';
-                }else{
-                    $data['message'] = 'Failed!';
+                    BillReceive::findOrFail($bill->id)->update(['file_path'=>1]);
                 }
             }
+            $billReceive = BillReceive::with('bill')->findOrFail($bill->id);
+            $bill_name = $billReceive->bill->bill_type;
+            $getProcess  = BillReceive::getBillProcess();
+            $approval_name = 'bill_approval';
+            $description = 'Bill';
+            $flag = 1;
+            if($getProcess != null && count($getProcess->active_process) > 0){
+                $firstStage = $getProcess->active_process[1];
+
+                $users = User::with('employee')->permission($firstStage->permission)->get();
+                if($users->isEmpty()){
+                    $flag = 0;
+                }
+                if($flag == 0){
+                    $data['message'] = 'No approval person found!';
+                    return response()->json($data);
+                }
+                $approval = [
+                    'process_id' => $firstStage->id,
+                    'approval_name' => $approval_name,
+                    'description' => $description,
+                    'subject_type' => 'App\Models\BillTracking\BillReceive',
+                    'subject_id' => $bill->id,
+                    'causer_type' => 'App\User',
+                    'position' => 1,
+                    'stage_status' => $firstStage->serial,
+                    'permission' => $firstStage->permission,
+                    'created_by' => auth()->user()->id,
+                    'created_at' => date('Y-m-d H:i:s')
+                ];
+                $approve_data_exist = false;
+                $approve_data_exist = !MrCommonApproval::where('approval_name',$approval_name)
+                ->where('permission',$firstStage->permission)
+                ->where('status',0)
+                ->where('subject_id',$bill->id)->exists();
+                if($approve_data_exist)
+                {
+                    $notified_users = [];
+                    if(!$users->isEmpty())
+                    {
+                        foreach ($users as $user) {
+                            array_push($notified_users,$user->id);
+                            $notification_data = [];
+                            $notification_data['url'] = url('/bill-audit');
+                            $notification_data['title'] = "New ".strtolower($bill_name)." bill sent for approval. Bill Invoice No. $billReceive->invoice_no";
+                            $user->notify(new BillSubmissionNotification($notification_data));
+                        }
+                    }
+                    $approval['notified_id'] = implode(",",$notified_users);
+                    MrCommonApproval::insertOrIgnore($approval);
+                }
+                Cache::forget('typewise_approval_count');
+            }
+            if($bill)
+            {
+                $data['status'] = 'success';
+                $data['message'] = 'Bill saved and sent to audit';
+            }else{
+                $data['message'] = 'Failed!';
+            }
+
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollBack();

@@ -25,16 +25,16 @@ class DisposedFixedAssetsController extends Controller
         return array(
             ['SL', 'SL'],
             ['asset', 'asset'],
-            ['currency', 'currency', 'text-center'],
+            ['disposal_date', 'disposal_date', 'text-center'],
+            //['currency', 'currency', 'text-center'],
             ['cost', 'cost', 'text-right'],
             ['depreciated', 'depreciated', 'text-right'],
             ['book_value', 'book_value', 'text-right'],
-            ['disposal_type', 'disposal_type', 'text-center'],
-            ['disposal_date', 'disposal_date', 'text-center'],
+            //['disposal_type', 'disposal_type', 'text-center'],            
             ['disposal_amount', 'disposal_amount', 'text-right'],
             ['gain', 'gain', 'text-right'],
             ['loss', 'loss', 'text-right'],
-            ['remarks', 'remarks'],
+            //['remarks', 'remarks'],
         );
     }
 
@@ -56,15 +56,17 @@ class DisposedFixedAssetsController extends Controller
                 return $query->orderby('updated_at', 'desc');
             });
 
+            //return $items->get();
+
             if (request()->ajax()) {
                 return DataTables::of($items)
                 ->addIndexColumn()
                 ->addColumn('asset', function($item){
                     return '<ul class="mb-0 pl-3">
                         <li><strong>Product: </strong>'.(isset($item->finalAsset->name)?$item->finalAsset->name:'').' '.getProductAttributesFaster($item->finalAsset).'</li>
-                        <li><strong>Batch: </strong>'.(isset($item->batch->batch)?$item->batch->batch:'').'</li>
                         <li><strong>Asset Code: </strong>'.$item->asset_code.'</li>
                     </ul>';
+                    //<li><strong>Batch: </strong>'.(isset($item->batch->batch)?$item->batch->batch:'').'</li>
                 })
                 ->addColumn('currency', function($item){
                     return $item->batch->goodsReceivedItemsStockIn->relPurchaseOrder->relQuotation->exchangeRate->currency->code;

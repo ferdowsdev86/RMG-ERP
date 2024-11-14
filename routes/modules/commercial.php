@@ -39,11 +39,16 @@ Route::group(['prefix' => 'commercial'], function () {
 
     #--------- Import ------------------ #
     // PI Master_Fabric / Accessories file assign by commercial
+
+	Route::get('import/pi/order-item-costing', 'Commercial\Import\PI\OrderItemCostingController@index');
+
     Route::get('import/pi/search/file_list', 'Commercial\Import\PI\PiForwardingController@searchFile');
     Route::get('import/pi/getBranch', 'Commercial\Import\PI\PiForwardingController@getBranch');
     Route::post('import/pi/saveFileAndBranch', 'Commercial\Import\PI\PiForwardingController@saveFileAndBranch');
     Route::get('import/pi/pi_forwarding_list', 'Commercial\Import\PI\PiForwardingController@pifowdinglist');
     Route::get('import/pi/pi_forwarding_list_data', 'Commercial\Import\PI\PiForwardingController@pifowdinglistdata');
+    Route::patch('import/pi/audit/{pi}/approve', 'Commercial\Import\PI\PiForwardingController@approve');
+    Route::patch('import/pi/audit/{pi}/reject', 'Commercial\Import\PI\PiForwardingController@reject');
     Route::post('import/pi/return_to_merch/', 'Commercial\Import\PI\PiForwardingController@returnToMerch');
 
     // BTB Entry

@@ -1,6 +1,7 @@
 <?php
 namespace App\Services\Finance;
 
+use App\Models\Merch\Supplier;
 use Illuminate\Support\Facades\DB;
 use App\Models\PmsModels\Suppliers;
 use App\Models\PmsModels\BillingMaster;
@@ -21,6 +22,7 @@ class SupplierPaymentService
         $data['bill_types'] = ['PO Advance','PO Bill'];
         $data['cheque_types'] = ['A/C Payee','Cash'];
         $data['payments_types'] = ['Cash','Cheque','Cash & Cheque'];
+        $data['cash_ledgers'] = get_cash_ledgers();
         $data['bank_accounts'] = collect(BankAccount::with([
             'currency','unit','chequeBooks.pages'
         ])
@@ -78,11 +80,11 @@ class SupplierPaymentService
                 $bill->bill_date =  $item->bill_type == 'po-advance' ? date('d-M-Y',strtotime($item->pay_date)) : (isset($item->bill) ? date('d-M-Y',strtotime($item->bill->bill_date)) : null);
                 $bill->sub_total_amount = $item->sub_total_amount;
                 $bill->vat = $item->vat_amount ?? 0;
-                $bill->vat_amount = ($item->vat_amount ?? 0) - ($item->vat_paid ?? 0);
+                $bill->vat_amount = $item->bill_type == 'po-advance' ? $item->vat_paid : ($item->vat_amount ?? 0) - ($item->vat_paid ?? 0);
                 $bill->vat_paid = $item->vat_paid ?? 0;
                 $bill->tax_pct = null;
                 $bill->tax = $item->tax_amount ?? 0;
-                $bill->tax_amount = ($item->tax_amount ?? 0) - ($item->tax_paid ?? 0);
+                $bill->tax_amount = $item->bill_type == 'po-advance' ? $item->tax_amount : ($item->tax_amount ?? 0) - ($item->tax_paid ?? 0);
                 $bill->tax_paid = $item->tax_paid ?? 0;
                 $bill->bill_amount = $item->total_amount;
                 $bill->paid_amount = $item->paid_amount ?? 0;
@@ -92,7 +94,7 @@ class SupplierPaymentService
                     $bill->amount = $item->sub_total_amount;
                     $bill->advance_amount = 0;
                     $bill->due_amount = $item->total_amount - ($item->paid_amount+$bill->vat_paid+$bill->tax_paid);
-                    $bill->payable_amount = $item->sub_total_amount - $item->paid_amount;
+                    $bill->payable_amount = $item->sub_total_amount - $item->vat_paid - $item->tax_amount - $item->paid_amount;
                 }else{
                     if(isset($po_advance[$item->purchase_order_id]))
                     {
@@ -125,23 +127,35 @@ class SupplierPaymentService
         try {
             $rate = getExchangeRates(1, date('Y-m-d'), date('H:i:s'));
             $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
-
             if(collect($request->bills)->pluck('unit')->unique()->count() > 1)
             {
                 $data['message'] = 'Bill Unit can\'t be different!';
             }else{
+                $cash_ledgers = get_cash_ledgers();
+                $cash_ledger = $request->cash_ledger;
+                if($cash_ledger == ''){
+                    foreach($cash_ledgers as $cash_ledger_ftc){
+                        $coas = $cash_ledger_ftc->coas;
+                        foreach($coas as $coa_ftc){
+                            if(auth()->user()->employee->as_unit_id == $coa_ftc->unit_id){
+                                $cash_ledger = $coa_ftc->id;
+                            }
+                        }
+                    }
+                }
+
                 // $bill_type= collect($request->bills)->pluck('bill_type')->unique()->filter()->values()[0]['bill_type'];
                 $bill_type = $request->bill_type;
                 $accountDefaultSettings = accountDefaultSettings();
                 $supplier = Suppliers::find($request->supplier_id);
                 $cost_center_id = collect($request->bills)->first()['cost_center_id'];
                 if($request->payment_type == 'Cash'){
-                    $credit_account = $accountDefaultSettings['cash_in_hand_account'];
+                    $credit_account = $cash_ledger; //$accountDefaultSettings['cash_in_hand_account'];
                 }elseif($request->payment_type == 'Cheque'){
                     $bankAccount = BankAccount::find($request->bank_account_id);
                     $credit_account = $bankAccount->chart_of_account_id ? $bankAccount->chart_of_account_id : $accountDefaultSettings['bank_account'];
                 }elseif ($request->payment_type == 'Cash & Cheque') {
-                    $cash_account = $accountDefaultSettings['cash_in_hand_account'];
+                    $cash_account = $cash_ledger; //$accountDefaultSettings['cash_in_hand_account'];
                     $bankAccount = BankAccount::find($request->bank_account_id);
                     $bank_account = $bankAccount->chart_of_account_id ? $bankAccount->chart_of_account_id : $accountDefaultSettings['bank_account'];
                 }
@@ -308,13 +322,17 @@ class SupplierPaymentService
                             $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
                             ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
                             ->where('cb.bank_account_id',$request->bank_account_id)
-                            ->whereNull('cbp.entry_id')
+                            ->where(function($q){
+                                $q->whereNull('cbp.entry_id')
+                                ->where('cbp.is_damaged','<>',1);
+                            })
                             ->where('cb.status',1)
                             ->select('cbp.id')
                             ->orderBy('cbp.id','asc')
                             ->first();
                             if($cheque_book_page)
                             {
+                                $supplierInfo = Suppliers::find($request->supplier_id);
                                 $cheque_register = ChequeRegister::create([
                                     'bank_account_id' => $request->bank_account_id,
                                     'entry_id' =>  $journal['entry']->id,
@@ -329,6 +347,9 @@ class SupplierPaymentService
                                     'cheque_book_page_id' => $cheque_book_page->id,
                                     'subject_type' => 'App\Models\PmsModels\Suppliers',
                                     'subject_id' => $request->supplier_id,
+                                    'vat'=> $request->vat_amount,
+                                    'tax'=> $request->tax_amount,
+                                    'beneficiary'=> $request->cheque_type == 'Cash' ? 'CASH' : @$supplierInfo->name,
                                 ]);
                                 if($cheque_register)
                                 {

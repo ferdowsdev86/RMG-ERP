@@ -73,6 +73,7 @@ class StoreService extends BaseService
             // ->leftJoin('mbmcomm.import_master as im','gi.import_master_id','im.id')
             // ->leftJoin('mbmcomm.btb_master as btb','im.btb_master_id','btb.id')
             // ->leftJoin('cm_file as f','btb.file_id','f.id')
+            ->whereIn('fcr.unit_id', auth()->user()->unit_permissions())
             ->when($from_date && $to_date, function ($q) use ($from_date, $to_date) {
                 $q->whereBetween('gi.receive_date', [$from_date, $to_date]);
             })
@@ -92,7 +93,7 @@ class StoreService extends BaseService
             ->groupBy('fcr.gi_order_id', 'fcr.gi_clr_id')
             ->get();
 
-        // dd($query);            
+        // dd($query);         
 
         $dirGateIn = collect($query)->where('direct_status', '1')->pluck('gi_id')->flatten()->unique()->all();
         $importMasterIds = collect($query)->where('direct_status', '0')->pluck('import_master_id')->unique()->all();
@@ -116,22 +117,45 @@ class StoreService extends BaseService
         
         // Fetch order information for consignment gate-ins
         if (!empty($importMasterIds)) {
+            // $consignmentOrderInfo = DB::table('mbmcomm.import_child as ic')
+            //     ->leftJoin('mbmcomm.import_child_pi as pi', 'ic.id', 'pi.import_child_id')
+            //     ->leftJoin('mbmcomm.import_child_item_details as pid', 'ic.id', 'pid.import_child_id')
+            //     ->leftJoin('mbmcomm.btb_child_pi as bcp', 'pi.cm_pi_master_id', 'bcp.cm_pi_master_id')
+            //     ->leftJoin('mbmcomm.btb_master as bm', 'bcp.btb_master_id', 'bm.id')
+            //     ->whereIn('ic.import_id', $importMasterIds)
+            //     ->select('pi.cm_pi_details_id', 'pi.order_id', 'pi.garment_qty as qty', DB::raw('COALESCE(pid.clr_id, pi.clr_id) as clr_id'), 'pi.consumption', 'pi.mr_cat_item_id as item_id', 'pi.cm_pi_master_id as pi_id', DB::raw('COALESCE(pid.pi_qty, pi.pi_qty) as pi_qty'), DB::raw("CONCAT_WS('-',pi.order_id, COALESCE(pid.clr_id, pi.clr_id)) as group_key"), 'bm.lc_number', 'bm.file_id')
+            //     // ->groupBy(DB::raw('CASE WHEN pid.id IS NOT NULL THEN pid.id ELSE pi.id END'))
+            //     ->groupBy('pid.id')
+            //     ->get()
+            //     ->toArray();
             $consignmentOrderInfo = DB::table('mbmcomm.import_child as ic')
                 ->leftJoin('mbmcomm.import_child_pi as pi', 'ic.id', 'pi.import_child_id')
                 ->leftJoin('mbmcomm.import_child_item_details as pid', 'ic.id', 'pid.import_child_id')
                 ->leftJoin('mbmcomm.btb_child_pi as bcp', 'pi.cm_pi_master_id', 'bcp.cm_pi_master_id')
                 ->leftJoin('mbmcomm.btb_master as bm', 'bcp.btb_master_id', 'bm.id')
                 ->whereIn('ic.import_id', $importMasterIds)
-                ->select('pi.cm_pi_details_id', 'pi.order_id', 'pi.garment_qty as qty', DB::raw('COALESCE(pid.clr_id, pi.clr_id) as clr_id'), 'pi.consumption', 'pi.mr_cat_item_id as item_id', 'pi.cm_pi_master_id as pi_id', DB::raw('COALESCE(pid.pi_qty, pi.pi_qty) as pi_qty'), DB::raw("CONCAT_WS('-',pi.order_id, COALESCE(pid.clr_id, pi.clr_id)) as group_key"), 'bm.lc_number', 'bm.file_id')
-                ->groupBy(DB::raw('COALESCE(pid.id, pi.id)'))
-                ->get()
-                ->toArray();
+                ->select(
+                    'pi.cm_pi_details_id',
+                    'pi.order_id',
+                    'pi.garment_qty as qty',
+                    DB::raw('COALESCE(pid.clr_id, pi.clr_id) as clr_id'),
+                    'pi.consumption',
+                    'pi.mr_cat_item_id as item_id',
+                    'pi.cm_pi_master_id as pi_id',
+                    DB::raw('COALESCE(pid.pi_qty, pi.pi_qty) as pi_qty'),
+                    DB::raw("CONCAT_WS('-', pi.order_id, COALESCE(pid.clr_id, pi.clr_id)) as group_key"),
+                    'bm.lc_number',
+                    'bm.file_id',
+                    DB::raw('COALESCE(pid.id, pi.id) as coalesced_id')
+                )
+                ->groupBy('pi.order_id', 'clr_id', 'pi.cm_pi_master_id', 'coalesced_id')
+                ->get()->toArray();
             $orderInfo = array_merge($orderInfo, $consignmentOrderInfo);
         }
         $details = collect($orderInfo)->groupBy('group_key');
         // return $details;
         $ordIds = collect($orderInfo)->pluck('order_id')->unique()->values();
-        // dd($orderInfo);
+        
         $orders = DB::table('mr_order_entry as o')
             ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
             ->whereIn('o.order_id', $ordIds)

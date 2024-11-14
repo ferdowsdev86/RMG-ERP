@@ -172,6 +172,7 @@ class CostCentreController extends Controller
 
     public function checkUnitDepartment($company_id, $hr_unit_id, $hr_department_id)
     {
+        //dd($company_id.', '.$hr_unit_id.', '.$hr_department_id);
         $count = CostCentre::where([
             'company_id' => $company_id,
             'hr_unit_id' => $hr_unit_id,
@@ -196,7 +197,7 @@ class CostCentreController extends Controller
             'hr_unit_id' => 'required',
             'hr_department_id' => 'required',
             'name' => 'required',
-            'account_group_id' => 'required'
+            //'account_group_id' => 'required'
             // 'phone' => ['required', 'string', 'max:14', 'regex:/^([0-9\s\-\+\(\)]*)$/'],
             // 'email' => 'required',
             // 'address' => 'required',

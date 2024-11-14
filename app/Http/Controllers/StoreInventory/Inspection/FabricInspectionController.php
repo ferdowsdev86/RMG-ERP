@@ -40,10 +40,23 @@ class FabricInspectionController extends Controller
 
     public function index()
     {
-        $data['buyers'] = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
-        $data['suppliers'] = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
-        $data['articles'] = collect(article_by_id())->pluck('art_name', 'id');
-        return view('store_inventory.inspection.fabric.index_new', compact('data'));
+        // return view('store_inventory.inspection.fabric.index_new');
+        return view('store_inventory.index');
+    }
+
+    public function attributes()
+    {
+        $result['type'] = 'error';
+        try {
+            $data['buyers'] = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+            $data['suppliers'] = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
+            $data['articles'] = collect(article_by_id())->pluck('art_name', 'id');
+            $result['values'] = $data;
+            $result['type'] = 'success';
+        } catch (\Exception $e) {
+            $result['message'] = $e->getMessage();
+        }
+        return response()->json($result);
     }
     
     public function shrinkageGroup()
@@ -195,6 +208,7 @@ class FabricInspectionController extends Controller
             'f.aw_clr_id',
             'f.aw_clr_name',
             'f.aw_clr_code',
+            DB::raw("CONCAT_WS(' | ', f.aw_clr_name, f.aw_clr_addt_name) as color"),
             'f.aw_clr_name as ref_clr_name',
             'g.package',
             // 'f.inspection_entry_status',

@@ -1189,7 +1189,7 @@ class ExportEntryController extends Controller
                 ->leftJoin('mr_purchase_order as d', 'c.mr_purchase_order_id', 'd.po_id')
                 ->leftJoin('mbm_production.pr_po_packing as ps','c.mr_purchase_order_id', 'ps.po_id')
                 ->leftJoin('mr_country as cnt', 'd.po_delivery_country', 'cnt.cnt_id')
-                ->select('c.id',
+                ->select('c.id','d.clr_id',
                     DB::raw("CASE WHEN cnt.cnt_code = 'ITALY' THEN 'OVS-IT'
                     WHEN cnt.cnt_code = 'WARM' THEN 'OVS-W'
                     WHEN cnt.cnt_code = 'COLD' THEN 'OVS-C'
@@ -1260,6 +1260,8 @@ class ExportEntryController extends Controller
                         $packing_list->style = $pk;
 
                         $packing_list->list = collect($p)->sortBy('gender_sorting')->groupBy('gender')->map(function ($s, $sk) use ($export){
+                            // dd(collect($s)->where('carton','>',0)->pluck('carton','clr_id'));
+                            // dd(collect($s)->where('carton','>',0)->pluck('carton','clr_id'))->unique();
                             // dd(collect($s)->where('carton','>',0)->pluck('carton')->unique()->filter()->values()->sum());
                             $style_data = collect($s)->groupBy('id')->map(function($g){
                                 $gdata = collect($g)->first();
@@ -1280,7 +1282,7 @@ class ExportEntryController extends Controller
                             {
                                 $d->carton    = round(collect($s)->sum('carton_qty'));
                             }else{
-                                $d->carton    = collect($s)->where('carton','>',0)->count() > 0 ? collect($s)->where('carton','>',0)->pluck('carton')->unique()->filter()->values()->sum() : 0;
+                                $d->carton    = collect($s)->where('carton','>',0)->count() > 0 ? collect($s)->where('carton','>',0)->pluck('carton','clr_id')->filter()->sum() : 0;
                             }
                             $d->net_weight    = $style_data->sum('net_weight');
                             $d->gross_weight  = $style_data->sum('gross_weight');
@@ -1297,6 +1299,7 @@ class ExportEntryController extends Controller
                         $packing_list->cbm            = collect($packing_list->list)->sum('cbm');
                         return $packing_list;
                     })->values();
+                    // dd($packing->po_head_list);
                     $packing->po_list = collect($po)->sortBy('gender_sorting')->groupBy('gender')->map(function ($p, $pk) use ($export){
                         $style_data = collect($p)->groupBy('id')->map(function($g){
                             $gdata = collect($g)->first();
@@ -1314,7 +1317,7 @@ class ExportEntryController extends Controller
                             $d->carton = round(collect($p)->sum('carton_qty'));
                         }else{
                             $d->carton = collect($p)->groupBy('headline')->map(function($h){
-                                return ['carton'=>collect($h)->where('carton','>',0)->count() > 0 ? collect($h)->where('carton','>',0)->pluck('carton')->unique()->filter()->values()->sum() : 0];
+                                return ['carton'=>collect($h)->where('carton','>',0)->count() > 0 ? collect($h)->where('carton','>',0)->pluck('carton','clr_id')->filter()->sum() : 0];
                             })->sum('carton');
                         }
 
@@ -1610,7 +1613,7 @@ class ExportEntryController extends Controller
                 ->join('mbm_production.pr_po_packing as ps','c.mr_purchase_order_id', 'ps.po_id')
                 ->join('mr_country as cnt', 'd.po_delivery_country', 'cnt.cnt_id')
                 ->join('mr_product_size as s', 'ps.mr_product_size_id', 's.id')
-                ->select('c.id',
+                ->select('c.id','d.clr_id',
                     DB::raw("CASE WHEN cnt.cnt_code = 'ITALY' THEN 'OVS-IT'
                     WHEN cnt.cnt_code = 'WARM' THEN 'OVS-W'
                     WHEN cnt.cnt_code = 'COLD' THEN 'OVS-C'
@@ -1691,7 +1694,7 @@ class ExportEntryController extends Controller
                         $headline->carton = round(collect($psize)->where('headline', $hl)->sum('carton_qty'));
                     }else{
                         $headline->carton = collect($psize)->where('headline', $hl)->groupBy('gender')->map(function($q){
-                            return ['carton_qty' => collect($q)->where('carton','>',0)->count() > 0 ? collect($q)->where('carton','>',0)->pluck('carton')->unique()->filter()->values()->sum()  : 0];
+                            return ['carton_qty' => collect($q)->where('carton','>',0)->count() > 0 ? collect($q)->where('carton','>',0)->pluck('carton','clr_id')->filter()->sum()  : 0];
                         })->sum('carton_qty');
                     }
 
@@ -1723,7 +1726,7 @@ class ExportEntryController extends Controller
                             {
                                 $d->carton = round(collect($s)->sum('carton_qty'));
                             }else{
-                                $d->carton = collect($s)->where('carton','>',0)->count() > 0 ? collect($s)->where('carton','>',0)->pluck('carton')->unique()->filter()->values()->sum() : 0;
+                                $d->carton = collect($s)->where('carton','>',0)->count() > 0 ? collect($s)->where('carton','>',0)->pluck('carton','clr_id')->filter()->sum() : 0;
                             }
 
                             $d->net_weight    = $style_data->sum('net_weight');

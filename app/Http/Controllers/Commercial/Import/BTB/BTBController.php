@@ -48,7 +48,7 @@ class BTBController extends Controller
         ->select('btb.*','f.file_no','b.short_code','s.sup_name',DB::raw("DATE_FORMAT(btb.lc_date,'%d-%b-%Y') as lc_date"),
         'l.lc_type_name','fd.name as from_date_name',
         DB::raw("CASE WHEN btb.interest_type = '1' THEN 'Interest'
-         ELSE 'Without Interest' END AS interest"), DB::raw("CASE WHEN btb.mr_cat_id = '2,3' THEN 'ACC'
+         ELSE 'Without Interest' END AS interest"), DB::raw("CASE WHEN btb.mr_cat_id = '2,3' OR btb.mr_cat_id = '3,2' THEN 'ACC'
          WHEN btb.mr_cat_id = '1' THEN 'FAB'
          WHEN btb.mr_cat_id = '2' THEN 'ACC'
          WHEN btb.mr_cat_id = '3' THEN 'ACC'
@@ -965,7 +965,6 @@ class BTBController extends Controller
     {
 
         //LC Type 0=Regular,1=TT,2=FOC TT,3=Chemical,4=Machinaris,5=Others
-
         $pi_data = DB::table("cm_pi_master as pim")
         ->leftJoin('cm_sales_contract as sc','pim.contract_id','=','sc.id')
         ->leftJoin('cm_file as f','sc.file_no_id','=','f.id')
@@ -983,6 +982,19 @@ class BTBController extends Controller
         ->join('mr_supplier as s','pim.mr_supplier_sup_id','=','s.sup_id')
         ->leftJoin('cm_pi_master as rpm','pim.ref_pi_id','=','rpm.id')
         ->whereIn('pim.status',[1,6])
+        ->whereRaw("
+            CASE
+                WHEN EXISTS (
+                    SELECT 1
+                    FROM cm_pi_details
+                    WHERE cm_pi_details.pi_id = pim.id
+                    AND cm_pi_details.mr_cat_item_mcat_id = 1
+                )
+                THEN pim.audit_status = 1
+                ELSE TRUE
+            END
+        ")
+        // ->where('pim.audit_status',1)
         ->when($lc_type == 1 || $lc_type == 2, function($q) use ($file_id,$lc_type){
             $q->whereIn('pim.tt_foc_type',[1,2])//1=TT,2=FOC TT PI
             ->where([['sc.file_no_id',$file_id],['pim.btb_status','<>',1]])
@@ -1024,14 +1036,14 @@ class BTBController extends Controller
             'pim.ref_pi_id','pim.ref_pi_value',
             'pim.revision_status','pim.pi_revision_value',
             DB::raw("COALESCE(sc.lc_contract_no,elc.elc_no) as lc_contract_no"),
-            'rpm.pi_no as ref_pi_no','pim.tt_foc_type','pim.block_status','pim.pi_type')
+            'rpm.pi_no as ref_pi_no','pim.tt_foc_type','pim.block_status','pim.pi_type','pim.audit_status')
         ->orderBy('pim.id','asc')
         ->get();
 
         $pi_details = DB::table('cm_pi_details as pid')
         ->join('mr_material_category as i','pid.mr_cat_item_mcat_id','=','i.mcat_id')
         ->join('cm_pi_master as pim','pid.pi_id','=','pim.id')
-        ->select('pim.id as pi_id','i.mcat_id as item_id',
+        ->select('pim.id as pi_id','i.mcat_id as item_id','pim.audit_status',
         DB::raw("(CASE WHEN i.mcat_id = 1 THEN 'Fabric' WHEN i.mcat_id = 4 THEN 'Machine' WHEN i.mcat_id = 5 THEN 'Chemical'  ELSE 'Accessories' END) as item_name"))
         ->whereIn('pim.id',collect($pi_data)->pluck('pi_id')->all())
         ->orderBy('pid.id','asc')
@@ -1117,6 +1129,19 @@ class BTBController extends Controller
         ->join('mr_supplier as s','pim.mr_supplier_sup_id','=','s.sup_id')
         ->where([['pim.mr_supplier_sup_id',$request->mr_supplier_id],['pim.btb_status','<>',1]])
         ->whereIn('pim.status',[1,6])
+        ->whereRaw("
+            CASE
+                WHEN EXISTS (
+                    SELECT 1
+                    FROM cm_pi_details
+                    WHERE cm_pi_details.pi_id = pim.id
+                    AND cm_pi_details.mr_cat_item_mcat_id = 1
+                )
+                THEN pim.audit_status = 1
+                ELSE TRUE
+            END
+        ")
+        // ->where('pim.audit_status',1)
         ->when($request->btb_type == 1 || $request->btb_type == 2, function($q) use ($request){
             $q->whereIn('pim.tt_foc_type',[1,2])//1=TT,2=FOC TT PI
             ->where('sc.file_no_id',$request->file_id)

@@ -578,6 +578,7 @@ class SalaryReportController extends Controller
     {
         try {
             $getSalary = $this->processSalary($request);
+
             if($request->sheet == '-1'){
                 $getSalary = collect($getSalary)->sortBy('serial');
                 $request->request->remove('salary_type');
@@ -660,7 +661,7 @@ class SalaryReportController extends Controller
             $com['subSection']  = subSection_by_id();
             $com['area']        = area_by_id();
             $com['unit']        = unit_by_id();
-            $com['unitInfo']    = $request->unit[0]?unit_by_id()[$request->unit[0]]:null;
+            $com['unitInfo']    = isset($request->unit[0]) && $request->unit[0]?unit_by_id()[$request->unit[0]]:null;
             
             if(isset($request->sheet) && $request->sheet == '1'){
                 $view = view('hr.operation.salary.payslip', $com)->render();

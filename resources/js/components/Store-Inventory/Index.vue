@@ -26,8 +26,25 @@
             <!-- TOP Nav Bar -->
             <topnav></topnav>
             <div id="main-body" style="margin-top: 0px; margin-bottom: 65px;" class="container-fluid">
+               <div class="main-content">
+                  <div class="main-content-inner">
+                       <div class="breadcrumbs ace-save-state" id="breadcrumbs">
+                           <ul class="breadcrumb">
+                               <li>
+                                   <i class="ace-icon fa fa-home home-icon"></i>
+
+                                   <a href="#">Store Inventory</a>
+                               </li>
+                               <li>
+                                   <a href="#">{{ $route.meta.title }}</a>
+                               </li>
+                           </ul>
+                       </div>
+                       <router-view :attributes="attributes"></router-view>
+
+                  </div>
+               </div>
                <!-- main content -->
-               <router-view :attributes="attributes"></router-view>
             </div>
             <!-- Footer -->
             <footer class="bg-white iq-footer mr-0">
@@ -58,22 +75,29 @@ import topnav from './TopNav.vue';
 import router from '../../routes/store.js';
 export default {
 	name: "StoreModule",
-    data() {
-        return {
+      data() {
+         return {
             url: window.location.origin,
-        };
-    },
-    props: ["attributes"],
-    components:{
+         };
+      },
+      props: ["attributes"],
+      components:{
         topnav, Menu
-    },
-    router,
-    methods: {
+      },
+      router,
+      methods: {
         
-    },
-    computed: {
+      },
+      computed: {
         
-    },
+      },
+      created() {
+        // console.log("User:", this.$user); // Will log user data or null
+        // console.log("Employee:", this.$employee); // Will log employee data or null
+      },
+      mounted(){
+         // console.log(this.$user)
+      }
 };
 </script>
 

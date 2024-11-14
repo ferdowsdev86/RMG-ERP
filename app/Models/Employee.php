@@ -26,6 +26,8 @@ class Employee extends Model
         'as_doj', 'created_at', 'updated_at', 'as_dob'
     ];
 
+    protected $with="department";
+
     public static function getEmployeeAssociateIdWise($as_id)
     {
     	return Employee::where('associate_id', $as_id)->first();

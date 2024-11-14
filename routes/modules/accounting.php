@@ -27,7 +27,9 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
 
     Route::resource('asset-costing-entries','Myaccounting\FixedAssets\AssetCostingEntriesController');//->middleware('permission:asset-costing-entries');
 
-    Route::resource('cwip-to-asset','Myaccounting\FixedAssets\CWIPtoAssetController');//->middleware('permission:cwip-to-asset');
+
+
+    //->middleware('permission:cwip-to-asset');
 
     //--------Chart of accounts Start-------//
     Route::resource('companies','Myaccounting\CompanyController');//->middleware('permission:companies|company-create|company-edit|company-delete');
@@ -79,6 +81,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::post('cheque-date-update','Myaccounting\ChequeRegisterController@chequeDateUpdate');
     Route::post('cheque-print-status-update','Myaccounting\ChequeRegisterController@chequePrintStatusUpdate');
     Route::post('cheque-damage-status-update','Myaccounting\ChequeRegisterController@chequeDamageStatusUpdate');
+    Route::post('cheque-register/change-approval-status','Myaccounting\ChequeRegisterController@approvalStatusUpdate');
 
     //--------Cheque Register End-------//
 
@@ -97,6 +100,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('trial-balance-with-balance','Myaccounting\TrialBalanceController@onlyWithClosingBalance');//->middleware('permission:trial-balance-with-balance|trial-balance-print|trial-balance-pdf|trial-balance-excel');
 
     Route::resource('ledger-statement','Myaccounting\LedgerStatementController');//->middleware('permission:ledger-statement|ledger-statement-print|ledger-statement-pdf|ledger-statement-excel');
+    Route::get('cash-point-employee-ledger','Myaccounting\LedgerStatementController@cashPointEmployeeLedger');//->middleware('permission:ledger-statement|ledger-statement-print|ledger-statement-pdf|ledger-statement-excel');
     Route::get('get-ledgers-by-search','Myaccounting\LedgerStatementController@search');
     Route::post('get-cost-centers','Myaccounting\LedgerStatementController@get_cost_centers');
 
@@ -130,6 +134,11 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     //disposal
     Route::resource('fixed-asset-disposal','Myaccounting\FixedAssets\FixedAssetDisposalController');//->middleware('permission:fixed-asset-disposal');
     Route::resource('disposed-fixed-assets','Myaccounting\FixedAssets\DisposedFixedAssetsController');//->middleware('permission:fixed-asset-disposal-history');
+    Route::get('item-disposal', 'Myaccounting\FixedAssets\DisposalController@itemDisposals');
+    Route::post('item-disposal', 'Myaccounting\FixedAssets\DisposalController@itemDisposalStore');
+    Route::post('item-disposal/journal', 'Myaccounting\FixedAssets\DisposalController@itemDisposalJournal');
+    Route::post('dispose-item', 'Myaccounting\FixedAssets\DisposalController@itemDisposalJournal');
+    Route::get('disposed-items', 'Myaccounting\FixedAssets\DisposalController@disposedItems');
     //disposal
 
 
@@ -239,6 +248,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::post('iou-data', 'Myaccounting\IOUController@dataTable');
     Route::post('iou-update', 'Myaccounting\IOUController@update');
     Route::get('iou-cancel/{id}', 'Myaccounting\IOUController@cancel_iou');
+    Route::post('iou-cash-adjustment', 'Myaccounting\IOUController@iou_cash_adjustment');
     Route::get('iou-approval-status/{id}', 'Myaccounting\IOUController@approval_iou');
     Route::get('department-wise-employee-list', 'Myaccounting\IOUController@departmentWiseEmployee');
 
@@ -280,6 +290,32 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::post('product-coa-list','Myaccounting\ProductCOAController@productList');
     Route::post('product-coa-update','Myaccounting\ProductCOAController@update');
 
+    Route::resource('grn-list','Myaccounting\FixedAssets\CWIPGRNController');
+    Route::get('grn-list-data','Myaccounting\FixedAssets\CWIPGRNController@dataTable');
+    Route::get('grn-journal/{id}','Myaccounting\FixedAssets\CWIPGRNController@grnJournal');
 
+    Route::resource('asset','Myaccounting\FixedAssets\AssetController');
+    Route::get('asset-data','Myaccounting\FixedAssets\AssetController@dataTable');
+    Route::get('asset-depreciations/{id}','Myaccounting\FixedAssets\AssetController@assetDepreciations');
+
+
+    Route::get('cwip-to-asset','Myaccounting\FixedAssets\CWIPtoAssetController@index');
+    Route::get('cwip-to-asset-data','Myaccounting\FixedAssets\CWIPtoAssetController@dataTable');
+    Route::post('cwip-to-asset-booking','Myaccounting\FixedAssets\CWIPtoAssetController@store');
+    Route::get('cost-center-list','Myaccounting\FixedAssets\CWIPtoAssetController@costCenterList');
+    Route::get('department-list','Myaccounting\FixedAssets\CWIPtoAssetController@departmentList');
+    Route::get('employee-list','Myaccounting\FixedAssets\CWIPtoAssetController@employeeList');
+    Route::get('line-list','Myaccounting\FixedAssets\CWIPtoAssetController@lines');
+    Route::get('asset-ledger-list','Myaccounting\FixedAssets\CWIPtoAssetController@assetLedgers');
+    Route::get('unit-list','Myaccounting\FixedAssets\CWIPtoAssetController@unit_list');
+    Route::get('cwip-asset-ledger-list','Myaccounting\FixedAssets\CWIPtoAssetController@cwip_asset_account_list');
+    Route::get('location-list','Myaccounting\FixedAssets\CWIPtoAssetController@location_list');
+
+    Route::get('cash-requisition','Myaccounting\CashRequisitionController@index');
+    Route::get('cash-requisition-data','Myaccounting\CashRequisitionController@dataTable');
+    Route::post('cash-requisition-change-approval-status','Myaccounting\CashRequisitionController@changeStatus');
+    Route::get('cash-requisition-send-to-approve/{id}','Myaccounting\CashRequisitionController@sendToApprove');
+    Route::post('cash-requisition-store','Myaccounting\CashRequisitionController@store');
+    Route::post('cash-requisition-withdraw','Myaccounting\CashRequisitionController@cashWithdraw');
 });
 Route::get('all-supplier-list', 'Myaccounting\VatTaxPaymentController@supplierList');

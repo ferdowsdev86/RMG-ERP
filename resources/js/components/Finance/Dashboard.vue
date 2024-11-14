@@ -443,7 +443,7 @@ export default {
             })
             .then((rsp) => {
                 this.iou_advance_summary_loader = false;
-                this.employee_advance = rsp.data;
+                this.employee_advance = parseFloat(rsp.data).toFixed(0);
                 console.log(rsp);
             })
             .catch((error) => {

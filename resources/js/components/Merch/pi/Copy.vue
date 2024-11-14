@@ -48,7 +48,7 @@
                                 </div>
                             </div> -->
                             <div v-if="total_others > 0">
-                                <BookingDetailsCopy :pi="pi" :pi_details="pi_details.others" :attributes="attributes" :new_items="new_items"></BookingDetailsCopy>
+                                <BookingDetailsCopy :pi="pi" :articles="articles" :pi_details="pi_details.others" :attributes="attributes" :new_items="new_items"></BookingDetailsCopy>
                             </div>
                         </div>
                     </div>
@@ -70,9 +70,9 @@
                                 <ul class="color-bar1 m-0 p-0">
                                     <li><span class="color-label bg-warning"></span><span class="lib-label"> Sales Contract Missing </span></li>
                                     <li><span class="color-label bg-dark"></span><span class="lib-label"> Depends On Issue </span></li>
-                                    
+
                                 </ul>
-                                 
+
                             </div>
                             <div class="col-md-4 d-flex justify-content-end">
                                 <div class="icon-input">
@@ -293,7 +293,7 @@
                     thread: [],
                     zipper: [],
                 },
-                // sales_contract: [],
+                articles: [],
                 total_others: 0,
                 total_thread: 0,
                 total_zipper: 0,
@@ -461,6 +461,7 @@
                     if(response.data.type === 'success'){
                         this.pi = response.data.pi;
                         this.pi_details = response.data.pi_details;
+                        this.articles = response.data.articles;
                         this.attributes.sales_contract = response.data.sales_contract;
                         this.total_others = response.data.pi_details.total_others;
                         this.total_thread = response.data.pi_details.total_thread;
@@ -468,7 +469,7 @@
                         this.items_key = response.data.pi_details.items_key;
                         this.bom_items = response.data.bom_items;
                         setTimeout(() => this.dataLoading = false, 200);
-                        
+
                     }else{
                         $.notify(response.data.message, response.data.type);
                     }

@@ -1465,8 +1465,25 @@ class RequisitionController extends Controller
                 return $_roll;
             })->toArray();
 
-            // dd($requisition_rolls);
-            // dd($requisition);
+            $data['roll_color_wise'] = collect($data['rolls'])->groupBy('aw_clr_id')->map(function ($colorRolls) {
+                return [
+                    'summary' => [
+                        'package' => implode(', ', $colorRolls->pluck('package')->unique()->toArray()),
+                        'buyer' => implode(', ', $colorRolls->pluck('b_shortname')->unique()->toArray()),
+                        'challan_no' => implode(', ', $colorRolls->pluck('challan_no')->unique()->toArray()),
+                        'style' => implode(', ', $colorRolls->pluck('stl_no')->unique()->toArray()),
+                        'order' => implode(', ', $colorRolls->pluck('order_code')->unique()->toArray()),
+                        'suppler' => implode(', ', $colorRolls->pluck('sup_name')->unique()->toArray()),
+                        'pc9' => implode(', ', $colorRolls->pluck('aw_clr_name')->unique()->toArray()),
+                        'color' => implode(', ', $colorRolls->pluck('aw_clr_addt_name')->unique()->toArray()),
+                        'order_qty' => implode(', ', $colorRolls->pluck('order_qty')->unique()->toArray()),
+                        'pis' => implode(', ', $colorRolls->pluck('pi_no')->unique()->toArray()),
+                        'order_ex_fty' => implode(', ', $colorRolls->pluck('order_delivery_date')->unique()->toArray()),
+                    ],
+                    'rolls' => $colorRolls,
+                ];
+            });
+
             $data['current_date'] = date('Y-m-d');
             $data['requisition'] = $requisition;
             return view('store_inventory.issue.raw-material-create', compact("data"));
@@ -1474,6 +1491,5 @@ class RequisitionController extends Controller
             $data['message'] = $e->getMessage();
             return back()->with($e->getMessage());
         }
-        
     }
 }

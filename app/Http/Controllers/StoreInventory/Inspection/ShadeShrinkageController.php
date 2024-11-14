@@ -1257,6 +1257,7 @@ class ShadeShrinkageController extends Controller
 
     public function downloadExcel(Request $request)
     {
+
         $data['type'] = 'error';
         try {
             $rolls = explode(',', $request->rolls);
@@ -1451,6 +1452,16 @@ class ShadeShrinkageController extends Controller
             $receiverUnitId = $data['inspection_data'][0]->unit_id;
             
             $unit_data = unit_by_id()[$receiverUnitId] ?? null;
+
+            $data['gate']->shrinkage_sheet = implode(',', $data['gate']->pluck('shrinkage_sheet')->unique()->map(function ($x) {
+                if ($x == '0') {
+                    return 'All Cotton & Spandex';
+                }
+
+                if ($x == '1') {
+                    return 'Bi-stretch';
+                }
+            })->toArray());
             
             $data['gate']->packages = implode(',', $data['gate']->pluck('package')->unique()->toArray());
             $data['gate']->challan_no = implode(',', $data['gate']->pluck('challan_no')->unique()->toArray());

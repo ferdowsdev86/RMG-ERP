@@ -40,7 +40,7 @@
                                     <h4><b>Requisition for: {{ tableData.requisition_category }}, {{ tableData.requisition_item }}</b></h4>
                                 </div>
                                 <div class="col-3 text-right">
-                                    <p><b>Date of Issue :</b> &nbsp;</p>
+                                    <p><b>Date of Issue :</b> &nbsp; {{ dbdata.issue_date }}</p>
                                     <p><b>REQ#NO :</b> &nbsp;{{tableData.requisition_no}}</p>
                                     <p><b>DATE :</b> &nbsp;{{currentDate()}}</p>
                                 </div>
@@ -220,49 +220,49 @@
                                 <div class="col">
                                     <div class="print-bottom-part">
                                         <div class="row mt-5 d-flex justify-content-between">
-                                            <div class="col text-center">
+                                            <!-- <div class="col text-center">
                                                 <div class="border-bottom"></div>
                                                 <br />
 
                                                 <b>Receive&nbsp;By</b>
-                                            </div>
+                                            </div> -->
 
                                             <div class="col text-center">
-                                                <div class="border-bottom"></div>
+                                                <div class="border-bottom" style="min-height: 22.59px;">{{ dbdata.created_by.name }}</div>
                                                 <br />
                                                 <b>Cutting In Charge</b>
                                             </div>
 
                                             <div class="col text-center">
-                                                <div class="border-bottom"></div>
+                                                <div class="border-bottom" style="min-height: 22.59px;">{{ dbdata.approve_by.name }}</div>
                                                 <br />
 
-                                                <b>Cutting Manager</b>
+                                                <b>Approved By</b>
                                             </div>
                                             <div class="col text-center">
-                                                <div class="border-bottom"></div>
+                                                <div class="border-bottom" style="min-height: 22.59px;">{{ dbdata.received_by }}</div>
                                                 <br />
 
-                                                <b>Fab Ins Team</b>
+                                                <b>Received By</b>
                                             </div>
                                             <div class="col text-center">
-                                                <div class="border-bottom"></div>
+                                                <div class="border-bottom" style="min-height: 22.59px;">{{ dbdata.issued_by }}</div>
                                                 <br />
 
-                                                <b>Store in Charge</b>
+                                                <b>Issued By</b>
                                             </div>
                                             <div class="col text-center">
-                                                <div class="border-bottom"></div>
+                                                <div class="border-bottom" style="min-height: 22.59px;"></div>
                                                 <br />
 
                                                 <b>Store Manager</b>
                                             </div>
-                                            <div class="col text-center">
+                                            <!-- <div class="col text-center">
                                                 <div class="border-bottom"></div>
                                                 <br />
 
                                                 <b>Merchandiser</b>
-                                            </div>
+                                            </div> -->
                                         </div>
                                         <div style="border-top: 3px solid black;" class="mt-5 print_footer_address">
                                             <div class="row mt-1">

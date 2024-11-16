@@ -228,13 +228,13 @@
                                             </div> -->
 
                                             <div class="col text-center">
-                                                <div class="border-bottom" style="min-height: 22.59px;">{{ dbdata.created_by.name }}</div>
+                                                <div class="border-bottom" style="min-height: 22.59px;">{{ dbdata.created_by && dbdata.created_by.name ? dbdata.created_by.name : '' }}</div>
                                                 <br />
                                                 <b>Cutting In Charge</b>
                                             </div>
 
                                             <div class="col text-center">
-                                                <div class="border-bottom" style="min-height: 22.59px;">{{ dbdata.approve_by.name }}</div>
+                                                <div class="border-bottom" style="min-height: 22.59px;">{{ dbdata.approve_by && dbdata.approve_by.name ? dbdata.approve_by.name : '' }}</div>
                                                 <br />
 
                                                 <b>Approved By</b>

@@ -473,11 +473,11 @@ class RequisitionController extends Controller
      * Display the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Response | \Illuminate\Contracts\View\Factory | \Illuminate\View\View
      */
     public function show($id)
     {
-        //
+        $start_time = microtime(true);
         try {
             $uom = uom_by_id();
             $unit = unit_authorization_by_id();
@@ -502,12 +502,19 @@ class RequisitionController extends Controller
             }
 
             $requisitionDetailIds = collect($requisition['details'])->pluck('id')->unique();
-            $getIssue = DB::table('mbm_store_inventory.st_issue_details')
-                ->select('requisition_details_id as details_id', DB::raw('SUM(stock+qty) as issue_qty'))
-                ->whereIn('requisition_details_id', $requisitionDetailIds)
-                ->groupBy('requisition_details_id')
-                ->get()
-                ->pluck('issue_qty', 'details_id');
+            $getIssueQuery = DB::table('mbm_store_inventory.st_issue_details as sid')
+                ->leftJoin('mbm_store_inventory.st_issue as si', 'si.id', 'sid.issue_id')
+                ->select('sid.requisition_details_id as details_id', DB::raw('SUM(sid.stock+sid.qty) as issue_qty'), 'si.created_by', 'si.employee_id', 'si.issue_date')
+                ->whereIn('sid.requisition_details_id', $requisitionDetailIds)
+                ->groupBy('sid.requisition_details_id')
+                ->get();
+
+            $issuedBy = null_clean_array($getIssueQuery->pluck('created_by')->unique()->filter()->toArray());
+            $receivedBy = null_clean_array($getIssueQuery->pluck('employee_id')->unique()->filter()->toArray());
+            $requisition->issue_date = $getIssueQuery->count() > 0 ? $getIssueQuery->first()->issue_date : '-';
+
+            $getIssue = $getIssueQuery->pluck('issue_qty', 'details_id');
+            
             
             /*$unit_id_get= DB::table("mr_order_entry as me")->select(
                 "me.*")
@@ -515,55 +522,59 @@ class RequisitionController extends Controller
             ->first();*/
 
             $po_get= DB::table("mr_purchase_order as mp")->select(
-                "mp.*")
+                "mp.po_no")
             ->where('po_id',$requisition->po_id)
             ->first();
 
             $style_get= DB::table("mr_style as ms")->select(
-                "ms.*")
+                "ms.stl_no")
             ->where('stl_id',$requisition->style_id)
             ->first();
 
             $buyer_get= DB::table("mr_buyer as mb")->select(
-                "mb.*")
+                "mb.b_shortname")
             ->where('b_id',$requisition->buyer_id)
             ->first();
+            // $start_time = microtime(true);
 
-            $user = DB::table("users")
-                ->leftJoin(
-                    "mbm_store.issue as issue",
-                    "users.id",
-                    "=",
-                    "issue.created_by"
-                )
+            // $issuedBy = null_clean_array($requisition->pluck('issue_requisition_id')->unique()->filter()->toArray());
+            $createdBy = null_clean_array($requisition->pluck('created_by')->unique()->filter()->toArray());
+            $approvedBy = null_clean_array($requisition->pluck('approve_by')->unique()->filter()->toArray());
+            $userIds = array_merge($issuedBy, $receivedBy, $createdBy, $approvedBy);
+            // unset($issuedBy);
+            unset($createdBy);
+            unset($approvedBy);
+            $user = DB::table("users as u")
                 ->leftJoin(
                     "hr_as_basic_info",
-                    "users.associate_id",
+                    "u.associate_id",
                     "=",
                     "hr_as_basic_info.associate_id"
                 )
-                ->leftJoin(
-                    "hr_designation",
-                    "hr_as_basic_info.as_designation_id",
-                    "=",
-                    "hr_designation.hr_designation_id"
-                )
-                ->leftJoin(
-                    "hr_department",
-                    "hr_as_basic_info.as_department_id",
-                    "=",
-                    "hr_department.hr_department_id"
-                )
+                // ->leftJoin(
+                //     "hr_designation",
+                //     "hr_as_basic_info.as_designation_id",
+                //     "=",
+                //     "hr_designation.hr_designation_id"
+                // )
+                // ->leftJoin(
+                //     "hr_department",
+                //     "hr_as_basic_info.as_department_id",
+                //     "=",
+                //     "hr_department.hr_department_id"
+                // )
                 ->select(
-                    "users.id as id",
-                    "users.name as name",
-                    "hr_designation.hr_designation_name as designation_name",
-                    "hr_department.hr_department_name as department_name",
-                    "issue.requisition_id as issue_requisition_id"
+                    "u.id as id",
+                    "u.name as name",
+                    // "hr_designation.hr_designation_name as designation_name",
+                    // "hr_department.hr_department_name as department_name",
+                    // "issue.requisition_id as issue_requisition_id"
                 )
+                ->whereIn('u.id', $userIds)
                 ->get();
                 $user =collect($user);
-                $requisition->issued_by=$user->where('issue_requisition_id', $id)->first();
+                // $execution_time = microtime(true) - $start_time; dd("Execution Time: " . $execution_time . " seconds");
+                // $requisition->issued_by=$user->where('issue_requisition_id', $id)->first();
                 $requisition->created_by=$user->where('id', $requisition->created_by)->first();
                 $requisition->approve_by=$user->where('id', $requisition->approve_by)->first();
                 $requisition->unit_name = $unit[$requisition->unit_id]['hr_unit_name']??'';
@@ -574,15 +585,18 @@ class RequisitionController extends Controller
                 $requisition->style_no = $style_get->stl_no??'';
                 $requisition->buyer_name = $buyer_get->b_shortname??'';
                 $requisition->order_code = DB::table('mr_order_entry')->where('order_id', $requisition->order_id)->pluck('order_code')->first()??'';
-                if($requisition->ref_order_id != null && $requisition->ref_order_id != $requisition->order_id){
+                if ($requisition->ref_order_id != null && $requisition->ref_order_id != $requisition->order_id) {
                     $requisition->ref_order_code = DB::table('mr_order_entry')->where('order_id', $requisition->ref_order_id)->pluck('order_code')->first()??'';
-                }else{
+                } else {
                     $requisition->ref_order_code = '';
                 }
 
                 // $requisition->department_name = $department[$requisition->department_id]['hr_department_name']??'';
 
-            $requisition->details = collect($requisition->details)->map(function ($q) use ($uom,$item,$color,$articles, $shades, $texs, $tapes, $sizes, $getIssue) {
+            $user = $user->keyBy('id');
+            $receivedBy = '';
+            $issuedBy = '';
+            $requisition->details = collect($requisition->details)->map(function ($q) use ($user, $uom,$item,$color,$articles, $shades, $texs, $tapes, $sizes, $getIssue, &$receivedBy, &$issuedBy) {
                 $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
                 
                 $q->item_name = $item[$q->item_id]->item_name??'';
@@ -606,10 +620,21 @@ class RequisitionController extends Controller
                 $q->description = $q->clr_name.$q->size_name.$q->tape_name.$q->size_length.$q->shade_name.$q->tex_name;
                 $q->description = ltrim($q->description, ', #');
                 $q->issue_qty = $getIssue[$q->id]??0;
+                $q->received_by = isset($user[$q->employee_id]) && isset($user[$q->employee_id]->name) ? $user[$q->employee_id]->name : '';
+                if (strlen($receivedBy) == 0 && strlen($q->received_by) > 0) {
+                    $receivedBy = $q->received_by;
+                }
+                $q->issued_by = isset($user[$q->created_by]) && isset($user[$q->created_by]->name) ? $user[$q->created_by]->name : '';
+                if (strlen($issuedBy) == 0 && strlen($q->issued_by) > 0) {
+                    $issuedBy = $q->issued_by;
+                }
+
                 return $q;
-
             });
-
+            $requisition->received_by = $receivedBy;
+            $requisition->issued_by = $issuedBy;
+            // dd($requisition->toArray());
+            // $execution_time = microtime(true) - $start_time; dd("Execution Time: " . $execution_time . " seconds");
             return view("store_inventory.requisition_view", compact("requisition"));
         } catch (\Exception $e) {
             $data["message"] = $e->getMessage();

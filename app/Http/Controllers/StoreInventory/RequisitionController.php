@@ -477,7 +477,7 @@ class RequisitionController extends Controller
      */
     public function show($id)
     {
-        $start_time = microtime(true);
+        // $start_time = microtime(true);
         try {
             $uom = uom_by_id();
             $unit = unit_authorization_by_id();

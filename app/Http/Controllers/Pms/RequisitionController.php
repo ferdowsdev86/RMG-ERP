@@ -22,6 +22,7 @@ use App\Models\PmsModels\Quotations;
 use Illuminate\Support\Facades\Auth;
 use App\Models\MyProject\ProjectTask;
 use App\Models\PmsModels\Requisition;
+use Illuminate\Support\Facades\Cache;
 use App\Models\MyProject\Deliverables;
 use App\Models\PmsModels\Notification;
 use App\Models\PmsModels\QuotationsItems;
@@ -517,53 +518,56 @@ class RequisitionController extends Controller
     }
 
     public function loadCategoryWiseProducts($categoryId,Request $request){
-        $response='';
+        return Cache::remember('purchase_item'.auth()->user()->employee->as_department_id, 3600 * 72, function () use($categoryId, $request) {
+            $response='';
 
-        $categoryIds = CategoryDepartment::when(isset(auth()->user()->employee->as_department_id), function($query){
-            return $query->where('hr_department_id', auth()->user()->employee->as_department_id);
-        })->pluck('category_id')->toArray();
+            $categoryIds = CategoryDepartment::when(isset(auth()->user()->employee->as_department_id), function($query){
+                return $query->where('hr_department_id', auth()->user()->employee->as_department_id);
+            })->pluck('category_id')->toArray();
 
 
-        $categoryProducts=Product::with([
-            'productUnit', 'category.category', 'attributes.attributeOption.attribute'
-        ])
-        ->where('status', 'approved')
-        ->when(!empty($categoryId), function($query) use($categoryId){
-            return $query->where(function($query) use($categoryId){
-                return $query->where('category_id', $categoryId);
-            });
-        })
-        ->where('is_final_asset', 0)
-        ->whereIn('category_id', $categoryIds);
-        if(isset($request->parent_id) && $request->parent_id != 'null'){
-            $categoryProducts->whereHas('category', function($query){
-                return $query->where('parent_id', request()->get('parent_id'));
-            });
-        }
-
-        if (isset($request->products_id)){
-            $existedProducts = explode(',',$request->products_id);
-            if(request()->has('selected')){
-                $existedProducts = array_diff($existedProducts, [request()->get('selected')]);
+            $categoryProducts=Product::with([
+                'productUnit', 'category.category', 'attributes.attributeOption.attribute'
+            ])
+            ->where('status', 'approved')
+            ->when(!empty($categoryId), function($query) use($categoryId){
+                return $query->where(function($query) use($categoryId){
+                    return $query->where('category_id', $categoryId);
+                });
+            })
+            ->where('is_final_asset', 0)
+            ->whereIn('category_id', $categoryIds);
+            if(isset($request->parent_id) && $request->parent_id != 'null'){
+                $categoryProducts->whereHas('category', function($query){
+                    return $query->where('parent_id', request()->get('parent_id'));
+                });
             }
 
-            $categoryProducts = $categoryProducts->whereNotIn('id', $existedProducts);
-        }
+            if (isset($request->products_id)){
+                $existedProducts = explode(',',$request->products_id);
+                if(request()->has('selected')){
+                    $existedProducts = array_diff($existedProducts, [request()->get('selected')]);
+                }
 
-        $categoryProducts=$categoryProducts->get();
-
-        $response .= '<select name="product_id[]" id="product_1" class="form-control select2 product" onchange="getUOM()" required>';
-        $response .= '<option value="" data-uom="">Select Product</option>';
-        if (!empty($categoryProducts)) {
-            foreach ($categoryProducts as $data) {
-                $response.= '<option data-uom="'.($data->productUnit ? $data->productUnit->unit_name : '').'" value="' . $data->id . '" data-sub-category-id="' . $data->category_id .'" data-category-id="' . $data->category->parent_id .'" '.(request()->get('selected') == $data->id ? 'selected' : '').'>'. $data->name . ' '.getProductAttributesFaster($data).'</option>';
+                $categoryProducts = $categoryProducts->whereNotIn('id', $existedProducts);
             }
-        }else{
-            $response .= "<option value=''>No Product Found!!</option>";
-        }
-        $response .= "</select>";
 
-        return $response;
+            $categoryProducts=$categoryProducts->get();
+
+            $response .= '<select name="product_id[]" id="product_1" class="form-control select2 product" onchange="getUOM()" required>';
+            $response .= '<option value="" data-uom="">Select Product</option>';
+            if (!empty($categoryProducts)) {
+                foreach ($categoryProducts as $data) {
+                    $response.= '<option data-uom="'.($data->productUnit ? $data->productUnit->unit_name : '').'" value="' . $data->id . '" data-sub-category-id="' . $data->category_id .'" data-category-id="' . $data->category->parent_id .'" '.(request()->get('selected') == $data->id ? 'selected' : '').'>'. $data->name . ' '.getProductAttributesFaster($data).'</option>';
+                }
+            }else{
+                $response .= "<option value=''>No Product Found!!</option>";
+            }
+            $response .= "</select>";
+
+            return $response;
+        });
+        
     }
 
     public function loadCategoryWiseSubcategory($categoryId){

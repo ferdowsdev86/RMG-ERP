@@ -40,9 +40,9 @@
                         <div class="col-sm-1 pb-0">
                             <button type="button" class="btn btn-outline-success btn-sm" @click="getAllRolls" :disabled="disableGetRollBtn"><i class="fa fa-search"></i></button>
                         </div>
-                        <div class="col-sm-4 pl-0 pb-0" v-if="base_result.colorList && base_result.colorList.length > 0">
+                        <div class="col-sm-4 pl-0 pb-0" v-if="base_result.clrArtList && base_result.clrArtList.length > 0">
                             <div class="form-group has-float-label has-required">
-                                <v-select v-model="search.colors" multiple @input="getAllRolls()" :options="base_result.colorList" label="label" :reduce="(clr) =>clr.value" id="clr_id" placeholder="Search Color ...">
+                                <v-select v-model="search.clr_art" multiple @input="getAllRolls()" :options="base_result.clrArtList" label="label" :reduce="(clr) =>clr.value" id="clr_id" placeholder="Search Color ...">
                                     <template slot="no-options">
                                         Type to search color ...
                                     </template>
@@ -268,7 +268,7 @@
                 <div class="panel panel-info border-panel">
                     <div class="panel-heading">
                         <div class="row">
-                            <div class="col-2">
+                            <div class="col-1">
                                 Details
                             </div>
                             <div class="col-4 p-0">
@@ -278,13 +278,13 @@
                                     <li><span class="color-label color-warning"></span><span class="lib-label"> Relaxation</span></li>
                                 </ul>
                             </div>
-                            <div class="col-2 text-center">
+                            <div class="col-2 pl-0 pr-0 text-center">
                                 <b class="text-success">Total Rolls: {{ result.rolls.length }}, Total yds: {{ total_filter_yds }}</b>
                             </div>
-                            <div class="col-3 text-center" >
+                            <div class="col-3 pl-0 pr-0 text-center" >
                                 <b class="text-red">Selected Rolls: {{ roll_ids.length }}, Total selected yds: {{ total_selected_yds }}</b>
                             </div>
-                            <div class="col-1 text-right pa-7">
+                            <div class="col-2 pa-7 text-right">
                                 <button v-if="roll_ids.length > 0" type="button" class="btn btn-sm btn-outline-success" @click="approvedUpdate"> <i class="fa fa-check"></i> Approved</button>
                             </div>
                         </div>
@@ -345,7 +345,7 @@
                                                 </b>
                                             </th>
                                             <!-- <th class="vertical-align" width="150">Color</th> -->
-                                            <th nowrap class="vertical-align" width="220">
+                                            <th nowrap class="vertical-align" width="420">
                                                 <v-select v-model="search.child_colors" multiple @input="onChangeSearch()" :options="result.colorList" label="label" :reduce="(clr) =>clr.value" id="child_clr_id" placeholder="Color"></v-select>
                                             </th>
                                             <th class="vertical-align" width="80">Article</th>
@@ -375,6 +375,12 @@
                                                     <i @click="toggleFilterModal('remarks', result.remarksList, $event)" class="las la-filter f-16"></i>
                                                 </b>
                                             </th>
+                                            <th nowrap class="vertical-align text-left" width="150">
+                                                <b :class="search.files != null && search.files.length > 0?'text-success':'text-default'">
+                                                    Files
+                                                    <i @click="toggleFilterModal('files', result.filesList, $event)" class="las la-filter f-16"></i>
+                                                </b>
+                                            </th>
                                         </tr>
                                         
                                     </thead>
@@ -400,12 +406,13 @@
                                                 <td class="text-center">{{ roll.avg_shrinkage_length }}</td>
                                                 <td class="text-center">{{ roll.avg_shrinkage_width }}</td>
                                                 <td class="text-center">{{ roll.remarks }}</td>
+                                                <td nowrap class="text-left">{{ roll.file_name }}</td>
                                                 
                                             </tr>
                                         </template>
                                         <template v-else>
                                             <tr>
-                                                <td colspan="14" class="text-center">No data found!</td>
+                                                <td colspan="18" class="text-center">No data found!</td>
                                             </tr>
                                         </template>
                                     </tbody>
@@ -598,6 +605,7 @@
                     remarks: null,
                 },
                 search: {
+                    clr_art: [],
                     colors: null,
                     child_colors: null,
                     orders: null,
@@ -608,6 +616,7 @@
                     shades: null,
                     shrinkages: null,
                     remarks: null,
+                    files: null,
                 },
                 pi_info:[],
                 order_clr_list:[],
@@ -793,6 +802,8 @@
                 let flag = 0;
                 if(this.search.colors != null){
                     flag = 1;
+                }else if(this.search.clr_art != null && this.search.clr_art.length > 0){
+                    flag = 1;
                 }else if(this.search.child_colors != null){
                     flag = 1;
                 }else if(this.search.approved != null){
@@ -808,6 +819,8 @@
                 }else if(this.search.widths != null){
                     flag = 1;
                 }else if(this.search.remarks != null){
+                    flag = 1;
+                }else if(this.search.files != null){
                     flag = 1;
                 }else if(this.search.rolls != null){
                     flag = 1;
@@ -826,7 +839,6 @@
                     };
                     await axios.post(this.url+'/store_inventory/challan-filter-roll-info', data)
                     .then(response => {
-                        $('.app-loader').hide();
                         // console.log(this.search)
                         if(response.data.type === 'success'){
                             this.result.rolls = response.data.values.rolls;
@@ -859,9 +871,13 @@
                             if(this.search.remarks == null || this.search.remarks.length == 0){
                                 this.result.remarksList = response.data.values.remarksList
                             }
+                            if(this.search.files == null || this.search.files.length == 0){
+                                this.result.filesList = response.data.values.filesList
+                            }
                         }else{
                             $.notify(response.data.message, response.data.type);
                         }
+                        $('.app-loader').hide();
                     })
                     .finally(error => {
                         $('.app-loader').hide();
@@ -1092,10 +1108,24 @@
                         const rect = event.target.getBoundingClientRect();
                         const modalOffsetX = 10; // Adjust horizontal position
                         const modalOffsetY = 20; // Adjust vertical position
-
+                        const modalWidth = 250;
+                        // let left = rect.left + window.scrollX;
+                        // left = left - 170;
+                        let left = rect.left + window.scrollX;
+                        
+                        if ((rect.left + modalWidth + modalOffsetX) > window.innerWidth) {
+                            left = left - modalWidth - modalOffsetX - 30; // Align modal to the right edge
+                        }else{
+                            left = left - 170;
+                        }
+                        if (left < 0) {
+                            left = modalOffsetX; // Push modal away from the left edge
+                        }
+                        
                         this.modalPosition = {
                             top: rect.bottom + modalOffsetY + window.scrollY - 10,  // Accurate Y position
-                            left: rect.left + modalOffsetX + window.scrollX - 160,  // Accurate X position
+                            // left: rect.left + modalOffsetX + window.scrollX - 180,  // Accurate X position
+                            left: left,  // Accurate X position
                         };
                     }
                 } else {

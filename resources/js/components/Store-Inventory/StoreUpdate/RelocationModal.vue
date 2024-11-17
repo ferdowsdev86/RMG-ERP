@@ -33,6 +33,13 @@
                                 <div class="panel panel-info border-panel mb-1">
                                     <div class="panel-body">
                                         <div class="row">
+                                        	<div class="col-sm-2 pr-0 pb-0">
+					                            <label class="switch mr-2">
+					                                <input type="checkbox" v-model="fields.mode" @click="toggleModeType">
+					                                <div class="slider round"></div>
+					                            </label>
+					                            <b class="mr-2 position-absolute">Roll: <strong :class="fields.mode == true?'text-success':''" v-html="fields.mode == false ? 'Search' : 'Check'"></strong></b>
+					                        </div>
                                             <div class="col-sm-2 pr-0 pb-0">
 					                            <div class="form-group has-float-label has-required">
 					                                <v-select v-model="fields.unit_id" :options="attributes.unitList" label="hr_unit_short_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose unit..." id="unit"></v-select>
@@ -49,10 +56,54 @@
 	                                                <label for="order_id">Order No.</label>
 	                                            </div>
 	                                        </div>
+	                                        <div v-if="fields.mode" class="col-sm-1 pb-0">
+					                            <button type="button" class="btn btn-outline-success btn-sm" @click="getOrdaerRolls" :disabled="disableGetRollBtn"><i class="fa fa-search"></i></button>
+					                        </div>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="panel panel-info border-panel mb-0">
+                                	<div class="panel-heading">
+				                        <div class="row">
+				                            <div class="col-1 pb-0">
+				                                Details
+				                            </div>
+				                            <div class="col-3 text-center" >
+				                                <b class="text-red">Total Rolls: {{ total_selected_count }}, Total selected yds: {{ total_selected_yds }}</b>
+				                            </div>
+				                            <div class="col-sm-5 pb-0">
+                                    			<div class="form-group has-float-label has-required">
+					                                <!-- <v-select v-model="fields.gi_id" :filterable="false" :options="challan_list" label="challan_key" :reduce="(challan) =>challan.gi_id" id="challan_id" @search="onChallanSearch" placeholder="Search challan/invoice No. ..." append-to-body>
+					                                    <template slot="no-options">
+					                                        Type to search Challan/Invoice No. ...
+					                                    </template>
+					                                </v-select> -->
+					                                
+				                                    <vue-autosuggest
+													    v-model="fields.challan_no"
+													    :suggestions="filteredOptionsChallan"
+													    :input-props="{ id: 'autosuggest__input', placeholder: 'Type to search ...' , class:'form-control'}"
+													    @input="onChallanSearch"
+													    @selected="itemInputOnSelected"
+													    :get-suggestion-value="getChallanValue">  
+													    <template slot-scope="{ suggestion }">
+													        <span class="my-suggestion-item">{{ suggestion.item.challan_key }}</span>
+													    </template>
+													</vue-autosuggest>
+					                                <label for="challan_id">Challan/Invoice No.</label>
+					                            </div>
+                                    		</div>
+                                    		<div class="col-sm-3 pb-0">
+                                    			<div class="inner_buttons">
+                                    				<div class="d-inline mr-1" style="float:left">
+                                    					<input type="checkbox" id="is_bin" v-model="fields.is_bin" style="width:17px; height: 12px; "> With Bin
+                                    				</div>
+							                        <button @click="onClickSubmit" class=" btn btn-sm btn-outline-success confirm-disbursed" id="modal_data" type="submit" tabindex="0" ><i class="las la-save"></i> Submit
+							                        </button>
+							                    </div>
+                                    		</div>
+				                        </div>
+				                    </div>
                                     <div class="panel-body pa-5"> 
                                         <div class="table-container" style="position: relative;">
                                             <div class="fixed_making">
@@ -60,7 +111,8 @@
                                                     <thead class="top_fixed_area">
                                                         <tr class="text-center active">
                                                             <th style="vertical-align: middle;" width="2%"> 
-                                                                <button class="btn btn-xs btn-outline-success" @click="addRow"><i class="ace-icon fa fa-plus"></i></button>
+                                                                <button v-if="fields.mode == false" class="btn btn-xs btn-outline-success" @click="addRow"><i class="ace-icon fa fa-plus"></i></button>
+                                                                <input v-else type="checkbox" id="check_all" v-model="isCheckAll" style="width:20px; height: 20px;" @click="checkAll($event)">
                                                             </th>
                                                             <th nowrap class="capitalize cursor-pointer text-center" width="30"> Sl </th>
                                                             <th nowrap class="vertical-align" width="120">Roll </th>
@@ -79,14 +131,16 @@
                                                         </tr>
                                                     </thead>
                                                     <tbody class="xyz-body">
-                                                        <template v-if="result.rolls && result.rolls.length > 0" v-for="(roll, k) in result.rolls">
+                                                        <template v-if="select_rolls && select_rolls.length > 0" v-for="(roll, k) in select_rolls">
                                                             <tr>
                                                                 <td>
-                                                                    <button class="btn btn-xs btn-outline-danger" @click="removeRow(k, roll)"><i class="ace-icon fa fa-trash"></i></button>
+                                                                    <button v-if="fields.mode == false" class="btn btn-xs btn-outline-danger" @click="removeRow(k, roll)"><i class="ace-icon fa fa-trash"></i></button>
+                                                                    <input v-else type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.roll_no" @change="onChangeRoll($event, roll)" style="width:20px; height: 20px;">
                                                                 </td>
                                                                 <td class="text-center" v-html="k+1"> </td>
                                                                 <td class="text-center">
                                                                     <vue-autosuggest
+                                                                    	v-if="fields.mode == false"
                                                                         v-model="roll.roll_no"
                                                                         :suggestions="filteredOptionsItem"
                                                                         @focus="itemFocus(k)"
@@ -98,6 +152,7 @@
                                                                           <div style="{ display: 'flex', color: 'navyblue'}">{{ suggestion.item.full_roll }}</div>
                                                                         </div>
                                                                     </vue-autosuggest>
+                                                                    <span v-else>{{ roll.roll_no }}</span>
                                                                 </td>
                                                                 <td class="text-center">{{ roll.sup_roll_no }}</td>
                                                                 <td class="text-center">{{ roll.qty }}</td>
@@ -123,27 +178,6 @@
                                         </div>
                                         
                                     </div>
-                                    <div class="modal-footer">
-                                    	<div class="row">
-                                    		<div class="col-sm-8">
-                                    			<div class="form-group has-float-label has-required">
-					                                <v-select v-model="fields.gi_id" :filterable="false" :options="challan_list" label="challan_key" :reduce="(challan) =>challan.gi_id" id="challan_id" @search="onChallanSearch" placeholder="Search challan/invoice No. ...">
-					                                    <template slot="no-options">
-					                                        Type to search Challan/Invoice No. ...
-					                                    </template>
-					                                </v-select>
-					                                <label for="challan_id">Challan/Invoice No.</label>
-					                            </div>
-                                    		</div>
-                                    		<div class="col-sm-4">
-                                    			<div class="inner_buttons">
-							                        <button class=" btn btn-sm btn-outline-success confirm-disbursed" id="modal_data" type="submit" tabindex="0" >
-							                        <i class="las la-save"></i> Submit
-							                        </button>
-							                    </div>
-                                    		</div>
-                                    	</div>
-					                </div>
                                 </div>
                             </div>
                         </div>
@@ -161,19 +195,17 @@
         data() {
             return {
                 url: window.location.origin,
-                result:{
-	                info: {
-	                    challan:''
-	                },
-	                rolls: []
-	            },
+	            select_rolls: [],
 	            getRolls:[],
 	            order_list:[],
 	            challan_list: [],
 	            fields: {
 	            	unit_id: '',
 	            	order_ids: [],
-	            	gi_id:null
+	            	gi_id:null,
+	            	challan_no:null,
+	            	is_bin: false,
+	            	mode: false, // false= search, true=checkbox
 	            },
                 emptyItem: {
 	                inv_id: '',
@@ -191,6 +223,8 @@
 	                sup_roll_no:"-",
 	                unit_id:""
 	            },
+	            disableGetRollBtn: false,
+	            isCheckAll: false,
             };
         },
         props:['attributes'],
@@ -207,12 +241,38 @@
 	            }
 	          ];
 	        },
+	        filteredOptionsChallan() {
+	          return [
+	            { 
+	              data: this.challan_list.filter(option => {
+	                return option.challan_key.toLowerCase();
+	              })
+	            }
+	          ];
+	        },
+	        total_selected_yds() {
+                return this.select_rolls.reduce((yds, val) => {
+                    if (val.qty > 0 && val.checked) {
+                        yds += parseFloat(val.qty);
+                    }
+                    return yds;
+                }, 0).toFixed(2);
+
+            },
+            total_selected_count() {
+                return this.select_rolls.reduce((yds, val) => {
+                    if (val.qty > 0 && val.checked) {
+                        yds += 1;
+                    }
+                    return yds;
+                }, 0);
+
+            },
 	    },
         mounted() {
-            this.result.rolls = [];
-            this.result.info = [];
+            this.select_rolls = [];
             let emptyItem = JSON.parse(JSON.stringify(this.emptyItem));
-            this.result.rolls.push(emptyItem)
+            this.select_rolls.push(emptyItem)
             $("#right_modal_common").modal('show')
         },
         methods: {
@@ -236,19 +296,19 @@
 	            
 	        },
 	        addRow(){
-	            let k = this.result.rolls.length-1;
-	            let itemLength = this.result.rolls.length;
+	            let k = this.select_rolls.length-1;
+	            let itemLength = this.select_rolls.length;
 	            let emptyItem = JSON.parse(JSON.stringify(this.emptyItem));
-	            this.result.rolls.push(emptyItem)
+	            this.select_rolls.push(emptyItem)
 	        },
 	        removeRow(k) {
-	            if (this.result.rolls.length !== 1) {
-	                this.result.rolls.splice(k, 1);
+	            if (this.select_rolls.length !== 1) {
+	                this.select_rolls.splice(k, 1);
 	            }
 	        },
 	        getItemValue(suggestion) {
 	            let k = this.selectedKey;
-	            this.result.rolls[k] = suggestion.item;
+	            this.select_rolls[k] = suggestion.item;
 	            this.addRow();
 	            return suggestion.item.roll_no;
 
@@ -283,7 +343,8 @@
 	                }, 1000);
 	            }
 	        },
-	        onChallanSearch(search, loading) {
+	        onChallanSearch(search) {
+	        	this.fields.gi_id = null;
                 if(this.fields.unit_id == null){
                     $.notify('Unit can not be null', 'error');
                     return ;
@@ -291,7 +352,7 @@
                 if (search.length && search.length > 3) {
                     clearTimeout(this.delayTimeout);
                     this.delayTimeout = setTimeout(() => {
-                        loading(true);
+                        // loading(true);
                         this.challan_list = [];
                         axios.get(`/store_inventory/challan-invoice-seach?search_text=${search}&unit_id=${this.fields.unit_id}`)
                             .then((response) => {
@@ -302,14 +363,182 @@
                                 this.errors = true;
                             })
                             .finally(() => {
-                                loading(false);
+                                // loading(false);
                             });
                     }, 1000);
                 }
             },
+            toggleModeType()
+            {
+                this.select_rolls = [];
+            },
+            async getOrdaerRolls() {
+                if(this.fields.order_ids.length == 0){
+                    $.notify('No Order selected, please make sure it', 'error');
+                    return;
+                }
+                if(this.fields.unit_id == null || this.fields.unit_id == ''){
+                    $.notify('No unit selected, please make sure it', 'error');
+                    return;
+                }
+                $('.app-loader').show();
+                this.disableGetRollBtn = true;
+                await axios.get(this.url+'/store_inventory/orders-roll-info', {
+                        params: {'orders':this.fields.order_ids, 'unit_id': this.fields.unit_id}
+                    })
+                    .then(response => {
+                    	// console.log(response.data)
+                        if(response.data.type === 'success'){
+                            this.disableGetRollBtn = false;
+                            this.select_rolls = response.data.values;
+                        }else{
+                            $.notify(response.data.message, response.data.type);
+                        }
+                        $('.app-loader').hide();
+                    })
+                    .finally(error => {
+                        this.disableGetRollBtn = false;
+                        $('.app-loader').hide();
+                    })
+            },
+            onChangeRoll(event, roll){
+                // if (event.target.checked) {
+                //     this.roll_ids.push(roll.roll_no);
+                // }else{
+                //     const index = this.roll_ids.indexOf(roll.roll_no);
+                //     if (index !== -1) {
+                //         this.roll_ids.splice(index, 1); // Remove unchecked item from this.rolls
+                //     }
+                // }
+                this.checkStatus()
+            },
+            checkAll(event) {
+                if (event.target.checked) {
+                    // User is checking all items
+                    this.isCheckAll = true;
+                    this.select_rolls.forEach((item) => {
+                        item.checked = true;
+                    });
+                } else {
+                    // User is unchecking all items
+                    this.isCheckAll = false;
+                    this.select_rolls.forEach((item) => {
+                        if (item.checked) {
+                            item.checked = false;
+                        }
+                    });
+                }
+            },
+            checkStatus(){
+                this.isCheckAll = this.select_rolls.every(item => item.checked);
+            },
+	        itemInputOnSelected(suggestion) {
+		        if (suggestion && suggestion.item) {
+		            this.fields.gi_id = suggestion.item.gi_id;
+		            this.fields.challan_no = suggestion.item.challan_key;
+		        } else {
+		            this.fields.gi_id = null;
+		            this.fields.challan_no = null;
+		        }
+		    },
+		    getChallanValue(suggestion) {
+		        return suggestion.item.challan_key;
+		    },
+		    async onClickSubmit(){
+		    	if(this.select_rolls.length == 0){
+                    $.notify('No roll selected, please make sure it', 'error');
+                    return;
+                }
+                if(this.fields.unit_id == null || this.fields.unit_id == ''){
+                    $.notify('No unit selected, please make sure it', 'error');
+                    return;
+                }
+                if(this.fields.challan_no == null || this.fields.challan_no == ''){
+                    $.notify('No challan selected, please make sure it', 'error');
+                    return;
+                }
+
+                let concent = confirm("Are you sure you want to save?");
+                if (concent) {
+                    $('.app-loader').show();
+                    let data = {
+                    	rolls: this.select_rolls,
+                        fields: this.fields
+                    };
+                    await axios.post(this.url+'/store_inventory/roll-relocation', data)
+                    .then(response => {
+                    	// console.log(response.data)
+                        $('.app-loader').hide();
+                        $.notify(response.data.message, response.data.type);
+                        if(response.data.type == 'success'){
+                            this.$emit('hideModal');
+                        }
+                    })
+                    .finally(error => {
+                        $('.app-loader').hide(); 
+                    })
+                }
+		    }
         },
     };
 </script>
 <style scoped>
-    
+	.position-absolute{
+		position: absolute;
+	}
+    .switch {
+	  position: relative;
+	  display: inline-block;
+	  width: 50px;
+	  height: 25px;
+	}
+
+	.switch input {
+	  display: none;
+	}
+
+	.slider {
+	  position: absolute;
+	  cursor: pointer;
+	  top: 0;
+	  left: 0;
+	  right: 0;
+	  bottom: 0;
+	  background-color:  #101010;
+	  -webkit-transition: 0.4s;
+	  transition: 0.4s;
+	}
+
+	.slider:before {
+	  position: absolute;
+	    content: "";
+	    height: 20px;
+	    width: 20px;
+	    left: 3px;
+	    bottom: 3px;
+	    background-color: white;
+	    transition: 0.4s;
+	}
+
+	input:checked + .slider {
+	  background-color: #089bab;
+	}
+
+	input:focus + .slider {
+	  box-shadow: 0 0 1px #101010;
+	}
+
+	input:checked + .slider:before {
+	  -webkit-transform: translateX(24px);
+	  -ms-transform: translateX(24px);
+	  transform: translateX(24px);
+	}
+
+	.slider.round {
+	  border-radius: 34px;
+	}
+
+	.slider.round:before {
+	  border-radius: 50%;
+	}
 </style>

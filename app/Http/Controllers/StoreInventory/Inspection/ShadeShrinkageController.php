@@ -206,7 +206,7 @@ class ShadeShrinkageController extends Controller
 
             // $hash = hash('md5', $content);
   
-            $filename = $request->filename . '.xlsx';
+            $filename = str_replace('  ', ' ', $request->filename . '.xlsx');
             $insert = DB::table('mbm_store_inventory.cca_shade_shrinkage_files')->updateOrInsert([
                 'unit_id' => $request->unit_id,
                 'name' => $filename,

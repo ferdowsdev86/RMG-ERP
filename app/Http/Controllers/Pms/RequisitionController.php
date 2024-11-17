@@ -518,7 +518,7 @@ class RequisitionController extends Controller
     }
 
     public function loadCategoryWiseProducts($categoryId,Request $request){
-        return Cache::remember('purchase_item'.auth()->user()->employee->as_department_id, 3600 * 72, function () use($categoryId, $request) {
+        // return Cache::remember('purchase_item'.auth()->user()->employee->as_department_id, 3600 * 72, function () use($categoryId, $request) {
             $response='';
 
             $categoryIds = CategoryDepartment::when(isset(auth()->user()->employee->as_department_id), function($query){
@@ -566,7 +566,7 @@ class RequisitionController extends Controller
             $response .= "</select>";
 
             return $response;
-        });
+        // });
         
     }
 

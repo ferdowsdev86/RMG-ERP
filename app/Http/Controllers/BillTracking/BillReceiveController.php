@@ -290,7 +290,7 @@ class BillReceiveController extends Controller
                 'Invoice Date' => $q->bill_of_date,
                 'Currency' => optional($q->currencyData)->currency_name,
                 'Amount' => number_format($q->amount,2,'.',''),
-                'Prepared By' => $q->author->name,
+                'Prepared By' => $q->author ? @$q->author->name : '',
                 'Department' => optional($q->department)->hr_department_name,
                 'Status' => $this->bill_status($q->status),
             ];
@@ -361,21 +361,21 @@ class BillReceiveController extends Controller
     {
         $name = '';
         if(str_replace('\\', '-', $value->supplier_type) == 'App-Models-Merch-Supplier'){
-            $name = $value->supplier->sup_name;
+            $name = @$value->supplier->sup_name;
         }elseif(str_replace('\\', '-', $value->supplier_type) == 'App-Models-Transport-TrVehicle'){
-            $name = $value->supplier->vehicle_no;
+            $name = @$value->supplier->vehicle_no;
         }elseif(str_replace('\\', '-', $value->supplier_type) == 'App-Models-Transport-TrSupplier'){
-            $name = $value->supplier->name;
+            $name = @$value->supplier->name;
         }elseif(str_replace('\\', '-', $value->supplier_type) == 'App-Models-Commercial-Setup-ShippingCompany'){
-            $name = $value->supplier->ship_company_name;
+            $name = @$value->supplier->ship_company_name;
         }elseif(str_replace('\\', '-', $value->supplier_type) == 'App-Models-Commercial-Setup-ExportForwarder'){
-            $name = $value->supplier->name;
+            $name = @$value->supplier->name;
         }elseif(str_replace('\\', '-', $value->supplier_type) == 'App-Models-Commercial-Setup-InsuranceCompanyName'){
-            $name = $value->supplier->company_name;
+            $name = @$value->supplier->company_name;
         }elseif(str_replace('\\', '-', $value->supplier_type) == 'App-Models-Commercial-Setup-CnfAgent'){
-            $name = $value->supplier->agent_name;
+            $name = @$value->supplier->agent_name;
         }else{
-            $name = $value->supplier->name;
+            $name = $value && $value->supplier ? @$value->supplier->name : '';
         }
         return $name;
     }

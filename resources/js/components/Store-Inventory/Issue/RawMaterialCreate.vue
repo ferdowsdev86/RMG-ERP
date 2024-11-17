@@ -264,62 +264,64 @@
                                             
                                         </div>
                                         <div class="panel-body">
-                                            <table class="table table-bordered table-fixed table-head table-quick mb-0" style="width: 100%;">
+                                            <table v-for="(r, rk) in attributes.roll_color_wise" class="table table-bordered table-fixed table-head table-quick mb-0 page-break mb-5" style="width: 100%;">
                                                 <tbody>
                                                     <tr>
                                                         <th>Requisition Date</th>
                                                         <td colspan="4">: {{ attributes.requisition.requisition_date }}</td>
-                                                        <th>Printed Date</th>
+                                                        <th colspan="2">Printed Date</th>
                                                         <td colspan="4">: {{ attributes.current_date }}</td>
                                                     </tr>
                                                     <tr>
                                                         <th>Buyer</th>
-                                                        <td colspan="4">: {{ attributes.summary.buyer }}</td>
-                                                        <th>Order Gmt. Qty.</th>
-                                                        <td colspan="4">: {{ attributes.summary.order_qty }}</td>
+                                                        <td colspan="4">: {{ r.summary.buyer }}</td>
+                                                        <th colspan="2">Order Gmt. Qty.</th>
+                                                        <td colspan="4">: {{ r.summary.order_qty }}</td>
                                                     </tr>
                                                     <tr>
                                                         <th>PC9/ Style</th>
-                                                        <td colspan="4">: {{ attributes.summary.pc9 }}/ {{ attributes.summary.style }}</td>
-                                                        <th>Order Ex. Fty.</th>
-                                                        <td colspan="4">: {{ attributes.summary.order_ex_fty }}</td>
+                                                        <td colspan="4">: {{ r.summary.pc9 }}/ {{ r.summary.style }}</td>
+                                                        <th colspan="2">Order Ex. Fty.</th>
+                                                        <td colspan="4">: {{ r.summary.order_ex_fty }}</td>
                                                     </tr>
                                                     <tr>
                                                         <th>Orders</th>
-                                                        <td colspan="4">: {{ attributes.summary.order }}</td>
-                                                        <th>PI</th>
-                                                        <td colspan="4">: {{ attributes.summary.pis }}</td>
+                                                        <td colspan="4">: {{ r.summary.order }}</td>
+                                                        <th colspan="2">PI</th>
+                                                        <td colspan="4">: {{ r.summary.pis }}</td>
                                                     </tr>
                                                     <tr>
                                                         <th>Invoice</th>
-                                                        <td colspan="4">: {{ attributes.summary.challan_no }}</td>
-                                                        <th>Package</th>
-                                                        <td colspan="4">: {{ attributes.summary.package }}</td>
+                                                        <td colspan="4">: {{ r.summary.challan_no }}</td>
+                                                        <th colspan="2">Package</th>
+                                                        <td colspan="4">: {{ r.summary.package }}</td>
                                                     </tr>
                                                     <tr>
                                                         <th>Color</th>
-                                                        <td colspan="4">: {{ attributes.summary.color }}</td>
-                                                        <th>Supplier</th>
-                                                        <td colspan="4">: {{ attributes.summary.supplier }}</td>
+                                                        <td colspan="4">: {{ r.summary.color }}</td>
+                                                        <th colspan="2">Supplier</th>
+                                                        <td colspan="4">: {{ r.summary.supplier }}</td>
                                                     </tr>
                                                     <tr>
                                                         <th style="text-align: center;" width="10%">Cutting request</th>
                                                         <th style="text-align: center;" width="10%">ERP Roll</th>
                                                         <th style="text-align: center;" width="5%">Sup Roll</th>
                                                         <th style="text-align: center;" width="20%">Color</th>
-                                                        <th style="text-align: center;" width="5%">Qty</th>
+                                                        <th style="text-align: center;" width="5%">Qty (Yds.)</th>
+                                                        <th style="text-align: center;" width="5%">Qty (Mtr.)</th>
                                                         <th style="text-align: center;" width="10%">Shrinkage</th>
                                                         <th style="text-align: center;" width="5%">Shade</th>
                                                         <th style="text-align: center;" width="5%">Width</th>
                                                         <th style="text-align: center;" width="10%">Package</th>
                                                         <th style="text-align: center;" width="20%">Bin</th>
                                                     </tr>
-                                                    <tr v-for="(roll, k) in attributes.rolls" :key="k">
+                                                    <tr v-for="(roll, k) in r.rolls" :key="k">
                                                         <td style="text-align: center;">{{ roll.cutting_req }}</td>
                                                         <td style="text-align: center;">{{ roll.roll_no }}</td>
                                                         <td style="text-align: center;">{{ roll.sup_roll_no }}</td>
                                                         <td style="text-align: center;">{{ roll.color.split(" (")[0] }}</td>
                                                         <td style="text-align: center;">{{ roll.remaining_qty }}</td>
+                                                        <td style="text-align: center;">{{ numberFormat(parseFloat(roll.remaining_qty) * 0.9144, '2', '.', ',') }}</td>
                                                         <td style="text-align: center;">{{ roll.shrinkage_group }}</td>
                                                         <td style="text-align: center;">{{ roll.shade }}</td>
                                                         <td style="text-align: center;">{{ roll.fab_width }}</td>
@@ -335,6 +337,79 @@
                                                     </tr>
                                                 </tbody>
                                             </table>
+                                            <!-- <table class="table table-bordered table-fixed table-head table-quick mb-0" style="width: 100%;">
+                                                <tbody>
+                                                    <tr>
+                                                        <th>Requisition Date</th>
+                                                        <td colspan="4">: {{ attributes.requisition.requisition_date }}</td>
+                                                        <th colspan="2">Printed Date</th>
+                                                        <td colspan="4">: {{ attributes.current_date }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Buyer</th>
+                                                        <td colspan="4">: {{ attributes.summary.buyer }}</td>
+                                                        <th colspan="2">Order Gmt. Qty.</th>
+                                                        <td colspan="4">: {{ attributes.summary.order_qty }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>PC9/ Style</th>
+                                                        <td colspan="4">: {{ attributes.summary.pc9 }}/ {{ attributes.summary.style }}</td>
+                                                        <th colspan="2">Order Ex. Fty.</th>
+                                                        <td colspan="4">: {{ attributes.summary.order_ex_fty }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Orders</th>
+                                                        <td colspan="4">: {{ attributes.summary.order }}</td>
+                                                        <th colspan="2">PI</th>
+                                                        <td colspan="4">: {{ attributes.summary.pis }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Invoice</th>
+                                                        <td colspan="4">: {{ attributes.summary.challan_no }}</td>
+                                                        <th colspan="2">Package</th>
+                                                        <td colspan="4">: {{ attributes.summary.package }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Color</th>
+                                                        <td colspan="4">: {{ attributes.summary.color }}</td>
+                                                        <th colspan="2">Supplier</th>
+                                                        <td colspan="4">: {{ attributes.summary.supplier }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th style="text-align: center;" width="10%">Cutting request</th>
+                                                        <th style="text-align: center;" width="10%">ERP Roll</th>
+                                                        <th style="text-align: center;" width="5%">Sup Roll</th>
+                                                        <th style="text-align: center;" width="20%">Color</th>
+                                                        <th style="text-align: center;" width="5%">Qty (Yds.)</th>
+                                                        <th style="text-align: center;" width="5%">Qty (Mtr.)</th>
+                                                        <th style="text-align: center;" width="10%">Shrinkage</th>
+                                                        <th style="text-align: center;" width="5%">Shade</th>
+                                                        <th style="text-align: center;" width="5%">Width</th>
+                                                        <th style="text-align: center;" width="10%">Package</th>
+                                                        <th style="text-align: center;" width="20%">Bin</th>
+                                                    </tr>
+                                                    <tr v-for="(roll, k) in attributes.rolls" :key="k">
+                                                        <td style="text-align: center;">{{ roll.cutting_req }}</td>
+                                                        <td style="text-align: center;">{{ roll.roll_no }}</td>
+                                                        <td style="text-align: center;">{{ roll.sup_roll_no }}</td>
+                                                        <td style="text-align: center;">{{ roll.color.split(" (")[0] }}</td>
+                                                        <td style="text-align: center;">{{ roll.remaining_qty }}</td>
+                                                        <td style="text-align: center;">{{ numberFormat(parseFloat(roll.remaining_qty) * 0.9144, '2', '.', ',') }}</td>
+                                                        <td style="text-align: center;">{{ roll.shrinkage_group }}</td>
+                                                        <td style="text-align: center;">{{ roll.shade }}</td>
+                                                        <td style="text-align: center;">{{ roll.fab_width }}</td>
+                                                        <td style="text-align: center;">{{ roll.package }}</td>
+                                                        <td style="text-align: center;">
+                                                            {{ roll.relaxation_status == '2' && roll.roll_stage == '1' ? 'Already Issued for Relaxation' : '' }}
+                                                            {{ roll.relaxation_status != '2' && roll.roll_stage == '1' ? 'Inventory' : '' }}
+                                                            {{ roll.relaxation_status == '2' && roll.roll_stage == '2' ? 'Already Issued for Relaxation' : '' }}
+                                                            {{ roll.relaxation_status != '2' && roll.roll_stage == '2' ? 'Stock' : '' }}
+                                                            {{ roll.relaxation_status == '2' && roll.roll_stage == '3' ? 'Already Issued for Relaxation' : '' }}
+                                                            {{ roll.relaxation_status != '2' && roll.roll_stage == '3' ? 'Leftover' : '' }}
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table> -->
                                            
                                         </div>
                                     </div>
@@ -428,9 +503,10 @@
     </div>
 </template>
 <script>
-    import { VueAutosuggest } from "vue-autosuggest";
+    import { range } from "lodash";
+import { VueAutosuggest } from "vue-autosuggest";
     export default {
-        name: "storeRawIssueCreate",
+        name: "RawIssueCreate",
         components: { VueAutosuggest },
         data() {
             return {

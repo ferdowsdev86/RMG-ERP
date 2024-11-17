@@ -49,6 +49,9 @@
     .col3{
         width: 22% !important;
     }
+    .page-break {
+        page-break-after: always;
+    }
 }
 
 @page{

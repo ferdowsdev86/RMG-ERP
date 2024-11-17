@@ -56,7 +56,7 @@ class ShadeShrinkageController extends Controller
         $results = $paginator->paginatewithCallback(request(), $query, url()->current(), function ($_data) use ($rollInfos) {
             $clns = [];
             $_data->pluck('challans')->unique()->map(function ($cln) use (&$clns, $rollInfos) {
-                $clns = array_merge($clns, explode(',', $cln));
+                $clns = array_merge($clns, json_decode($cln));
             });
             $gateIn = DB::table('mbm_store_inventory.gate_in')->select('id', 'challan_no')->whereIn('id', $clns)->get()->keyBy('id')->toArray();
 
@@ -71,11 +71,12 @@ class ShadeShrinkageController extends Controller
                 // $item->articles = explode(',', $item->articles);
                 // $item->colors = explode(',', $item->colors);
 
-                $item->_challans = $_challans = explode(',', $item->challans);
+                $item->_challans = $_challans = json_decode($item->challans);
                 $cln = [];
                 foreach($_challans as $a) {
                     $cln[] = isset($gateIn[$a]) ? $gateIn[$a]->challan_no : '';
                 }
+
                 $item->challans = implode(', ', $cln);
 
                 // articles
@@ -205,12 +206,12 @@ class ShadeShrinkageController extends Controller
 
             // $hash = hash('md5', $content);
   
-            $filename = $request->filename . '.xlsx';
+            $filename = str_replace('  ', ' ', $request->filename . '.xlsx');
             $insert = DB::table('mbm_store_inventory.cca_shade_shrinkage_files')->updateOrInsert([
                 'unit_id' => $request->unit_id,
                 'name' => $filename,
                 // 'file_path' => $path,
-                'challans' => implode(',', $challanIds),
+                'challans' => json_encode($challanIds),
                 'orders' => implode(',', $orderIds),
                 'colors' => implode(',', $awClrIds),
                 'articles' => implode(',', $artIds),
@@ -225,7 +226,7 @@ class ShadeShrinkageController extends Controller
                     'unit_id' => $request->unit_id,
                     'name' => $filename,
                     // 'file_path' => $path,
-                    'challans' => implode(',', $challanIds),
+                    'challans' => json_encode($challanIds),
                     'orders' => implode(',', $orderIds),
                     'colors' => implode(',', $awClrIds),
                     'articles' => implode(',', $artIds),
@@ -233,12 +234,14 @@ class ShadeShrinkageController extends Controller
                     'created_at' => Carbon::now(),
                 ])->get()->first();
 
-                collect($checkedRolls)->map(function ($roll) use ($lastInsertedRow, &$inserts, $savedRolls) {
+                $lastInsertedFileId = $lastInsertedRow->id;
+
+                collect($checkedRolls)->map(function ($roll) use ($lastInsertedFileId, &$inserts, $savedRolls) {
                     if (!isset($savedRolls[$roll])) {
                         throw new UserDisplayableException("Something went wrong!");
                     }
                     $inserts[] = [
-                        'cca_shade_shrinkage_file_id' => $lastInsertedRow->id,
+                        'cca_shade_shrinkage_file_id' => $lastInsertedFileId,
                         'roll_no' => $savedRolls[$roll]->roll_no,
                         'order_id' => $savedRolls[$roll]->order_id,
                         'clr_id' => $savedRolls[$roll]->aw_clr_id,
@@ -1058,6 +1061,16 @@ class ShadeShrinkageController extends Controller
             
             $unit_data = unit_by_id()[$receiverUnitId] ?? null;
             
+            $data['gate']->shrinkage_sheet = implode(',', $data['gate']->pluck('shrinkage_sheet')->unique()->map(function ($x) {
+                if ($x == '0') {
+                    return 'All Cotton & Spandex';
+                }
+
+                if ($x == '1') {
+                    return 'Bi-stretch';
+                }
+            })->toArray());
+            
             $data['gate']->packages = implode(',', $data['gate']->pluck('package')->unique()->toArray());
             $data['gate']->challan_no = implode(',', $data['gate']->pluck('challan_no')->unique()->toArray());
             $data['gate']->unit_name = $unit_data['hr_unit_name'] ?? null;
@@ -1247,6 +1260,7 @@ class ShadeShrinkageController extends Controller
 
     public function downloadExcel(Request $request)
     {
+
         $data['type'] = 'error';
         try {
             $rolls = explode(',', $request->rolls);
@@ -1441,6 +1455,16 @@ class ShadeShrinkageController extends Controller
             $receiverUnitId = $data['inspection_data'][0]->unit_id;
             
             $unit_data = unit_by_id()[$receiverUnitId] ?? null;
+
+            $data['gate']->shrinkage_sheet = implode(',', $data['gate']->pluck('shrinkage_sheet')->unique()->map(function ($x) {
+                if ($x == '0') {
+                    return 'All Cotton & Spandex';
+                }
+
+                if ($x == '1') {
+                    return 'Bi-stretch';
+                }
+            })->toArray());
             
             $data['gate']->packages = implode(',', $data['gate']->pluck('package')->unique()->toArray());
             $data['gate']->challan_no = implode(',', $data['gate']->pluck('challan_no')->unique()->toArray());

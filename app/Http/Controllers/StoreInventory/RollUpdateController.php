@@ -19,6 +19,7 @@ use App\Models\StoreInventory\GateInDetails;
 use Illuminate\Pagination\LengthAwarePaginator;
 use App\Models\StoreInventory\WarehouseInventory;
 use App\Exports\StoreInventory\WarehouseInventoryReportExport;
+use App\Exports\StoreInventory\ExportFabricInspectionCutMultiNew;
 
 class RollUpdateController extends Controller
 {
@@ -1461,6 +1462,7 @@ class RollUpdateController extends Controller
                 's.sup_name',
                 'b.b_name',
                 'g.package',
+                'st.stl_no',
                 'o.mr_style_stl_id as stl_id',
                 'g.challan_no',
                 'f.aw_clr_name',
@@ -1484,6 +1486,7 @@ class RollUpdateController extends Controller
             ->leftJoin('mr_supplier AS s', 'g.mr_supplier_id', 's.sup_id')
             ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
             ->leftJoin('mr_order_entry as o', 'o.order_id', 'f.order_id')
+            ->leftJoin('mr_style AS st', 'o.mr_style_stl_id', 'st.stl_id')
             // ->leftJoin('mr_style AS st', 'o.mr_style_stl_id', 'st.stl_id')
             // ->leftJoin('mr_style AS gst', 'gid.stl_id', 'gst.stl_id')
             ->leftJoin('mr_material_color AS clr', 'f.aw_clr_id', 'clr.clr_id')
@@ -1491,6 +1494,7 @@ class RollUpdateController extends Controller
             ->whereIn('f.roll_no', $request->rolls);
 
         $data['inspection_data'] = $query->get();
+        $unitId = $data['inspection_data']->pluck('unit_id')->unique()->first();
 
         $data['challan_nos'] = implode(', ', $data['inspection_data']->pluck('challan_no')->unique()->toArray());
         $data['packages'] = implode(' Rolls, ', $data['inspection_data']->pluck('package')->unique()->toArray());
@@ -1716,6 +1720,16 @@ class RollUpdateController extends Controller
         $data['gate'] = DB::table('mbm_store_inventory.gate_in')->whereIn('id', $gateIns)->get()->map(function($x) {
             return collect($x);
         });
+
+        $data['gate']->shrinkage_sheet = implode(',', $data['gate']->pluck('shrinkage_sheet')->unique()->map(function ($x) {
+            if ($x == '0') {
+                return 'All Cotton & Spandex';
+            }
+
+            if ($x == '1') {
+                return 'Bi-stretch';
+            }
+        })->toArray());
             
         $receiverUnitId = $data['inspection_data']->first()->unit_id;
         $unit_data = unit_by_id()[$receiverUnitId] ?? null;
@@ -1738,7 +1752,17 @@ class RollUpdateController extends Controller
         DB::enableQueryLog();
         $data['additional_info'] = DB::table('mbm_store_inventory.st_inspection_fabric_additional_info')->whereIn('gate_in_id', $gateIns)->whereIn('reference_clr_id', $clrIds)->whereIn('stl_id', $styles)->first();
         
-        // dd($orderIdList);
+        $artIds = null_clean_array($data['inspection_data']->pluck('art_id')->unique()->toArray());
+        $constructions = '';
+        $compositions = '';
+        if (count($artIds) > 0) {
+            $articles = DB::table("mr_article")->select('construction', 'composition')->whereIn('id', $artIds)->get();
+            $constructions = implode(', ', $articles->pluck('construction')->unique()->toArray());
+            $compositions = implode(', ', $articles->pluck('composition')->unique()->toArray());
+        }
+        
+        $data['gate']->composition = $compositions;
+        $data['gate']->construction = $constructions;
 
         $orderIdList = $data['inspection_data']->pluck('order_id')->unique()->values()->toArray();
         
@@ -1847,7 +1871,15 @@ class RollUpdateController extends Controller
 
         $path = Str::random(40);
 
-        Excel::store(new RollExcel($data), $path.'/'.$filename);
+        
+
+        if ($unitId == 1) {
+            Excel::store(new RollExcel($data), $path.'/'.$filename);
+        }
+
+        if ($unitId == 2) {
+            Excel::store(new ExportFabricInspectionCutMultiNew($data), $path.'/'.$filename);
+        }
 
         return response()->json(['message' => 'File Generated!', 'download' => url()->current() . '?download=' . $path.'/'.$filename]);
         // return Excel::download(new RollExcel($data), $filename);

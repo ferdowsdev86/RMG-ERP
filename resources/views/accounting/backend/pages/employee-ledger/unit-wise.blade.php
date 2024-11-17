@@ -38,7 +38,7 @@
             <td style="text-align:center;vertical-align: top;">{{ $sl++ }}</td>
             <td style="text-align:center;white-space:nowrap;vertical-align: top;">{{ $dt->date }}</td>
             <td style="text-align:left;vertical-align: top;">{{ $dt->payment_details }}</td>
-            <td style="text-align:left;vertical-align: top;">{{ $dt->notes }}</td>
+            <td style="text-align:left;vertical-align: top;">{{ $dt->notes }}, {{ $dt->journal_no }}</td>
             <td style="text-align:center;text-transform:capitalize;vertical-align: top;">{{ $dt->payment_type }}</td>
             <td style="text-align:right;vertical-align: top;">{{ $dt->debit }}</td>
             <td style="text-align:right;vertical-align: top;">{{ $dt->credit }}</td>

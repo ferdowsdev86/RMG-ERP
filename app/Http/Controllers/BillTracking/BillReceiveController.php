@@ -128,11 +128,16 @@ class BillReceiveController extends Controller
 
     public function list(Request $request)
     {
-        // dd($request->all());
+        // dd($request->bill_type_id == 1);
         $query = BillReceive::with(['subject','truck_no','supplier']);
         // ->where('bill_receive_type','<>',94);//94 = Sub Contract Expense (Sewing)
         $userId = auth()->user()->id;
-        if (!auth()->user()->hasRole('Super Admin') && !auth()->user()->canany(['Bill Approval Settlement','Bill Approval Finance Reviewer'])) {
+
+        if (($request->has('bill_type_id') && $request->bill_type_id == 1) && in_array(auth()->user()->id, BillReceive::$grp_user)) {
+            $query->where(function($q) use ($userId){
+                $q->whereIn('author_id', BillReceive::$grp_user)->orWhere('created_by', BillReceive::$grp_user);
+            });
+        } else if (!auth()->user()->hasRole('Super Admin') && !auth()->user()->canany(['Bill Approval Settlement','Bill Approval Finance Reviewer'])) {
             if(auth()->user()->canany(['Bill Draft']))
             {
                 $query->where(function($q) use ($userId){

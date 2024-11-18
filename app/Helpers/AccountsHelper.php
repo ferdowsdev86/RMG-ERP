@@ -1,21 +1,22 @@
 <?php
+use App\Models\Hr\Unit;
+use Illuminate\Support\Facades\DB;
+use App\Models\PmsModels\Accounts\Entry;
+use \App\Models\PmsModels\QuotationsItems;
 use \App\Models\PmsModels\Accounts\Company;
+use \App\Models\PmsModels\Accounts\EntryItem;
+use \App\Models\FixedAssets\AssetCostingEntry;
 use \App\Models\PmsModels\Accounts\CostCentre;
 use \App\Models\PmsModels\Accounts\AccountGroup;
-use \App\Models\PmsModels\Accounts\ChartOfAccount;
-use \App\Models\PmsModels\Accounts\EntryItem;
-use \App\Models\PmsModels\Accounts\AccountDefaultSettings;
-use \App\Models\PmsModels\Accounts\ChequeRegister;
-use \App\Models\PmsModels\Purchase\PurchaseOrderEntry;
 use \App\Models\PmsModels\Accounts\ExchangeRate;
-use \App\Models\PmsModels\Purchase\PurchaseOrderItem;
-use \App\Models\PmsModels\QuotationsItems;
-use \App\Models\FixedAssets\AssetCostingEntry;
-use App\Models\FixedAssets\FixedAssetBatchItemUser;
-use App\Models\Hr\Unit;
 use App\Models\PmsModels\Accounts\ChequeBookPage;
+use \App\Models\PmsModels\Accounts\ChartOfAccount;
+use \App\Models\PmsModels\Accounts\ChequeRegister;
+use App\Models\FixedAssets\FixedAssetBatchItemUser;
+use \App\Models\PmsModels\Purchase\PurchaseOrderItem;
+use \App\Models\PmsModels\Purchase\PurchaseOrderEntry;
+use \App\Models\PmsModels\Accounts\AccountDefaultSettings;
 use App\Models\PmsModels\Accounts\UnrealizedCurrencyEventSetting;
-use Illuminate\Support\Facades\DB;
 
 function get_cash_ledgers(){
     $groups = AccountGroup::whereIn('id', [221,222])->get();
@@ -126,6 +127,41 @@ function getUnitCostCentres($ledger = false, $unit_id = 0,$with_common='no'){
             $costCentres .= '</optgroup>';
         }
 
+    }
+
+    return $costCentres;
+}
+
+function getMDSirCostCentres($ledger = false, $unit_id = 0,$with_common='no'){
+    $units = Unit::has('cost_centers')
+    ->with([
+        'cost_centers' => function ($query) {
+            $query->whereIn('id', Entry::$md_sir_cost_centre);
+        }
+    ])
+    ->get();
+
+    $costCentres = ($unit_id > 0 ? '' : '<option selected value="" data-company-id="">Choose Cost Center</option>');
+    if(!$units->isEmpty()){
+        foreach($units as $key => $unit){
+            foreach($unit->cost_centers as $key => $costCentre){
+                if($with_common == 'no')
+                {
+                    if($costCentre->account_group_id)
+                    {
+                        $show = ($ledger ? (isset($costCentre->chartOfAccount->id) ? true : false) : true);
+                        if($show){
+                            $costCentres .= '<option value="'.$costCentre->id.'" data-account_group_id="'.$costCentre->account_group_id.'"  data-company-id="'.$costCentre->company_id.'">&nbsp;&nbsp;['.$costCentre->code.'] '.$costCentre->name.'</option>';
+                        }
+                    }
+                }else{
+                    $show = ($ledger ? (isset($costCentre->chartOfAccount->id) ? true : false) : true);
+                    if($show){
+                        $costCentres .= '<option value="'.$costCentre->id.'" data-account_group_id="'.$costCentre->account_group_id.'"  data-company-id="'.$costCentre->company_id.'">&nbsp;&nbsp;['.$costCentre->code.'] '.$costCentre->name.'</option>';
+                    }
+                }
+            }
+        }
     }
 
     return $costCentres;

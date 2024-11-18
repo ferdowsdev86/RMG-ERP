@@ -344,16 +344,17 @@ tr td{
     add();
     add();
     function add() {
+        let index = $(".cost_centre_id").length;
         $('.entries').append(
             `<tr>
-                <td>
+                <td id="cost_centre_${index}">
                     <select name="cost_centre_id[]" class="form-control cost_centre_id select2">{!! $costCentres !!}</select>
                 </td>
                 <td>
                     <select name="sub_cost_center_id[]" class="form-control sub_cost_center_id"></select>
                 </td>
                 <td>
-                    <select name="chart_of_account_id[]" class="form-control chart_of_account_id select2" onchange="Entries()">{!! $chartOfAccountsOptions !!}</select>
+                    <select name="chart_of_account_id[]" class="form-control chart_of_account_id select2" onchange="Entries()" data-target-cost-centre-index="${index}">{!! $chartOfAccountsOptions !!}</select>
                 </td>
                 <td>
                     <div class='vehicle-data d-none p-rel'>
@@ -392,7 +393,16 @@ tr td{
     function Entries() {
         $('.cost_centre_id, .chart_of_account_id').select2();
 
+        // const MD_SIR_COA = 925;
+        let index = null;
         $.each($('.entries').find('tr'), function(index, tr) {
+            if ($(this).find(".chart_of_account_id :selected").val() == {!! $mdSirCoa !!}) {
+                let index = $($(this).find(".chart_of_account_id :selected")).closest("tr").find(".chart_of_account_id").attr('data-target-cost-centre-index');
+
+                // console.log(index);
+                $("#cost_centre_" + index).html(`<select name="cost_centre_id[]" class="form-control cost_centre_id2 select2">{!! $mdSirCostCentres !!}</select>`)
+            }
+
             $(this).find('.closing-balance').html($(this).find('.chart_of_account_id :selected').attr('data-closing-balance'));
         });
 

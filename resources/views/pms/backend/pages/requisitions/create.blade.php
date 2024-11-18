@@ -191,16 +191,13 @@
                                                     </div>
                                                 </td>
                                                 <td class="product-td">
-                                                    <div class="input-group input-group-md mb-3 d-">
-                                                        <select name="product_id[]" id="product_1"
-                                                                class="form-control product requisition-products" onchange="getUOM(); getProdCategory(this)" required>
-                                                                <option value="{{ null }}" data-uom="">{{ __('Select
-                                                            Product') }}</option>
-                                                        </select>
-                                                        <!-- getUOM(); getProdCategory(this) -->
+                                                        <div class="input-group input-group-md mb-3 d-">
+                                                            <select name="product_id[]" id="product_x_1" class="form-control bulk-product-no no-select" style required="required" data-key='0'>
+                                                                <option value="" disabled selected>Select Product</option>
+                                                            </select>
                                                     </div>
                                                 </td>
-                                                <td class="product-uom text-center">
+                                                <td class="product-uom text-center" id="uom_1">
 
                                                 </td>
                                                 <td>
@@ -351,15 +348,15 @@
                                             <tr>
                                                 <td>
 
-                                                        <select  name="form_data[1][material_id]" id="form_data_1_material_id"
-                                                            style="width: 100%" class="form-control select2 material_id" onchange="setUOM(1)">
-                                                            <option value="">Select Please</option>
-                                                            @if (!$merch_products->isEmpty())
-                                                                @foreach ($merch_products as $material)
-                                                                    <option value="{{$material->id}}" data-uom="{{$material->uom}}">{{$material->item_name}}</option>
-                                                                @endforeach
-                                                            @endif
-                                                        </select>
+                                                    <select  name="form_data[1][material_id]" id="form_data_1_material_id"
+                                                        style="width: 100%" class="form-control select2 material_id" onchange="setUOM(1)">
+                                                        <option value="">Select Please</option>
+                                                        @if (!$merch_products->isEmpty())
+                                                            @foreach ($merch_products as $material)
+                                                                <option value="{{$material->id}}" data-uom="{{$material->uom}}">{{$material->item_name}}</option>
+                                                            @endforeach
+                                                        @endif
+                                                    </select>
                                                 </td>
                                                 <td class="product-td">
 
@@ -451,6 +448,10 @@
 <script type="text/javascript">
 
     "use strict";
+
+
+    var incrementNumber = 1;
+
     var selectedProductIds = [];
     var initial = 'manual';
     var p_id = '';
@@ -596,6 +597,52 @@
 
         getSubCategories();
 
+
+        $('select#product_x_1').select2({
+            placeholder: 'Select a Product',
+            ajax: {
+                url: `/pms/requisition/requisition/load-category-wise-product/0`,
+                dataType: 'html',
+                delay: 250,
+                data: function (params) {
+                    // console.log(params)
+                    return { 
+                        keyword: params.term
+                    }; 
+                },
+                processResults: function (data) { 
+                    let parser = new DOMParser();
+                    let htmlDoc = parser.parseFromString(data, 'text/html');
+                    let options = htmlDoc.querySelectorAll('option');
+
+                    // Map the options to Select2 format
+                    let results = Array.from(options).map(option => ({
+                        id: option.value,
+                        text: option.textContent,
+                        uom: option.getAttribute('data-uom'),
+                        subCategoryId: option.getAttribute('data-sub-category-id'),
+                        categoryId: option.getAttribute('data-category-id'),
+                    }));
+
+                    return {
+                        results: results
+                    };
+                },
+                cache: true
+            }
+        });
+
+        $('#product_x_1', $('.field_wrapper')).on('select2:select', function (e) {
+            let selectedData = e.params.data; // Access selected item data
+
+            $("#category_id").val(selectedData.categoryId).change();
+            $("#uom_" + x).text(selectedData.uom);
+            $("#sub_category_id_"+x).val(selectedData.subCategoryId).change();
+
+            console.log('select2:select triggered. Selected item:', selectedData);
+        });
+
+
         $(addButton).click(function () {
 
             x++;
@@ -612,13 +659,13 @@
                 '                                            <td class="product-td">\n' +
                 '\n' +
                 '                                                <div class="input-group input-group-md mb-3 d-">\n' +
-                '                                                    <select name="product_id[]" onchange="getUOM()" id="product_' + x + '" class="form-control select2 product requisition-products" required>\n' +
+                '                                                    <select name="product_id[]" onchange="getUOM()" id="product_x_' + x + '" class="form-control bulk-product-no no-select" required>\n' +
                 '                                                        <option value="{{ null }}">{{ __("Select Product") }}</option>\n' +
                 '                                                    </select>\n' +
                 '                                                </div>\n' +
                 '\n' +
                 '                                            </td>\n' +
-                '<td class="product-uom text-center"></td>' +
+                '<td class="product-uom text-center" id="uom_'+x+'"></td>' +
                 '                                            <td>\n' +
                 '                                                <div class="input-group input-group-md mb-3 d-">\n' +
                 '                                                    <input type="number" name="qty[]" min="0" id="qty_' + x + '" class="form-control requisition-qty" aria-label="Large" aria-describedby="inputGroup-sizing-sm" required>\n' +
@@ -636,7 +683,50 @@
 
             $(wrapper).append(fieldHTML);
             $('#sub_category_id_' + x, wrapper).select2();
-            $('#product_' + x, wrapper).select2();
+
+            $('#product_x_' + x, wrapper).select2({
+                placeholder: 'Select a Product',
+                ajax: {
+                    url: `/pms/requisition/requisition/load-category-wise-product/0?parent_id=${$('#category_id').val()}&selected=${($('#product_x_' + x - 1).val())}`,
+                    dataType: 'html',
+                    delay: 250,
+                    data: function (params) {
+                        // console.log(params)
+                        return { 
+                            keyword: params.term
+                        }; 
+                    },
+                    processResults: function (data) { 
+                        let parser = new DOMParser();
+                        let htmlDoc = parser.parseFromString(data, 'text/html');
+                        let options = htmlDoc.querySelectorAll('option');
+
+                        // Map the options to Select2 format
+                        let results = Array.from(options).map(option => ({
+                            id: option.value,
+                            text: option.textContent,
+                            uom: option.getAttribute('data-uom'),
+                            subCategoryId: option.getAttribute('data-sub-category-id'),
+                            categoryId: option.getAttribute('data-category-id'),
+                        }));
+
+                        return {
+                            results: results
+                        };
+                    },
+                    cache: true
+                }
+            });
+
+            $('#product_x_' + x, wrapper).on('select2:select', function (e) {
+                let selectedData = e.params.data; // Access selected item data
+                console.log(selectedData.categoryId)
+                $("#category_id").val(selectedData.categoryId).change();
+                $('#uom_' + x).text(selectedData.uom);
+                $("#sub_category_id_"+x).val(selectedData.subCategoryId).change();
+                console.log('select2:select triggered. Selected item:', selectedData);
+            });
+            // $('#product_x_' + x, wrapper).select2();
             generateSubCategories($('#sub_category_id_' + x, wrapper))
 
         });
@@ -969,6 +1059,37 @@
         calculateTotal();
 
     }
+
+    // var subcategory_id = $('#sub_category_id_' + incrementNumber).val();
+    // if (subcategory_id.length === 0) {
+    //     subcategory_id = 0;
+    // }
+
+    // $('select.purchase-items').select2({
+    //     placeholder: 'Select a Product1',
+    //     ajax: {
+    //         url: `requisition/load-category-wise-product/${subcategory_id}?parent_id=${$('#category_id').val()}&selected=(${($('#product_' + incrementNumber).val())})&products_id=${selectedProductIds}`,
+    //         dataType: 'json',
+    //         delay: 250,
+    //         data: function (params) {
+    //             return { 
+    //                 keyword: params.term
+    //             }; 
+    //         },
+    //         processResults: function (data) { 
+    //             console.log(data)
+    //             // return {
+    //             //     results:  $.map(data, function (item) {
+    //             //         return {
+    //             //             text: item.stl_no+' - '+item.se_name+'-'+item.stl_year,
+    //             //             id: item.stl_id
+    //             //         }
+    //             //     }) 
+    //             // };
+    //         },
+    //         cache: true
+    //     }
+    // });
 
 </script>
 @endsection

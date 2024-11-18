@@ -518,17 +518,24 @@ class RequisitionController extends Controller
     }
 
     public function loadCategoryWiseProducts($categoryId,Request $request){
-        // return Cache::remember('purchase_item'.auth()->user()->employee->as_department_id, 3600 * 72, function () use($categoryId, $request) {
+        // dd(auth()->user()->employee->as_department_id);
+        
+        if ($request->has('keyword')) {
+
+            $search = $request->keyword;
+
             $response='';
 
             $categoryIds = CategoryDepartment::when(isset(auth()->user()->employee->as_department_id), function($query){
                 return $query->where('hr_department_id', auth()->user()->employee->as_department_id);
             })->pluck('category_id')->toArray();
 
+            // dd($categoryIds);
 
-            $categoryProducts=Product::with([
+            $categoryProducts = Product::with([
                 'productUnit', 'category.category', 'attributes.attributeOption.attribute'
             ])
+            ->where("name", "LIKE", "%{$search}%")
             ->where('status', 'approved')
             ->when(!empty($categoryId), function($query) use($categoryId){
                 return $query->where(function($query) use($categoryId){
@@ -552,7 +559,7 @@ class RequisitionController extends Controller
                 $categoryProducts = $categoryProducts->whereNotIn('id', $existedProducts);
             }
 
-            $categoryProducts=$categoryProducts->get();
+            $categoryProducts=$categoryProducts->limit(10)->get();
 
             $response .= '<select name="product_id[]" id="product_1" class="form-control select2 product" onchange="getUOM()" required>';
             $response .= '<option value="" data-uom="">Select Product</option>';
@@ -566,8 +573,7 @@ class RequisitionController extends Controller
             $response .= "</select>";
 
             return $response;
-        // });
-        
+        };   
     }
 
     public function loadCategoryWiseSubcategory($categoryId){
@@ -804,8 +810,7 @@ class RequisitionController extends Controller
             }else{
                 return $requisition;
             }
-        }
-        catch (\Throwable $th){
+        } catch (\Throwable $th){
             DB::rollback();
             return $this->backWithError($th->getMessage());
         }

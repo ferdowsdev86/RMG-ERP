@@ -51,6 +51,12 @@
                                 <label for="cheque_type">Cheque Type</label>
                             </div>
                         </div>
+                        <div class="col-md-1">
+                            <div class="form-group has-float-label">
+                                <input type="text" id="narration" v-model="options.filter.narration" class="form-control">
+                                <label for="narration">Narration</label>
+                            </div>
+                        </div>
                     </div>
                     <div class="row mt-3">
                         <div class="col-sm-12 col-md-6">
@@ -197,7 +203,12 @@
                                                             </template>
                                                         </template>
                                                         <template v-else>
-                                                            {{ row[column.key] }}
+                                                            <template v-if="column.hasTooltip != undefined && column.hasTooltip == true">
+                                                                <span data-bs-toggle="tooltip" data-bs-placement="bottom" :data-bs-original-title="row[column.key]" :title="row[column.key]">{{ row[column.key] }}</span>
+                                                            </template>
+                                                            <template v-else>
+                                                                {{ row[column.key] }}
+                                                            </template>
                                                         </template>
                                                     </template>
                                                     <template v-else-if="column.type === 'link'">
@@ -649,6 +660,15 @@ export default {
                         textAlign:'center'
                     },
                     {
+                        title: "Narration",
+                        type: "text",
+                        key: "narration",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'left',
+                        hasTooltip: true
+                    },
+                    {
                         title: "Prepared By",
                         type: "text",
                         key: "prepared_by",
@@ -687,7 +707,8 @@ export default {
                     from_date:'',
                     to_date:'',
                     type:'',
-                    cheque_no:''
+                    cheque_no:'',
+                    narration:''
                 },
             },
             chequeTypes:[{key:'Cash',value:'cash'},{key:'A/C Payee',value:'cheque'}],
@@ -739,6 +760,9 @@ export default {
             this.getListData();
         },
         "options.filter.cheque_no": function () {
+            this.getListData();
+        },
+        "options.filter.narration": function () {
             this.getListData();
         },
         "options.filter.to_date": function () {
@@ -1478,6 +1502,15 @@ table#app-table tr th {
     top: 0;
     z-index: 10;
     background: #089bab;
+}
+table#app-table tr th:nth-child(12), table#app-table tr td:nth-child(12) {
+    max-width: 200px !important;
+}
+table#app-table tr td:nth-child(12) {
+    /* display: -webkit-box; */
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;  
+    overflow: hidden;
 }
 .custom-label-warning {
     background: orange !important;

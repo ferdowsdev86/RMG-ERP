@@ -86,6 +86,9 @@ class ChequeRegisterController extends Controller
                 $u->where('page_number','LIKE',"%".$request->cheque_no."%");
             });
         })
+        ->when(isset($request->narration) && !empty($request->narration),function($q) use ($request){
+            $q->where('narration','LIKE',"%".$request->narration."%");
+        })
         ->when(count($bank_id) > 0,function($q) use ($bank_id){
             $q->whereIn('bank_account_id',$bank_id);
         })

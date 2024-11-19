@@ -48,7 +48,7 @@ class ChequeRegisterController extends Controller
         $data['banks'] = DB::table('pms.bank_accounts as b')
         ->leftJoin('hr_unit as u','b.unit_id','u.hr_unit_id')
         ->selectRaw("b.*,u.hr_unit_name,u.hr_unit_short_name,CONCAT(CONCAT(CONCAT(b.bank_name,' (',b.number),') [', u.hr_unit_short_name),']') as bank")
-        ->where('b.type',1)
+        // ->where('b.type',1)
         ->get();
         $data['units'] = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->where('hr_unit_id','<>',5)->get();
         $data['cheque_approve'] = auth()->user()->canany(['Cheque Approve']) || auth()->user()->hasRole('Super Admin') ? true : false;

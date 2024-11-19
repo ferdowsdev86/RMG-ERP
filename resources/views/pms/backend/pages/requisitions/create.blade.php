@@ -64,10 +64,12 @@
                                         <select name="type" id="type"
                                             style="width: 100%" class="form-control"
                                             onchange="setTypeData(this.value)">
-                                            <option value="0" selected>Product</option>
-                                            <option value="1">Service</option>
+                                            @foreach ($reqTypes as $value => $type)
+                                            <option value="{{$value}}">{{ $type }}</option>
+                                            @endforeach
+                                            {{-- <option value="1">Service</option>
                                             <option value="2">Commercial Service</option>
-                                            <option value="3">Raw Materials</option>
+                                            <option value="3">Raw Materials</option> --}}
                                         </select>
                                     </div>
                                 </div>

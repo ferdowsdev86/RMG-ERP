@@ -490,9 +490,10 @@ class RequisitionController extends Controller
             ->whereNotIn('ibct.id',[62,64])//62=Duty Amount,64=Terminal handling Except This Import External Charges
             ->get();
 
+            $reqTypes = Requisition::$types;
 
             return view('pms.backend.pages.requisitions.create', compact('title', 'requisition', 'prefix', 'categories', 'fixedAssetCategories', 'cwipCategories',
-             'unitId', 'task','commercial_services','userList','merch_products','units'));
+             'unitId', 'task','commercial_services','userList','merch_products','units', 'reqTypes'));
         }catch (Throwable $th){
             return $this->backWithError($th->getMessage());
         }
@@ -943,7 +944,6 @@ class RequisitionController extends Controller
                     return $query->whereIn('id', $requisition->items->pluck('product_id')->toArray());
                 })->first();
                 $category_id = (isset($category->id) ? $category->id : 0);
-
 
                 $projects = [];
                 $tasks = ProjectTask::with([

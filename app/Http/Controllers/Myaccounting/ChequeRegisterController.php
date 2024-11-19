@@ -71,9 +71,18 @@ class ChequeRegisterController extends Controller
         })
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
-                $o->where('cheque_registers.name', 'like', "%{$request->search}%")
-                ->orWhere('cheque_registers.bank_name', 'like', "%{$request->search}%")
-                ->orWhere('cheque_registers.number', 'like', "%{$request->search}%");
+                $o->where('cheque_registers.narration', 'like', "%{$request->search}%")
+                ->orWhere('cheque_registers.beneficiary', 'like', "%{$request->search}%")
+                ->orWhereHas('cheque_book_page', function ($query) use ($request) {
+                    $query->where('page_number', 'like', "%{$request->search}%");
+                })
+                ->orWhereHas('bankAccount', function ($query) use ($request) {
+                    $query->where('name', 'like', "%{$request->search}%")
+                    ->orWhere('number', 'like', "%{$request->search}%")
+                    ->orwhere('bank_name', 'like', "%{$request->search}%");
+                });
+                // ->orWhere('cheque_registers.bank_name', 'like', "%{$request->search}%")
+                // ->orWhere('cheque_registers.number', 'like', "%{$request->search}%");
             });
         })
         ->when(count($unit_id) > 0,function($q) use ($unit_id){

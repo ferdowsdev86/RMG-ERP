@@ -543,6 +543,9 @@ class RequisitionController extends Controller
                     return $query->where('category_id', $categoryId);
                 });
             })
+            ->when($request->has('selected'), function ($query) {
+                $query->whereNotIn('id', explode(',', request()->get('selected')));
+            })
             ->where('is_final_asset', 0)
             ->whereIn('category_id', $categoryIds);
             if(isset($request->parent_id) && $request->parent_id != 'null'){

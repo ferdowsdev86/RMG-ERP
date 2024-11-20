@@ -26,7 +26,39 @@ class Product extends Model
 {
     protected $table = 'pms.products';
     use SoftDeletes;
-    protected $guarded = [];
+    protected $fillable = [
+        'parent_id',
+
+        'category_id',
+        'brand_id',
+        'product_unit_id',
+
+        'sku',
+        'name',
+        'unit_price',
+        'tax',
+
+        'depreciation_method_id',
+        'base_rate',
+        'rate_multiplier',
+        'depreciation_rate',
+        'is_yearly',
+        'years',
+        'is_onetime',
+        'is_service',
+        'depreciation_start_date',
+        'inventory_account_id',
+        'cwip_asset_account_id',
+        'cogs_account_id',
+        'inventory_adjustments_account_id',
+        'sales_account_id',
+        'depreciation_cost_account_id',
+        'depreciation_disposal_account_id',
+        'supplier_check',
+        'status',
+        'created_by',
+        'updated_by','asset_account_id', 'asset_acc_dep_account_id', 'asset_dep_exp_account_id', 'expense_account_id'
+    ];
 
     protected $date = [
         'created_at', 'updated_at', 'deleted_at'

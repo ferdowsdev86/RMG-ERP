@@ -216,26 +216,75 @@
                                     </div>
                                 </div>
                                 <div class="col-md-12 mt-3">
-                                <div class="row pr-3">
-                                    <div class="col-md-6">
-                                        <label for="inventory_account_id"><strong>Inventory Accounts</strong></label>
-                                        <div class="input-group input-group-md mb-3 d-">
-                                            <select name="inventory_account_id" id="inventory_account_id" class="form-control select-me rounded" data-selected="{{ $product->inventory_account_id }}">
-                                                <option value="">Select Please</option>
-                                                {!! $chartOfAccountsOptions !!}
-                                            </select>
+                                    <div class="row pr-3">
+                                        <div class="col-md-4">
+                                            <label for="inventory_account_id"><strong>Inventory Accounts</strong></label>
+                                            <div class="input-group input-group-md mb-3 d-">
+                                                <select name="inventory_account_id" id="inventory_account_id" class="form-control select-me rounded" data-selected="{{ $product->inventory_account_id }}">
+                                                    <option value="">Select Please</option>
+                                                    {!! $chartOfAccountsOptions !!}
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="cwip_asset_account_id"><strong>CWIP Account</strong></label>
+                                            <div class="input-group input-group-md mb-3 d-">
+                                                <select name="cwip_asset_account_id" id="cwip_asset_account_id" class="form-control select-me rounded" data-selected="{{ $product->cwip_asset_account_id }}">
+                                                    <option value="">Select Please</option>
+                                                    {!! $chartOfAccountsOptions !!}
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="expense_account_id"><strong>{{ __('Expense Account') }}:</strong></label>
+                                            <div class="input-group input-group-md mb-3 d-">
+                                                <select name="expense_account_id" id="expense_account_id" class="form-control select-me rounded" data-selected="{{ $product->expense_account_id }}">
+                                                    <option value="">Select Please</option>
+                                                    {!! $chartOfAccountsOptions !!}
+                                                </select>
+                                            </div>
                                         </div>
                                     </div>
-                                    <div class="col-md-6">
-                                        <label for="cwip_asset_account_id"><strong>CWIP to Asset Account</strong></label>
-                                        <div class="input-group input-group-md mb-3 d-">
-                                            <select name="cwip_asset_account_id" id="cwip_asset_account_id" class="form-control select-me rounded" data-selected="{{ $product->cwip_asset_account_id }}">
-                                                <option value="">Select Please</option>
-                                                {!! $chartOfAccountsOptions !!}
-                                            </select>
+                                    <div class="row my-3">
+                                        <div class="col-md-12">
+                                            <div class="card">
+                                                <div class="card-body bordered">
+                                                    <h5 class="floating-title">Asset Information</h5>
+                                                    <div class="row">
+                                                        <div class="col-md-4">
+                                                            <label for="asset_account_id"><strong>{{ __('Asset Account') }}:</strong></label>
+                                                            <div class="input-group input-group-md mb-3 d-">
+                                                                <select name="asset_account_id" id="asset_account_id" class="form-control select-me rounded" data-selected="{{ $product->asset_account_id }}">
+                                                                    <option value="">Select Please</option>
+                                                                    {!! $chartOfAccountsOptions !!}
+                                                                </select>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="col-md-4">
+                                                            <label for="asset_acc_dep_account_id"><strong>{{ __('Asset Accumulated Account') }}:</strong></label>
+                                                            <div class="input-group input-group-md mb-3 d-">
+                                                                <select name="asset_acc_dep_account_id" id="asset_acc_dep_account_id" class="form-control select-me rounded" data-selected="{{ $product->asset_acc_dep_account_id }}">
+                                                                    <option value="">Select Please</option>
+                                                                    {!! $chartOfAccountsOptions !!}
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <label for="asset_dep_exp_account_id"><strong>{{ __('Asset Depreciation Expense Account') }}:</strong></label>
+                                                            <div class="input-group input-group-md mb-3 d-">
+                                                                <select name="asset_dep_exp_account_id" id="asset_dep_exp_account_id" class="form-control select-me rounded" data-selected="{{ $product->asset_dep_exp_account_id }}">
+                                                                    <option value="">Select Please</option>
+                                                                    {!! $chartOfAccountsOptions !!}
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
+
                                     </div>
-                                </div>
                                 </div>
                                {{--  <div class="col-md-12 mt-3">
                                     <div class="row pr-3">

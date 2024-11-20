@@ -2,24 +2,34 @@
 
 namespace App\Http\Controllers\Pms;
 
-use App\Http\Controllers\Controller;
-use App\Models\PmsModels\Brand;
-use App\Models\PmsModels\Category;
-use App\Models\PmsModels\CategoryAttribute;
-use App\Models\PmsModels\InventoryModels\InventorySummary;
-use App\Models\PmsModels\Product;
-use App\Models\PmsModels\Suppliers;
-use App\Models\PmsModels\ProductUnit;
-use App\Models\PmsModels\Attribute;
-use App\Models\PmsModels\ProductAttribute;
-use App\Models\FixedAssets\DepreciationMethod;
+use App\Exports\Accounting\ChartOfAccounts;
+use DB, DataTables;
 use Illuminate\Http\Request;
 use App\Imports\ProductImport;
+use App\Models\PmsModels\Brand;
+use App\Models\PmsModels\CcAgCoa;
+use App\Models\PmsModels\Product;
+use App\Models\PmsModels\Category;
+use App\Models\PmsModels\Attribute;
+use App\Models\PmsModels\Suppliers;
+use App\Http\Controllers\Controller;
 use Maatwebsite\Excel\Facades\Excel;
-use DB, DataTables;
+use App\Models\PmsModels\ProductUnit;
+use App\Models\PmsModels\ProductAttribute;
+use App\Models\PmsModels\CategoryAttribute;
+use App\Models\PmsModels\Accounts\CostCentre;
+use App\Models\FixedAssets\DepreciationMethod;
+use App\Models\PmsModels\Accounts\ChartOfAccount;
+use App\Models\PmsModels\InventoryModels\InventorySummary;
 
 class ProductController extends Controller
 {
+
+    public function __construct()
+    {
+        ini_set('zlib.output_compression', 1);
+        ini_set('max_execution_time', 10000);
+    }
 
     public function headerColumns($value='')
     {
@@ -40,6 +50,12 @@ class ProductController extends Controller
             ['service', 'service', 'text-center'],
             ['supplier_check', 'supplier_check', 'text-center'],
             ['status', 'status', 'text-center'],
+            // ['Inventory Head', 'status', 'text-center'],
+            // ['CWIP Head', 'status', 'text-center'],
+            // ['Expense head', 'status', 'text-center'],
+            // ['Asset Head', 'status', 'text-center'],
+            // ['Accumulated Depreciation Head', 'status', 'text-center'],
+            // ['Depreciation Expense Head', 'status', 'text-center'],
             ['actions', 'actions', 'text-center']
         );
 
@@ -49,13 +65,13 @@ class ProductController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * inventory_account_id, cwip_asset_account_id, asset_account_id, asset_acc_dep_account_id, asset_dep_exp_account_id, expense_account_id
      */
     public function index()
     {
         try {
 
-            $title = (request()->has('fixed-assets') ? 'Fixed Assets' : (request()->has('cwip') ? 'CWIP' : 'Products'));
+            $title = (request()->has('fixed-assets') ? 'Fixed Assets' : (request()->has('cwip') ? 'cwip_asset_account_id' : 'Products'));
             $products = Product::with([
                 'productUnit', 'category.category', 'attributes.attributeOption.attribute', 'creator', 'mainAsset.attributes.attributeOption.attribute', 'subAssets.attributes.attributeOption.attribute', 'requisitionItem'
             ])
@@ -75,7 +91,7 @@ class ProductController extends Controller
                 return Datatables::of($products)
                     ->addIndexColumn()
                     ->addColumn('product_type', function ($product){
-                        return $product->category->is_fixed_asset == 1 ? 'Fixed Asset' : ($product->category->is_cwip == 1 ? 'CWIP' : 'Products');
+                        return $product->category->is_fixed_asset == 1 ? 'Fixed Asset' : ($product->category->is_cwip == 1 ? 'cwip_asset_account_id' : 'Products');
                     })
                     ->addColumn('category', function($product){
                         return isset($product->category->category->name) ? $product->category->category->name : '';
@@ -258,7 +274,6 @@ class ProductController extends Controller
                     ->make(true);
             }
 
-
             return view('pms.backend.pages.products.index', [
                 'title' =>$title,
                 'headerColumns' => $this->headerColumns()
@@ -344,9 +359,9 @@ class ProductController extends Controller
             unset($inputs['supplier']);
             unset($inputs['buffer_inventory']);
             unset($inputs['sku']);
-            unset($inputs["inventory_account_id"]);
+            // unset($inputs["inventory_account_id"]);
             unset($inputs["cogs_account_id"]);
-            unset($inputs["cwip_asset_account_id"]);
+            // unset($inputs["cwip_asset_account_id"]);
             unset($inputs["depreciation_method_id"]);
             unset($inputs["depreciation_cost_account_id"]);
             unset($inputs["inventory_adjustments_account_id"]);
@@ -594,7 +609,7 @@ class ProductController extends Controller
                     ]);
                 }
             }
-            
+
 
             $suppliers = $request->supplier;
             $bufferInventory = $request->buffer_inventory;

@@ -145,7 +145,7 @@
             <div class="modal-dialog modal-xl" role="document">
                 <div class="modal-content">
                     <div class="modal-header bg-aliceblue">
-                        <h4 class="modal-title font-weight-bold">Sub Contract List</h4>
+                        <h4 class="modal-title font-weight-bold">Sub Contract Invoice Details</h4>
                         <button @click="dataModal = false" type="button" class="close" data-dismiss="modal" aria-label="Close">
                             <span aria-hidden="true">&times;</span>
                         </button>
@@ -191,27 +191,37 @@
                                         <thead>
                                             <tr class="text-center bg-aliceblue">
                                                 <th>Sl</th>
-                                                <th>Contract No</th>
-                                                <th>Contract Date</th>
-                                                <th>Expiry Date</th>
-                                                <th>Qty</th>
-                                                <th>Value</th>
+                                                <th>Order Code</th>
+                                                <th>Billed Qty</th>
+                                                <th>Order CM</th>
+                                                <th>Billed Value</th>
+                                                <th>Received Qty</th>
+                                                <th>Received Value</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             <tr v-for="(dt, k) in modalData" :key="k">
                                                 <td class="text-center">{{  k+1 }}</td>
-                                                <td class="text-center">{{ dt.contract_no }}</td>
-                                                <td class="text-center">{{ dt.contract_date }}</td>
-                                                <td class="text-center">{{ dt.expiry_date }}</td>
-                                                <td class="text-center">{{ dt.total_qty }}</td>
-                                                <td class="text-right">{{ dt.total_value }}</td>
+                                                <td class="text-center">{{ dt.sc_order.order.order_code }}</td>
+                                                <td class="text-center">{{ dt.qty }}</td>
+                                                <td class="text-center">{{ dt.sc_order.order_cm }}</td>
+                                                <td class="text-center">{{ dt.sc_order.order_cm * dt.qty }}</td>
+                                                <td class="text-center" width="125">
+                                                    <input type="text" class="form-control text-center" style="width:100px;" v-model="dt.received_qty" @input="rowCalculate(dt)" />
+                                                </td>
+                                                <td class="text-right">{{ total_rcvd_value }}</td>
                                             </tr>
                                         </tbody>
                                     </table>
                                 </div>
                             </template>
                         </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                          @click="dataModal = false"><i class="las la-times"></i> Close</button>
+                        <button type="button" class="btn btn-sm btn-primary" :disabled="billBtnDisable" @click="saveData()"><i
+                            v-if="billBtnLoader" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-save"></i>Submit</button>
                     </div>
                 </div>
             </div>
@@ -232,6 +242,8 @@ export default {
     data() {
         return {
             loader:false,
+            billBtnLoader:false,
+            billBtnDisable:false,
             btnLoader:false,
             btnDisable:false,
             dialog: false,
@@ -255,9 +267,10 @@ export default {
                 approval_id: '',
                 comments: ''
             },
+            total_rcvd_value: 0,
             billData:{},
             viewData:{},
-            receiveData:{},
+            receiveData:[],
             errors:{},
             selectedData:[],
             selectAll:false,
@@ -316,6 +329,22 @@ export default {
                         key: "bill_of_date",
                         isVisible: true,
                         orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Bill Qty",
+                        type: "text",
+                        key: "qty",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Received Qty",
+                        type: "text",
+                        key: "received_qty",
+                        isVisible: true,
+                        orderable: false,
                         textAlign:'center'
                     },
                     {
@@ -402,8 +431,33 @@ export default {
     },
 
     methods: {
+        async saveData(){
+            this.billBtnLoader = true;
+            this.billBtnDisable = true;
+            console.log(this.modalData);
+            await axios.post('/merch/sub-contract-received', this.modalData)
+            .then((res) => {
+                console.log(res);
+                this.billBtnLoader = false;
+                this.billBtnDisable = false;
+                $.notify(res.data.message,res.data.status);
+                if(res.data.status === 'success'){
+                    this.$parent.getListData();
+                    this.dataModal = false;
+                }
+            })
+            .catch(err=>{
+                console.log(err);
+            });
+        },
+        rowCalculate(data){
+            console.log(data);
+            data.received_value = (parseInt(data.received_qty||0) * data.sc_order.order_cm).toFixed(2);
+            //this.item.total_rcvd_qty = this.item.order_list.reduce((total,order) => parseFloat(total) + parseFloat(order.received_qty||0),0);
+            //this.total_rcvd_value = this.modalData.reduce((total,order) => parseFloat(total) + parseFloat(order.received_value||0),0);
+        },
         async invoice_show_modal(row){
-            console.log(row);
+            //console.log(row);
             this.modalLoader = true;
             this.modalData = [];
             this.dataModal = true;
@@ -413,7 +467,7 @@ export default {
             await axios
             .get('/merch/sub-contract/get-invoice-wise-contract-list/'+row.invoice_no)
             .then((res) => {
-                console.log(res);
+                //console.log(res);
                 this.modalLoader = false;
                 this.modalData = res.data;
                 console.log(this.modalData);
@@ -560,26 +614,6 @@ export default {
   border-bottom: 1px solid #dee2e6;
   border-top-left-radius: calc(0.3rem - 1px);
   border-top-right-radius: calc(0.3rem - 1px);
-}
-.modal-footer {
-  position: fixed;
-  bottom: 0;
-  right: 0;
-  width:100%;
-  background-color: inherit;
-  z-index: 1055;
-  background: #fff;
-}
-.modal-footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  padding: 0.75rem;
-  border-top: 1px solid #dee2e6;
-  border-bottom-right-radius: calc(0.3rem - 1px);
-  border-bottom-left-radius: calc(0.3rem - 1px);
-  z-index: 99999;
 }
 #amendment_section td{
     vertical-align: middle !important;
@@ -879,41 +913,6 @@ table#app-table tr th {
     padding: 2px 5px;
     color: #2d3a9f;
     border-radius: 5px;
-}
-
-#right_modal_item .modal-header {
-    position: sticky;
-    top: 0;
-    background-color: inherit;
-    z-index: 1055;
-}
-#right_modal_item .modal-header {
-    display: flex;
-    align-items: flex-start;
-    padding: 1rem 1rem;
-    border-bottom: 1px solid #dee2e6;
-    border-top-left-radius: calc(0.3rem - 1px);
-    border-top-right-radius: calc(0.3rem - 1px);
-}
-#right_modal_item .modal-footer {
-    position: fixed;
-    bottom: 0;
-    right: 0;
-    width: 100%;
-    background-color: inherit;
-    z-index: 1055;
-    background: #fff;
-    z-index: 99999;
-}
-#right_modal_item .modal-footer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    padding: 0.75rem;
-    border-top: 1px solid #dee2e6;
-    border-bottom-right-radius: calc(0.3rem - 1px);
-    border-bottom-left-radius: calc(0.3rem - 1px);
 }
 #app-table th,#app-table td{white-space: nowrap !important;}
 

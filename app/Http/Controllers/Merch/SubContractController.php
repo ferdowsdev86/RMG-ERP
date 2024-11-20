@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Cache;
 use App\Models\Inventory\MrOrderEntry;
 use App\Models\Merch\MrCommonApproval;
 use App\Models\Merch\SubContractOrder;
+use App\Models\Merch\SubContractSupplier;
+use App\Models\Merch\SubContractInvoice;
 use App\Models\BillTracking\BillReceive;
 use App\Models\PmsModels\Accounts\CostCentre;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
@@ -36,19 +38,46 @@ class SubContractController extends Controller
         return view('merch.sub-contract.invoices', compact('data'));
     }
 
+    public function getInvoiceInfo($inv_no){
+        $qry =  SubContractInvoice::with([
+            'sc_order', 
+            'sc_order.order', 
+            'sc_order.sub_contract',
+            'sc_order.sub_contract.unit', 
+            'sc_order.sub_contract.supplier'
+        ])->where('invoice_no', $inv_no)->get();
+        return $qry;
+    }
+
     public function getContractList($inv_no){
-        $qry = SubContract::where('invoice_no', $inv_no)->get();
+        $qry =  SubContractInvoice::with(['sc_order', 'sc_order.order'])->where('invoice_no', $inv_no)->get();
         return $qry;
     }
 
     public function getInvoices(Request $request){
+        // $qry = DB::table('sub_contract_invoices as sci')
+        // ->join('mbm_bt.bill_receive as br')
+        // ->join('sub_contract_orders as sco', 'sco.id', 'sci.sc_order_id')
+        // ->select(
+        //     DB::raw('sum(qty) as qty'),
+        //     DB::raw('sum(qty) as qty')
+        // )
+        // ->orderBy('sci.invoice_date', 'desc')
+        // ->groupBy('sci.invoice_no')
+        // ->get();
+
         $qry = DB::table('mbm_bt.bill_receive as br')
+        ->join('sub_contract_invoices as sci', 'sci.invoice_no', 'br.invoice_no')
         ->join('hr_unit as unit', 'unit.hr_unit_id', 'br.unit_id')
         ->join('sub_contract_supplier as scs', 'scs.id', 'br.supplier_id')
         ->select(
             'br.*',
             'unit.hr_unit_short_name as unit',
-            'scs.sup_name as supplier'
+            'scs.sup_name as supplier',
+            DB::raw('sum(sci.qty) as qty'),
+            DB::raw('sum(sci.value) as value'),
+            DB::raw('sum(sci.received_qty) as received_qty'),
+            DB::raw('sum(sci.received_value) as received_value')
         )
         ->where('br.bill_receive_type', 94)
         ->when(isset($request->unit_id) && !empty($request->unit_id),function($q) use ($request){
@@ -63,6 +92,7 @@ class SubContractController extends Controller
         ->when(isset($request->from_date) && isset($request->to_date),function($q) use ($request){
             $q->whereBetween('br.bill_of_date', [request()->from_date, request()->to_date]);
         })
+        ->groupBy('sci.invoice_no')
         ->get();
 
         return $qry;
@@ -254,15 +284,16 @@ class SubContractController extends Controller
         return response()->json($data);
     }
 
-    public function show(int $id)
+    public function show($id)
     {
+        //dd($id);
         $subContract = SubContract::findOrFail($id);
         $subContract->order_list = DB::table('sub_contract_orders as so')
         ->join('mr_order_entry as o','so.order_id','o.order_id')
         ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
         ->join('mr_buyer as b','o.mr_buyer_b_id','b.b_id')
         ->selectRaw("so.id,o.order_id,o.order_code,s.stl_id,s.stl_no,b.b_id,b.b_shortname,so.order_cm,so.order_qty,
-        so.value,so.received_qty,so.received_value,o.order_delivery_date, '0' as shipped_qty")
+        so.value,so.received_qty,so.received_value,o.order_delivery_date, so.shipped_qty as currentShippedQty, 0 as shipped_qty")
         ->where('so.sub_contract_id',$id)
         ->get();
         return response()->json($subContract);
@@ -330,6 +361,44 @@ class SubContractController extends Controller
 
     public function receivedStore(Request $request)
     {
+        //dd(count($request->all()));
+        //dd($request->all());
+        //new version code (by Md. Niamat)
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {            
+            foreach($request->all() as $req){
+                $sco = SubContractOrder::find($req['sc_order_id']);
+                
+                $scinv = SubContractInvoice::find($req['id']);
+                $scinv->received_qty = $req['received_qty'];
+                $scinv->value = $sco->order_cm * $sco->qty;
+                $scinv->received_value = $sco->order_cm * $req['received_qty'];
+                $scinv->cm = $sco->order_cm;
+                $scinv->save();
+
+                //data update on sub-contract-order table                
+                $sco->received_qty = $sco->received_qty + $req['received_qty'];
+                $sco->received_value = $sco->received_qty * $sco->order_cm;
+                $sco->save();
+
+                $sc = SubContract::find($sco->sub_contract_id);
+                $sc->total_rcvd_qty = $sc->total_rcvd_qty + $sco->received_qty;
+                $sc->total_rcvd_value = $sc->total_rcvd_qty * $sco->order_cm;
+                $sc->save();
+            }
+
+            $data['status'] = 'success';
+            $data['message'] = 'Sub contract received successfully';
+
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+
+        //ex version code (by Md. Arman)
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
@@ -360,21 +429,41 @@ class SubContractController extends Controller
 
     public function billSubmit(Request $request)
     {
-        $data['status'] = 'error';        
+        $data['status'] = 'error'; 
         DB::beginTransaction();
         try {
-            $input = json_decode($request->getContent());
-            $amount = 0;
-            for($i = 0; $i < count($input->contract_id); $i++){
-                $subContract = SubContract::find($input->contract_id[$i]);
-                $subContract->bill_status = 1;
-                $subContract->is_adjusted = 1;
-                $subContract->invoice_no = $input->invoice_no;
-                $subContract->invoice_date = $input->invoice_date;
-                $subContract->update();
+            $input = json_decode($request->item);
+            //dd($input);
+            $amount     = 0;
+            $orders     = $input->order_list;
+            $shippedQty = 0;
+            //total_shipped_qty
+            //shipped_qty
+            foreach ($orders as $key => $value) {
+                $subc = SubContractOrder::find($value->id);
+                $subc->shipped_qty = $subc->shipped_qty + $value->shipped_qty; // update(collect($value)->only(['shipped_qty'])->all());
+                $subc->update();
 
-                $amount += $subContract->total_value;
+                $amount     += $value->order_cm * $value->shipped_qty;
+                $shippedQty += $value->shipped_qty;
+
+                $sc_invoice = [
+                    'invoice_no' => $input->invoice_no,
+                    'invoice_date' => $input->invoice_date,
+                    'qty' => $value->shipped_qty,
+                    'value' => $value->order_cm * $value->shipped_qty,
+                    'sc_order_id' => $value->id,
+                    'created_by' => auth()->user()->id
+                ];
+
+                SubContractInvoice::create($sc_invoice);
             }
+
+            $scqry = SubContract::find($input->id);
+            $scqry->total_shipped_qty = $shippedQty;
+            $scqry->invoice_no = $input->invoice_no;
+            $scqry->invoice_date = $input->invoice_date;
+            $scqry->save();
             
             $departmentId = auth()->user()->employee->as_department_id;
 
@@ -382,6 +471,8 @@ class SubContractController extends Controller
                 'hr_unit_id' => $input->unit_id,
                 'hr_department_id' => $departmentId,
             ])->first();
+
+            $supplier_name = SubContractSupplier::find($input->supplier_id);
 
             $bill = BillReceive::create([
                 'code' => 'BL'.date('ymdHis'),
@@ -395,14 +486,14 @@ class SubContractController extends Controller
                 'cost_center' => $cost_center->id,
                 'unit_id' => $input->unit_id,
                 'supplier_id' => $input->supplier_id,
-                'supplier_name' => null,
-                'supplier_type' => 'App\Models\Merch\Supplier',
+                'supplier_name' => '', //$supplier_name->sup_name,
+                'supplier_type' => 'App\Models\Merch\SubContractSupplier',
                 'bill_of_date' => $input->invoice_date,
                 'created_by' => auth()->user()->id,
                 'author_id' => auth()->user()->id,
                 'status' => 5,//Sent to audit stage
                 'subject_id' => '',//$subContract->id,
-                'subject_type' => 'App\Models\Merch\SubContract',
+                'subject_type' => 'App\Models\Merch\SubContractInvoice',
             ]);
 
             if ($request->hasFile("files")) {
@@ -468,7 +559,7 @@ class SubContractController extends Controller
                 ->where('subject_id',$bill->id)->exists();
                 if($approve_data_exist)
                 {
-                    $notified_users = [];
+                    $notified_users = [610];
                     if(!$users->isEmpty())
                     {
                         foreach ($users as $user) {

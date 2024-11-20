@@ -22,6 +22,7 @@ use App\Models\PmsModels\Accounts\ChequeRegister;
 use App\Models\PmsModels\Accounts\EntryItem;
 use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\Models\PmsModels\SupplierLedgers;
+use App\Models\Merch\SubContractSupplier;
 
 class BillTrackingService
 {
@@ -36,6 +37,7 @@ class BillTrackingService
         6 => 'App\Models\Commercial\Setup\InsuranceCompanyName',
         7 => 'App\Models\Transport\TrVehicle',
         8 => 'App\Models\Commercial\Setup\CnfAgent',
+        9 => 'App\Models\Merch\SubContractSupplier'
     ];
     public function __construct(FinanceService $financeService)
     {
@@ -1208,6 +1210,12 @@ class BillTrackingService
                     $supplier_name = $cnf_agent->agent_name;
                     $credit_account_id = $cnf_agent->payable_account_id;
                     $stype = 8;
+                }elseif($billType->supplier_type == 9){
+                    $supplier_info = SubContractSupplier::findOrFail($billReceive->supplier_id);
+                    $supplier_name = $supplier_info->sup_name;
+                    $credit_account_id = $supplier_info->payable_account_id;
+                    $stype = 9;
+                    
                 }
             }else{
                 $pms_supplier = Suppliers::findOrFail($default_coa['dummy_supplier_id']);

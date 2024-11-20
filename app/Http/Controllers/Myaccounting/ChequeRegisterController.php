@@ -48,7 +48,7 @@ class ChequeRegisterController extends Controller
         $data['banks'] = DB::table('pms.bank_accounts as b')
         ->leftJoin('hr_unit as u','b.unit_id','u.hr_unit_id')
         ->selectRaw("b.*,u.hr_unit_name,u.hr_unit_short_name,CONCAT(CONCAT(CONCAT(b.bank_name,' (',b.number),') [', u.hr_unit_short_name),']') as bank")
-        ->where('b.type',1)
+        // ->where('b.type',1)
         ->get();
         $data['units'] = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->where('hr_unit_id','<>',5)->get();
         $data['cheque_approve'] = auth()->user()->canany(['Cheque Approve']) || auth()->user()->hasRole('Super Admin') ? true : false;
@@ -71,9 +71,18 @@ class ChequeRegisterController extends Controller
         })
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
-                $o->where('cheque_registers.name', 'like', "%{$request->search}%")
-                ->orWhere('cheque_registers.bank_name', 'like', "%{$request->search}%")
-                ->orWhere('cheque_registers.number', 'like', "%{$request->search}%");
+                $o->where('cheque_registers.narration', 'like', "%{$request->search}%")
+                ->orWhere('cheque_registers.beneficiary', 'like', "%{$request->search}%")
+                ->orWhereHas('cheque_book_page', function ($query) use ($request) {
+                    $query->where('page_number', 'like', "%{$request->search}%");
+                })
+                ->orWhereHas('bankAccount', function ($query) use ($request) {
+                    $query->where('name', 'like', "%{$request->search}%")
+                    ->orWhere('number', 'like', "%{$request->search}%")
+                    ->orwhere('bank_name', 'like', "%{$request->search}%");
+                });
+                // ->orWhere('cheque_registers.bank_name', 'like', "%{$request->search}%")
+                // ->orWhere('cheque_registers.number', 'like', "%{$request->search}%");
             });
         })
         ->when(count($unit_id) > 0,function($q) use ($unit_id){
@@ -85,6 +94,9 @@ class ChequeRegisterController extends Controller
             $q->whereHas('cheque_book_page',function($u) use ($request){
                 $u->where('page_number','LIKE',"%".$request->cheque_no."%");
             });
+        })
+        ->when(isset($request->narration) && !empty($request->narration),function($q) use ($request){
+            $q->where('narration','LIKE',"%".$request->narration."%");
         })
         ->when(count($bank_id) > 0,function($q) use ($bank_id){
             $q->whereIn('bank_account_id',$bank_id);

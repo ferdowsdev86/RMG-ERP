@@ -464,7 +464,10 @@ Route::group(['prefix' => 'store_inventory','namespace' => 'StoreInventory'], fu
     Route::post('cutting-end-bits-return', 'StoreReturnController@endBitRollReturn'); 
     Route::post('cutting-end-bits-return-store', 'StoreReturnController@endBitRollReturnStore'); 
     Route::get('search-store-roll-autocomplete', 'StoreReturnController@rollSearch'); 
-    Route::get('search-store-return-roll-autocomplete', 'StoreReturnController@rollReturnSearch'); 
+    Route::get('search-store-return-roll-autocomplete', 'StoreReturnController@rollReturnSearch');
+    //order
+    Route::get('orders-roll-info', 'StoreReturnController@ordRolls');
+    Route::post('roll-relocation', 'StoreReturnController@rollRe');
 });
 
 // direct issue

@@ -313,7 +313,7 @@ tr td{
                 </select>
             </div>
         </div>
-        <div class="form-group row">
+        <div class="form-group row d-none">
             <div class="col-lg-12">
                 <select id="iou_id" class="form-control"></select>
             </div>
@@ -344,16 +344,17 @@ tr td{
     add();
     add();
     function add() {
+        let index = $(".cost_centre_id").length;
         $('.entries').append(
             `<tr>
-                <td>
+                <td id="cost_centre_${index}">
                     <select name="cost_centre_id[]" class="form-control cost_centre_id select2">{!! $costCentres !!}</select>
                 </td>
                 <td>
                     <select name="sub_cost_center_id[]" class="form-control sub_cost_center_id"></select>
                 </td>
                 <td>
-                    <select name="chart_of_account_id[]" class="form-control chart_of_account_id select2" onchange="Entries()">{!! $chartOfAccountsOptions !!}</select>
+                    <select name="chart_of_account_id[]" class="form-control chart_of_account_id select2" onchange="Entries()" data-target-cost-centre-index="${index}">{!! $chartOfAccountsOptions !!}</select>
                 </td>
                 <td>
                     <div class='vehicle-data d-none p-rel'>
@@ -392,59 +393,68 @@ tr td{
     function Entries() {
         $('.cost_centre_id, .chart_of_account_id').select2();
 
+        // const MD_SIR_COA = 925;
+        let index = null;
         $.each($('.entries').find('tr'), function(index, tr) {
+            if ($(this).find(".chart_of_account_id :selected").val() == {!! $mdSirCoa !!}) {
+                let index = $($(this).find(".chart_of_account_id :selected")).closest("tr").find(".chart_of_account_id").attr('data-target-cost-centre-index');
+
+                // console.log(index);
+                $("#cost_centre_" + index).html(`<select name="cost_centre_id[]" class="form-control cost_centre_id2 select2">{!! $mdSirCostCentres !!}</select>`)
+            }
+
             $(this).find('.closing-balance').html($(this).find('.chart_of_account_id :selected').attr('data-closing-balance'));
         });
 
         calculation();
     }
     
-    $(document).on("change", "#employee_id", function(){
-        var id = $(":selected", this).val();
-        $.ajax({
-            url: "{{ url('accounting/employee-iou-list') }}/"+id,
-            method: "get",
-            beforeSend: function(){
+    // $(document).on("change", "#employee_id", function(){
+    //     var id = $(":selected", this).val();
+    //     $.ajax({
+    //         url: "{{ url('accounting/employee-iou-list') }}/"+id,
+    //         method: "get",
+    //         beforeSend: function(){
 
-            },
-            success: function(rsp){
-                console.log(rsp);
-                var cont = "<option value=''>Select IOU</option>";
-                $(rsp).each(function(){
-                    var paid_amount = parseFloat(this.paid_amount);
-                    var rcv_amount = parseFloat(this.total_rcvd_amount);
-                    var rem_amount = paid_amount - rcv_amount;
-                    cont += "<option value='"+ this.id +"' data-code='"+this.iou_code+"' data-amount='"+ parseFloat(rem_amount).toFixed(0) +"'>"+ this.iou_code +" [Tk "+parseFloat(rem_amount).toFixed(0)+"]</option>";
-                });
+    //         },
+    //         success: function(rsp){
+    //             console.log(rsp);
+    //             var cont = "<option value=''>Select IOU</option>";
+    //             $(rsp).each(function(){
+    //                 var paid_amount = parseFloat(this.paid_amount);
+    //                 var rcv_amount = parseFloat(this.total_rcvd_amount);
+    //                 var rem_amount = paid_amount - rcv_amount;
+    //                 cont += "<option value='"+ this.id +"' data-code='"+this.iou_code+"' data-amount='"+ parseFloat(rem_amount).toFixed(0) +"'>"+ this.iou_code +" [Tk "+parseFloat(rem_amount).toFixed(0)+"]</option>";
+    //             });
 
-                $("#iou_id").html(cont);
-            },
-            error: function(err){
-                console.log(err);
-            }
-        });
-    });
+    //             $("#iou_id").html(cont);
+    //         },
+    //         error: function(err){
+    //             console.log(err);
+    //         }
+    //     });
+    // });
 
     $(document).on("click", ".iou-selection", function(){
-        var iou_id = $("#iou_id :selected").val();
-        var iou_code = $("#iou_id :selected").data('code');
+        //var iou_id = $("#iou_id :selected").val();
+        //var iou_code = $("#iou_id :selected").data('code');
         var employee_id = $("#employee_id :selected").val();
         var employee_info = $("#employee_id :selected").text();
-        var cont = employee_info+'<br>'+iou_code;
+        var cont = employee_info;//+'<br>'+iou_code;
         $(".custom_text").html(cont);
 
         $("#inp_employee_id").val(employee_id);
-        $("#inp_iou_id").val(iou_id);
+        //$("#inp_iou_id").val(iou_id);
 
         //console.log(employee_info+', '+employee_id+', '+iou_code+', '+iou_id);
         $("#iou_adjustment_modal").modal('hide');
     });
     
-    $(document).on("change", "#iou_id", function(){
-        var id = $(":selected", this).val();
-        var amount = $(":selected", this).data('amount');
-        //console.log('ID: '+id+', Amount: '+amount);
-    });
+    // $(document).on("change", "#iou_id", function(){
+    //     var id = $(":selected", this).val();
+    //     var amount = $(":selected", this).data('amount');
+    //     //console.log('ID: '+id+', Amount: '+amount);
+    // });
 
     function iou_adjustment_check(){
         var adj_check = 0;
@@ -464,11 +474,16 @@ tr td{
     $(document).on("change", ".chart_of_account_id", function(){
         //var vids = [362, 363, 364, 449, 494];
         var vids = [328,329,330,354,362,363,364,382,383,390,418,439,444,459,486,498];
+        var req_f = [354,444];
         var val = parseFloat($("option:selected", this).val());
         var idn = $(this).parents('tr').find('.vehicles');
         var idn2 = $(this).parents('tr').find('.vehicle-data');
         if(vids.includes(val)){
-            idn.prop('required', true);
+            if(req_f.includes(val)){
+                idn.prop('required', false);
+            } else {
+                idn.prop('required', true);
+            }
             idn2.removeClass('d-none');
         } else {
             idn.prop('required', false);

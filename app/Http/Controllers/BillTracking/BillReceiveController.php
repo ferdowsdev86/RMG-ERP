@@ -128,11 +128,16 @@ class BillReceiveController extends Controller
 
     public function list(Request $request)
     {
-        // dd($request->all());
+        // dd($request->bill_type_id == 1);
         $query = BillReceive::with(['subject','truck_no','supplier']);
         // ->where('bill_receive_type','<>',94);//94 = Sub Contract Expense (Sewing)
         $userId = auth()->user()->id;
-        if (!auth()->user()->hasRole('Super Admin') && !auth()->user()->canany(['Bill Approval Settlement','Bill Approval Finance Reviewer'])) {
+
+        if (($request->has('bill_type_id') && $request->bill_type_id == 1) && in_array(auth()->user()->id, BillReceive::$grp_user)) {
+            $query->where(function($q) use ($userId){
+                $q->whereIn('author_id', BillReceive::$grp_user)->orWhere('created_by', BillReceive::$grp_user);
+            });
+        } else if (!auth()->user()->hasRole('Super Admin') && !auth()->user()->canany(['Bill Approval Settlement','Bill Approval Finance Reviewer'])) {
             if(auth()->user()->canany(['Bill Draft']))
             {
                 $query->where(function($q) use ($userId){
@@ -290,7 +295,7 @@ class BillReceiveController extends Controller
                 'Invoice Date' => $q->bill_of_date,
                 'Currency' => optional($q->currencyData)->currency_name,
                 'Amount' => number_format($q->amount,2,'.',''),
-                'Prepared By' => $q->author->name,
+                'Prepared By' => $q->author ? @$q->author->name : '',
                 'Department' => optional($q->department)->hr_department_name,
                 'Status' => $this->bill_status($q->status),
             ];
@@ -361,21 +366,21 @@ class BillReceiveController extends Controller
     {
         $name = '';
         if(str_replace('\\', '-', $value->supplier_type) == 'App-Models-Merch-Supplier'){
-            $name = $value->supplier->sup_name;
+            $name = @$value->supplier->sup_name;
         }elseif(str_replace('\\', '-', $value->supplier_type) == 'App-Models-Transport-TrVehicle'){
-            $name = $value->supplier->vehicle_no;
+            $name = @$value->supplier->vehicle_no;
         }elseif(str_replace('\\', '-', $value->supplier_type) == 'App-Models-Transport-TrSupplier'){
-            $name = $value->supplier->name;
+            $name = @$value->supplier->name;
         }elseif(str_replace('\\', '-', $value->supplier_type) == 'App-Models-Commercial-Setup-ShippingCompany'){
-            $name = $value->supplier->ship_company_name;
+            $name = @$value->supplier->ship_company_name;
         }elseif(str_replace('\\', '-', $value->supplier_type) == 'App-Models-Commercial-Setup-ExportForwarder'){
-            $name = $value->supplier->name;
+            $name = @$value->supplier->name;
         }elseif(str_replace('\\', '-', $value->supplier_type) == 'App-Models-Commercial-Setup-InsuranceCompanyName'){
-            $name = $value->supplier->company_name;
+            $name = @$value->supplier->company_name;
         }elseif(str_replace('\\', '-', $value->supplier_type) == 'App-Models-Commercial-Setup-CnfAgent'){
-            $name = $value->supplier->agent_name;
+            $name = @$value->supplier->agent_name;
         }else{
-            $name = $value->supplier->name;
+            $name = $value && $value->supplier ? @$value->supplier->name : '';
         }
         return $name;
     }

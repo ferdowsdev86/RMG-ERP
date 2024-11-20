@@ -1895,18 +1895,18 @@
             calculate_avg_length(row, index) {
                 let avg = 0;
                 avg = parseFloat(row.wash_data[index].length_1 ? row.wash_data[index].length_1 : 0) + parseFloat(row.wash_data[index].length_2 ? row.wash_data[index].length_2 : 0) + parseFloat(row.wash_data[index].length_3 ? row.wash_data[index].length_3 : 0);
-                avg = parseFloat(avg / 3).toFixed(2);
+                avg = parseFloat(avg / 3).toFixed(1);
                 row.wash_data[index].avg_length = avg;
 
                 let shrinkageGroup = 0;
                 shrinkageGroup = (((parseFloat(avg) - parseFloat(row.wash_data[index].before_wash_length ? row.wash_data[index].before_wash_length : 0)) / parseFloat(row.wash_data[index].before_wash_length ? row.wash_data[index].before_wash_length : 0)) * 100);
-                row.wash_data[index].shrinkage_length = parseFloat(shrinkageGroup).toFixed(2) + ' %';
+                row.wash_data[index].shrinkage_length = parseFloat(shrinkageGroup).toFixed(1) + ' %';
 
                 let avg_shrinkage_length = 0;
                 Object.values(row.wash_data).forEach(val => {
                     avg_shrinkage_length += parseFloat(val.shrinkage_length || 0);
                 });
-                row.avg_shrinkage_length = parseFloat(avg_shrinkage_length / this.number_of_wash).toFixed(2) + ' %';
+                row.avg_shrinkage_length = parseFloat(avg_shrinkage_length / this.number_of_wash).toFixed(1) + ' %';
                 this.calculate_shrinkage_group(row);
             },
             width_1_input(row, index) {
@@ -1916,18 +1916,18 @@
             calculate_avg_width(row, index) {
                 let avg = 0;
                 avg = parseFloat(row.wash_data[index].width_1 ? row.wash_data[index].width_1 : 0) + parseFloat(row.wash_data[index].width_2 ? row.wash_data[index].width_2 : 0) + parseFloat(row.wash_data[index].width_3 ? row.wash_data[index].width_3 : 0);
-                avg = parseFloat(avg / 3).toFixed(2);
+                avg = parseFloat(avg / 3).toFixed(1);
                 row.wash_data[index].avg_width = avg;
 
                 let shrinkageGroup = 0;
                 shrinkageGroup = (((parseFloat(avg) - parseFloat(row.wash_data[index].before_wash_width ? row.wash_data[index].before_wash_width : 0)) / parseFloat(row.wash_data[index].before_wash_width ? row.wash_data[index].before_wash_width : 0)) * 100);
-                row.wash_data[index].shrinkage_width = parseFloat(shrinkageGroup).toFixed(2) + ' %';
+                row.wash_data[index].shrinkage_width = parseFloat(shrinkageGroup).toFixed(1) + ' %';
 
                 let avg_shrinkage_width = 0;
                 Object.values(row.wash_data).forEach(val => {
                     avg_shrinkage_width += parseFloat(val.shrinkage_width || 0);
                 });
-                row.avg_shrinkage_width = parseFloat(avg_shrinkage_width / this.number_of_wash).toFixed(2) + ' %';
+                row.avg_shrinkage_width = parseFloat(avg_shrinkage_width / this.number_of_wash).toFixed(1) + ' %';
                 this.calculate_shrinkage_group(row);
             },
             calculate_shrinkage_group(row) {

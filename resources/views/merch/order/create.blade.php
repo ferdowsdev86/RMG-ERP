@@ -216,7 +216,7 @@
 											</div>
 											<div class="col">
 												<div class="form-group has-required has-float-label">
-													<input type="date" class="form-control loader-fields" id="delivery-date" name="order_delivery_date" placeholder="Enter Order Delivery/Ex-factory Date" required="required" value="{{ date('Y-m-d', strtotime('+61 days')) }}" min="{{ date('Y-m-d', strtotime('+61 days')) }}" autocomplete="off"  />
+													<input type="date" class="form-control loader-fields" id="delivery-date" name="order_delivery_date" placeholder="Enter Order Delivery/Ex-factory Date" required="required" value="" min="{{ date('Y-m-d', strtotime('+21 days')) }}" autocomplete="off"  />
 													<label for="delivery-date"> Order Ex-factory </label>
 												</div>
 												<div class="form-group has-required has-float-label">
@@ -225,7 +225,7 @@
 												</div>
 												<div class="form-group has-required has-float-label">
 													<input type="date" class="form-control loader-fields" id="pcd-date" name="pcd" placeholder="Enter Planned Cut Date" required="required"
-														value="" autocomplete="off" />
+														value="" min="{{ date('Y-m-d') }}" autocomplete="off" />
 													<label for="pcd-date"> PCD </label>
 												</div>
 												@if($style->mr_buyer_b_id == '68')
@@ -596,18 +596,23 @@
 		let cd = new Date(date);
 		let day = cd.getDate();
 		let exMaxDate = new Date(date);
+		let today = new Date();
+		today = moment(today).format("YYYY-MM-DD");
 		exMaxDate.setDate(exMaxDate.getDate() - 21);
 		let maxPcd = moment(exMaxDate).format("YYYY-MM-DD");
 		let exMinDate = new Date(date);
 		exMinDate.setDate(exMinDate.getDate() - 60);
 		let minPcd = moment(exMinDate).format("YYYY-MM-DD");
+		if(today > minPcd){
+			minPcd = today;
+		}
 		let cMy = moment(new Date(date)).format("YYYY-MM");
 		let pd = subtractMonths(new Date(date), 1);
 		let pMy = moment(pd).format("YYYY-MM");
 
 		let minDay = exMinDate.getDate();
 
-	          let maxPcdForMonth = moment(exMaxDate).format("YYYY-MM");
+	    let maxPcdForMonth = moment(exMaxDate).format("YYYY-MM");
 		let minPcdForMonth = moment(exMinDate).format("YYYY-MM");
 	          		
 		
@@ -627,7 +632,6 @@
 			if(exMinDate.getDate() >= 25) 
 			{
 			   minPcdForMonth = moment(addMonths(new Date(exMinDate), 1)).format("YYYY-MM");
-			   console.log(minPcdForMonth,);
 			}
 
 			// $("#pcd-date").val(maxPcd);

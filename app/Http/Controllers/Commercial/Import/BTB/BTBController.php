@@ -257,6 +257,7 @@ class BTBController extends Controller
                                         ];
 
                                         $item_data = [];
+
                                         array_push($item_data, [
                                             'cost_centre_id' => $cost_center ? $cost_center->id : null,
                                             'chart_of_account_id' => $default_coa['git_ins_pre_acc_id'],
@@ -595,11 +596,11 @@ class BTBController extends Controller
                                                     $item_data = [];
                                                     if($insurance['insurance_charge'] > ($insurance['old_insurance_charge'] ?? 0))
                                                     {
-
+                                                        $ins_amount = $insurance['insurance_charge'] - $insurance['old_insurance_charge'];
                                                         array_push($item_data, [
                                                             'cost_centre_id' => $cost_center ? $cost_center->id : null,
                                                             'chart_of_account_id' => $default_coa['git_ins_pre_acc_id'],
-                                                            'debit' => $total_amount,
+                                                            'debit' => $ins_amount,
                                                             'credit' => 0,
                                                             'narration' => "GIT :: L/C NO.: $btb_master->lc_number Marine Cover No ".$insurance['mc_prefix_code']." Insurance Premium",
                                                             'type' => 'git_lc_insurance',
@@ -610,16 +611,17 @@ class BTBController extends Controller
                                                             'cost_centre_id' => $cost_center ? $cost_center->id : null,
                                                             'chart_of_account_id' => $default_coa['pro_lc_cha_acc_id'],
                                                             'debit' => 0,
-                                                            'credit' => $total_amount,
+                                                            'credit' => $ins_amount,
                                                             'narration' => "GIT :: ".$insurance_company->company_name." Insurance Premium for L/C NO.: $btb_master->lc_number Marine Cover No ".$insurance['mc_prefix_code'],
                                                             'type' => 'git_lc_insurance',
                                                             'source' => $insurance['id']
                                                         ]);
                                                     }else{
+                                                        $ins_amount = $insurance['old_insurance_charge'] - $insurance['insurance_charge'];
                                                         array_push($item_data, [
                                                             'cost_centre_id' => $cost_center ? $cost_center->id : null,
                                                             'chart_of_account_id' => $default_coa['pro_lc_cha_acc_id'],
-                                                            'debit' => $total_amount,
+                                                            'debit' => $ins_amount,
                                                             'credit' => 0,
                                                             'narration' => "GIT :: ".$insurance_company->company_name." Insurance Premium for L/C NO.: $btb_master->lc_number Marine Cover No ".$insurance['mc_prefix_code'],
                                                             'type' => 'git_lc_insurance',
@@ -629,11 +631,12 @@ class BTBController extends Controller
                                                             'cost_centre_id' => $cost_center ? $cost_center->id : null,
                                                             'chart_of_account_id' => $default_coa['git_ins_pre_acc_id'],
                                                             'debit' => 0,
-                                                            'credit' => $total_amount,
+                                                            'credit' => $ins_amount,
                                                             'narration' => "GIT :: L/C NO.: $btb_master->lc_number Marine Cover No ".$insurance['mc_prefix_code']." Insurance Premium",
                                                             'type' => 'git_lc_insurance',
                                                             'source' => $insurance['id'],
                                                         ]);
+
                                                     }
                                                     $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($insurance['marine_cover_date'])), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
                                                 }

@@ -47,19 +47,17 @@ class Product extends Model
         'is_onetime',
         'is_service',
         'depreciation_start_date',
-
         'inventory_account_id',
         'cwip_asset_account_id',
         'cogs_account_id',
         'inventory_adjustments_account_id',
-
         'sales_account_id',
         'depreciation_cost_account_id',
         'depreciation_disposal_account_id',
         'supplier_check',
         'status',
         'created_by',
-        'updated_by',
+        'updated_by','asset_account_id', 'asset_acc_dep_account_id', 'asset_dep_exp_account_id', 'expense_account_id'
     ];
 
     protected $date = [

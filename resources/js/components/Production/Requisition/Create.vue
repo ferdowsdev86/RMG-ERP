@@ -86,6 +86,7 @@
                                             <th class="vertical-align" width="80">Shrinkage</th>
                                             <th class="vertical-align" width="80">Width</th>
                                             <th class="vertical-align">Total&nbsp;Yds (Roll)</th>
+                                            <th v-if="fields.requisition_type == 2" class="vertical-align">&nbsp;</th>
                                             <th class="vertical-align" width="80">
                                                 <p v-if="fields.requisition_type == 2">Requisition Yds</p>
                                                 <p v-else>Requisition Roll</p>
@@ -106,10 +107,15 @@
                                             <td ></td>
                                             <td>{{ parseFloat(details.total_qty).toFixed(2) }}</td>
                                             <td colspan="6">{{ parseFloat(details.total_stock).toFixed(2) }}</td>
+                                            <td v-if="fields.requisition_type == 2">&nbsp;</td>
                                         </tr>
                                         <template v-for="(value,j) in details.values">
                                             <tr class="top_fixed_color">
-                                                <td colspan="13">{{ value.description }}</td>
+                                                <td colspan="11">{{ value.description }}</td>
+                                                <td v-if="fields.requisition_type == 2">
+                                                    <input v-if="value.shrinkage_row > 0" type="checkbox" id="check_all" v-model="value.checked" style="width:20px; height: 20px;" @click="updateCheckedStatus($event, value.shrinkage_width)">
+                                                </td>
+                                                <td colspan="2"></td>
                                                 <!-- <td>{{ value.art_name }}</td> -->
                                             </tr>
                                             <tr>
@@ -142,10 +148,13 @@
                                                     <td> 
                                                         <a @click="onClickRollDetails(value.description, shrink_wid, shrink_wid.available_qty, 'view', i, j, s)" data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show Roll" class="number fwb">{{ shrink_wid.available_qty }} ({{ shrink_wid.no_of_roll }})</a>
                                                     </td>
+                                                    <td v-if="fields.requisition_type == 2">
+                                                        <input v-if="parseInt(shrink_wid.no_of_roll) > 0" type="checkbox" v-model="shrink_wid.check" style="width:20px; height: 20px;" @click="updateCheckedStatus($event, [shrink_wid])">
+                                                    </td>
                                                     <td>
                                                         <p v-if="shrink_wid.no_of_roll == 0">-</p>
                                                         <div v-else class="info-box1 has-float-text">
-                                                            <input v-if="fields.requisition_type == 3" type="number" step="any" v-model="shrink_wid.pcs" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
+                                                            <input v-if="fields.requisition_type == 3" type="number" step="any" v-model="shrink_wid.pcs" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);">
                                                             <a v-else-if="fields.requisition_type == 4" @click="onClickRollDetails(value.description, shrink_wid, shrink_wid.available_qty, 'requisition', i, j, s)" data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show Roll" class="number fwb">{{ shrink_wid.pcs }}</a>
                                                             <a v-else @click="onClickRollDetails(value.description, shrink_wid, shrink_wid.available_qty, 'requisition', i, j, s)" data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show Roll" class="number fwb">{{ shrink_wid.qty }}</a>
 
@@ -368,7 +377,7 @@
                                                     <a @click="onClickShadData(roll.data)" class="text-sucess">{{ roll.total_roll }}</a>
                                                 </td>
                                                 <td>
-                                                    <input type="number" step="any" v-model="roll.pcs" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()"  @input="onChangeCheckRoll()">
+                                                    <input type="number" step="any" v-model="roll.pcs" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @input="onChangeCheckRoll()">
                                                 </td>
                                             </tr>
                                             <tr v-if="roll_info.shade_data.length === 0">
@@ -730,6 +739,19 @@
                 }
                 this.onChangeCheckRoll();
             },
+            updateCheckedStatus(event, data) {
+                $.each(data, function(dKey, subItem){
+                    let total = 0;
+                    $.each(subItem.data, function(index, item){
+                        item.checked = event.target.checked;
+                        if (item.checked) {
+                            total += parseFloat(item.remaining_qty);
+                        }
+                    });
+                    subItem.qty = total;
+                    subItem.check = event.target.checked;
+                });
+            },
             onChangeCheckRoll(){
                 let total = 0;
                 let count = 0;
@@ -758,11 +780,14 @@
                     });
                     
                     this.selectedItems[item_key].values[clr_key].shrinkage_width[shrinkage_key].qty = total;
-                    if(this.roll_info.data.length == count){
+                    if(this.selectedItems[item_key].values[clr_key].shrinkage_width[shrinkage_key].no_of_roll == count){
+                        this.selectedItems[item_key].values[clr_key].shrinkage_width[shrinkage_key].check = true;
                         this.roll_info.checked = true;
                     }else{
                         this.roll_info.checked = false;
+                        this.selectedItems[item_key].values[clr_key].shrinkage_width[shrinkage_key].check = false;
                     }
+                    
                 }
                 // this.roll_info.total_yds = total;
             },

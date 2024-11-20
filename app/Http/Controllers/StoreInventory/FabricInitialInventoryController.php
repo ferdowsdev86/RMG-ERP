@@ -652,12 +652,15 @@ class FabricInitialInventoryController extends Controller
                                 
                             //     (collect($orderData)->sum('remaining_qty') * 1000) / ($gsm * $mtr);
                             // } else {
+                            if (!auth()->user()->hasAnyRole(['Store Pro User', 'Super Admin'])) {
                                 if((collect($orderData)->sum('remaining_qty')+100) < collect($value['rolls'])->sum('inv_yds'))
                                 {
                                     $data['status'] = 'error';
                                     $data['message'] = $value['clr_name']." total challan receivable qty ".collect($orderData)->sum('remaining_qty')." is less then total roll qty ".collect($value['rolls'])->sum('inv_yds');
                                     return response()->json($data);
                                 }
+                            }
+                                
                             // }
 
                             

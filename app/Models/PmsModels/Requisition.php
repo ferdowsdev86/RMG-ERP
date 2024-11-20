@@ -47,6 +47,8 @@ class Requisition extends Model
         'pmd_user_id'
     ];
 
+    public static $types = ['Product', 'Service', 'Commercial Service', 'Raw Materials'];
+
     public function goodsReceiveNotes() : HasManyThrough
     {
         return $this->hasManyThrough(

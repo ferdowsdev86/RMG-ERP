@@ -36,6 +36,10 @@ class BillReceive extends Model
 
     protected $with = ['bill','tr_bill_type','unit','supplier', 'bill_receive_file', 'invoice', 'com_invoice','insurance_list','costcenter','department','currencyData','submitted_by','author'];
 
+    public static $grp_user = [
+        212, 501, 511, 538
+    ];
+
     public function subject()
     {
         return $this->morphTo();

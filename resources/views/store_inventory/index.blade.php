@@ -18,7 +18,6 @@
    @stack('css')
    {{-- Custom CSS --}}
    <link rel="stylesheet" href="{{ asset('assets/css/custom.css') }}" media='screen,print'>
-   {{-- merchandising css --}}
    <!-- Responsive CSS -->
    <link rel="stylesheet" href="{{ asset('assets/css/responsive.css') }}" media='screen,print'>
    @if (isset($roles))
@@ -30,7 +29,7 @@
 </head>
 
 <body
-   class="@if(request()->segment(3) =='fabric-inspection' || request()->segment(2) =='reports' || request()->segment(2) =='direct-issue-list' || request()->segment(2) =='checking-info' || request()->segment(2) =='material-receives'|| request()->segment(2) =='store-issue'|| request()->segment(2) =='inspection'|| request()->segment(2) =='gate-in-to-inventory'|| request()->segment(2) =='erp-stock'|| request()->segment(3) =='bin_inventory'|| request()->segment(2) =='raw-material'|| request()->segment(2) =='requisition-approval-list'|| request()->segment(2) =='store-issue-pending'|| request()->segment(2) =='requisition' || request()->segment(2) =='roll-update' || request()->segment(2) =='wash-color-assign' || request()->segment(2) =='cutting-end-bits') sidebar-main-menu @endif">
+   class="@if(request()->segment(3) =='fabric-inspection' || request()->segment(2) =='reports' || request()->segment(2) =='direct-issue-list' || request()->segment(2) =='checking-info' || request()->segment(2) =='material-receives'|| request()->segment(2) =='store-issue'|| request()->segment(2) =='inspection' || request()->segment(2) =='erp-stock'|| request()->segment(3) =='bin_inventory'|| request()->segment(2) =='raw-material') sidebar-main-menu @endif">
    <!-- loader Start -->
    <div id="loading">
       <div id="loading-center">
@@ -57,12 +56,15 @@
             employee: @json(auth()->user()->employee ?? null),
             employeeImage: '{{ $imagePath }}'
         };
+
    </script>
    <script src="{{ mix('js/store_app.js') }}"></script>
    <script src="{{ mix('assets/js/all.js') }}"></script>
    <script>
         $(document).ready(function(){
-            $('body').addClass('sidebar-main');
+            setTimeout(function(){
+                $('body').addClass('sidebar-main');
+            }, 100);
         });
         var count = 0;
         var refreshIntervalId =setInterval(function(){

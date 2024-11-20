@@ -685,15 +685,23 @@
 
             $(wrapper).append(fieldHTML);
             $('#sub_category_id_' + x, wrapper).select2();
+            
+            let selectedProductId = [];
+            
+            let _x = x;
+            for (let i = _x; i > 1; i--) {
+                if (i - 1 == 0) break;
+
+                selectedProductId.push($(`#product_x_${i - 1}`).val());
+            }
 
             $('#product_x_' + x, wrapper).select2({
                 placeholder: 'Select a Product',
                 ajax: {
-                    url: `/pms/requisition/requisition/load-category-wise-product/0?parent_id=${$('#category_id').val()}&selected=${($('#product_x_' + x - 1).val())}`,
+                    url: `/pms/requisition/requisition/load-category-wise-product/0?parent_id=${$('#category_id').val()}&selected=${selectedProductId.join(',')}`,
                     dataType: 'html',
                     delay: 250,
                     data: function (params) {
-                        // console.log(params)
                         return { 
                             keyword: params.term
                         }; 
@@ -722,11 +730,9 @@
 
             $('#product_x_' + x, wrapper).on('select2:select', function (e) {
                 let selectedData = e.params.data; // Access selected item data
-                console.log(selectedData.categoryId)
                 $("#category_id").val(selectedData.categoryId).change();
                 $('#uom_' + x).text(selectedData.uom);
                 $("#sub_category_id_"+x).val(selectedData.subCategoryId).change();
-                console.log('select2:select triggered. Selected item:', selectedData);
             });
             // $('#product_x_' + x, wrapper).select2();
             generateSubCategories($('#sub_category_id_' + x, wrapper))

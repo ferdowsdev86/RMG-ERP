@@ -26,19 +26,29 @@
                                 <label for="bank_id">Bank</label>
                             </div>
                         </div>
-                        <div class="col-md-1">
-                            <div class="form-group has-float-label">
-                                <input type="text" id="cheque_no" v-model="options.filter.cheque_no" class="form-control">
-                                <label for="cheque_no">Cheque No</label>
+
+                        <div class="col-md-3 pb-0">
+                            <div class="form-group has-required has-float-label">
+                                <label>Create Date</label>
+                                <div class="custom-input-div">
+                                    <input class="form-control float-right" id="from_create_date" type="date" v-model.lazy="options.filter.from_create_date" style="height: 28px !important;margin-right: 5px;margin-top: 5px;" />
+                                    <input class="form-control float-right" id="to_create_date" type="date"  v-model.lazy="options.filter.to_create_date" style="height: 28px !important;margin-top: 5px;"  />
+                                </div>
                             </div>
                         </div>
                         <div class="col-md-3 pb-0">
                             <div class="form-group has-required has-float-label">
-                                <label>Date</label>
+                                <label>Cheque Date</label>
                                 <div class="custom-input-div">
-                                    <input class="form-control float-right" id="from_date" type="date" placeholder="Last Shipment Date From..." v-model.lazy="options.filter.from_date" style="height: 28px !important;margin-right: 5px;margin-top: 5px;" />
-                                    <input class="form-control float-right" id="to_date" type="date" placeholder="Last Shipment Date To..." v-model.lazy="options.filter.to_date" style="height: 28px !important;margin-top: 5px;"  />
+                                    <input class="form-control float-right" id="from_date" type="date" v-model.lazy="options.filter.from_date" style="height: 28px !important;margin-right: 5px;margin-top: 5px;" />
+                                    <input class="form-control float-right" id="to_date" type="date"  v-model.lazy="options.filter.to_date" style="height: 28px !important;margin-top: 5px;"  />
                                 </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group has-float-label">
+                                <input type="text" id="cheque_no" v-model="options.filter.cheque_no" class="form-control">
+                                <label for="cheque_no">Cheque No</label>
                             </div>
                         </div>
                         <div class="col-md-2">
@@ -51,7 +61,7 @@
                                 <label for="cheque_type">Cheque Type</label>
                             </div>
                         </div>
-                        <div class="col-md-1">
+                        <div class="col-md-2">
                             <div class="form-group has-float-label">
                                 <input type="text" id="narration" v-model="options.filter.narration" class="form-control">
                                 <label for="narration">Narration</label>
@@ -139,6 +149,9 @@
                                                         </template>
                                                         <template v-else-if="column.key === 'prepared_by'">
                                                            {{ row.creator.name }}
+                                                        </template>
+                                                        <template v-else-if="column.key === 'created_at'">
+                                                           {{ dateFormat(row.created_at) }}
                                                         </template>
                                                         <template v-else-if="column.key === 'supplier'">
                                                             <template v-if="!row.beneficiary && !row.subject_id">
@@ -298,6 +311,22 @@
                                     <div class="row">
                                         <div class="col-md-12 mb-3">
                                             <div class="form-group has-float-label has-required">
+                                                <input type="date" v-model="fields.cheque_date" class="form-control text-right" id="cheque_date">
+                                                <label for="cheque_date">Date</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12 mb-3">
+                                            <div class="form-group has-float-label has-required">
+                                                <v-select
+                                                    :options="chequeTypes"
+                                                    label="key" placeholder="Select Please" id="cheque_type" :reduce="(t) => t.value"
+                                                    v-model="fields.type"
+                                                ></v-select>
+                                                <label for="cheque_date">Type</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12 mb-3">
+                                            <div class="form-group has-float-label has-required">
                                                 <v-select v-model="fields.bank_account_id" :options="attributes.banks" label="bank"
                                                  :reduce="(bank) => bank.id" id="bank_account_id" placeholder="Select Please">
                                                 </v-select>
@@ -324,7 +353,6 @@
                                         </div>
                                         <div class="col-md-12 mb-3">
                                             <div class="form-group has-float-label">
-                                                <!-- <v-select v-model="fields.beneficiary" :options="attributes.beneficiary" label="name" :reduce="beneficiary=>beneficiary.id" :id="'beneficiary'"></v-select> -->
                                                 <input type="text" v-model="fields.beneficiary" class="form-control">
                                                 <label :for="'beneficiary'">Beneficiary Name</label>
                                             </div>
@@ -676,6 +704,14 @@ export default {
                         orderable: true,
                         textAlign:'center'
                     },
+                    {
+                        title: "Generate At",
+                        type: "text",
+                        key: "created_at",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
 
                     {
                         title: "Action",
@@ -706,6 +742,8 @@ export default {
                     bank_id:[],
                     from_date:'',
                     to_date:'',
+                    from_create_date:'',
+                    to_create_date:'',
                     type:'',
                     cheque_no:'',
                     narration:''
@@ -770,6 +808,16 @@ export default {
                 if (Date.parse(this.options.filter.from_date) > Date.parse(this.options.filter.to_date)) {
                     $.notify("The to date must be greater than or equal from date", "error");
                     this.options.filter.to_date = this.options.filter.from_date;
+                } else {
+                    this.getListData();
+                }
+            }
+        },
+        "options.filter.to_create_date": function () {
+            if (this.options.filter.from_create_date && this.options.filter.to_create_date) {
+                if (Date.parse(this.options.filter.from_create_date) > Date.parse(this.options.filter.to_create_date)) {
+                    $.notify("The cheque create to date must be greater than or equal cheque create from date", "error");
+                    this.options.filter.to_create_date = this.options.filter.from_create_date;
                 } else {
                     this.getListData();
                 }
@@ -921,6 +969,8 @@ export default {
             this.btnDisable=false;
             this.fields = {
                 id:'',
+                cheque_date:'',
+                type:'',
                 bank_account_id:'',
                 amount:'',
                 beneficiary:'',
@@ -937,26 +987,50 @@ export default {
             {
                 return;
             }
-            this.btnDisable = true;
-            this.btnLoader = true;
-            await axios.post('cheque-register',this.fields)
-            .then(res => {
-                this.btnLoader = false;
-                this.btnDisable = false;
-                $.notify(res.data.message,res.data.status);
-                if(res.data.status === 'success')
-                {
-                    this.getListData();
-                    if(type === 1)
+            let flag = false;
+            if(!this.fields.cheque_date)
+            {
+                $.notify("Cheque date is required");
+                flag = true;
+            }
+            if(!this.fields.type)
+            {
+                $.notify("Cheque type is required");
+                flag = true;
+            }
+            if(!this.fields.bank_account_id)
+            {
+                $.notify("Bank is required");
+                flag = true;
+            }
+            if(!this.fields.amount || parseFloat(this.fields.amount) <= 0)
+            {
+                $.notify("Withdraw amount is required");
+                flag = true;
+            }
+            if(!flag)
+            {
+                this.btnDisable = true;
+                this.btnLoader = true;
+                await axios.post('cheque-register',this.fields)
+                .then(res => {
+                    this.btnLoader = false;
+                    this.btnDisable = false;
+                    $.notify(res.data.message,res.data.status);
+                    if(res.data.status === 'success')
                     {
-                        this.viewItem(res.data.value);
+                        this.getListData();
+                        if(type === 1)
+                        {
+                            this.viewItem(res.data.value);
+                        }
+                        this.cashChequeModal = false;
                     }
-                    this.cashChequeModal = false;
-                }
-            })
-            .catch(err=>{
-                console.log(err);
-            });
+                })
+                .catch(err=>{
+                    console.log(err);
+                });
+            }
         },
         viewItem(data){
             console.log(data);
@@ -1509,7 +1583,7 @@ table#app-table tr th:nth-child(12), table#app-table tr td:nth-child(12) {
 table#app-table tr td:nth-child(12) {
     /* display: -webkit-box; */
     -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;  
+    -webkit-box-orient: vertical;
     overflow: hidden;
 }
 .custom-label-warning {

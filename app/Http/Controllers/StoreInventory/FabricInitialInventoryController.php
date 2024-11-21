@@ -652,18 +652,22 @@ class FabricInitialInventoryController extends Controller
                                 
                             //     (collect($orderData)->sum('remaining_qty') * 1000) / ($gsm * $mtr);
                             // } else {
+                            if (!auth()->user()->hasAnyRole(['Store Pro User', 'Super Admin'])) {
                                 if((collect($orderData)->sum('remaining_qty')+100) < collect($value['rolls'])->sum('inv_yds'))
                                 {
                                     $data['status'] = 'error';
                                     $data['message'] = $value['clr_name']." total challan receivable qty ".collect($orderData)->sum('remaining_qty')." is less then total roll qty ".collect($value['rolls'])->sum('inv_yds');
                                     return response()->json($data);
                                 }
+                            }
+                                
                             // }
 
                             
                         }
                         $currentIndex = array_key_first($orderData);
                         $lastIndex = array_key_last($orderData);
+                        // dd($currentIndex,$lastIndex,$orderData);
                     }
                     $supplier_rolls[$color->id] = [];
                     $color_keys[] = $key;
@@ -678,26 +682,41 @@ class FabricInitialInventoryController extends Controller
                                 $gi_pi_id = $gi_order_id = $gi_clr_id = null;
                                 if($request->type == 1)
                                 {
-                                    if($lastIndex >= $currentIndex && $orderData[$currentIndex]['remaining_qty'] < $rollInfo['inv_yds'])
-                                    {
-                                        $currentIndex++;
-                                    }
+                                    // dd($lastIndex >= $currentIndex, (float)$orderData[$currentIndex]['remaining_qty'] < (float)$rollInfo['inv_yds']);
+                                    // dump($currentIndex);
+                                    // if ($currentIndex - 1 <= count($orderData)) 
                                     if(isset($orderData[$currentIndex]))
                                     {
-                                        if($orderData[$currentIndex]['remaining_qty'] >= $rollInfo['inv_yds'])
+                                        if($lastIndex >= $currentIndex && (float)$orderData[$currentIndex]['remaining_qty'] < (float)$rollInfo['inv_yds'])
                                         {
-                                            $orderData[$currentIndex]['remaining_qty'] -= $rollInfo['inv_yds'];
-                                            $gi_pi_id =  $orderData[$currentIndex]['pi_id'];
-                                            $gi_order_id =  $orderData[$currentIndex]['order_id'];
-                                            $gi_clr_id =  $orderData[$currentIndex]['clr_id'];
+                                            $currentIndex++;
+                                        }
+                                        if(isset($orderData[$currentIndex]))
+                                        {
+                                            if($orderData[$currentIndex]['remaining_qty'] >= $rollInfo['inv_yds'])
+                                            {
+                                                $orderData[$currentIndex]['remaining_qty'] -= $rollInfo['inv_yds'];
+                                                $gi_pi_id =  $orderData[$currentIndex]['pi_id'];
+                                                $gi_order_id =  $orderData[$currentIndex]['order_id'];
+                                                $gi_clr_id =  $orderData[$currentIndex]['clr_id'];
+                                            }
+                                        }
+                                        if ($gi_order_id === null && isset($orderData[$lastIndex])) {
+                                            $gi_pi_id = $orderData[$lastIndex]['pi_id'];
+                                            $gi_order_id = $orderData[$lastIndex]['order_id'];
+                                            $gi_clr_id = $orderData[$lastIndex]['clr_id'];
+                                        }
+                                    }else{
+                                        if ($gi_order_id === null && isset($orderData[$lastIndex])) {
+                                            $gi_pi_id = $orderData[$lastIndex]['pi_id'];
+                                            $gi_order_id = $orderData[$lastIndex]['order_id'];
+                                            $gi_clr_id = $orderData[$lastIndex]['clr_id'];
                                         }
                                     }
-                                    if ($gi_order_id === null && isset($orderData[$lastIndex])) {
-                                        $gi_pi_id = $orderData[$lastIndex]['pi_id'];
-                                        $gi_order_id = $orderData[$lastIndex]['order_id'];
-                                        $gi_clr_id = $orderData[$lastIndex]['clr_id'];
-                                    }
+                                    
                                 }
+
+                                // dd($gi_pi_id,$gi_order_id,$gi_clr_id);
                                 if(isset($rollInfo['id']) && !empty($rollInfo['id']))
                                 {
                                     $roll = FabricColorRoll::findOrFail($rollInfo['id']);

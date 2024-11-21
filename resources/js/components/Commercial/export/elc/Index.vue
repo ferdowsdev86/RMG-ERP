@@ -94,6 +94,10 @@
 
                             <a href="javascript:void(0)" v-else @click="exportData(options.exports[export_info], export_info)" class="btn btn-outline-dark btn-sm rounded-pill mr-1">{{ export_info.toUpperCase() }}</a>
                         </template> -->
+                        <a :href="`${this.dataUrl}?${queryString}&excel=download`" target="_blank"
+                                class="btn btn-success btn-sm ml-2">
+                                <i class="las la-file-excel"></i> Excel
+                            </a>
                         <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm mr-1"> <i class="la la-refresh"></i> Refresh </a>
                     </div>
 
@@ -1218,6 +1222,15 @@ export default {
             this.fields.total_value = parseFloat(this.fields.amends.reduce((total, {total_value}) => parseFloat(total) + parseFloat(total_value), 0)).toFixed(2);
             return this.fields.total_value;
         },
+        queryString() {
+            // Merge the request and filter options
+            const params = new URLSearchParams({
+            ...this.options.request,
+            ...this.options.filter
+            });
+
+            return params.toString(); // Generate query string
+        }
     },
 
     methods: {

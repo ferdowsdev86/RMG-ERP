@@ -190,8 +190,7 @@
                                                 <input type="hidden" name="unit_price" id="unit_price" value="{{$item->unit_price}}">
                                                 <input type="hidden" name="discount_percentage" id="discount_percentage" value="{{$item->discount}}">
                                                 <input type="hidden" name="vat_percentage" id="vat_percentage" value="{{$item->vat_percentage}}">
-                                                <input type="hidden" class="coa_type" id="coa_type-{{ $item->id }}" data-coatype="{{$item->coa_type}}" name="coa_type[{{$item->product_id}}]" value="{{$item->coa_type}}" />
-                                                <input type="hidden" id="account_id-{{ $item->id }}" name="account_id[{{$item->product_id}}]" value="{{$item->account_id}}" />
+
                                             </td>
                                             <td>{{isset($item->relProduct->category->name) ? $item->relProduct->category->name : ''}}</td>
                                             <td>
@@ -227,7 +226,37 @@
                                             <td class="text-right po-amount">0.00</td>
                                             <td class="text-right po-amount-system-currency">0.00</td>
                                         </tr>
-
+                                        @if(empty($item->account_id))
+                                        <tr>
+                                            <td colspan="4" style="padding: 10px;">
+                                                <div class="form-group has-float-label has-required select-search-group">
+                                                    <select name="coa_type[{{ $item->product_id }}]" onchange="setCOA({{ $item->id }})" required id="coa_type-{{ $item->id }}" class="form-control select2" style="width:80%;">
+                                                        <option value="">Choose Type</option>
+                                                        <option value="1">Inventory</option>
+                                                        <option value="2" {{$project_id ? 'selected' : ''}}>Asset</option>
+                                                        <option value="3">Service</option>
+                                                    </select>
+                                                    <label for="coa_type-{{ $item->id }}">Type</label>
+                                                </div>
+                                            </td>
+                                            <td colspan="11" style="padding: 10px;">
+                                                <div class="form-group has-float-label has-required select-search-group accountHead-{{ $item->id }}">
+                                                    <select name="account_id[{{ $item->product_id }}]" required id="account_id-{{ $item->id }}" class="form-control select2 account_id" style="width:50% !important;">
+                                                        <option value="">Select Please</option>
+                                                        {!! $chartOfAccountsOptions !!}
+                                                    </select>
+                                                    <label for="account_id-{{ $item->id }}" id="accountLabel-{{ $item->id }}">{{$project_id ? 'Asset' : 'Inventory'}} Account</label>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        @else
+                                        <tr class="d-none">
+                                            <td colspan="15">
+                                                <input type="hidden" class="coa_type" id="coa_type-{{ $item->id }}" data-coatype="{{$item->coa_type}}" name="coa_type[{{$item->product_id}}]" value="{{$item->coa_type}}" />
+                                                <input type="hidden" id="account_id-{{ $item->id }}" name="account_id[{{$item->product_id}}]" value="{{$item->account_id}}" />
+                                            </td>
+                                        </tr>
+                                        @endif
                                         @endforeach
 
                                         <tr>
@@ -279,9 +308,7 @@
                                 </div>
 
                                 <div class="col-4 text-right mt-10">
-                                    @if($countProductDoesntHaveCoa == 0)
-                                    <button type="submit" class="btn btn-success rounded">{{ __('Generate PO') }}</button>
-                                    @endif
+                                    <button type="submit" class="btn btn-success rounded" id="submitBtn" {{$countProductDoesntHaveCoa > 0 ? 'disabled' : ''}}> {{ __('Generate PO') }}</button>
                                 </div>
                             </div>
                         </div>
@@ -482,6 +509,11 @@
     }
     $(document).ready(function(){
         $('body').addClass('sidebar-main');
+    });
+
+    $('.account_id').on('change', function () {
+        let isDisabled = $(".account_id").toArray().some(element => $(element).val() === '');
+        $('#submitBtn').prop('disabled', isDisabled);
     });
 </script>
 @endsection

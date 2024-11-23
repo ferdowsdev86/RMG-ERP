@@ -308,7 +308,7 @@
                     <div class="form-row">
                         <input type="hidden" name="requisition_id" value="{{$req_id}}">
                         <div class="col-12 text-right">
-                            <button type="submit" class="btn btn-success rounded" id="submitBtn" disabled="{{$countProductDoesntHaveCoa == 0 ? true : false}}">Create IJO</button>
+                            <button type="submit" class="btn btn-success rounded" id="submitBtn" {{$countProductDoesntHaveCoa > 0 ? 'disabled' : ''}}>Create IJO</button>
                         </div>
                     </div>
                 </div>

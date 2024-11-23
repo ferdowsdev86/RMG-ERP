@@ -181,22 +181,22 @@
                                                                         class="ace-icon fa fa-eye text-warning bigger-120"></i>
                                                                     <span class="text-black">View</span>
                                                                 </a>
-                                                                <a type="button" v-if="parseInt(row.received_status) !== 2 && parseInt(row.status) !== 1"
+                                                                <!-- <a type="button" v-if="parseInt(row.received_status) !== 2 && parseInt(row.status) !== 1"
                                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                     @click="receiveItem(row,options.responseData.indexOf(row))"><i
                                                                         class="ace-icon fa fa-cube text-success bigger-120"></i>
                                                                     <span class="text-black">Receive</span>
-                                                                </a>
+                                                                </a> -->
                                                                 <a type="button" v-if="parseInt(row.status) === 0" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="send_to_audit_modal(row)">
                                                                     <i class="ace-icon fa fa-send text-primary bigger-120"></i>
                                                                     <span class="text-black">Send to Audit</span>
                                                                 </a>
-                                                                <!-- <a type="button" v-if="parseInt(row.status) === 3 && parseInt(row.bill_status) === 0"
-                                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                    @click="submitBill(row,options.responseData.indexOf(row))"><i
+                                                                <!-- v-if="parseInt(row.status) === 2 && parseInt(row.bill_status) === 0" -->
+                                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                    @click="submitBill(row,options.responseData.indexOf(row))" v-if="parseInt(row.status) === 3"><i
                                                                         class="ace-icon fa fa-file-o text-primary bigger-120"></i>
                                                                     <span class="text-black">Bill Generate</span>
-                                                                </a> -->
+                                                                </a>
                                                             </div>
                                                         </div>
                                                         <!-- </center> -->

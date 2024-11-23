@@ -4,6 +4,7 @@ namespace App\Models\Commercial\Setup;
 
 use Illuminate\Database\Eloquent\Model;
 use App\Models\PmsModels\SupplierLedgers;
+use App\Models\PmsModels\SupplierPayment;
 
 class ShippingCompany extends Model
 {
@@ -18,5 +19,10 @@ class ShippingCompany extends Model
     public function supplierLedgers()
     {
         return $this->hasMany(SupplierLedgers::class, 'supplier_id', 'id')->where('supplier_type', 4);
+    }
+
+    public function relPayments()
+    {
+        return $this->hasMany(SupplierPayment::class, 'supplier_id','id');
     }
 }

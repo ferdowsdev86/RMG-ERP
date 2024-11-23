@@ -85,6 +85,9 @@
                             <a class="btn btn-sm btn-danger py-2" href="{{ url('accounting/cash-point-employee-ledger') }}"><i class="la la-times"></i>&nbsp;Clear</a>
                             <a class="btn btn-sm btn-success py-2 pdf_link" target="_blank" href="#"><i class="fa fa-file-pdf-o"></i>&nbsp;PDF</a>
                             <button class="btn btn-sm btn-primary py-2" type="button" onclick="exportReportToExcel('{{ $title }}')"><i class="lar la-file-excel"></i>&nbsp;Excel</button>
+                            @if(auth()->user()->canany(['Cash Point Ledger', 'Cash Point Employee Ledger']) || auth()->user()->hasRole('Central Cashier'))
+                            <a href="#" class="btn btn-sm btn-info py-2 summary_link" target="_blank"><i class="fa fa-file-pdf-o"></i>&nbsp;Employee Summary Report</a>
+                            @endif
                         </div>                            
                     </div>
                 </form>
@@ -129,6 +132,13 @@ $(document).ready(function(){
 
         loadReport(form, button)
     });
+});
+
+$(document).on("click", ".summary_link", function(){
+    var fromDate = $("#from").val() ?? "{{ date('Y-m-d') }}";
+    var toDate = $("#to").val() ?? "{{ date('Y-m-d') }}";
+    var openUrl = "{{ url('accounting/cash-point-employee-ledger?report_type=emp_summary') }}&fdt="+fromDate+"&tdt="+toDate;
+    window.open(openUrl, '_blank').focus();
 });
 
 //$("#ledger_report_pdf").attr("href", "<?=$pdf_link;?>");
@@ -182,6 +192,7 @@ function loadReport(form, button){
         button.prop('disabled', false).html('<i class="la la-search"></i>&nbsp;Search');
         $('.report-view').html(response);
         $('.pdf_link').attr('href', $("#pdfLink").text());
+        $('.summary_ink').attr('href', $("#summary_ink").text());
     })
     .fail(function(response) {
         console.log(response);

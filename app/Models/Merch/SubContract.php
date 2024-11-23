@@ -4,7 +4,7 @@ namespace App\Models\Merch;
 
 use App\User;
 use App\Models\Hr\Unit;
-use App\Models\Inventory\MrSupplier;
+use App\Models\Merch\SubContractSupplier;
 use App\Models\Inventory\MrOrderEntry;
 use App\Models\Merch\SubContractOrder;
 use App\Models\Merch\MrCommonApproval;
@@ -33,7 +33,7 @@ class SubContract extends Model
 
     public function supplier()
     {
-        return $this->belongsTo(MrSupplier::class,'supplier_id','sup_id');
+        return $this->belongsTo(SubContractSupplier::class,'supplier_id','id');
     }
 
     public function creator()

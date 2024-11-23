@@ -105,7 +105,11 @@ class TestABCController extends Controller
         // return $this->_shrinkageGroupRefresh();
     }
 
-    public function uploadAttachmentOnRequisition(Request $request, Requisition $requisition)
+    public function getUploadAttachmentOnRequisition () {
+        return view('test-abc.req-file-attach-form',);
+    }
+
+    public function postUploadAttachmentOnRequisition(Request $request)
     {
         if($request->hasFile('edit_file')){
             $this->validate($request, [
@@ -116,6 +120,8 @@ class TestABCController extends Controller
         //Begin db transaction.
         DB::beginTransaction();
         try {
+
+            $requisition = Requisition::findOrFail($request->requisition_id);
 
             if (!auth()->user()->hasRole('Super Admin')) {
                 throw new UserDisplayableException("Your need super admin permission");

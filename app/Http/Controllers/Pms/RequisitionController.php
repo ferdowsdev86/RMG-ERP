@@ -520,7 +520,7 @@ class RequisitionController extends Controller
 
     public function loadCategoryWiseProducts($categoryId,Request $request){
         // dd(auth()->user()->employee->as_department_id);
-        
+
         if ($request->has('keyword')) {
 
             $search = $request->keyword;
@@ -563,7 +563,7 @@ class RequisitionController extends Controller
                 $categoryProducts = $categoryProducts->whereNotIn('id', $existedProducts);
             }
 
-            $categoryProducts=$categoryProducts->limit(10)->get();
+            $categoryProducts=$categoryProducts->limit(100)->get();
 
             $response .= '<select name="product_id[]" id="product_1" class="form-control select2 product" onchange="getUOM()" required>';
             $response .= '<option value="" data-uom="">Select Product</option>';
@@ -577,7 +577,7 @@ class RequisitionController extends Controller
             $response .= "</select>";
 
             return $response;
-        };   
+        };
     }
 
     public function loadCategoryWiseSubcategory($categoryId){
@@ -1707,7 +1707,7 @@ class RequisitionController extends Controller
                                 'is_service'  => 1,
                             ]);
                             $purchaseData->update([
-                                'iou_id' => $iou->id, 
+                                'iou_id' => $iou->id,
                                 'cost_centre_id' => $cost_center ? $cost_center->id : null
                             ]);
                             $iou_po = IOUPO::create([

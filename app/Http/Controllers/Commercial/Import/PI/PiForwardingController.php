@@ -385,11 +385,13 @@ class PiForwardingController extends Controller
         if ($request->has('pending_audit') && $request->pending_audit === "true") {
           $query = $query->where('a.audit_status', 0);
         }
-
-        $query = $query->orderBy('a.audit_status','asc')
-        ->orderBy('a.btb_status','asc')
-        // ->orderBy('f.file_no','asc')
-        ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
+        if(!auth()->user()->hasRole('Super Admin') && auth()->user()->canany(['PI Audit']))
+        {
+            $query->orderBy('a.audit_status','asc');
+        }else{
+            $query->orderBy('a.btb_status','asc');
+        }
+        $query = $query->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
             $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
         })
         ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
@@ -429,7 +431,7 @@ class PiForwardingController extends Controller
       return response()->json(['message' => $exception->getMessage(), 'status' => 'error'], 400);
     }
   }
-  
+
   public function reject(Request $request, CmPiMaster $pi)
   {
     DB::beginTransaction();
@@ -440,7 +442,7 @@ class PiForwardingController extends Controller
       $pi->audit_status = 2;
       $pi->status = 2;
       $pi->audited_by = auth()->user()->id;
-  
+
       $pi->save();
 
       DB::table('mbmcomm.return_history')->insert([
@@ -449,12 +451,12 @@ class PiForwardingController extends Controller
         'comment' => $request->notes,
         'returned_by' => auth()->user()->id,
       ]);
-  
+
       DB::commit();
 
       return response()->json(['message' => 'This pi has been rejected by audit', 'status' => 'success'], 200);
     } catch (Exception $exception) {
-      
+
       DB::rollBack();
 
       return response()->json(['message' => $exception->getMessage(), 'status' => 'error'], 400);

@@ -358,7 +358,7 @@ class SubContractController extends Controller
         ->where([['o.sub_contract_status','<>',1],['o.order_qty','>',0]])
         ->get();
         return response()->json($orders);
-    }
+    } 
 
     public function receivedStore(Request $request)
     {

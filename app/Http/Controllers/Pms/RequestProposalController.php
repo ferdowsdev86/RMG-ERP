@@ -1359,8 +1359,8 @@ class RequestProposalController extends Controller
                     $account_id= $item->material->inventory_account_id;
                     $coa_type = 1;
                 }else{
-                    $account_id = $item->product->inventory_account_id > 0  ? $item->product->inventory_account_id : ($item->product->cwip_asset_account_id > 0 ? $item->product->cwip_asset_account_id : null);
-                    $coa_type = $item->product->inventory_account_id > 0  ? 1 : ($item->product->cwip_asset_account_id > 0 ? 2 : '');
+                    $account_id = $item->product->inventory_account_id > 0  ? $item->product->inventory_account_id : ($item->product->cwip_asset_account_id > 0 ? $item->product->cwip_asset_account_id : ($item->product->expense_account_id > 0 ? $item->product->expense_account_id : NULL));
+                    $coa_type = $item->product->inventory_account_id > 0 || $item->product->expense_account_id > 0 ? 1 : ($item->product->cwip_asset_account_id > 0 ? 2 : '');
                 }
                 $item['account_id'] = $account_id;
                 $item['coa_type'] = $coa_type;

@@ -7,10 +7,13 @@ use Exception;
 use DatePeriod;
 use DateInterval;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Services\Finance\LTLService;
+use App\Models\PmsModels\Requisition;
 use App\Services\Finance\FinanceService;
+use App\Models\PmsModels\RequisitionItem;
 use App\Models\Production\DailyProduction;
 use App\Models\StoreInventory\FabricColor;
 use App\Exceptions\UserDisplayableException;
@@ -100,6 +103,120 @@ class TestABCController extends Controller
 
         // return $this->_y();
         // return $this->_shrinkageGroupRefresh();
+    }
+
+    public function uploadAttachmentOnRequisition(Request $request, Requisition $requisition)
+    {
+        if($request->hasFile('edit_file')){
+            $this->validate($request, [
+                'edit_file' => ['max:10000'],
+            ]);
+        }
+
+        //Begin db transaction.
+        DB::beginTransaction();
+        try {
+
+            if (!auth()->user()->hasRole('Super Admin')) {
+                throw new UserDisplayableException("Your need super admin permission");
+            }
+
+            $total_amount = 0;
+            // if($request->type == 0)
+            // {
+            //     $requisition->total_amount = $request->total_amount;
+            // }elseif ($request->type == 1) {
+            //     $requisition->total_amount = $request->stotal_amount;
+            // }elseif ($request->type == 2) {
+            //     $requisition->total_amount = $request->ctotal_amount;
+            // }
+            if ($requisition->status==1) {
+                // $requisition->remarks = $request->remarks;
+                if($request->hasFile('edit_file')){
+                    if(!empty($requisition->attachment) && file_exists(public_path($requisition->attachment))){
+                        unlink(public_path($requisition->attachment));
+                    }
+                    $requisition->attachment = $this->fileUpload($request->file('edit_file'), 'upload/requisition-attachments');
+                }
+                $requisition->save();
+            }else{
+                // RequisitionItem::where('requisition_id',$requisition->id)->delete();
+
+                // $requisition->requisition_date = date('Y-m-d h:i:s', strtotime($request->requisition_date));
+
+                // $requisition->remarks = $request->remarks;
+                if($request->hasFile('edit_file')){
+                    if(!empty($requisition->attachment) && file_exists(public_path($requisition->attachment))){
+                        unlink(public_path($requisition->attachment));
+                    }
+
+                    $requisition->attachment = $this->fileUpload($request->file('edit_file'), 'upload/requisition-attachments');
+                }
+
+                $requisition->save();
+                // if(!in_array($request->type,[1,2]))
+                // {
+                //     foreach ($request->product_id as $key => $product_id){
+                //         $requisitionItemInput[]=[
+                //             'requisition_id' => $requisition->id,
+                //             'product_id' => $request->product_id[$key],
+                //             'qty' => $request->qty[$key],
+                //             'requisition_qty' => (request()->has('editor') && request()->get('editor') == "boss" ? $request->old_qty[$key] : $request->qty[$key]),
+                //             'created_at' => date('Y-m-d h:i:s'),
+                //         ];
+                //     }
+                // }else{
+                //     if(in_array($request->type,[1,2]))
+                //     {
+                //         $service_product = accountDefaultSettings();
+                //         foreach($request->form_data as $key => $value){
+                //             $requisitionItemInput[] = [
+                //                 'requisition_id'  => $requisition->id,
+                //                 'product_id'      => $service_product['service_product_id'],
+                //                 'qty'             => 1,
+                //                 'requisition_qty' => 1,
+                //                 'particulars'     => $request->type == 1 ? $value['sparticulars'] : $value['particulars'],
+                //                 'import_bill_tc_id' => isset($value['import_bill_tc_id']) ? $value['import_bill_tc_id'] : '',
+                //                 'amount'          => $request->type == 1 ? $value['samount'] : $value['amount'],
+                //                 'updated_at'      => date('Y-m-d h:i:s'),
+                //                 'updated_by'      => ($request->approval_qty=='true') ? $request->author_id : Auth::user()->id,
+                //             ];
+                //         }
+                //     }elseif (in_array($request->type,[3])) {
+                //         foreach($request->form_data as $key => $value){
+                //             $requisitionItemInput[] = [
+                //                 'requisition_id'  => $requisition->id,
+                //                 'product_id'      => $value['material_id'],
+                //                 'price'           => $value['mprice'],
+                //                 'qty'             => $value['mqty'],
+                //                 'requisition_qty' => $value['mqty'],
+                //                 'uom'             => $value['muom'],
+                //                 'amount'          => $value['mamount'],
+                //                 'updated_at'      => date('Y-m-d h:i:s'),
+                //                 'updated_by'      => ($request->approval_qty=='true') ? $request->author_id : Auth::user()->id,
+                //             ];
+                //         }
+                //     }
+                // }
+
+                // RequisitionItem::insert($requisitionItemInput);
+            }
+
+            DB::commit();
+
+            return response()->json(['message' => 'Upload Successful!'], 200);
+
+            // if (request()->has('redirect') && request()->get('redirect') == 'list-view'){
+            //     return $this->redirectBackWithSuccess('Requisition has been successfully Updated','pms.requisition.list.view.index');
+            // }else{
+            //     return $this->redirectBackWithSuccess('Requisition has been successfully Updated','pms.requisition.requisition.index');
+            // }
+
+        }
+        catch (\Throwable $th){
+            DB::rollback();
+            return response()->json(['message' => $th->getMessage()], 400);
+        }
     }
 
     private function _shrinkageGroupRefresh()

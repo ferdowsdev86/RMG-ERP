@@ -93,6 +93,7 @@ class SubContractController extends Controller
             $q->whereBetween('br.bill_of_date', [request()->from_date, request()->to_date]);
         })
         ->groupBy('sci.invoice_no')
+        ->latest()
         ->get();
 
         return $qry;
@@ -440,23 +441,25 @@ class SubContractController extends Controller
             //total_shipped_qty
             //shipped_qty
             foreach ($orders as $key => $value) {
-                $subc = SubContractOrder::find($value->id);
-                $subc->shipped_qty = $subc->shipped_qty + $value->shipped_qty; // update(collect($value)->only(['shipped_qty'])->all());
-                $subc->update();
+                if($value->shipped_qty > 0){
+                    $subc = SubContractOrder::find($value->id);
+                    $subc->shipped_qty = $subc->shipped_qty + $value->shipped_qty; // update(collect($value)->only(['shipped_qty'])->all());
+                    $subc->update();
 
-                $amount     += $value->order_cm * $value->shipped_qty;
-                $shippedQty += $value->shipped_qty;
+                    $amount     += $value->order_cm * $value->shipped_qty;
+                    $shippedQty += $value->shipped_qty;
 
-                $sc_invoice = [
-                    'invoice_no' => $input->invoice_no,
-                    'invoice_date' => $input->invoice_date,
-                    'qty' => $value->shipped_qty,
-                    'value' => $value->order_cm * $value->shipped_qty,
-                    'sc_order_id' => $value->id,
-                    'created_by' => auth()->user()->id
-                ];
+                    $sc_invoice = [
+                        'invoice_no' => $input->invoice_no,
+                        'invoice_date' => $input->invoice_date,
+                        'qty' => $value->shipped_qty,
+                        'value' => $value->order_cm * $value->shipped_qty,
+                        'sc_order_id' => $value->id,
+                        'created_by' => auth()->user()->id
+                    ];
 
-                SubContractInvoice::create($sc_invoice);
+                    SubContractInvoice::create($sc_invoice);    
+                }                
             }
 
             $scqry = SubContract::find($input->id);

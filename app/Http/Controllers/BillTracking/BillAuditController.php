@@ -467,7 +467,7 @@ class BillAuditController extends Controller
                                         ]);
 
                                         $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'COURIER BILL', $item_data, 135, 0, 0, 0, '', $json_data);
-                                    } else {                                        
+                                    } else {
                                         $journal = $this->billTrackingService->payable_create_journal($billReceive);
                                         //dd($journal);
                                         if($journal['status'] == false)

@@ -7,7 +7,7 @@
     <title>Req. File Attach Form</title>
 </head>
 <body>
-    <form action="/upload-attachment-on-requisition" method="post">
+    <form action="/upload-attachment-on-requisition" method="post" enctype="multipart/form-data">
         @csrf
         <input type="text" name="requisition_id">
         <input type="file" name="edit_file">

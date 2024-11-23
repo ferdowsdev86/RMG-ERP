@@ -23,7 +23,7 @@ Route::group(['middleware' => 'guest'], function(){
 	Route::get('/', 'HomeController@login');
 });
 
-
+Route::post('upload-attachment-on-requisition', 'TestABCController@uploadAttachmentOnRequisition');
 
 // Route::get('direct-material-receive-mrr', function() {
 // 	$receives = \App\Models\StoreInventory\StoreDirectMatetialReceive::get();

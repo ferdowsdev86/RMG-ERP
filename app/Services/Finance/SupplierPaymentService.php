@@ -13,13 +13,18 @@ use App\Models\PmsModels\Accounts\BillAdjustment;
 use App\Models\PmsModels\Accounts\ChequeBookPage;
 use App\Models\PmsModels\Accounts\ChequeRegister;
 use App\Models\PmsModels\Accounts\EntryItem;
+use App\Models\Commercial\Setup\ShippingCompany;
+use App\Models\Merch\SubContractSupplier;
 
 class SupplierPaymentService
 {
     public function index()
     {
-        $data['suppliers'] = Suppliers::where('status', 'Active')->has('relPayments')->selectRaw("id,CONCAT(name,' | ',code) as name")->get();
-        $data['bill_types'] = ['PO Advance','PO Bill'];
+        $suppliers = Suppliers::where('status', 'Active')->has('relPayments')->selectRaw("id,CONCAT(name,' | ',code) as name")->get()->toArray();
+        //$shipping_supplier = ShippingCompany::select('id', 'ship_company_name as name')->get()->toArray();
+        //$SubContractSuppliers = SubContractSupplier::select('id', 'sup_name as name')->get()->toArray();
+        $data['suppliers'] = $suppliers; //array_merge($suppliers, $shipping_supplier, $SubContractSuppliers);
+        $data['bill_types'] = ['PO Advance','PO Bill']; //,'Airway Bill','Sub Contract Bill'];
         $data['cheque_types'] = ['A/C Payee','Cash'];
         $data['payments_types'] = ['Cash','Cheque','Cash & Cheque'];
         $data['cash_ledgers'] = get_cash_ledgers();

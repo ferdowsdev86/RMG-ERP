@@ -1213,6 +1213,7 @@ Route::get('merch/get-order-details', 'Merch\TestController@orderWiseItem');
 
 /*Start :: Sub Contract*/
 Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
+    Route::get('/sub-contract/invoice/{id}', 'SubContractController@getInvoiceInfo');
     Route::get('/sub-contract/invoices', 'SubContractController@invoices');
     Route::get('/sub-contract/get-invoices', 'SubContractController@getInvoices');
     Route::get('/sub-contract/get-invoice-wise-contract-list/{invoice_no}', 'SubContractController@getContractList');

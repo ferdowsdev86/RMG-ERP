@@ -79,6 +79,7 @@
                                             <th class="text-center">Order</th>
                                             <th class="text-center">Delivery Date</th>
                                             <th class="text-center">Order Qty</th>
+                                            <th class="text-center">Billed Qty</th>
                                             <th class="text-center" style="width:100px;">Rcvd. Qty</th>
                                             <th class="text-center">Remaining Qty</th>
                                             <th class="text-center">CM</th>
@@ -87,7 +88,7 @@
                                             <th class="text-center">Remaining Value</th>
                                         </tr>
                                     </thead>
-                                    <tbody>
+                                    <tbody> 
                                         <template v-if="item.order_list.length > 0">
                                             <tr v-for="(data,i) in item.order_list" :key="i">
                                                 <td class="text-center">{{ i+1 }}</td>
@@ -96,6 +97,7 @@
                                                 <td class="text-center">{{ data.order_code }}</td>
                                                 <td class="text-center" style="white-space: nowrap;">{{ $parent.dateFormat(data.order_delivery_date) }}</td>
                                                 <td class="text-center">{{ data.order_qty }} </td>
+                                                <td class="text-center">{{ data.currentShippedQty }} </td>
                                                 <td class="text-center">
                                                     <input type="text" class="form-control text-center" style="width:100px;" v-model="data.received_qty" @input="rowCalculate(data)" />
                                                 </td>
@@ -108,9 +110,10 @@
                                             <tr>
                                                 <td colspan="5" style="text-align: right;"><b>Total</b></td>
                                                 <td style="text-align: center;"><b>{{ numberFormat(item.total_qty,0) }}</b></td>
+                                                <td style="text-align: center;"><b>{{ numberFormat(item.total_shipped_qty) }}</b></td>
                                                 <td style="text-align: center;"><b>{{ numberFormat(parseFloat(item.total_rcvd_qty||0),0) }}</b></td>
                                                 <td style="text-align: center;"><b>{{ numberFormat(parseFloat(item.total_qty) - parseFloat(item.total_rcvd_qty||0),0) }}</b></td>
-                                                <td style="text-align: center;"><b>{{ numberFormat(item.total_cm,4) }}</b></td>
+                                                <td style="text-align: center;"><b>{{ numberFormat(item.total_cm) }}</b></td>
                                                 <td style="text-align: right;"><b>{{ numberFormat(item.total_value,2) }}</b></td>
                                                 <td style="text-align: right;"><b>{{ numberFormat(parseFloat(item.total_rcvd_value||0),2) }}</b></td>
                                                 <td style="text-align: right;">{{ numberFormat(parseFloat(item.total_value) - parseFloat(item.total_rcvd_value||0),2) }}</td>

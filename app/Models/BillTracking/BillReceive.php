@@ -7,6 +7,7 @@ use App\Models\Hr\Unit;
 use App\Models\Currency;
 use App\Models\Hr\Department;
 use App\Models\Merch\Supplier;
+use App\Models\Merch\SubContractSupplier;
 use App\Models\ApprovalProcess;
 use App\Models\Transport\TrBillType;
 use App\Models\Merch\MrCommonApproval;

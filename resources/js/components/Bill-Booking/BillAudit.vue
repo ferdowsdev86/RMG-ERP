@@ -452,7 +452,6 @@
                         <div class="modal-body" style="padding: 0px 15px;">
                             <div class="container">
                                 <table class="table table-bordered table-sm">
-
                                     <tbody>
                                         <tr>
                                             <td><b>Bill Type</b></td>
@@ -547,8 +546,8 @@
                                             <th class="text-center">Order Qty</th>
                                             <th class="text-center">Rcvd. Qty</th>
                                             <th class="text-center">CM</th>
-                                            <th class="text-center">Value ($)</th>
-                                            <th class="text-center">Bill Value ($)</th>
+                                            <th class="text-center">Value</th>
+                                            <th class="text-center">Bill Value</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -689,6 +688,121 @@
                 </div>
             </div>
         </div>
+
+        <div id="modal-alert-view" v-if="dataModal" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0,0,0,0.5); overflow: scroll; z-index: 9999" aria-modal="true">
+            <div class="modal-dialog modal-xl" role="document">
+                <div class="modal-content">
+                    <div class="modal-header bg-aliceblue">
+                        <h4 class="modal-title font-weight-bold">Sub Contract Invoice Details</h4>
+                        <button @click="dataModal = false" type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="container-fluid">
+                            <template v-if="modalLoader">
+                                <div class="row">
+                                    <div class="col">
+                                        <div class="panel">
+                                            <div class="panel-body pt-5">
+                                                <div class="pageload report-section-fixed">
+                                                    <div class="animationLoading">
+                                                        <div id="container-loader">
+                                                            <div id="one"></div>
+                                                            <div id="two"></div>
+                                                            <div id="three"></div>
+                                                        </div>
+                                                        <div id="four"></div>
+                                                        <div id="five"></div>
+                                                        <div id="six"></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </template>
+                            <template v-else>
+                                <div class="row">
+                                    <table class="table table-bordered table-sm">
+                                        <tbody>
+                                            <tr>
+                                                <td><b>Bill Type</b></td>
+                                                <td>{{ viewData.bill.bill_type+ (viewData.tr_bill_type !== null ? ' ('+viewData.tr_bill_type?.name+')' : '') }}
+                                                </td>
+                                                <td><b>Supplier Invoice No</b></td>
+                                                <td>{{ viewData.invoice_no }}</td>
+                                                <td><b>Supplier Invoice Date</b></td>
+                                                <td>{{ dateFormat(viewData.bill_of_date) }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td><b>Supplier</b></td>
+                                                <td>
+                                                    <span
+                                                        v-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Merch-Supplier'">{{ viewData.supplier?.sup_name }}</span>
+                                                    <span
+                                                        v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Transport-TrSupplier'">{{ viewData.supplier?.name  }}</span>
+                                                    <span
+                                                        v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Transport-TrVehicle'">{{ viewData.supplier?.vehicle_no  }}</span>
+                                                    <span
+                                                        v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ShippingCompany'">{{ viewData.supplier?.ship_company_name }}</span>
+                                                    <span
+                                                        v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ExportForwarder'">{{ viewData.supplier?.name }}</span>
+                                                    <span
+                                                        v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-InsuranceCompanyName'">{{ viewData.supplier?.company_name }}</span>
+                                                        <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-CnfAgent'">{{ viewData.supplier?.agent_name }}</span>
+                                                    <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-PmsModels-Suppliers'">{{ viewData.supplier?.name }}</span>
+                                                    <span v-else>{{ viewData.supplier_name }}</span>
+                                                </td>
+                                                <td><b>Amount</b></td>
+                                                <td>{{ viewData.currency_data.currency_name }}
+                                                    {{ new Intl.NumberFormat('en-IN').format(viewData.amount) }}</td>
+                                                <td><b>Unit</b></td>
+                                                <td>{{ viewData.unit.hr_unit_name }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td><b>Bill Submitted By</b></td>
+                                                <td>{{ viewData.submitted_by.name }}</td>
+                                                <td><b>Submission Date</b></td>
+                                                <td>{{ dateFormat(viewData.created_at) }}</td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                        </tbody>
+                                    </table> 
+
+                                    <table class="table table-bordered">
+                                        <thead>
+                                            <tr class="text-center bg-aliceblue">
+                                                <th>Sl</th>
+                                                <th>Order Code</th>
+                                                <th>Billed Qty</th>
+                                                <th>Order CM</th>
+                                                <th>Billed Value</th>
+                                                <th>Received Qty</th>
+                                                <th>Received Value</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(dt, k) in modalData" :key="k">
+                                                <td class="text-center">{{  k+1 }}</td>
+                                                <td class="text-center">{{ dt.sc_order.order.order_code }}</td>
+                                                <td class="text-center">{{ dt.qty }}</td>
+                                                <td class="text-center">{{ dt.sc_order.order_cm }}</td>
+                                                <td class="text-center">{{ dt.sc_order.order_cm * dt.qty }}</td>
+                                                <td class="text-center" width="125">{{ dt.received_qty }}</td>
+                                                <td class="text-right">{{ dt.sc_order.order_cm * dt.received_qty }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- bill Receive history modal -->
         <InsuranceSubmissionReport v-if="insuranceView" :item="viewData" @hideModal="insuranceView = false" />
         <CNFChargeExportReport v-if="CNFChargeExportView" :item="viewData" @hideModal="CNFChargeExportView = false" />
@@ -704,6 +818,10 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
         components: {InsuranceSubmissionReport,CNFChargeExportReport,CNFChargeImportReport},
         data() {
             return {
+                dataModal: false,
+                modalLoader: true,
+                inv_info: "",
+                modalData:[],
                 confirmButton: false,
                 commentBox: false,
                 expenseDialog: false,
@@ -1204,7 +1322,9 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
             },
 
             viewBillAudit(data, k) {
+
                 this.viewData = {...data.subject,billData:{}};
+                this.modalData = [];                
                 if(parseInt(data.subject.bill_receive_type) == 22){
 
                     axios
@@ -1221,10 +1341,18 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                             this.CNFChargeExportView = true;
                         });
                 }else if(parseInt(data.subject.bill_receive_type) == 94){
-                     axios.get(`/merch/sub-contract/${this.viewData.subject_id}`)
+                    console.log(data);
+                    this.modalLoader = true;
+                    this.dataModal = true;
+                     //axios.get(`/merch/sub-contract/invoice/${this.viewData.subject_id}`)
+                     axios.get(`/merch/sub-contract/invoice/${this.viewData.invoice_no}`)
                     .then(res => {
-                        this.viewData.billData = res.data;
-                        this.viewDialog = true;
+                        console.log(res);
+                        this.inv_info = data;
+                        console.log(this.inv_info);
+                        this.modalData = res.data;
+                        //this.viewData.billData = res.data;
+                        this.modalLoader = false;
                     })
                     .catch(err=>{
                         console.log(err);
@@ -1349,5 +1477,8 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
     align-items: center;
     justify-content: center;
     border-radius: 10px;
+}
+.bg-aliceblue{
+    background: aliceblue;
 }
 </style>

@@ -345,7 +345,7 @@
                                         </div>
 
                                         <div class="col-md-2 col-sm-3">
-                                            <div class="form-group has-float-label">
+                                            <div class="form-group has-float-label has-required">
                                                 <label for="acceptance_date">Acceptance Date</label>
                                                 <input type="date"
                                                     id="acceptance_date" class="form-control"
@@ -386,7 +386,7 @@
                                         </div>
 
                                         <div class="col-md-2 col-sm-3">
-                                            <div class="form-group has-float-label">
+                                            <div class="form-group has-float-label has-required">
                                                 <label for="due_date">Due Date</label>
                                                 <input type="date" id="due_date" class="form-control"
                                                     v-model="fields.due_date" autocomplete="off" />
@@ -396,7 +396,7 @@
                                             </div>
                                         </div>
                                         <div class="col-md-2 col-sm-3">
-                                            <div class="form-group has-float-label">
+                                            <div class="form-group has-float-label has-required">
                                                 <label for="supplier_due_date">Supplier Due Date</label>
                                                 <input type="date" id="supplier_due_date" class="form-control" v-model="
                                                         fields.supplier_due_date
@@ -421,6 +421,7 @@
                                                     }}</small>
                                             </div>
                                         </div>
+
                                         <div class="col-md-2 col-sm-3">
                                             <div class="form-group has-float-label">
                                                 <label for="bank_bill_no">Bank Bill</label>
@@ -435,8 +436,8 @@
                                         </div>
 
                                         <div class="col-md-2 col-sm-3">
-                                            <div class="form-group has-float-label">
-                                                <label for="acceptance_comm">Acceptance
+                                            <div class="form-group has-float-label has-required">
+                                                <label for="acceptance_comm">Acpt
                                                     Commission</label>
                                                 <input type="text" id="acceptance_comm" class="form-control" v-model="
                                                         fields.acceptance_comm
@@ -446,6 +447,21 @@
                                                     " class="text-danger">{{
                                                         errors
                                                             .acceptance_comm[0]
+                                                    }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2 col-sm-3">
+                                            <div class="form-group has-float-label has-required">
+                                                <label for="acceptance_comm_date">Acpt
+                                                    Commission Date</label>
+                                                <input type="date" id="acceptance_comm_date" class="form-control" v-model="
+                                                        fields.acceptance_comm_date
+                                                    " autocomplete="off" />
+                                                <small v-if="
+                                                        errors.acceptance_comm_date
+                                                    " class="text-danger">{{
+                                                        errors
+                                                            .acceptance_comm_date[0]
                                                     }}</small>
                                             </div>
                                         </div>
@@ -1171,6 +1187,7 @@ export default {
                 due_date: "",
                 exchange_rate: "",
                 acceptance_comm: "",
+                acceptance_comm_date: "",
                 due_provided_by: "",
                 supplier_due_date: "",
                 bank_frd_receive: "",

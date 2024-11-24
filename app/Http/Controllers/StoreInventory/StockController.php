@@ -285,7 +285,7 @@ class StockController extends Controller
 
     public function postInventoryTransaction(Request $request)
     {
-        // try {
+        try {
             if (!$request->has('unit') || is_null($request->unit)) {
                 throw new UserDisplayableException("Please provide a Unit.");
             }
@@ -448,7 +448,7 @@ class StockController extends Controller
                 // $data[$oKey]['opening_inv'] = isset($openings[$oKey]) ? $openings[$oKey]->total_rcv : 0;
                 // $data[$oKey]['opening_stock'] = isset($openings[$oKey]) ? $openings[$oKey]->total_rcv : 0;
             }
-            dd($oData);
+            // dd($oData);
             // dd($rcvKeys, $openingKeys, $orKeys);
 
             $keys = array_merge($rcvKeys, $issueKeys, $openingKeys);
@@ -628,9 +628,9 @@ class StockController extends Controller
             ];
 
             return response()->json($data);
-        // } catch (Exception $exception) {
-        //     return response()->json(['type' => 'error', 'message' => $exception->getMessage()], 400);
-        // }
+        } catch (Exception $exception) {
+            return response()->json(['type' => 'error', 'message' => $exception->getMessage()], 400);
+        }
     }
 
     /**

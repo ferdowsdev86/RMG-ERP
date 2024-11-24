@@ -186,6 +186,7 @@ class SupplierPaymentService
                 }
 
                 $bill->checked = false;
+                $bill->adjustment = 0;
                 $data[] = $bill;
             }
         }

@@ -106,6 +106,9 @@ class TestABCController extends Controller
     }
 
     public function getUploadAttachmentOnRequisition () {
+        if (!auth()->user()->hasRole(['Super Admin', 'Developer'])) {
+            throw new UserDisplayableException("Your need super admin permission");
+        }
         return view('test-abc.req-file-attach-form',);
     }
 
@@ -123,7 +126,7 @@ class TestABCController extends Controller
 
             $requisition = Requisition::findOrFail($request->requisition_id);
 
-            if (!auth()->user()->hasRole('Super Admin')) {
+            if (!auth()->user()->hasRole(['Super Admin', 'Developer'])) {
                 throw new UserDisplayableException("Your need super admin permission");
             }
 

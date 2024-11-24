@@ -566,8 +566,15 @@ class StockController extends Controller
             foreach ($data as $key => $item) {
                 $data[$key]['serial'] = $serial;
                 $data[$key]['opening'] = $data[$key]['opening'];
-                $data[$key]['closing'] = number_format(($data[$key]['opening'] + $data[$key]['rcv_qty'] ?? 0) - ($data[$key]['iss_qty'] ?? 0), 2, '.', ',');
-                $data[$key]['rcv_qty'] = number_format($data[$key]['rcv_qty'], 2, '.', ',');
+
+                if (($data[$key]['opening'] + $data[$key]['rcv_qty'] ?? 0) - ($data[$key]['iss_qty'] ?? 0) < 0) {
+                    $data[$key]['closing'] = number_format(0, 2, '.', ',');
+                    $data[$key]['rcv_qty'] = number_format($data[$key]['iss_qty'], 2, '.', ',');
+                } else {
+                    $data[$key]['closing'] = number_format(($data[$key]['opening'] + $data[$key]['rcv_qty'] ?? 0) - ($data[$key]['iss_qty'] ?? 0), 2, '.', ',');
+                    $data[$key]['rcv_qty'] = number_format($data[$key]['rcv_qty'], 2, '.', ',');
+                }
+                
                 $data[$key]['iss_qty'] = number_format($data[$key]['iss_qty'], 2, '.', ',');
 
                 $serial++;

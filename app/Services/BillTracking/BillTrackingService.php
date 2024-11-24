@@ -1210,12 +1210,11 @@ class BillTrackingService
                     $supplier_name = $cnf_agent->agent_name;
                     $credit_account_id = $cnf_agent->payable_account_id;
                     $stype = 8;
-                }elseif($billType->supplier_type == 9){
+                }elseif($billType->supplier_type == 10){
                     $supplier_info = SubContractSupplier::findOrFail($billReceive->supplier_id);
                     $supplier_name = $supplier_info->sup_name;
                     $credit_account_id = $supplier_info->payable_account_id;
-                    $stype = 9;
-                    
+                    $stype = 10;                    
                 }
             }else{
                 $pms_supplier = Suppliers::findOrFail($default_coa['dummy_supplier_id']);

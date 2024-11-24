@@ -4,6 +4,7 @@ namespace App\Models\Merch;
 
 use Illuminate\Database\Eloquent\Model;
 use App\Models\PmsModels\SupplierPayment;
+use App\Models\PmsModels\SupplierLedgers;
 
 class SubContractSupplier extends Model
 {
@@ -18,5 +19,10 @@ class SubContractSupplier extends Model
     public function relPayments()
     {
         return $this->hasMany(SupplierPayment::class, 'supplier_id','id');
+    }
+
+    public function supplierLedgers()
+    {
+        return $this->hasMany(SupplierLedgers::class, 'supplier_id', 'id')->where('supplier_type', 10);
     }
 }

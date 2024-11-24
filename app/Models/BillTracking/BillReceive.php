@@ -19,6 +19,7 @@ use App\Models\PmsModels\Accounts\CostCentre;
 use App\Models\BillTracking\Setup\TransportName;
 use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\Models\PmsModels\Accounts\Entry;
+use App\Models\Merch\SubContractInvoice;
 
 class BillReceive extends Model
 {
@@ -54,6 +55,12 @@ class BillReceive extends Model
     {
         return $this->hasMany(BillTrackingTruck::class,'bill_recieve_id','id');
     }
+
+    public function subContractInv()
+    {
+        return $this->hasMany(SubContractInvoice::class, 'invoice_no','invoice_no');
+    }
+
     public function bill_receive_file()
     {
         return $this->hasMany(BillReceiveFile::class,'bill_receive_id','id');

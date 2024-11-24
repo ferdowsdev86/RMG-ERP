@@ -74,7 +74,6 @@ class ExchangeRateController extends Controller
                     'message' => "An Exchange rate Already stored within this timeline."
                 ]);
             }
-
             $rate = new ExchangeRate();
             $rate->fill($request->all());
             $rate->datetime = $request->date.' '.$request->time;

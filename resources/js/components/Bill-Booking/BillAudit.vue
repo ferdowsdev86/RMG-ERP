@@ -768,6 +768,16 @@
                                                 <td></td>
                                                 <td></td>
                                             </tr>
+                                            <tr v-if="viewData.bill_receive_file.length > 0">
+                                                <td colspan="6">
+                                                    <b>Files : </b>
+                                                    <li v-for="(file,i) in viewData.bill_receive_file" :key="i">
+                                                        <a :href="file.file_path" class="link-success"
+                                                            target="_blank">{{file.file_name}}</a>
+                                                        <br />
+                                                    </li>
+                                                </td>
+                                            </tr>
                                         </tbody>
                                     </table> 
 

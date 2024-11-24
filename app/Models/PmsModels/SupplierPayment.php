@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\PmsModels\Grn\GoodsReceivedNote;
 use App\Models\PmsModels\Purchase\PurchaseOrder;
+use App\Models\Merch\SubContractSupplier;
+use App\Models\Merch\SubContract;
 
 class SupplierPayment extends Model
 {
@@ -36,6 +38,16 @@ class SupplierPayment extends Model
     public function relSupplier()
     {
         return $this->belongsTo(Suppliers::class, 'supplier_id', 'id');
+    }
+
+    public function relSubContractSupplier()
+    {
+        return $this->belongsTo(SubContractSupplier::class, 'supplier_id', 'id');
+    }
+
+    public function relSubContract()
+    {
+        return $this->belongsTo(SubContract::class, 'purchase_order_id', 'id');
     }
 
     public function relSupplierLedgers()

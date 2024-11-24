@@ -16,9 +16,19 @@ use App\Models\BillTracking\BillReceive;
 use App\Models\PmsModels\Accounts\CostCentre;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Notifications\BillReceive\BillSubmissionNotification;
+use App\Models\PmsModels\SupplierPayment;
+use App\Models\PmsModels\SupplierLedgers;
+use App\Services\Finance\FinanceService;
 
 class SubContractController extends Controller
 {
+    protected $financeService;
+    public function __construct(FinanceService $financeService)
+    {
+        $this->financeService = $financeService;
+        ini_set('zlib.output_compression', 1);
+    }
+
     public function index()
     {
         if(!auth()->user()->canany(['Sub Contract']))
@@ -74,6 +84,7 @@ class SubContractController extends Controller
             'br.*',
             'unit.hr_unit_short_name as unit',
             'scs.sup_name as supplier',
+            'sci.status as invoice_status',
             DB::raw('sum(sci.qty) as qty'),
             DB::raw('sum(sci.value) as value'),
             DB::raw('sum(sci.received_qty) as received_qty'),
@@ -363,11 +374,12 @@ class SubContractController extends Controller
     public function receivedStore(Request $request)
     {
         //dd(count($request->all()));
-        //dd($request->all());
+        //dd($request[0]['bill_receive_id']);
         //new version code (by Md. Niamat)
         $data['status'] = 'error';
         DB::beginTransaction();
-        try {            
+        try {
+            $reverse_amount = 0;
             foreach($request->all() as $req){
                 $sco = SubContractOrder::find($req['sc_order_id']);
                 
@@ -375,8 +387,9 @@ class SubContractController extends Controller
                 $scinv->received_qty = $req['received_qty'];
                 $scinv->value = $sco->order_cm * $sco->qty;
                 $scinv->received_value = $sco->order_cm * $req['received_qty'];
-                $scinv->cm = $sco->order_cm;
                 $scinv->save();
+
+                $reverse_amount += $req['value'] - $req['received_value'];
 
                 //data update on sub-contract-order table                
                 $sco->received_qty = $sco->received_qty + $req['received_qty'];
@@ -387,6 +400,85 @@ class SubContractController extends Controller
                 $sc->total_rcvd_qty = $sc->total_rcvd_qty + $sco->received_qty;
                 $sc->total_rcvd_value = $sc->total_rcvd_qty * $sco->order_cm;
                 $sc->save();
+            };
+
+            if($reverse_amount > 0){
+                $supplier_info = SubContractSupplier::find($request[0]['supplier_id']);
+                
+                $bill_info = BillReceive::find($request[0]['bill_receive_id']);
+
+                $json_details = [];
+                $json_details[] =  ['key'=> 'Bill No.','value'=> $bill_info->invoice_no];
+                $json_details[] =  ['key'=> 'Supplier','value'=> @$supplier_info->sup_name];
+                $json_details[] =  ['key'=> 'AMOUNT','value'=> $reverse_amount];
+                $json_details[] =  ['key'=> 'DATE','value'=> date('d-M-y')];
+                $json_data = (object)[
+                    'source_point' => 'Sub Contract BILL',
+                    'show_json_data' => 1,
+                    'details' => $json_details,
+                    'subject_id' => $bill_info->id,
+                    'subject_type' => 'Sub Contract Bill Reverse',
+                ];
+
+                $item_data = [];
+                array_push($item_data, [
+                    'cost_centre_id' => $bill_info->cost_center,
+                    'chart_of_account_id' => 181,
+                    'debit' => $reverse_amount,
+                    'credit' => 0,
+                    'narration' => @$supplier_info->sup_name." - Reverse amount against invoice :: ". $bill_info->invoice_no,
+                    'type' => 'Sub Contract Bill Reverse',
+                    'source' => $bill_info->id
+                ]);
+
+                array_push($item_data, [
+                    'cost_centre_id' => $bill_info->cost_center,
+                    'chart_of_account_id' => 831,
+                    'debit' => 0,
+                    'credit' => $reverse_amount,
+                    'narration' => @$supplier_info->sup_name." - Reverse amount against invoice :: ". $bill_info->invoice_no,
+                    'type' => 'Sub Contract Bill Reverse',
+                    'source' => $bill_info->id,
+                ]);
+
+                $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Receivable', $item_data,  3 , 0, 0, 0, ($bill_info->cost_center ? $bill_info->unit_id : 0), $json_data);
+
+                $supplier_ledger = (object)[
+                    'supplier_id' => $bill_info->supplier_id,
+                    'date' => date('Y-m-d'),
+                    'debit' => $reverse_amount,
+                    'credit' => 0,
+                    'payment_type' => NULL,
+                    'payment_details' => NULL,
+                    'notes' => 'Reverse amount against invoice no :: '. $bill_info->invoice_no,
+                    'bank_account_id' => 0,
+                    'supplier_payment_id' => 0,
+                    'exchange_rate_id' => 3,
+                    'supplier_type'=> 10,
+                    'entry_id' => $journal['entry']->id
+                ];
+                $this->financeService->saveSupplierLedger($supplier_ledger, 10);
+
+                SubContractInvoice::where('invoice_no', $bill_info->invoice_no)->update([
+                    'reversed_journal_id' => $journal['entry']->id
+                ]);
+
+                // SupplierLedgers::create([
+                //     'supplier_id' => $request->supplier_id,
+                //     'supplier_payment_id' => 0,
+                //     'date' => date('Y-m-d'),
+                //     'exchange_rate_id' => 3,
+                //     'opening_balance' => 0,
+                //     'debit' => $reverse_amount,
+                //     'credit' => 0,
+                //     'closing_balance' => 0,
+                //     'payment_type' => NULL,
+                //     'payment_details' => NULL,
+                //     'notes' => 'Reverse Journal',
+                //     'bank_account_id' => 0,
+                //     'supplier_type' => 10,
+                //     'entry_id' => $journal['entry']->id
+                // ]);
             }
 
             $data['status'] = 'success';
@@ -450,10 +542,12 @@ class SubContractController extends Controller
                     $shippedQty += $value->shipped_qty;
 
                     $sc_invoice = [
+                        'supplier_id' => $input->supplier_id,
                         'invoice_no' => $input->invoice_no,
                         'invoice_date' => $input->invoice_date,
                         'qty' => $value->shipped_qty,
                         'value' => $value->order_cm * $value->shipped_qty,
+                        'cm' => $value->order_cm,
                         'sc_order_id' => $value->id,
                         'created_by' => auth()->user()->id
                     ];
@@ -477,7 +571,7 @@ class SubContractController extends Controller
 
             $supplier_name = SubContractSupplier::find($input->supplier_id);
 
-            $bill = BillReceive::create([
+            $billData = [
                 'code' => 'BL'.date('ymdHis'),
                 'invoice_no' => $input->invoice_no,
                 'bill_receive_type' => 94,//Sub Contract Bill Type
@@ -497,7 +591,10 @@ class SubContractController extends Controller
                 'status' => 5,//Sent to audit stage
                 'subject_id' => '',//$subContract->id,
                 'subject_type' => 'App\Models\Merch\SubContractInvoice',
-            ]);
+            ];
+
+            //dd($billData);
+            $bill = BillReceive::create($billData);            
 
             if ($request->hasFile("files")) {
                 foreach ($request->files as $files) {

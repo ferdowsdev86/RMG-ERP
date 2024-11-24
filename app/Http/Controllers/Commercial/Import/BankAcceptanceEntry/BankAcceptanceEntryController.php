@@ -511,7 +511,6 @@ class BankAcceptanceEntryController extends Controller
                     $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($request->date)), 1, '', (in_array($cm_bank_acpt->lc_type_id,[2,3]) ? 'LC Loan Settlement' : 'LC Supplier Payment'), $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);//LS = Loan Settlement
                     if($journal['success'] == true)
                     {
-                        dd('ok');
                         DB::commit();
                         $data['type']    = 'success';
                         $data['message'] = 'Sucessfully payment bill stored.';

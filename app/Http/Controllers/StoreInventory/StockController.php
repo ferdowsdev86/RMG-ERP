@@ -285,7 +285,7 @@ class StockController extends Controller
 
     public function postInventoryTransaction(Request $request)
     {
-        try {
+        // try {
             if (!$request->has('unit') || is_null($request->unit)) {
                 throw new UserDisplayableException("Please provide a Unit.");
             }
@@ -355,8 +355,10 @@ class StockController extends Controller
             $openingsQuery = DB::table("mbm_store_inventory.st_inventory as si")
                                 ->leftJoin("mr_style AS s", 's.stl_id', 'si.style_id')
                                 ->select("u.hr_unit_short_name as unit", "b.b_shortname as buyer", "si.order_id", "o.order_code", "s.stl_no as style_no", "si.item_id", "i.item_name", "i.item_code", 
+                                DB::raw("CASE WHEN si.roll_stage = 1 THEN 'Inventory' WHEN si.roll_stage = 2 THEN 'Stock' WHEN si.roll_stage = 3 THEN 'Leftover' END as stage"),
                                 DB::raw("CASE WHEN i.mcat_id = 1 THEN 'Fabrics' ELSE 'Accessories' END as category"),
-                                DB::raw("CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END as clr_id"), "c.clr_name", "si.uom_id", "um.measurement_short_name as uom", DB::raw("CONCAT_WS('-', si.order_id, CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END, si.uom_id, si.item_id) as grp_key"), DB::raw("SUM(si.qty) as total_rcv"))
+                                DB::raw("CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END as clr_id"), "c.clr_name", "si.uom_id", "um.measurement_short_name as uom", DB::raw("CONCAT_WS('-', si.order_id, CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END, si.uom_id, si.item_id, si.roll_stage) as grp_key"),
+                                DB::raw("CONCAT_WS('-', si.order_id, CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END, si.uom_id, si.item_id) as grp_key_p"), DB::raw("SUM(si.qty) as total_rcv"))
                                 ->leftJoin("mr_order_entry as o", "o.order_id", "si.order_id")
                                 ->leftJoin("mr_material_color as c", "c.clr_id", "si.clr_id")
                                 ->leftJoin("mr_cat_item as i", "i.id", "si.item_id")
@@ -365,13 +367,16 @@ class StockController extends Controller
                                 ->leftJoin("hr_unit as u", "u.hr_unit_id", "l.hr_location_unit_id")
                                 ->leftJoin("mr_buyer as b", "b.b_id", "si.buyer_id")
                                 ->leftJoin("uom as um", "um.id", "si.uom_id")
-                                ->where('si.created_at', '<', $startDateFormatted);
+                                ->where('si.created_at', '<', $startDateFormatted)
+                                ->whereIn('si.order_id', ['15486', '12639']);
             // dd($openingsQuery->get());
             $receivesQuery = DB::table("mbm_store_inventory.st_inventory as si")
                                 ->leftJoin("mr_style AS s", 's.stl_id', 'si.style_id')
                                 ->select("u.hr_unit_short_name as unit", "b.b_shortname as buyer", "si.order_id", "o.order_code", "s.stl_no as style_no", "si.item_id", "i.item_name", "i.item_code", 
+                                DB::raw("CASE WHEN si.roll_stage = 1 THEN 'Inventory' WHEN si.roll_stage = 2 THEN 'Stock' WHEN si.roll_stage = 3 THEN 'Leftover' END as stage"),
                                 DB::raw("CASE WHEN i.mcat_id = 1 THEN 'Fabrics' ELSE 'Accessories' END as category"),
-                                DB::raw("CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END as clr_id"), "c.clr_name", "si.uom_id", "um.measurement_short_name as uom", DB::raw("CONCAT_WS('-', si.order_id, CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END, si.uom_id, si.item_id) as grp_key"), DB::raw("SUM(si.qty) as total_rcv"))
+                                DB::raw("CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END as clr_id"), "c.clr_name", "si.uom_id", "um.measurement_short_name as uom", DB::raw("CONCAT_WS('-', si.order_id, CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END, si.uom_id, si.item_id, si.roll_stage) as grp_key"),
+                                DB::raw("CONCAT_WS('-', si.order_id, CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END, si.uom_id, si.item_id) as grp_key_p"), DB::raw("SUM(si.qty) as total_rcv"))
                                 ->leftJoin("mr_order_entry as o", "o.order_id", "si.order_id")
                                 ->leftJoin("mr_material_color as c", "c.clr_id", "si.clr_id")
                                 ->leftJoin("mr_cat_item as i", "i.id", "si.item_id")
@@ -380,7 +385,8 @@ class StockController extends Controller
                                 ->leftJoin("hr_unit as u", "u.hr_unit_id", "l.hr_location_unit_id")
                                 ->leftJoin("mr_buyer as b", "b.b_id", "si.buyer_id")
                                 ->leftJoin("uom as um", "um.id", "si.uom_id")
-                                ->whereBetween('si.created_at', [$startDate, $endDate]);
+                                ->whereBetween('si.created_at', [$startDate, $endDate])
+                                ->whereIn('si.order_id', ['15486', '12639']);
 
             $receivesQuery = $receivesQuery->whereIn('i.mcat_id', $category);
             $openingsQuery = $openingsQuery->whereIn('i.mcat_id', $category);
@@ -391,6 +397,7 @@ class StockController extends Controller
             $receivesQuery = $receivesQuery->where('u.hr_unit_id', $unit);
             $openingsQuery = $openingsQuery->where('u.hr_unit_id', $unit);
 
+            // dd($receivesQuery->get());
             $receives = $receivesQuery->groupBy('grp_key')->get()->keyBy('grp_key')->toArray();
             $openings = $openingsQuery->groupBy('grp_key')->get()->keyBy('grp_key')->toArray();
             // return $receives;
@@ -410,7 +417,8 @@ class StockController extends Controller
                                 ->leftJoin("mr_material_color as c", "c.clr_id", "sid.clr_id")
                                 ->leftJoin("mr_cat_item as i", "i.id", "sid.item_id")
                                 ->leftJoin("uom as um", "um.id", "sid.uom_id")
-                                ->whereBetween('si.issue_date', [$startDate, $endDate]);
+                                ->whereBetween('si.issue_date', [$startDate, $endDate])
+                                ->whereIn('sid.order_id', ['15486', '12639']);
 
             $issuesQuery = $issuesQuery->whereIn('i.mcat_id', $category);
 
@@ -421,6 +429,27 @@ class StockController extends Controller
             $issues = $issuesQuery->groupBy('grp_key')->get()->keyBy('grp_key')->toArray();
 
             $issueKeys = array_keys($issues);
+
+            $orKeys = array_merge($rcvKeys, $openingKeys);
+            // dd($orKeys);
+            $oData = [];
+            foreach ($orKeys as $oKey) {
+                // $oData[$oKey] = [];
+                if (isset($openings[$oKey])) {
+                    $oData[$openings[$oKey]->grp_key_p] = collect($openings[$oKey])->toArray();
+                    $oData[$openings[$oKey]->grp_key_p]['openings_'.$openings[$oKey]->stage] = $openings[$oKey]->total_rcv;
+                    // dd($openings[$oKey]);
+                }
+                if (isset($receives[$oKey])) {
+                    $oData[$receives[$oKey]->grp_key_p] = collect($receives[$oKey])->toArray();
+                    $oData[$receives[$oKey]->grp_key_p]['receives_'.$receives[$oKey]->stage] = $receives[$oKey]->total_rcv;
+                    // dd($receives[$oKey]);
+                }
+                // $data[$oKey]['opening_inv'] = isset($openings[$oKey]) ? $openings[$oKey]->total_rcv : 0;
+                // $data[$oKey]['opening_stock'] = isset($openings[$oKey]) ? $openings[$oKey]->total_rcv : 0;
+            }
+            dd($oData);
+            // dd($rcvKeys, $openingKeys, $orKeys);
 
             $keys = array_merge($rcvKeys, $issueKeys, $openingKeys);
 
@@ -599,9 +628,9 @@ class StockController extends Controller
             ];
 
             return response()->json($data);
-        } catch (Exception $exception) {
-            return response()->json(['type' => 'error', 'message' => $exception->getMessage()], 400);
-        }
+        // } catch (Exception $exception) {
+        //     return response()->json(['type' => 'error', 'message' => $exception->getMessage()], 400);
+        // }
     }
 
     /**
@@ -675,7 +704,7 @@ class StockController extends Controller
             $query = DB::table("mbm_store_inventory.st_stocks as s")
                         ->select(
                             "hu.hr_unit_short_name as unit", 
-                            "s.item_id", "i.item_name", "i.item_code", "o.order_code as order", "c.clr_name as color", "a.art_name as article", "sz.mr_product_pallete_name as size", "sd.shade_name as shade", "by.b_shortname as buyer", "tc.tape_color", "s.qty", "s.garment_qty", "s.thread_brand", "u.measurement_short_name as uom", "s.item_type", "s.acc_type"
+                            "s.item_id", "i.item_name", "i.item_code", "o.order_code as order", "c.clr_name as color", "a.art_name as article", "sz.mr_product_pallete_name as size", "sd.shade_name as shade", "by.b_shortname as buyer", "tc.tape_color", "s.qty", "s.leftover_qty", "s.stock", "s.garment_qty", "s.thread_brand", "u.measurement_short_name as uom", "s.item_type", "s.acc_type"
                             , DB::raw("CONCAT_WS('-', s.order_id, s.item_id, s.clr_id, s.uom_id) grp_key")
                             )
                         ->leftJoin("mr_cat_item as i", "i.id", "s.item_id")

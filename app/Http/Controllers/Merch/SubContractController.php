@@ -364,7 +364,7 @@ class SubContractController extends Controller
             $q->where('o.order_code','LIKE',"%".$request->order_code."%");
         })
         ->when($request->from_date && $request->to_date,function($q) use ($request){
-            $q->where('o.order_delivery_date',[$request->from_date,$request->to_date]);
+            $q->whereBetween('o.order_delivery_date',[$request->from_date,$request->to_date]);
         })
         ->where([['o.sub_contract_status','<>',1],['o.order_qty','>',0]])
         ->get();

@@ -398,9 +398,7 @@ class BillApprovalController extends Controller
             $data['message'] = $th->getMessage();
         }
 
-        if (!$internal) {
-            return response()->json($data);
-        }
+        return response()->json($data);
     }
 
     public function billRecieveBulk(Request $request) {

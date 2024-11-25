@@ -211,7 +211,7 @@
                                                 <td class="text-center">{{ dt.sc_order.order_cm }}</td>
                                                 <td class="text-center">{{ dt.sc_order.order_cm * dt.qty }}</td>
                                                 <td class="text-center" width="125">
-                                                    <input type="text" class="form-control text-center" style="width:100px;" v-model="dt.received_qty" @input="rowCalculate(dt)" />
+                                                    <input type="text" class="form-control text-center" style="width:100px;" v-model="dt.received_qty" @input="rowCalculate(dt)">
                                                 </td>
                                                 <td class="text-right">{{ total_rcvd_value }}</td>
                                             </tr>

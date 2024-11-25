@@ -17,7 +17,7 @@ class ApprovalSectionController extends Controller
     {
         $getData = MrCommonApproval::select('id', 'notified_id', 'approval_name', 'description', 'permission')
             // ->whereNotIn('approval_name', ['cf_bill', 'tt_rtgs_bill', 'sales_contract_amend'])
-            ->whereIn('approval_name', ['pi_tt_payment', 'bill_approval', 'order_costing', 'tt_rtgs_bill', 'courier_document_approval', 'sub_contract_audit'])
+            ->whereIn('approval_name', ['pi_tt_payment', 'bill_approval', 'order_costing', 'tt_rtgs_bill', 'courier_document_approval', 'sub_contract_audit', 'sub_contract_bill_approval'])
             ->where('status', 0)
             ->get();
         if(!auth()->user()->hasRole('Super Admin')){
@@ -44,8 +44,8 @@ class ApprovalSectionController extends Controller
                     $url = url('merch/sales_contract/sales_contract_list');
                 }elseif($k == 'pi_tt_payment'){
                     $url = url('merch/proforma-invoice/tt-payment-approval-list');
-                }elseif($k == 'bill_approval' || $k == 'tt_rtgs_bill'){
-                    $url = url('/bill-tracking-approval');
+                }elseif($k == 'bill_approval' || $k == 'tt_rtgs_bill' || $k == 'sub_contract_bill_approval'){
+                    $url = url('/bill-tracking-approval'. ($k == 'sub_contract_bill_approval' ? '?sc' : ''));
                 }
                 $p = (object)[];
                 $p->url = $url;
@@ -58,8 +58,8 @@ class ApprovalSectionController extends Controller
                     $name = 'Courier Document';
                 }elseif($k == 'sub_contract_audit'){
                     $name = 'Sub Contract';
-                }elseif($k == 'bill_approval' || $k == 'tt_rtgs_bill'){
-                    $name = 'Bill Tracking';
+                }elseif($k == 'bill_approval' || $k == 'tt_rtgs_bill' || $k == 'sub_contract_bill_approval'){
+                    $name = ($k == 'sub_contract_bill_approval' ? 'Sub Contract Bill Approval' : 'Bill Tracking');
                 }else{
                     $name = $k;
                 }

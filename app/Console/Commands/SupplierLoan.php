@@ -83,7 +83,7 @@ class SupplierLoan extends Command
                         if($bank_coa_account && $loan->payable_account_id)
                         {
                             DB::table('mbmcomm.cm_bank_acceptance_imp')->where('id',$loan->id)->update(['loan_journal_status'=>1]);
-                            $total_amount = number_format($loan->value * $exchange_rate->rate,2,'.','');
+                            $total_amount = number_format($loan->value * $exchange_rate->buying_rate,2,'.','');
                             $json_data = (object)[
                                 'source_point' => 'SUPPLIER PAYMENT & LOAN CREATION',
                                 'show_json_data' => 1,

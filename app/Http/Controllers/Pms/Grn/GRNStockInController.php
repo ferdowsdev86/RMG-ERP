@@ -172,9 +172,9 @@ class GRNStockInController extends Controller
         ->get();
         if(request()->has('effect')){
             foreach($db as $ftc){
-                DB::table('pms.entries')->update([
+                DB::table('pms.entries')->where('id', $ftc->id)->update([
                     'date' => date('Y-m-d', strtotime($ftc->grn_date)),
-                    'time' => date('H:i:s', strtotime($ftc->time))
+                    'time' => date('H:i:s', strtotime($ftc->grn_date))
                 ]);
             }
         }

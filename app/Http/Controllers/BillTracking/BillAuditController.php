@@ -268,12 +268,11 @@ class BillAuditController extends Controller
 
     public function billRecieve(Request $request, $id)
     {
-        //dd($request->all());
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
             $approval = MrCommonApproval::with('process_details')->findOrFail($id);            
-            if($approval->status == 0)
+            if($approval->status == 0) 
             {
                 $billReceive = BillReceive::with('bill','subject','tr_bill_type','invoice')->findOrFail($approval->subject_id);
                 //dd($billReceive);
@@ -306,7 +305,7 @@ class BillAuditController extends Controller
 
                         // $approve_data_exist = false;
                         $notification_data = [];
-                        if(auth()->user()->canany(['Cost and Freight Bill Audit Head','Bill Approval Audit Head','TT RTGS Audit Head']))
+                        if(auth()->user()->canany(['Cost and Freight Bill Audit Head','Bill Approval Audit Head','TT RTGS Audit Head'])) 
                         {
                             if(in_array($approval['process_details']['permission'],['Cost and Freight Bill Audit','Bill Approval Audit','TT RTGS Audit']))
                             {
@@ -416,9 +415,8 @@ class BillAuditController extends Controller
                             if($billReceive->status == 7 && $billReceive->supplier_id)
                             {
                                 if(in_array($billReceive->bill_receive_type,[22]))
-                                {
-                                    if($billReceive->subject->type == 'External')
-                                    {
+                                { // 22 referance as c&f bill and as it has supplier refering external
+                                    // if($billReceive->subject->type == 'External') {
                                         $journal = $this->billTrackingService->payable_create_journal($billReceive);
                                         if($journal['status'] == false)
                                         {
@@ -427,7 +425,7 @@ class BillAuditController extends Controller
                                             DB::rollback();
                                             return response()->json($data);
                                         }
-                                    }
+                                    // }
                                 }else{
                                     if($billReceive->bill_receive_type == 115){
                                         $mbm_bt = DB::table('mbm_bt.bill_type')->find($billReceive->bill_receive_type);
@@ -479,7 +477,18 @@ class BillAuditController extends Controller
                                         }
                                     }
                                 }
+                            } elseif($billReceive->status == 7 && $billReceive->bill_receive_type == 22) {//22=C&F Import Bill
+                                $journal = $this->billTrackingService->cnf_import_expense_journal($billReceive);
+                                if($journal['status'] == false)
+                                {
+                                    $data['type'] = 'error';
+                                    $data['message'] = $journal['message'];
+                                    DB::rollback();
+                                    return response()->json($data);
+                                }
                             }
+
+                      
                             Cache::forget('typewise_approval_count');
                         }
 

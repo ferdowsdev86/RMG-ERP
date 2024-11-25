@@ -1,28 +1,29 @@
 <?php
 namespace App\Services\BillTracking;
 
-use DB;
 use App\Models\PmsModels\IOUPO;
+use Illuminate\Support\Facades\DB;
 use App\Models\PmsModels\Suppliers;
 use App\Models\Transport\TrVehicle;
 use App\Models\Inventory\MrSupplier;
 use App\Models\Transport\TrSupplier;
+use App\Models\Commercial\ImportMaster;
 use App\Models\PmsModels\IOUAdjustment;
 use App\Models\BillTracking\BillReceive;
 use App\Models\PmsModels\Accounts\Entry;
 use App\Models\PmsModels\EmployeeLedger;
 use App\Services\Finance\FinanceService;
 use App\Models\Commercial\Setup\CnfAgent;
+use App\Models\Merch\SubContractSupplier;
+use App\Models\PmsModels\SupplierLedgers;
 use App\Models\BillTracking\Setup\BillType;
 use App\Models\Commercial\InsuranceCompany;
+use App\Models\PmsModels\Accounts\EntryItem;
 use App\Models\Commercial\Setup\ExportForwarder;
 use App\Models\Commercial\Setup\ShippingCompany;
+use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\Models\PmsModels\Accounts\ChequeBookPage;
 use App\Models\PmsModels\Accounts\ChequeRegister;
-use App\Models\PmsModels\Accounts\EntryItem;
-use App\Models\PmsModels\Accounts\ChartOfAccount;
-use App\Models\PmsModels\SupplierLedgers;
-use App\Models\Merch\SubContractSupplier;
 
 class BillTrackingService
 {
@@ -1144,6 +1145,31 @@ class BillTrackingService
         return $data;
     }
 
+    public function cnf_import_expense_journal($billReceive)
+    {
+        // dd($billReceive);
+        if($billReceive->subject->type == 'Internal') { 
+            if($billReceive->subject->bill_type == 1) {//Import Master
+                $provision_charges = DB::table('mbmcomm.import_bill_category_types')->where('provision_status',1)->select('id','type_name','coa_id')->get()->keyBy('id');
+
+
+                $import_provisions = ImportMaster::findOrFail($billReceive->subject->import_master_id);
+                dd($import_provisions->provision_data);
+                if($import_provisions) {
+                    $import_provision_charges = $import_provisions->provision_data ? json_decode($import_provisions->provision_data) : [];
+                    dd($import_provision_charges);
+
+                    $import_bill_childs = DB::table('mbmcomm.cf_import_bill_child')->where('bill_master_id',$billReceive->subject_id)->get();
+
+                    foreach ($import_provision_charges as $key => $value) {
+                        # code...
+                    }
+                }
+            } else { //FOC
+
+            }
+        }
+    }
     protected function supplier_info($billReceive)
     {
         $default_coa = accountDefaultSettings();
@@ -1240,12 +1266,12 @@ class BillTrackingService
         DB::beginTransaction();
         try {
             $entries = Entry::with('items')->where('subject_id',$billReceive->id)->whereIn('subject_type', ['Bill Payable','Bill Provision'])->get();
-            if(!$entries->isEmpty())
+            if(!$entries->isEmpty()) 
             {
                 EntryItem::whereIn('entry_id',collect($entries)->pluck('id')->unique()->filter()->all())->delete();
                 SupplierLedgers::whereIn('entry_id',collect($entries)->pluck('id')->unique()->filter()->all())->delete();
                 $deleted = Entry::whereIn('id',collect($entries)->pluck('id')->unique()->filter()->all())->delete();
-                if($deleted)
+                if($deleted) 
                 {
                     $data['status'] = 'success';
                     $data['message'] = 'Removed';

@@ -783,6 +783,7 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
         methods: {
             async actionBulkApprove() {
                 if (confirm('Are you sure you want to approve the selected bills?')) {
+                    this.options.loader = true;
                     await axios.post('/bill-tracking-approval/bulk-status-change/', { bill_ids: this.bulkApproves })
                             .then(res => {
                                 // console.log(res.data, res.status)
@@ -799,11 +800,15 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
 
                                     this.checkAll = false;
                                 }
+
+                                this.options.loader = false;
                             })
                             .catch(err => {
                                 if (err && err.response && err.response.data && err.response.data.message && err.response.data.status) {
                                     $.notify(err.response.data.message, err.response.data.status);
                                 }
+
+                                this.options.loader = false;
                             })
                 }
             },

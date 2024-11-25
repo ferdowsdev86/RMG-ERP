@@ -357,7 +357,7 @@ class StockController extends Controller
                                 ->select("u.hr_unit_short_name as unit", "b.b_shortname as buyer", "si.order_id", "o.order_code", "s.stl_no as style_no", "si.item_id", "i.item_name", "i.item_code", 
                                 DB::raw("CASE WHEN si.roll_stage = 1 THEN 'Inventory' WHEN si.roll_stage = 2 THEN 'Stock' WHEN si.roll_stage = 3 THEN 'Leftover' END as stage"),
                                 DB::raw("CASE WHEN i.mcat_id = 1 THEN 'Fabrics' ELSE 'Accessories' END as category"),
-                                DB::raw("CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END as clr_id"), "c.clr_name", "si.uom_id", "um.measurement_short_name as uom", DB::raw("CONCAT_WS('-', si.order_id, CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END, si.uom_id, si.item_id, si.roll_stage) as grp_key"),
+                                DB::raw("CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END as clr_id"), "c.clr_name", "si.uom_id", "um.measurement_short_name as uom", DB::raw("CONCAT_WS('-', si.order_id, CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END, si.uom_id, si.item_id) as grp_key"),
                                 DB::raw("CONCAT_WS('-', si.order_id, CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END, si.uom_id, si.item_id) as grp_key_p"), DB::raw("SUM(si.qty) as total_rcv"))
                                 ->leftJoin("mr_order_entry as o", "o.order_id", "si.order_id")
                                 ->leftJoin("mr_material_color as c", "c.clr_id", "si.clr_id")
@@ -367,7 +367,10 @@ class StockController extends Controller
                                 ->leftJoin("hr_unit as u", "u.hr_unit_id", "l.hr_location_unit_id")
                                 ->leftJoin("mr_buyer as b", "b.b_id", "si.buyer_id")
                                 ->leftJoin("uom as um", "um.id", "si.uom_id")
-                                ->where('si.created_at', '<', $startDateFormatted);
+                                ->leftJoin("mbm_store_inventory.gate_in as g", "g.id", "si.gate_in_id")
+                                ->where('g.receive_date', '<', $startDateFormatted);
+                                // ->where('si.created_at', '<', $startDateFormatted);
+                                // ->whereIn('si.order_id', ['15486', '12639']);
                                 // ->whereIn('si.order_id', ['15486', '12639']);
             // dd($openingsQuery->get());
             $receivesQuery = DB::table("mbm_store_inventory.st_inventory as si")
@@ -375,7 +378,7 @@ class StockController extends Controller
                                 ->select("u.hr_unit_short_name as unit", "b.b_shortname as buyer", "si.order_id", "o.order_code", "s.stl_no as style_no", "si.item_id", "i.item_name", "i.item_code", 
                                 DB::raw("CASE WHEN si.roll_stage = 1 THEN 'Inventory' WHEN si.roll_stage = 2 THEN 'Stock' WHEN si.roll_stage = 3 THEN 'Leftover' END as stage"),
                                 DB::raw("CASE WHEN i.mcat_id = 1 THEN 'Fabrics' ELSE 'Accessories' END as category"),
-                                DB::raw("CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END as clr_id"), "c.clr_name", "si.uom_id", "um.measurement_short_name as uom", DB::raw("CONCAT_WS('-', si.order_id, CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END, si.uom_id, si.item_id, si.roll_stage) as grp_key"),
+                                DB::raw("CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END as clr_id"), "c.clr_name", "si.uom_id", "um.measurement_short_name as uom", DB::raw("CONCAT_WS('-', si.order_id, CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END, si.uom_id, si.item_id) as grp_key"),
                                 DB::raw("CONCAT_WS('-', si.order_id, CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END, si.uom_id, si.item_id) as grp_key_p"), DB::raw("SUM(si.qty) as total_rcv"))
                                 ->leftJoin("mr_order_entry as o", "o.order_id", "si.order_id")
                                 ->leftJoin("mr_material_color as c", "c.clr_id", "si.clr_id")
@@ -385,7 +388,10 @@ class StockController extends Controller
                                 ->leftJoin("hr_unit as u", "u.hr_unit_id", "l.hr_location_unit_id")
                                 ->leftJoin("mr_buyer as b", "b.b_id", "si.buyer_id")
                                 ->leftJoin("uom as um", "um.id", "si.uom_id")
-                                ->whereBetween('si.created_at', [$startDate, $endDate]);
+                                ->leftJoin("mbm_store_inventory.gate_in as g", "g.id", "si.gate_in_id")
+                                ->whereBetween('g.receive_date', [$startDate, $endDate]);
+                                // ->whereBetween('si.created_at', [$startDate, $endDate]);
+                                // ->whereIn('si.order_id', ['15486', '12639']);
                                 // ->whereIn('si.order_id', ['15486', '12639']);
 
             $receivesQuery = $receivesQuery->whereIn('i.mcat_id', $category);
@@ -419,6 +425,7 @@ class StockController extends Controller
                                 ->leftJoin("uom as um", "um.id", "sid.uom_id")
                                 ->whereBetween('si.issue_date', [$startDate, $endDate]);
                                 // ->whereIn('sid.order_id', ['15486', '12639']);
+                                // ->whereIn('sid.order_id', ['10495']);
 
             $issuesQuery = $issuesQuery->whereIn('i.mcat_id', $category);
 

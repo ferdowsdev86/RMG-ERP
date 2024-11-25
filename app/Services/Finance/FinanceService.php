@@ -14,11 +14,11 @@ use Illuminate\Support\Facades\DB;
 class FinanceService
 {
     public function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, $items, $exchange_rate_id = 3, $is_advance = 0, $advance_category_id = 0, $is_manual = 0, $company_id = 0,$json_data = [], $meta = [], $scheduler = null){
-        
+
         if($company_id == 0){
             $company_id = auth()->user()->costCentre ? auth()->user()->costCentre->company_id : 0;
         }
-        
+
         if(isset($items[0]) && collect($items)->sum('debit')+collect($items)->sum('credit') > 0){
             DB::beginTransaction();
             try {
@@ -141,12 +141,14 @@ class FinanceService
         // if($currency_type == 'USD')
         // {
             $exchangeRate = isset($systemExchangeRates['rates'][$currency_type]['rate']) ? $systemExchangeRates['rates'][$currency_type]['rate'] : 0;
+            $exchangeBuyingRate = isset($systemExchangeRates['rates'][$currency_type]['buying_rate']) ? $systemExchangeRates['rates'][$currency_type]['buying_rate'] : 0;
+            $exchangeSellingRate = isset($systemExchangeRates['rates'][$currency_type]['selling_rate']) ? $systemExchangeRates['rates'][$currency_type]['selling_rate'] : 0;
         // }elseif ($currency_type == 'EUR') {
         //     $exchangeRate = isset($systemExchangeRates['rates'][3]['rate']) ? $systemExchangeRates['rates'][3]['rate'] : 0;
         // }elseif ($currency_type == 'GBP') {
         //     $exchangeRate = isset($systemExchangeRates['rates'][4]['rate']) ? $systemExchangeRates['rates'][4]['rate'] : 0;
         // }
-        return (object)['id'=>$exchangeRateId,'rate'=>(float) $exchangeRate];
+        return (object)['id'=>$exchangeRateId,'rate'=>(float) $exchangeRate,'buying_rate'=>(float) $exchangeBuyingRate,'selling_rate'=>(float) $exchangeSellingRate];
     }
 
     public function cost_center_by_unit_dept($unit_id, $department_id)

@@ -549,7 +549,7 @@ class ImportDataUpdateController extends Controller
                                 $per_days_cost = 0;
                                 if($import_master->pkg_uom_id == $days['uom'])
                                 {
-                                    $per_days_cost = ceil($import_master->package/$days['weight']) * (collect($lc_data['days'])->first()['currency'] == 'BDT' ? $days['amount'] : $days['amount'] * $exchange_rate->rate);
+                                    $per_days_cost = ceil($import_master->package/$days['weight']) * (collect($lc_data['days'])->first()['currency'] == 'BDT' ? $days['amount'] : $days['amount'] * $exchange_rate->buying_rate);
                                 }
                                 if($per_days_cost > 0)
                                 {
@@ -607,7 +607,7 @@ class ImportDataUpdateController extends Controller
                                         {
                                             foreach ($days as $day) {
                                                 $end_date = $day['end_day'] == "∞" ? "∞" : date('Y-m-d',strtotime($port_start_date.' +'.(count(range($day['start_day'], $day['end_day'])) - 1).' days'));
-                                                $per_days_cost =  $total_container * ($day['currency'] == 'BDT' ? $day['amount'] : $day['amount'] * $exchange_rate->rate);
+                                                $per_days_cost =  $total_container * ($day['currency'] == 'BDT' ? $day['amount'] : $day['amount'] * $exchange_rate->buying_rate);
 
                                                 if($per_days_cost > 0)
                                                 {
@@ -650,7 +650,7 @@ class ImportDataUpdateController extends Controller
                                         {
                                             foreach ($days as $day) {
                                                 $end_date = $day['end_day'] == "∞" ? "∞" : date('Y-m-d',strtotime($shipping_start_date.' +'.(count(range($day['start_day'], $day['end_day'])) - 1).' days'));
-                                                $per_days_cost =  $total_container * ($day['currency'] == 'BDT' ? $day['amount'] : $day['amount'] * $exchange_rate->rate);
+                                                $per_days_cost =  $total_container * ($day['currency'] == 'BDT' ? $day['amount'] : $day['amount'] * $exchange_rate->buying_rate);
 
                                                 if($per_days_cost > 0)
                                                 {
@@ -695,7 +695,7 @@ class ImportDataUpdateController extends Controller
 
                                         $end_date = $day['end_day'] == "∞" ? "∞" : date('Y-m-d',strtotime($start_date.' +'.(count(range($day['start_day'], $day['end_day'])) - 1).' days'));
                                         $weight = ceil($weight_in_ton/$day['weight']);
-                                        $per_days_cost =  $weight * ($day['currency'] == 'BDT' ? $day['amount'] : $day['amount'] * $exchange_rate->rate);
+                                        $per_days_cost =  $weight * ($day['currency'] == 'BDT' ? $day['amount'] : $day['amount'] * $exchange_rate->buying_rate);
 
                                         if($per_days_cost > 0)
                                         {
@@ -732,7 +732,7 @@ class ImportDataUpdateController extends Controller
                         $exchange_rate = $lc_data['currency'] == 'BDT' ?
                         $this->financeService->current_exchange_rate('USD') : $this->financeService->current_exchange_rate($lc_data['currency']);
                         $exchangeRateId = $exchange_rate->id;
-                        $total_amount = $lc_data['currency'] == 'BDT' ? $lc_data['amount'] : number_format($lc_data['amount'] * $exchange_rate->rate,2,'.','');
+                        $total_amount = $lc_data['currency'] == 'BDT' ? $lc_data['amount'] : number_format($lc_data['amount'] * $exchange_rate->buying_rate,2,'.','');
                     }elseif ($provision->payment_type == 2 && $import_master->ship_mode_id == 2) {
                         $total_amount = 0;
                         if($provision->ibct_id == 33)
@@ -753,7 +753,7 @@ class ImportDataUpdateController extends Controller
                                         $exchange_rate = $size['currency'] == 'BDT' ?
                                         $this->financeService->current_exchange_rate('USD') : $this->financeService->current_exchange_rate($size['currency']);
                                         $exchangeRateId = $exchange_rate->id;
-                                        $amount = $size['currency'] == 'BDT' ? $size['amount'] : number_format($size['amount'] * $exchange_rate->rate,2,'.','');
+                                        $amount = $size['currency'] == 'BDT' ? $size['amount'] : number_format($size['amount'] * $exchange_rate->buying_rate,2,'.','');
                                         if(isset($container_groups[$size['size']]))
                                         {
                                             $total_amount += number_format($container_groups[$size['size']] * $amount,2,'.','');
@@ -763,7 +763,7 @@ class ImportDataUpdateController extends Controller
                                     $exchange_rate = $lcl_data['sizes'][0]['currency'] == 'BDT' ?
                                     $this->financeService->current_exchange_rate('USD') : $this->financeService->current_exchange_rate($lcl_data['sizes'][0]['currency']);
                                     $exchangeRateId = $exchange_rate->id;
-                                    $amount = $lcl_data['sizes'][0]['currency'] == 'BDT' ? $lcl_data['sizes'][0]['amount'] : number_format($lcl_data['sizes'][0]['amount'] * $exchange_rate->rate,2,'.','');
+                                    $amount = $lcl_data['sizes'][0]['currency'] == 'BDT' ? $lcl_data['sizes'][0]['amount'] : number_format($lcl_data['sizes'][0]['amount'] * $exchange_rate->buying_rate,2,'.','');
                                     $weight_in_ton = number_format($import_master->weight/1000,2,'.','');
                                     $weight = ceil($weight_in_ton/$lcl_data['sizes'][0]['weight']);
                                     $total_amount += number_format(($weight * $amount),2,'.','');
@@ -774,7 +774,7 @@ class ImportDataUpdateController extends Controller
                         $lc_data = collect($json_data)->where('type','LC/TT')->first();
                         $exchange_rate = $this->financeService->current_exchange_rate('USD');
                         $exchangeRateId = $exchange_rate->id;
-                        $total_amount = number_format(($import_master->pkg_value * $exchange_rate->rate) * ($lc_data['amount']/100),2,'.','');
+                        $total_amount = number_format(($import_master->pkg_value * $exchange_rate->buying_rate) * ($lc_data['amount']/100),2,'.','');
                     }else{
                         $lc_data = collect($json_data)->where('type','LC/TT')->first();
                         $weight_in_ton = number_format($import_master->weight/1000,2,'.','');
@@ -782,7 +782,7 @@ class ImportDataUpdateController extends Controller
                         $exchange_rate = collect($lc_data['days'])->first()['currency'] == 'BDT' ?
                         $this->financeService->current_exchange_rate('USD') : $this->financeService->current_exchange_rate(collect($lc_data['days'])->first()['currency']);
                         $exchangeRateId = $exchange_rate->id;
-                        $per_days_cost =  $weight * ($lc_data['days'][0]['currency'] == 'BDT' ? $lc_data['days'][0]['amount'] : $lc_data['days'][0]['amount'] * $exchange_rate->rate);
+                        $per_days_cost =  $weight * ($lc_data['days'][0]['currency'] == 'BDT' ? $lc_data['days'][0]['amount'] : $lc_data['days'][0]['amount'] * $exchange_rate->buying_rate);
                         $total_days = Carbon::parse(date('Y-m-d',strtotime($import_master->delivery.' +1 days')))->diffInDays(Carbon::parse($import_master->container_unstaff_date));
                         $total_amount = number_format($total_days * $per_days_cost,2,'.','');
                     }

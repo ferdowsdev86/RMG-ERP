@@ -98,10 +98,10 @@ class UpasInterest extends Command
                         $interest_amount_dollar = number_format($per_day_interest * $days,2,'.','');
 
 
-                        $total_amount = number_format($interest_amount_dollar * $exchange_rate->rate,2,'.','');
+                        $total_amount = number_format($interest_amount_dollar * $exchange_rate->buying_rate,2,'.','');
                         if($total_amount > 0)
                         {
-                            $perDayInterestAmount = number_format($per_day_interest * $exchange_rate->rate,4,'.','');
+                            $perDayInterestAmount = number_format($per_day_interest * $exchange_rate->buying_rate,4,'.','');
                             $json_data = (object)[
                                 'source_point' => 'INTEREST CHARGING',
                                 'show_json_data' => 1,
@@ -109,10 +109,10 @@ class UpasInterest extends Command
                                     ['key'=> 'ILC NO.','value'=> $loan->lc_number],
                                     ['key'=> 'TYPE','value'=> $loan->lc_type_name],
                                     ['key'=> 'B/L NO.','value'=> $import_master],
-                                    ['key'=> 'AMOUNT','value'=> number_format($loan->value * $exchange_rate->rate,2,'.','')],
+                                    ['key'=> 'AMOUNT','value'=> number_format($loan->value * $exchange_rate->buying_rate,2,'.','')],
                                     ['key'=> 'PER DAY INTEREST','value'=> $perDayInterestAmount],
                                     ['key'=> 'INTEREST AMOUNT','value'=> round($total_amount)],
-                                    ['key'=> 'EXCHANGE RATE','value'=> $exchange_rate->rate],
+                                    ['key'=> 'EXCHANGE RATE','value'=> $exchange_rate->buying_rate],
                                     ['key'=> 'START DATE','value'=> date('d-M-Y',strtotime($startDate))],
                                     ['key'=> 'END DATE','value'=> date('d-M-Y',strtotime($endDate))],
                                     ['key'=> 'TOTAL DAYS','value'=> $days],

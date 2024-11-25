@@ -367,8 +367,8 @@ class StockController extends Controller
                                 ->leftJoin("hr_unit as u", "u.hr_unit_id", "l.hr_location_unit_id")
                                 ->leftJoin("mr_buyer as b", "b.b_id", "si.buyer_id")
                                 ->leftJoin("uom as um", "um.id", "si.uom_id")
-                                ->where('si.created_at', '<', $startDateFormatted)
-                                ->whereIn('si.order_id', ['15486', '12639']);
+                                ->where('si.created_at', '<', $startDateFormatted);
+                                // ->whereIn('si.order_id', ['15486', '12639']);
             // dd($openingsQuery->get());
             $receivesQuery = DB::table("mbm_store_inventory.st_inventory as si")
                                 ->leftJoin("mr_style AS s", 's.stl_id', 'si.style_id')
@@ -385,8 +385,8 @@ class StockController extends Controller
                                 ->leftJoin("hr_unit as u", "u.hr_unit_id", "l.hr_location_unit_id")
                                 ->leftJoin("mr_buyer as b", "b.b_id", "si.buyer_id")
                                 ->leftJoin("uom as um", "um.id", "si.uom_id")
-                                ->whereBetween('si.created_at', [$startDate, $endDate])
-                                ->whereIn('si.order_id', ['15486', '12639']);
+                                ->whereBetween('si.created_at', [$startDate, $endDate]);
+                                // ->whereIn('si.order_id', ['15486', '12639']);
 
             $receivesQuery = $receivesQuery->whereIn('i.mcat_id', $category);
             $openingsQuery = $openingsQuery->whereIn('i.mcat_id', $category);
@@ -417,8 +417,8 @@ class StockController extends Controller
                                 ->leftJoin("mr_material_color as c", "c.clr_id", "sid.clr_id")
                                 ->leftJoin("mr_cat_item as i", "i.id", "sid.item_id")
                                 ->leftJoin("uom as um", "um.id", "sid.uom_id")
-                                ->whereBetween('si.issue_date', [$startDate, $endDate])
-                                ->whereIn('sid.order_id', ['15486', '12639']);
+                                ->whereBetween('si.issue_date', [$startDate, $endDate]);
+                                // ->whereIn('sid.order_id', ['15486', '12639']);
 
             $issuesQuery = $issuesQuery->whereIn('i.mcat_id', $category);
 
@@ -566,8 +566,15 @@ class StockController extends Controller
             foreach ($data as $key => $item) {
                 $data[$key]['serial'] = $serial;
                 $data[$key]['opening'] = $data[$key]['opening'];
-                $data[$key]['closing'] = number_format(($data[$key]['opening'] + $data[$key]['rcv_qty'] ?? 0) - ($data[$key]['iss_qty'] ?? 0), 2, '.', ',');
-                $data[$key]['rcv_qty'] = number_format($data[$key]['rcv_qty'], 2, '.', ',');
+
+                if (($data[$key]['opening'] + $data[$key]['rcv_qty'] ?? 0) - ($data[$key]['iss_qty'] ?? 0) < 0) {
+                    $data[$key]['closing'] = number_format(0, 2, '.', ',');
+                    $data[$key]['rcv_qty'] = number_format($data[$key]['iss_qty'], 2, '.', ',');
+                } else {
+                    $data[$key]['closing'] = number_format(($data[$key]['opening'] + $data[$key]['rcv_qty'] ?? 0) - ($data[$key]['iss_qty'] ?? 0), 2, '.', ',');
+                    $data[$key]['rcv_qty'] = number_format($data[$key]['rcv_qty'], 2, '.', ',');
+                }
+                
                 $data[$key]['iss_qty'] = number_format($data[$key]['iss_qty'], 2, '.', ',');
 
                 $serial++;

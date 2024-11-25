@@ -793,7 +793,7 @@ class BillingAdjustmentController extends BaseController
                                                         'notes' =>  $request->remarks ? $request->remarks : 'BIll adjustment :: Bill No. '.implode(', ',collect($unit_bills)->pluck('bill_no')->all()),
                                                         'bank_account_id' => 0,
                                                         'exchange_rate_id' => $exchangeRateId,
-                                                        'subject_type' => 'AApp\Models\PmsModels\Accounts\BillAdjustment',
+                                                        'subject_type' => 'App\Models\PmsModels\Accounts\BillAdjustment',
                                                         'subject_id'   => $bill_adjustment->id,
                                                         'entry_id' => $journal['entry']->id
                                                     ]);

@@ -193,7 +193,7 @@
                                                                 </a>
                                                                 <!-- v-if="parseInt(row.status) === 2 && parseInt(row.bill_status) === 0" -->
                                                                 <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                    @click="submitBill(row,options.responseData.indexOf(row))" v-if="parseInt(row.status) === 3"><i
+                                                                    @click="submitBill(row,options.responseData.indexOf(row))" v-if="parseInt(row.status) === 3 && due_amount == 0"><i
                                                                         class="ace-icon fa fa-file-o text-primary bigger-120"></i>
                                                                     <span class="text-black">Bill Generate</span>
                                                                 </a>
@@ -708,6 +708,7 @@ export default {
             selected: [],
             allSelected: false,
             contract_ids: [],
+            due_amount: 0,
 
             type:[{key:'Official',value:1},{key:'Unofficial',value:2}],
             status:[{key:'Open',value:0},{key:'Close',value:1}],
@@ -1352,6 +1353,7 @@ export default {
             this.billData.hr_line_id = parseInt(data.hr_line_id);
             await axios.get(`/merch/sub-contract/${this.billData.id}`)
             .then(res => {
+                this.due_amount = parseFloat(res.data.due_amount.due_amount);
                 this.billData.order_list = res.data.order_list;
             })
             .catch(err=>{

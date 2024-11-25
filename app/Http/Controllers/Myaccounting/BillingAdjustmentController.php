@@ -796,7 +796,7 @@ class BillingAdjustmentController extends BaseController
                                                         'subject_type' => 'App\Models\PmsModels\Accounts\BillAdjustment',
                                                         'subject_id'   => $bill_adjustment->id,
                                                         'entry_id' => $journal['entry']->id
-                                                    ]);
+                                                    ]); 
                                                 }
                                             }
 

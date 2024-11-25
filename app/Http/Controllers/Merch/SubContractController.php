@@ -439,7 +439,7 @@ class SubContractController extends Controller
 
                 array_push($item_data, [
                     'cost_centre_id' => $bill_info->cost_center,
-                    'chart_of_account_id' => 935,
+                    'chart_of_account_id' => 933,
                     'debit' => 0,
                     'credit' => $reverse_amount,
                     'narration' => @$supplier_info->sup_name." - item received against invoice :: ". $bill_info->invoice_no,

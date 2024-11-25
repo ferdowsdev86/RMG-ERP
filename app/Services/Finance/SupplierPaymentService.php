@@ -293,7 +293,7 @@ class SupplierPaymentService
                 $adjusted_amount = 0;
                 if($bill_type == 'Sub Contract'){
 
-                    $debit_account = 935; //(isset($supplier->payable_account_id) && $supplier->payable_account_id > 0 ? $supplier->payable_account_id : $accountDefaultSettings['supplier_payable_account']);
+                    $debit_account = 933; //(isset($supplier->payable_account_id) && $supplier->payable_account_id > 0 ? $supplier->payable_account_id : $accountDefaultSettings['supplier_payable_account']);
                     $adjustment = SubContractInvoice::selectRaw('sum(value - received_value) as amount')
                     ->where('supplier_id', $request->supplier_id)->whereNotNull('reversed_journal_id');
                     if($adjustment->exists()){

@@ -183,7 +183,13 @@
                                                             {{ dateFormat(row.cheque_date) }}
                                                         </template>
                                                         <template v-else-if="column.key === 'amount'">
-                                                           <span style="float:left !important;">BDT</span> <span style="float:right !important;"> {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.amount) }}</span>
+                                                           <span style="float:right !important;"> {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.amount) }}</span>
+                                                        </template>
+                                                        <template v-else-if="column.key === 'tax'">
+                                                           <span style="float:right !important;"> {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.tax) }}</span>
+                                                        </template>
+                                                        <template v-else-if="column.key === 'vat'">
+                                                           <span style="float:right !important;"> {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.vat) }}</span>
                                                         </template>
                                                         <template v-else-if="column.key === 'type'">
                                                             <template v-if="row.type === 'cash'">
@@ -656,9 +662,25 @@ export default {
                         textAlign:'center'
                     },
                     {
-                        title: "Amount",
+                        title: "Amount (BDT)",
                         type: "text",
                         key: "amount",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "TAX (BDT)",
+                        type: "text",
+                        key: "tax",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "VAT (BDT)",
+                        type: "text",
+                        key: "vat",
                         isVisible: true,
                         orderable: true,
                         textAlign:'center'

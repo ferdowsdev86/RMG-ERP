@@ -305,7 +305,7 @@ class BankAcceptanceEntryController extends Controller
 
             //         $per_day_interest = number_format((($cm_bank_acpt->value * ($bank_interest ? (($bank_interest->so_for ?? 0) + ($bank_interest->fixed_amount ?? 0)) : 0))/360)/100,4,'.','');
             //         $interest_amount_dollar = number_format($per_day_interest * $days,2,'.','');
-            //         $total_amount = number_format($interest_amount_dollar * $exchange_rate->rate,2,'.','');
+            //         $total_amount = number_format($interest_amount_dollar * $exchange_rate->buying_rate,2,'.','');
 
             //         $json_data = (object)[
             //             'source_point' => 'INTEREST CHARGING',
@@ -314,8 +314,8 @@ class BankAcceptanceEntryController extends Controller
             //                 ['key'=> 'ILC NO.','value'=> $cm_bank_acpt->lc_number],
             //                 ['key'=> 'TYPE','value'=> $cm_bank_acpt->lc_type_name],
             //                 ['key'=> 'B/L NO.','value'=> $import_master],
-            //                 ['key'=> 'AMOUNT','value'=> number_format($cm_bank_acpt->value * $exchange_rate->rate,2,'.','')],
-            //                 ['key'=> 'PER DAY INTEREST','value'=> number_format($per_day_interest * $exchange_rate->rate,2,'.','')],
+            //                 ['key'=> 'AMOUNT','value'=> number_format($cm_bank_acpt->value * $exchange_rate->buying_rate,2,'.','')],
+            //                 ['key'=> 'PER DAY INTEREST','value'=> number_format($per_day_interest * $exchange_rate->buying_rate,2,'.','')],
             //                 ['key'=> 'INTEREST AMOUNT','value'=> $total_amount],
             //                 ['key'=> 'START DATE','value'=> date('d-M-Y',strtotime($startDate))],
             //                 ['key'=> 'END DATE','value'=> date('d-M-Y',strtotime($endDate))],
@@ -358,9 +358,9 @@ class BankAcceptanceEntryController extends Controller
             if($bank_coa_account && $upas_coa_account)
             {
                 $default_coa = accountDefaultSettings();
-                // $acceptance_value = number_format($request->value * ($request->exchange_rate > 0 ? $request->exchange_rate : $exchange_rate->rate),2,'.','');
-                $total_amount = number_format($request->dad_amount * ($request->exchange_rate > 0 ? $request->exchange_rate : $exchange_rate->rate),2,'.','');
-                $interest_amount = number_format($request->interest_amount * ($request->exchange_rate > 0 ? $request->exchange_rate : $exchange_rate->rate),2,'.','');
+                // $acceptance_value = number_format($request->value * ($request->exchange_rate > 0 ? $request->exchange_rate : $exchange_rate->buying_rate),2,'.','');
+                $total_amount = number_format($request->dad_amount * ($request->exchange_rate > 0 ? $request->exchange_rate : $exchange_rate->buying_rate),2,'.','');
+                $interest_amount = number_format($request->interest_amount * ($request->exchange_rate > 0 ? $request->exchange_rate : $exchange_rate->buying_rate),2,'.','');
                 $acceptance_value = number_format($total_amount - ($interest_amount ?? 0),2,'.','');
                 // dd($total_amount,$interest_amount,$acceptance_value);
                 $journal_entries = Entry::where('subject_id',$cm_bank_acpt->id)->whereIn('subject_type',['supplier_payment_loan_creation',
@@ -511,7 +511,6 @@ class BankAcceptanceEntryController extends Controller
                     $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($request->date)), 1, '', (in_array($cm_bank_acpt->lc_type_id,[2,3]) ? 'LC Loan Settlement' : 'LC Supplier Payment'), $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);//LS = Loan Settlement
                     if($journal['success'] == true)
                     {
-                        dd('ok');
                         DB::commit();
                         $data['type']    = 'success';
                         $data['message'] = 'Sucessfully payment bill stored.';
@@ -562,15 +561,15 @@ class BankAcceptanceEntryController extends Controller
                 $bank_coa = BankCoa::where([['bank_id',$btb_master->bank_id],['unit_id',$file_info->hr_unit]])->first();
                 $import_master = implode(', ',DB::table('mbmcomm.import_master')->where('cm_bank_acpt_id',$bank_acceptance->id)->pluck('transp_doc_no1')->toArray());
 
-                $total_amount = number_format($bank_acceptance->value * ($data->exchange_rate ?? $exchange_rate->rate),2,'.','');
+                $total_amount = number_format($bank_acceptance->value * ($data->exchange_rate ?? $exchange_rate->buying_rate),2,'.','');
                 $invoices = collect($data->invoice_list)->map(function($q) use ($data,$exchange_rate){
-                    $q['value'] = number_format($q['value'] * ($data->exchange_rate ?? $exchange_rate->rate),2,'.','');
+                    $q['value'] = number_format($q['value'] * ($data->exchange_rate ?? $exchange_rate->buying_rate),2,'.','');
                     return $q;
                 })->pluck('value','id')->all();
                 foreach ($data->invoice_list as $key => $value) {
                     ImportMaster::find($value['id'])->update([
-                        'acceptance_amount' => number_format($value['value'] * ($data->exchange_rate ?? $exchange_rate->rate),2,'.',''),
-                        'acceptance_rate'   => ($data->exchange_rate ?? $exchange_rate->rate)
+                        'acceptance_amount' => number_format($value['value'] * ($data->exchange_rate ?? $exchange_rate->buying_rate),2,'.',''),
+                        'acceptance_rate'   => ($data->exchange_rate ?? $exchange_rate->buying_rate)
                     ]);
                 }
                 $json_data = (object)[
@@ -585,7 +584,7 @@ class BankAcceptanceEntryController extends Controller
                         ['key'=> 'SUPPLIER','value'=> $btb_master->sup_name.' ['.$btb_master->sup_code.']'],
                         ['key'=> 'AMOUNT','value'=> 'BDT '.$total_amount],
                         ['key'=> 'DATE','value'=> date('d-M-Y',strtotime($bank_acceptance->acceptance_date))],
-                        ['key'=> 'EXCHANGE RATE','value'=> ($data->exchange_rate ?? $exchange_rate->rate)],
+                        ['key'=> 'EXCHANGE RATE','value'=> ($data->exchange_rate ?? $exchange_rate->buying_rate)],
                         ['key'=> 'L/C CURRENCY','value'=> $btb_master->currency_name],
                         ['key'=> 'GIT','value'=> 'YES'],
                     ],
@@ -650,7 +649,7 @@ class BankAcceptanceEntryController extends Controller
                                 ['key'=> 'ACCEPTANCE DATE','value'=> date('d-M-Y',strtotime($bank_acceptance->acceptance_date))],
                                 ['key'=> 'ACCEPTANCE COMMISSION','value'=> 'BDT '.$lc_charge],
                                 ['key'=> 'ACCEPTANCE COMMISSION DATE','value'=> date('d-M-Y',strtotime($bank_acceptance->acceptance_comm_date))],
-                                ['key'=> 'EXCHANGE RATE','value'=> ($data->exchange_rate ?? $exchange_rate->rate)],
+                                ['key'=> 'EXCHANGE RATE','value'=> ($data->exchange_rate ?? $exchange_rate->buying_rate)],
                                 ['key'=> 'L/C CURRENCY','value'=> $btb_master->currency_name],
                                 ['key'=> 'GIT','value'=> 'YES'],
                             ],
@@ -722,7 +721,7 @@ class BankAcceptanceEntryController extends Controller
                 if($bank_coa_account && $loan->payable_account_id)
                 {
                     DB::table('mbmcomm.cm_bank_acceptance_imp')->where('id',$loan->id)->update(['loan_journal_status'=>1]);
-                    $total_amount = number_format($loan->value * ($bank_acceptance->exchange_rate ?? $exchange_rate->rate),2,'.','');
+                    $total_amount = number_format($loan->value * ($bank_acceptance->exchange_rate ?? $exchange_rate->buying_rate),2,'.','');
                     $json_data = (object)[
                         'source_point' => 'SUPPLIER PAYMENT & LOAN CREATION',
                         'show_json_data' => 1,
@@ -735,7 +734,7 @@ class BankAcceptanceEntryController extends Controller
                             ['key'=> 'SUPPLIER','value'=> $loan->sup_name.' ['.$loan->sup_code.']'],
                             ['key'=> 'AMOUNT','value'=> $total_amount],
                             ['key'=> 'DATE','value'=> date('d-M-y',strtotime($bank_acceptance->acceptance_date))],
-                            ['key'=> 'EXCHANGE RATE','value'=> ($bank_acceptance->exchange_rate ?? $exchange_rate->rate)],
+                            ['key'=> 'EXCHANGE RATE','value'=> ($bank_acceptance->exchange_rate ?? $exchange_rate->buying_rate)],
                             ['key'=> 'L/C CURRENCY','value'=> $loan->currency_name],
                         ],
                         'subject_id' => $bank_acceptance->id,

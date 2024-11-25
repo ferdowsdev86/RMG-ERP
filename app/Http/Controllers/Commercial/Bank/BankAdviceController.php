@@ -675,7 +675,7 @@ class BankAdviceController extends Controller
             // $this->issueJournal($journalInfo);
             $systemExchangeRates = $this->financeService->current_exchange_rate('USD');
             $exchangeRateId = $systemExchangeRates->id;
-            $exchangeRate = $systemExchangeRates->rate;
+            $exchangeRate = $systemExchangeRates->selling_rate;
             // $total_amount = number_format($journalInfo['price'] * $exchangeRate, 2, '.', '');
 
             $item_data = [];

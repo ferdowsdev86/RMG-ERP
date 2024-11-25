@@ -109,6 +109,10 @@
                                                         <template v-else-if="column.key === 'amount'">
                                                             {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.amount) }}
                                                         </template>
+                                                        <template v-else-if="column.key === 'invoice_status'">
+                                                            <label class="badge badge-success" v-if="row[column.key] == 'paid'">Paid</label>
+                                                            <label class="badge badge-danger" v-else>Unpaid</label>
+                                                        </template>
                                                         <template v-else>
                                                             {{ row[column.key] }}
                                                         </template>
@@ -207,7 +211,7 @@
                                                 <td class="text-center">{{ dt.sc_order.order_cm }}</td>
                                                 <td class="text-center">{{ dt.sc_order.order_cm * dt.qty }}</td>
                                                 <td class="text-center" width="125">
-                                                    <input type="text" class="form-control text-center" style="width:100px;" v-model="dt.received_qty" @input="rowCalculate(dt)" />
+                                                    <input type="text" class="form-control text-center" style="width:100px;" v-model="dt.received_qty" @input="rowCalculate(dt)">
                                                 </td>
                                                 <td class="text-right">{{ total_rcvd_value }}</td>
                                             </tr>
@@ -346,7 +350,7 @@ export default {
                         isVisible: true,
                         orderable: false,
                         textAlign:'center'
-                    },
+                    },                    
                     {
                         title: "Amount",
                         type: "text",
@@ -354,7 +358,15 @@ export default {
                         isVisible: true,
                         orderable: false,
                         textAlign:'right'
-                    },                    
+                    },
+                    {
+                        title: "Status",
+                        type: "text",
+                        key: "invoice_status",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'center'
+                    },
                     {
                         title: "Action",
                         type: "action",
@@ -438,13 +450,14 @@ export default {
             await axios.post('/merch/sub-contract-received', this.modalData)
             .then((res) => {
                 console.log(res);
+                console.log();
                 this.billBtnLoader = false;
                 this.billBtnDisable = false;
                 $.notify(res.data.message,res.data.status);
-                if(res.data.status === 'success'){
+                //if(res.data.status === 'success'){
                     this.$parent.getListData();
                     this.dataModal = false;
-                }
+                //}
             })
             .catch(err=>{
                 console.log(err);

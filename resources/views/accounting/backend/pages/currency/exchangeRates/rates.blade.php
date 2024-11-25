@@ -3,13 +3,15 @@
         <tr>
             <th rowspan="2" class="text-center" style="vertical-align: middle !important;width: 25% !important">Currency Type</th>
             <th colspan="3" class="text-center" style="width: 35% !important">Currency</th>
-            <th rowspan="2" class="text-center" style="vertical-align: middle !important;width: 10% !important">Exchange Rate</th>
+            <th colspan="2" class="text-center" style="vertical-align: middle !important;width: 10% !important">Exchange Rate</th>
             <th rowspan="2" class="text-center" style="vertical-align: middle !important;width: 30% !important">Remarks</th>
         </tr>
         <tr>
             <th class="text-center" style="width: 10% !important">Code</th>
             <th class="text-center" style="width: 15% !important">Name</th>
             <th class="text-center" style="width: 10% !important">Symbol</th>
+            <th class="text-center" style="width: 10% !important">Buying</th>
+            <th class="text-center" style="width: 10% !important">Selling</th>
         </tr>
     </thead>
     <tbody>
@@ -32,7 +34,10 @@
                 <td class="text-center">{{ $currency->symbol }}</td>
 
                 <td>
-                    <input type="number" name="exchange_rates[{{ $currency->id }}][rate]" min="0" value="1" class="form-control text-center" step="any" style="font-weight: bold">
+                    <input type="number" name="exchange_rates[{{ $currency->id }}][buying_rate]" min="0" value="1" class="form-control text-center" step="any" style="font-weight: bold">
+                </td>
+                <td>
+                    <input type="number" name="exchange_rates[{{ $currency->id }}][selling_rate]" min="0" value="1" class="form-control text-center" step="any" style="font-weight: bold">
                 </td>
                 <td>
                     <input type="text" name="exchange_rates[{{ $currency->id }}][description]" class="form-control">

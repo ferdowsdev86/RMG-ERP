@@ -408,7 +408,7 @@ class ShippingController extends Controller
         $buyer = buyer_by_id();
         $systemExchangeRates = $this->financeService->current_exchange_rate('USD');
         $exchangeRateId = $systemExchangeRates->id;
-        $exchangeRate = $systemExchangeRates->rate;
+        $exchangeRate = $systemExchangeRates->selling_rate;
         // dd($exchangeRate);
         if($accountInfo['des'] == 'GITE to COGS'){
 

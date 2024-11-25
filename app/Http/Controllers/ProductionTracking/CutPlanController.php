@@ -2052,6 +2052,13 @@ class CutPlanController extends Controller
         return response()->json($data);
     }
 
+    private function truncateString($string, $length = 17) {
+        if (strlen($string) > $length) {
+            return substr($string, 0, $length).'.';
+        }
+        return $string;
+    }
+
     public function cutBundle(Request $request)
     {
         $data['status'] = 'error';
@@ -2358,7 +2365,7 @@ class CutPlanController extends Controller
                     $startNo = $bc_size_shade ? $bc_size_shade->end_ply + 1 : 1;
                 }
 
-                $stl_remarks = $style['stl_no'].' (Q#'.$style['order_qty'].') '.$style['se_name'];
+                $stl_remarks = $this->truncateString($style['stl_no']).' (Q#'.$style['order_qty'].') '.$style['se_name'];
                 $counter = 0;
                 // dd($bundleNo, $startNo, $markerRecode);
 

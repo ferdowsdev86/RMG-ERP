@@ -24,9 +24,9 @@
                         <div class="col-sm-12 col-md-6"
                             style="display: flex;justify-content: end;align-items: baseline;">
                             <div class="form-group mr-3">
-                                <button class="btn btn-success btn-sm" @click="billGenerate">
+                                <!-- <button class="btn btn-success btn-sm" @click="billGenerate">
                                     <i class="fa fa-file-pdf-o"></i> Bill Generate
-                                </button>
+                                </button> -->
                                 <button class="btn btn-primary btn-sm" @click="addNewContract">
                                     <i class="las la-plus-circle"></i> Add New
                                 </button>
@@ -141,8 +141,8 @@
                                                         </template> -->
                                                         <template v-else-if="column.key === 'status'">
                                                             <span v-if="parseInt(row.status) === 1"  class="badge badge-danger">Closed</span>
-                                                            <span v-else-if="parseInt(row.status) === 2"  class="badge badge-warning">Sent to Audit</span>
-                                                            <span v-else-if="parseInt(row.status) === 3"  class="badge badge-success">Audited</span>
+                                                            <span v-else-if="parseInt(row.status) === 2"  class="badge badge-warning">Sent to HOD</span>
+                                                            <span v-else-if="parseInt(row.status) === 3"  class="badge badge-success">HOD Approved</span>
                                                             <span v-else class="badge badge-success">Open</span>
                                                         </template>
                                                         <template v-else-if="column.key === 'received_status'">
@@ -189,7 +189,7 @@
                                                                 </a> -->
                                                                 <a type="button" v-if="parseInt(row.status) === 0" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="send_to_audit_modal(row)">
                                                                     <i class="ace-icon fa fa-send text-primary bigger-120"></i>
-                                                                    <span class="text-black">Send to Audit</span>
+                                                                    <span class="text-black">Send to HOD</span>
                                                                 </a>
                                                                 <!-- v-if="parseInt(row.status) === 2 && parseInt(row.bill_status) === 0" -->
                                                                 <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
@@ -532,7 +532,7 @@
                     </div>
                     <div class="modal-body text-center">
                         <form id="SendToHodForm">
-                            <h4 class="mb-4">Are you sure to send to Audit for approval?</h4>
+                            <h4 class="mb-4">Are you sure to send to HOD for approval?</h4>
                             <div class="form-group mb-0">
                                 <button type="button" @click="auditModal = false" class="btn btn-danger" data-dismiss="modal">No</button>
                                 <button type="button" @click="send_to_audit" :disabled="btnDisable" class="btn btn-success submit-btn">
@@ -708,6 +708,7 @@ export default {
             selected: [],
             allSelected: false,
             contract_ids: [],
+            due_amount: 0,
 
             type:[{key:'Official',value:1},{key:'Unofficial',value:2}],
             status:[{key:'Open',value:0},{key:'Close',value:1}],
@@ -1352,6 +1353,7 @@ export default {
             this.billData.hr_line_id = parseInt(data.hr_line_id);
             await axios.get(`/merch/sub-contract/${this.billData.id}`)
             .then(res => {
+                this.due_amount = parseFloat(res.data.due_amount.due_amount);
                 this.billData.order_list = res.data.order_list;
             })
             .catch(err=>{

@@ -504,7 +504,7 @@ class LaysheetController extends Controller
                     $counter = 0;
                     foreach ($rolls as $roll) {
                         $laysheet_status_update = StInventory::where('roll',$roll->roll_no)->update(['laysheet_status' => 1,'laysheet_remaining_qty' => $roll->remaining_qty]);
-                        $st_issue_status_update = StIssueRoll::where([['roll_no',$roll->roll_no],['laysheet_status','<>',1]])->update(['laysheet_status' => 1]);
+                        $st_issue_status_update = StIssueRoll::where([['roll_no',$roll->roll_no]])->update(['laysheet_status' => 1]);
                         if($laysheet_status_update && $st_issue_status_update)
                         {
                             $counter++;

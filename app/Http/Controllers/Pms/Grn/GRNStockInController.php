@@ -178,6 +178,8 @@ class GRNStockInController extends Controller
                 ]);
             }
         }
+
+        return $db;
     }
 
     public function grnHeaderColumns($value='')

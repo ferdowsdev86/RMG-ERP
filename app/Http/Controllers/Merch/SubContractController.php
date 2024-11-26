@@ -174,7 +174,7 @@ class SubContractController extends Controller
         $description = 'Sub Contract Audit';
         
         $getProcess = SubContract::getAuditProcess();
-        dd($getProcess->active_process[0]);
+        //dd($getProcess->active_process[0]);
         if($getProcess != null && count($getProcess->active_process) > 0){
             $firstStage = $getProcess->active_process[0];                
             $users = User::where('associate_id', auth()->user()->employee->reporting_to)->get();

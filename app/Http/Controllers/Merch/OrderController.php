@@ -404,9 +404,9 @@ class OrderController extends Controller
             }
 
             // order oracle store
-            if(config('app.env') != 'local' && (float)$request->stl_sewing_smv > 0){
-                $this->orderOrcStore($request->mr_style_stl_id, $orderId);
-            }
+            // if(config('app.env') != 'local' && (float)$request->stl_sewing_smv > 0){
+            //     $this->orderOrcStore($request->mr_style_stl_id, $orderId);
+            // }
             if (isset($input['order_type']) && $input['order_type'] == '2') {
                 $mr_order_size_qty =[];
                 if(isset($input['size_qty'])){
@@ -944,9 +944,9 @@ class OrderController extends Controller
 
             $data["url"] = url()->previous();
 
-            if(config('app.env') != 'local' && (float)$ordId->style->stl_smv > 0){
-                $this->orderOrcStore($ordId->mr_style_stl_id, $ordId->order_id);
-            }
+            // if(config('app.env') != 'local' && (float)$ordId->style->stl_smv > 0){
+            //     $this->orderOrcStore($ordId->mr_style_stl_id, $ordId->order_id);
+            // }
             if (isset($input['order_type']) && $input['order_type'] == '2') {
                 $mr_order_size_qty_ids = DB::table('mr_order_size_qty')->where('order_id', $ordId->order_id)->pluck('id');
                 $new_mr_order_size_qty_ids = [];
@@ -2598,6 +2598,7 @@ class OrderController extends Controller
                 $order = DB::table('mr_order_entry')
                     ->select('order_id as ERP_ID', 'order_delivery_date as GDD', 'order_qty as QTY', 'order_code as MBM_ORDER', 'order_month as MON', 'order_year as YR', 'unit_id as COMPANY', 'prod_unit as COMPANY_PROD', 'pcd as PCD', 'res_id as RES_ID')
                     ->where('order_id', $orderId)
+                    ->whereIn('order_type', [1,3,5])
                     ->first();
                 if ($order != null) {
                     $order->MON = date(
@@ -2654,6 +2655,7 @@ class OrderController extends Controller
 
             $getOrder = DB::table('mr_order_entry')
                 ->select('order_id as ERP_ID', 'mr_style_stl_id as stl_id', 'order_delivery_date as GDD', 'order_qty as QTY', 'order_code as MBM_ORDER', 'order_month as MON', 'order_year as YR', 'unit_id as COMPANY', 'pcd as PCD', 'res_id as RES_ID')
+                ->whereIn('order_type', [1,3,5])
                 // ->where('order_qty', '>', 0)
                 //->whereBetween('order_id',[1,500])
                 ->get();
@@ -3270,9 +3272,9 @@ class OrderController extends Controller
                 $result["message"] = "Order Updated Successfully!";
             }
             
-            if(config('app.env') != 'local' && (float)$ordId->style->stl_smv > 0){
-                $this->orderOrcStore($ordId->mr_style_stl_id, $ordId->order_id);
-            }
+            // if(config('app.env') != 'local' && (float)$ordId->style->stl_smv > 0){
+            //     $this->orderOrcStore($ordId->mr_style_stl_id, $ordId->order_id);
+            // }
             $result['stl_no'] = $order['stl_no'];
             $result['stl_id'] = $order["mr_style_stl_id"];
             $result['order_id'] = $ordId->order_id;
@@ -3398,9 +3400,9 @@ class OrderController extends Controller
             OrderBomOtherCosting::insert($ordOtherCosting);
             
             // order oracle store
-            if(config('app.env') != 'local' && (float)$style->stl_smv > 0){
-                $this->orderOrcStore($input["mr_style_stl_id"], $orderId);
-            }
+            // if(config('app.env') != 'local' && (float)$style->stl_smv > 0){
+            //     $this->orderOrcStore($input["mr_style_stl_id"], $orderId);
+            // }
             
             $data['message'] = "Order Entry Successfully.";
             $data['type'] = 'success';

@@ -328,6 +328,8 @@
                                         <th class="capitalize cursor-pointer text-center">Unit Price</th>
                                         <th class="capitalize cursor-pointer text-center">Remarks</th>
                                         <th class="capitalize cursor-pointer text-center">D8 With Pack_Hold</th>
+                                        <th class="capitalize cursor-pointer text-center">Shipment Priority</th>
+                                        <th class="capitalize cursor-pointer text-center">Seller</th>
                                         <th class="capitalize cursor-pointer text-center">Pre Recycled</th>
                                         <th class="capitalize cursor-pointer text-center">Carton Qty</th>
                                         <th class="capitalize cursor-pointer text-center">Carton Size</th>
@@ -514,6 +516,12 @@
                                             </td>
                                             <td class="text-center" :style="item.priority_flag == '1'?'background-color:green':''">
                                                {{ item.priority_flag == '1'?'Yes':'No' }}
+                                            </td>
+                                            <td class="text-center" :style="item.ship_priority_flag == '1'?'background-color:green':''">
+                                               {{ item.ship_priority_flag == '1'?'HOT':'Regular' }}
+                                            </td>
+                                            <td class="text-center">
+                                               {{ item.seller }}
                                             </td>
                                             <td class="text-center" :style="item.re_cycle_flag == '1'?'background-color:green':''">
                                                {{ item.re_cycle_flag == '1'?'Pre Recycled':'No' }}

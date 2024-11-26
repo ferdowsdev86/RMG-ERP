@@ -92,7 +92,7 @@
 <script>
 import DataTable from '../../DataTable.vue';
 export default {
-    name: "StoreIssueList",
+    name: "StoreIssuePendingList",
     components: {
         DataTable
     },

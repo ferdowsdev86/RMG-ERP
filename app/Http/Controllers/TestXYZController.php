@@ -70,7 +70,7 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        // return $this->outTimeSecUpdate();
+        // return $this->lineManHourUpdate();
         // $input['from_date'] = date('Y-m-d', strtotime('-1 days'));
         // $input['to_date'] = $input['from_date'];
         // $d = $this->storeService->sendMailReceiveReport($input);
@@ -7806,7 +7806,7 @@ class TestXYZController extends Controller
         /*if($production_date == null){
             $production_date = date('Y-m-d', strtotime('-1 day'));
         }*/
-        $production_date= '2024-09-17';
+        $production_date= '2024-11-22';
         $unitId= 1;
         $d = $this->dailyLineTarget->updateTargetManPower($production_date, $unitId);
         dd($d);

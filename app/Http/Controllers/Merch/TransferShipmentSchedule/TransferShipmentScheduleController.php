@@ -124,6 +124,7 @@ class TransferShipmentScheduleController extends Controller
                     'a.re_cycle_flag',
                     'a.created_by',
                     'a.buyer_contract',
+                    'a.ship_priority_flag',
                     'b.order_id',
                     DB::raw('DATE_SUB(a.po_ex_fty, INTERVAL 7 DAY) as ex_fty_date'),
                     DB::raw('(CASE 
@@ -465,6 +466,7 @@ class TransferShipmentScheduleController extends Controller
                'a.sent_date',
                'a.po_type',
                'a.priority_flag',
+               'a.ship_priority_flag',
                'a.re_cycle_flag',
                'a.buyer_contract',
                DB::raw('DATE_SUB(a.po_ex_fty, INTERVAL 7 DAY) as ex_fty_date'),
@@ -487,7 +489,7 @@ class TransferShipmentScheduleController extends Controller
                WHEN b.order_month = "12" THEN "December"
                ELSE "" 
                END) as order_month'),
-               'b.order_year',
+               'b.order_year','b.lsa_status',
                DB::raw('(CASE 
                WHEN d.b_id = "68" THEN a.others 
                ELSE "" 
@@ -583,7 +585,11 @@ class TransferShipmentScheduleController extends Controller
            $q->article = $order_bom_costing_booking->art_name ?? '';
            $q->sup_name = $order_bom_costing_booking->sup_name ?? '';
            $q->cnt_name = $order_bom_costing_booking->cnt_name ?? '';
-           
+            if($q->lsa_status == 'LSA'){
+                $q->seller = 'APPAREL';
+            }else{
+                $q->seller = $q->unit;
+            }
            $q->lc_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
            $q->file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
            return $q;

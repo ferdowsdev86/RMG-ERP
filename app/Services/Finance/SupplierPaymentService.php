@@ -705,7 +705,7 @@ class SupplierPaymentService
             $data['message'] = $th->getMessage();
         }
 
-        return $data;
+        return $data; 
     }
 
     public function paymentJournal($request)

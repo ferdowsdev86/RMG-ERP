@@ -329,6 +329,12 @@ tr td{
 @endsection
 @section('page-script')
 <script type="text/javascript">
+    var fcl_customers = <?=$fcl_customers;?>;
+    var fcl_customer_data = "<option value=''>Select</option>";
+    $(fcl_customers).each(function(){
+        fcl_customer_data += "<option value='"+this.id+"'>"+this.name+"</option>";
+    });
+
     var vehicles = <?=$vehicles;?>;
     var vehicleData = "<option value=''>Select</option>";
     $(vehicles).each(function(){
@@ -360,6 +366,10 @@ tr td{
                     <div class='vehicle-data d-none p-rel'>
                         <select name="vehicle_id[]" class="form-control vehicles select2">`+vehicleData+`</select>
                         <labal class='p-abs t--10 l-12 bg-white'>Vehicle No <span class='text-red'>*</span></label>
+                    </div>
+                    <div class='fcl-customer-data d-none p-rel'>
+                        <select name="fcl_customer_id[]" class="form-control select2">`+fcl_customer_data+`</select>
+                        <labal class='p-abs t--10 l-12 bg-white'>FCL Customers</label>
                     </div>
                 </td>
                 <td>
@@ -473,11 +483,13 @@ tr td{
 
     $(document).on("change", ".chart_of_account_id", function(){
         //var vids = [362, 363, 364, 449, 494];
+        var trade_payable_local = [181];
         var vids = [328,329,330,354,362,363,364,382,383,390,418,439,444,459,486,498];
         var req_f = [354,444];
         var val = parseFloat($("option:selected", this).val());
         var idn = $(this).parents('tr').find('.vehicles');
         var idn2 = $(this).parents('tr').find('.vehicle-data');
+        var idn3 = $(this).parents('tr').find('.fcl-customer-data');
         if(vids.includes(val)){
             if(req_f.includes(val)){
                 idn.prop('required', false);
@@ -485,9 +497,14 @@ tr td{
                 idn.prop('required', true);
             }
             idn2.removeClass('d-none');
+            idn3.addClass('d-none');
+        } else if(trade_payable_local.includes(val)){
+            idn3.removeClass('d-none');
+            idn2.addClass('d-none');
         } else {
             idn.prop('required', false);
             idn2.addClass('d-none');
+            idn3.addClass('d-none');
         }
 
         if(val == 229){

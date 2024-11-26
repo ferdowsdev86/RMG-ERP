@@ -563,7 +563,7 @@ class RequisitionController extends Controller
                 $categoryProducts = $categoryProducts->whereNotIn('id', $existedProducts);
             }
 
-            $categoryProducts=$categoryProducts->limit(100)->get();
+            $categoryProducts=$categoryProducts->limit(300)->get();
 
             $response .= '<select name="product_id[]" id="product_1" class="form-control select2 product" onchange="getUOM()" required>';
             $response .= '<option value="" data-uom="">Select Product</option>';

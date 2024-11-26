@@ -193,7 +193,7 @@
                                                                 </a>
                                                                 <!-- v-if="parseInt(row.status) === 2 && parseInt(row.bill_status) === 0" -->
                                                                 <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                    @click="submitBill(row,options.responseData.indexOf(row))" v-if="parseInt(row.status) === 3"><i
+                                                                    @click="submitBill(row,options.responseData.indexOf(row))" v-if="parseInt(row.status) === 3 && (row.pending_bill == null || row.pending_bill == '')"><i
                                                                         class="ace-icon fa fa-file-o text-primary bigger-120"></i>
                                                                     <span class="text-black">Bill Generate</span>
                                                                 </a>

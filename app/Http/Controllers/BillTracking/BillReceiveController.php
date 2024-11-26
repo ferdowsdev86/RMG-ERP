@@ -1658,7 +1658,7 @@ class BillReceiveController extends Controller
     public function bill_history(int $id)
     {
         $bill_history = MrCommonApproval::with(['creator','approver'])->where('subject_id',$id)->where(function($q){
-            $q->whereIn('approval_name',['bill_approval','cf_bill','tt_rtgs_bill']);
+            $q->whereIn('approval_name',['bill_approval','cf_bill','tt_rtgs_bill','sub_contract_bill_approval']);
         })->orderBy('id','asc')->get();
         $history = [];
         if(!$bill_history->isEmpty())
@@ -1689,6 +1689,10 @@ class BillReceiveController extends Controller
                 'Cost and Freight Bill Finance' => 'Sent To Finance HOD Approve',
                 'Bill Approval Settlement' => 'Sent To Finance Settlement',
                 'Cost and Freight Bill Settlement' => 'Sent To Finance Settlement',
+                'Sub Contract Bill Bill Settle' => 'Bill Sent to Settlement',
+                'Sub Contract Bill Finance Head' => 'Bill Sent to Finance Head',
+                'Sub Contract Bill DMD' => 'Bill Sent to DMD',
+                'Sub Contract Bill CEO' => 'Bill Sent to CEO',
             ];
 
             foreach ($bill_history as $value) {

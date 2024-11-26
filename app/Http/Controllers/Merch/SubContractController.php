@@ -60,7 +60,7 @@ class SubContractController extends Controller
     }
 
     public function getContractList($inv_no){
-        $qry =  SubContractInvoice::with(['sc_order', 'sc_order.order'])->where('invoice_no', $inv_no)->get();
+        $qry =  SubContractInvoice::with(['sc_order', 'sc_order.order', 'bill_receive'])->where('invoice_no', $inv_no)->get();
         return $qry;
     }
 
@@ -220,7 +220,8 @@ class SubContractController extends Controller
 
     public function dataTable(Request $request)
     {
-        $query = SubContract::when(isset($request->contract_no) && !empty($request->contract_no),function($q) use ($request){
+        $query = SubContract::with(['order_list', 'order_list.sc_invoices'])
+        ->when(isset($request->contract_no) && !empty($request->contract_no),function($q) use ($request){
             $q->where('contract_no','LIKE',"%{$request->contract_no}%");
         })
         ->when(isset($request->unit_id) && !empty($request->unit_id),function($q) use ($request){
@@ -405,6 +406,7 @@ class SubContractController extends Controller
                 $sc = SubContract::find($sco->sub_contract_id);
                 $sc->total_rcvd_qty = $sc->total_rcvd_qty + $sco->received_qty;
                 $sc->total_rcvd_value = $sc->total_rcvd_qty * $sco->order_cm;
+                $sc->pending_bill = NULL;
                 $sc->save();
             };
 
@@ -564,8 +566,9 @@ class SubContractController extends Controller
 
             $scqry = SubContract::find($input->id);
             $scqry->total_shipped_qty = $shippedQty;
-            $scqry->invoice_no = $input->invoice_no;
+            $scqry->invoice_no = ($scqry->invoice_no ? $scqry->invoice_no.','.$input->invoice_no : $input->invoice_no);
             $scqry->invoice_date = $input->invoice_date;
+            $scqry->pending_bill = $input->invoice_no;
             $scqry->save();
             
             $departmentId = auth()->user()->employee->as_department_id;

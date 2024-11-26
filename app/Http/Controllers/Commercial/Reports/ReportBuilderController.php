@@ -8713,9 +8713,16 @@ class ReportBuilderController extends Controller
             $file_data[$key]['btb'] = $btb_data[$file->id] ?? [];
             $file_data[$key]['consignments'] = $consignments[$file->id] ?? [];
             $file_data[$key]['ud_list'] = $ud[$file->id] ?? [];
+            $file_data[$key]['ud_no'] = count($file_data[$key]['ud_list']) > 0 ? collect($file_data[$key]['ud_list'])->first()->ud_no : null;
             $file_data[$key]['invoices'] = $invoices[$file->id] ?? [];
             $file_data[$key]['construction'] = $file_export_garments_qty[$file->id]->construction ?? null;
 
+            $file_data[$key]['total_btb_value'] = collect($file_data[$key]['btb'])->sum('btb_value') ?? 0;
+            $file_data[$key]['total_imp_value'] = collect($file_data[$key]['consignments'])->sum('imp_value') ?? 0;
+            $file_data[$key]['total_imp_qty'] = collect($file_data[$key]['consignments'])->sum('imp_qty') ?? 0;
+            $file_data[$key]['total_exp_qty'] = collect($file_data[$key]['invoices'])->sum('qty') ?? 0;
+            $file_data[$key]['total_exp_value'] = collect($file_data[$key]['invoices'])->sum('value') ?? 0;
+            $file_data[$key]['total_exp_rim'] = collect($file_data[$key]['invoices'])->sum('ram') ?? 0;
 
             $file_data[$key]['total_imp_gmt_qty'] = $file_import_garments_qty[$file->id]->garments_qty ?? 0;
             $file_data[$key]['total_imp_fab_qty'] = collect($file_data[$key]['consignments'])->sum('imp_qty') ?? 0;
@@ -8725,7 +8732,8 @@ class ReportBuilderController extends Controller
             $file_data[$key]['rows'] = count($file_data[$key]['invoices']);
             $key++;
         }
-        // dd($file_data[0]['ud_list']);
+        $file_data = collect($file_data)->sortBy('ud_no')->values();
+        // dd($file_data);
         return $file_data;
     }
 

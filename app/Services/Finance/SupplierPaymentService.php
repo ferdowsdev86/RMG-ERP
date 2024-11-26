@@ -238,13 +238,13 @@ class SupplierPaymentService
                     $bill_no = implode(', ',collect($request->bills)->pluck('bill_no')->unique()->filter()->all());
                     $po_no = implode(', ',collect($request->bills)->pluck('po_no')->unique()->filter()->all());
                     $supplier = Suppliers::find($request->supplier_id);
-                    $supplier_name = $supplier->name;
+                    $supplier_name = @$supplier->name;
                     $key_txt = 'PO NO.';
-                } else {                    
+                } else {
                     $po_no = implode(', ',collect($request->bills)->pluck('invoice_no')->unique()->filter()->all());
                     $bill_no = 'Sub Contract Bill Paid :: [Bill NO:: '.$po_no.']';
                     $supplier = SubContractSupplier::find($request->supplier_id);
-                    $supplier_name = $supplier->sup_name;
+                    $supplier_name = @$supplier->sup_name;
                     $key_txt = 'Invoice NO.';
                 }
 

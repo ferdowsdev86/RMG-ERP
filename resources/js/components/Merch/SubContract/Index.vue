@@ -773,19 +773,20 @@ export default {
                         isVisible: true,
                         orderable: false,
                         textAlign:'center'
-                    },
+                    }
+                    ,
                     {
-                        title: "Total Qty",
+                        title: "CM",
                         type: "text",
-                        key: "total_qty",
+                        key: "total_cm",
                         isVisible: true,
                         orderable: false,
                         textAlign:'right'
                     },
                     {
-                        title: "Total CM",
+                        title: "Total Qty",
                         type: "text",
-                        key: "total_cm",
+                        key: "total_qty",
                         isVisible: true,
                         orderable: false,
                         textAlign:'right'
@@ -797,7 +798,7 @@ export default {
                         isVisible: true,
                         orderable: false,
                         textAlign:'right'
-                    },
+                    },                    
                     {
                         title: "Received Status",
                         type: "text",

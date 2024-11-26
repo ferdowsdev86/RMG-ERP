@@ -403,6 +403,11 @@ class OrderController extends Controller
                 ]);
             }
 
+            // order oracle store
+            // if(config('app.env') != 'local' && (float)$request->stl_sewing_smv > 0){
+            //     $this->orderOrcStore($request->mr_style_stl_id, $orderId);
+            // }
+
             if (isset($input['order_type']) && $input['order_type'] == '2') {
                 $mr_order_size_qty =[];
                 if(isset($input['size_qty'])){
@@ -943,6 +948,10 @@ class OrderController extends Controller
 
             $data["url"] = url()->previous();
 
+            // if(config('app.env') != 'local' && (float)$ordId->style->stl_smv > 0){
+            //     $this->orderOrcStore($ordId->mr_style_stl_id, $ordId->order_id);
+            // }
+            
             if (isset($input['order_type']) && $input['order_type'] == '2') {
                 $mr_order_size_qty_ids = DB::table('mr_order_size_qty')->where('order_id', $ordId->order_id)->pluck('id');
                 $new_mr_order_size_qty_ids = [];

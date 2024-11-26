@@ -149,7 +149,7 @@ class DailyProductionController extends Controller
                 $washableOrders = [];
                 if ((int)$oprId == Line::OPR_FINISHING && $status == 'Out') {
                     $washableOrders = collect(DB::table('mr_order_operation_n_cost')
-                    ->where('mr_operation_opr_id',9)
+                    ->where('mr_operation_opr_id', LINE::OPR_WASH)
                     ->whereIn('mr_order_entry_order_id',collect($todaysProduction)->pluck('order_id')->unique()->all())
                     ->pluck('mr_order_entry_order_id')
                     ->toArray())->unique()->all();

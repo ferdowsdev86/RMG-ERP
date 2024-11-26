@@ -109,6 +109,10 @@
                                                         <template v-else-if="column.key === 'amount'">
                                                             {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.amount) }}
                                                         </template>
+                                                        <template v-else-if="column.key === 'invoice_status'">
+                                                            <label class="badge badge-success" v-if="row[column.key] == 'paid'">Paid</label>
+                                                            <label class="badge badge-danger" v-else>Unpaid</label>
+                                                        </template>
                                                         <template v-else>
                                                             {{ row[column.key] }}
                                                         </template>
@@ -120,9 +124,12 @@
                                                         {{ column.modifier(row[column.key], row) }}
                                                     </template>
                                                     <template v-else-if="column.type === 'action'">
-                                                        <a @click="invoice_show_modal(row)" class="btn btn-sm btn-primary">
+                                                        <a @click="invoice_show_modal(row)" class="btn btn-sm btn-primary hidden-print">
                                                             <i class="ace-icon fa fa-eye bigger-120"></i>
                                                         </a>
+                                                        <a @click="billReceiveHistory(row.id)"
+                                                            class="btn btn-sm btn-warning hidden-print" title="History"
+                                                            ><i class="ace-icon fa fa-history bigger-120"></i></a>
                                                     </template>
                                                     <template v-else-if="column.type === 'custom-html'">
                                                         <span :class="column.className"
@@ -145,7 +152,7 @@
             <div class="modal-dialog modal-xl" role="document">
                 <div class="modal-content">
                     <div class="modal-header bg-aliceblue">
-                        <h4 class="modal-title font-weight-bold">Sub Contract List</h4>
+                        <h4 class="modal-title font-weight-bold">Sub Contract Invoice Details</h4>
                         <button @click="dataModal = false" type="button" class="close" data-dismiss="modal" aria-label="Close">
                             <span aria-hidden="true">&times;</span>
                         </button>
@@ -191,26 +198,107 @@
                                         <thead>
                                             <tr class="text-center bg-aliceblue">
                                                 <th>Sl</th>
-                                                <th>Contract No</th>
-                                                <th>Contract Date</th>
-                                                <th>Expiry Date</th>
-                                                <th>Qty</th>
-                                                <th>Value</th>
+                                                <th>Order Code</th>
+                                                <th>Billed Qty</th>
+                                                <th>Order CM</th>
+                                                <th>Billed Value</th>
+                                                <th>Received Qty</th>
+                                                <th>Received Value</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             <tr v-for="(dt, k) in modalData" :key="k">
                                                 <td class="text-center">{{  k+1 }}</td>
-                                                <td class="text-center">{{ dt.contract_no }}</td>
-                                                <td class="text-center">{{ dt.contract_date }}</td>
-                                                <td class="text-center">{{ dt.expiry_date }}</td>
-                                                <td class="text-center">{{ dt.total_qty }}</td>
-                                                <td class="text-right">{{ dt.total_value }}</td>
+                                                <td class="text-center">{{ dt.sc_order.order.order_code }}</td>
+                                                <td class="text-center" width="125">{{ dt.qty }}</td>
+                                                <td class="text-center" width="125">{{ dt.sc_order.order_cm }}</td>
+                                                <td class="text-center" width="125">{{ dt.sc_order.order_cm * dt.qty }}</td>
+                                                <td class="text-center" width="125">
+                                                    <label v-if="qty_received">
+                                                        {{ dt.received_qty }}
+                                                    </label>
+                                                    <input v-else-if="bill_paid == 16" type="text" class="form-control text-center" style="width:100px;" v-model="dt.received_qty" @input="rowCalculate(dt)">
+                                                </td>
+                                                <td class="text-right" width="125">{{ dt.received_qty * dt.sc_order.order_cm }}</td>
                                             </tr>
                                         </tbody>
                                     </table>
                                 </div>
                             </template>
+                        </div>
+                    </div>
+                    <div class="modal-footer" v-if="bill_paid && parseFloat(bill_paid) != 16">
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <div class="bg-danger mb-0 p-2 text-center">Please wait till the payment</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer" v-if="!qty_received && parseFloat(bill_paid) == 16">
+                        <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                          @click="dataModal = false"><i class="las la-times"></i> Close</button>
+                        <button type="button" class="btn btn-sm btn-primary" :disabled="billBtnDisable" @click="saveData()"><i
+                            v-if="billBtnLoader" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-save"></i>Submit</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="right_modal_item" v-if="billReceiveHistoryDialog" role="dialog" aria-labelledby="right_modal_item"
+             class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5);">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 40% !important;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title right-modal-title capitalize">
+                            <i class="fa fa-history"></i> Sub Contract Bill Tracking History
+                        </h5>
+                        <a class="text-danger" @click="billReceiveHistoryDialog=false" data-toggle="tooltip"
+                           data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
+                            <i class="fa fa-times-circle fa-3x"></i>
+                        </a>
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;">
+                        <div class="container">
+                            <div class="panel iq-card-block iq-card-stretch iq-card-height" style="height: calc(100% - 10px);">
+                                <div class="panel-body">
+                                    <template v-if="billReceiveHistoryLoader">
+                                        <div class="col-md-12 text-center py-5">
+                                            <i class="fa fa-spinner fa-spin text-primary fa-3x"></i>
+                                        </div>
+                                    </template>
+                                    <template v-else>
+                                        <ul class="speciality-list m-0 p-0">
+                                            <template v-if="billReceiveHistoryData.length > 0">
+                                                <li v-for="(data,i) in billReceiveHistoryData" :key="i" class="d-flex mb-4 align-items-center">
+                                                    <div class="user-img img-fluid">
+                                                        <a href="#" :class="data.bg" style="padding-top:4px;">
+                                                            <i :class="data.icon" style="font-size:20px;"></i>
+                                                        </a>
+                                                    </div>
+                                                    <div class="media-support-info ml-3">
+                                                        <h6 style="text-transform:uppercase;font-size:10px;">
+                                                        {{data.stage}}
+                                                        <small class="float-right mt-1 text-dark" style="font-size:9px;">{{ data.send_date }}</small>
+                                                        </h6>
+                                                        <small><b>Notified To:</b> {{data.notified_user}}</small>
+                                                        <template v-if="data.status !== 'Pending'">
+                                                            <h6  style="text-transform:capitalize !important;font-size:10px;"><b class="text-dark">{{ data.status }} By </b>- {{ data.approver }}
+                                                                <small class="float-right mt-1 text-dark" style="font-size:9px;">{{ data.approve_date }}</small>
+                                                            </h6>
+                                                            <span class="mb-0">
+                                                            <blockquote style="font-size:10px;"><b>Remarks:</b> {{ data.comment }}</blockquote>
+                                                            </span>
+                                                        </template>
+                                                    </div>
+                                                </li>
+                                            </template>
+                                            <template v-else>
+                                                <li class="mb-4 text-center text-danger">No Data Available</li>
+                                            </template>
+                                        </ul>
+                                    </template>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -232,6 +320,8 @@ export default {
     data() {
         return {
             loader:false,
+            billBtnLoader:false,
+            billBtnDisable:false,
             btnLoader:false,
             btnDisable:false,
             dialog: false,
@@ -255,12 +345,18 @@ export default {
                 approval_id: '',
                 comments: ''
             },
+            qty_received: false,
+            bill_paid: false,
+            total_rcvd_value: 0,
             billData:{},
             viewData:{},
-            receiveData:{},
+            receiveData:[],
             errors:{},
             selectedData:[],
             selectAll:false,
+            billReceiveHistoryDialog: false,
+            billReceiveHistoryLoader: false,
+            billReceiveHistoryData:[],
 
             type:[{key:'Official',value:1},{key:'Unofficial',value:2}],
             status:[{key:'Open',value:0},{key:'Close',value:1}],
@@ -319,13 +415,37 @@ export default {
                         textAlign:'center'
                     },
                     {
+                        title: "Bill Qty",
+                        type: "text",
+                        key: "qty",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Received Qty",
+                        type: "text",
+                        key: "received_qty",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'center'
+                    },                    
+                    {
                         title: "Amount",
                         type: "text",
                         key: "amount",
                         isVisible: true,
                         orderable: false,
                         textAlign:'right'
-                    },                    
+                    },
+                    {
+                        title: "Status",
+                        type: "text",
+                        key: "invoice_status",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'center'
+                    },
                     {
                         title: "Action",
                         type: "action",
@@ -402,21 +522,61 @@ export default {
     },
 
     methods: {
+        async billReceiveHistory(bill_id) {
+            this.billReceiveHistoryData = [];
+            this.billReceiveHistoryDialog = true;
+            this.billReceiveHistoryLoader = true;
+            await axios.get("/bill-history/" + bill_id).then((response) => {
+                this.billReceiveHistoryData = response.data;
+                this.billReceiveHistoryLoader = false;
+
+            });
+        },
+        async saveData(){
+            this.billBtnLoader = true;
+            this.billBtnDisable = true;
+            console.log(this.modalData);
+            await axios.post('/merch/sub-contract-received', this.modalData)
+            .then((res) => {
+                console.log(res.data.status);
+                this.billBtnLoader = false;
+                this.billBtnDisable = false;                               
+                $.notify(res.data.message,res.data.status);                
+                if(res.data.status === 'success'){
+                    this.dataModal = false;
+                    this.getListData(); 
+                }
+            })
+            .catch(err=>{
+                console.log(err);
+            });
+        },
+        rowCalculate(data){
+            console.log(data);
+            data.received_value = (parseInt(data.received_qty||0) * data.sc_order.order_cm).toFixed(2);
+            //this.item.total_rcvd_qty = this.item.order_list.reduce((total,order) => parseFloat(total) + parseFloat(order.received_qty||0),0);
+            //this.total_rcvd_value = this.modalData.reduce((total,order) => parseFloat(total) + parseFloat(order.received_value||0),0);
+        },
         async invoice_show_modal(row){
-            console.log(row);
+            //console.log(row);
             this.modalLoader = true;
             this.modalData = [];
             this.dataModal = true;
             this.inv_info.no = row.invoice_no;
             this.inv_info.unit = row.unit;
             this.inv_info.supplier = row.supplier;
+            this.qty_received = false;
+            this.bill_paid = "";
             await axios
             .get('/merch/sub-contract/get-invoice-wise-contract-list/'+row.invoice_no)
             .then((res) => {
-                console.log(res);
+                console.log(res.data);
+                this.qty_received = res.data[0].received_qty;
+                this.bill_paid = res.data[0].bill_receive.status;
+                console.log(this.qty_received+', '+this.bill_paid);
                 this.modalLoader = false;
                 this.modalData = res.data;
-                console.log(this.modalData);
+                //console.log(this.modalData);
             })
             .catch((err) => {
                 console.log(err);
@@ -431,6 +591,7 @@ export default {
             await axios
                 .get(url ?? this.dataUrl, { params: Object.assign(this.options.request, this.options.filter) })
                 .then((res) => {
+                    console.log(res.data);
                     this.options.responseData = res.data;
                     //console.log(this.options.responseData);
                     this.options.links = res.data.links;
@@ -560,26 +721,6 @@ export default {
   border-bottom: 1px solid #dee2e6;
   border-top-left-radius: calc(0.3rem - 1px);
   border-top-right-radius: calc(0.3rem - 1px);
-}
-.modal-footer {
-  position: fixed;
-  bottom: 0;
-  right: 0;
-  width:100%;
-  background-color: inherit;
-  z-index: 1055;
-  background: #fff;
-}
-.modal-footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  padding: 0.75rem;
-  border-top: 1px solid #dee2e6;
-  border-bottom-right-radius: calc(0.3rem - 1px);
-  border-bottom-left-radius: calc(0.3rem - 1px);
-  z-index: 99999;
 }
 #amendment_section td{
     vertical-align: middle !important;
@@ -879,41 +1020,6 @@ table#app-table tr th {
     padding: 2px 5px;
     color: #2d3a9f;
     border-radius: 5px;
-}
-
-#right_modal_item .modal-header {
-    position: sticky;
-    top: 0;
-    background-color: inherit;
-    z-index: 1055;
-}
-#right_modal_item .modal-header {
-    display: flex;
-    align-items: flex-start;
-    padding: 1rem 1rem;
-    border-bottom: 1px solid #dee2e6;
-    border-top-left-radius: calc(0.3rem - 1px);
-    border-top-right-radius: calc(0.3rem - 1px);
-}
-#right_modal_item .modal-footer {
-    position: fixed;
-    bottom: 0;
-    right: 0;
-    width: 100%;
-    background-color: inherit;
-    z-index: 1055;
-    background: #fff;
-    z-index: 99999;
-}
-#right_modal_item .modal-footer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    padding: 0.75rem;
-    border-top: 1px solid #dee2e6;
-    border-bottom-right-radius: calc(0.3rem - 1px);
-    border-bottom-left-radius: calc(0.3rem - 1px);
 }
 #app-table th,#app-table td{white-space: nowrap !important;}
 

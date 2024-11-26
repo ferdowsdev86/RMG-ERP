@@ -127,11 +127,26 @@
 
                                 <div class="col-md-2 col-sm-3">
                                     <div class="form-group has-float-label ">
-                                        <label for="acceptance_comm" >Acceptance Comm</label>
+                                        <label for="acceptance_comm" >Acpt Commission</label>
                                         <input type="text" id="acceptance_comm" class="form-control" v-model="fields.acceptance_comm" autocomplete="off" />
                                         <small v-if="errors.acceptance_comm" class="text-danger">{{ errors.acceptance_comm[0] }}</small>
                                     </div>
                                 </div>
+                                <div class="col-md-2 col-sm-3">
+                                            <div class="form-group has-float-label">
+                                                <label for="acceptance_comm_date">Acpt
+                                                    Commission Date</label>
+                                                <input type="date" id="acceptance_comm_date" class="form-control" v-model="
+                                                        fields.acceptance_comm_date
+                                                    " autocomplete="off" />
+                                                <small v-if="
+                                                        errors.acceptance_comm_date
+                                                    " class="text-danger">{{
+                                                        errors
+                                                            .acceptance_comm_date[0]
+                                                    }}</small>
+                                            </div>
+                                        </div>
                                 <div class="col-md-2 col-sm-3">
                                     <div class="form-group has-float-label ">
                                         <v-select v-model="fields.bank_frd_receive" :options="yes_no">

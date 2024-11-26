@@ -2146,7 +2146,7 @@ class ReportBuilderController extends Controller
         })
         ->select('btb.id','u.hr_unit_short_name as unit','f.file_no','btb.lc_number as ilc_number','btb.total_amend_amount as lc_value',
         'sup.sup_name as supplier_name','bnk.short_code as bank','btb.lc_period as applicant_payment_term_at_bank',
-        'btb.supplier_period as supplier_payment_term','btb.from_date_id','btb.lc_currency as currency','btb.lc_status as status','btb.lc_type_id',
+        'btb.supplier_period as supplier_payment_term','btb.from_date_id','btb.lc_currency as currency','btb.lc_status as status','btb.lc_type_id','btb.lc_date',
         DB::raw("CASE WHEN btb.mr_cat_id = '2,3' THEN 'ACC'
         WHEN btb.mr_cat_id = '1' THEN 'FAB' WHEN btb.mr_cat_id = '2' THEN 'ACC' WHEN btb.mr_cat_id = '3' THEN 'ACC' ELSE 'FAB & ACC' END AS item"),
         DB::raw("(SELECT b.b_shortname FROM cm_sales_contract as s LEFT JOIN mr_buyer as b ON s.mr_buyer_b_id=b.b_id WHERE s.file_no_id = btb.file_id LIMIT 1) as buyer"),
@@ -2204,7 +2204,6 @@ class ReportBuilderController extends Controller
             $import = isset($imports[$q->id]) ? $imports[$q->id] : [];
             if(collect($import)->count() > 0)
             {
-
                 $q->consignment_value = $import->consignment_value;
                 $q->fabric_qty = $import->fabric_qty;
                 $q->acceptance_value = $import->acceptance_value;
@@ -8714,9 +8713,16 @@ class ReportBuilderController extends Controller
             $file_data[$key]['btb'] = $btb_data[$file->id] ?? [];
             $file_data[$key]['consignments'] = $consignments[$file->id] ?? [];
             $file_data[$key]['ud_list'] = $ud[$file->id] ?? [];
+            $file_data[$key]['ud_no'] = count($file_data[$key]['ud_list']) > 0 ? collect($file_data[$key]['ud_list'])->first()->ud_no : null;
             $file_data[$key]['invoices'] = $invoices[$file->id] ?? [];
             $file_data[$key]['construction'] = $file_export_garments_qty[$file->id]->construction ?? null;
 
+            $file_data[$key]['total_btb_value'] = collect($file_data[$key]['btb'])->sum('btb_value') ?? 0;
+            $file_data[$key]['total_imp_value'] = collect($file_data[$key]['consignments'])->sum('imp_value') ?? 0;
+            $file_data[$key]['total_imp_qty'] = collect($file_data[$key]['consignments'])->sum('imp_qty') ?? 0;
+            $file_data[$key]['total_exp_qty'] = collect($file_data[$key]['invoices'])->sum('qty') ?? 0;
+            $file_data[$key]['total_exp_value'] = collect($file_data[$key]['invoices'])->sum('value') ?? 0;
+            $file_data[$key]['total_exp_rim'] = collect($file_data[$key]['invoices'])->sum('ram') ?? 0;
 
             $file_data[$key]['total_imp_gmt_qty'] = $file_import_garments_qty[$file->id]->garments_qty ?? 0;
             $file_data[$key]['total_imp_fab_qty'] = collect($file_data[$key]['consignments'])->sum('imp_qty') ?? 0;
@@ -8726,7 +8732,8 @@ class ReportBuilderController extends Controller
             $file_data[$key]['rows'] = count($file_data[$key]['invoices']);
             $key++;
         }
-        // dd($file_data[0]['ud_list']);
+        $file_data = collect($file_data)->sortBy('ud_no')->values();
+        // dd($file_data);
         return $file_data;
     }
 

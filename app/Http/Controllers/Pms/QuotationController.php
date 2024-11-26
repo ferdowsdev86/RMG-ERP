@@ -2632,8 +2632,8 @@ class QuotationController extends Controller
             $fund_references = FundReference::get();
             $countProductDoesntHaveCoa = 0;
             foreach ($quotation->relQuotationItems as $key => $item) {
-                $account_id = $item->relProduct->inventory_account_id > 0  ? $item->relProduct->inventory_account_id : ($item->relProduct->cwip_asset_account_id > 0 ? $item->relProduct->cwip_asset_account_id : null);
-                $coa_type = $item->relProduct->inventory_account_id > 0  ? 1 : ($item->relProduct->cwip_asset_account_id > 0 ? 2 : '');
+                $account_id = $item->relProduct->inventory_account_id > 0  ? $item->relProduct->inventory_account_id : ($item->relProduct->cwip_asset_account_id > 0 ? $item->relProduct->cwip_asset_account_id : ($item->relProduct->expense_account_id > 0 ? $item->relProduct->expense_account_id : null));
+                $coa_type = $item->relProduct->inventory_account_id > 0 || $item->relProduct->expense_account_id > 0  ? 1 : ($item->relProduct->cwip_asset_account_id > 0 ? 2 : 1);
                 $item['account_id'] = $account_id;
                 $item['coa_type'] = $coa_type;
                 $item['bg_color'] = '#fff';
@@ -2643,6 +2643,7 @@ class QuotationController extends Controller
                     $item['bg_color'] = '#ffd5d5';
                 }
             }
+
             return view('pms.backend.pages.quotation.generate-po-process',compact('title','quotation','units', 'departments', 'uncommon', 'systemCurrency',
              'exchangeRate', 'currency', 'same','chartOfAccountsOptions','units','users','project_id','fund_references','countProductDoesntHaveCoa'));
 
@@ -2862,7 +2863,7 @@ class QuotationController extends Controller
 
         DB::beginTransaction();
         try{
-            // dd($request->all(),$modal);
+            // dd($request->all());
             $po_data = new PurchaseOrder();
             $po_data->quotation_id = $modal->id;
             $po_data->hr_unit_id = $request->hr_unit_id;
@@ -2896,23 +2897,27 @@ class QuotationController extends Controller
 
                     $grossTotal = ($subTotal+$vatAmount);
                     $poGrossTotal += $grossTotal;
-
-                    $po_items = new PurchaseOrderItem();
-                    $po_items->po_id = $po_data->id;
-                    $po_items->product_id = $values->product_id;
-                    $po_items->unit_price = $unit_price;
-                    $po_items->qty = $poQty;
-                    $po_items->sub_total_price = $subTotal;
-                    $po_items->discount_percentage = 0;
-                    $po_items->discount = 0;
-                    $po_items->vat_percentage = $values->vat_percentage;
-                    $po_items->vat = $vatAmount;
-                    $po_items->total_price = $grossTotal;
-                    $po_items->coa_type = isset($request->coa_type[$values->product_id]) ? $request->coa_type[$values->product_id] : 1;
-                    $po_items->inventory_account_id = $po_items->coa_type ==  1 ? $request->account_id[$values->product_id] : '';
-                    $po_items->cwip_asset_account_id = $po_items->coa_type ==  2 ? $request->account_id[$values->product_id] : '';
-                    $po_items->service_account_id = $po_items->coa_type ==  3 ? $request->account_id[$values->product_id] : '';
-                    $po_items->save();
+                    if(!empty($request->coa_type[$values->product_id]) && !empty($request->account_id[$values->product_id]))
+                    {
+                        $po_items = new PurchaseOrderItem();
+                        $po_items->po_id = $po_data->id;
+                        $po_items->product_id = $values->product_id;
+                        $po_items->unit_price = $unit_price;
+                        $po_items->qty = $poQty;
+                        $po_items->sub_total_price = $subTotal;
+                        $po_items->discount_percentage = 0;
+                        $po_items->discount = 0;
+                        $po_items->vat_percentage = $values->vat_percentage;
+                        $po_items->vat = $vatAmount;
+                        $po_items->total_price = $grossTotal;
+                        $po_items->coa_type = isset($request->coa_type[$values->product_id]) ? $request->coa_type[$values->product_id] : 1;
+                        $po_items->inventory_account_id = $po_items->coa_type ==  1 ? $request->account_id[$values->product_id] : '';
+                        $po_items->cwip_asset_account_id = $po_items->coa_type ==  2 ? $request->account_id[$values->product_id] : '';
+                        $po_items->service_account_id = $po_items->coa_type ==  3 ? $request->account_id[$values->product_id] : '';
+                        $po_items->save();
+                    }else{
+                        return $this->backWithError('Please kindly set ledger account head!');
+                    }
 
                     //update latest product price
                     // latestProductPriceUpdate($values->product_id, $unit_price);

@@ -370,6 +370,8 @@ class EntryController extends Controller
                 'fiscalYear' => getActiveFiscalYear($company->id),
                 'currencyTypes' => CurrencyType::with(['currencies'])->get(),
                 'costCentres' => getUnitCostCentres(false, $unit->hr_unit_id, 'yes'),
+                'mdSirCostCentres' => getMDSirCostCentres(),
+                'mdSirCoa' => Entry::MD_SIR_COA,
                 'subCostCentres' => $cc,
                 'chartOfAccountsOptions' => chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers(), request()->get('unit')),
                 //'coas' => $coa_ledger,

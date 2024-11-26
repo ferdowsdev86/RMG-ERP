@@ -13,6 +13,8 @@ use App\Models\Transport\TrVehicle;
 use App\Http\Controllers\Controller;
 use App\Models\Transport\TrBillType;
 use App\Models\Transport\TrSupplier;
+use App\Models\Merch\SubContract;
+use App\Models\Merch\SubContractSupplier;
 use Rap2hpoutre\FastExcel\FastExcel;
 use App\Models\Merch\MrSampleCourier;
 use Illuminate\Support\Facades\Cache;
@@ -56,6 +58,7 @@ class BillAuditController extends Controller
         // 6 => 'App\Models\Transport\TrVehicle',
         6 => 'App\Models\PmsModels\Suppliers',
         7 => 'App\Models\Commercial\Setup\CnfAgent',
+        10 => 'App\Models\Merch\SubContractSupplier'
     ];
     public function index()
     {
@@ -73,8 +76,10 @@ class BillAuditController extends Controller
         $export_forwarder = ExportForwarder::select('id', 'name',DB::raw("'4' as st"),DB::raw("CONCAT_WS('_',id,4) as sup_group"), DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\ExportForwarder' as subject_type"))->get()->toArray();
         $insurance_companies = InsuranceCompanyName::select('id', 'company_name as name',DB::raw("'5' as st"),DB::raw("CONCAT_WS('_',id,5) as sup_group"), DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\InsuranceCompanyName' as subject_type"))->get()->toArray();
         $pms_supplier = Suppliers::select('id', 'name',DB::raw("'6' as st"),DB::raw("CONCAT_WS('_',id,6) as sup_group"), DB::raw("'App\\\\Models\\\\PmsModels\\\\Suppliers' as subject_type"))->get()->toArray();
-        $cnf_agents = CnfAgent::select('id', 'agent_name as name',DB::raw("'7' as st"),DB::raw("CONCAT_WS('_',id,7) as sup_group"), DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\CnfAgent' as subject_type"))->get()->toArray();
-        $suppliers = array_merge($merchant_supplier,$shipping_supplier,$export_forwarder,$transport_suppliers,$insurance_companies,$pms_supplier,$cnf_agents);
+        $cnf_agents = CnfAgent::select('id','agent_name as name',DB::raw("'7' as st"),DB::raw("CONCAT_WS('_',id,7) as sup_group"),DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\CnfAgent' as subject_type"))->get()->toArray();
+        $SubContractSuppliers = SubContractSupplier::select('id', 'sup_name as name', DB::raw("'10' as st"),
+        DB::raw("CONCAT_WS('_',id,10) as sup_group"), DB::raw("'App\\\\Models\\\\Merch\\\\SubContractSupplier' as subject_type"))->get()->toArray();
+        $suppliers = array_merge($merchant_supplier,$shipping_supplier,$export_forwarder,$transport_suppliers,$insurance_companies,$pms_supplier,$cnf_agents,$SubContractSuppliers);
 
         $data['supplier'] = $suppliers;
         $data['insurance_companies'] = InsuranceCompanyName::select('id','company_name')->get();
@@ -256,6 +261,8 @@ class BillAuditController extends Controller
             $name = $value->subject->supplier->company_name;
         }elseif(str_replace('\\', '-', $value->subject->supplier_type) == 'App-Models-Commercial-Setup-CnfAgent'){
             $name = $value->subject->supplier->agent_name;
+        }elseif(str_replace('\\', '-', $value->subject->supplier_type) == 'App-Models-Merch-SubContractSupplier'){
+            $name = $value->subject->supplier->sup_name;
         }else{
             $name = $value->subject->supplier->name;
         }
@@ -264,13 +271,15 @@ class BillAuditController extends Controller
 
     public function billRecieve(Request $request, $id)
     {
+        //dd($request->all());
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-            $approval = MrCommonApproval::with('process_details')->findOrFail($id);
+            $approval = MrCommonApproval::with('process_details')->findOrFail($id);            
             if($approval->status == 0)
             {
                 $billReceive = BillReceive::with('bill','subject','tr_bill_type','invoice')->findOrFail($approval->subject_id);
+                //dd($billReceive);
                 $approval->update([
                     'comment' => $request->comment ?? '',
                     'status' => $request->status == 7 ? 1 : 2,
@@ -462,13 +471,16 @@ class BillAuditController extends Controller
 
                                         $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'COURIER BILL', $item_data, 135, 0, 0, 0, '', $json_data);
                                     } else {
-                                        $journal = $this->billTrackingService->payable_create_journal($billReceive);
-                                        if($journal['status'] == false)
-                                        {
-                                            $data['type'] = 'error';
-                                            $data['message'] = $journal['message'];
-                                            DB::rollback();
-                                            return response()->json($data);
+                                        if($billReceive->bill_receive_type != 94){
+                                            $journal = $this->billTrackingService->payable_create_journal($billReceive);
+                                            //dd($journal);
+                                            if($journal['status'] == false)
+                                            {
+                                                $data['type'] = 'error';
+                                                $data['message'] = $journal['message'];
+                                                DB::rollback();
+                                                return response()->json($data);
+                                            }
                                         }
                                     }
                                 }

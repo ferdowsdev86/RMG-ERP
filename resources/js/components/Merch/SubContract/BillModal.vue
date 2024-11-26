@@ -106,7 +106,8 @@
                                             <th class="text-center">Order</th>
                                             <th class="text-center">Delivery Date</th>
                                             <th class="text-center">Order Qty</th>
-                                            <th class="text-center">Rcvd. Qty</th>
+                                            <th class="text-center">Billed Qty</th>
+                                            <th class="text-center">Input Qty</th>
                                             <th class="text-center">CM</th>
                                             <th class="text-center">Value</th>
                                             <th class="text-center">Bill Value</th>
@@ -121,7 +122,10 @@
                                                 <td class="text-center">{{ data.order_code }}</td>
                                                 <td class="text-center" style="white-space: nowrap;">{{ $parent.dateFormat(data.order_delivery_date) }}</td>
                                                 <td class="text-center">{{ data.order_qty }} </td>
-                                                <td class="text-center">{{ data.received_qty }}</td>
+                                                <td class="text-center">{{ data.currentShippedQty }} </td>
+                                                <td class="text-center" width="125">
+                                                    <input type="number" class="form-control text-center" v-model="data.shipped_qty" @input="rowCalculate(data)">
+                                                </td>
                                                 <td class="text-center">{{ data.order_cm }}</td>
                                                 <td class="text-right">{{ numberFormat(data.value,2) }}</td>
                                                 <td class="text-right">{{ numberFormat(parseFloat(data.received_value||0),2) }}</td>
@@ -129,12 +133,13 @@
                                             <tr>
                                                 <td colspan="5" style="text-align: right;"><b>Total</b></td>
                                                 <td style="text-align: center;"><b>{{ numberFormat(item.total_qty,0) }}</b></td>
-                                                <td style="text-align: center;"><b>{{ numberFormat(parseFloat(item.total_rcvd_qty||0),0) }}</b></td>
-                                                <td style="text-align: center;"><b>{{ numberFormat(item.total_cm,4) }}</b></td>
+                                                <td style="text-align: center;"><b>{{ numberFormat(item.total_shipped_qty) }}</b></td>
+                                                <td style="text-align: center;"><b>{{ numberFormat(parseFloat(item.total_rcvd_qty||0),0) }}</b></td>                                                
+                                                <td style="text-align: center;"><b>{{ numberFormat(item.total_cm) }}</b></td>
                                                 <td style="text-align: right;"><b>{{ numberFormat(item.total_value,2) }}</b></td>
                                                 <td style="text-align: right;"><b>{{ numberFormat(parseFloat(item.total_rcvd_value||0),2) }}</b></td>
                                             </tr>
-                                        </template>
+                                        </template> 
                                     </tbody>
                                 </table>
                               </div>
@@ -145,7 +150,7 @@
                         <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
                           @click="hideModal"><i class="las la-times"></i> Close</button>
                         <button type="button" class="btn btn-sm btn-primary" :disabled="billBtnDisable" @click="saveData()"><i
-                            v-if="billBtnLoader" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-save"></i>Save & Send To Audit</button>
+                            v-if="billBtnLoader" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-save"></i> Submit</button>
                   </div>
               </div>
           </div>
@@ -164,11 +169,13 @@
       },
       props:['item'],
       created() {
-
         this.item.invoice_no = '';
         this.item.invoice_date = this.currentDate();
         this.item.files = [];
         this.item.remarks = '';
+        this.item.shipped_qty = [];
+        this.item.order_id = [];
+        console.log(this.item);
       },
       mounted() {
         this.loader = false;
@@ -195,12 +202,17 @@
         },
         rowCalculate(data)
         {
-            data.received_value = (parseInt(data.received_qty||0) * data.order_cm).toFixed(2);
+            if(data.shipped_qty > (data.order_qty - data.currentShippedQty)){
+                data.shipped_qty = data.order_qty - data.currentShippedQty;
+            }
+            
+            data.received_value = (parseInt(data.shipped_qty||0) * data.order_cm).toFixed(2);
             this.item.total_rcvd_qty = this.item.order_list.reduce((total,order) => parseFloat(total) + parseFloat(order.received_qty||0),0);
             this.item.total_rcvd_value = this.item.order_list.reduce((total,order) => parseFloat(total) + parseFloat(order.received_value||0),0);
         },
         async saveData()
         {
+            console.log(this.item);
             if(this.billBtnDisable)
             {
                 return;
@@ -224,6 +236,7 @@
 
             if(!flag)
             {
+                
                 const config = {
                     headers: {
                         "content-type": "multipart/form-data",

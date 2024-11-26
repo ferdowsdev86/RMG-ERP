@@ -46,7 +46,7 @@ class LedgerStatementController extends Controller
         $coa_ids = request()->has('coa_ids') ? request()->coa_ids : '';
         $report_type = request()->has('report_type') ? request()->report_type : '';
         $empl_info = $employee_id ? User::find($employee_id) : '';
-        
+
         $entries = [];
         $g_entries = [];
         $coass = $pdf_link = "";
@@ -60,16 +60,16 @@ class LedgerStatementController extends Controller
                         $css[] = $coa->id;
                     }
                 }
-                
+
                 $coa_id = $css;
             }
-            
-            
-            if($report_type == 'pdf'){
-                $coa_id = explode(",", $coa_ids);                
-            }            
 
-            $cost_centres = [];            
+
+            if($report_type == 'pdf'){
+                $coa_id = explode(",", $coa_ids);
+            }
+
+            $cost_centres = [];
             for($ci = 0; $ci < count($coa_id); $ci++){
                 $coass .= $coa_id[$ci].',';
                 $ci_coaid = $coa_id[$ci];
@@ -83,13 +83,13 @@ class LedgerStatementController extends Controller
                 ])
                 ->whereBetween('date', [$from, $to])
                 ->whereHas('items', function($query) use($ci_coaid, $cost_centres){
-                    $query->where('chart_of_account_id', $ci_coaid);    
+                    $query->where('chart_of_account_id', $ci_coaid);
                     if($cost_centres){
                         $query->whereIn('cost_centre_id', $cost_centres)
                         ->orWhereIn('sub_cost_center_id', $cost_centres);
                     }
-    
-                    return $query;    
+
+                    return $query;
                 });
 
                 if($employee_id){
@@ -111,13 +111,13 @@ class LedgerStatementController extends Controller
                     'ci_coaid' => $ci_coaid
                 ];
             }
-            
+
             if($coass){
                 $coass = rtrim($coass,',');
-            }          
-            
+            }
+
             $pdf_link = url('accounting/cash-point-employee-ledger?report_type=pdf&employee_id='.$employee_id.'&coa_ids='.$coass.'&from='.$from.'&to='.$to);
-        }        
+        }
 
         try {
 
@@ -133,7 +133,7 @@ class LedgerStatementController extends Controller
                     ];
                 }
             }
-            
+
             $data = [
                 'title' => $title,
                 'chart_of_account_id' => $coa_id,
@@ -143,7 +143,7 @@ class LedgerStatementController extends Controller
                 'g_entries' => $g_entries,
                 'get_units' => $get_units,
                 'hr_units' => $hr_units,
-                'units' => get_cash_ledgers(),                
+                'units' => get_cash_ledgers(),
                 'error'  => false,
                 'msg'    => 'Success',
                 'cashiers' => $cashiers,
@@ -154,7 +154,7 @@ class LedgerStatementController extends Controller
                 if(request()->report_type == 'pdf'){
                     return viewMPDF('accounting.backend.pages.reports.ledgerStatements.cashPointPdf', $data, $title, $title, 'a4', 'P');
                 }
-                
+
                 if(request()->report_type == 'report'){
                     return view('accounting.backend.pages.reports.ledgerStatements.cashPointLedger', $data);
                 }
@@ -185,17 +185,17 @@ class LedgerStatementController extends Controller
         $sub_cost_center_id = request()->sub_cost_center_id ? request()->sub_cost_center_id : 0;
         $from = request()->has('from') ? request()->get('from') : date('Y-m-01');
         $to = request()->has('to') ? request()->get('to') : date('Y-m-t');
-        $account = ChartOfAccount::find($chart_of_account_id); 
+        $account = ChartOfAccount::find($chart_of_account_id);
         $exchangeRates = $entryItems = $unit_ids = '';
 
         $entries = [];
         $opening_balance = 0;
         if(request()->has('chart_of_account_id')){
             $cost_centres = [];
-            if($report_type == 'pdf'){
-                $hr_unit_id = explode(",", $hr_unit_id);
-            }
-            
+            // if($report_type == 'pdf'){
+            //     $hr_unit_id = explode(",", $hr_unit_id);
+            // }
+
             if(count($hr_unit_id) > 0){
                 for($i = 0; $i < count($hr_unit_id); $i++){
                     $unit_ids .= $hr_unit_id[$i].',';
@@ -207,10 +207,10 @@ class LedgerStatementController extends Controller
 
             $hr_unit_id = $hr_unit_id == ['all'] ? Unit::pluck('hr_unit_id') : $hr_unit_id;
 
-            $fiscalYear = FiscalYear::where('start', '<=', $from)->where('end', '>=', $to)->orderBy('id', 'desc')->first();            
+            $fiscalYear = FiscalYear::where('start', '<=', $from)->where('end', '>=', $to)->orderBy('id', 'desc')->first();
             $all = getAllGroupAndLedgers();
             //return auth()->user()->costCentre->company_id;
-            //$activeFiscalYear = getActiveFiscalYear(auth()->user()->costCentre->company_id);            
+            //$activeFiscalYear = getActiveFiscalYear(auth()->user()->costCentre->company_id);
 
             // $entryItems = EntryItem::with([
             //     'entry.exchangeRate'
@@ -297,7 +297,7 @@ class LedgerStatementController extends Controller
 
             // $p = '';
             // for($i = 0; $i < count($hr_unit_id); $i++){
-            //     foreach($entries as $entry){                
+            //     foreach($entries as $entry){
             //         if($entry->items[0]->costCentre->hr_unit_id == $hr_unit_id[$i]){
             //             $p .= $entry->items[0]->costCentre->unit->hr_unit_short_name."\n";
             //         }

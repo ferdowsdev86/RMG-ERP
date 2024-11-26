@@ -7,6 +7,7 @@ use App\Models\Hr\Unit;
 use App\Models\Currency;
 use App\Models\Hr\Department;
 use App\Models\Merch\Supplier;
+use App\Models\Merch\SubContractSupplier;
 use App\Models\ApprovalProcess;
 use App\Models\Transport\TrBillType;
 use App\Models\Merch\MrCommonApproval;
@@ -18,6 +19,7 @@ use App\Models\PmsModels\Accounts\CostCentre;
 use App\Models\BillTracking\Setup\TransportName;
 use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\Models\PmsModels\Accounts\Entry;
+use App\Models\Merch\SubContractInvoice;
 
 class BillReceive extends Model
 {
@@ -31,9 +33,14 @@ class BillReceive extends Model
 
     protected static $cf_bill_process = ['module'=>'Bill-Tracking', 'name'=>'Cost and Freight Bill'];
     protected static $bill_process = ['module'=>'Bill-Tracking', 'name'=>'Bill Approval'];
+    protected static $sub_contract_bill_process = ['module'=>'Merchandising', 'name'=>'Sub Contract Bill'];
     protected static $tt_rtgs_process = ['module'=>'Bill-Tracking', 'name'=>'TT RTGS'];
 
     protected $with = ['bill','tr_bill_type','unit','supplier', 'bill_receive_file', 'invoice', 'com_invoice','insurance_list','costcenter','department','currencyData','submitted_by','author'];
+
+    public static $grp_user = [
+        212, 501, 511, 538
+    ];
 
     public function subject()
     {
@@ -49,6 +56,12 @@ class BillReceive extends Model
     {
         return $this->hasMany(BillTrackingTruck::class,'bill_recieve_id','id');
     }
+
+    public function subContractInv()
+    {
+        return $this->hasMany(SubContractInvoice::class, 'invoice_no','invoice_no');
+    }
+
     public function bill_receive_file()
     {
         return $this->hasMany(BillReceiveFile::class,'bill_receive_id','id');
@@ -144,6 +157,17 @@ class BillReceive extends Model
     public function bill_process()
     {
         return $this->hasMany(MrCommonApproval::class, 'subject_id', 'id')->where('approval_name','bill_approval');
+    }
+
+    public static function subContractGetBillProcess()
+    {
+        $module = self::$sub_contract_bill_process;
+        return ApprovalProcess::getApprovalProcessByNameModule($module);
+    }
+
+    public function sub_contract_bill_process()
+    {
+        return $this->hasMany(MrCommonApproval::class, 'subject_id', 'id')->where('approval_name','sub_contract_bill_approval');
     }
 
     public static function getTtRtgsProcess()

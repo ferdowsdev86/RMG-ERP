@@ -103,166 +103,190 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="(file,i) in item" :key="i">
-                                        <td style="vertical-align: top;font-size:10px;text-align: center;">{{ i+1 }}</td>
-                                        <td style="vertical-align: top;padding: 0 !important;font-size:10px;">
-                                            <table class="table table-borderless table-sm each-row-border-bottom" style="width: 100%;">
-                                               <tbody>
-                                                <template v-for="(sc,k) in file.sc">
-                                                    <tr><td style="white-space: nowrap;text-align: center;font-size:10px;">{{ sc.elc_no ?? null }}</td></tr>
-                                                    <tr><td style="white-space: nowrap;text-align: center;font-size:10px;">{{ sc.elc_dt  ?? null }}</td></tr>
-                                                    <tr><td style="white-space: nowrap;text-align: center;font-size:10px;">{{ sc.sc_value ? 'US$  '+numberFormat(sc.sc_value) : null }}</td></tr>
-                                                </template>
-                                               </tbody>
-                                            </table>
-                                        </td>
-                                        <td style="vertical-align: top;padding: 0 !important;font-size:10px;">
-                                            <table class="table table-borderless table-sm each-row-border-bottom"  style="width: 100%;">
-                                               <tbody>
-                                                <template v-for="(btb,k) in file.btb">
-                                                    <tr><td style="white-space: nowrap;text-align: center;font-size:10px;">{{btb.btb_no ?? null }}</td></tr>
-                                                    <tr><td style="white-space: nowrap;text-align: center;font-size:10px;">{{btb.btb_date ?? null }}</td></tr>
-                                                    <tr><td style="white-space: nowrap;text-align: center;font-size:10px;">{{ btb.btb_value ? file.currencies[btb.lc_currency].currency_name+file.currencies[btb.lc_currency].currency_symbol+' '+numberFormat(btb.btb_value) : null }}</td></tr>
-                                                </template>
-                                               </tbody>
-                                            </table>
-                                        </td>
-                                        <td style="vertical-align: top;padding: 0 !important;font-size:10px;">
-                                            <table class="table table-borderless table-sm" style="width: 100%;">
+                                    <template v-for="(file,i) in item">
+                                        <tr :key="i">
+                                            <td style="vertical-align: top;font-size:10px;text-align: center;">{{ i+1 }}</td>
+                                            <td style="vertical-align: top;padding: 0 !important;font-size:10px;">
+                                                <table class="table table-borderless table-sm each-row-border-bottom" style="width: 100%;">
                                                 <tbody>
-                                                    <template v-for="(ud,k) in file.ud_list">
-                                                        <tr><td colspan="2" class="border-bottom" style="white-space: nowrap;text-align: center;font-size:10px;">{{ud.ud_no ?? null }}</td></tr>
-                                                        <tr><td colspan="2" class="border-bottom" style="white-space: nowrap;text-align: center;font-size:10px;">{{ud.ud_date ?? null }}</td></tr>
-                                                        <tr v-for="(amend,j) in ud.amends" :key="`amend_${k}_${j}`">
-                                                            <td  class="border-right border-bottom" style="white-space: nowrap;width:50%;text-align: center;font-size:10px;">{{ amend.amend_no }}</td>
-                                                            <td  class="border-left border-bottom" style="white-space: nowrap;width: 50%;text-align: center;font-size:10px;">{{ amend.amend_date }}</td>
-                                                        </tr>
-                                                    </template>
-                                                    <tr><td colspan="2"  class="border-bottom" style="white-space: nowrap;text-align: center;font-size:10px;">{{ file.total_imp_gmt_qty }} Pcs</td></tr>
-                                                    <tr><td colspan="2"  class="border-bottom" style="white-space: nowrap;text-align: center;font-size:10px;">Total: {{ numberFormat(file.total_imp_fab_qty,2) }}</td></tr>
-                                                </tbody>
-                                            </table>
-                                        </td>
-                                        <td style="vertical-align: top;font-size:10px;">{{ file.construction }}</td>
-                                        <td style="vertical-align: top;padding: 0 !important;font-size:10px;">
-                                            <table class="table table-borderless table-sm last-row-border-bottom" style="width: 100%;">
-                                                <tbody>
-                                                    <template v-for="(consignment,k) in file.consignments">
-                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{consignment.entry_no ?? null }}</td></tr>
-                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{consignment.entry_date ?? null }}</td></tr>
+                                                    <template v-for="(sc,k) in file.sc">
+                                                        <tr><td style="white-space: nowrap;text-align: center;font-size:10px;">{{ sc.elc_no ?? null }}</td></tr>
+                                                        <tr><td style="white-space: nowrap;text-align: center;font-size:10px;">{{ sc.elc_dt  ?? null }}</td></tr>
+                                                        <tr><td style="white-space: nowrap;text-align: center;font-size:10px;">{{ sc.sc_value ? 'US$  '+numberFormat(sc.sc_value) : null }}</td></tr>
                                                     </template>
                                                 </tbody>
-                                            </table>
-                                        </td>
-                                        <td style="vertical-align: top;padding: 0 !important;white-space: nowrap;font-size:10px;">
-                                            <table class="table table-borderless table-sm last-row-border-bottom" style="width: 100%;">
+                                                </table>
+                                            </td>
+                                            <td style="vertical-align: top;padding: 0 !important;font-size:10px;">
+                                                <table class="table table-borderless table-sm each-row-border-bottom"  style="width: 100%;">
                                                 <tbody>
-                                                    <template v-for="(consignment,k) in file.consignments">
-                                                        <tr>
-                                                            <td style="white-space: nowrap;font-size:10px;text-align: center;">{{parseFloat(consignment.imp_qty||0) ?? null }}</td>
-                                                            <td style="font-size:10px;text-align: center;">YDS</td>
-                                                        </tr>
-                                                        <tr><td></td><td></td></tr>
+                                                    <template v-for="(btb,k) in file.btb">
+                                                        <tr><td style="white-space: nowrap;text-align: center;font-size:10px;">{{btb.btb_no ?? null }}</td></tr>
+                                                        <tr><td style="white-space: nowrap;text-align: center;font-size:10px;">{{btb.btb_date ?? null }}</td></tr>
+                                                        <tr><td style="white-space: nowrap;text-align: center;font-size:10px;">{{ btb.btb_value ? file.currencies[btb.lc_currency].currency_name+file.currencies[btb.lc_currency].currency_symbol+' '+numberFormat(btb.btb_value) : null }}</td></tr>
                                                     </template>
                                                 </tbody>
-                                            </table>
-                                        </td>
-                                        <td style="vertical-align: top;padding: 0 !important;white-space: nowrap;font-size:10px;">
-                                            <table class="table table-borderless table-sm last-row-border-bottom"  style="width: 100%;">
-                                                <tbody>
-                                                    <template v-for="(consignment,k) in file.consignments">
-                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{consignment.passbook_page_no ?? null }}</td></tr>
-                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{consignment.passbook_vol_no ?? null }}</td></tr>
-                                                    </template>
-                                                </tbody>
-                                            </table>
-                                        </td>
-                                        <td style="vertical-align: top;padding: 0 !important;white-space: nowrap;font-size:10px;text-align: center;">{{  numberFormat(file.total_exp_fab_qty,2) }}</td>
-                                        <td style="vertical-align: top;padding: 0 !important;white-space: nowrap;font-size:10px;text-align: center;">{{ numberFormat(file.total_exp_qty,0) }} Pcs</td>
-                                        <td style="vertical-align: top;padding: 0 !important;white-space: nowrap;font-size:10px;">
-                                            <table class="table table-borderless table-sm last-row-border-bottom"  style="width: 100%;">
-                                                <tbody>
-                                                    <template v-for="(invoice,k) in file.invoices">
-                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{invoice.ship_bill_no ?? null }}</td></tr>
-                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{invoice.ship_bill_dt ?? null }}</td></tr>
-                                                    </template>
-                                                </tbody>
-                                            </table>
-                                        </td>
-                                        <td style="vertical-align: top;padding: 0 !important;white-space: nowrap;font-size:10px;">
-                                            <table class="table table-borderless table-sm last-row-border-bottom"  style="width: 100%;">
-                                                <tbody>
-                                                    <template v-for="(invoice,k) in file.invoices">
-                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: right;">{{numberFormat(invoice.qty,0) }}</td><td style="font-size:10px;text-align: center;">Pcs</td></tr>
-                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;"></td><td></td></tr>
-                                                    </template>
-                                                </tbody>
-                                            </table>
-                                        </td>
-                                        <td style="vertical-align: top;padding: 0 !important;white-space: nowrap;font-size:10px;">
-                                            <table class="table table-borderless table-sm last-row-border-bottom"  style="width: 100%;">
-                                                <tbody>
-                                                    <template v-for="(invoice,k) in file.invoices">
-                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{invoice.passbook_page_no ?? null }}</td></tr>
-                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{invoice.passbook_vol_no ?? null }}</td></tr>
-                                                    </template>
-                                                </tbody>
-                                            </table>
-                                        </td>
-                                        <td style="vertical-align: top;padding: 0 !important;white-space: nowrap;font-size:10px;">
-                                            <table class="table table-borderless table-sm last-row-border-bottom"  style="width: 100%;">
-                                                <tbody>
-                                                    <template v-for="(invoice,k) in file.invoices">
-                                                        <tr><td style="font-size:10px;text-align: center;">US$</td><td style="white-space: nowrap;font-size:10px;text-align: center;"> {{numberFormat(invoice.value,2) }}</td></tr>
-                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;"></td><td></td></tr>
-                                                    </template>
-                                                </tbody>
-                                            </table>
-                                        </td>
-                                        <td style="vertical-align: top;padding: 0 !important;white-space: nowrap;font-size:10px;">
-                                            <table class="table table-borderless table-sm last-row-border-bottom"   style="width: 100%;">
-                                                <tbody>
-                                                    <template v-for="(invoice,k) in file.invoices" >
-                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">US$ {{numberFormat(invoice.ram,2) }}</td></tr>
-                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{ invoice.rdt }}</td></tr>
-                                                    </template>
-                                                </tbody>
-                                            </table>
-                                        </td>
-                                        <td style="vertical-align: top;padding: 0 !important;white-space: nowrap;font-size:10px;">
-                                            <table class="table table-borderless table-sm last-row-border-bottom"  style="width: 100%;">
-                                                <tbody>
-                                                    <template v-for="(invoice,k) in file.invoices">
-                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{invoice.bank_bill_no }}</td></tr>
-                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{ invoice.bank_sub_date }}</td></tr>
-                                                    </template>
-                                                </tbody>
-                                            </table>
-                                        </td>
-                                        <td style="vertical-align: top;padding: 0 !important;white-space: nowrap;font-size:10px;">
-                                            <table class="table table-borderless table-sm last-row-border-bottom"  style="width: 100%;">
-                                                <tbody>
-                                                    <template v-for="(invoice,k) in file.invoices">
-                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{invoice.exp_no }}</td></tr>
-                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{ invoice.exp_date }}</td></tr>
-                                                    </template>
-                                                </tbody>
-                                            </table>
-                                        </td>
-                                        <td style="vertical-align: top;padding: 0 !important;white-space: nowrap;font-size:10px;">
-                                            <table class="table table-borderless table-sm last-row-border-bottom"  style="width: 100%;">
-                                                <tbody>
-                                                    <template v-for="(invoice,k) in file.invoices">
-                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{invoice.bl_no }}</td></tr>
-                                                        <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{ invoice.bl_date }}</td></tr>
-                                                    </template>
-                                                </tbody>
-                                            </table>
-                                        </td>
-                                        <td style="vertical-align: top;white-space: nowrap;font-size:10px;text-align: center;">NILL</td>
-                                        <td style="vertical-align: top;white-space: nowrap;font-size:10px;text-align: center;">{{ numberFormat(file.total_remaining_fab_qty,2) }}</td>
-                                        <td style="vertical-align: top;white-space: nowrap;font-size:10px;text-align: center;">{{ file.fno }}</td>
-                                    </tr>
+                                                </table>
+                                            </td>
+                                            <td style="vertical-align: top;padding: 0 !important;font-size:10px;">
+                                                <table class="table table-borderless table-sm" style="width: 100%;">
+                                                    <tbody>
+                                                        <template v-for="(ud,k) in file.ud_list">
+                                                            <tr><td colspan="2" class="border-bottom" style="white-space: nowrap;text-align: center;font-size:10px;">{{ud.ud_no ?? null }}</td></tr>
+                                                            <tr><td colspan="2" class="border-bottom" style="white-space: nowrap;text-align: center;font-size:10px;">{{ud.ud_date ?? null }}</td></tr>
+                                                            <tr v-for="(amend,j) in ud.amends" :key="`amend_${k}_${j}`">
+                                                                <td  class="border-right border-bottom" style="white-space: nowrap;width:50%;text-align: center;font-size:10px;">{{ amend.amend_no }}</td>
+                                                                <td  class="border-left border-bottom" style="white-space: nowrap;width: 50%;text-align: center;font-size:10px;">{{ amend.amend_date }}</td>
+                                                            </tr>
+                                                        </template>
+                                                        <tr><td colspan="2"  class="border-bottom" style="white-space: nowrap;text-align: center;font-size:10px;">{{ file.total_imp_gmt_qty }} Pcs</td></tr>
+                                                        <tr><td colspan="2"  class="border-bottom" style="white-space: nowrap;text-align: center;font-size:10px;">Total: {{ numberFormat(file.total_imp_fab_qty,2) }}</td></tr>
+                                                    </tbody>
+                                                </table>
+                                            </td>
+                                            <td style="vertical-align: top;font-size:10px;">{{ file.construction }}</td>
+                                            <td style="vertical-align: top;padding: 0 !important;font-size:10px;">
+                                                <table class="table table-borderless table-sm last-row-border-bottom" style="width: 100%;">
+                                                    <tbody>
+                                                        <template v-for="(consignment,k) in file.consignments">
+                                                            <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{consignment.entry_no ?? null }}</td></tr>
+                                                            <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{consignment.entry_date ?? null }}</td></tr>
+                                                        </template>
+                                                    </tbody>
+                                                </table>
+                                            </td>
+                                            <td style="vertical-align: top;padding: 0 !important;white-space: nowrap;font-size:10px;">
+                                                <table class="table table-borderless table-sm last-row-border-bottom" style="width: 100%;">
+                                                    <tbody>
+                                                        <template v-for="(consignment,k) in file.consignments">
+                                                            <tr>
+                                                                <td style="white-space: nowrap;font-size:10px;text-align: center;">{{parseFloat(consignment.imp_qty||0) ?? null }}</td>
+                                                                <td style="font-size:10px;text-align: center;">YDS</td>
+                                                            </tr>
+                                                            <tr><td></td><td></td></tr>
+                                                        </template>
+                                                    </tbody>
+                                                </table>
+                                            </td>
+                                            <td style="vertical-align: top;padding: 0 !important;white-space: nowrap;font-size:10px;">
+                                                <table class="table table-borderless table-sm last-row-border-bottom"  style="width: 100%;">
+                                                    <tbody>
+                                                        <template v-for="(consignment,k) in file.consignments">
+                                                            <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{consignment.passbook_page_no ?? null }}</td></tr>
+                                                            <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{consignment.passbook_vol_no ?? null }}</td></tr>
+                                                        </template>
+                                                    </tbody>
+                                                </table>
+                                            </td>
+                                            <td style="vertical-align: top;padding: 0 !important;white-space: nowrap;font-size:10px;text-align: center;">{{  numberFormat(file.total_exp_fab_qty,2) }}</td>
+                                            <td style="vertical-align: top;padding: 0 !important;white-space: nowrap;font-size:10px;text-align: center;">{{ numberFormat(file.total_exp_qty,0) }} Pcs</td>
+                                            <td style="vertical-align: top;padding: 0 !important;white-space: nowrap;font-size:10px;">
+                                                <table class="table table-borderless table-sm last-row-border-bottom"  style="width: 100%;">
+                                                    <tbody>
+                                                        <template v-for="(invoice,k) in file.invoices">
+                                                            <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{invoice.ship_bill_no ?? null }}</td></tr>
+                                                            <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{invoice.ship_bill_dt ?? null }}</td></tr>
+                                                        </template>
+                                                    </tbody>
+                                                </table>
+                                            </td>
+                                            <td style="vertical-align: top;padding: 0 !important;white-space: nowrap;font-size:10px;">
+                                                <table class="table table-borderless table-sm last-row-border-bottom"  style="width: 100%;">
+                                                    <tbody>
+                                                        <template v-for="(invoice,k) in file.invoices">
+                                                            <tr><td style="white-space: nowrap;font-size:10px;text-align: right;">{{numberFormat(invoice.qty,0) }}</td><td style="font-size:10px;text-align: center;">Pcs</td></tr>
+                                                            <tr><td style="white-space: nowrap;font-size:10px;text-align: center;"></td><td></td></tr>
+                                                        </template>
+                                                    </tbody>
+                                                </table>
+                                            </td>
+                                            <td style="vertical-align: top;padding: 0 !important;white-space: nowrap;font-size:10px;">
+                                                <table class="table table-borderless table-sm last-row-border-bottom"  style="width: 100%;">
+                                                    <tbody>
+                                                        <template v-for="(invoice,k) in file.invoices">
+                                                            <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{invoice.passbook_page_no ?? null }}</td></tr>
+                                                            <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{invoice.passbook_vol_no ?? null }}</td></tr>
+                                                        </template>
+                                                    </tbody>
+                                                </table>
+                                            </td>
+                                            <td style="vertical-align: top;padding: 0 !important;white-space: nowrap;font-size:10px;">
+                                                <table class="table table-borderless table-sm last-row-border-bottom"  style="width: 100%;">
+                                                    <tbody>
+                                                        <template v-for="(invoice,k) in file.invoices">
+                                                            <tr><td style="font-size:10px;text-align: center;"></td><td style="white-space: nowrap;font-size:10px;text-align: center;"> {{numberFormat(invoice.value,2) }}</td></tr>
+                                                            <tr><td style="white-space: nowrap;font-size:10px;text-align: center;"></td><td></td></tr>
+                                                        </template>
+                                                    </tbody>
+                                                </table>
+                                            </td>
+                                            <td style="vertical-align: top;padding: 0 !important;white-space: nowrap;font-size:10px;">
+                                                <table class="table table-borderless table-sm last-row-border-bottom"   style="width: 100%;">
+                                                    <tbody>
+                                                        <template v-for="(invoice,k) in file.invoices" >
+                                                            <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{numberFormat(invoice.ram,2) }}</td></tr>
+                                                            <tr><td style="white-space: nowrap;font-size:10px;text-align: center;"></td></tr>
+                                                        </template>
+                                                    </tbody>
+                                                </table>
+                                            </td>
+                                            <td style="vertical-align: top;padding: 0 !important;white-space: nowrap;font-size:10px;">
+                                                <table class="table table-borderless table-sm last-row-border-bottom"  style="width: 100%;">
+                                                    <tbody>
+                                                        <template v-for="(invoice,k) in file.invoices">
+                                                            <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{invoice.bank_bill_no }}</td></tr>
+                                                            <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{ invoice.bank_sub_date }}</td></tr>
+                                                        </template>
+                                                    </tbody>
+                                                </table>
+                                            </td>
+                                            <td style="vertical-align: top;padding: 0 !important;white-space: nowrap;font-size:10px;">
+                                                <table class="table table-borderless table-sm last-row-border-bottom"  style="width: 100%;">
+                                                    <tbody>
+                                                        <template v-for="(invoice,k) in file.invoices">
+                                                            <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{invoice.exp_no }}</td></tr>
+                                                            <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{ invoice.exp_date }}</td></tr>
+                                                        </template>
+                                                    </tbody>
+                                                </table>
+                                            </td>
+                                            <td style="vertical-align: top;padding: 0 !important;white-space: nowrap;font-size:10px;">
+                                                <table class="table table-borderless table-sm last-row-border-bottom"  style="width: 100%;">
+                                                    <tbody>
+                                                        <template v-for="(invoice,k) in file.invoices">
+                                                            <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{invoice.bl_no }}</td></tr>
+                                                            <tr><td style="white-space: nowrap;font-size:10px;text-align: center;">{{ invoice.bl_date }}</td></tr>
+                                                        </template>
+                                                    </tbody>
+                                                </table>
+                                            </td>
+                                            <td style="vertical-align: top;white-space: nowrap;font-size:10px;text-align: center;">NILL</td>
+                                            <td style="vertical-align: top;white-space: nowrap;font-size:10px;text-align: center;">{{ numberFormat(file.total_remaining_fab_qty,2) }}</td>
+                                            <td style="vertical-align: top;white-space: nowrap;font-size:10px;text-align: center;">{{ file.fno }}</td>
+                                        </tr>
+                                        <tr :key="i+'_t'">
+                                            <td colspan="2"><b>Total</b></td>
+                                            <td><b>{{ numberFormat(file.total_btb_value,2) }}</b></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td><b>{{ numberFormat(file.total_imp_qty,0) }}</b></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td><b>{{ numberFormat(file.total_exp_qty,0) }}</b></td>
+                                            <td></td>
+                                            <td><b>{{ numberFormat(file.total_exp_value,2) }}</b></td>
+                                            <td><b>{{ numberFormat(file.total_exp_rim,2) }}</b></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                        </tr>
+                                    </template>
                                 </tbody>
                             </table>
                         </div>

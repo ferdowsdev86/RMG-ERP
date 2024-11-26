@@ -490,9 +490,10 @@ class RequisitionController extends Controller
             ->whereNotIn('ibct.id',[62,64])//62=Duty Amount,64=Terminal handling Except This Import External Charges
             ->get();
 
+            $reqTypes = Requisition::$types;
 
             return view('pms.backend.pages.requisitions.create', compact('title', 'requisition', 'prefix', 'categories', 'fixedAssetCategories', 'cwipCategories',
-             'unitId', 'task','commercial_services','userList','merch_products','units'));
+             'unitId', 'task','commercial_services','userList','merch_products','units', 'reqTypes'));
         }catch (Throwable $th){
             return $this->backWithError($th->getMessage());
         }
@@ -518,22 +519,32 @@ class RequisitionController extends Controller
     }
 
     public function loadCategoryWiseProducts($categoryId,Request $request){
-        // return Cache::remember('purchase_item'.auth()->user()->employee->as_department_id, 3600 * 72, function () use($categoryId, $request) {
+        // dd(auth()->user()->employee->as_department_id);
+
+        if ($request->has('keyword')) {
+
+            $search = $request->keyword;
+
             $response='';
 
             $categoryIds = CategoryDepartment::when(isset(auth()->user()->employee->as_department_id), function($query){
                 return $query->where('hr_department_id', auth()->user()->employee->as_department_id);
             })->pluck('category_id')->toArray();
 
+            // dd($categoryIds);
 
-            $categoryProducts=Product::with([
+            $categoryProducts = Product::with([
                 'productUnit', 'category.category', 'attributes.attributeOption.attribute'
             ])
+            ->where("name", "LIKE", "%{$search}%")
             ->where('status', 'approved')
             ->when(!empty($categoryId), function($query) use($categoryId){
                 return $query->where(function($query) use($categoryId){
                     return $query->where('category_id', $categoryId);
                 });
+            })
+            ->when($request->has('selected'), function ($query) {
+                $query->whereNotIn('id', explode(',', request()->get('selected')));
             })
             ->where('is_final_asset', 0)
             ->whereIn('category_id', $categoryIds);
@@ -552,7 +563,7 @@ class RequisitionController extends Controller
                 $categoryProducts = $categoryProducts->whereNotIn('id', $existedProducts);
             }
 
-            $categoryProducts=$categoryProducts->get();
+            $categoryProducts=$categoryProducts->limit(100)->get();
 
             $response .= '<select name="product_id[]" id="product_1" class="form-control select2 product" onchange="getUOM()" required>';
             $response .= '<option value="" data-uom="">Select Product</option>';
@@ -566,8 +577,7 @@ class RequisitionController extends Controller
             $response .= "</select>";
 
             return $response;
-        // });
-        
+        };
     }
 
     public function loadCategoryWiseSubcategory($categoryId){
@@ -804,8 +814,7 @@ class RequisitionController extends Controller
             }else{
                 return $requisition;
             }
-        }
-        catch (\Throwable $th){
+        } catch (\Throwable $th){
             DB::rollback();
             return $this->backWithError($th->getMessage());
         }
@@ -938,7 +947,6 @@ class RequisitionController extends Controller
                     return $query->whereIn('id', $requisition->items->pluck('product_id')->toArray());
                 })->first();
                 $category_id = (isset($category->id) ? $category->id : 0);
-
 
                 $projects = [];
                 $tasks = ProjectTask::with([
@@ -1699,7 +1707,7 @@ class RequisitionController extends Controller
                                 'is_service'  => 1,
                             ]);
                             $purchaseData->update([
-                                'iou_id' => $iou->id, 
+                                'iou_id' => $iou->id,
                                 'cost_centre_id' => $cost_center ? $cost_center->id : null
                             ]);
                             $iou_po = IOUPO::create([

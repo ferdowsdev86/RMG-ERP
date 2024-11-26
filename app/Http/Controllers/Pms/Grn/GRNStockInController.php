@@ -159,6 +159,29 @@ class GRNStockInController extends Controller
         }
     }
 
+    public function getGrnExpenseDate(){
+        $db = DB::table('pms.entries as e')
+        ->join('pms.goods_received_notes as grn', 'grn.id', 'e.subject_id')
+        ->select(
+            'e.id',
+            'e.date',
+            'e.time',
+            'grn.grn_date'
+        )
+        ->where("e.notes", "grn expense")
+        ->get();
+        if(request()->has('effect')){
+            foreach($db as $ftc){
+                DB::table('pms.entries')->where('id', $ftc->id)->update([
+                    'date' => date('Y-m-d', strtotime($ftc->grn_date)),
+                    'time' => date('H:i:s', strtotime($ftc->grn_date))
+                ]);
+            }
+        }
+
+        return $db;
+    }
+
     public function grnHeaderColumns($value='')
     {
         return [
@@ -241,7 +264,7 @@ class GRNStockInController extends Controller
             'source_point' => 'pms_grn',
         ];
 
-        return saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'GRN Expense', $items, $grn->relPurchaseOrder->relQuotation->exchange_rate_id, 0, 0, 0,
+        return saveLedgerEntries(5, date('Y-m-d H:i:s', strtotime($grn->grn_date)), 1, '', 'GRN Expense', $items, $grn->relPurchaseOrder->relQuotation->exchange_rate_id, 0, 0, 0,
         getCostCentreCompany($grn->relPurchaseOrder->cost_centre_id),$json_data);
     }
 

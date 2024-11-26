@@ -708,6 +708,7 @@ export default {
             selected: [],
             allSelected: false,
             contract_ids: [],
+            due_amount: 0,
 
             type:[{key:'Official',value:1},{key:'Unofficial',value:2}],
             status:[{key:'Open',value:0},{key:'Close',value:1}],
@@ -1352,6 +1353,7 @@ export default {
             this.billData.hr_line_id = parseInt(data.hr_line_id);
             await axios.get(`/merch/sub-contract/${this.billData.id}`)
             .then(res => {
+                this.due_amount = parseFloat(res.data.due_amount.due_amount);
                 this.billData.order_list = res.data.order_list;
             })
             .catch(err=>{

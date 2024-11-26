@@ -308,6 +308,12 @@ class SubContractController extends Controller
         so.value,so.received_qty,so.received_value,o.order_delivery_date, so.shipped_qty as currentShippedQty, 0 as shipped_qty")
         ->where('so.sub_contract_id',$id)
         ->get();
+        $subContract->due_amount = DB::table('sub_contract_orders as so')
+        ->join('sub_contract_invoices as sci','so.id','sci.sc_order_id')
+        ->selectRaw('sum(sci.value - sci.received_value) as due_amount')
+        ->where('so.sub_contract_id', $id)
+        ->first();
+
         return response()->json($subContract);
     }
 
@@ -385,11 +391,11 @@ class SubContractController extends Controller
                 
                 $scinv = SubContractInvoice::find($req['id']);
                 $scinv->received_qty = $req['received_qty'];
-                $scinv->value = $sco->order_cm * $sco->qty;
+                //$scinv->value = $sco->order_cm * $sco->qty;
                 $scinv->received_value = $sco->order_cm * $req['received_qty'];
                 $scinv->save();
 
-                $reverse_amount += $req['value'] - $req['received_value'];
+                $reverse_amount += $req['received_value'];
 
                 //data update on sub-contract-order table                
                 $sco->received_qty = $sco->received_qty + $req['received_qty'];
@@ -402,7 +408,7 @@ class SubContractController extends Controller
                 $sc->save();
             };
 
-            if($reverse_amount > 0){
+            //if($reverse_amount > 0){
                 $supplier_info = SubContractSupplier::find($request[0]['supplier_id']);
                 
                 $bill_info = BillReceive::find($request[0]['bill_receive_id']);
@@ -417,27 +423,27 @@ class SubContractController extends Controller
                     'show_json_data' => 1,
                     'details' => $json_details,
                     'subject_id' => $bill_info->id,
-                    'subject_type' => 'Sub Contract Bill Reverse',
+                    'subject_type' => 'Sub Contract Bill',
                 ];
 
                 $item_data = [];
                 array_push($item_data, [
                     'cost_centre_id' => $bill_info->cost_center,
-                    'chart_of_account_id' => 181,
+                    'chart_of_account_id' => 831,
                     'debit' => $reverse_amount,
                     'credit' => 0,
-                    'narration' => @$supplier_info->sup_name." - Reverse amount against invoice :: ". $bill_info->invoice_no,
-                    'type' => 'Sub Contract Bill Reverse',
+                    'narration' => @$supplier_info->sup_name." - item received against invoice :: ". $bill_info->invoice_no,
+                    'type' => 'Sub Contract Bill',
                     'source' => $bill_info->id
                 ]);
 
                 array_push($item_data, [
                     'cost_centre_id' => $bill_info->cost_center,
-                    'chart_of_account_id' => 831,
+                    'chart_of_account_id' => 933,
                     'debit' => 0,
                     'credit' => $reverse_amount,
-                    'narration' => @$supplier_info->sup_name." - Reverse amount against invoice :: ". $bill_info->invoice_no,
-                    'type' => 'Sub Contract Bill Reverse',
+                    'narration' => @$supplier_info->sup_name." - item received against invoice :: ". $bill_info->invoice_no,
+                    'type' => 'Sub Contract Bill',
                     'source' => $bill_info->id,
                 ]);
 
@@ -446,11 +452,11 @@ class SubContractController extends Controller
                 $supplier_ledger = (object)[
                     'supplier_id' => $bill_info->supplier_id,
                     'date' => date('Y-m-d'),
-                    'debit' => $reverse_amount,
-                    'credit' => 0,
+                    'debit' => 0,
+                    'credit' => $reverse_amount,
                     'payment_type' => NULL,
                     'payment_details' => NULL,
-                    'notes' => 'Reverse amount against invoice no :: '. $bill_info->invoice_no,
+                    'notes' => 'Item received against invoice no :: '. $bill_info->invoice_no,
                     'bank_account_id' => 0,
                     'supplier_payment_id' => 0,
                     'exchange_rate_id' => 3,
@@ -479,7 +485,7 @@ class SubContractController extends Controller
                 //     'supplier_type' => 10,
                 //     'entry_id' => $journal['entry']->id
                 // ]);
-            }
+            //}
 
             $data['status'] = 'success';
             $data['message'] = 'Sub contract received successfully';
@@ -588,10 +594,29 @@ class SubContractController extends Controller
                 'bill_of_date' => $input->invoice_date,
                 'created_by' => auth()->user()->id,
                 'author_id' => auth()->user()->id,
-                'status' => 5,//Sent to audit stage
+                'status' => 51,//Sent to CEO stage
                 'subject_id' => '',//$subContract->id,
                 'subject_type' => 'App\Models\Merch\SubContractInvoice',
             ];
+
+            // 0=Initial,
+            // 1=Sent to HOD,
+            // 2=HOD Rejected,
+            // 3=Sent to Merchant,
+            // 4=Merchant Rejected,
+            // 5=Sent to Audit,
+            // 6=Audit Rejected,
+            // 7=Sent to Finance,
+            // 8=Finance Rejected,
+            // 9=Finance Approved,
+            // 10=Sent Bill Reveiwer ,
+            // 11=Bill Reviewer Accept,
+            // 12=Bill Reviewer Reject,
+            // 13=Audit Review,
+            // 14=Finance Reviewer,
+            // 15=Finance Rejected,
+            // 16=Complete
+            // 51=Sent to CEO,52=Sent to DMD
 
             //dd($billData);
             $bill = BillReceive::create($billData);            
@@ -624,14 +649,15 @@ class SubContractController extends Controller
             }
             $billReceive = BillReceive::with('bill')->findOrFail($bill->id);
             $bill_name = $billReceive->bill->bill_type;
-            $getProcess  = BillReceive::getBillProcess();
-            $approval_name = 'bill_approval';
+            $getProcess  = BillReceive::subContractGetBillProcess();
+            $approval_name = 'sub_contract_bill_approval';
             $description = 'Bill';
             $flag = 1;
             if($getProcess != null && count($getProcess->active_process) > 0){
-                $firstStage = $getProcess->active_process[1];
+                $firstStage = $getProcess->active_process[0];
 
                 $users = User::with('employee')->permission($firstStage->permission)->get();
+                //dd($firstStage);
                 if($users->isEmpty()){
                     $flag = 0;
                 }
@@ -659,13 +685,13 @@ class SubContractController extends Controller
                 ->where('subject_id',$bill->id)->exists();
                 if($approve_data_exist)
                 {
-                    $notified_users = [610];
+                    $notified_users = [];
                     if(!$users->isEmpty())
                     {
                         foreach ($users as $user) {
                             array_push($notified_users,$user->id);
                             $notification_data = [];
-                            $notification_data['url'] = url('/bill-audit');
+                            $notification_data['url'] = url('/bill-tracking-approval?sc');
                             $notification_data['title'] = "New ".strtolower($bill_name)." bill sent for approval. Bill Invoice No. $billReceive->invoice_no";
                             $user->notify(new BillSubmissionNotification($notification_data));
                         }
@@ -678,7 +704,7 @@ class SubContractController extends Controller
             if($bill)
             {
                 $data['status'] = 'success';
-                $data['message'] = 'Bill saved and sent to audit';
+                $data['message'] = 'Bill saved and sent to CEO';
             }else{
                 $data['message'] = 'Failed!';
             }

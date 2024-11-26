@@ -77,7 +77,7 @@ class SupplierPaymentService
                     'subContractInv.sc_order.sub_contract', 
                 ])
                 ->where('bill_receive_type', 94)
-                ->whereIn('status', [7,9])
+                ->where('status', 9)
                 ->where('supplier_id', $request->supplier_id)
                 ->get();
             //dd($payment_list);
@@ -289,17 +289,44 @@ class SupplierPaymentService
                         'source' => null
                     ];
                 }
+                
+                $adjusted_amount = 0;
                 if($bill_type == 'Sub Contract'){
-                    $debit_account = (isset($supplier->payable_account_id) && $supplier->payable_account_id > 0 ? $supplier->payable_account_id : $accountDefaultSettings['supplier_payable_account']);
-                    $items[] = [
-                        'cost_centre_id' => $cost_center_id,
-                        'chart_of_account_id' => $debit_account,
-                        'debit' => $request->sub_total_amount,
-                        'credit' => 0,
-                        'narration' => 'Supplier Payment :: '. $supplier_name,
-                        'type' => 'supplier-payment',
-                        'source' => null
-                    ];
+
+                    $debit_account = 933; //(isset($supplier->payable_account_id) && $supplier->payable_account_id > 0 ? $supplier->payable_account_id : $accountDefaultSettings['supplier_payable_account']);
+                    $adjustment = SubContractInvoice::selectRaw('sum(value - received_value) as amount')
+                    ->where('supplier_id', $request->supplier_id)->whereNotNull('reversed_journal_id');
+                    if($adjustment->exists()){
+                        $adjusted_amount = $adjustment->first()->amount;
+                        $items[] = [
+                            'cost_centre_id' => $cost_center_id,
+                            'chart_of_account_id' => $debit_account,
+                            'debit' => $request->sub_total_amount + $adjusted_amount,
+                            'credit' => 0,
+                            'narration' => 'Supplier Payment :: '. $supplier_name,
+                            'type' => 'supplier-payment',
+                            'source' => null
+                        ];
+                        $items[] = [
+                            'cost_centre_id' => $cost_center_id,
+                            'chart_of_account_id' => $debit_account,
+                            'debit' => 0,
+                            'credit' => $adjusted_amount,
+                            'narration' => 'Supplier Payment :: '. $supplier_name,
+                            'type' => 'supplier-payment',
+                            'source' => null
+                        ];
+                    } else {
+                        $items[] = [
+                            'cost_centre_id' => $cost_center_id,
+                            'chart_of_account_id' => $debit_account,
+                            'debit' => $request->sub_total_amount,
+                            'credit' => 0,
+                            'narration' => 'Supplier Payment :: '. $supplier_name,
+                            'type' => 'supplier-payment',
+                            'source' => null
+                        ];
+                    }
                 }
 
                 if($request->payment_type == 'Cash & Cheque')
@@ -345,7 +372,7 @@ class SupplierPaymentService
                 
                 $json_data->details[] = ['key'=> 'PAID AMOUNT','value'=> ($request->sub_total_amount + $request->vat_amount + $request->tax_amount)];
                 $json_data->details[] = ['key'=> 'DATE','value'=> date('d-M-Y',strtotime($request->date_time))];
-
+                //dd(collect($items)->sum('debit') .' - '. collect($items)->sum('credit'));
                 if(collect($items)->sum('debit') == collect($items)->sum('credit'))
                 {
                     $journal = saveLedgerEntries(4, date('Y-m-d',strtotime($request->date_time)), 1, '', 'Supplier Payment', $items,  $exchangeRateId, 0, 0, 0, getCostCentreCompany($cost_center_id),$json_data);
@@ -606,7 +633,7 @@ class SupplierPaymentService
                                 'exchange_rate_id' => $exchangeRateId,
                                 'opening_balance' => 0,
                                 'debit' => $request->sub_total_amount,
-                                'credit' => 0,
+                                'credit' => $adjusted_amount,
                                 'closing_balance' => 0,
                                 'payment_type' => strtolower(str_replace(' & ','-',$request->payment_type)),
                                 'payment_details' => 'Supplier Payment',
@@ -617,6 +644,15 @@ class SupplierPaymentService
                                 'created_by' => auth()->user()->id,
                                 'created_at' => date('Y-m-d H:i:s')
                             ]);
+
+                            $adjustment = SubContractInvoice::where('supplier_id', $request->supplier_id)->whereFullPayment(0)->whereNotNull('reversed_journal_id');
+                            foreach($adjustment->get() as $adjustment_ftc){
+                                $qry = SubContractInvoice::find($adjustment_ftc->id);
+                                $qry->received_value = $qry->value;
+                                $qry->full_payment = 1;
+                                $qry->update();
+                            }
+                            
                             if(!$supplier_ledger)
                             {
                                 DB::rollback();

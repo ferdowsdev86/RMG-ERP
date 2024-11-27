@@ -483,7 +483,9 @@
         var downloadLink;
         var dataType = 'application/vnd.ms-excel';
         let tableSelect = document.querySelector(".export-table");
-        var tableHTML = tableSelect.outerHTML.replace(/ /g, '%20');
+        if (tableSelect) {
+            var tableHTML = tableSelect.outerHTML.replace(/ /g, '%20');
+        }
 
         filename = filename?filename+'.xls':'Report.xls';
         downloadLink = document.createElement("a");

@@ -46,6 +46,7 @@ class ShipmentScheduleResource extends JsonResource
             'article' => $this->article,
             'sup_name' => $this->sup_name,
             'dc_code_plant' => $this->dc_code_plant,
+            'ship_priority_flag' => $this->ship_priority_flag,
             'order_month' => $this->order_month,
             'order_year' => $this->order_year,
             'file_no' => $this->file_no,
@@ -66,6 +67,7 @@ class ShipmentScheduleResource extends JsonResource
             'techpack' => $this->techpack,
             'stl_garment_description' => $this->stl_garment_description,
             'hanger_status' => $this->hanger_status,
+            'seller' => $this->seller,
             'rfid_requirement' => $this->rfid_requirement,
         ];
     }

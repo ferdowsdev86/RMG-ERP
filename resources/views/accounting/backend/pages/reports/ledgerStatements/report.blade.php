@@ -12,14 +12,14 @@
 <table class="table table-bordered" id="export_data_excel">
     <tr>
         <th colspan="3">Group</th>
-        <th colspan="3">Ledger</th>
+        <th colspan="4">Ledger</th>
         <th>From</th>
         <th>To</th>
         <th></th>
     </tr>
     <tr>
         <td colspan="3">{{ '['.$account->accountGroup->code.'] '.$account->accountGroup->name }}</td>
-        <td colspan="3">{{ '['.$account->code.'] '.$account->name }}</td>
+        <td colspan="4">{{ '['.$account->code.'] '.$account->name }}</td>
         <td>{{ $from }}</td>
         <td>{{ $to }}</td>
         <td class="text-right">
@@ -32,6 +32,7 @@
         <!-- <td style="width: 8%"><strong>Unit</strong></td> -->
         <td style="width: 8%"><strong>Reference</strong></td>
         <td style="width: 10%"><strong>Ledger</strong></td>
+        <td style="width: 10%"><strong>Narration</strong></td>
         <td style="width: 10%"><strong>Supplier</strong></td>
         <td style="width: 8%"><strong>Type</strong></td>
         <!-- <td style="width: 7%" class="text-right"><strong>Currency</strong></td>
@@ -42,7 +43,7 @@
         <td style="width: 14%" class="text-right"><strong>Closing Balance ({{ @$currency->code }})</strong></td>
     </tr>
     <tr>
-        <td style="width: 8%" colspan="6" class="text-right"><strong>Opening Balance</strong></td>
+        <td style="width: 8%" colspan="7" class="text-right"><strong>Opening Balance</strong></td>
         <td style="width: 9%" class="text-right"><strong> {{ $global_balance > 0 ? $global_balance : '' }}</strong></td>
         <td style="width: 9%" class="text-right"><strong> {{ $global_balance < 0 ? -$global_balance : '' }}</strong></td>
         <td style="width: 14%" class="text-right"><strong></strong></td>
@@ -67,7 +68,7 @@
         $unit_wise_op_balance = unit_opening_balance($unit_name->hr_unit_id, $cost_center_id, date('Y-m-d', strtotime($from.' -1 days')), $chart_of_account_id)['opening_balance'];
         @endphp
     <tr class="bg-aliceblue">
-        <td colspan="6">
+        <td colspan="7">
             <h4 class="py-2 font-weight-bold">
                 {{ $unit_name->hr_unit_name }}
             </h4>
@@ -119,6 +120,7 @@
                 <p>Credit: {{ $entry->items->where('debit_credit', 'C')->pluck('chartOfAccount.name')->implode(', ').'['.$entry->items->where('debit_credit', 'C')->pluck('chartOfAccount.code')->implode(', ').']' }}</p>
             </a>
         </td>
+        <td>{{ $entry->notes }}</td>
         <td>
             {{ getEntryVendor($entry) }}
         </td>
@@ -139,7 +141,7 @@
     $grand_credit += $total_credit > 0 ? $total_credit : 0;    
     @endphp
     <tr>
-        <td colspan="6" class="text-right"><strong>Balance: ({{ @$currency->code }})</strong></td>
+        <td colspan="7" class="text-right"><strong>Balance: ({{ @$currency->code }})</strong></td>
         <td class="text-right"><strong>{{ systemMoneyFormat($total_debit) }}</strong></td>
         <td class="text-right"><strong>{{ systemMoneyFormat($total_credit) }}</strong></td>
         <td class="text-right"><strong>{{ $closing_balance < 0 ? systemMoneyFormat(-$closing_balance) : systemMoneyFormat($closing_balance) }}</strong></td>
@@ -149,13 +151,13 @@
     @endif
     
     <tr>
-        <td colspan="6" class="text-right"><strong>Grand Total</strong></td>
+        <td colspan="7" class="text-right"><strong>Grand Total</strong></td>
         <td class="text-right"><strong>{{ $grand_debit > 0 ? systemMoneyFormat($grand_debit) : '' }}</strong></td>
         <td class="text-right"><strong>{{ $grand_credit > 0 ? systemMoneyFormat($grand_credit) : '' }}</strong></td>
         <td></td>
     </tr>
     <tr>
-        <td colspan="6" class="text-right"><strong>Closing Balance</strong></td>
+        <td colspan="7" class="text-right"><strong>Closing Balance</strong></td>
         <td class="text-right"><strong>{{ $global_balance > 0 ? $global_balance : '' }}</strong></td>
         <td class="text-right"><strong>{{ $global_balance < 0 ? -$global_balance : '' }}</strong></td>
         <td></td>

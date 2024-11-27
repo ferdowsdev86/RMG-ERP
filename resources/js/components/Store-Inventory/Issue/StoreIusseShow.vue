@@ -207,6 +207,13 @@
                                                 <!-- <td class="text-center">{{data.remarks}}</td> -->
                                              
                                             </tr>
+                                            <tr v-if="table_length > 1">
+                                                <td colspan="4" class="text-center"><b>Total</b></td>
+                                                <td class="text-center"><b>{{ tableData.total_require_qty }}</b></td>
+                                                <td class="text-center"><b>{{ tableData.total_qty }}</b></td>
+                                                <td class="text-center"><b>{{ tableData.total_stock }}</b></td>
+                                                <td colspan="2" class="text-center"></td>
+                                            </tr>
                                         </tbody>
                                     </table>
                                 </div>
@@ -216,49 +223,40 @@
                                 <div class="col">
                                     <div class="print-bottom-part">
                                         <div class="row mt-5 d-flex justify-content-between">
+                                            
                                             <div class="col text-center">
-                                                <div class="border-bottom"></div>
-                                                <br />
-
-                                                <b>Receive&nbsp;By</b>
-                                            </div>
-
-                                            <div class="col text-center">
-                                                <div class="border-bottom"></div>
+                                                <div class="border-bottom">
+                                                    {{ tableData.req_created_by }}
+                                                </div>
                                                 <br />
                                                 <b>Cutting In Charge</b>
                                             </div>
 
                                             <div class="col text-center">
-                                                <div class="border-bottom"></div>
+                                                <div class="border-bottom">
+                                                    {{ tableData.approve_by }}
+                                                </div>
                                                 <br />
 
-                                                <b>Cutting Manager</b>
+                                                <b>Approved By</b>
                                             </div>
                                             <div class="col text-center">
-                                                <div class="border-bottom"></div>
+                                                <div class="border-bottom">
+                                                    {{ tableData.receive_by }}
+                                                </div>
                                                 <br />
 
-                                                <b>Fab Ins Team</b>
+                                                <b>Received By</b>
                                             </div>
                                             <div class="col text-center">
-                                                <div class="border-bottom"></div>
+                                                <div class="border-bottom">
+                                                    {{ tableData.issued_by }}
+                                                </div>
                                                 <br />
 
-                                                <b>Store in Charge</b>
+                                                <b>Issued By</b>
                                             </div>
-                                            <div class="col text-center">
-                                                <div class="border-bottom"></div>
-                                                <br />
-
-                                                <b>Store Manager</b>
-                                            </div>
-                                            <div class="col text-center">
-                                                <div class="border-bottom"></div>
-                                                <br />
-
-                                                <b>Merchandiser</b>
-                                            </div>
+                                            
                                         </div>
                                         <div style="border-top: 3px solid black;" class="mt-5 print_footer_address">
                                             <div class="row mt-1">

@@ -6,6 +6,7 @@ import Dashboard from '../components/Store-Inventory/Dashboard/Index.vue';
 import Search from '../components/Store-Inventory/reports/Index.vue';
 import GateInForeign from '../components/Store-Inventory/GateIn/Index.vue';
 import GateInLocal from '../components/Store-Inventory/DirectGateIn/Index.vue';
+import PendingOrderList from '../components/Store-Inventory/Issue/PendingOrderList.vue';
 
 const router = new VueRouter({
     mode: 'history',
@@ -130,9 +131,18 @@ const router = new VueRouter({
         {
             path: '/store_inventory/store-issue-pending',
             name: 'storeIssuePending',
-            component: () => import('../components/Store-Inventory/Issue/PendingList'),
+            component: PendingOrderList,
             meta:{
                 title: 'Issue Pending',
+            },
+            props: true
+        },
+        {
+            path: '/store_inventory/store-issue-pending-requisition',
+            name: 'storeIssuePendingRequisition',
+            component: () => import('../components/Store-Inventory/Issue/PendingList'),
+            meta:{
+                title: 'Issue Pending Requisition',
             },
             props: true
         },

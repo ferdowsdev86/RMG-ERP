@@ -430,6 +430,7 @@
                                                 <th>Shade</th>
                                                 <th>Qty</th>
                                                 <th>Remaining</th>
+                                                <th>Requisition No</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -443,9 +444,10 @@
                                                 <td>{{ roll.shade }}</td>
                                                 <td>{{ roll.qty }}</td>
                                                 <td>{{ roll.remaining_qty }}</td>
+                                                <td>{{ roll.requisition_no }}</td>
                                             </tr>
                                             <tr v-if="roll_info.data.length === 0">
-                                                <td colspan="6" class="text-center">No roll found!</td>
+                                                <td colspan="7" class="text-center">No roll found!</td>
                                             </tr>
                                         </tbody>
                                     </table>

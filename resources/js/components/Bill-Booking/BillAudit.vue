@@ -128,7 +128,7 @@
                         </div>
                         <div class="col-md-3 pb-0 mb-0">
                             <div class="form-group has-float-label">
-                                <label>iIll Date</label>
+                                <label>Bill Date</label>
                                 <div class="custom-input-div">
                                     <input class="form-control" id="from_date" type="date"
                                         placeholder="Last Shipment Date From..." v-model.lazy="options.filter.from_date"
@@ -779,7 +779,7 @@
                                                 </td>
                                             </tr>
                                         </tbody>
-                                    </table> 
+                                    </table>
 
                                     <table class="table table-bordered">
                                         <thead>
@@ -1334,7 +1334,7 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
             viewBillAudit(data, k) {
 
                 this.viewData = {...data.subject,billData:{}};
-                this.modalData = [];                
+                this.modalData = [];
                 if(parseInt(data.subject.bill_receive_type) == 22){
 
                     axios

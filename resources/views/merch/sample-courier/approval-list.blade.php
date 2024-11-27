@@ -134,6 +134,7 @@ input::placeholder {
                                         $notifiEx = explode(',', $ftc->notified_id);
                                     @endphp
                                     @if(in_array($userId, $notifiEx))
+                                    @if($ftc->status == 1 && $ftc->mca_status == 0)
                                     <tr>
                                         <td class="text-center">{{ $sl++ }}</td>
                                         <td>{{ $ftc->shipper }}</td>
@@ -144,17 +145,15 @@ input::placeholder {
                                         <td>{{ $ftc->courier }}</td>
                                         <td class="text-center">{{ date('d-m-Y h:i A', strtotime($ftc->created_at)) }}</td>
                                         <td class="text-center">
-                                            @if($ftc->status == 1 && $ftc->mca_status == 0)
                                             <a href="javascript:" class="btn btn-info btn-sm sacr-modal-view border-0" rid="{{ $ftc->mca_id }}">
                                                 <i class="fa fa-send"></i>
                                             </a>
-                                            @endif
-
                                             <a href="javascript:" rid="{{ $ftc->id }}" class="btn btn-success btn-sm border-0 courier-document-view">
                                                 <i class="fa fa-eye"></i>
                                             </a>
                                         </td>
                                     </tr>
+                                    @endif
                                     @endif
                                 @endforeach
                                 @else 

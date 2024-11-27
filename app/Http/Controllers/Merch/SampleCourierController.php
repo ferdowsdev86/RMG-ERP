@@ -1317,11 +1317,10 @@ class SampleCourierController extends Controller{
         try{
             //starting operation of document bill
             $approval = MrCommonApproval::with('process_details')->findOrFail($e->id);
-            $approval_name = $approval->approval_name;
+            $approval_name = $approval->approval_name;            
             if($approval->status == 0){
                 $qry = MrSampleCourier::find($approval->subject_id);
-                $coa_id = ShippingCompany::find($qry->courier_company_id);
-
+                $coa_id = ShippingCompany::find($qry->courier_company_id);                
                 // return response()->json([
                 //     'error' => true,
                 //     'msg' => $coa_id->payable_account_id
@@ -1336,8 +1335,8 @@ class SampleCourierController extends Controller{
                     'updated_by' => auth()->user()->id
                 ]);
 
-                $getProcess = MrSampleCourier::getCourierDocumentProcess();
-                $approvalProcess = collect($getProcess->active_process)->keyBy('permission');
+                $getProcess = MrSampleCourier::getCourierDocumentProcess();                
+                $approvalProcess = collect($getProcess->active_process)->keyBy('permission');                
                 $approvalProcessKeys = array_keys($approvalProcess->toArray());
                 if($approval->status == 1){
                     $finalFlag = 0;

@@ -329,6 +329,25 @@ tr td{
 @endsection
 @section('page-script')
 <script type="text/javascript">
+    var utilities = <?=$utilities;?>;
+    var electric_meters = "<option value=''>Select</option>";
+    var wasa_meters = "<option value=''>Select</option>";
+    var gas_meters = "<option value=''>Select</option>";
+    $(utilities).each(function(){
+        if(this.utility_type == 'electric'){
+            electric_meters += "<option value='"+this.id+"'>"+this.name+' ['+this.meter_no+']</option>';
+        }
+
+        if(this.utility_type == 'wasa'){
+            wasa_meters += "<option value='"+this.id+"'>"+this.name+' ['+this.meter_no+']</option>';
+        }
+
+        if(this.utility_type == 'gas'){
+            gas_meters += "<option value='"+this.id+"'>"+this.name+' ['+this.meter_no+']</option>';
+        }
+        
+    });
+
     var fcl_customers = <?=$fcl_customers;?>;
     var fcl_customer_data = "<option value=''>Select</option>";
     $(fcl_customers).each(function(){
@@ -363,13 +382,26 @@ tr td{
                     <select name="chart_of_account_id[]" class="form-control chart_of_account_id select2" onchange="Entries()" data-target-cost-centre-index="${index}">{!! $chartOfAccountsOptions !!}</select>
                 </td>
                 <td>
-                    <div class='vehicle-data d-none p-rel'>
+                    <div class='vehicle-data d-none p-rel all-data-hide'>
                         <select name="vehicle_id[]" class="form-control vehicles select2">`+vehicleData+`</select>
                         <labal class='p-abs t--10 l-12 bg-white'>Vehicle No <span class='text-red'>*</span></label>
                     </div>
-                    <div class='fcl-customer-data d-none p-rel'>
+                    <div class='fcl-customer-data d-none p-rel all-data-hide'>
                         <select name="fcl_customer_id[]" class="form-control select2">`+fcl_customer_data+`</select>
                         <labal class='p-abs t--10 l-12 bg-white'>FCL Customers</label>
+                    </div>
+
+                    <div class='electric-meter-data d-none p-rel all-data-hide'>
+                        <select name="electric_meter_id[]" class="form-control select2">`+electric_meters+`</select>
+                        <labal class='p-abs t--10 l-12 bg-white'>Electric Meters</label>
+                    </div>
+                    <div class='wasa-meter-data d-none p-rel all-data-hide'>
+                        <select name="wasa_meter_id[]" class="form-control select2">`+wasa_meters+`</select>
+                        <labal class='p-abs t--10 l-12 bg-white'>Wasa Meters</label>
+                    </div>
+                    <div class='gas-meter-data d-none p-rel all-data-hide'>
+                        <select name="gas_meter_id[]" class="form-control select2">`+gas_meters+`</select>
+                        <labal class='p-abs t--10 l-12 bg-white'>Gas Meters</label>
                     </div>
                 </td>
                 <td>
@@ -483,6 +515,9 @@ tr td{
 
     $(document).on("change", ".chart_of_account_id", function(){
         //var vids = [362, 363, 364, 449, 494];
+        var gas_meters = [467];
+        var electric_meters = [460];
+        var wasa_meters = [465];
         var trade_payable_local = [181];
         var vids = [328,329,330,354,362,363,364,382,383,390,418,439,444,459,486,498];
         var req_f = [354,444];
@@ -490,21 +525,42 @@ tr td{
         var idn = $(this).parents('tr').find('.vehicles');
         var idn2 = $(this).parents('tr').find('.vehicle-data');
         var idn3 = $(this).parents('tr').find('.fcl-customer-data');
+        var gas_cls = $(this).parents('tr').find('.gas-meter-data');
+        var wasa_cls = $(this).parents('tr').find('.wasa-meter-data');
+        var electric_cls = $(this).parents('tr').find('.electric-meter-data');
+        var global_idn = $(this).parents('tr').find('.all-data-hide'); 
         if(vids.includes(val)){
             if(req_f.includes(val)){
                 idn.prop('required', false);
             } else {
                 idn.prop('required', true);
             }
+
+            global_idn.addClass('d-none');
             idn2.removeClass('d-none');
-            idn3.addClass('d-none');
         } else if(trade_payable_local.includes(val)){
+            global_idn.addClass('d-none');
             idn3.removeClass('d-none');
-            idn2.addClass('d-none');
-        } else {
+        }
+        
+        else if(gas_meters.includes(val)){
+            global_idn.addClass('d-none');
+            gas_cls.removeClass('d-none');
+        } 
+        
+        else if(electric_meters.includes(val)){
+            global_idn.addClass('d-none');
+            electric_cls.removeClass('d-none');
+        } 
+        
+        else if(wasa_meters.includes(val)){
+            global_idn.addClass('d-none');
+            wasa_cls.removeClass('d-none');
+        } 
+        
+        else {
             idn.prop('required', false);
-            idn2.addClass('d-none');
-            idn3.addClass('d-none');
+            global_idn.addClass('d-none');
         }
 
         if(val == 229){

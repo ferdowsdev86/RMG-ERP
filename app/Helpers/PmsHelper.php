@@ -630,8 +630,11 @@ function supplierCriteriaColumns(){
 	return $columns;
 }
 
-function supplierOpeningBalance($supplier_id, $date = null){
+function supplierOpeningBalance($supplier_id, $supplier_type = null){
 	$query = \App\Models\PmsModels\SupplierLedgers::where('supplier_id', $supplier_id);
+	if($supplier_type){
+		$query = $query->where('supplier_type', $supplier_type);
+	}
 
 	return [
 		'debit' => $query->sum('debit'),

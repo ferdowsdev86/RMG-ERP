@@ -394,4 +394,10 @@ class BillFinanceController extends Controller
         }
         return response()->json($data);
     }
+
+    public function getCostCenters($unit_id){
+        $rsp['cost_center'] = DB::table('pms.cost_centres')->where("hr_unit_id", $unit_id)->orderBy('name', 'asc')->get();
+        $rsp['sub_cost_center'] = DB::table('pms.cost_centres')->where("hr_unit_id", $unit_id)->where('name', '!=', 'COMMON')->orderBy('name', 'asc')->get();
+        return $rsp;
+    }
 }

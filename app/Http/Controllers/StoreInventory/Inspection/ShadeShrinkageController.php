@@ -1081,7 +1081,7 @@ class ShadeShrinkageController extends Controller
             $data['gate']->supplier_name = supplier_by_id()[$data['gate']->first()['mr_supplier_id']]->sup_name ?? null;
             
             $data['gate']->art_name = $data['inspection_data']->first()->art_name ?? null;
-            $data['gate']->color = $request->ref_clr_name ?? null;
+            $data['gate']->color = implode(', ', null_clean_array($data['inspection_data']->pluck('aw_clr_addt_name')->unique()->toArray()));
             $data['exp_type'] = $request->type;
             
             $filename = 'Ins_PKG_' . $data['gate']->first()['package'] . '_' . str_replace('/', '-', $data['gate']->color);
@@ -1097,6 +1097,10 @@ class ShadeShrinkageController extends Controller
                                         ->where('art_id', $articleId)
                                         ->get()->first();
                                     
+            if (is_null($data['additional_info'])) {
+                $data['additional_info'] = (object)[];
+                $data['additional_info']->pc9_or_style = implode(', ', null_clean_array($data['inspection_data']->pluck('aw_clr_name')->unique()->toArray()));
+            }
 
             $data['gate']->composition = $compositions;
             $data['gate']->construction = $constructions;

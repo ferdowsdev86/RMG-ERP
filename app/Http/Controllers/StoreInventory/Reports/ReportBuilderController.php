@@ -573,6 +573,7 @@ class ReportBuilderController extends Controller
         $getUom = uom_by_id();
         $getItem = item_by_id();
         $getBuyer = buyer_by_id();
+        
         $data = collect($query)->map(function($q)use($users, $getColor, $getUom, $getUnit, $getItem, $getBuyer){
             $q->issue_by = $users[$q->created_by]->name??'';
             $q->associate_id = $users[$q->created_by]->associate_id??'';
@@ -580,7 +581,7 @@ class ReportBuilderController extends Controller
             $q->b_name = $getBuyer[$q->buyer_id]->b_name??'';
             $q->uom = $getUom[$q->uom_id]->measurement_short_name??'';
             $q->item_name = $getItem[$q->item_id]->item_name??'';
-            $q->clr_name = $getColor[$q->clr_id]->clr_name . (strlen($getColor[$q->clr_id]->clr_addt_name) > 0 ? ' (' . $getColor[$q->clr_id]->clr_addt_name . ')' : '') ??'';
+            $q->clr_name = ($getColor[$q->clr_id]->clr_name??null) . (strlen(($getColor[$q->clr_id]->clr_addt_name??null)) > 0 ? ' (' . ($getColor[$q->clr_id]->clr_addt_name??null) . ')' : '') ??'';
             $q->qty = ($q->qty+$q->stock);
             unset($q->clr_id, $q->created_by, $q->uom_id, $q->item_id, $q->buyer_id, $q->unit_id);
             return $q;

@@ -518,7 +518,7 @@ tr td{
         var gas_meters = [467];
         var electric_meters = [460];
         var wasa_meters = [465];
-        var trade_payable_local = [181];
+        var trade_receivable_local = [931];
         var vids = [328,329,330,354,362,363,364,382,383,390,418,439,444,459,486,498];
         var req_f = [354,444];
         var val = parseFloat($("option:selected", this).val());
@@ -538,7 +538,7 @@ tr td{
 
             global_idn.addClass('d-none');
             idn2.removeClass('d-none');
-        } else if(trade_payable_local.includes(val)){
+        } else if(trade_receivable_local.includes(val)){
             global_idn.addClass('d-none');
             idn3.removeClass('d-none');
         }

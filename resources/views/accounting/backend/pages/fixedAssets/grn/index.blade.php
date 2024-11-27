@@ -8,10 +8,10 @@
         <cwip-grn-list />
     </div>
 </div>
-
 @endsection
 
 @section('page-script')
+<script src="{{ asset('assets/js/simple-print.min.js') }}"></script>
 <script type="text/javascript">
 $(document).ready(function(){
     $('body').addClass('sidebar-main');

@@ -74,7 +74,7 @@
 
         <div id="right_modal_item" v-if="dialog" role="dialog" aria-labelledby="right_modal_item"
             class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
-            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:95% !important;">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:100% !important;">
                 <div class="modal-content">
                     <div class="modal-header">
                         <a class="view prev_btn-job" @click="dialog = false" data-toggle="tooltip" data-dismiss="modal"
@@ -146,7 +146,7 @@
                                                             </div>
                                                         </td>
 
-                                                        <td class="header px-0" :colspan="modalType === 'Add' ? 8 : 7"></td>
+                                                        <td class="header px-0" :colspan="modalType === 'Add' ? 11 : 10"></td>
                                                     </tr>
                                                     <tr>
                                                         <td class="header px-0" colspan="4">
@@ -222,21 +222,23 @@
                                                                 </div>
                                                             </div>
                                                         </td>
-                                                        <td class="text-center" v-if="modalType === 'Add'"></td>
+                                                        <td class="text-center" v-if="modalType === 'Add'" :colspan="modalType === 'Add' ? 4 : 3" style="border-right:1px solid white;"></td>
                                                     </tr>
                                                     <tr class="bg-primary">
                                                         <td class="text-center"><b>SL.</b></td>
                                                         <td class="text-center"><b>Invoice No.</b></td>
                                                         <td class="text-center"><b>Value</b></td>
                                                         <td class="text-center"><b>Rim Value</b></td>
-                                                        <td class="text-center"><b>Fc Amount</b></td>
-                                                        <td class="text-center"><b>Cd Amount</b></td>
+                                                        <td class="text-center" style="width:95px;"><b>Fc Amount</b></td>
+                                                        <td class="text-center" style="width:90px;"><b>Cd Amount</b></td>
                                                         <td class="text-center"><b>FCY Amount</b></td>
                                                         <td class="text-center"><b>Tax At Source (BDT)</b></td>
                                                         <td class="text-center"><b>Rmg Fund (BDT)</b></td>
                                                         <td class="text-center"><b>Fcc Charge</b></td>
                                                         <td class="text-center"><b>Dad Amount</b></td>
-                                                        <td class="text-center"><b>Interest Amount (BDT)</b></td>
+                                                        <td class="text-center" style="width:95px;"><b>Disc. Amount</b></td>
+                                                        <td class="text-center" style="width:70px;"><b>Int. Rate (%)</b></td>
+                                                        <td class="text-center"><b>Int. Amount</b></td>
                                                         <td class="text-center" style="width:80px;"><b>Rate</b></td>
                                                         <td class="text-center"><b>RDT</b></td>
                                                         <td class="text-center" v-if="modalType === 'Add'">
@@ -271,19 +273,25 @@
                                                         <td class="table-warning">
                                                             <input type="text" v-model="invoice.dad_amount" @input="calculateTotalValue()" class="form-control text-right input_size bg-white" style="width:80px;" :id="`dad_amount_${i}`">
                                                         </td>
+                                                        <td class="text-right">
+                                                            {{ invoice.discount_amount }}
+                                                        </td>
+                                                        <td class="text-right">
+                                                            {{ invoice.interest_rate }}
+                                                        </td>
                                                         <td class="table-warning">
                                                             <input type="text" v-model="invoice.interest_amount" @input="calculateTotalValue()" class="form-control text-right input_size bg-white" :id="`dad_amount_${i}`">
                                                         </td>
                                                         <td class="table-warning">
                                                             <input type="text" v-model="invoice.rate" class="form-control text-right input_size bg-white" :id="`rate_${i}`">
                                                         </td>
-                                                        <td class="text-center">{{ invoice.rdt }}</td>
+                                                        <td class="text-center" style="white-space: nowrap;">{{ invoice.rdt }}</td>
                                                         <td class="text-center" v-if="modalType === 'Add'">
                                                             <input type="checkbox" v-model="invoice_list" :value="invoice.planning_child_id" :id="`check-${invoice.planning_child_id}`" @change="updateCheckAll()">
                                                         </td>
                                                     </tr>
                                                     <tr v-show="!fields.invoice_list.length">
-                                                        <td :colspan="modalType === 'Add' ? 14 : 13" class="text-center text-danger">No Data Available</td>
+                                                        <td :colspan="modalType === 'Add' ? 17 : 16" class="text-center text-danger">No Data Available</td>
                                                     </tr>
 
 
@@ -300,6 +308,8 @@
                                                         <td class="text-right"><b>{{ fields.total_rmg_fund }}</b></td>
                                                         <td class="text-right"><b>{{ fields.total_fcc_charge }}</b></td>
                                                         <td class="text-right"><b>{{ fields.total_dad_amount }}</b></td>
+                                                        <td class="text-right"><b>{{ fields.total_discount_amount }}</b></td>
+                                                        <td></td>
                                                         <td class="text-right"><b>{{ fields.total_interest_amount }}</b></td>
                                                         <td :colspan="modalType === 'Add' ? 3 : 2"></td>
                                                     </tr>
@@ -314,7 +324,7 @@
                                     @click="dialog = false">
                                     <i class="las la-times"></i> Close
                                 </button>
-                                <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
+                                <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" :disabled="btnDisable"
                                     @click="
                                         modalType === 'Add' ? save() : update()
                                     ">
@@ -351,6 +361,7 @@ export default {
         return {
             loader: true,
             btnLoader: false,
+            btnDisable: false,
             viewModal: false,
             isCheckAll: false,
             modalType: "Add",
@@ -598,8 +609,10 @@ export default {
                 total_fcc_charge: 0,
                 total_dad_amount: 0,
                 total_interest_amount: 0,
+                total_discount_amount: 0,
 
             };
+            this.btnDisable = this.btnLoader = false;
             this.dialog = true;
             this.modalType = "Add";
             this.modalTitle = `Bank Advice Add`;
@@ -681,6 +694,7 @@ export default {
             let total_fcc_charge = 0;
             let total_dad_amount = 0;
             let total_interest_amount = 0;
+            let total_discount_amount = 0;
 
             Object.values(this.fields.invoice_list).forEach((item) => {
                 if(item.checked === true)
@@ -695,6 +709,7 @@ export default {
                     total_fcc_charge += item.fcc_charge ? parseFloat(item.fcc_charge) : 0;
                     total_dad_amount += item.dad_amount ? parseFloat(item.dad_amount) : 0;
                     total_interest_amount += item.interest_amount ? parseFloat(item.interest_amount) : 0;
+                    total_discount_amount += item.discount_amount ? parseFloat(item.discount_amount) : 0;
                 }
             });
             this.fields.total_invoice_value = parseFloat(total_invoice_value).toFixed(2);
@@ -707,6 +722,7 @@ export default {
             this.fields.total_fcc_charge = parseFloat(total_fcc_charge).toFixed(2);
             this.fields.total_dad_amount = parseFloat(total_dad_amount).toFixed(2);
             this.fields.total_interest_amount = parseFloat(total_interest_amount).toFixed(2);
+            this.fields.total_discount_amount = parseFloat(total_discount_amount).toFixed(2);
         },
         setRDT(){
             Object.values(this.fields.invoice_list).forEach((item) => {
@@ -714,6 +730,11 @@ export default {
             });
         },
         save() {
+
+            if(this.btnDisable)
+            {
+                return;
+            }
             if(!this.fields.bill_no)
             {
                 $.notify('Bill No. field is required','error');
@@ -723,24 +744,44 @@ export default {
             }else if(!this.fields.date)
             {
                  $.notify('Date field is required','error');
-            }else if(!this.invoice_list.length)
-            {
-                 $.notify('Please checked at least one invoice!','error');
             }else{
-                this.btnLoader = true;
-                axios
-                .post("/commercial/bank/bank-advice", this.fields)
-                .then((res) => {
-                    this.btnLoader = false;
-                    if (res.data.type === 'success') {
-                        this.filteredData.unshift(res.data.value);
-                        this.dialog = false;
+                let checked_count = 0;
+                let interest_count = 0;
+                this.fields.invoice_list.forEach(item => {
+                    if(!item.checked)
+                    {
+                        checked_count++;
                     }
-                    $.notify(res.data.message,res.data.type);
-                })
-                .catch((err) => {
-                    console.log(err);
+                    if(parseFloat(item.discount_amount) > 0 && parseFloat(item.interest_amount) <= 0)
+                    {
+                        interest_count++;
+                        $.notify(`Please enter invoice no. ${item.invoice_no} interest amount for discount loan`,'error');
+                    }
                 });
+                if(checked_count > 0)
+                {
+                    $.notify("Please checked invoice",'error');
+                }
+                console.log(`checked_count === ${checked_count} && interest_count === ${interest_count}`);
+
+                if(checked_count === 0 && interest_count === 0)
+                {
+                    this.btnDisable = this.btnLoader = true;
+                    axios
+                    .post("/commercial/bank/bank-advice", this.fields)
+                    .then((res) => {
+                        this.btnDisable = this.btnLoader = false;
+                        if (res.data.type === 'success') {
+                            this.filteredData.unshift(res.data.value);
+                            this.dialog = false;
+                        }
+                        $.notify(res.data.message,res.data.type);
+                    })
+                    .catch((err) => {
+                        console.log(err);
+                    });
+                }
+
             }
 
         },

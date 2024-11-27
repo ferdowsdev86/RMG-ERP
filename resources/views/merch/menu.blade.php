@@ -478,18 +478,23 @@
         @endif
 
 
-        @if(auth()->user()->canany(['Manage Support']) || $user->hasRole('Super Admin'))
+        @if(auth()->user()->canany(['Manage Support', 'Merch PO Check']) || $user->hasRole('Super Admin'))
             <li class="@if($segment2 == 'support') active @endif">
                 <a href="#support" class="iq-waves-effect collapsed" data-toggle="collapse"
                    aria-expanded="false"><i class="fa fa-wrench"></i><span>Support</span><i
                         class="las la-angle-right iq-arrow-right"></i></a>
                 <ul id="support" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-                  @if($user->can('Support BOM') || $user->hasRole('Super Admin'))
+                    @if($user->can('Support BOM') || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'support' && $segment3=='support_bom') active @endif">
                             <a href="{{url('merch/support/support_bom')}}"><i
                                     class="las la-file-invoice"></i>BOM</a>
                         </li>
-                  @endif
+                    @endif
+                    @if($user->can('Merch PO Check') || $user->hasRole('Super Admin'))
+                    <li class="@if($segment2 == 'support' && $segment3=='merch_po_check') active @endif">
+                        <a href="{{url('merch/support/merch_po_check')}}"><i class="las la-file-invoice"></i>PO Check</a>
+                    </li>
+                    @endif
                </ul>
             </li>
         @endif

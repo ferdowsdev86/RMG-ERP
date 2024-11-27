@@ -87,7 +87,7 @@
                                 <table class="table">
                                     <thead>
                                         <tr>
-                                            <th style="width: 20%">Cost Centre</th>
+                                            <th style="width: 20%">Cost Center</th>
                                             <th style="width: 30%">Ledger</th>
                                             <th style="width: 15%">Debit</th>
                                             <th style="width: 15%">Credit</th>
@@ -99,6 +99,9 @@
                                     <tbody class="entries">
                                         @if($entry->items->count() > 0)
                                         @foreach($entry->items as $key => $item)
+                                        @php
+                                            
+                                        @endphp
                                         <tr>
                                             <td>
                                                <select name="cost_centre_id[]" class="form-control cost_centre_id select2 select-cost-centre" data-selected-cost-centre="{{ $item->cost_centre_id }}">
@@ -190,27 +193,28 @@
 
     Entries();
     function add() {
-        $('.entries').append('<tr>'+
-                                '<td>'+
-                                   '<select name="cost_centre_id[]" class="form-control cost_centre_id select2">{!! $costCentres !!}</select>'+
-                                '</td>'+
-                                '<td>'+
-                                    '<select name="chart_of_account_id[]" class="form-control chart_of_account_id select2" onchange="Entries()">{!! $chartOfAccountsOptions !!}</select>'+
-                                '</td>'+
-                                '<td>'+
-                                    '<input type="number" name="debit[]" class="form-control debit text-right" onchange="Entries()" onkeyup="Entries()" onclick="debitClicked($(this))" value="0">'+
-                                '</td>'+
-                                '<td>'+
-                                    '<input type="number" name="credit[]" class="form-control credit text-right" onchange="Entries()" onkeyup="Entries()" onclick="creditClicked($(this))" value="0">'+
-                                '</td>'+
-                                // '<td>'+
-                                //     '<input type="text" name="narration[]" class="form-control narration">'+
-                                // '</td>'+
-                                '<td class="text-right closing-balance"></td>'+
-                                '<td class="text-center">'+
-                                    '<a onclick="remove($(this))"><i class="text-danger la la-trash" style="transform: scale(2, 2)"></i></a>'+
-                                '</td>'+
-                            '</tr>');
+        $('.entries').append(`<tr>
+                                <td>
+                                    <select name="cost_centre_id[]" class="form-control cost_centre_id select2">{!! $costCentres !!}</select>
+                                </td>
+                                <td>
+                                    <select name="chart_of_account_id[]" class="form-control chart_of_account_id select2" onchange="Entries()">{!! $chartOfAccountsOptions !!}</select>
+                                </td>
+                                <td>
+                                    <input type="number" name="debit[]" class="form-control debit text-right" onchange="Entries()" onkeyup="Entries()" onclick="debitClicked($(this))" value="0">
+                                </td>
+                                <td>
+                                    <input type="number" name="credit[]" class="form-control credit text-right" onchange="Entries()" onkeyup="Entries()" onclick="creditClicked($(this))" value="0">
+                                </td>
+                                
+                                <td class="text-right closing-balance"></td>
+                                <td class="text-center">
+                                    '<a onclick="remove($(this))"><i class="text-danger la la-trash" style="transform: scale(2, 2)"></i></a>
+                                </td>
+                            </tr>`);
+
+
+        
         Entries();
     }
 

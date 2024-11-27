@@ -615,6 +615,9 @@ Route::group(['prefix' => 'merch/support', 'namespace' => 'Merch\Support'], func
      //Support BOM
      Route::resource('support_bom', 'SupportBOMController');
      Route::get('support_bom_data', 'SupportBOMController@getData');
+
+     Route::get('merch_po_check', 'SupportMerchPoController@index');
+     Route::post('merch_po_check', 'SupportMerchPoController@getPo');
 });
 
 Route::get('merch/dashboard', 'Merch\DashboardController@index');

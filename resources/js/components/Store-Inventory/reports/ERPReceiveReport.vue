@@ -46,7 +46,7 @@
                             Total Qty: {{ new Intl.NumberFormat('en-IN').format(data.total_qty) }}
                         </h6>
                         <div class="report-gsp-fixed table-container" id="printArea">
-                            <table class="table table-bordered table-sm">
+                            <table class="table table-bordered table-sm" border="1">
                                 <thead class="bg-primary">
                                     <tr class="text-center">
                                         <th>SL</th>
@@ -156,8 +156,20 @@ export default {
             // window.print(document.getElementById("printArea"));
         },
 
+        // excelDownload() {
+        //     var location = 'data:application/vnd.ms-excel;base64,';
+        //     var excelTemplate = '<html> ' +
+        //         '<head> ' +
+        //         '<meta http-equiv="content-type" content="text/plain; charset=UTF-8"/> ' +
+        //         '</head> ' +
+        //         '<body> ' +
+        //         document.getElementById("printArea").innerHTML +
+        //         '</body> ' +
+        //         '</html>'
+        //     window.location.href = location + window.btoa(excelTemplate);
+        //     return false;
+        // },
         excelDownload() {
-            var location = 'data:application/vnd.ms-excel;base64,';
             var excelTemplate = '<html> ' +
                 '<head> ' +
                 '<meta http-equiv="content-type" content="text/plain; charset=UTF-8"/> ' +
@@ -165,9 +177,30 @@ export default {
                 '<body> ' +
                 document.getElementById("printArea").innerHTML +
                 '</body> ' +
-                '</html>'
-            window.location.href = location + window.btoa(excelTemplate);
+                '</html>';
+
+            // Create a Blob with the HTML content
+            var blob = new Blob([excelTemplate], { type: 'application/vnd.ms-excel' });
+
+            // Create a download link
+            var link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'file.xls';
+
+            // Trigger download
+            link.click();
+
             return false;
+        },
+
+        // Helper function to convert a UTF-8 string to a binary string
+        utf8ToBinaryString(str) {
+            var utf8Bytes = new TextEncoder().encode(str);
+            let binary = '';
+            for (let i = 0; i < utf8Bytes.length; i++) {
+                binary += String.fromCharCode(utf8Bytes[i]);
+            }
+            return binary;
         },
 
         printIssueReport() {

@@ -2616,7 +2616,7 @@ class StoreIssueController extends Controller
 
                         $detailsId = DB::table('mbm_store_inventory.st_issue_details')->insertGetId($issueDetails);
                         foreach ($value['qty_seg'] as $key => $rollS) {
-                            $details_roll[] = [
+                            $details_roll[$rollS['roll']] = [
                                 'issue_id' => $issueId,
                                 'issue_details_id' => $detailsId,
                                 'roll_no' => $rollS['roll'],
@@ -2692,18 +2692,12 @@ class StoreIssueController extends Controller
             }
             // insert issue details
             if(count($details_roll) > 0){
-                $chunk = collect($details_roll)->chunk(20);
+                $chunk = collect($details_roll)->values()->chunk(20);
                 foreach ($chunk as $key => $n) {
                     DB::table('mbm_store_inventory.st_issue_roll')->insertOrIgnore(collect($n)->toArray());
                 }
             }
-            // insert issue details
-            if(count($details_roll) > 0){
-                $chunk = collect($details_roll)->chunk(20);
-                foreach ($chunk as $key => $n) {
-                    DB::table('mbm_store_inventory.st_issue_roll')->insertOrIgnore(collect($n)->toArray());
-                }
-            }
+            
             $data["url"] = url("/store_inventory/store-issue");
             $data["type"] = "success";
             $data["message"] = "Data Saved Successfully";

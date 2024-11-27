@@ -70,7 +70,7 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        // return $this->lineManHourUpdate();
+        return $this->buyerSalaryProcess();
         // $input['from_date'] = date('Y-m-d', strtotime('-1 days'));
         // $input['to_date'] = $input['from_date'];
         // $d = $this->storeService->sendMailReceiveReport($input);
@@ -4258,7 +4258,7 @@ class TestXYZController extends Controller
     public function buyerAttProcessWithSalary($value='')
     {
         // 
-        $buyerId = 5; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
+        $buyerId = 9; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
 
         $start_date = '2024-10-01';
         // $end_date = '2023-09-30';
@@ -4402,10 +4402,10 @@ class TestXYZController extends Controller
 
 
 
-        $buyerId = 5; //3 = ceil2, 4 = ceil4, 8 =ceil, 9=mbm, 7=aql, 5= cew2
+        $buyerId = 9; //3 = ceil2, 4 = ceil4, 8 =ceil, 9=mbm, 7=aql, 5= cew2
         
-        $insert = [1957];
-        $date = '2024-08-01';
+        $insert = [24];
+        $date = '2024-10-01';
 
         $buyer = DB::table('hr_buyer_template')->where('id', $buyerId)->first();
         // dd($buyer);

@@ -857,6 +857,9 @@ class EntryController extends Controller
             DB::commit();
             session()->flash('alert-type', 'success');
             session()->flash('message', 'Entry has been updated successfully');
+            if(isset($request->manual_edit) && $request->manual_edit == 1){
+                return redirect('accounting/entries');
+            }
             return response()->json([
                 'success' => true,
             ]);

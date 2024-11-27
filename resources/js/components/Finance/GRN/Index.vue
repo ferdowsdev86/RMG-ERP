@@ -211,7 +211,7 @@
                                                             <td>{{ entry_item.cost_centre ? '['+entry_item.cost_centre.code+'] '+entry_item.cost_centre.name : '' }}</td>
                                                             <td>{{ entry_item.chart_of_account ? '['+entry_item.chart_of_account.account_group.code+'] '+entry_item.chart_of_account.account_group.name : '' }}</td>
                                                             <td>
-                                                                <a :class="entry.show_json_data == 1 ? 'text-primary' : ''" :style="entry.show_json_data == 1 ?  'cursor: pointer;' : ''" @click="entry.show_json_data == 1 ? showJsonData()  : null">
+                                                                <a :class="'text-primary'" @click="showDetails(entry_item.id)">
                                                                     {{ entry_item.chart_of_account ? '['+entry_item.chart_of_account.code+'] '+entry_item.chart_of_account.name : '' }}
                                                                 </a>
                                                                 <br>{{entry_item.narration}}
@@ -273,23 +273,12 @@
                             <h4 class="modal-title text-primary">Transaction Source</h4>
                             <button type="button" data-dismiss="modal" class="btn btn-outline-danger btn-sm mr-2" @click="jsonDataModal = false"><i class="fa fa-times"></i></button>
                         </div>
-                        <form id="sampleModal">
-                            <div class="modal-body">
-                                <div class="row">
-                                    <div class="col-md-12">
-                                        <table class="table table-bordered table-sm">
-                                            <tbody>
-                                                <tr v-for="(data,i) in entries[0].json_details" :key="i">
-                                                <td class="font-weight-bold text-left" style="width: 40%;">{{ data.key }}</td>
-                                                <td class="font-weight-bold text-center" style="width:5%;">:</td>
-                                                <td class="text-left" style="width: 44%;">{{ data.value }}</td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
+                        <div class="modal-body">
+                            <div class="row">
+                                <div class="col-md-12" v-if="jsonInfoDataLoader">Please Wait...</div>
+                                <div class="col-md-12" v-html="jsonInfoData"></div>
                             </div>
-                        </form>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -314,6 +303,8 @@ export default {
             selectedOrderID:'',
             fields: {sizes:[],bulk_consumption:''},
             dataUrl: "/accounting/grn-list-data",
+            jsonInfoData: "",
+            jsonInfoDataLoader: true,
             columns: [
                 {
                     title: "SL",
@@ -687,9 +678,16 @@ export default {
 
             print.render(document.getElementById("printArea"));
         },
-        showJsonData()
+        showDetails(entry_id)
         {
             this.jsonDataModal = true;
+            this.jsonInfoData = "";
+            this.jsonInfoDataLoader = true;
+            axios .get('/accounting/entries/'+entry_id+'?source')
+            .then((rsp) => { 
+                this.jsonInfoData = rsp.data;
+                this.jsonInfoDataLoader = false;
+            });
         },
 
     }

@@ -233,14 +233,14 @@ class SupplierPaymentService
                     $bankAccount = BankAccount::find($request->bank_account_id);
                     $bank_account = $bankAccount->chart_of_account_id ? $bankAccount->chart_of_account_id : $accountDefaultSettings['bank_account'];
                 }
-
-                if($bill_type == 'PO Advance' || $bill_type == 'PO'){
+                
+                if($bill_type == 'PO Advance' || $bill_type == 'PO Bill'){
                     $bill_no = implode(', ',collect($request->bills)->pluck('bill_no')->unique()->filter()->all());
                     $po_no = implode(', ',collect($request->bills)->pluck('po_no')->unique()->filter()->all());
                     $supplier = Suppliers::find($request->supplier_id);
                     $supplier_name = $supplier->name;
                     $key_txt = 'PO NO.';
-                } else {                    
+                } else {
                     $po_no = implode(', ',collect($request->bills)->pluck('invoice_no')->unique()->filter()->all());
                     $bill_no = 'Sub Contract Bill Paid :: [Bill NO:: '.$po_no.']';
                     $supplier = SubContractSupplier::find($request->supplier_id);

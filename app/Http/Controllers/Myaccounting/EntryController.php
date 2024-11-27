@@ -35,12 +35,20 @@ use App\Services\Finance\FinanceService;
 use App\Imports\Accounting\BankStatementImport;
 use App\Models\PmsModels\IOU;
 use Maatwebsite\Excel\Facades\Excel;
+use App\Models\PmsModels\FCLCustomer;
+use App\Models\PmsModels\Utilities;
 
 class EntryController extends Controller
 {
     public $financeService;
     public function __construct(FinanceService $financeService){
         $this->financeService = $financeService;
+    }
+
+    public function utility_accounts(){
+        // $data['electricity_bills'] = [
+        //     ''
+        // ];
     }
 
     public function headerColumns($value='')
@@ -309,6 +317,9 @@ class EntryController extends Controller
     public function create()
     {
         try{
+            $fcl_customers = FCLCustomer::all(); //DB::table('pythondb.contact_customer')->get();
+            $utilities = Utilities::all();
+
             $unit = Unit::where('hr_unit_id', request()->get('unit'))->first();
             if(!$unit){
                 return redirect('accounting/entries');
@@ -365,6 +376,8 @@ class EntryController extends Controller
                 'company' => $company,
                 'entryType' => $entryType,
                 'vehicles' => $vehicles,
+                'fcl_customers' => $fcl_customers,
+                'utilities' => $utilities,
                 'employees' => $employees,
                 'tags' => Tag::all(),
                 'fiscalYear' => getActiveFiscalYear($company->id),
@@ -562,33 +575,146 @@ class EntryController extends Controller
                     }
                 }
 
-                if(isset($request->vehicle_id[0])){
+                //if(isset($request->vehicle_id[0])){
                     if(count($request->vehicle_id) > 0){
                         for($vi = 0; $vi < count($request->vehicle_id); $vi++) {
-                            //dd((int) $request->vehicle_id[$vi]);
-                            $opening_balance = supplierOpeningBalance((int) $request->vehicle_id[$vi]);
-                            $v_debit = $request->debit[$vi] ?? 0;
-                            $v_credit = $request->credit[$vi] ?? 0;
-                            $closing_balance = ((($v_debit*-1)+$v_credit))+$opening_balance['balance'];
-                            $qry = new SupplierLedgers;
-                            $qry->supplier_id = (int) $request->vehicle_id[$vi];
-                            $qry->supplier_payment_id = 0;
-                            $qry->date = date('Y-m-d', strtotime($request->datetime));
-                            $qry->exchange_rate_id = 3;
-                            $qry->payment_type = 'cash';
-                            $qry->payment_details = '';
-                            $qry->bank_account_id = 0;
-                            $qry->supplier_type = 7;
-                            $qry->entry_id = $entry['entry']->id;
-                            $qry->opening_balance = $opening_balance['balance'];
-                            $qry->debit = $v_debit;
-                            $qry->credit = $v_credit;
-                            $qry->closing_balance = $closing_balance;
-                            $qry->notes = $request->notes;
-                            $qry->save();
+                            if($request->vehicle_id[$vi]){
+                                //dd((int) $request->vehicle_id[$vi]);
+                                $opening_balance = supplierOpeningBalance((int) $request->vehicle_id[$vi]);
+                                $v_debit = $request->debit[$vi] ?? 0;
+                                $v_credit = $request->credit[$vi] ?? 0;
+                                $closing_balance = ((($v_debit*-1)+$v_credit))+$opening_balance['balance'];
+                                $qry = new SupplierLedgers;
+                                $qry->supplier_id = (int) $request->vehicle_id[$vi];
+                                $qry->supplier_payment_id = 0;
+                                $qry->date = date('Y-m-d', strtotime($request->datetime));
+                                $qry->exchange_rate_id = 3;
+                                $qry->payment_type = 'cash';
+                                $qry->payment_details = '';
+                                $qry->bank_account_id = 0;
+                                $qry->supplier_type = 7;
+                                $qry->entry_id = $entry['entry']->id;
+                                $qry->opening_balance = $opening_balance['balance'];
+                                $qry->debit = $v_debit;
+                                $qry->credit = $v_credit;
+                                $qry->closing_balance = $closing_balance;
+                                $qry->notes = $request->notes;
+                                $qry->save();    
+                            }
                         }
                     }
-                }
+                //}
+
+                //dd($request->fcl_customer_id);
+                //if(isset($request->fcl_customer_id[0])){
+                    if(count($request->fcl_customer_id) > 0){
+                        for($fcc = 0; $fcc < count($request->fcl_customer_id); $fcc++) {
+                            if($request->fcl_customer_id[$fcc]){
+                                $opening_balance = supplierOpeningBalance((int) $request->fcl_customer_id[$fcc], 11);
+                                $v_debit = $request->debit[$fcc] ?? 0;
+                                $v_credit = $request->credit[$fcc] ?? 0;
+                                $closing_balance = ((($v_debit*-1)+$v_credit))+$opening_balance['balance'];
+                                $qry = new SupplierLedgers;
+                                $qry->supplier_id = (int) $request->fcl_customer_id[$fcc];
+                                $qry->supplier_payment_id = 0;
+                                $qry->date = date('Y-m-d', strtotime($request->datetime));
+                                $qry->exchange_rate_id = 3;
+                                $qry->payment_type = 'cash';
+                                $qry->payment_details = '';
+                                $qry->bank_account_id = 0;
+                                $qry->supplier_type = 11;
+                                $qry->entry_id = $entry['entry']->id;
+                                $qry->opening_balance = $opening_balance['balance'];
+                                $qry->debit = $v_debit;
+                                $qry->credit = $v_credit;
+                                $qry->closing_balance = $closing_balance;
+                                $qry->notes = $request->notes;
+                                $qry->save();    
+                            }
+                        }
+                    }
+                    
+                    if(count($request->electric_meter_id) > 0){
+                        for($utid = 0; $utid < count($request->electric_meter_id); $utid++) {
+                            if($request->electric_meter_id[$utid]){
+                                $opening_balance = supplierOpeningBalance((int) $request->electric_meter_id[$utid], 12);
+                                $v_debit = $request->debit[$utid] ?? 0;
+                                $v_credit = $request->credit[$utid] ?? 0;
+                                $closing_balance = ((($v_debit*-1)+$v_credit))+$opening_balance['balance'];
+                                $qry = new SupplierLedgers;
+                                $qry->supplier_id = (int) $request->electric_meter_id[$utid];
+                                $qry->supplier_payment_id = 0;
+                                $qry->date = date('Y-m-d', strtotime($request->datetime));
+                                $qry->exchange_rate_id = 3;
+                                $qry->payment_type = 'cash';
+                                $qry->payment_details = '';
+                                $qry->bank_account_id = 0;
+                                $qry->supplier_type = 12;
+                                $qry->entry_id = $entry['entry']->id;
+                                $qry->opening_balance = $opening_balance['balance'];
+                                $qry->debit = $v_debit;
+                                $qry->credit = $v_credit;
+                                $qry->closing_balance = $closing_balance;
+                                $qry->notes = $request->notes;
+                                $qry->save();    
+                            }
+                        }
+                    }
+
+                    if(count($request->wasa_meter_id) > 0){
+                        for($utid = 0; $utid < count($request->wasa_meter_id); $utid++) {
+                            if($request->wasa_meter_id[$utid]){
+                                $opening_balance = supplierOpeningBalance((int) $request->wasa_meter_id[$utid], 12);
+                                $v_debit = $request->debit[$utid] ?? 0;
+                                $v_credit = $request->credit[$utid] ?? 0;
+                                $closing_balance = ((($v_debit*-1)+$v_credit))+$opening_balance['balance'];
+                                $qry = new SupplierLedgers;
+                                $qry->supplier_id = (int) $request->wasa_meter_id[$utid];
+                                $qry->supplier_payment_id = 0;
+                                $qry->date = date('Y-m-d', strtotime($request->datetime));
+                                $qry->exchange_rate_id = 3;
+                                $qry->payment_type = 'cash';
+                                $qry->payment_details = '';
+                                $qry->bank_account_id = 0;
+                                $qry->supplier_type = 12;
+                                $qry->entry_id = $entry['entry']->id;
+                                $qry->opening_balance = $opening_balance['balance'];
+                                $qry->debit = $v_debit;
+                                $qry->credit = $v_credit;
+                                $qry->closing_balance = $closing_balance;
+                                $qry->notes = $request->notes;
+                                $qry->save();    
+                            }
+                        }
+                    }
+
+                    if(count($request->gas_meter_id) > 0){
+                        for($utid = 0; $utid < count($request->gas_meter_id); $utid++) {
+                            if($request->gas_meter_id[$utid]){
+                                $opening_balance = supplierOpeningBalance((int) $request->gas_meter_id[$utid], 12);
+                                $v_debit = $request->debit[$utid] ?? 0;
+                                $v_credit = $request->credit[$utid] ?? 0;
+                                $closing_balance = ((($v_debit*-1)+$v_credit))+$opening_balance['balance'];
+                                $qry = new SupplierLedgers;
+                                $qry->supplier_id = (int) $request->gas_meter_id[$utid];
+                                $qry->supplier_payment_id = 0;
+                                $qry->date = date('Y-m-d', strtotime($request->datetime));
+                                $qry->exchange_rate_id = 3;
+                                $qry->payment_type = 'cash';
+                                $qry->payment_details = '';
+                                $qry->bank_account_id = 0;
+                                $qry->supplier_type = 12;
+                                $qry->entry_id = $entry['entry']->id;
+                                $qry->opening_balance = $opening_balance['balance'];
+                                $qry->debit = $v_debit;
+                                $qry->credit = $v_credit;
+                                $qry->closing_balance = $closing_balance;
+                                $qry->notes = $request->notes;
+                                $qry->save();    
+                            }
+                        }
+                    }
+                //}
                 
                 if(isset($request->employee_id) && $iouData){
                     $adj_amount = Entry::find($entry['entry']->id);

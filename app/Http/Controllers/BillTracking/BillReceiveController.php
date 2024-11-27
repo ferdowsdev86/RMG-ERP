@@ -503,6 +503,7 @@ class BillReceiveController extends Controller
         }
 
         DB::beginTransaction();
+       // dd($input);
         try {
 
             $departmentId = $input->department_id ? $input->department_id : auth()->user()->employee->as_department_id;
@@ -523,7 +524,8 @@ class BillReceiveController extends Controller
                 'amount' => $input->amount,
                 'remarks' => $input->remarks,
                 'currency' => $input->currency,
-                'cost_center' => $cost_center ? $cost_center->id : null,
+                'cost_center' => isset($input->cost_center_id) ? $input->cost_center_id : ($cost_center ? $cost_center->id : null),
+                'sub_cost_center_id' => isset($input->sub_cost_center_id) ? $input->sub_cost_center_id : NULL,
                 'unit_id' => $input->unit_id,
                 'supplier_id' => $input->supplier_id,
                 'supplier_name' => $input->supplier_name,

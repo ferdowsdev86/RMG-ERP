@@ -49,6 +49,7 @@
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Month</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Year</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">DC&nbsp;Code&nbsp;/&nbsp;Plant</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold; background-color:yellow;">Shipment&nbsp;Priority</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Mill&nbsp;Name</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Article</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Mill&nbsp;Country</th>
@@ -97,6 +98,12 @@
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->order_month}}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->order_year}}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->dc_code_plant }}</td>
+                            @if($item->ship_priority_flag == '1')
+                            <td style="border:1px solid #ccc !important;text-align:center; background-color: green;">{{ $item->ship_priority_flag == '1'?'HOT':'Regular' }}</td>
+                            @else
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->ship_priority_flag == '1'?'HOT':'Regular' }}</td>
+                            @endif
+                            
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->sup_name  }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->article }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->cnt_name }}</td>

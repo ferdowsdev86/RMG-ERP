@@ -405,7 +405,7 @@
                                         <th class="capitalize cursor-pointer text-center">smv</th>
                                         <th class="capitalize cursor-pointer text-center">Unit Price</th>
                                         <th class="capitalize cursor-pointer text-center">Delay code</th>
-                                        <!-- <th class="capitalize cursor-pointer text-center">Remarks</th> -->
+                                        <th class="capitalize cursor-pointer text-center">Shipment Priority</th>
                                         <th class="capitalize cursor-pointer text-center">
                                             <v-select v-model="common_remarks" @input="change_remarks" :options="comments" class="form-control" label="value" :reduce="comment=>comment.value" id="comment_remarks" placeholder="Remarks" style="width:220px; padding: 0; height: 31px; overflow: hidden;"> </v-select>
                                         </th>
@@ -439,7 +439,7 @@
                                 </thead>
                                 <tbody>
                                     <template v-if="!tableData.length">
-                                        <tr><td colspan="35" class="text-center">No Records</td></tr>
+                                        <tr><td colspan="36" class="text-center">No Records</td></tr>
                                     </template>
                                     <template v-if="tableData.length">
                                         <tr v-for="(item,i) in tableDataList" :key="i" :class="item.request_status === '1'?'table-warning':''">
@@ -466,6 +466,9 @@
                                             <td class="text-center">{{item.unit_price_po }}</td>
                                             <td class="text-center">
                                                 <v-select v-model="item.priority_flag" :options="priority_flag" :class="errors[`po_data.${i}.priority_flag`] ? 'is-invalid' : ''" label="value" :reduce="pri=>pri.key" :id="'priority_flag_'+i" style="width:120px;" :disabled="item.checked === '1' ? false : true"> </v-select>
+                                            </td>
+                                            <td class="text-center">
+                                                {{ item.ship_priority_flag == 1?'HOT':'Regular' }}
                                             </td>
                                             <td class="text-center">
                                                 <v-select v-model="item.comments" :options="comments" :class="errors[`po_data.${i}.comments`] ? 'is-invalid' : ''"  label="value" :reduce="comment=>comment.value" :id="'comment_'+i" style="width:200px;" :disabled="item.checked === '1' ? false : true"> </v-select>
@@ -504,7 +507,7 @@
                                     <tr class="tsticky-bottom">
                                         <td colspan="9"><h5 class="text-right">Total PO Qty</h5></td>
                                         <td><h5 class="text-right">{{ total_qty }}</h5></td>
-                                        <td colspan="27"></td>
+                                        <td colspan="28"></td>
                                     </tr>
                                 </tfoot>
                             </table>

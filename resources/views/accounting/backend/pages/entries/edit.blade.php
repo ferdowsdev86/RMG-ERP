@@ -160,6 +160,9 @@
                                 </div>
                             </div>
                         </div>
+                        @if(request()->has('type') && request()->query('type') == 'manual')
+                        <input type="hidden" name="manual_edit" value="1">
+                        @endif
                         <div class="row">
                             <div class="col-md-12 text-right">
                                 <a class="btn btn-dark btn-md" href="{{ url('accounting/entries') }}"><i class="la la-times"></i>&nbsp;Cancel</a>

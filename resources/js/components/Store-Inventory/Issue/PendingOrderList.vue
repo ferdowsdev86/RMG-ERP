@@ -1,0 +1,1020 @@
+<template>
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="panel panel-info">
+                <div class="panel-body approval-list">
+                    <DataTable
+                        :dataUrl="dataUrl"
+                        :columns="columns"
+                        ref="inside"
+                        :exports="exports"
+                        @clicked="onClickRequisitionInfo"
+                    />
+                </div>
+            </div>
+            <!-- modal -->
+            <div class="modal right fade" id="right_modal_common" role="dialog" aria-labelledby="right_modal_common" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+              <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:95% !important;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="row w-100">
+                            <div class="col-md-6 d-flex pt-1 pb-0">
+                                <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report" >
+                                <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common">
+                                    <span>
+                                        Unit: {{ issueInfo.info.unit_name }}, Style: {{ issueInfo.info.stl_full_name }}, Order: {{ issueInfo.info.order_code }}, Color: {{ issueInfo.info.full_clr_name }}
+                                    </span>
+                                    
+                                </h5>
+                            </div>
+                            <div class="col-2 p-0 text-center">
+                                <button type="button" class="btn btn-sm btn-primary hidden-print" @click="printReport()" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report" >
+                                    <i class="las la-print"></i>
+                                </button>
+                            </div>
+                            <div class="col-md-4 d-flex justify-content-end">
+                                <div>
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" >
+                                    <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;">
+                        <div class="h-min-400">
+                          <div class="modal-content-result" id="content-result-common">
+                            <div class="panel panel-info border-panel mt-2 mb-0">
+                                <div class="panel-body p-1">
+                                    <div v-if="itemLoading" class="animationLoading">
+                                        <div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div>
+                                    </div>
+                                    <div v-else-if="itemLoading == false && issueInfo.data != null" id="printArea">
+                                        <div class="panel panel-info border-panel mb-0">
+                                            <div class="panel-body pb-0" style="background-color: #eeeeee; border-radius: 5px;">
+                                                <div class="row mb-0 w-100">
+                                                    <div class="col-3 pt-0 pb-0" style="width:24%; float:left;background-color: #eeeeee; font-size: 10px;padding-left:5px;">
+                                                        <p><b>BUYER NAME :</b>&nbsp;{{ issueInfo.info.buyer_name}}</p>
+                                                        <p><b>STYLE : </b> &nbsp;{{ issueInfo.info.stl_full_name}}</p>
+                                                        <p><b>ORDER NO : </b> &nbsp;{{ issueInfo.info.order_code}}</p>
+                                                        <p><b>GMT. DATE : </b> &nbsp;{{ issueInfo.info.order_delivery_date}}</p>
+                                                        <p><b>GROUP QTY : </b> &nbsp;{{  issueInfo.info.order_qty }}</p>
+                                                    </div>
+                                                    <div class="col-5 pt-0 pb-0" style="width:41.66%; float:left;background-color: #eeeeee; font-size: 11px;">
+                                                        <p><b>CHALLAN : </b> &nbsp;{{  issueInfo.data.top_summary.challan_no }}, <b>PKG : </b> &nbsp;{{ issueInfo.data.top_summary.package}}</p>
+                                                        <!-- <p><b>RECEIVE DATE : </b> &nbsp;{{  issueInfo.info.group_qty }}</p> -->
+                                                        <!-- <p><b>PKG : </b> &nbsp;{{ issueInfo.data.top_summary.package}}</p> -->
+                                                        <p><b>SUPPLIER : </b> &nbsp;{{ issueInfo.data.top_summary.sup_name }}</p>
+                                                        <p><b>PC9/COLOR :</b>&nbsp;{{ issueInfo.info.full_clr_name }}</p>
+                                                        <p><b>COLOR QTY : </b> &nbsp;{{ issueInfo.data.top_summary.clr_qty }}</p>
+                                                        <p><b>APP. CONS. : </b> &nbsp;{{ issueInfo.data.top_summary.avg_consumption }}</p>
+                                                    </div>
+                                                    <div class="col-4 text-left pt-0 pb-0" style="width:33.33%; float:left;background-color: #eeeeee; font-size: 11px;">
+                                                        <p><b>REQ#NO :</b> &nbsp;{{ issueInfo.info.reqs_requisition_no}}</p>
+                                                        <p><b>REVIEW#BY :</b> &nbsp;{{ issueInfo.info.approval_name}}</p>
+                                                        <p><b>REQ#DATE :</b> &nbsp;{{ issueInfo.info.reqs_requisition_date}}</p>
+                                                        <p><b>T.REQ#QTY :</b> &nbsp;{{ issueInfo.data.top_summary.total_req }}</p>
+                                                        <p><b>T.ISSUE#QTY :</b> &nbsp;{{ issueInfo.data.top_summary.total_issue}}</p>
+                                                    </div>
+                                                </div>
+                                                <h4 v-if="issueInfo.info.reqs_remarks != null">Remarks: {{ issueInfo.info.reqs_remarks }}</h4>
+                                            </div>
+                                        </div>
+                                        <div class="panel panel-info border-panel mb-0">
+                                            <div class="panel-body p-0">
+                                                <div class="panel border-1 p-1 m-0">
+                                                    <div class="panel-heading p-1">
+                                                        <div class="row">
+                                                            <div class="col">
+                                                                <b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="summary_expand = !summary_expand" :class="summary_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>Requisition for <b>{{ issueInfo.info.requisition_category }}, Requisition Qty: {{ issueInfo.data.top_summary.requisition_base_qty }}, 
+                                                                Issue Qty: {{ issueInfo.data.top_summary.requisition_base_issue }}, Remaining Qty: {{ (issueInfo.data.top_summary.requisition_base_qty - issueInfo.data.top_summary.requisition_base_issue).toFixed(2) }}</b>
+                                                                </b>
+                                                            </div>
+                                                            <div class="col p-0 hidden-print">
+                                                                <ul class="color-bar m-0 pl-0 pr-0">
+                                                                    <li><span class="color-label bg-default border-1"></span><span class="lib-label"> Not&nbsp;Issue </span></li>
+                                                                    <li><span class="color-label color-success"></span><span class="lib-label"> Issued</span></li>
+                                                                    <li><span class="color-label color-warning"></span><span class="lib-label"> Relaxation</span></li>
+                                                                </ul>
+                                                            </div>
+                                                        </div>
+                                                        
+                                                    </div>
+                                                    <div class="panel-body p-0" v-if="summary_expand">
+                                                        <table class="table table-bordered table-sm mb-0" id="app-table" >
+                                                            <tr class="table-info">
+                                                                <th style="text-align: center">Shrinkage</th>
+                                                                <th style="text-align: center">Width</th>
+                                                                <th style="text-align: center">Shade</th>
+                                                                <th style="text-align: center">Unit Consumption</th>
+                                                                <th style="text-align: center">Approved Consumption</th>
+                                                                <th style="text-align: center">Require Qty</th>
+                                                                <th style="text-align: center">Issue Qty</th>
+                                                            </tr>
+                                                            <tr v-for="(req, k) in issueInfo.data.requisition_summary" class="text-center">
+                                                                <td style="text-align: center">{{ req.shrinkage }}</td>
+                                                                <td style="text-align: center">{{ req.width }}</td>
+                                                                <td style="text-align: center">{{ req.shade }}</td>
+                                                                <td style="text-align: center">{{ req.unit_consumption }}</td>
+                                                                <td style="text-align: center">{{ req.approved_consumption }}</td>
+                                                                <td style="text-align: center">{{ req.total_require_qty }}</td>
+                                                                <td style="text-align: center">{{ req.issued_qty }}</td>
+                                                            </tr>
+                                                        </table>
+                                                    </div>
+                                                </div> 
+                                            </div>
+                                        </div>
+                                        <div class="panel panel-info border-panel mb-0">
+                                            <div class="panel-heading">
+                                                <div class="row">
+                                                    <div class="col-1 hidden-print">
+                                                        Roll Details
+                                                    </div>
+                                                    <div class="col-4 pl-0 pr-0 text-center hidden-print">
+                                                        <b class="text-success" style="font-size:10.5px;">Total Rolls: {{ issueInfo.data.rolls.length }}, Total yds: {{ total_filter_yds }}, </b>
+                                                        <b class="text-red" style="font-size:10.5px;">Selected Rolls: {{ roll_ids.length }}, Total selected yds: {{ total_selected_yds }}</b>
+                                                    </div>
+                                                    
+                                                    <!-- <div class='col-sm-3 pr-0'>
+                                                        <div class="form-group has-float-label mb-0">
+                                                            <textarea v-model="fields.remarks" id="remarks" class="form-control" rows="1"></textarea>
+                                                            <label for="remarks">Remarks</label>
+                                                        </div>
+                                                    </div> -->
+                                                    <div class="col-md-3 pl-0 pr-0 pb-0 hidden-print">
+                                                        <div v-if="roll_ids.length > 0" class="form-group m-0 has-float-label select-search-group has-required">
+                                                            <v-select v-model="fields.employee_id" :options="employees" label="name" :reduce="employee=>employee.id" id="employee_id" @search="onSearch" placeholder="Type to search employee ...">
+                                                                <template slot="no-options">
+                                                                Type to search employee ...
+                                                                </template>
+                                                            </v-select>
+                                                            <label for="employee_id">Employee ID</label>
+                                                        </div>
+                                                    </div>
+                                                    
+                                                    <div class="col-sm-2 pr-0 pb-0 hidden-print">
+                                                        <div v-if="roll_ids.length > 0" class="form-group has-float-label has-required">
+                                                            <input type="date" class="form-control" id="issueDate" placeholder="Issue Date" v-model="fields.issue_date" required>
+                                                            <label for="issueDate"> Issue Date</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-2 pa-7 text-right hidden-print">
+                                                        <button v-if="roll_ids.length > 0" type="button" class="btn btn-sm btn-outline-success" @click="formSubmit"> <i class="fa fa-check"></i> Issue</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="panel-body pa-5"> 
+                                                <div class="table-container" style="position: relative;">
+                                                    <div class="fixed_making">
+                                                        <table class="table table-bordered table-hover table-fixed table-head table-fiexed-section " id="itemList">
+                                                            <thead class="top_fixed_area">
+                                                                <tr class="text-center active">
+                                                                    <th class="capitalize cursor-pointer text-center" width="50">
+                                                                        <input type="checkbox" id="check_all" v-model="isCheckAll" style="width:20px; height: 20px;" @click="checkAll($event)">
+                                                                    </th>
+                                                                    
+                                                                    <th nowrap class="vertical-align" width="120">
+                                                                        <b :class="search.rolls != null && search.rolls.length > 0?'text-success':'text-default'">
+                                                                            Roll
+                                                                            <i @click="toggleFilterModal('rolls', issueInfo.data.rollList, $event)" class="las la-filter f-16"></i>
+                                                                        </b>
+                                                                    </th>
+                                                                    <th nowrap class="vertical-align" width="80">
+                                                                        Sup&nbsp;Roll
+                                                                    </th>
+                                                                    <th nowrap class="vertical-align" width="70">
+                                                                        <b :class="search.shrinkages != null && search.shrinkages.length > 0?'text-success':'text-default'">
+                                                                            Shrinkage
+                                                                            <i @click="toggleFilterModal('shrinkages', issueInfo.data.shrinkageList, $event)" class="las la-filter f-16"></i>
+                                                                        </b>
+                                                                    </th>
+                                                                    <th nowrap class="vertical-align" width="70">
+                                                                        <b :class="search.widths != null && search.widths.length > 0?'text-success':'text-default'">
+                                                                            Width
+                                                                            <i @click="toggleFilterModal('widths', issueInfo.data.widthList, $event)" class="las la-filter f-16"></i>
+                                                                        </b>
+                                                                    </th>
+                                                                    <th nowrap class="vertical-align" width="70">
+                                                                        <b :class="search.shades != null && search.shades.length > 0?'text-success':'text-default'">
+                                                                            Shade
+                                                                            <i @click="toggleFilterModal('shades', issueInfo.data.shadeList, $event)" class="las la-filter f-16"></i>
+                                                                        </b>
+                                                                    </th>
+                                                                    <th nowrap class="vertical-align" width="50">Yds</th>
+                                                                    <th nowrap class="vertical-align" width="50">Remaining</th>
+                                                                    
+                                                                    <th nowrap class="vertical-align" width="70">
+                                                                        <b :class="search.issue_status != null && search.issue_status.length > 0?'text-success':'text-default'">
+                                                                            Issue Status
+                                                                            <i @click="toggleFilterModal('issue_status', issueInfo.data.issueStatusList, $event)" class="las la-filter f-16"></i>
+                                                                        </b>
+                                                                    </th>
+                                                                    <th nowrap class="vertical-align" width="70">
+                                                                        <b :class="search.req_status != null && search.req_status.length > 0?'text-success':'text-default'">
+                                                                            Req. Status
+                                                                            <i @click="toggleFilterModal('req_status', issueInfo.data.reqStatusList, $event)" class="las la-filter f-16"></i>
+                                                                        </b>
+                                                                    </th>
+                                                                    <th nowrap class="vertical-align text-left" width="150">
+                                                                        <b :class="search.status != null && search.status.length > 0?'text-success':'text-default'">
+                                                                            Status
+                                                                            <i @click="toggleFilterModal('status', issueInfo.data.statusList, $event)" class="las la-filter f-16"></i>
+                                                                        </b>
+                                                                    </th>
+                                                                </tr>
+                                                                
+                                                            </thead>
+                                                            <tbody class="xyz-body">
+                                                                <template v-if="issueInfo.data.rolls && issueInfo.data.rolls.length > 0" v-for="(roll, r) in issueInfo.data.rolls">
+                                                                    <tr :class="roll.issue_status == 'Yes'?'table-success':roll.relaxation_status == 2?'table-warning':''">
+                                                                        <td class="text-center">
+                                                                            <input v-if="roll.issue_status != 'Yes'" type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.roll_no" @change="onChangeRoll($event, roll)" style="width:20px; height: 20px;">
+                                                                        </td>
+                                                                        <td class="text-center">{{ roll.roll_no }}</td>
+                                                                        <td class="text-center">{{ roll.sup_roll_no }}</td>
+                                                                        <td class="text-center">{{ roll.shrinkage_group }}</td>
+                                                                        <td class="text-center">{{ roll.width }}</td>
+                                                                        <td class="text-center">{{ roll.shade }}</td>
+                                                                        <td class="text-center">{{ roll.qty }}</td>
+                                                                        <td class="text-center">{{ roll.remaining_qty }}</td>
+                                                                        <td class="text-center">{{ roll.issue_status }}</td>
+                                                                        <td class="text-center">{{ roll.req_status }}</td>
+                                                                        <td nowrap class="text-left">
+                                                                            {{ roll.status }}
+                                                                        </td>
+                                                                    </tr>
+                                                                </template>
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                        </div> 
+                                    </div>
+                                </div>
+                            </div>
+                          </div>
+                        </div>
+                    </div>
+                </div>
+              </div>
+            </div>
+            <!-- Filter Modal -->
+            <div v-if="showFilterModal" class="filter-modal" :style="{ top: modalPosition.top + 'px', left: modalPosition.left + 'px' }">
+                <div v-if="filter_modal.loader">
+                    Loading ...
+                </div>
+                <div v-else class="filter-modal-content">
+                    <b class="text-center text-capitalize"> {{ filter_modal.column == 'widths'?'Actual Width':filter_modal.column }} </b>
+
+                    <!-- Search Bar -->
+                    <div class="search-container">
+                      <input
+                        type="text"
+                        v-model="filter_modal.search"
+                        placeholder="Search"
+                        class="search-input"
+                      />
+                    </div>
+
+                    <!-- Select All Option -->
+                    <div class="custom-control custom-checkbox filter-option select-all">
+                        <input type="checkbox" class="custom-control-input" id="filterCheckAll" v-model="filter_modal.select_all" @change="toggleSelectAll($event, 'all')">
+                        <label class="custom-control-label" for="filterCheckAll">Select All</label>
+                    </div>
+
+                    <!-- Filter Options -->
+                    <div class="filter-options" style="height: 170px; overflow: auto;">
+                        <div v-for="(option, index) in filteredOptions" :key="index" class="custom-control custom-checkbox filter-option">
+                            <input type="checkbox" class="custom-control-input" :id="'filterCheck'+index" v-model="option.checked" :value="option" @change="toggleSelectAll($event, 'single', option.item)">
+                            <label class="custom-control-label" :for="'filterCheck'+index">{{ option.item }}</label>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="filter-action-buttons">
+                      <button class="btn btn-sm btn-outline-success ok-btn" @click="applyFilter">&nbsp;<i class="fa fa-check" aria-hidden="true"></i> OK &nbsp;</button>
+                      <button class="btn btn-sm btn-outline-danger cancel-btn" @click="toggleFilterModal"><i class="fa fa-times" aria-hidden="true"></i> Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- /.page-content -->
+</template>
+
+<script>
+import moment from 'moment'
+import DataTable from '../../DataTable.vue';
+export default {
+    name: "StoreIssueOrdPendingList",
+    components: {
+        DataTable
+    },
+    data() {
+        return {
+            url: window.location.origin,
+            loading: true,
+            filter_modal:{
+                loader: false,
+                column: '',
+                search: '',
+                select_all: false,
+                items: [],
+                selected: [],
+            },
+            employees: [],
+            fields:{
+                issue_date: '',
+                employee_id:'',
+            },
+            modalPosition: { top: 0, left: 0 }, // Modal position
+            showFilterModal: false, // Show/Hide Filter Modal
+            options: {},
+            summary_expand: false,
+            isCheckAll: false,
+            slipdata: {},
+            itemLoading: false,
+            issueInfo:{
+                info: {},
+                data: null
+            },
+            search: {
+                rolls: null,
+                approved: null,
+                widths: null,
+                shades: null,
+                shrinkages: null,
+                issue_status: null,
+                req_status: null,
+                status: null,
+            },
+            dataUrl: "/store_inventory/store-issue-order-pending-list-data",
+            columns: [
+                {
+                    title: "SL",
+                    type: "sl",
+                    key: "sl",
+                    isVisible: true,
+                    orderable: true,
+                    textAlign: 'center'
+                },
+                {
+                    title: "Unit",
+                    type: "text",
+                    key: "unit_name",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'center',
+                },
+                {
+                    title: "Buyer",
+                    type: "text",
+                    key: "buyer_name",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    width: '50px'
+                },
+                {
+                    title: "Style",
+                    type: "text",
+                    key: "stl_no",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                },
+                {
+                    title: "Color",
+                    type: "text",
+                    key: "clr_name",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: false,
+                    textAlign: 'left',
+                },
+                {
+                    title: "Order",
+                    type: "text",
+                    key: "order_code",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                },
+                {
+                    title: "Group Qty",
+                    type: "text",
+                    key: "order_qty",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    width: '45px'
+                },
+                
+                // {
+                //     title: "Item",
+                //     type: "select",
+                //     options: [
+                //         { value: 1, label: 'Fabric' },
+                //         { value: 2, label: 'Acc' },
+                //     ],
+                //     // type: "text",
+                //     key: "item_category",
+                //     isVisible: true,
+                //     isFilter: true,
+                //     orderable: true,
+                //     textAlign: 'center',
+                //     width: '50px',
+                // },
+                {
+                    title: "Req. Date",
+                    type: "daterange",
+                    key: "reqs_requisition_date",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    render: this.renderReqData
+                },
+                {
+                    title: "Review By",
+                    type: "text",
+                    key: "approval_name",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    render: row => {
+                        if(row.status != '1'){
+                            return '<span class="badge badge-warning">Pending</span>';
+                        }else{
+                            return row.approval_name;
+                        }
+                    }
+                },
+                {
+                    title: "Category",
+                    type: "select",
+                    options: [
+                        { value: 4, label: 'FTL' },
+                        { value: 3, label: 'Size Side' },
+                        { value: 0, label: 'Bulk' },
+                    ],
+                    key: "requisition_category",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    render: this.renderCategory,
+                    width: '60px'
+                },
+                {
+                    title: "Req. Qty",
+                    type: "text",
+                    key: "requisition_qty",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'center',
+                    width: '50px'
+                },
+                {
+                    title: "Issue",
+                    type: "text",
+                    key: "issue_qty",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'center',
+                    width: '50px'
+                },
+                {
+                    title: "Status",
+                    type: "select",
+                    options: [
+                        { value: 2, label: 'Pending' },
+                        { value: 1, label: 'Partial' },
+                    ],
+                    key: "delivery_status",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    width: '80px',
+                    render: row => {
+                        if(row.delivery_status == 0){
+                            return '<span class="badge badge-warning">Pending</span>';
+                        }else{
+                            return '<span class="badge badge-primary">Partial</span>';
+                        }
+                    }
+                },
+                {
+                    title: "Action",
+                    type: "custom-click",
+                    key: "req_status",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: false,
+                    textAlign: 'center',
+                    render: this.renderStatus
+                },
+            ],
+            exports: {
+                csv: "",
+                excel: true,
+                pdf: "",
+                print: false,
+            },
+            headers: [
+                
+            ],
+            base_result:[],
+            roll_ids: []
+        };
+    },
+
+    mounted() {
+        //
+    },
+    watch: {
+        //
+    },
+    computed: {
+        filteredOptions() {
+          let options = [];
+          const searchQuery = this.filter_modal.search.toLowerCase();
+          return this.filter_modal.items.filter(option => option.item.toString().toLowerCase().includes(searchQuery));
+        },
+        total_selected_yds() {
+            return this.base_result.rolls.reduce((yds, val) => {
+                if (this.roll_ids.includes(val.roll_no)) {
+                    yds += parseFloat(val.remaining_qty);
+                }
+                return yds;
+            }, 0).toFixed(2);
+
+        },
+        total_filter_yds() {
+            if (typeof this.issueInfo.data.rolls !== 'undefined' && this.issueInfo.data.rolls.length > 0) {
+                return this.issueInfo.data.rolls.reduce((yds, val) => {
+                    yds += parseFloat(val.qty) || 0;
+                    return yds; // Always return yds
+                }, 0).toFixed(2);
+            } else {
+                return '0.00';
+            }
+        },
+        total_filter_count() {
+            return this.issueInfo.data?.rolls?.filter(val => val.issue_status === 'No').length || '0';
+        },
+    },
+    methods: {
+        renderStatus(row) {
+            if(row.status == '1'){
+                return (
+                    `<a data-toggle="tooltip" title="Issue for Action">
+                        <i class="las la-plus-square text-yellow f-25"></i>
+                    </a>`
+                );
+            }else{
+                return null;
+            }
+            
+        },
+        renderCategory(row) {
+            if (row.requisition_type == 4) {
+                return `<span class="badge badge-success">FTL</span>`;
+            }else if (row.requisition_type == 3) {
+                return `<span class="badge badge-warning">Size Side</span>`;
+            } else {
+                return `<span class="badge badge-primary">Bulk</span>`;
+            }
+        },
+
+        printReport(){
+            var base_url = window.location.origin;
+            var print = new SimplePrint({
+                styles: [
+                    base_url + "/assets/css/print/merch/reports.css",
+                ],
+            });
+            print.render(document.getElementById("printArea"));
+        },
+        renderReqData(row) {
+            if (!row.reqs_requisition_date || typeof row.reqs_requisition_date !== 'string') {
+                return ''; 
+            }
+            const dates = row.reqs_requisition_date.split(',');
+
+            // Initialize an array to store the grouped dates
+            let groupedDates = [];
+            let currentGroup = [];
+            let currentMonthYear = ''; // To store the current year-month (YYYY-MM)
+
+            // Loop through each date and group consecutive dates
+            for (let i = 0; i < dates.length; i++) {
+                const currentDate = dates[i];
+                const currentMonth = currentDate.slice(0, 7); // Extract YYYY-MM part
+                const currentDay = currentDate.slice(-2); // Extract day part (DD)
+
+                // If the currentMonth is the same as the last one, group the days
+                if (currentMonth === currentMonthYear) {
+                  currentGroup.push(currentDay); // Add day to the current group
+                } else {
+                  // If the month is different, push the previous group with its month and reset the group
+                  if (currentGroup.length > 0) {
+                    groupedDates.push(`${currentMonthYear}-${currentGroup.join(',')}`);
+                  }
+                  currentMonthYear = currentMonth; // Update currentMonthYear to the new month
+                  currentGroup = [currentDay]; // Start a new group with the current day
+                }
+
+                // If it's the last date, add the current group
+                if (i === dates.length - 1) {
+                  groupedDates.push(`${currentMonthYear}-${currentGroup.join(',')}`);
+                }
+            }
+
+            // Join the grouped dates with commas and return the final formatted string
+            return groupedDates.join(',');
+        },
+        async onClickRequisitionInfo(row){
+
+            this.issueInfo.info = row;
+            if(this.issueInfo.info.requisition_type != 2){
+                this.summary_expand = true;
+            }else{
+                this.summary_expand = false;
+            }
+            this.base_result = [];
+            this.itemLoading = true;
+            this.fields.issue_date = moment(new Date()).format('YYYY-MM-DD')
+            $("#right_modal_common").modal('show');
+            let data = {
+                ord_clr: row.ord_clr,
+                reqs_id: row.reqs_id,
+                // req_rolls: row.rolls_no,
+            };
+            await axios.post(this.url+'/store_inventory/raw-material/issue-pending-group-data',data)
+            .then(response => {
+                // console.log(response.data)
+                if(response.data.type === 'success'){
+                    this.issueInfo.data = response.data.values;
+                    this.base_result = JSON.parse(JSON.stringify(response.data.values));
+                    this.itemLoading = false;
+                }else{
+                    $.notify(response.data.message, response.data.type);
+                }
+            })
+            .finally(error => {
+                // 
+            })
+        },
+        async onChangeSearch(){
+            let flag = 0;
+            if(this.search.shrinkages != null){
+                flag = 1;
+            }else if(this.search.shades != null){
+                flag = 1;
+            }else if(this.search.widths != null){
+                flag = 1;
+            }else if(this.search.rolls != null){
+                flag = 1;
+            }else if(this.search.issue_status != null){
+                flag = 1;
+            }else if(this.search.req_status != null){
+                flag = 1;
+            }else if(this.search.status != null){
+                flag = 1;
+            }
+            if (flag === 1) {
+                $('.app-loader').show();
+                let data = {
+                    search: this.search,
+                    rolls: this.base_result.rolls,
+                    selected_rolls: this.roll_ids,
+                };
+                await axios.post(this.url+'/store_inventory/raw-material/issue-pending-group-filter', data)
+                .then(response => {
+                    // console.log(this.search)
+                    if(response.data.type === 'success'){
+                        this.issueInfo.data.rolls = response.data.values.rolls;
+                        this.checkStatus();                
+                        if(this.search.approved == null || this.search.approved.length == 0){
+                            this.issueInfo.data.approvalList = response.data.values.approvalList
+                        }
+                        if(this.search.rolls == null || this.search.rolls.length == 0){
+                            this.issueInfo.data.rollList = response.data.values.rollList
+                        }
+                        if(this.search.shrinkages == null || this.search.shrinkages.length == 0){
+                            this.issueInfo.data.shrinkageList = response.data.values.shrinkageList
+                        }
+                        if(this.search.shades == null || this.search.shades.length == 0){
+                            this.issueInfo.data.shadeList = response.data.values.shadeList
+                        }
+                        if(this.search.widths == null || this.search.widths.length == 0){
+                            this.issueInfo.data.widthList = response.data.values.widthList
+                        }
+                        if(this.search.issue_status == null || this.search.issue_status.length == 0){
+                            this.issueInfo.data.issueStatusList = response.data.values.issueStatusList
+                        }if(this.search.req_status == null || this.search.req_status.length == 0){
+                            this.issueInfo.data.reqStatusList = response.data.values.reqStatusList
+                        }if(this.search.status == null || this.search.status.length == 0){
+                            this.issueInfo.data.statusList = response.data.values.statusList
+                        }
+                    }else{
+                        $.notify(response.data.message, response.data.type);
+                    }
+                    $('.app-loader').hide();
+                })
+                .finally(error => {
+                    $('.app-loader').hide();
+                    // this.disableGetRollBtn = false;
+                })
+            }
+            
+        },
+        onSearch(search, loading){
+            if (search.length && search.length > 3) {
+                clearTimeout(this.delayTimeout);
+                this.delayTimeout = setTimeout(() => {
+                    loading(true);
+                    this.challan_list = [];
+                    axios.get('/hr/unit-associate-search', {
+                            params: {
+                              keyword: search,
+                              unit_id: this.issueInfo.info.unit_id
+                            }
+                        })
+                        .then(response => {
+                            this.employees = response.data
+                            // console.log(response.data)
+                        })
+                        .catch((error) => {
+                            console.log(error);
+                            this.errors = true;
+                        })
+                        .finally(() => {
+                            loading(false);
+                        });
+                }, 1000);
+            }
+        },
+        async formSubmit(){
+            let concent = confirm("Are you sure you want to issue the roll?");
+                if (concent) {
+                let count = 0;
+                let qty = 0;
+                let msg = '';
+                if(parseFloat(this.total_selected_yds) < 0.1){
+                    msg = 'Issue qty can not be null!';
+                    count++; 
+                }
+                if(this.fields.employee_id == null || this.fields.employee_id == ''){
+                    msg = 'Please select employee';
+                    count++; 
+                }
+                if(this.fields.issue_date == null || this.fields.issue_date == ''){
+                    msg = 'Please choose issue date';
+                    count++; 
+                }
+                
+                if(count === 0)
+                {
+                    $('.app-loader').show();
+                    
+                    let data = {
+                        issue_date: this.fields.issue_date,
+                        employee_id: this.fields.employee_id,
+                        selected_roll_ids: this.roll_ids,
+                        rolls: this.base_result.rolls,
+                        ord_clr: this.issueInfo.info.ord_clr,
+                        reqs_id: this.issueInfo.info.reqs_id,
+                        order_no: this.issueInfo.info.order_code,
+                        style_no: this.issueInfo.info.stl_full_name,
+                        total_req_qty: this.issueInfo.data.top_summary.requisition_qty,
+                        total_issue_qty: this.issueInfo.data.top_summary.total_issue,
+                    };
+                    await axios.post(this.url + "/store_inventory/store-issue-order-pending-issue", data)
+                    .then((response) => {
+                        $('.app-loader').hide();
+                        $.notify(response.data.message, response.data.type);
+                        if (response.data.type === "success") {
+                            window.location.href = response.data.url;
+                        }
+                    })
+                    .catch((error) => {
+                        $.notify("Something wrong, please try again!", "error");
+                    });
+                }else{
+                    $.notify(msg, "error");
+                }
+            }
+        },
+        onChangeRoll(event, roll){
+            if (event.target.checked) {
+                this.roll_ids.push(roll.roll_no);
+            }else{
+                const index = this.roll_ids.indexOf(roll.roll_no);
+                if (index !== -1) {
+                    this.roll_ids.splice(index, 1); // Remove unchecked item from this.rolls
+                }
+            }
+            this.checkStatus()
+        },
+        checkAll(event) {
+            if (event.target.checked) {
+                // User is checking all items
+                this.isCheckAll = true;
+                this.issueInfo.data.rolls.forEach((item) => {
+                    if (item.issue_status === 'No' && !item.checked) {
+                        item.checked = true;
+                        if (!this.roll_ids.includes(item.roll_no)) {
+                            this.roll_ids.push(item.roll_no);
+                        }
+                    }
+                });
+            } else {
+                // User is unchecking all items
+                this.isCheckAll = false;
+                this.issueInfo.data.rolls.forEach((item) => {
+                    if (item.checked) {
+                        item.checked = false;
+                        const index = this.roll_ids.indexOf(item.roll_no);
+                        if (index !== -1) {
+                            this.roll_ids.splice(index, 1); // Remove unchecked item from this.rolls
+                        }
+                    }
+                });
+            }
+        },
+        checkStatus(){
+            this.isCheckAll = this.issueInfo.data.rolls.every(item => item.checked);
+        },
+        toggleFilterModal(column = "", itemData = [], event = null) {
+            this.showFilterModal = !this.showFilterModal;
+
+            if (this.showFilterModal) {
+                // Prepare filter modal and set initial loader state
+                this.filter_modal = {
+                    ...this.filter_modal,
+                    loader: true,
+                    column: column,
+                };
+
+                // Default to empty array if the column is not found in search
+                const search_column = Array.isArray(this.search[column]) ? this.search[column] : [];
+
+                // Check if itemData is a valid array, map values accordingly
+                const itemList = Array.isArray(itemData) 
+                    ? itemData.map(val => ({
+                        item: val,
+                        checked: search_column.includes(val),
+                    }))
+                    : [];
+
+                // Set selected items and items list in the modal
+                this.filter_modal = {
+                    ...this.filter_modal,
+                    selected: search_column,
+                    items: itemList,
+                };
+
+                // Adjust modal position based on the filter icon's position if event is passed
+                if (event) {
+                    const rect = event.target.getBoundingClientRect();
+                    const modalOffsetX = 10; // Adjust horizontal position
+                    const modalOffsetY = 20; // Adjust vertical position
+                    const modalWidth = 250;
+                    // let left = rect.left + window.scrollX;
+                    // left = left - 170;
+                    let left = rect.left + window.scrollX;
+                    
+                    if ((rect.left + modalWidth + modalOffsetX) > window.innerWidth) {
+                        left = left - modalWidth - modalOffsetX - 30; // Align modal to the right edge
+                    }else{
+                        left = left - 170;
+                    }
+                    if (left < 0) {
+                        left = modalOffsetX; // Push modal away from the left edge
+                    }
+                    
+                    this.modalPosition = {
+                        top: rect.bottom + window.scrollY - 105,  // Accurate Y position
+                        // left: rect.left + modalOffsetX + window.scrollX - 180,  // Accurate X position
+                        left: left,  // Accurate X position
+                    };
+                }
+            } else {
+                // Reset modal state when closing
+                this.resetFilterModal();
+            }
+
+            // Ensure loader is turned off after the modal has loaded
+            this.filter_modal.loader = false;
+        },
+
+        toggleSelectAll(event, category, value = null) {
+            if(category == 'single'){
+                if (event.target.checked) {
+                    this.filter_modal.selected.push(value);
+                }else{
+                    const index = this.filter_modal.selected.indexOf(value);
+                    if (index !== -1) {
+                        this.filter_modal.selected.splice(index, 1); // Remove unchecked item from this.rolls
+                    }
+                }
+            }else{
+                if (event.target.checked) {
+                    // User is checking all items
+                    this.filter_modal.select_all = true;
+                    this.filteredOptions.forEach((item) => {
+                        if (!item.checked) {
+                            item.checked = true;
+                            if (!this.filter_modal.selected.includes(item.item)) {
+                                this.filter_modal.selected.push(item.item);
+                            }
+                        }
+                    });
+                } else {
+                    // User is unchecking all items
+                    this.filter_modal.select_all = false;
+                    this.filteredOptions.forEach((item) => {
+                        if (item.checked) {
+                            item.checked = false;
+                            const index = this.filter_modal.selected.indexOf(item.item);
+                            if (index !== -1) {
+                                this.filter_modal.selected.splice(index, 1); // Remove unchecked item from this.rolls
+                            }
+                        }
+                    });
+                }
+            }
+        },
+        applyFilter() {
+            let selectedItem = Array.isArray(this.filter_modal.selected) ? this.filter_modal.selected : [];
+            let column = this.filter_modal.column;
+            this.search[column] = selectedItem;
+            this.onChangeSearch();
+            this.showFilterModal = false;
+            this.resetFilterModal();
+        },
+        resetFilterModal(){
+            this.filter_modal = {
+                loader: false,
+                column: '',
+                search: '',
+                select_all: false,
+                items: [],
+                selected: [],
+            };
+        },
+    },
+};
+</script>
+
+<style>
+.approval-list .row.mt-2 {
+    margin-top: 0px !important;
+}
+.isseueslip {
+    size: 78mm;
+    width: 295px;
+}
+@media print {
+    .isseueslip {
+        size: 78mm;
+        width: 295px;
+        margin: 0;
+    }
+}
+.filter-option label{
+    margin-bottom: 0px;
+}
+.color-success{
+    background:#c7eed8;
+    color: #fff;
+    border-color: #98dfb6;
+}
+.color-warning{
+    background:#ffed4a;
+    color: #fff;
+    border-color: #ffed4a;
+}
+input[type="checkbox"] {
+    accent-color: #673ab7;
+    filter: sepia(100%) brightness(80%) hue-rotate(170deg) saturate(70%) contrast(300%);
+}
+
+</style>

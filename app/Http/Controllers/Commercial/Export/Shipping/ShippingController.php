@@ -502,7 +502,8 @@ class ShippingController extends Controller
             ],[
                 'key' => 'BL Date',
                 'value' => date('d-M-y',strtotime($data->bl_date))??''
-            ]
+            ],
+            ['key'=> 'EXCHANGE RATE','value'=> 'BDT '.$exchangeRate],
         ];
 
         if($accountInfo['des'] == 'GITE to COGS'){

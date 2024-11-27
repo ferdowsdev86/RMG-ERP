@@ -8,7 +8,6 @@
         <cwip-grn-list />
     </div>
 </div>
-
 @endsection
 
 @section('page-script')

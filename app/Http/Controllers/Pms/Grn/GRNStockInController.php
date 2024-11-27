@@ -269,6 +269,7 @@ class GRNStockInController extends Controller
     }
 
     public function post_grn_expense_process(Request $e){
+        //dd($e->all());
         //hit on grn expense ledger as per meeting with finance as on September 30, 2024
         $dr_coa_id = $e->dr_coa_id;
         $data['status'] = 'error';
@@ -370,7 +371,7 @@ class GRNStockInController extends Controller
                 'grn_ref'           => $ftc->grn_reference_no,
                 'grn_id'            => $ftc->id,
                 'gross_price'       => $ftc->gross_price,
-                'unit_id'           => $ftc->relPurchaseOrder->Unit->hr_unit_name,
+                'unit_id'           => $ftc->relPurchaseOrder->Unit->hr_unit_id,
                 'unit_name'         => $ftc->relPurchaseOrder->Unit->hr_unit_short_name,
                 'grn_date'          => $ftc->grn_date,
                 'po_id'             => $ftc->relPurchaseOrder->id,

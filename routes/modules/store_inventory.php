@@ -273,6 +273,9 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         // issue
         Route::get('/issue-pending/{id}', 'RequisitionController@issuePending');
         Route::post('/issue-store', 'StoreIssueController@issueRawMaterial');
+        // issue pending group data
+        Route::post('/issue-pending-group-data', 'RequisitionController@issuePendingGrp');
+        Route::post('/issue-pending-group-filter', 'RequisitionController@issuePendingFilter');
     });
 
     Route::group(['prefix' => 'requisition'], function () {
@@ -426,10 +429,15 @@ Route::group(['prefix' => 'store_inventory','namespace' => 'StoreInventory'], fu
     Route::get('store-issue-pending', function (){
         return view('store_inventory.index');
     });
+    Route::get('store-issue-pending-requisition', function (){
+        return view('store_inventory.index');
+    });
     Route::get('store-issue-pending/{id}', 'StoreIssueController@pendingView');
     Route::get('store-issue-get-roll', 'StoreIssueController@getRoll');
     Route::get('store-issue-pending-list', 'StoreIssueController@issuePendingList');
     Route::get('store-issue-pending-list-data', 'StoreIssueController@issuePendingListdata');
+    Route::get('store-issue-order-pending-list-data', 'StoreIssueController@issueOrdPendingListdata');
+    Route::post('store-issue-order-pending-issue', 'StoreIssueController@issueOrdPendingSave');
     Route::resource('store-issue', 'StoreIssueController');
     Route::get('store-issue-attributes', 'StoreIssueController@issueAttributes');
     Route::get('stock-order-wise-items', 'StoreIssueController@ordItems');

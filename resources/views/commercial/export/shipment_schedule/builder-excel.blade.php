@@ -7,7 +7,7 @@
                     <table style="width:100%;border:1px solid #ccc;margin-bottom:0;font-size:14px;text-align:left" border="1">
 
                         <tr>
-                            <td colspan="37" style="margin:4px 10px; font-weight: bold; text-align: center; "><h4 style="text-transform: capitalize;font-weight:bold;">Shipment Schedule</h4> </td>
+                            <td colspan="39" style="margin:4px 10px; font-weight: bold; text-align: center; "><h4 style="text-transform: capitalize;font-weight:bold;">Shipment Schedule</h4> </td>
                         </tr>
                         <tr>
                             <td style="text-align: left;" colspan="8">
@@ -15,7 +15,7 @@
                             </td>
                             <td style="text-align: center;" colspan="7"><b>Total PO Qty: {{ $data['total_po_qty'] }}</b></td>
                             <td style="text-align: center;" colspan="6"><b>Total CM: {{ $data['total_cm'] > 0 ? number_format($data['total_cm'],4,'.','') : '0' }}</b></td>
-                            <td style="text-align: center;" colspan="7"><b>Total Wash: {{ $data['total_wash'] > 0 ? number_format($data['total_wash'],4,'.','') : '0' }}</b></td>
+                            <td style="text-align: center;" colspan="9"><b>Total Wash: {{ $data['total_wash'] > 0 ? number_format($data['total_wash'],4,'.','') : '0' }}</b></td>
                             <td style="text-align: right;" colspan="9"><b>Total Fob: {{ $data['total_fob'] > 0 ? number_format($data['total_fob'],4,'.','') : '0' }}</b></td>
                         </tr>
 
@@ -55,6 +55,8 @@
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Unit&nbsp;Price</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Remarks</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold; background-color:yellow;">D8 With Pack and Hold</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold; background-color:yellow;">Shipment Priority</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Seller</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Pre Recycled</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Storage Location</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">final inspection date</th>
@@ -112,6 +114,12 @@
                             @else
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->priority_flag == '1'?'Yes':'No' }}</td>
                             @endif
+                            @if($item->ship_priority_flag == '1')
+                            <td style="border:1px solid #ccc !important;text-align:center;background-color: green;">{{ $item->ship_priority_flag == '1'?'HOT':'Regular' }}</td>
+                            @else
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->ship_priority_flag == '1'?'HOT':'Regular' }}</td>
+                            @endif
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->seller }}</td>
                             @if($item->re_cycle_flag == '1')
                             <td style="border:1px solid #ccc !important;text-align:center;background-color: green;">{{ $item->re_cycle_flag == '1'?'Pre Recycled':'No' }}</td>
                             @else

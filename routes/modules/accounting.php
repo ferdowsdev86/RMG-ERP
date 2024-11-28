@@ -267,6 +267,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
 
     Route::get('service-bill-adjustment', 'Myaccounting\ServiceBillingAdjustmentController@index');
     Route::get('bill-finance-list', 'Myaccounting\ServiceBillingAdjustmentController@dataTable');
+    Route::get('bill-finance/get-bill-info', 'Myaccounting\ServiceBillingAdjustmentController@getBillInfo');
     Route::patch('bill-finance/statusChange/{id}', 'Myaccounting\ServiceBillingAdjustmentController@billRecieve');
     Route::get('employee-iou-list/{id}', 'Myaccounting\ServiceBillingAdjustmentController@employee_iou_list');
     Route::get('bill-finance-journals/{id}', 'Myaccounting\ServiceBillingAdjustmentController@bill_journals');

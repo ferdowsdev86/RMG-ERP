@@ -176,7 +176,7 @@ tr td{
                                                         <option value="">Select</option>
                                                     @foreach($utilities as $electric_meter)
                                                         @if($electric_meter->utility_type == 'electric')
-                                                        <option value="{{ $electric_meters->id }}">{{ $electric_meter->name }} [{{ $electric_meter->meter_no }}]</option>
+                                                        <option value="{{ $electric_meter->id }}">{{ $electric_meter->name }} [{{ $electric_meter->meter_no }}]</option>
                                                         @endif
                                                     @endforeach
                                                     </select>

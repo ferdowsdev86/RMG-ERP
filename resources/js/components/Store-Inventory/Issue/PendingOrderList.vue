@@ -982,16 +982,16 @@ export default {
                 items: [],
                 selected: [],
             };
-            this.search = {
-                rolls: null,
-                approved: null,
-                widths: null,
-                shades: null,
-                shrinkages: null,
-                issue_status: null,
-                req_status: null,
-                status: null,
-            };
+            // this.search = {
+            //     rolls: null,
+            //     approved: null,
+            //     widths: null,
+            //     shades: null,
+            //     shrinkages: null,
+            //     issue_status: null,
+            //     req_status: null,
+            //     status: null,
+            // };
         },
     },
 };

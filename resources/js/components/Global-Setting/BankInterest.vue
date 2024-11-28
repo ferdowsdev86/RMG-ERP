@@ -166,7 +166,7 @@
                                         <div class="col-md-4">
                                             <div class="form-group has-required has-float-label">
                                                 <input type="number" min="0" id="so_for" class="form-control text-right" v-model="fields.so_for" autocomplete="off" />
-                                                <label for="so_for">SO For</label>
+                                                <label for="so_for">SOFR</label>
                                             </div>
                                         </div>
                                         <div class="col-md-4">
@@ -247,7 +247,7 @@ export default {
                         textAlign:'center'
                     },
                     {
-                        title: "SO For",
+                        title: "SOFR",
                         type: "text",
                         key: "so_for",
                         isVisible: true,

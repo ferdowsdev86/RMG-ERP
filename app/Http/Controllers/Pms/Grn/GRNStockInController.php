@@ -313,6 +313,16 @@ class GRNStockInController extends Controller
     }
 
     public function grn_expense_process(){
+        // $qry = DB::table('pms.entry_items as ei')
+        // ->join('pms.goods_received_items_stock_in as gris', 'gris.id', 'ei.source')
+        // ->select('')
+        // ->where('narration', 'GRN Expense')
+        // ->whereDate('created_at', '>', '2024-10-31')->get();
+        // return $qry;
+
+        // $qry = DB::table('pms.goods_received_items_stock_in as gris')
+        // ->join('pms.entry_items');
+
         $date = date('Y-m-d', (strtotime('-1 day', strtotime(date('Y-m-d')))));
         //$fdt = request()->has('fdt') && request()->fdt != '' ? request()->fdt : $date;
         $fdt = isset($_GET['fdt']) ? $_GET['fdt'] : $date;

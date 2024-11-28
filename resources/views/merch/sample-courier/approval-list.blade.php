@@ -130,11 +130,6 @@ input::placeholder {
                                 $sl = 1; 
                                 @endphp
                                 @foreach($qry as $k => $ftc)
-                                    @php    
-                                        $notifiEx = explode(',', $ftc->notified_id);
-                                    @endphp
-                                    @if(in_array($userId, $notifiEx))
-                                    @if($ftc->status == 1 && $ftc->mca_status == 0)
                                     <tr>
                                         <td class="text-center">{{ $sl++ }}</td>
                                         <td>{{ $ftc->shipper }}</td>
@@ -145,16 +140,16 @@ input::placeholder {
                                         <td>{{ $ftc->courier }}</td>
                                         <td class="text-center">{{ date('d-m-Y h:i A', strtotime($ftc->created_at)) }}</td>
                                         <td class="text-center">
+                                            @if($ftc->status == 1 && $ftc->mca_status == 0)
                                             <a href="javascript:" class="btn btn-info btn-sm sacr-modal-view border-0" rid="{{ $ftc->mca_id }}">
                                                 <i class="fa fa-send"></i>
                                             </a>
+                                            @endif
                                             <a href="javascript:" rid="{{ $ftc->id }}" class="btn btn-success btn-sm border-0 courier-document-view">
                                                 <i class="fa fa-eye"></i>
                                             </a>
                                         </td>
                                     </tr>
-                                    @endif
-                                    @endif
                                 @endforeach
                                 @else 
                                     <tr class="text-center text-danger">
@@ -238,6 +233,7 @@ input::placeholder {
                 </div>
             </div>
             <div class="modal-footer border-0 justify-content-center">
+                <div class="form-error w-100"></div>
                 <button class="btn btn-success submit-btn px-5">Confirm</button>
             </div>
         </form>
@@ -312,16 +308,17 @@ $("form").on("submit", function(e){
         success: function (rsp) {
             console.log(rsp);
             if(rsp.error == false){
-                $(".form-error").html("<div class='alert alert-success align-items-center'><i class='fa fa-check'></i> "+ rsp.msg +"</div>");
+                $(".form-error").html("<div class='bg-success p-2 align-items-center'><i class='fa fa-check'></i> "+ rsp.msg +"</div>");
                 ts.find(".submit-btn").prop("disabled", true).html("<i class='fa fa-check'></i>");
                 setTimeout(function(){
+                    ts.find(".submit-btn").prop("disabled", false).html(btn_txt);
                     if(rsp.back){
                         window.location = rsp.back;
                     }
                 }, 2500);
             } else {
                 //topNotification('danger', 'warning', rsp.msg);
-                $(".form-error").html("<div class='alert alert-danger align-items-center'><i class='fa fa-warning'></i> "+ rsp.msg +"</div>");
+                $(".form-error").html("<div class='bg-danger p-2 align-items-center'><i class='fa fa-warning'></i> "+ rsp.msg +"</div>");
                 ts.find(".submit-btn").prop("disabled", false).html(btn_txt);
             }
         },
@@ -341,7 +338,7 @@ $("form").on("submit", function(e){
             }
             msg = errCont ? errCont : msg;
             //topNotification('danger', 'warning', msg);
-            $(".form-error").html("<div class='alert alert-danger align-items-center'><i class='fa fa-warning'></i> "+ msg +"</div>");
+            $(".form-error").html("<div class='bg-danger p-2 align-items-center'><i class='fa fa-warning'></i> "+ msg +"</div>");
             ts.find(".submit-btn").prop("disabled", false).html(btn_txt);
         }
     });

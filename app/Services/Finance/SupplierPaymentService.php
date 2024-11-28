@@ -49,6 +49,7 @@ class SupplierPaymentService
 
     public function billingList($request)
     {
+        dd($request->invoice_no);
         if ($request->bill_type == 'PO Advance') {
             $bill_type = 'po-advance';
         }elseif ($request->bill_type == 'PO Bill') {

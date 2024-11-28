@@ -27,6 +27,11 @@
 
               @can('requisition-create')
               <li class="top-nav-btn">
+                @php
+                    $base_url = 'https://erpreport.fcltdbd.com';
+                @endphp
+                <!-- <a href="{{ $base_url }}/pms/requisition/create/?referrer=ERP&associateID={{ auth()->user()->associate_id }}&name={{ auth()->user()->name }}&photo={{ url('/') }}{{ auth()->user()->employee->as_pic??'' }}" class="btn btn-sm btn-primary text-white" data-toggle="tooltip" title="Add New Requisition" id="addProductBtn"> <i class="las la-plus"></i>Add</a> -->
+
                 <a href="{{route('pms.requisition.requisition.create')}}" class="btn btn-sm btn-primary text-white" data-toggle="tooltip" title="Add New Requisition" id="addProductBtn"> <i class="las la-plus"></i>Add</a>
             </li>
             @endcan

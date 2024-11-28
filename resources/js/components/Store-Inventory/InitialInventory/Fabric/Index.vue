@@ -155,6 +155,7 @@
                                                                         <th>Style</th>
                                                                         <th>Order</th>
                                                                         <th>Color</th>
+                                                                        <th>Article</th>
                                                                         <th>Gmt Qty</th>
                                                                         <th>Cons.</th>
                                                                         <th>PI Qty (Yds)</th>
@@ -168,6 +169,7 @@
                                                                             <td>{{ pi.stl_no }}</td>
                                                                             <td>{{ pi.order_code }}</td>
                                                                             <td>{{ pi.clr_combine_name }}</td>
+                                                                            <td>{{ pi.art_name }}</td>
                                                                             <td>{{ pi.garment_qty }}</td>
                                                                             <td>{{ pi.consumption }}</td>
                                                                             <td>{{ pi.pi_qty }}</td>

@@ -89,8 +89,9 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td style="border: solid; text-align: center;"><b>8</b></td>
             <td style="border: solid; text-align: center;"><b>9</b></td>
             <td style="border: solid; text-align: center;"><b>10</b></td>
+            <td style="border: solid; text-align: center;"><b>11</b></td>
             @php
-            $serial =10;
+            $serial =11;
             @endphp
             @foreach (range(1, $no_of_wash) as $i )
             <td style="border: solid; text-align: center;"><b>{{ ++$serial }}</b></td>
@@ -137,7 +138,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
         <tr>
             <td style="border: solid;"><b>Challan No</b></td>
             <td style="border: solid;"><b>Style</b></td>
-            {{-- <td style="border: solid;"><b>Order</b></td> --}}
+            <td style="border: solid;"><b>Order</b></td>
             <td style="border: solid;"><b>Invoice Roll</b></td>
             <td style="border: solid;"><b>Factory Roll No.</b></td>
             <td style="border: solid;"><b>Color</b></td>
@@ -174,7 +175,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
         <tr>
             <td style="border: solid;"><b>{{ $row->challan_no }}</b></td>
             <td style="border: solid;"><b>{{ $row->stl_no }}</b></td>
-            {{-- <td style="border: solid;"><b>{{ $row->order_code }}</b></td> --}}
+            <td style="border: solid;"><b>{{ $row->order_code }}</b></td>
             <td style="border: solid;"><b>{{ $row->sup_roll_no }}</b></td>
             <td style="border: solid;"><b>{{ $row->roll_no }}</b></td>
             <td style="border: solid;"><b>{{ $row->art_name }}</b><br /><b>{{ $row->aw_clr_name }} {{ $row->aw_clr_addt_name }}</b></td>

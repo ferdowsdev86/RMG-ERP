@@ -516,6 +516,7 @@ class BankAcceptanceEntryController extends Controller
                     if($journal['success'] == true)
                     {
                         if(!in_array($cm_bank_acpt->lc_type_id,[2,3,6]))
+                        {
                             $supplier_ledger = (object)[
                                 'supplier_id' => $cm_bank_acpt->sup_id,
                                 'date' => $request->date,

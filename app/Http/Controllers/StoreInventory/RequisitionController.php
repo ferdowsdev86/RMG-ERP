@@ -1560,10 +1560,10 @@ class RequisitionController extends Controller
                     DB::raw('GROUP_CONCAT(srd.id) as req_details_ids_array')
                 )
                 ->leftJoin('mbm_store_inventory.st_requisition_details as srd', 'sr.id', '=', 'srd.requisition_id')
-                ->where('sr.requisition_type', $ordClrExp[5]);
+                ->where('sr.requisition_type', $ordClrExp[5])
+                ->where('sr.delivery_status', '!=', 1);
             if($ordClrExp[5] != 2){
                 $reqQuery->leftJoin('mbm_store_inventory.st_issue_details as sid', 'srd.id', '=', 'sid.requisition_details_id')
-                    ->where('sr.delivery_status', '!=', 1)
                     ->whereIn('srd.requisition_id', $reqExp)
                     // ->whereColumn('srd.qty', '>', 'srd.total_issue_qty')
                     ->addSelect(DB::raw('ROUND(SUM(COALESCE(sid.qty + sid.stock, 0))) as issued_qty'));

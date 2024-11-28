@@ -45,12 +45,6 @@ class EntryController extends Controller
         $this->financeService = $financeService;
     }
 
-    public function utility_accounts(){
-        // $data['electricity_bills'] = [
-        //     ''
-        // ];
-    }
-
     public function headerColumns($value='')
     {
         return array(

@@ -185,6 +185,8 @@
                                                                     <th nowrap class="vertical-align" width="80">
                                                                         Sup&nbsp;Roll
                                                                     </th>
+                                                                    <th nowrap class="vertical-align" width="50">Remaining</th>
+                                                                    <th nowrap class="vertical-align" width="50">Yds</th>
                                                                     <th nowrap class="vertical-align" width="70">
                                                                         <b :class="search.shrinkages != null && search.shrinkages.length > 0?'text-success':'text-default'">
                                                                             Shrinkage
@@ -203,8 +205,6 @@
                                                                             <i @click="toggleFilterModal('shades', issueInfo.data.shadeList, $event)" class="las la-filter f-16"></i>
                                                                         </b>
                                                                     </th>
-                                                                    <th nowrap class="vertical-align" width="50">Yds</th>
-                                                                    <th nowrap class="vertical-align" width="50">Remaining</th>
                                                                     
                                                                     <th nowrap class="vertical-align" width="70">
                                                                         <b :class="search.issue_status != null && search.issue_status.length > 0?'text-success':'text-default'">
@@ -235,11 +235,12 @@
                                                                         </td>
                                                                         <td class="text-center">{{ roll.roll_no }}</td>
                                                                         <td class="text-center">{{ roll.sup_roll_no }}</td>
+                                                                        <td class="text-center">{{ roll.remaining_qty }}</td>
+                                                                        <td class="text-center">{{ roll.qty }}</td>
                                                                         <td class="text-center">{{ roll.shrinkage_group }}</td>
                                                                         <td class="text-center">{{ roll.width }}</td>
                                                                         <td class="text-center">{{ roll.shade }}</td>
-                                                                        <td class="text-center">{{ roll.qty }}</td>
-                                                                        <td class="text-center">{{ roll.remaining_qty }}</td>
+                                                                        
                                                                         <td class="text-center">{{ roll.issue_status }}</td>
                                                                         <td class="text-center">{{ roll.req_status }}</td>
                                                                         <td nowrap class="text-left">
@@ -650,7 +651,7 @@ export default {
             return groupedDates.join(',');
         },
         async onClickRequisitionInfo(row){
-
+            this.resetFilterModal();
             this.issueInfo.info = row;
             if(this.issueInfo.info.requisition_type != 2){
                 this.summary_expand = true;
@@ -658,7 +659,9 @@ export default {
                 this.summary_expand = false;
             }
             this.base_result = [];
+            this.roll_ids = [];
             this.itemLoading = true;
+            this.isCheckAll = false;
             this.fields.issue_date = moment(new Date()).format('YYYY-MM-DD')
             $("#right_modal_common").modal('show');
             let data = {
@@ -978,6 +981,16 @@ export default {
                 select_all: false,
                 items: [],
                 selected: [],
+            };
+            this.search = {
+                rolls: null,
+                approved: null,
+                widths: null,
+                shades: null,
+                shrinkages: null,
+                issue_status: null,
+                req_status: null,
+                status: null,
             };
         },
     },

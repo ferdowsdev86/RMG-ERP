@@ -400,6 +400,7 @@ class BankAcceptanceEntryController extends Controller
                     $totalSum += $provision_interest_amount;
 
                 }
+                $supplier_paid_amount = 0;
                 if(in_array($cm_bank_acpt->lc_type_id,[2,3,6]))
                 {
                     if($upas_coa_account && $supplier_payment_loan_amount > 0)
@@ -414,6 +415,7 @@ class BankAcceptanceEntryController extends Controller
                             'source' =>$cm_bank_acpt->id
                         ]);
                         $totalSum += $supplier_payment_loan_amount;
+                        $supplier_paid_amount = $supplier_payment_loan_amount;
                     }else{
                         array_push($item_data, [
                             'cost_centre_id' => $cost_center ? $cost_center->id : null,
@@ -425,6 +427,7 @@ class BankAcceptanceEntryController extends Controller
                             'source' =>$cm_bank_acpt->id
                         ]);
                         $totalSum += $acceptance_value;
+                        $supplier_paid_amount = $acceptance_value;
                     }
                 }else{
                     $supplier_payable_amount = collect($journal_entries)->where('subject_type','git_bank_acceptane_imp')->sum('credit');
@@ -438,6 +441,7 @@ class BankAcceptanceEntryController extends Controller
                         'source' => $cm_bank_acpt->id
                     ]);
                     $totalSum += $supplier_payable_amount;
+                    $supplier_paid_amount = $supplier_payable_amount;
                 }
 
 
@@ -511,6 +515,23 @@ class BankAcceptanceEntryController extends Controller
                     $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($request->date)), 1, '', (in_array($cm_bank_acpt->lc_type_id,[2,3]) ? 'LC Loan Settlement' : 'LC Supplier Payment'), $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);//LS = Loan Settlement
                     if($journal['success'] == true)
                     {
+                        if(!in_array($cm_bank_acpt->lc_type_id,[2,3,6]))
+                            $supplier_ledger = (object)[
+                                'supplier_id' => $cm_bank_acpt->sup_id,
+                                'date' => $request->date,
+                                'debit' => $supplier_paid_amount,
+                                'credit' => 0,
+                                'payment_type' => 'bank-transfer',
+                                'payment_details' => 'Supplier Payment',
+                                'notes' =>  'Supplier Payment ::'.$cm_bank_acpt->lc_number.' B/L NO :: '. $import_master,
+                                'bank_account_id' => $bank_coa_account,
+                                'supplier_payment_id' => 0,
+                                'exchange_rate_id' =>  $exchange_rate->id,
+                                'supplier_type' => 1,
+                                'entry_id' => $journal['entry']->id
+                            ];
+                            $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger,1);
+                        }
                         DB::commit();
                         $data['type']    = 'success';
                         $data['message'] = 'Sucessfully payment bill stored.';

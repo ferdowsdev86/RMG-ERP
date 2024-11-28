@@ -187,6 +187,7 @@
                                                                     </th>
                                                                     <th nowrap class="vertical-align" width="50">Remaining</th>
                                                                     <th nowrap class="vertical-align" width="50">Yds</th>
+                                                                    <th nowrap class="vertical-align" width="50">Mtr</th>
                                                                     <th nowrap class="vertical-align" width="70">
                                                                         <b :class="search.shrinkages != null && search.shrinkages.length > 0?'text-success':'text-default'">
                                                                             Shrinkage
@@ -237,6 +238,7 @@
                                                                         <td class="text-center">{{ roll.sup_roll_no }}</td>
                                                                         <td class="text-center">{{ roll.remaining_qty }}</td>
                                                                         <td class="text-center">{{ roll.qty }}</td>
+                                                                        <td class="text-center">{{ roll.inv_mtr }}</td>
                                                                         <td class="text-center">{{ roll.shrinkage_group }}</td>
                                                                         <td class="text-center">{{ roll.width }}</td>
                                                                         <td class="text-center">{{ roll.shade }}</td>

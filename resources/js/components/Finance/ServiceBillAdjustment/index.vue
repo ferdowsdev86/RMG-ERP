@@ -59,7 +59,7 @@
                         </div>
                         <div class="col-md-3 pb-0">
                             <div class="form-group has-required has-float-label">
-                                <label>Amount</label>
+                                <label for="min_amount">Amount</label>
                                 <div class="custom-input-div">
                                     <div style="position: relative;margin-right: 5px;">
                                         <input class="form-control text-right" id="min_amount" type="text" min="1"
@@ -78,7 +78,7 @@
                         </div>
                         <div class="col-md-3 pb-0">
                             <div class="form-group has-required has-float-label">
-                                <label>Date</label>
+                                <label for="from_date">Date</label>
                                 <div class="custom-input-div">
                                     <input class="form-control float-right" id="from_date" type="date" placeholder="Last Shipment Date From..." v-model.lazy="options.filter.from_date" style="height: 28px !important;margin-right: 5px;margin-top: 5px;" />
                                     <input class="form-control float-right" id="to_date" type="date" placeholder="Last Shipment Date To..." v-model.lazy="options.filter.to_date" style="height: 28px !important;margin-top: 5px;"  />
@@ -328,9 +328,9 @@
 
                                     </template>
                                     <template v-if="attributes.finance_user">
-                                        <div class="col-lg-12 pt-2 pb-0">
-                                            <label class="font-weight-bold"><input type="checkbox" name="vat_amount_check" @change="calculateTotalBill" v-model="vat_apply_checked"> VAT</label>
-                                            <label class="font-weight-bold"><input type="checkbox" name="tax_amount_check" @change="calculateTotalBill" v-model="tax_apply_checked"> TAX</label>
+                                        <div class="col-lg-12 pt-2 pb-0" v-if="fieldsConfirm.bill_receive_type != '22'">
+                                            <label class="font-weight-bold" for="vat_amount_check"><input type="checkbox" name="vat_amount_check" id="vat_amount_check" @change="calculateTotalBill" v-model="vat_apply_checked"> VAT</label>
+                                            <label class="font-weight-bold" for="tax_amount_check"><input type="checkbox" name="tax_amount_check" id="tax_amount_check" @change="calculateTotalBill" v-model="tax_apply_checked"> TAX</label>
                                         </div>
                                         <div class="col-12">
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
@@ -387,7 +387,7 @@
                                         <template v-if="fieldsConfirm.payment_method === 3">
                                             <div class="col-12 pb-0">
                                                 <div class="form-group has-float-label has-required">
-                                                <label>IOU Adjustment Type</label>
+                                                <label for="iou_manual">IOU Adjustment Type</label>
                                                 <div style="padding: 5px 10px;border: 1px solid #ced4da;border-radius: 5px;display: flex;">
                                                     <input type="radio" name="iou_manual_auto" id="iou_manual" @change="getIOUList" v-model="fieldsConfirm.iou_adjust" value="2" :checked="parseInt(fieldsConfirm.iou_adjust) === 2">&nbsp;Manually
                                                     <input type="radio" name="iou_manual_auto" class="ml-3" id="iou_auto" @change="getIOUList" v-model="fieldsConfirm.iou_adjust" value="1" :checked="parseInt(fieldsConfirm.iou_adjust) === 1">&nbsp;Automatically
@@ -539,6 +539,63 @@
                                             </fieldset>
                                         </div>
                                     </template>
+
+                                    <template v-if="attributes.finance_user && cnf_charges != null && cnf_charges > 0">
+                                        <hr>
+                                        <div style="width: 113px; margin: 10px auto 0px;">
+                                            <!-- <legend>C&F Charges:</legend> -->
+                                            <h4 style="font-weight: 700;" class="text-center">C&F Charges</h4>
+                                        </div>
+
+                                        <div class="col-12">
+                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                <v-select  v-model="fieldsConfirm.cnf_payment_method"
+                                                            :options="payments_types" label="key" id="cnf_payment_method" :reduce="(pm) => pm.value"
+                                                            placeholder="Select Please..." disabled/>
+                                                <label :for="'cnf_payment_method'">Payment Method</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-12">
+                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                <v-select @input="calculateTotalBill" v-model="fieldsConfirm.cnf_bank_id"
+                                                            :options="attributes.banks.filter(item => parseInt(item.unit_id) === parseInt(fieldsConfirm.unit_id))" label="bank" id="cnf_bank_id" :reduce="(bank) => bank.id"
+                                                            placeholder="Select Please..."/>
+                                                <label for="cnf_bank_id">Bank</label>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-12 pb-0">
+                                            <table class="table table-bordered table-sm mb-0">
+                                                <tbody>
+                                                    <tr>
+                                                        <td class="text-right" style="width:50%;"><b>Charge Amount</b></td>
+                                                        <td class="text-right" style="width:50%;">
+                                                            <div style="display: flex;align-items: center;">
+                                                                <b class="mr-3">{{ fieldsConfirm.currency.currency_name }}</b>
+                                                                <input type="number" class="form-control text-right" v-model="fieldsConfirm.cnf_charges" min="0" disabled>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                    <!-- <tr v-if="parseFloat(fieldsConfirm.total_iou_amount) > 0">
+                                                        <td class="text-right"><b>Adjustment Amount</b></td>
+                                                        <td class="text-right"><b>{{ fieldsConfirm.currency.currency_name }} {{ new Intl.NumberFormat('en-IN').format(parseFloat(fieldsConfirm.amount) > parseFloat(fieldsConfirm.total_iou_amount) ? parseFloat(fieldsConfirm.total_iou_amount) : parseFloat(fieldsConfirm.amount)) }}</b></td>
+                                                    </tr> -->
+
+                                                    <tr>
+                                                        <td class="text-right font-weight-bold">Paid Against Bill</td>
+                                                        <td>
+                                                            <div style="display: flex;align-items: center;">
+                                                                <b class="mr-3">{{ fieldsConfirm.currency.currency_name }}</b>
+                                                                <input type="number" class="form-control text-right" placeholder="Paid" v-model="fieldsConfirm.cnf_amount_paid" disabled>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+
+                                    </template>
+
                                     <div class="col-12 mt-2">
                                         <div class="form-group has-float-label mb-0">
                                             <textarea class="form-control" rows="2" v-model="fieldsConfirm.comment" id="comment"></textarea>
@@ -919,7 +976,11 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     receive_amount: 0,
                     iou_balance_narration: "",
                     iou_balance: 0,
-                    cheque_type:''
+                    cheque_type:'',
+                    cnf_payment_method: 2,
+                    cnf_bank_id: null,
+                    cnf_charges: null,
+                    cnf_amount_paid: null,
                 },
                 search_params: {
                     unit: [],
@@ -1059,6 +1120,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                         amount:'',
                     },
                 },
+                cnf_charges: null,
             };
         },
         props: ["attributes"],
@@ -1077,53 +1139,53 @@ import Journal from "./../../Bill-Booking/Journal.vue";
             this.fieldsConfirm.tax_amount = 0;
             this.vat_apply_checked = false;
             this.tax_apply_checked = false;
-            console.log(window.location.origin);
+            // console.log(window.location.origin);
         },
         mounted() {
             this.getListData();
         },
         watch: {
             "options.request.per_page": function () {
-                console.log('per_page');
+                // console.log('per_page');
                 this.getListData();
             },
             "options.request.search": function () {
-                console.log('search');
+                // console.log('search');
                 clearTimeout(this.delayTimeout);
                     this.delayTimeout = setTimeout(() => {
                         this.getListData();
                     }, 700);
             },
             "options.filter.bill_type_id": function () {
-                console.log('bill_type_id');
+                // console.log('bill_type_id');
                 this.getListData();
             },
             "options.filter.unit_id": function () {
-                console.log('unit_id');
+                // console.log('unit_id');
                 this.getListData();
             },
             "options.filter.supplier_id": function () {
-                console.log('supplier_id');
+                // console.log('supplier_id');
                 this.getListData();
             },
             "options.filter.department_id": function () {
-                console.log('department_id');
+                // console.log('department_id');
                 this.getListData();
             },
             "options.filter.user_id": function () {
-                console.log('user_id');
+                // console.log('user_id');
                 this.getListData();
             },
             "options.filter.invoice_no": function () {
-                console.log('invoice_no');
+                // console.log('invoice_no');
                 this.getListData();
             },
             'options.filter.amount': function(newValue) {
-                console.log('amount');
+                // console.log('amount');
                 this.getListData();
             },
             "options.filter.from_date": function () {
-                console.log('from_date');
+                // console.log('from_date');
                 if (this.options.filter.from_date && this.options.filter.to_date) {
                     if (Date.parse(this.options.filter.from_date) > Date.parse(this.options.filter.to_date)) {
                         $.notify("The to date must be greater than or equal from date", "error");
@@ -1134,7 +1196,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                 }
             },
             "options.filter.to_date": function () {
-                console.log('to_date');
+                // console.log('to_date');
                 if (this.options.filter.from_date && this.options.filter.to_date) {
                     if (Date.parse(this.options.filter.from_date) > Date.parse(this.options.filter.to_date)) {
                         $.notify("The to date must be greater than or equal from date", "error");
@@ -1145,7 +1207,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                 }
             },
             "options.filter.min_amount": function () {
-                console.log('min_amount');
+                // console.log('min_amount');
                 if (parseFloat(this.options.filter.min_amount) >= 0 &&  parseFloat(this.options.filter.max_amount) >= 0) {
                     if (parseFloat(this.options.filter.min_amount) <= parseFloat(this.options.filter.max_amount)) {
                         this.getListData();
@@ -1155,7 +1217,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                 }
             },
             "options.filter.max_amount": function () {
-                console.log('max_amount');
+                // console.log('max_amount');
                 if (parseFloat(this.options.filter.min_amount) >= 0 &&  parseFloat(this.options.filter.max_amount) >= 0) {
                     if (parseFloat(this.options.filter.min_amount) <= parseFloat(this.options.filter.max_amount)) {
                         this.getListData();
@@ -1250,7 +1312,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                 let iou_balance = total_iou_amount - amount_paid - receive_amount;
                 let adjustment = receive_amount;
 
-                console.log('adj: '+adjustment+', tax: '+tax_amount+', vat: '+vat_amount+', rcv: '+receive_amount+', iou amount: '+total_iou_amount+', bill amount: '+amount+', cash: '+cash_amount+', amount paid: '+amount_paid+', iou balance: '+iou_balance);
+                // console.log('adj: '+adjustment+', tax: '+tax_amount+', vat: '+vat_amount+', rcv: '+receive_amount+', iou amount: '+total_iou_amount+', bill amount: '+amount+', cash: '+cash_amount+', amount paid: '+amount_paid+', iou balance: '+iou_balance);
 
                 if(parseFloat(cash_amount) < 0){
                     this.fieldsConfirm.payable_amount = Math.abs(cash_amount);
@@ -1265,7 +1327,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                 let payable_amount = parseFloat(cash_amount) < 0 ? Math.abs(cash_amount) : 0;
 
                 this.fieldsConfirm.amount_paid = amount_paid;
-                console.log(this.fieldsConfirm.amount_paid);
+                // console.log(this.fieldsConfirm.amount_paid);
                 this.fieldsConfirm.iou_balance = iou_balance + payable_amount;
                 this.fieldsConfirm.tax_amount = tax_amount;
                 this.fieldsConfirm.iou_balance_narration = " = " + total_iou_amount + (payable_amount > 0 ? " + "+ payable_amount : '') + " - (" + this.fieldsConfirm.amount_paid + (receive_amount > 0 ? " + " + receive_amount : '') +")";
@@ -1428,7 +1490,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                 }
             },
             confirmBillRecieve(data, k) {
-                console.log(data);
+                // console.log(data);
                 this.btnLoader = false;
                 this.btnDisable = false;
                 this.ledger_selection = data.subject.bill.coa_id ? false : true;
@@ -1451,7 +1513,52 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                 this.fieldsConfirm.bank_id = '';
                 this.fieldsConfirm.comment = '';
                 this.fieldsConfirm.index = k;
-                this.confirmDialog = true;
+
+                if (parseInt(data.subject.bill_receive_type) == 22) {
+                    
+                    axios.get(`/accounting/bill-finance/get-bill-info?bill_master_id=${data.subject.subject_id}`)
+                        .then(res => {
+                            let response = res.data;
+                            // console.log(response.data);
+                            let billAmountIndex = response.data.findIndex(r => r.bill_type == 'bill_amount');
+
+                            if (billAmountIndex == -1) {
+                                $.notify("Bill amount not found or something wrong with cnf bill amount.", 'error')
+                            }
+
+                            if (billAmountIndex != -1) {
+                                if (parseFloat(response.data[billAmountIndex].amount) != parseFloat(data.subject.amount)) {
+                                    $.notify("Bill amount mismatch!", 'error');
+                                }
+                            }
+                            // console.log(billAmountIndex);
+
+                            let chargeAmountIndex = response.data.findIndex(r => r.bill_type == 'charges');
+                            // console.log(chargeAmountIndex);
+                            // console.log(chargeAmountIndex);
+
+                            if (chargeAmountIndex != -1) {
+                                this.cnf_charges = parseFloat(response.data[chargeAmountIndex].amount);
+                                this.fieldsConfirm.cnf_payment_method = 2;
+                                this.fieldsConfirm.cnf_bank_id = '';
+                                this.fieldsConfirm.cnf_charges = this.cnf_charges
+                                this.fieldsConfirm.cnf_amount_paid = this.cnf_charges
+                            }
+                            // console.log(this.cnf_charges);
+
+                            this.confirmDialog = true
+                        })
+                        .catch(err => {
+                            if (err && err.response && err.response.data && err.response.status == 400 && err.response.data.message && err.response.data.status) {
+                                $.notify(err.response.data.message, err.response.data.status);
+                            } 
+                        })
+
+                } else {
+                    this.confirmDialog = true;
+                }
+
+                
 
                 if(this.fieldsConfirm.created_by){
                     this.getIOUList();

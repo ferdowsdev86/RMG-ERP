@@ -662,7 +662,7 @@ class SampleCourierController extends Controller{
         )
         ->where('mca.status', 0)
         ->where('mca.permission', 'Courier Document HOD')
-        ->whereRaw('FIND_IN_SET(119, notified_id)');
+        ->whereRaw('FIND_IN_SET('. auth()->user()->id .', notified_id)');
 
         if($spid){
             $data['reset'] = 1;

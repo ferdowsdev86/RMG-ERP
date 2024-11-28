@@ -49,6 +49,7 @@ class SupplierPaymentService
 
     public function billingList($request)
     {
+        //dd($request->invoice_no);
         if ($request->bill_type == 'PO Advance') {
             $bill_type = 'po-advance';
         }elseif ($request->bill_type == 'PO Bill') {
@@ -78,9 +79,14 @@ class SupplierPaymentService
                 ])
                 ->where('bill_receive_type', 94)
                 ->where('status', 9)
-                ->where('supplier_id', $request->supplier_id)
-                ->get();
-            //dd($payment_list);
+                ->where('supplier_id', $request->supplier_id);
+
+            // if($request->invoice_no){
+            //     $payment_list = $payment_list->whereJsonContains('invoice_no', $request->invoice_no);
+            // }
+            
+            $payment_list = $payment_list->get();
+            //dd($request->supplier_id);
 
             // $payment_list = SubContractInvoice::with([
             //     'sc_order', 

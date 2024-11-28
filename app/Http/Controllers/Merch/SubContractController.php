@@ -64,6 +64,14 @@ class SubContractController extends Controller
         return $qry;
     }
 
+    public function getInvoiceList(Request $request){
+        if($request->from_sp == 1 && $request->bill_type == 'Sub Contract'){
+            $qry = DB::table('mbm_bt.bill_receive')->where('bill_receive_type', 94)
+            ->where('supplier_id', $request->supplier_id)->pluck('invoice_no');
+            return $qry;
+        }
+    }
+
     public function getInvoices(Request $request){
         // $qry = DB::table('sub_contract_invoices as sci')
         // ->join('mbm_bt.bill_receive as br')

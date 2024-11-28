@@ -641,8 +641,8 @@ class SampleCourierController extends Controller{
         $data['buyers'] = buyer_by_id();
         $data['reset'] = '';
 
-        $qry = DB::table('mr_common_approval as mca')
-        ->join('mr_sample_courier as msc', 'msc.id', 'mca.subject_id')
+        $qry = DB::table('mr_sample_courier as msc')
+        ->join('mr_common_approval as mca', 'msc.id', 'mca.subject_id')
         ->join('hr_unit as unit', 'unit.hr_unit_id', 'msc.shipper_id')
         ->join('mr_buyer as buyer', 'buyer.b_id', 'msc.receiver_id')
         ->join('mr_country as mc', 'mc.cnt_id', 'msc.destination_id')
@@ -660,10 +660,9 @@ class SampleCourierController extends Controller{
             'mca.notified_id',
             'scsn.short_name as courier'
         )
-        ->where('mca.status', 0);
-        // ->when(auth()->user()->canany(['Courier Document Finance Bill Submission']),function($q){
-        //     $q->whereIn('msc.shipper_id', auth()->user()->unit_permissions());
-        // });
+        ->where('mca.status', 0)
+        ->where('mca.permission', 'Courier Document HOD')
+        ->whereRaw('FIND_IN_SET('. auth()->user()->id .', notified_id)');
 
         if($spid){
             $data['reset'] = 1;
@@ -684,7 +683,7 @@ class SampleCourierController extends Controller{
             $data['reset'] = 1;
             $qry = $qry->where('msc.way_bill_number', $wbno);
         }
-
+        
         $data['qry'] = $qry->latest()->get();
         return view('merch.sample-courier.approval-list', $data);
     }
@@ -1320,14 +1319,7 @@ class SampleCourierController extends Controller{
             $approval_name = $approval->approval_name;            
             if($approval->status == 0){
                 $qry = MrSampleCourier::find($approval->subject_id);
-                $coa_id = ShippingCompany::find($qry->courier_company_id);                
-                // return response()->json([
-                //     'error' => true,
-                //     'msg' => $coa_id->payable_account_id
-                // ]);
-
-                //'Total Price: '.$qry->total_price.', weight: '.$qry->weight.', Invoice Date: '.$qry->invoice_date.', subject id: '. $approval->subject_id.', cost center id: '.$qry->cost_center_id.', courier name: '.$coa_id->short_name.', payable id: '.$coa_id->payable_account_id
-
+                $coa_id = ShippingCompany::find($qry->courier_company_id);
                 $approval->update([
                     'status' => 1,
                     'comment' => $e->comment,
@@ -1335,7 +1327,7 @@ class SampleCourierController extends Controller{
                     'updated_by' => auth()->user()->id
                 ]);
 
-                $getProcess = MrSampleCourier::getCourierDocumentProcess();                
+                $getProcess = MrSampleCourier::getCourierDocumentProcess();
                 $approvalProcess = collect($getProcess->active_process)->keyBy('permission');                
                 $approvalProcessKeys = array_keys($approvalProcess->toArray());
                 if($approval->status == 1){
@@ -1350,7 +1342,8 @@ class SampleCourierController extends Controller{
                         $approve_data_exist = false;
                         $notification_data = [];
                         $comment = $notification_url = $notification_title = "";
-                        if(auth()->user()->canany(['Courier Document HOD']) && $approval->permission == 'Courier Document HOD'){
+                        //dd(auth()->user()->canany(['Courier Document HOD']));
+                        if(auth()->user()->canany(['Courier Document HOD']) || $approval->permission == 'Courier Document HOD'){
                             $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1];
                             $nextProcess = $approvalProcess[$nextPermission];
                             $qry->status = 3;
@@ -1377,11 +1370,6 @@ class SampleCourierController extends Controller{
                             $notification_title = "Courier Document Bill Approval";
                             $comment = 'Audit Approved And Sent For Finance Approval';
                             $users =  User::permission($nextProcess['permission'])->get();
-
-                            // return response()->json([
-                            //     'error' => true,
-                            //     'msg' => 'Total Price: '.$qry->total_price.', weight: '.$qry->weight.', Invoice Date: '.$qry->invoice_date.', subject id: '. $approval->subject_id.', cost center id: '.$qry->cost_center_id.', courier name: '.$coa_id->short_name.', payable id: '.$coa_id->payable_account_id
-                            // ]);
 
                             //payable journal
                             $json_data = (object)[
@@ -1466,33 +1454,27 @@ class SampleCourierController extends Controller{
                                 $user->notify(new BillSubmissionNotification($notification_data));
                             }
                             $approval['notified_id'] = implode(",",$notified_users);
-
-                            // return response()->json([
-                            //     'error' => false,
-                            //     'msg' => $approval,
-                            // ]);
-
                             MrCommonApproval::insertOrIgnore($approval);
                         }
                     }
                 }
             }
             DB::commit();
+
+            return response()->json([
+                'error' => false,
+                'msg' => 'Date successfully saved and sent to Finance',
+                'back' => url()->previous()
+            ]);
+
         } catch (\Throwable $th) {
             DB::rollback();
-            $data['msg'] = $th->getMessage();
+
+            return response()->json([
+                'error' => true,
+                'msg' => $th->getMessage()
+            ]);
         }
-
-        return response()->json([
-            'error' => false,
-            'msg' => 'Date successfully saved and sent to Finance',
-            'back' => url($back_url)
-        ]);
-
-        // return response()->json([
-        //     'error' => true,
-        //     'msg' => 'Error: unable to update'
-        // ]);
     }
 
     public function courier_document_view($id){

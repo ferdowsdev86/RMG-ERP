@@ -1,37 +1,40 @@
 <?php
 namespace App\Http\Controllers\Myaccounting;
 
-use App\Http\Controllers\BaseController;
-use DB, File, Cache, Validator, Excel, ZipArchive;
-
 use App\User;
+use Exception;
 use App\Models\Hr\Unit;
+
 use Illuminate\Http\Request;
 use App\Models\PmsModels\IOU;
+use Illuminate\Support\Facades\DB;
+use App\Models\PmsModels\Suppliers;
 use App\Http\Controllers\Controller;
-use App\Models\Merch\MrCommonApproval;
 use App\Models\Merch\MrSampleCourier;
+use App\Models\Merch\MrCommonApproval;
+use App\Models\PmsModels\HrDepartment;
+use App\Services\Common\CommonService;
+use App\Http\Controllers\BaseController;
 use App\Models\BillTracking\AccountHead;
 use App\Models\BillTracking\BillReceive;
+use App\Models\PmsModels\Accounts\Entry;
 use App\Models\BillTracking\accountJournal;
 use App\Models\BillTracking\Setup\BillType;
+use App\Exceptions\UserDisplayableException;
 use App\Models\Commercial\BTBChildInsurance;
+use App\Models\Commercial\CFExportBillMaster;
+use App\Models\Commercial\CFImportBillMaster;
+
+use App\Models\Commercial\ImportBillCategory;
+use File, Cache, Validator, Excel, ZipArchive;
 use App\Models\BillTracking\BillReceiveHistory;
 use App\Models\BillTracking\Setup\TransportName;
+use App\Services\Finance\SupplierPaymentService;
+use App\Models\Commercial\ImportBillCategoryType;
+
 use App\Services\BillTracking\BillTrackingService;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-use App\Models\PmsModels\Accounts\Entry;
-use App\Models\PmsModels\HrDepartment;
 use App\Notifications\BillReceive\BillSubmissionNotification;
-
-use App\Services\Common\CommonService;
-use App\Models\Commercial\CFImportBillMaster;
-use App\Models\Commercial\ImportBillCategoryType;
-use App\Models\Commercial\ImportBillCategory;
-use App\Models\Commercial\CFExportBillMaster;
-use App\Models\PmsModels\Suppliers;
-
-use App\Services\Finance\SupplierPaymentService;
 
 class ServiceBillingAdjustmentController extends BaseController{
 
@@ -259,17 +262,13 @@ class ServiceBillingAdjustmentController extends BaseController{
     public function billRecieve(Request $request, $id)
     {
         $data['type'] = 'error';
-        // if(empty($request->payment_method))
-        // {
-        //     $data['message'] = "Payment method is required";
-        //     return response()->json($data);
-        // }
         DB::beginTransaction();
         try {
             $approval = MrCommonApproval::with('process_details')->findOrFail($id);
             if($approval->status == 0)
             {
                 $billReceive = BillReceive::with(['truck_no','invoice','tr_bill_type','bill','subject','author'])->findOrFail($approval->subject_id);
+                // dd($billReceive);
                 $approval->update([
                     'comment' => $request->comment ?? '',
                     'status' => in_array($request->status,[9,14]) || auth()->user()->canany(['Cost and Freight Bill Settlement','Bill Approval Settlement','TT RTGS Settlement','Courier Document Finance Settlement']) ? 1 : 2,
@@ -328,6 +327,7 @@ class ServiceBillingAdjustmentController extends BaseController{
                             $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for settlement. Bill Invoice No. $billReceive->invoice_no";
                             $comment = 'Fiance Approved And Sent For Settlement';
                         }elseif (auth()->user()->canany(['Cost and Freight Bill Settlement','Bill Approval Settlement','TT RTGS Settlement','Courier Document Finance Settlement'])){
+                            
                             $billReceive->status = 16;
                             $billReceive->bank_id = $request->bank_id;
                             $billReceive->payment_method = $request->payment_method;
@@ -342,7 +342,7 @@ class ServiceBillingAdjustmentController extends BaseController{
                             $billReceive->receivable_amount = $request->receivable_amount > 0 ? $request->receivable_amount : 0;
                             $billReceive->total_iou_amount = $request->total_iou_amount > 0 ? $request->total_iou_amount : 0;
                             $billReceive->total_paid = $billReceive->total_paid + $request->payable_amount + $request->cheque_amount + $request->receivable_amount + ($request->payment_method == 3 ? $billReceive->amount : 0);
-                            $comment = 'Fiance Settlement Done';
+                            $comment = 'Finance Settlement Done';
                             $nextProcess = null;
                         }
                         $billReceive->update();
@@ -451,7 +451,21 @@ class ServiceBillingAdjustmentController extends BaseController{
                             ]);    
                         }
 
-                        $journal = $this->billTrackingService->journal($billReceive, $approval, $request->cash_ledger, $request->cheque_type);
+                        if (intval($billReceive->bill_receive_type) == 22) {
+                            // dd($request->cnf_bank_id);
+                            $journal = $this->billTrackingService->cnfSettlement($billReceive, [
+                                'amount' => $request->amount,
+                                'amount_paid' => $request->amount_paid,
+                                'payment_method' => $request->payment_method,
+                                'cash_ledger' => $request->cash_ledger,
+                                'cnf_bank_id' => $request->cnf_bank_id, 
+                                'cnf_amount_paid' => $request->cnf_amount_paid, 
+                                'cnf_charges' => $request->cnf_charges]);
+                        }
+
+                        if (intval($billReceive->bill_receive_type) != 22) {
+                            $journal = $this->billTrackingService->journal($billReceive, $approval, $request->cash_ledger, $request->cheque_type);
+                        }
 
                         if($journal['status'] == false)
                         {
@@ -460,7 +474,9 @@ class ServiceBillingAdjustmentController extends BaseController{
                             $data['message'] = $journal['message'];
                             return response()->json($data);
                         }else{
-                            $data['entry'] = $journal['entry'];
+                            if (intval($billReceive->bill_receive_type) != 22) {
+                                $data['entry'] = $journal['entry'];
+                            }
                             $data['vat_tax_entry'] = $journal['vat_tax_entry'] ?? null;
                         }
                     }elseif (in_array($billReceive->status,[8,15])) {
@@ -479,6 +495,7 @@ class ServiceBillingAdjustmentController extends BaseController{
                 $causer = User::find($approval->causer_id);
                 $data['message'] = 'Bill already '.($approval->status == 1 ? 'approved by' : 'rejected by').' '.$causer->name.'. Please click refresh button.';
             }
+            // DB::rollBack();
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
@@ -707,5 +724,26 @@ class ServiceBillingAdjustmentController extends BaseController{
 
     public function paymentJournal(int $id){
         return response()->json($this->supplier_payment->paymentJournal($id));
+    }
+
+    public function getBillInfo(Request $request)
+    {
+        try {
+            if (!$request->has('bill_master_id')) {
+                throw new UserDisplayableException("Invalid request without bill information");
+            }
+
+            // DB::enableQueryLog();
+            $data = DB::table("mbmcomm.cf_import_bill_child")->select(
+                DB::raw("CASE WHEN calculation = 1 THEN 'bill_amount' WHEN calculation = 2 THEN 'charges' END as bill_type"),
+                DB::raw("SUM(amount) as amount")
+            )->where('bill_master_id', $request->bill_master_id)->groupBy('calculation')->get();
+
+            // dd(DB::getQueryLog());
+            return response()->json(['message' => 'Bill information retrive successful!', 'status' => 'success', 'data' => $data], 200);
+        } catch (Exception $exception) {
+            return response()->json(['message' => $exception->getMessage(), 'status' => 'success'], 200);
+        }
+        
     }
 }

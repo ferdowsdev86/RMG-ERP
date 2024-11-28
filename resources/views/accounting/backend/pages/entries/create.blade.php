@@ -384,24 +384,24 @@ tr td{
                 <td>
                     <div class='vehicle-data d-none p-rel all-data-hide'>
                         <select name="vehicle_id[]" class="form-control vehicles select2">`+vehicleData+`</select>
-                        <labal class='p-abs t--10 l-12 bg-white'>Vehicle No <span class='text-red'>*</span></label>
+                        <label class='p-abs t--10 l-12 bg-white'>Vehicle No <span class='text-red'>*</span></label>
                     </div>
                     <div class='fcl-customer-data d-none p-rel all-data-hide'>
                         <select name="fcl_customer_id[]" class="form-control select2">`+fcl_customer_data+`</select>
-                        <labal class='p-abs t--10 l-12 bg-white'>FCL Customers</label>
+                        <label class='p-abs t--10 l-12 bg-white'>FCL Customers</label>
                     </div>
 
                     <div class='electric-meter-data d-none p-rel all-data-hide'>
                         <select name="electric_meter_id[]" class="form-control select2">`+electric_meters+`</select>
-                        <labal class='p-abs t--10 l-12 bg-white'>Electric Meters</label>
+                        <label class='p-abs t--10 l-12 bg-white'>Electric Meters</label>
                     </div>
                     <div class='wasa-meter-data d-none p-rel all-data-hide'>
                         <select name="wasa_meter_id[]" class="form-control select2">`+wasa_meters+`</select>
-                        <labal class='p-abs t--10 l-12 bg-white'>Wasa Meters</label>
+                        <label class='p-abs t--10 l-12 bg-white'>Wasa Meters</label>
                     </div>
                     <div class='gas-meter-data d-none p-rel all-data-hide'>
                         <select name="gas_meter_id[]" class="form-control select2">`+gas_meters+`</select>
-                        <labal class='p-abs t--10 l-12 bg-white'>Gas Meters</label>
+                        <label class='p-abs t--10 l-12 bg-white'>Gas Meters</label>
                     </div>
                 </td>
                 <td>

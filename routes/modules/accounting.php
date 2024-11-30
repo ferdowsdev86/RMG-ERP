@@ -18,6 +18,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('grn-expense-process', 'Pms\Grn\GRNStockInController@grn_expense_process');
     Route::post('grn-expense-process','Pms\Grn\GRNStockInController@post_grn_expense_process');
     Route::get('supplier-grn-ledger','Myaccounting\GrnController@unbilled');
+    Route::get('grn-date-update', 'Pms\Grn\GRNStockInController@getGrnExpenseDate');
 
     Route::resource('/','Myaccounting\DashboardController');
     Route::get('get-cheque-number/{bank_account_id}', 'Myaccounting\DashboardController@getChequeNumber');
@@ -266,6 +267,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
 
     Route::get('service-bill-adjustment', 'Myaccounting\ServiceBillingAdjustmentController@index');
     Route::get('bill-finance-list', 'Myaccounting\ServiceBillingAdjustmentController@dataTable');
+    Route::get('bill-finance/get-bill-info', 'Myaccounting\ServiceBillingAdjustmentController@getBillInfo');
     Route::patch('bill-finance/statusChange/{id}', 'Myaccounting\ServiceBillingAdjustmentController@billRecieve');
     Route::get('employee-iou-list/{id}', 'Myaccounting\ServiceBillingAdjustmentController@employee_iou_list');
     Route::get('bill-finance-journals/{id}', 'Myaccounting\ServiceBillingAdjustmentController@bill_journals');

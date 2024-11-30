@@ -96,7 +96,8 @@
                                                             <template v-else-if="column.key === 'export_ledger_head'">
                                                                 <div class="d-flex">
                                                                     <ul style="margin: 0;">
-                                                                        <li><b>Discount:</b>{{ row.discount_acc_id ? '['+attributes.coa[row.discount_acc_id].code+'] '+attributes.coa[row.discount_acc_id].name : '' }}</li>
+                                                                        <li><b>Discount Loan:</b>{{ row.discount_acc_id ? '['+attributes.coa[row.discount_acc_id].code+'] '+attributes.coa[row.discount_acc_id].name : '' }}</li>
+                                                                        <li><b>Discount Interest:</b>{{ row.discount_int_acc_id ? '['+attributes.coa[row.discount_int_acc_id].code+'] '+attributes.coa[row.discount_int_acc_id].name : '' }}</li>
                                                                         <li><b>Central Fund:</b>{{ row.cf_acc_id ? '['+attributes.coa[row.cf_acc_id].code+'] '+attributes.coa[row.cf_acc_id].name : '' }}</li>
                                                                         <li><b>FCC:</b>{{ row.fcc_acc_id ? '['+attributes.coa[row.fcc_acc_id].code+'] '+attributes.coa[row.fcc_acc_id].name : '' }}</li>
                                                                         <li><b>EPP:</b>{{ row.epp_acc_id ? '['+attributes.coa[row.epp_acc_id].code+'] '+attributes.coa[row.epp_acc_id].name : '' }}</li>
@@ -428,7 +429,17 @@
                                                                     :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
                                                                     placeholder="Select Account...">
                                                                 </v-select>
-                                                                <label for="discount_acc_id">Discount</label>
+                                                                <label for="discount_acc_id">Discount Loan</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="fields.discount_int_acc_id"
+                                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                    placeholder="Select Account...">
+                                                                </v-select>
+                                                                <label for="discount_acc_id">Discount Interest</label>
                                                             </div>
                                                         </div>
                                                         <div class="col">

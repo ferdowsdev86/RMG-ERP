@@ -308,7 +308,7 @@ class LaysheetController extends Controller
         // ->whereRaw("COALESCE(si.laysheet_remaining_qty,si.qty) > 0")
         // ->get();
 
-        $inventory_rolls = DB::table('mbm_store_inventory.st_issue as s')
+        $inventory_rolls = collect(DB::table('mbm_store_inventory.st_issue as s')
         ->join('mbm_store_inventory.st_issue_roll as sr', function ($join) {
             $join->on('s.id', '=', 'sr.issue_id')
                 ->whereRaw('sr.issue_id = (SELECT MAX(issue_id) FROM mbm_store_inventory.st_issue_roll WHERE roll_no = sr.roll_no)');
@@ -338,7 +338,7 @@ class LaysheetController extends Controller
             ->orWhere('c.clr_addt_name', 'LIKE', "%{$clr->clr_addt_name}%");
         })
         ->whereRaw("COALESCE(si.laysheet_remaining_qty, si.qty) > 0")
-        ->get();
+        ->get())->unique('roll_no')->values();
 
         return response()->json($inventory_rolls);
     }
@@ -504,7 +504,7 @@ class LaysheetController extends Controller
                     $counter = 0;
                     foreach ($rolls as $roll) {
                         $laysheet_status_update = StInventory::where('roll',$roll->roll_no)->update(['laysheet_status' => 1,'laysheet_remaining_qty' => $roll->remaining_qty]);
-                        $st_issue_status_update = StIssueRoll::where([['roll_no',$roll->roll_no],['laysheet_status','<>',1]])->update(['laysheet_status' => 1]);
+                        $st_issue_status_update = StIssueRoll::where([['roll_no',$roll->roll_no]])->update(['laysheet_status' => 1]);
                         if($laysheet_status_update && $st_issue_status_update)
                         {
                             $counter++;

@@ -503,6 +503,7 @@ class BillReceiveController extends Controller
         }
 
         DB::beginTransaction();
+       // dd($input);
         try {
 
             $departmentId = $input->department_id ? $input->department_id : auth()->user()->employee->as_department_id;
@@ -523,7 +524,8 @@ class BillReceiveController extends Controller
                 'amount' => $input->amount,
                 'remarks' => $input->remarks,
                 'currency' => $input->currency,
-                'cost_center' => $cost_center ? $cost_center->id : null,
+                'cost_center' => isset($input->cost_center_id) ? $input->cost_center_id : ($cost_center ? $cost_center->id : null),
+                'sub_cost_center_id' => isset($input->sub_cost_center_id) ? $input->sub_cost_center_id : NULL,
                 'unit_id' => $input->unit_id,
                 'supplier_id' => $input->supplier_id,
                 'supplier_name' => $input->supplier_name,
@@ -1658,7 +1660,7 @@ class BillReceiveController extends Controller
     public function bill_history(int $id)
     {
         $bill_history = MrCommonApproval::with(['creator','approver'])->where('subject_id',$id)->where(function($q){
-            $q->whereIn('approval_name',['bill_approval','cf_bill','tt_rtgs_bill']);
+            $q->whereIn('approval_name',['bill_approval','cf_bill','tt_rtgs_bill','sub_contract_bill_approval']);
         })->orderBy('id','asc')->get();
         $history = [];
         if(!$bill_history->isEmpty())
@@ -1689,6 +1691,10 @@ class BillReceiveController extends Controller
                 'Cost and Freight Bill Finance' => 'Sent To Finance HOD Approve',
                 'Bill Approval Settlement' => 'Sent To Finance Settlement',
                 'Cost and Freight Bill Settlement' => 'Sent To Finance Settlement',
+                'Sub Contract Bill Bill Settle' => 'Bill Sent to Settlement',
+                'Sub Contract Bill Finance Head' => 'Bill Sent to Finance Head',
+                'Sub Contract Bill DMD' => 'Bill Sent to DMD',
+                'Sub Contract Bill CEO' => 'Bill Sent to CEO',
             ];
 
             foreach ($bill_history as $value) {

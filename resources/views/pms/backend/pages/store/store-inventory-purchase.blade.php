@@ -169,8 +169,7 @@
                                             <input type="text" name="unit_price[{{$item->product->id}}]" required class="form-control mask-money" onKeyPress="if(this.value.length==8) return false;"  min="0.0" step='any'  id="unitPrice{{$item->product->id}}" placeholder="0.00" onkeyup="calculateSubtotal({{$item->product->id}})" onchange="calculateSubtotal({{$item->product->id}})" value="0" readonly>
                                         </td> --}}
                                         <td>
-                                            <input type="hidden" id="coa_type-{{ $item->id }}" data-coatype="{{$item->coa_type}}" name="po_items[{{$item->product->id}}][coa_type]" value="{{$item->coa_type}}" class="coa_type" />
-                                            <input type="hidden" id="account_id-{{ $item->id }}" name="po_items[{{$item->product->id}}][account_id]" class="account_id" value="{{$item->account_id}}" />
+
                                             <input type="hidden" name="unit_price[{{$item->product->id}}]" value="0" />
                                             <input type="text" name="estimate_unit_price[{{$item->product->id}}]" required class="form-control estimate-mask-money text-right" onKeyPress="if(this.value.length==8) return false;"  min="0" step='any'  id="estimateUnitPrice{{$item->product->id}}" placeholder="0" onkeyup="calculateSubtotal({{$item->product->id}})" onchange="calculateSubtotal({{$item->product->id}})" value="0">
                                         </td>
@@ -212,6 +211,45 @@
                                             0.00
                                         </td>
                                     </tr>
+                                    @php
+                                        $account_id = '';
+                                        if($req->type == 3){
+                                            $account_id= $item->material->inventory_account_id;
+                                        }else{
+                                            $account_id = $item->account_id;
+                                        }
+                                    @endphp
+                                    @if(empty($account_id))
+                                    <tr>
+                                        <td colspan="4" style="padding: 10px;">
+                                            <div class="form-group has-float-label has-required select-search-group">
+                                                <select name="po_items[{{$item->product->id}}][coa_type]" onchange="setCOA({{ $item->id }})" id="coa_type-{{ $item->id }}" class="form-control select2 coa_type" style="width:80%;">
+                                                    <option value="">Choose Type</option>
+                                                    <option value="1">Inventory</option>
+                                                    <option value="2">Asset</option>
+                                                    <option value="3">Service</option>
+                                                </select>
+                                                <label for="coa_type-{{ $item->id }}">Type</label>
+                                            </div>
+                                        </td>
+                                        <td colspan="12" style="padding: 10px;">
+                                            <div class="form-group has-float-label has-required select-search-group accountHead-{{ $item->id }}" style="width:60% !important;">
+                                                <select name="po_items[{{$item->product->id}}][account_id]" id="account_id-{{ $item->id }}" class="form-control select2 account_id" style="width:60% !important;">
+                                                    <option value="">Select Please</option>
+                                                    {!! $chartOfAccountsOptions !!}
+                                                </select>
+                                                <label for="account_id-{{ $item->id }}" id="accountLabel-{{ $item->id }}">Inventory Account</label>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    @else
+                                    <tr class="d-none">
+                                        <td colspan="16">
+                                            <input type="hidden" id="coa_type-{{ $item->id }}" data-coatype="{{$item->coa_type}}" name="po_items[{{$item->product->id}}][coa_type]" value="{{$item->coa_type}}" class="coa_type" />
+                                            <input type="hidden" id="account_id-{{ $item->id }}" name="po_items[{{$item->product->id}}][account_id]" class="account_id" value="{{$item->account_id}}" />
+                                        </td>
+                                    </tr>
+                                    @endif
 
                                 @endforeach
                                 @endif
@@ -270,9 +308,7 @@
                     <div class="form-row">
                         <input type="hidden" name="requisition_id" value="{{$req_id}}">
                         <div class="col-12 text-right">
-                            @if($countProductDoesntHaveCoa == 0)
-                            <button type="submit" class="btn btn-success rounded">Create IJO</button>
-                            @endif
+                            <button type="submit" class="btn btn-success rounded" id="submitBtn" {{$countProductDoesntHaveCoa > 0 ? 'disabled' : ''}}>Create IJO</button>
                         </div>
                     </div>
                 </div>
@@ -324,6 +360,10 @@
 
     $('#checkAllDiscount:checkbox').on('change', function () {
         distributeDiscount();
+    });
+    $('.account_id').on('change', function () {
+        let isDisabled = $(".account_id").toArray().some(element => $(element).val() === '');
+        $('#submitBtn').prop('disabled', isDisabled);
     });
 
     function distributeDiscount() {

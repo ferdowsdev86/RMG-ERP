@@ -12,7 +12,7 @@ use App\Exports\Commercial\ExportEntryExcel;
 use App\Http\Resources\Merchandise\ContractPIResources;
 use App\Models\Commercial\ELCAmendPO;
 use App\Models\Merch\PurchaseOrder;
-
+use Rap2hpoutre\FastExcel\FastExcel;
 class ElcController extends Controller
 {
     public function __construct()
@@ -62,26 +62,12 @@ class ElcController extends Controller
                 $q->orderByDesc('a.id');
             });
 
-        if(in_array($request['type'],['csv','excel','pdf','print']))
+
+         if(isset($request->excel) && $request->excel == 'download')
         {
             $data = $data->get();
-            if($request['type'] == 'csv')
-            {
-                // return Excel::download(new ExportEntryExcel($data, $columns), 'export-entry-list.csv');
-            }
-            if($request['type'] == 'excel')
-            {
-                // return Excel::download(new ExportEntryExcel($data, $columns), 'export-entry-list.xlsx');
-            }
-            if($request['type'] == 'pdf')
-            {
-                // $pdf = PDF::loadView('commercial.export.export_data.export_entry_list_pdf', compact('data', 'columns'));
-                // return $pdf->download('export_entry.pdf');
-            }
-            if($request['type'] == 'print')
-            {
-                // return view('commercial.export.export_data.export_entry_list_print', compact('data', 'columns'));
-            }
+
+            return $this->excelDownload($data);
         }
 
 
@@ -96,6 +82,25 @@ class ElcController extends Controller
         $data = $data->paginate($per_page);
 
         return new ContractPIResources($data, []);
+    }
+
+    private function excelDownload($data)
+    {
+        $filename = storage_path('elc-list.xlsx');
+       (new FastExcel($data))->export($filename, function($q){
+            return [
+                'File No.' => $q->file_no,
+                'Buyer' => $q->b_shortname,
+                'ELC No' => $q->elc_no,
+                'ELC Date' => $q->elc_date,
+                'Expiry Date' => $q->expiry_date,
+                'Last Shipment Date' => $q->lsd,
+                'ELC Value' => (float) $q->total_value,
+                'Buyer Bank' => $q->buyer_bank,
+                'Negotiating Bank' => $q->lean_bank,
+            ];
+        });
+        return response()->download($filename)->deleteFileAfterSend(true);
     }
 
     public function store(Request $request)

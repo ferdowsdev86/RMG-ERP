@@ -110,7 +110,7 @@ class TTPaymentController extends Controller
                         ->where('btb.id',$request->btb_master_id)
                         ->first();
 
-                    $total_amount = number_format($request->grand_total * $exchange_rate->rate,2,'.','');
+                    $total_amount = number_format($request->grand_total * $exchange_rate->buying_rate,2,'.','');
                     $json_data = (object)[
                         'source_point' => ($btb->lc_type_id == 9 ? 'RTGS' : 'TT').' ADVANCE',
                         'show_json_data' => 1,

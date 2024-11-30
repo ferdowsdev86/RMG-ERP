@@ -35,6 +35,8 @@ use App\Services\Finance\FinanceService;
 use App\Imports\Accounting\BankStatementImport;
 use App\Models\PmsModels\IOU;
 use Maatwebsite\Excel\Facades\Excel;
+use App\Models\PmsModels\FCLCustomer;
+use App\Models\PmsModels\Utilities;
 
 class EntryController extends Controller
 {
@@ -306,9 +308,45 @@ class EntryController extends Controller
     //     return $data;
     // }
 
+    public function edit($id)
+    {
+        $entry = Entry::findOrFail($id);
+        $fcl_customers = FCLCustomer::all();
+        $utilities = Utilities::all();
+        $get_unit_id = request()->has('unit') ? request()->unit : $entry->items[0]->costCentre->hr_unit_id;
+        $unit = Unit::where('hr_unit_id', $get_unit_id)->first();
+        $accountDefaultSettings = accountDefaultSettings();
+        $vehicles = TrVehicle::select('id','vehicle_no')->get();
+        $employees = User::orderBy('name', 'asc')->get(['id', 'name', 'associate_id']);
+        $cc = CostCentre::where('hr_unit_id', $unit->hr_unit_id)->whereNotNull('account_group_id')->get(['id', 'name', 'code']);
+        
+        $data = [
+            'title' => 'Edit '.$entry->entryType->name.' Entry #'.$entry->code,
+            'tags' => Tag::all(),
+            'fiscalYear' => getActiveFiscalYear($entry->items[0]->costCentre->company_id),
+            'chartOfAccountsOptions' => chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers()),
+            'entry' => $entry,
+            //'unit' => $entry->items[0]->costCentre->unit,
+            'costCentres' => getUnitCostCentres(false, $unit->hr_unit_id, 'yes'),
+            'subCostCentres' => $cc,
+            'mdSirCoa' => Entry::MD_SIR_COA,
+            'unit' => $unit,
+            'vehicles' => $vehicles,
+            'fcl_customers' => $fcl_customers,
+            'utilities' => $utilities,
+            'employees' => $employees,
+            'units' => Unit::where('hr_unit_id','<>',5)->get(),
+        ];
+
+        return view('accounting.backend.pages.entries.edit', $data);
+    }
+
     public function create()
     {
         try{
+            $fcl_customers = FCLCustomer::all(); //DB::table('pythondb.contact_customer')->get();
+            $utilities = Utilities::all();
+
             $unit = Unit::where('hr_unit_id', request()->get('unit'))->first();
             if(!$unit){
                 return redirect('accounting/entries');
@@ -335,21 +373,6 @@ class EntryController extends Controller
                 $employees = User::orderBy('name', 'asc')->get(['id', 'name', 'associate_id']);
             }
 
-            //return $employees;
-
-            // $coas = ChartOfAccount::groupBy('account_group_id')->pluck('account_group_id');
-            // $groups_n = DB::table('pms.account_groups')->whereIn('id', $coas)->select('id', 'name', 'code')->get();
-            // $coa_ledger = [];
-            // foreach($groups_n as $group_n){
-            //     $coacc_n = ChartOfAccount::where('account_group_id', $group_n->id)->select('id', 'name', 'code')->get();
-            //     $coa_ledger[] = [
-            //         'code' => $group_n->code,
-            //         'name' => $group_n->name,
-            //         'coacc' => $coacc_n
-            //     ];
-            // }
-            // return $coa_ledger;
-
             $cc = CostCentre::where('hr_unit_id', $unit->hr_unit_id)->whereNotNull('account_group_id')->get(['id', 'name', 'code']);
 
             $data = [
@@ -365,6 +388,8 @@ class EntryController extends Controller
                 'company' => $company,
                 'entryType' => $entryType,
                 'vehicles' => $vehicles,
+                'fcl_customers' => $fcl_customers,
+                'utilities' => $utilities,
                 'employees' => $employees,
                 'tags' => Tag::all(),
                 'fiscalYear' => getActiveFiscalYear($company->id),
@@ -374,7 +399,6 @@ class EntryController extends Controller
                 'mdSirCoa' => Entry::MD_SIR_COA,
                 'subCostCentres' => $cc,
                 'chartOfAccountsOptions' => chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers(), request()->get('unit')),
-                //'coas' => $coa_ledger,
                 'purchaseOrders' => $purchaseOrders,
                 'suppliers' => Suppliers::whereHas('relQuotations.relPurchaseOrder', function($query) use($purchaseOrders){
                     return $query->whereIn('id', isset($purchaseOrders[0]) ? $purchaseOrders->pluck('id')->toArray() : []);
@@ -409,12 +433,11 @@ class EntryController extends Controller
                 'advance_category_id' => 'required',
             ]);
 
-            /*
-            if($request->is_advance == 1){
+            /* if($request->is_advance == 1){
                 $request->validate([
                     'advance_category_id' => 'required',
                 ]);
-            }*/
+            } */
 
             $due_amount = $this->getDueAmount($request->purchase_order_id);
             if($due_amount < $this->amount($request)['debit']){
@@ -530,15 +553,12 @@ class EntryController extends Controller
                             return $i->total_amount - ($i->total_rcvd_amount ?? 0);
                         })->sum();
 
-
                         if(($iouAmount) >= $billAmount)
                         {                            
                             $total_aj_amount = 0;
                             foreach ($iou_list as $key => $iou) {
                                 if($billAmount > 0){
                                     $iou_data = IOUAdjustment::find($iou->id);
-                                    $employee_name = $iou_data->employee->name;
-                                    $associate_id = $iou_data->employee->associate_id;
                                     $iou_total_aj_amount = 0;
                                     $iou_due_amount = $iou_data->total_amount - ($iou_data->total_rcvd_amount ?? 0);
                                     $adjusted_amount = $iou_due_amount == $billAmount ? $billAmount : ($iou_due_amount > $billAmount ? $billAmount : $iou_due_amount);
@@ -549,7 +569,6 @@ class EntryController extends Controller
                                     $iou_data->aj_status = $iou_data->total_rcvd_amount == $iou_data->total_amount ? 2 : 1;//1=Partial,2=Full
                                     $iou_data->update();
                                     $iouData .= $iou_data->iou_code.', ';
-                                    //$bill_rcv_credit_account = 'IOU No. '.rtrim(implode(', ',$iouData),', ').' Adjustment '.$employee_name.' ['.$associate_id.']';
                                 }
                             }
                         }else{
@@ -561,10 +580,10 @@ class EntryController extends Controller
                         return $data;
                     }
                 }
-
-                if(isset($request->vehicle_id[0])){
-                    if(count($request->vehicle_id) > 0){
-                        for($vi = 0; $vi < count($request->vehicle_id); $vi++) {
+                
+                if(count($request->vehicle_id) > 0){
+                    for($vi = 0; $vi < count($request->vehicle_id); $vi++) {
+                        if($request->vehicle_id[$vi]){
                             //dd((int) $request->vehicle_id[$vi]);
                             $opening_balance = supplierOpeningBalance((int) $request->vehicle_id[$vi]);
                             $v_debit = $request->debit[$vi] ?? 0;
@@ -585,7 +604,115 @@ class EntryController extends Controller
                             $qry->credit = $v_credit;
                             $qry->closing_balance = $closing_balance;
                             $qry->notes = $request->notes;
-                            $qry->save();
+                            $qry->save();    
+                        }
+                    }
+                }
+                
+                if(count($request->fcl_customer_id) > 0){
+                    for($fcc = 0; $fcc < count($request->fcl_customer_id); $fcc++) {
+                        if($request->fcl_customer_id[$fcc]){
+                            $opening_balance = supplierOpeningBalance((int) $request->fcl_customer_id[$fcc], 11);
+                            $v_debit = $request->debit[$fcc] ?? 0;
+                            $v_credit = $request->credit[$fcc] ?? 0;
+                            $closing_balance = ((($v_debit*-1)+$v_credit))+$opening_balance['balance'];
+                            $qry = new SupplierLedgers;
+                            $qry->supplier_id = (int) $request->fcl_customer_id[$fcc];
+                            $qry->supplier_payment_id = 0;
+                            $qry->date = date('Y-m-d', strtotime($request->datetime));
+                            $qry->exchange_rate_id = 3;
+                            $qry->payment_type = 'cash';
+                            $qry->payment_details = '';
+                            $qry->bank_account_id = 0;
+                            $qry->supplier_type = 11;
+                            $qry->entry_id = $entry['entry']->id;
+                            $qry->opening_balance = $opening_balance['balance'];
+                            $qry->debit = $v_debit;
+                            $qry->credit = $v_credit;
+                            $qry->closing_balance = $closing_balance;
+                            $qry->notes = $request->notes;
+                            $qry->save();    
+                        }
+                    }
+                }
+                
+                if(count($request->electric_meter_id) > 0){
+                    for($utid = 0; $utid < count($request->electric_meter_id); $utid++) {
+                        if($request->electric_meter_id[$utid]){
+                            $opening_balance = supplierOpeningBalance((int) $request->electric_meter_id[$utid], 12);
+                            $v_debit = $request->debit[$utid] ?? 0;
+                            $v_credit = $request->credit[$utid] ?? 0;
+                            $closing_balance = ((($v_debit*-1)+$v_credit))+$opening_balance['balance'];
+                            $qry = new SupplierLedgers;
+                            $qry->supplier_id = (int) $request->electric_meter_id[$utid];
+                            $qry->supplier_payment_id = 0;
+                            $qry->date = date('Y-m-d', strtotime($request->datetime));
+                            $qry->exchange_rate_id = 3;
+                            $qry->payment_type = 'cash';
+                            $qry->payment_details = '';
+                            $qry->bank_account_id = 0;
+                            $qry->supplier_type = 12;
+                            $qry->entry_id = $entry['entry']->id;
+                            $qry->opening_balance = $opening_balance['balance'];
+                            $qry->debit = $v_debit;
+                            $qry->credit = $v_credit;
+                            $qry->closing_balance = $closing_balance;
+                            $qry->notes = $request->notes;
+                            $qry->save();    
+                        }
+                    }
+                }
+
+                if(count($request->wasa_meter_id) > 0){
+                    for($utid = 0; $utid < count($request->wasa_meter_id); $utid++) {
+                        if($request->wasa_meter_id[$utid]){
+                            $opening_balance = supplierOpeningBalance((int) $request->wasa_meter_id[$utid], 12);
+                            $v_debit = $request->debit[$utid] ?? 0;
+                            $v_credit = $request->credit[$utid] ?? 0;
+                            $closing_balance = ((($v_debit*-1)+$v_credit))+$opening_balance['balance'];
+                            $qry = new SupplierLedgers;
+                            $qry->supplier_id = (int) $request->wasa_meter_id[$utid];
+                            $qry->supplier_payment_id = 0;
+                            $qry->date = date('Y-m-d', strtotime($request->datetime));
+                            $qry->exchange_rate_id = 3;
+                            $qry->payment_type = 'cash';
+                            $qry->payment_details = '';
+                            $qry->bank_account_id = 0;
+                            $qry->supplier_type = 12;
+                            $qry->entry_id = $entry['entry']->id;
+                            $qry->opening_balance = $opening_balance['balance'];
+                            $qry->debit = $v_debit;
+                            $qry->credit = $v_credit;
+                            $qry->closing_balance = $closing_balance;
+                            $qry->notes = $request->notes;
+                            $qry->save();    
+                        }
+                    }
+                }
+
+                if(count($request->gas_meter_id) > 0){
+                    for($utid = 0; $utid < count($request->gas_meter_id); $utid++) {
+                        if($request->gas_meter_id[$utid]){
+                            $opening_balance = supplierOpeningBalance((int) $request->gas_meter_id[$utid], 12);
+                            $v_debit = $request->debit[$utid] ?? 0;
+                            $v_credit = $request->credit[$utid] ?? 0;
+                            $closing_balance = ((($v_debit*-1)+$v_credit))+$opening_balance['balance'];
+                            $qry = new SupplierLedgers;
+                            $qry->supplier_id = (int) $request->gas_meter_id[$utid];
+                            $qry->supplier_payment_id = 0;
+                            $qry->date = date('Y-m-d', strtotime($request->datetime));
+                            $qry->exchange_rate_id = 3;
+                            $qry->payment_type = 'cash';
+                            $qry->payment_details = '';
+                            $qry->bank_account_id = 0;
+                            $qry->supplier_type = 12;
+                            $qry->entry_id = $entry['entry']->id;
+                            $qry->opening_balance = $opening_balance['balance'];
+                            $qry->debit = $v_debit;
+                            $qry->credit = $v_credit;
+                            $qry->closing_balance = $closing_balance;
+                            $qry->notes = $request->notes;
+                            $qry->save();    
                         }
                     }
                 }
@@ -735,21 +862,6 @@ class EntryController extends Controller
         return view('accounting.backend.pages.entries.entry', $data);
     }
 
-    public function edit($id)
-    {
-        $entry = Entry::findOrFail($id);
-        $data = [
-            'title' => 'Edit '.$entry->entryType->name.' Entry #'.$entry->code,
-            'tags' => Tag::all(),
-            'fiscalYear' => getActiveFiscalYear($entry->items[0]->costCentre->company_id),
-            'chartOfAccountsOptions' => chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers()),
-            'entry' => $entry,
-            'costCentres' => getCostCentres(true,$entry->items[0]->costCentre->hr_unit_id)
-        ];
-
-        return view('accounting.backend.pages.entries.edit', $data);
-    }
-
     public function update(Request $request, $id)
     {
         if(request()->has('reverse')){
@@ -846,6 +958,7 @@ class EntryController extends Controller
                     EntryItem::create([
                         'entry_id' => $entry->id,
                         'cost_centre_id' => $request->cost_centre_id[$key],
+                        'sub_cost_center_id' => @$request->sub_cost_center_id[$key],
                         'chart_of_account_id' => $request->chart_of_account_id[$key],
                         'amount' => ($request->debit[$key] > 0 ? $request->debit[$key] : $request->credit[$key]),
                         'debit_credit' => ($request->debit[$key] > 0 ? 'D' : 'C'),
@@ -854,11 +967,25 @@ class EntryController extends Controller
                 }
             }
 
+            // DB::commit();
+            // return response()->json([
+            //     'success' => true,
+            //     'message' => $entry['message'],
+            //     'id' => $entry['entry']->id,
+            //     'code' => $entry['entry']->code,
+            //     'entry_type' => $entry['entry']->entryType->name,
+            // ]);
+
             DB::commit();
             session()->flash('alert-type', 'success');
             session()->flash('message', 'Entry has been updated successfully');
+            // if(isset($request->manual_edit) && $request->manual_edit == 1){
+            //     return redirect('accounting/entries');
+            // }
             return response()->json([
                 'success' => true,
+                //'message' => 'Entry has been updated successfully',
+                'back' => url('accounting/entries')
             ]);
         }catch (\Throwable $th){
             DB::rollback();

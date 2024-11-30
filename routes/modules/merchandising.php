@@ -615,6 +615,9 @@ Route::group(['prefix' => 'merch/support', 'namespace' => 'Merch\Support'], func
      //Support BOM
      Route::resource('support_bom', 'SupportBOMController');
      Route::get('support_bom_data', 'SupportBOMController@getData');
+
+     Route::get('merch_po_check', 'SupportMerchPoController@index');
+     Route::post('merch_po_check', 'SupportMerchPoController@getPo');
 });
 
 Route::get('merch/dashboard', 'Merch\DashboardController@index');
@@ -1213,8 +1216,10 @@ Route::get('merch/get-order-details', 'Merch\TestController@orderWiseItem');
 
 /*Start :: Sub Contract*/
 Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
+    Route::get('/sub-contract/invoice/{id}', 'SubContractController@getInvoiceInfo');
     Route::get('/sub-contract/invoices', 'SubContractController@invoices');
     Route::get('/sub-contract/get-invoices', 'SubContractController@getInvoices');
+    Route::post('/sub-contract/get-invoice-list', 'SubContractController@getInvoiceList');
     Route::get('/sub-contract/get-invoice-wise-contract-list/{invoice_no}', 'SubContractController@getContractList');
     Route::resource('/sub-contract', 'SubContractController');    
     Route::get('/sub-contract-data', 'SubContractController@dataTable');

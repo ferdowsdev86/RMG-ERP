@@ -208,6 +208,14 @@
                                                 <!-- <td class="text-center "></td> -->
                                                 
                                             </tr>
+                                            <tr v-if="table_length > 1">
+                                                <td colspan="5" class="text-center"><b>Total</b></td>
+                                                <td class="text-center"><b>{{ dbdata.total_require_qty }}</b></td>
+                                                <td></td>
+                                                <td class="text-center"><b>{{ dbdata.total_approved_qty }}</b></td>
+                                                <td class="text-center"><b>{{ dbdata.total_issue_qty }}</b></td>
+                                                <td colspan="6" class="text-center"></td>
+                                            </tr>
                                         </tbody>
                                     </table>
                                 </div>

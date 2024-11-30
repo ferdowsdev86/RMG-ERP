@@ -41,7 +41,7 @@
                             Total Qty: {{ new Intl.NumberFormat('en-IN').format(data.total_qty) }}
                         </h6>
                         <div class="report-gsp-fixed" id="printArea">
-                            <table class="table table-bordered table-sm">
+                            <table class="table table-bordered table-sm" border="1">
                                 <thead class="bg-primary">
                                     <tr class="text-center">
                                         <th>SL</th>

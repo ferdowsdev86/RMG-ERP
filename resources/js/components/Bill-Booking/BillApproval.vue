@@ -64,6 +64,11 @@
                             </div>
                             <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm  ml-2"> <i class="la la-refresh"></i> Refresh </a>
                         </div>
+                        <div class="col-sm-12 col-md-2" v-if="bulkApproves && bulkApproves.length > 0">
+                            <div class="form-group has-search">
+                                <a href="javascript:void(0)" @click.prevent="actionBulkApprove" class="btn btn-primary btn-sm  ml-2"> <i class="fa fa-paper-plane-o bigger-120"></i> Bulk Approve </a>
+                            </div>
+                        </div>
 
                         <!-- <div class="col-sm-12 col-md-2">
                             <div class="form-group has-search">
@@ -81,8 +86,16 @@
                                     <table class="table table-bordered table-sm" id="app-table">
                                         <thead>
                                             <tr>
-                                                <th class="text-center table-title" v-for="(column, index) in options.columns" v-if="column.isVisible" :key="index">
-                                                    {{ column.title }}
+                                                <th class="text-center table-title" v-for="(column, index) in options.columns" v-if="column.isVisible" :key="index" :style="column.type == 'checkbox' ? 'width: 110px;' : ''">
+                                                    <template v-if="column.type == 'checkbox'">
+                                                        <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
+                                                            <input type="checkbox" class="custom-control-input bg-success me-1" id="checkAll" v-model="checkAll">
+                                                            <label class="custom-control-label" for="checkAll">{{ column.title }}</label>
+                                                        </div>
+                                                    </template>
+                                                    <template v-else>
+                                                        {{ column.title }}
+                                                    </template>
 
                                                     <template v-if="column.orderable">
                                                         <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
@@ -104,6 +117,13 @@
                                                 <td :style="`text-align:${column.textAlign}`" v-for="(column, column_index) in options.columns" :key="column_index">
                                                     <template v-if="column.type === 'sl'">
                                                         {{ (parseInt(options.meta.from) + (parseInt(row_index)+1)) }}
+                                                    </template>
+                                                    <template v-else-if="column.type === 'checkbox'">
+                                                        <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
+                                                            <input type="checkbox" class="custom-control-input bg-success me-1" :id="`customCheck-${(parseInt(options.meta.from) + (parseInt(row_index)+1))}`" v-model="row.checked">
+                                                            <label class="custom-control-label" :for="`customCheck-${(parseInt(options.meta.from) + (parseInt(row_index)+1))}`">&nbsp;</label>
+                                                        </div>
+                                                        <!-- {{ (parseInt(options.meta.from) + (parseInt(row_index)+1)) }} -->
                                                     </template>
                                                     <template v-else-if="column.type === 'text'">
                                                         <template v-if="column.key === 'unit'">
@@ -425,6 +445,31 @@
                                     </table>
                                 </template>
 
+                                <table class="table table-bordered" v-if="modalData.length > 0">
+                                    <thead>
+                                        <tr class="text-center bg-aliceblue">
+                                            <th>Sl</th>
+                                            <th>Order Code</th>
+                                            <th>Billed Qty</th>
+                                            <th>Order CM</th>
+                                            <th>Billed Value</th>
+                                            <th>Received Qty</th>
+                                            <th>Received Value</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="(dt, k) in modalData" :key="k">
+                                            <td class="text-center">{{  k+1 }}</td>
+                                            <td class="text-center">{{ dt.sc_order.order.order_code }}</td>
+                                            <td class="text-center">{{ dt.qty }}</td>
+                                            <td class="text-center">{{ dt.sc_order.order_cm }}</td>
+                                            <td class="text-center">{{ dt.sc_order.order_cm * dt.qty }}</td>
+                                            <td class="text-center" width="125">{{ dt.received_qty }}</td>
+                                            <td class="text-right">{{ dt.sc_order.order_cm * dt.received_qty }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
                                 <table class="table table-bordered table-sm ">
                                     <tbody>
                                         <template v-if="viewData.com_invoice.length > 0">
@@ -500,6 +545,7 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                 btnDisable: false,
                 totalDesserts: 0,
                 options: {},
+                modalData:[],
 
                 billReceiveDialog: false,
 
@@ -554,6 +600,11 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                     title: "Custom Datatable",
                     responseData: [],
                     columns: [
+                        {
+                            title: "Select All",
+                            type: "checkbox",
+                            isVisible: true,
+                        },
                         {
                             title: "SL",
                             type: "sl",
@@ -659,6 +710,7 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                         invoice_no:''
                     },
                 },
+                checkAll: false,
             };
         },
         props: ["attributes"],
@@ -675,6 +727,13 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
             this.getListData();
         },
         watch: {
+            'checkAll': function () {
+                let x = Object.assign([], this.options.responseData); // Clone the array
+                this.options.responseData = x.map(data => {
+                    data.checked = this.checkAll; // Add or modify the 'checked' property
+                    return data; // Return the modified data object
+                });
+            },
             "options.request.per_page": function () {
                 this.getListData();
             },
@@ -713,7 +772,46 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                 }
             },
         },
+        computed: {
+            bulkApproves() {
+                let approvables = [];
+                this.options.responseData.filter(data => data.checked).map(data => approvables.push(data.id));
+
+                return approvables;
+            }
+        },
         methods: {
+            async actionBulkApprove() {
+                if (confirm('Are you sure you want to approve the selected bills?')) {
+                    this.options.loader = true;
+                    await axios.post('/bill-tracking-approval/bulk-status-change/', { bill_ids: this.bulkApproves })
+                            .then(res => {
+                                // console.log(res.data, res.status)
+                                if (res.status == 200) {
+                                    $.notify(res.data.message, res.data.status);
+
+                                    this.bulkApproves.map(id => {
+                                        let index = this.options.responseData.findIndex(data => data.id == id);
+
+                                        if (index != -1) {
+                                            this.options.responseData.splice(index, 1);
+                                        }
+                                    })
+
+                                    this.checkAll = false;
+                                }
+
+                                this.options.loader = false;
+                            })
+                            .catch(err => {
+                                if (err && err.response && err.response.data && err.response.data.message && err.response.data.status) {
+                                    $.notify(err.response.data.message, err.response.data.status);
+                                }
+
+                                this.options.loader = false;
+                            })
+                }
+            },
             //Start::DataTable
             async getListData(url) {
                 this.options.loader = true;
@@ -723,7 +821,11 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                 await axios
                     .get(url ?? this.dataUrl, { params: Object.assign(this.options.request, this.options.filter) })
                     .then((res) => {
-                        this.options.responseData = res.data.data;
+                        this.options.responseData = res.data.data.map(_data => {
+                            _data.checked = false;
+
+                            return _data;
+                        });
                         this.options.links = res.data.links;
                         this.options.meta = res.data.meta;
                         this.options.loader = false;
@@ -829,6 +931,7 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
 
             viewBillReceive(data, k) {
                 this.viewData = {...data.subject,billData:{}};
+                this.modalData = [];
                 if(parseInt(data.subject.bill_receive_type) == 22){
 
                     axios
@@ -845,6 +948,16 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                             this.CNFChargeExportView = true;
                         });
 
+                }else if(parseInt(data.subject.bill_receive_type) == 94){
+                    this.viewDialog = true;
+                     axios.get(`/merch/sub-contract/invoice/${this.viewData.invoice_no}`)
+                    .then(res => {
+                        console.log(res);
+                        this.modalData = res.data;
+                    })
+                    .catch(err=>{
+                        console.log(err);
+                    });
                 }else if(parseInt(data.subject.bill_receive_type) == 13){
                     this.insuranceView = true;
                 }else{

@@ -362,6 +362,13 @@
                         </button>
                     </div>
                     <div class="modal-body">
+                        <div class="row" v-if="costCenterToggle">
+                            <div class="col-12 pt-0 px-0">
+                                <h4 class='bg-danger p-2 text-center'>
+                                    Please contact with Mr. Moniruzzaman (01737435633, Ext: 1035) at Finance Department regarding Cost Center Selection
+                                </h4>
+                            </div>
+                        </div>
                         <div class="row">
                             <div class="col-4 pb-0">
                                 <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
@@ -397,13 +404,37 @@
                             </div>
                             <div class="col-2 pb-0">
                                 <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                    <v-select v-model="fields.unit_id" :options="unitList"
+                                    <v-select v-model="fields.unit_id" :options="unitList" @input="getCostCenter"
                                                 label="hr_unit_name" :reduce="unit_id=>unit_id.hr_unit_id"
                                                 :id="'unit_id'"></v-select>
                                     <label :for="'unit'">Unit</label>
                                 </div>
                             </div>
-                            <div class="col-2 pb-0"   style="position:relative;">
+                            <div class="col-2 pb-0" v-if="costCenterToggle">
+                                <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                    <v-select v-model="fields.cost_center_id" 
+                                        :options="cost_center_list" @change="getSubCostCenter" @input="getSubCostCenter"
+                                        label="name" 
+                                        :reduce="cost_centers=>cost_centers.id"
+                                        placeholder="Select Cost Center"
+                                        :id="'cost_center_id'">
+                                    </v-select>
+                                    <label :for="'cost_center_id'">Cost Center</label>
+                                </div>
+                            </div>
+                            <div class="col-2 pb-0" v-if="subCostCenterToggle">
+                                <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                    <v-select v-model="fields.sub_cost_center_id" 
+                                        :options="sub_cost_center_list" 
+                                        label="name" 
+                                        placeholder="Select Sub Cost Center"
+                                        :reduce="sub_cost_centers=>sub_cost_centers.id"
+                                        :id="'sub_cost_center_id'">
+                                    </v-select>
+                                    <label :for="'sub_cost_center_id'">Sub Cost Center</label>
+                                </div>
+                            </div>
+                            <div class="col-2 pb-0" style="position:relative;">
                                 <div class="form-group has-float-label has-required">
                                     <input type="text" class="form-control" v-model="fields.invoice_no" id="invoice_no"/>
                                     <label for="invoice_no">{{ parseInt(fields.bill_receive_type) === 1 ? 'Invoice No' : 'Supplier Invoice No' }}</label>
@@ -1257,6 +1288,8 @@ export default {
             billReceiveHistoryData: "",
             selectedBill: "",
             source_id:"",
+            costCenterToggle:"",
+            subCostCenterToggle:"",
             inputField: {
                 from_date: "",
                 to_date: "",
@@ -1275,6 +1308,8 @@ export default {
                 {value: 2, key: "No"},
             ],
             iou_list:[],
+            cost_center_list:[],
+            sub_cost_center_list:[],
             fields: {
                 id: "",
                 invoice: "",
@@ -1303,6 +1338,8 @@ export default {
                 exchange_rate:'',
                 tt_rtgs:1,
                 is_draft:2,
+                cost_center_id:'',
+                sub_cost_center_id:''
             },
             fieldsEdit: {
                 id: "",
@@ -1317,7 +1354,7 @@ export default {
                 currency: "",
                 truck: "",
                 invoice_information: [{invoice: "", invoice_date: "",description:"",amount:""}],
-                bill_of_date:''
+                bill_of_date:'',
             },
             fieldsConfirm: {
                 id: "",
@@ -1642,6 +1679,35 @@ export default {
         }
     },
     methods: {
+        async getCostCenter(){
+            console.log(this.fields.unit_id);
+            this.cost_center_list = [];
+            this.sub_cost_center_list = [];
+            if(this.fields.unit_id){
+                await axios.get('/get-cost-centers/'+this.fields.unit_id)
+                .then((rsp) => {
+                    console.log(rsp);
+                    this.cost_center_list = rsp.data.cost_center;
+                    this.sub_cost_center_list = rsp.data.sub_cost_center;
+                    this.costCenterToggle = true;
+                })
+                .catch((error) => {
+                    console.log(error);
+                });
+            } else {
+                this.costCenterToggle = false;
+                this.subCostCenterToggle = false;    
+            }
+        },
+        getSubCostCenter(event){
+            var key = event;
+            console.log(key);  
+            if(this.fields.cost_center_id){
+                this.subCostCenterToggle = true; 
+            } else {
+                this.subCostCenterToggle = false; 
+            }
+        },
         getDataLoad(url) {
             this.options.loader = true
             this.options.responseData = [];

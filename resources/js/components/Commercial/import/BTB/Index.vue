@@ -173,7 +173,7 @@
         <!-- modal -->
 
         <div id="right_modal_item" v-if="dialog" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
-            <div class="modal-dialog modal-lg right-modal-width" role="document" >
+            <div class="modal-dialog modal-lg right-modal-width" role="document"  style="width:100% !important;">
                 <div class="modal-content">
                     <div class="modal-header">
                         <div class="row">
@@ -408,10 +408,12 @@
                                                                     <th class="text-center" style="width:100px;">Amend No<sup class="text-danger">*</sup></th>
                                                                     <th class="text-center" style="width:150px;">Amend Date<sup class="text-danger">*</sup></th>
                                                                     <!-- <th class="text-center" style="width:150px;">Insurance Charge</th> -->
-                                                                    <th class="text-center" style="width:150px;">L/C Charge</th>
-                                                                    <th class="text-center" style="width:200px;">TOT L/C Amount<sup class="text-danger">*</sup></th>
+                                                                    <th class="text-center">Bank Charge (BDT)</th>
+                                                                    <th class="text-center" style="width:150px;">Bank Charge Date</th>
+                                                                    <th class="text-center" style="width:150px;">Bank Charge Exc. Rate</th>
+                                                                    <th class="text-center" style="width:200px;">TOT L/C Amount ({{ fields.lc_currency ? attributes.currencies.find(item => parseInt(item.id) == parseInt(fields.lc_currency)).currency_name : null }})<sup class="text-danger">*</sup></th>
                                                                     <th class="text-center">Increase/Decrease<sup class="text-danger">*</sup></th>
-                                                                    <th class="text-center"  style="width:200px;">Amount<sup class="text-danger">*</sup></th>
+                                                                    <th class="text-center"  style="width:200px;">Amount ({{ fields.lc_currency ? attributes.currencies.find(item => parseInt(item.id) == parseInt(fields.lc_currency)).currency_name : null }})<sup class="text-danger">*</sup></th>
                                                                 </tr>
                                                             </thead>
                                                             <tbody>
@@ -444,7 +446,13 @@
                                                                         <input type="text" v-model="btb_child.insurance_charge" @input="calculateToalInsuranceCharge" class="form-control text-right" style="width:180px;" :class="errors[`btb_child.${i}.insurance_chrage`] ? 'is-invalid' : ''" />
                                                                     </td> -->
                                                                     <td>
-                                                                        <input type="text" v-model="btb_child.lc_charge" readonly @input="calculateToalLcCharge" class="form-control text-right" style="width:180px;" :class="errors[`btb_child.${i}.lc_chrage`] ? 'is-invalid' : ''" />
+                                                                        <input type="text" v-model="btb_child.lc_charge" class="form-control text-right" style="width:180px;"  />
+                                                                    </td>
+                                                                    <td>
+                                                                        <input type="date" v-model="btb_child.lc_charge_date" class="form-control text-right" style="width:180px;" />
+                                                                    </td>
+                                                                    <td>
+                                                                        <input type="text" v-model="btb_child.lc_charge_exc_rate" class="form-control text-right" style="width:180px;"  />
                                                                     </td>
                                                                     <td>
                                                                         <input type="text" v-model="btb_child.amend_value" :disabled="!btb_child.amend_no" @input="setAmendAmount(i)"  class="form-control text-right"  :class="errors[`btb_child.${i}.amend_value`] ? 'is-invalid' : ''" />
@@ -475,7 +483,7 @@
                                                                     </td>
                                                                     <td colspan="2" class="text-right"><b>Total</b></td>
                                                                     <td class="text-right pr-4"><b>{{fields.total_lc_charge}}</b></td>
-                                                                    <td colspan="2"></td>
+                                                                    <td colspan="4"></td>
                                                                     <td class="text-right pr-4"><b>{{ fields.total_amend_amount }}</b></td>
                                                                     <!-- <td colspan="8"></td> -->
                                                                 </tr>
@@ -1065,6 +1073,7 @@ import ODCCopyFromBankModal from './ODCCopyFromBankModal';
 import EditModal from './EditModal';
 import AmendmentLetterModal from "./AmendmentLetterModal";
 import AmendmentCancelLetterModal from "./AmendmentCancelLetterModal";
+import { find } from 'lodash';
 export default {
     name: "BTB",
     components: {

@@ -373,7 +373,7 @@ tr td{
         $('.entries').append(
             `<tr>
                 <td id="cost_centre_${index}">
-                    <select name="cost_centre_id[]" class="form-control cost_centre_id select2">{!! $costCentres !!}</select>
+                    <select name="cost_centre_id[]" class="form-control cost_centre_id select2">{!! $costCentres !!} {!! $mdSirCostCentres !!}</select>
                 </td>
                 <td>
                     <select name="sub_cost_center_id[]" class="form-control sub_cost_center_id"></select>

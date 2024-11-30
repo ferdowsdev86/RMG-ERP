@@ -985,7 +985,7 @@ class BankAdviceController extends Controller
                     'supplier_type'=> 9, //buyer
                     'entry_id' => $result['entry']->id
                 ];
-                $this->financeService->saveSupplierLedger($buyer_ledger,8);//8=Buyer In Supplier Ledger Table Supplier Type
+                $this->financeService->saveSupplierLedger($buyer_ledger,9);//8=Buyer In Supplier Ledger Table Supplier Type
                 $data['message'] = 'Successfully journal created';
                 DB::commit();
             }else{

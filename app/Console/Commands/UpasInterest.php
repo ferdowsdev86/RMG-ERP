@@ -56,7 +56,7 @@ class UpasInterest extends Command
             ->leftJoin('mbmcomm.setup_lc_type as l','btb.lc_type_id','=','l.id')
             ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
             ->whereNull('acc.dad_date')
-            ->whereIn('btb.lc_type_id',[2,3])
+            ->whereIn('btb.lc_type_id',[2,3,6])//2=UPAS,3=MIXED UPAS,6=DAYS
             ->where([['acc.loan_journal_status',1],['acc.supplier_due_date','<',date('Y-m-d')]])
             ->get();
 

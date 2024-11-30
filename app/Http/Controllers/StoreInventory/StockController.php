@@ -382,7 +382,6 @@ class StockController extends Controller
             $startDateFormatted = Carbon::parse($startDate)->format('Y-m-d H:i:s');
             // dd($startDateFormatted);
             $openingsQuery = DB::table("mbm_store_inventory.st_inventory as si")
-                                ->leftJoin("mr_style AS s", 's.stl_id', 'si.style_id')
                                 ->select("u.hr_unit_short_name as unit", "b.b_shortname as buyer", "si.order_id", "o.order_code", "s.stl_no as style_no", "si.item_id", "i.item_name", "i.item_code", 
                                 DB::raw("CASE WHEN si.roll_stage = 1 THEN 'Inventory' WHEN si.roll_stage = 2 THEN 'Stock' WHEN si.roll_stage = 3 THEN 'Leftover' END as stage"),
                                 DB::raw("CASE WHEN i.mcat_id = 1 THEN 'Fabrics' ELSE 'Accessories' END as category"),
@@ -393,12 +392,13 @@ class StockController extends Controller
                                 // DB::raw("CONCAT_WS('-', si.order_id, CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END, CASE WHEN si.art_id > 0 THEN si.art_id ELSE 'n/a' END, si.uom_id, si.item_id) as ocaui"),
                                 DB::raw("SUM(si.qty) as total_rcv"))
                                 ->leftJoin("mr_order_entry as o", "o.order_id", "si.order_id")
+                                ->leftJoin("mr_style AS s", 's.stl_id', 'o.mr_style_stl_id')
                                 ->leftJoin("mr_material_color as c", "c.clr_id", "si.clr_id")
                                 ->leftJoin("mr_cat_item as i", "i.id", "si.item_id")
                                 ->leftJoin("mbm_store_inventory.st_warehouse as stw", "stw.id", 'si.ware_house_id')
                                 ->leftJoin("hr_location as l", "l.hr_location_id", "stw.location_id")
                                 ->leftJoin("hr_unit as u", "u.hr_unit_id", "l.hr_location_unit_id")
-                                ->leftJoin("mr_buyer as b", "b.b_id", "si.buyer_id")
+                                ->leftJoin("mr_buyer as b", "b.b_id", "o.mr_buyer_b_id")
                                 ->leftJoin("uom as um", "um.id", "si.uom_id")
                                 ->leftJoin("mbm_store_inventory.gate_in as g", "g.id", "si.gate_in_id")
                                 ->where('g.receive_date', '<', $startDateFormatted);
@@ -407,7 +407,6 @@ class StockController extends Controller
                                 // ->whereIn('si.order_id', ['15486', '12639']);
             // dd($openingsQuery->get());
             $receivesQuery = DB::table("mbm_store_inventory.st_inventory as si")
-                                ->leftJoin("mr_style AS s", 's.stl_id', 'si.style_id')
                                 ->select("u.hr_unit_short_name as unit", "b.b_shortname as buyer", "si.order_id", "o.order_code", "s.stl_no as style_no", "si.item_id", "i.item_name", "i.item_code", 
                                 DB::raw("CASE WHEN si.roll_stage = 1 THEN 'Inventory' WHEN si.roll_stage = 2 THEN 'Stock' WHEN si.roll_stage = 3 THEN 'Leftover' END as stage"),
                                 DB::raw("CASE WHEN i.mcat_id = 1 THEN 'Fabrics' ELSE 'Accessories' END as category"),
@@ -416,12 +415,13 @@ class StockController extends Controller
                                 DB::raw("CONCAT_WS('-', si.order_id, CASE WHEN si.clr_id > 0 THEN si.clr_id ELSE 'n/a' END, si.item_id) as oci_key"), 
                                 DB::raw("SUM(si.qty) as total_rcv"))
                                 ->leftJoin("mr_order_entry as o", "o.order_id", "si.order_id")
+                                ->leftJoin("mr_style AS s", 's.stl_id', 'o.mr_style_stl_id')
                                 ->leftJoin("mr_material_color as c", "c.clr_id", "si.clr_id")
                                 ->leftJoin("mr_cat_item as i", "i.id", "si.item_id")
                                 ->leftJoin("mbm_store_inventory.st_warehouse as stw", "stw.id", 'si.ware_house_id')
                                 ->leftJoin("hr_location as l", "l.hr_location_id", "stw.location_id")
                                 ->leftJoin("hr_unit as u", "u.hr_unit_id", "l.hr_location_unit_id")
-                                ->leftJoin("mr_buyer as b", "b.b_id", "si.buyer_id")
+                                ->leftJoin("mr_buyer as b", "b.b_id", "o.mr_buyer_b_id")
                                 ->leftJoin("uom as um", "um.id", "si.uom_id")
                                 ->leftJoin("mbm_store_inventory.gate_in as g", "g.id", "si.gate_in_id")
                                 ->whereBetween('g.receive_date', [$startDate, $endDate]);
@@ -457,7 +457,7 @@ class StockController extends Controller
                                 ->leftJoin("mbm_store_inventory.st_issue_details as sid", "sid.issue_id", "si.id")
                                 ->leftJoin("mr_order_entry as o", "o.order_id", "sid.order_id")
                                 ->leftJoin("hr_unit as u", "u.hr_unit_id", "si.unit_id")
-                                ->leftJoin("mr_buyer as b", "b.b_id", "si.buyer_id")
+                                ->leftJoin("mr_buyer as b", "b.b_id", "o.mr_buyer_b_id")
                                 ->leftJoin("mr_material_color as c", "c.clr_id", "sid.clr_id")
                                 ->leftJoin("mr_cat_item as i", "i.id", "sid.item_id")
                                 ->leftJoin("uom as um", "um.id", "sid.uom_id")

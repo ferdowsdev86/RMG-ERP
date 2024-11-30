@@ -948,6 +948,7 @@ class EntryController extends Controller
             $entry->debit = $this->amount($request)['debit'];
             $entry->credit = $this->amount($request)['credit'];
             $entry->notes = $request->notes;
+            $entry->updated_by = auth()->user()->id;
             $entry->save();
             reviewStatus($entry, true);
 

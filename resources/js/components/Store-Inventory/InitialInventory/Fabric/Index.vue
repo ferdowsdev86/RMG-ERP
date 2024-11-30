@@ -833,14 +833,6 @@ export default {
                         orderable: false
                     },
                     {
-                        title: 'PKG Qty',
-                        type: 'text',
-                        key: 'package',
-                        isVisible: true,
-                        isFilter: true,
-                        orderable: true
-                    },
-                    {
                         title: 'Roll Qty',
                         type: 'text',
                         key: 'roll_count',
@@ -855,6 +847,23 @@ export default {
                         isVisible: true,
                         orderable: false,
                         render: row => this.attributes.uom[row.pkg_uom_id],
+                    },
+                    {
+                        title: 'PKG Qty',
+                        type: 'text',
+                        key: 'package',
+                        isVisible: true,
+                        isFilter: true,
+                        orderable: true
+                    },
+                    {
+                        title: 'Supplier',
+                        type: 'custom-html',
+                        key: 'mr_supplier_id',
+                        isVisible: true,
+                        isFilter: true,
+                        orderable: true,
+                        render: row => this.attributes.supplier[row.mr_supplier_id]
                     },
                     {
                         title: 'Value',
@@ -877,15 +886,6 @@ export default {
                         key: 'transp_doc_date',
                         isVisible: true,
                         orderable: true
-                    },
-                    {
-                        title: 'Supplier',
-                        type: 'custom-html',
-                        key: 'mr_supplier_id',
-                        isVisible: true,
-                        isFilter: true,
-                        orderable: true,
-                        render: row => this.attributes.supplier[row.mr_supplier_id]
                     },
                     // {
                     //     title: "Received Qty",

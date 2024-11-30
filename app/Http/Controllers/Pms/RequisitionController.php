@@ -226,8 +226,12 @@ class RequisitionController extends Controller
                     <ul class="dropdown-menu">
                     <li><a href="javascript:void(0)" title="Tracking Requisition" data-src="'.route('pms.requisition.list.view.show',$requisition->id).'" class="showRequistionDetails"  onclick="requistionDetails($(this))"><i class="la la-eye"></i>View</a></li>';
                     if(in_array($requisition->status,[3,4])){
-                        $actions.='<li><a href="'. route('pms.requisition.requisition.edit',$requisition->id) .'?redirect=requisition&editor=author" title="Click Here To Edit" class="requisition-edit"><i class="la la-edit"></i>Edit</a>
-                        </li>';
+                        // $actions.='<li><a href="'. route('pms.requisition.requisition.edit',$requisition->id) .'?redirect=requisition&editor=author" title="Click Here To Edit" class="requisition-edit"><i class="la la-edit"></i>Edit</a>
+                        // </li>';
+
+                        $photo = (auth()->user()->employee->as_pic??'');
+                        $additInfo = '&referrer=ERP&associateID='.auth()->user()->name.'&name='.auth()->user()->name.'&photo='.url('/').$photo.'&redirect=requisition&editor=author';
+                        $actions .='<li><a href="https://erpreport.fcltdbd.com/pms/requisition/update/?id='.$requisition->id.$additInfo.'"  title="Click Here To Edit" class="requisition-edit"><i class="la la-edit"></i>Edit</a></li>';
                         if($requisition->status == 3)
                         {
                             $stock_qty = 0;
@@ -1355,7 +1359,10 @@ class RequisitionController extends Controller
                         if($values->status !=0 && auth()->user()->hasPermissionTo('pending')){
                             $actions.='<li><a href="javascript:void(0)" title="Click Here To Pending" class="requisitionApprovedBtn" data-id="'.$values->id.'" onclick="requisitionApprovedBtn($(this))"  data-data="pending" data-status="0"><i class="la la-pause"></i>Pending</a></li>';
                         }
-                        $actions .='<li><a href="'.route('pms.requisition.requisition.edit',$values->id).'?redirect=list-view&editor=boss" title="Click Here To Edit"><i class="la la-edit"></i>Edit</a></li>';
+                        // $actions .='<li><a href="'.route('pms.requisition.requisition.edit',$values->id).'?redirect=list-view&editor=boss" title="Click Here To Edit"><i class="la la-edit"></i>Edit</a></li>';
+                        $photo = (auth()->user()->employee->as_pic??'');
+                        $additInfo = '&referrer=ERP&associateID='.auth()->user()->name.'&name='.auth()->user()->name.'&photo='.url('/').$photo.'&redirect=list-view&editor=boss';
+                        $actions .='<li><a href="https://erpreport.fcltdbd.com/pms/requisition/update/?id='.$values->id.$additInfo.'" title="Click Here To Edit"><i class="la la-edit"></i>Edit</a></li>';
                         if($values->status !=1 && !$values->project_task_id){
                             if(auth()->user()->hasPermissionTo('requisition-acknowledge')){
                                 $actions.='<li><a href="javascript:void(0)" title="Click Here To Acknowledge" class="requisitionApprovedBtn" onclick="requisitionApprovedBtn($(this))" data-id="'.$values->id.'" data-data="acknowledged" data-status="1"><i class="la la-check"></i>Acknowledge</a></li>';

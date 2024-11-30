@@ -75,7 +75,12 @@
 					@endif
 
 					@if($values->status !=1)
-					<li><a href="{{ route('pms.requisition.requisition.edit',$values->id) }}" title="Click Here To Edit"><i class="la la-edit"></i> {{ __('Edit')}}</a>
+					<li>
+						<!-- <a href="{{ route('pms.requisition.requisition.edit',$values->id) }}" title="Click Here To Edit"><i class="la la-edit"></i> {{ __('Edit')}}
+						</a> -->
+
+						<a href="https://erpreport.fcltdbd.com/pms/requisition/update/?id={{$values->id}}&referrer=ERP&associateID={{ auth()->user()->associate_id }}&name={{ auth()->user()->name }}&photo={{ url('/') }}{{ auth()->user()->employee->as_pic??'' }}" title="Click Here To Edit"><i class="la la-edit"></i> {{ __('Edit')}}
+						</a>
 					</li>
 					@can('requisition-acknowledge')
 					<li><a href="javascript:void(0)" title="Click Here To Acknowledge" class="requisitionApprovedBtn" data-id="{{$values->id}}" data-data="acknowledged" data-status="1"><i class="la la-check"></i> {{ __('Acknowledge')}}</a>

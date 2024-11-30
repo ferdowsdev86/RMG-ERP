@@ -99,9 +99,10 @@ function getUnitCostCentres($ledger = false, $unit_id = 0,$with_common='no'){
         'cost_centers'
     ])
     ->when($unit_id > 0, function($query) use($unit_id){
-        return $query->where('hr_unit_id', $unit_id);
+        $query->where('hr_unit_id', $unit_id);
     })
     ->get();
+    
     $costCentres = ($unit_id > 0 ? '' : '<option selected value="" data-company-id="">Choose Cost Center</option>');
     if(!$units->isEmpty()){
         foreach($units as $key => $unit){
@@ -125,6 +126,7 @@ function getUnitCostCentres($ledger = false, $unit_id = 0,$with_common='no'){
             }
 
             $costCentres .= '</optgroup>';
+            //$costCentres .= getMDSirCostCentres();
         }
 
     }
@@ -141,7 +143,7 @@ function getMDSirCostCentres($ledger = false, $unit_id = 0,$with_common='no'){
     ])
     ->get();
 
-    $costCentres = ($unit_id > 0 ? '' : '<option selected value="" data-company-id="">Choose Cost Center</option>');
+    $costCentres = ($unit_id > 0 ? '' : '<optgroup label="MD Sir Cost Centers">');
     if(!$units->isEmpty()){
         foreach($units as $key => $unit){
             foreach($unit->cost_centers as $key => $costCentre){
@@ -163,6 +165,8 @@ function getMDSirCostCentres($ledger = false, $unit_id = 0,$with_common='no'){
             }
         }
     }
+
+    $costCentres .= '</optgroup>';
 
     return $costCentres;
 }

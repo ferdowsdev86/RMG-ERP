@@ -2659,7 +2659,7 @@ class PoService
                 }
 
                 $shipments = [];
-                foreach ($shipEx as $key => $ship) {
+                /*foreach ($shipEx as $key => $ship) {
                     if(strpos($ship, $summary['ship_mode']) !== false){
                         $shipRef = explode($summary['ship_mode'], $ship);
                         if(count($shipRef) > 1){
@@ -2672,7 +2672,25 @@ class PoService
                     }
                     $shipDate = date('Y-m-d', strtotime(trim($shipRef)));
                     $shipments[] = $shipDate;
+                }*/
+                foreach ($shipEx as $key => $ship) {
+                    if(strpos($ship, $summary['ship_mode']) !== false || strpos(strtolower($getCnt['country_address']), 'india') !== false){
+                        if(strpos(strtolower($getCnt['country_address']), 'india') !== false && strpos($ship, $summary['ship_mode']) == false){
+                            $summary['ship_mode'] = 'TRUCK';
+                        }
+                        $shipRef = explode($summary['ship_mode'], $ship);
+                        if(count($shipRef) > 1){
+                            unset($shipRef[0]);
+                        }
+                        $shipRef = preg_split('/\n|\t\n|\r\n?/', $shipRef[1]);
+                        $shipRef = array_values(array_filter($shipRef))[0];
+                    }else{
+                        $shipRef = substr($ship, 0, strpos($ship, "Original Ship Date"));
+                    }
+                    $shipDate = date('Y-m-d', strtotime(trim($shipRef)));
+                    $shipments[] = $shipDate;
                 }
+                
                 // get data
                 if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
                     $pageRep = str_replace("\r\n", "\n", $page);

@@ -312,6 +312,56 @@ class GRNStockInController extends Controller
         return response()->json($data);
     }
 
+    public function check_grn_expense_process(){
+        $qry = DB::table('pms.entries as e')
+        ->join('pms.entry_items as ei', 'e.id', '.ei.entry_id')
+        ->join('pms.goods_received_items_stock_in as gris', 'gris.id', 'ei.source')
+        ->join('pms.purchase_orders as po', 'po.id', 'gris.purchase_order_id')
+        ->join('pms.chart_of_accounts as coa', 'coa.id', '.ei.chart_of_account_id')
+        ->join('pms.account_groups as ag', 'ag.id', 'coa.account_group_id')
+        ->join('pms.entry_types as et', 'et.id', 'e.entry_type_id')
+        ->join('pms.goods_received_items as gri', 'gri.id', 'gris.goods_received_item_id')
+        ->join('pms.goods_received_notes as grn', 'grn.id', 'gri.goods_received_note_id')
+        ->join('pms.products as p', 'p.id', 'gri.product_id')
+        ->leftJoin('pms.chart_of_accounts as inv_acc', 'p.inventory_account_id', 'inv_acc.id')
+        ->join('pms.account_groups as inv_acc_group', 'inv_acc_group.id', 'inv_acc.account_group_id')
+        ->leftJoin('pms.chart_of_accounts as exp_acc', 'p.expense_account_id', 'exp_acc.id')
+        ->join('pms.account_groups as exp_acc_group', 'exp_acc_group.id', 'exp_acc.account_group_id')
+        ->select(
+            'p.name as product',
+            'grn.grn_reference_no as grn_no',
+            'po.reference_no as po_no',
+            'gris.purchase_order_id as po_id',
+            'p.id as product_id',
+            'inv_acc.code as p_inv_acc_code',
+            'inv_acc.name as p_inv_acc',
+            'inv_acc_group.name as inv_acc_group_name',
+            'inv_acc_group.code as inv_acc_group_code',
+            'exp_acc.code as p_exp_acc_code',
+            'exp_acc.name as p_exp_acc',
+            'exp_acc_group.name as exp_acc_group_name',
+            'exp_acc_group.code as exp_acc_group_code',
+            'et.name as entry_type',
+            'e.id as entry_id',
+            'e.code as jcode',
+            'e.created_at', 
+            'e.date', 
+            'e.time',
+            'ei.amount',
+            'ei.debit_credit',
+            'ag.code as group_code',
+            'ag.name as group',
+            'coa.code', 
+            'coa.name',
+        )
+        ->where('e.notes', 'GRN Expense')
+        ->whereDate('e.created_at', '>', '2024-10-31')
+        ->orderBy('e.created_at', 'desc')
+        ->orderBy('ei.id', 'desc')
+        ->paginate(100);
+        return view('pms.backend.pages.grn.check', compact('qry'));
+    }
+
     public function grn_expense_process(){
         // $qry = DB::table('pms.entry_items as ei')
         // ->join('pms.goods_received_items_stock_in as gris', 'gris.id', 'ei.source')

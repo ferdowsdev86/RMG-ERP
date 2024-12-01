@@ -279,12 +279,9 @@
             },
 
             inspectionAction(item) {
-                // console.log(item);
-                let url = `${window.location.origin}/store_inventory/inspection/shade-shrinkages/create?unit_id=${item.unit_id}&challan_id[]=${item.gate_in_id}&article_id[]=${item.art_id}&color_id[]=${item.aw_clr_id}&action=download&type=2`;
+                let url = `${window.location.origin}/store_inventory/inspection/shade-shrinkages/create?unit_id=${item.unit_id}&challan_id[]=${item.gate_in_id}&article_id[]=${item.art_id}&color_id[]=${item.aw_clr_id}&action=download&type=${parseInt(item.unit_id) == 1 ? 2 : 4}`;
 
                 window.open(url, '_blank');
-                // this.fabricInspectionModal = true;
-                // this.fabricInspectionData = item;
             },
         },
 

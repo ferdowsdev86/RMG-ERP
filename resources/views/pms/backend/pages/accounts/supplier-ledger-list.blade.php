@@ -194,9 +194,9 @@ if(isset($selected_supplier->name)){
                                                     </a>
                                                     @endif
                                                 </td>
-												<td class="text-center">{{ $ledger->entry_id ? (JOURNAL_SOURCE[optional($ledger->entry)->subject_type] ?? null) : null }}</td>
+												<td class="text-center">{{ $ledger->entry_id ? (JOURNAL_SOURCE[optional($ledger->entry)->subject_type] ?? null) : $ledger->entry_id }}</td>
 												<td class="text-center">
-                                                    @if($ledger->entry_id)
+                                                    @if($ledger->entry_id && $ledger->entry)
                                                         @php
                                                         // dd($ledger->entry->subject_type);
                                                         $data = $ledger->entry->json_details ? $ledger->entry->json_details : [];

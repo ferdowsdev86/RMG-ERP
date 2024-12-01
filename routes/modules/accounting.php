@@ -15,6 +15,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::post('courier-bill-payment', 'Merch\SampleCourierController@courier_bill_settlement');
     Route::get('get-way-bills', 'Commercial\Setup\CourierServiceNameController@get_way_bills');
 
+    Route::get('check-grn-expense-process', 'Pms\Grn\GRNStockInController@check_grn_expense_process');
     Route::get('grn-expense-process', 'Pms\Grn\GRNStockInController@grn_expense_process');
     Route::post('grn-expense-process','Pms\Grn\GRNStockInController@post_grn_expense_process');
     Route::get('supplier-grn-ledger','Myaccounting\GrnController@unbilled');
@@ -66,6 +67,8 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     //Route::post('entries/bank-statement-preview','Myaccounting\EntryController@bank_statement_preview');
     Route::post('entries/missing-journal-entry','Myaccounting\EntryController@missing_journal_entries');
     Route::resource('entries','Myaccounting\EntryController');//->middleware('permission:entries|entry-create|entry-view|entry-edit|entry-delete');
+    Route::get('back-entries', 'Myaccounting\EntryController@backupEntries');
+    Route::post('entryRestore', 'Myaccounting\EntryController@entryRestore');
     //--------Entries End-------//
 
     //--------Cheque Register Start-------//

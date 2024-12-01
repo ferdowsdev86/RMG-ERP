@@ -14,7 +14,7 @@
                                 <label for="bill_type">Bill Type</label>
                             </div>
                         </div>
-                        <div class="col-md-4 col-sm-6">
+                        <div class="col-md-3 col-sm-6">
                             <div class="form-group has-float-label select-search-group has-required">
                                 <v-select
                                     v-model="fields.supplier_id"
@@ -22,8 +22,20 @@
                                     label="name" id="supplier_id"
                                     :reduce="(sp) => sp.id"
                                     placeholder="Select Please..."
+                                    @input="getSupplierInvoices"
                                 ></v-select>
                                 <label for="supplier_id">Supplier</label>
+                            </div>
+                        </div>                        
+                        <div class="col-md-2 col-sm-6">
+                            <div class="form-group has-float-label select-search-group">
+                                <v-select
+                                    v-model="fields.invoice_no" multiple
+                                    :options="Object.values(invoiceList)"
+                                    :reduce="(b) => b"
+                                    placeholder="Choose Invoice..."
+                                ></v-select>
+                                <label for="invoice"> Invoice </label>
                             </div>
                         </div>
                         <div class="col-md-2 col-sm-3">
@@ -32,7 +44,7 @@
                                 <label for="date_time">Datetime </label>
                             </div>
                         </div>
-                        <div class="col-md-4 col-sm-12">
+                        <div class="col-md-3 col-sm-12">
                             <div class="form-group">
                                 <button type="button" class="btn btn-md btn-primary mr-3" @click="getPaymentData" title="Search"><i class="fa fa-search"></i> Get Payment List</button>
                                 <button type="button" class="btn btn-md btn-danger" @click="refreshTable" title="Reset"><i class="fa fa-undo"></i> Reset</button>
@@ -304,7 +316,7 @@
                                                                     </table>
                                                                 </td>
                                                                 <td style="text-align: right;white-space: nowrap;">
-                                                                    {{ numberFormat(payment.amount) }}
+                                                                    {{ numberFormat(payment.due_amount) }}
                                                                 </td>
                                                                 <td style="text-align: right;padding: 0 3px;">
                                                                     <input type="number" v-model="payment.vat_amount" @input="setVatAmount(payment)" class="form-control text-right" :disabled="payment.due_amount == 0">
@@ -437,13 +449,16 @@ export default {
             btnLoader: false,
             btnDisable: false,
             journalModal: false,
+            multiple: "true",
             journal_data:{},
             report_data:[],
             checked_bill:[],
             initSuppliers:[],
+            invoiceList:[],
             adjustment: 0,
             fields:{
                 supplier_id:'',
+                invoice_no:[],
                 bill_type:'',
                 date_time:'',
                 payment_type:'',
@@ -472,6 +487,17 @@ export default {
         }
     },
     methods: {
+        getSupplierInvoices(){
+            this.invoiceList = [];
+            axios.post('/merch/sub-contract/get-invoice-list', {from_sp:1,supplier_id:this.fields.supplier_id,bill_type:this.fields.bill_type})
+                .then((res) => {
+                    this.invoiceList = res.data;
+                })
+                .catch((err) => {
+                    console.log(err);
+                });
+        },
+
         async getBillWiseSuppliers(){
             this.attributes.suppliers = [];
             if(this.fields.bill_type == 'PO Bill' || this.fields.bill_type == 'PO Advance'){
@@ -482,6 +508,7 @@ export default {
         },
 
         async getPaymentData() {
+            console.log(this.fields.invoice_no);
             let flag = false;
             if(!this.fields.supplier_id)
             {
@@ -504,7 +531,7 @@ export default {
                     2000
                 );
                 await axios
-                    .post('/pms/accounts/billing-list', {supplier_id:this.fields.supplier_id,bill_type:this.fields.bill_type})
+                    .post('/pms/accounts/billing-list', {supplier_id:this.fields.supplier_id,bill_type:this.fields.bill_type,invoice_no:this.fields.invoice_no})
                     .then((res) => {
                         console.log(res.data);
                         this.adjustment = res.data.length > 0 ? res.data[0].adjustment : 0;
@@ -589,24 +616,25 @@ export default {
 
         setTax(payment)
         {
-            let stotal = payment.sub_total_amount;
+            let stotal = payment.due_amount - parseFloat(payment.vat_amount);//sub_total_amount;
             if(payment.bill_type == 'PO Advance' || payment.bill_type == 'Sub Contract'){
                 stotal = parseFloat(payment.sub_total_amount) - parseFloat(payment.vat_amount);
             }
             
-            payment.tax_amount = parseFloat(payment.tax_pct) > 0 ? Math.ceil(parseFloat(stotal) * parseFloat(payment.tax_pct/100)) : 0;            
-            payment.payable_amount = parseFloat(payment.amount) - parseFloat(payment.vat_amount) - parseFloat(payment.tax_amount);
+            payment.tax_amount = parseFloat(payment.tax_pct) > 0 ? Math.ceil(parseFloat(stotal) * parseFloat(payment.tax_pct/100)) : 0;
+            console.log(payment.vat_amount);
+            payment.payable_amount = parseFloat(payment.due_amount) - parseFloat(payment.vat_amount) - parseFloat(payment.tax_amount);
             this.calculateAll();
             console.log('1: '+stotal+', '+payment.tax_pct+', '+parseFloat(payment.payable_amount));
         },
         setTaxAmount(payment)
         {
-            let stotal2 = payment.amount;
+            let stotal2 = payment.due_amount;
             if(payment.bill_type == 'PO Advance' || payment.bill_type == 'Sub Contract'){
-                stotal2 = parseFloat(payment.amount) - parseFloat(payment.vat_amount);
+                stotal2 = parseFloat(payment.due_amount) - parseFloat(payment.vat_amount);
             }
 
-            payment.payable_amount = parseFloat(payment.tax_amount) > 0 ? parseFloat(stotal2) - parseFloat(payment.tax_amount) : 0;
+            payment.payable_amount = parseFloat(payment.tax_amount) > 0 ? parseFloat(stotal2) - parseFloat(payment.tax_amount) - parseFloat(payment.vat_amount) : 0;
             console.log('1: '+payment.payable_amount);
             this.calculateAll();
             payment.tax_pct = 0;
@@ -618,6 +646,9 @@ export default {
                 console.log('2: '+payment.payable_amount);
                 this.setTax(payment);
                 this.calculateAll(payment.bill_type, payment.vat_amount);    
+            } else {
+                this.setTax(payment);
+                this.calculateAll(payment.bill_type, payment.vat_amount); 
             }
 
             console.log('3: '+payment.payable_amount);

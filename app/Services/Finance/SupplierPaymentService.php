@@ -62,15 +62,19 @@ class SupplierPaymentService
         if($bill_type == 'po-advance' || $bill_type == 'po'){
             $payment_list = SupplierPayment::with(['relSupplier','relPurchaseOrder.unit','bill'])
             ->where([['payment_status','<>',2],['supplier_id',$request->supplier_id]])
-            ->where('bill_type',$bill_type)
-            ->orderBy('id','asc')
-            ->get();
+            ->where('bill_type', $bill_type);
+
+            if(count($request->invoice_no) > 0){
+                $payment_list = $payment_list->whereHas('bill', function ($q) use ($request) {                        
+                    $q->whereIn('bill_no', $request['invoice_no']);
+                });
+            }
+
+            $payment_list = $payment_list->orderBy('id','asc')->get();
         } else if($bill_type = 'sub-contract'){
-            //$adjustment = SupplierLedgers::select(DB::raw('sum(debit - credit) as amount'))->where('supplier_id', $request->supplier_id)->where('supplier_type', 10)->groupBy('supplier_id');
             $adjustment = SubContractInvoice::selectRaw('sum(value - received_value) as amount')
                 ->where('supplier_id', $request->supplier_id)->whereNotNull('reversed_journal_id');
 
-            //dd(@$adj->first()->amount);
             $payment_list = BillReceive::with([
                     'subContractInv',
                     'subContractInv.sc_order', 
@@ -78,23 +82,14 @@ class SupplierPaymentService
                     'subContractInv.sc_order.sub_contract', 
                 ])
                 ->where('bill_receive_type', 94)
-                ->where('status', 9)
+                ->where('status', 16)
                 ->where('supplier_id', $request->supplier_id);
 
-            // if($request->invoice_no){
-            //     $payment_list = $payment_list->whereJsonContains('invoice_no', $request->invoice_no);
-            // }
+            if(count($request->invoice_no) > 0){
+                $payment_list = $payment_list->whereIn('invoice_no', $request->invoice_no);
+            }
             
             $payment_list = $payment_list->get();
-            //dd($request->supplier_id);
-
-            // $payment_list = SubContractInvoice::with([
-            //     'sc_order', 
-            //     'sc_order.order', 
-            //     'sc_order.sub_contract', 
-            //     'sc_order.sub_contract.unit'
-            // ])->whereSupplierId($request->supplier_id)
-            // ->get();
 
             if(!$payment_list->isEmpty()){
                 foreach ($payment_list as $key => $item) {
@@ -121,7 +116,7 @@ class SupplierPaymentService
                     $bill->status = $item->status;
                     $bill->bill_date =  $item->bill_of_date;
                     $bill->order_codes = rtrim($order_codes, ', ');
-                    $bill->sub_contract_code = $item->subContractInv[0]->sc_order->sub_contract->contract_no;
+                    $bill->sub_contract_code = @$item->subContractInv[0]->sc_order->sub_contract->contract_no;
                     $bill->checked = false;
                     $bill->sub_total_amount = $item->amount;
                     $bill->paid_amount = 0;

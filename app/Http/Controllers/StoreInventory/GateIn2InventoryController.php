@@ -672,7 +672,7 @@ class GateIn2InventoryController extends Controller
                     $s->where('o.order_code', 'LIKE', '%'.$searchParams['order_code'].'%');
                 }
 
-                $s = $s->get();
+                $s = $s->get()->keyBy('grp_key');
 
                 $query = DB::table('mbm_store_inventory.st_inventory as si')
                             ->join('mbm_store_inventory.gate_in as gi', 'si.gate_in_id', '=', 'gi.id')
@@ -687,15 +687,30 @@ class GateIn2InventoryController extends Controller
                                 CONCAT_WS('-', si.order_id, si.clr_id, si.art_id, si.item_id)
                             ");
 
-                $minRcvDateOfStockItems = $query->get();
+                $minRcvDateOfStockItems = $query->get()->keyBy('grp_key');
+
+                $challanNPackages = DB::table('mbm_store_inventory.st_inventory as si')
+                            ->join('mbm_store_inventory.gate_in as gi', 'si.gate_in_id', '=', 'gi.id')
+                            ->selectRaw("
+                                CONCAT_WS('-', si.order_id, si.clr_id, si.art_id, si.item_id) as grp_key,
+                                GROUP_CONCAT(DISTINCT gi.challan_no ORDER BY gi.challan_no SEPARATOR ', ') as challan_no,
+                                GROUP_CONCAT(DISTINCT gi.package ORDER BY gi.package SEPARATOR ', ') as packages
+                            ")
+                            ->where('si.inspection_type', 'Fabric')
+                            ->where('si.unit_id', 1)
+                            ->groupByRaw("CONCAT_WS('-', si.order_id, si.clr_id, si.art_id, si.item_id)")
+                            ->get()->keyBy('grp_key');
+                // dd($minRcvDateOfStockItems, $challanNPackages);
 
                 // dd(DB::getQueryLog(), $minRcvDateOfStockItems);
                 
                 $maxDateStock = [];
-                $s->map(function ($grp, $key) use (&$maxDateStock, &$minRcvDateOfStockItems) {
+                $s->map(function ($grp, $key) use (&$maxDateStock, $minRcvDateOfStockItems, $challanNPackages) {
                     $grp->receive_date = isset($minRcvDateOfStockItems[$key]) ? $minRcvDateOfStockItems[$key]->receive_date : '-';
                     $grp->aging = isset($minRcvDateOfStockItems[$key]) ? $minRcvDateOfStockItems[$key]->aging : '-';
                     $grp->used = false;
+                    $grp->challan_no = isset($challanNPackages[$key]) ? $challanNPackages[$key]->challan_no : '-';
+                    $grp->package = isset($challanNPackages[$key]) ? $challanNPackages[$key]->packages : '-';
 
                     $maxDateStock[$grp->id]['max_date'] = Carbon::parse($grp->created_at)->format('Y-m-d');
                     $maxDateStock[$grp->id]['aging'] = Carbon::parse($maxDateStock[$grp->id]['max_date'])->diffInDays(Carbon::now());
@@ -793,8 +808,8 @@ class GateIn2InventoryController extends Controller
                             'stl_no' => $a->stl_no,
                             'pi_no' => '-',
                             'gate_code' => '-',
-                            'challan_no' => '-',
-                            'package' => '-',
+                            // 'challan_no' => '-',
+                            // 'package' => '-',
                             'stock' => 'Yes',
                             'inventory_qty' => $a->qty,
                             'stock_qty' => $a->stock??0,
@@ -809,6 +824,8 @@ class GateIn2InventoryController extends Controller
                             'art_name' => $a->art_name,
                             'composition' => htmlspecialchars($a->composition) ?? '',
                             'construction' => htmlspecialchars($a->construction) ?? '',
+                            'challan_no' => $a->challan_no,
+                            'package' => $a->package,
                             'receive_date' => $a->receive_date,
                             'aging' => $a->aging,
                             // 'aging' => isset($maxDateStock[$a->id]) ? $maxDateStock[$a->id]['aging'] : 0,

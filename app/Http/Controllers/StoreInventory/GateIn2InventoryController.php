@@ -587,6 +587,8 @@ class GateIn2InventoryController extends Controller
                 
                 $data = DB::table("mbm_store_inventory.fabric_color_rolls as f")
                             ->select(
+                                "gi.receive_date",
+                                DB::raw("DATEDIFF(CURDATE(), gi.receive_date) AS aging"),
                                 "f.unit_id as roll_unit_id",
                                 "gi.package",
                                 "f.gi_child_id",
@@ -618,6 +620,8 @@ class GateIn2InventoryController extends Controller
 
                 $data = $data->get();
 
+                // dd($data->pluck('aging'));
+
                 $orders = $this->_pluckNGetOrderInfo($data);
 
                 $data = $data->map(function ($_data) use ($orders) {
@@ -631,7 +635,9 @@ class GateIn2InventoryController extends Controller
                     $_data->order_qty = !is_null($key) && isset($orders[$key]) ? $orders[$key]->order_qty : null;
                     $_data->pcd = !is_null($key) && isset($orders[$key]) ? $orders[$key]->pcd : null;
                     $_data->stl_no = !is_null($key) && isset($orders[$key]) ? $orders[$key]->stl_no : $_data->stl_no;
+                    // $_data->aging = Carbon::parse($_data->receive_date)->diffInDays(Carbon::now());
 
+                    // dd($_data->aging);
                     return $_data;
                 });
 
@@ -642,10 +648,12 @@ class GateIn2InventoryController extends Controller
                 }
 
                 $maxDate = [];
-                $data->groupBy('gi_id')->map(function ($grp, $key) use (&$maxDate) {
-                    $maxDate[$key]['max_date'] = Carbon::parse($grp->max('created_at'))->format('Y-m-d');
-                    $maxDate[$key]['aging'] = Carbon::parse($maxDate[$key]['max_date'])->diffInDays(Carbon::now());
-                });
+                // $data->groupBy('gi_id')->map(function ($grp, $key) use (&$maxDate) {
+                //     $maxDate[$key]['max_date'] = Carbon::parse($grp->max('created_at'))->format('Y-m-d');
+                //     $maxDate[$key]['aging'] = Carbon::parse($maxDate[$key]['max_date'])->diffInDays(Carbon::now());
+                // });
+
+                DB::enableQueryLog();
 
                 $s = DB::table("mbm_store_inventory.st_stocks as s")
                         ->select("s.id", "s.id as stock_id", "stl.stl_no", "o.mr_style_stl_id as style_id", "s.order_id", 'a.mr_supplier_sup_id as sup_id', "s.clr_id", "s.qty", 's.stock', "s.leftover_qty as leftover", "s.uom_id", 
@@ -665,19 +673,42 @@ class GateIn2InventoryController extends Controller
                 }
 
                 $s = $s->get();
+
+                $query = DB::table('mbm_store_inventory.st_inventory as si')
+                            ->join('mbm_store_inventory.gate_in as gi', 'si.gate_in_id', '=', 'gi.id')
+                            ->selectRaw("
+                                CONCAT_WS('-', si.order_id, si.clr_id, si.art_id, si.item_id) AS grp_key,
+                                DATEDIFF(CURDATE(), MIN(gi.receive_date)) AS aging,
+                                MIN(gi.receive_date) AS receive_date
+                            ")
+                            ->where('si.inspection_type', 'Fabric')
+                            ->where('si.unit_id', $request->unit)
+                            ->groupByRaw("
+                                CONCAT_WS('-', si.order_id, si.clr_id, si.art_id, si.item_id)
+                            ");
+
+                $minRcvDateOfStockItems = $query->get();
+
+                // dd(DB::getQueryLog(), $minRcvDateOfStockItems);
                 
                 $maxDateStock = [];
-                $s->map(function ($grp, $key) use (&$maxDateStock) {
+                $s->map(function ($grp, $key) use (&$maxDateStock, &$minRcvDateOfStockItems) {
+                    $grp->receive_date = isset($minRcvDateOfStockItems[$key]) ? $minRcvDateOfStockItems[$key]->receive_date : '-';
+                    $grp->aging = isset($minRcvDateOfStockItems[$key]) ? $minRcvDateOfStockItems[$key]->aging : '-';
+                    $grp->used = false;
+
                     $maxDateStock[$grp->id]['max_date'] = Carbon::parse($grp->created_at)->format('Y-m-d');
                     $maxDateStock[$grp->id]['aging'] = Carbon::parse($maxDateStock[$grp->id]['max_date'])->diffInDays(Carbon::now());
+
+                    return $grp;
                 });
 
-                $s = $s->keyBy("grp_key")
-                        ->map(function ($a) {
-                            $a->used = false;
+                // $s = $s->keyBy("grp_key")
+                //         ->map(function ($a) {
+                //             $a->used = false;
         
-                            return $a;
-                        });
+                //             return $a;
+                //         });
                         
                 $colors = material_color_by_id();
 
@@ -732,7 +763,7 @@ class GateIn2InventoryController extends Controller
                     $item->composition = isset($item->composition) ? htmlspecialchars($item->composition) : '';
                     $item->construction = isset($item->construction) ? htmlspecialchars($item->construction) : '';
                     $item->leftover = 0; // act as fallback
-                    $item->aging = '-';//isset($item->inspection_id) && isset($maxDate[$item->inspection_id]) ? $maxDate[$item->inspection_id]['aging'] : 0;
+                    // $item->aging = '-';//isset($item->inspection_id) && isset($maxDate[$item->inspection_id]) ? $maxDate[$item->inspection_id]['aging'] : 0;
                     $item->max_date = '-';//isset($item->inspection_id) && isset($maxDate[$item->inspection_id]) ? $maxDate[$item->inspection_id]['max_date'] : 0;
     
                     $serial++;
@@ -778,7 +809,9 @@ class GateIn2InventoryController extends Controller
                             'art_name' => $a->art_name,
                             'composition' => htmlspecialchars($a->composition) ?? '',
                             'construction' => htmlspecialchars($a->construction) ?? '',
-                            'aging' => isset($maxDateStock[$a->id]) ? $maxDateStock[$a->id]['aging'] : 0,
+                            'receive_date' => $a->receive_date,
+                            'aging' => $a->aging,
+                            // 'aging' => isset($maxDateStock[$a->id]) ? $maxDateStock[$a->id]['aging'] : 0,
                             'max_date' => isset($maxDateStock[$a->id]) ? $maxDateStock[$a->id]['max_date'] : 0
                         ];
 

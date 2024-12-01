@@ -104,10 +104,10 @@ class TrialBalanceController extends Controller
             ->when(!empty($unit_id) && $unit_id != -1,function($q) use ($unit_id){
                 $q->where('cc.hr_unit_id',$unit_id);
             })
-            ->whereNotIn('coa.account_group_id', $upd)
+            //->whereNotIn('coa.account_group_id', $upd)
             ->groupBy('coa.id', 'coa.name', 'coa.code')
             ->get()
-            ->keyBy('id')->toArray();
+            ->keyBy('id');//->toArray();
 
         $transactions1 = DB::table('pms.chart_of_accounts as coa')
             ->leftJoin('pms.entry_items as ei', 'coa.id', 'ei.chart_of_account_id')
@@ -127,10 +127,9 @@ class TrialBalanceController extends Controller
             ->whereIn('coa.account_group_id', $upd)
             ->groupBy('coa.account_group_id')
             ->get()
-            ->keyBy('coa.account_group_id')
-            ->toArray();
+            ->keyBy('coa.account_group_id');
 
-        $transactions = array_merge($transactions, $transactions1);
+        //$transactions = array_merge($transactions, $transactions1);
 
         return response()->json([
             'accounts' => $leadger_heads,

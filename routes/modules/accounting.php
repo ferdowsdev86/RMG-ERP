@@ -67,8 +67,6 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     //Route::post('entries/bank-statement-preview','Myaccounting\EntryController@bank_statement_preview');
     Route::post('entries/missing-journal-entry','Myaccounting\EntryController@missing_journal_entries');
     Route::resource('entries','Myaccounting\EntryController');//->middleware('permission:entries|entry-create|entry-view|entry-edit|entry-delete');
-    Route::get('back-entries', 'Myaccounting\EntryController@backupEntries');
-    Route::post('entryRestore', 'Myaccounting\EntryController@entryRestore');
     //--------Entries End-------//
 
     //--------Cheque Register Start-------//

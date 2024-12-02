@@ -50,6 +50,7 @@ class TrialBalanceController extends Controller
                 'accg.name as group_name'
             )
             ->whereNotIn('coa.account_group_id', $upd)
+            ->whereNotNull('coa.code')
             ->orderBy('coa.code', 'asc')
             ->get()
             ->toArray();
@@ -64,6 +65,7 @@ class TrialBalanceController extends Controller
                 'accg.name as group_name'
             )
             ->whereIn('coa.account_group_id', $upd)
+            ->whereNotNull('coa.code')
             ->orderBy('coa.code', 'asc')
             ->groupBy(('coa.account_group_id'))
             ->get()
@@ -82,6 +84,7 @@ class TrialBalanceController extends Controller
             ->leftJoin('pms.entries as e','ei.entry_id', 'e.id')
             ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
             ->where('e.date', '<', $startDate)
+            ->whereNotNull('coa.code')
             ->when(!empty($unit_id) && $unit_id != -1, function ($q) use ($unit_id) {
                 //$q->where('cc.hr_unit_id', $unit_id);
                 $q->where('coa.unit_id', $unit_id);
@@ -103,7 +106,8 @@ class TrialBalanceController extends Controller
                 DB::raw("SUM(case when ei.debit_credit = 'D' then ei.amount else 0 end) as debit"),
                 DB::raw("SUM(case when ei.debit_credit = 'C' then ei.amount else 0 end) as credit")
             )
-            ->whereBetween('e.date', [$startDate, $endDate])
+            ->whereNotNull('coa.code')
+            ->whereBetween('e.date', [$startDate, $endDate])            
             ->when(!empty($unit_id) && $unit_id != -1,function($q) use ($unit_id){
                 $q->where('cc.hr_unit_id',$unit_id);
             })
@@ -111,28 +115,6 @@ class TrialBalanceController extends Controller
             ->groupBy('coa.id', 'coa.name', 'coa.code')
             ->get()
             ->keyBy('id');//->toArray();
-
-        $transactions1 = DB::table('pms.chart_of_accounts as coa')
-            ->leftJoin('pms.entry_items as ei', 'coa.id', 'ei.chart_of_account_id')
-            ->leftJoin('pms.entries as e','ei.entry_id', 'e.id')
-            ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', 'cc.id')
-            ->select(
-                'coa.id', 
-                'coa.name', 
-                'coa.code',
-                DB::raw("SUM(case when ei.debit_credit = 'D' then ei.amount else 0 end) as debit"),
-                DB::raw("SUM(case when ei.debit_credit = 'C' then ei.amount else 0 end) as credit")
-            )
-            ->whereBetween('e.date', [$startDate, $endDate])
-            ->when(!empty($unit_id) && $unit_id != -1,function($q) use ($unit_id){
-                $q->where('cc.hr_unit_id',$unit_id);
-            })
-            ->whereIn('coa.account_group_id', $upd)
-            ->groupBy('coa.account_group_id')
-            ->get()
-            ->keyBy('coa.account_group_id');
-
-        //$transactions = array_merge($transactions, $transactions1);
 
         return response()->json([
             'accounts' => $leadger_heads,

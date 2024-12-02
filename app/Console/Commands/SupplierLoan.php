@@ -215,6 +215,7 @@ class SupplierLoan extends Command
                     }
                 }
             }
+
         DB::commit();
         } catch (\Throwable $th) {
             DB::rollBack();

@@ -354,6 +354,12 @@ tr td{
         fcl_customer_data += "<option value='"+this.id+"'>"+this.name+"</option>";
     });
 
+    var general_suppliers = <?=$general_suppliers;?>;
+    var general_suppliers_data = "<option value=''>Select</option>";
+    $(general_suppliers).each(function(){
+        general_suppliers_data += "<option value='"+this.id+"'>"+this.name+"</option>";
+    });
+
     var vehicles = <?=$vehicles;?>;
     var vehicleData = "<option value=''>Select</option>";
     $(vehicles).each(function(){
@@ -389,6 +395,10 @@ tr td{
                     <div class='fcl-customer-data d-none p-rel all-data-hide'>
                         <select name="fcl_customer_id[]" class="form-control select2">`+fcl_customer_data+`</select>
                         <label class='p-abs t--10 l-12 bg-white'>FCL Customers</label>
+                    </div>
+                    <div class='general-supplier-data d-none p-rel all-data-hide'>
+                        <select name="general_supplier_id[]" class="form-control select2">`+general_suppliers_data+`</select>
+                        <label class='p-abs t--10 l-12 bg-white'>Suppliers</label>
                     </div>
 
                     <div class='electric-meter-data d-none p-rel all-data-hide'>
@@ -519,12 +529,14 @@ tr td{
         var electric_meters = [460];
         var wasa_meters = [465];
         var trade_receivable_local = [931];
+        var trade_payable_local = [181];
         var vids = [328,329,330,354,362,363,364,382,383,390,418,439,444,459,486,498];
         var req_f = [354,444];
         var val = parseFloat($("option:selected", this).val());
         var idn = $(this).parents('tr').find('.vehicles');
         var idn2 = $(this).parents('tr').find('.vehicle-data');
         var idn3 = $(this).parents('tr').find('.fcl-customer-data');
+        var idn4 = $(this).parents('tr').find('.general-supplier-data');
         var gas_cls = $(this).parents('tr').find('.gas-meter-data');
         var wasa_cls = $(this).parents('tr').find('.wasa-meter-data');
         var electric_cls = $(this).parents('tr').find('.electric-meter-data');
@@ -538,9 +550,16 @@ tr td{
 
             global_idn.addClass('d-none');
             idn2.removeClass('d-none');
-        } else if(trade_receivable_local.includes(val)){
+        } 
+        
+        else if(trade_receivable_local.includes(val)){
             global_idn.addClass('d-none');
             idn3.removeClass('d-none');
+        } 
+        
+        else if(trade_payable_local.includes(val)){
+            global_idn.addClass('d-none');
+            idn4.removeClass('d-none');
         }
         
         else if(gas_meters.includes(val)){

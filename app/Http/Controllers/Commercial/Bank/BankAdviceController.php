@@ -820,6 +820,12 @@ class BankAdviceController extends Controller
 
             $invoice_receivable = Entry::with('exchangeRate')->where(['source_point'=>'TRE to RE','subject_id'=>$value['invoice_id']])->orderByDesc('id')->first();
             $invoice_receivable_amount = $invoice_receivable ? $invoice_receivable['debit'] : 0;
+            if($invoice_receivable_amount <= 0)
+            {
+                $data['type'] = 'error';
+                $data['message'] = 'Buyer Receivable Journal Missing';
+                return $data;
+            }
 
             array_push($item_data, [
                 'cost_centre_id' => $costCenterId,

@@ -160,15 +160,11 @@ class SupplierLoan extends Command
                                     'subject_type' => $json_data->subject_type,
                                     'source_point' => $json_data->source_point,
                                     'show_json_data' => $json_data->show_json_data,
-                                    'json_details' => $json_data->details
+                                    'json_details' => $json_data->details,
+                                    'unit_id' => $file_info->hr_unit
                                 ]);
 
-                                // reviewStatus($entry, true);
-                                $unit_id = NULL;
                                 foreach($items as $key => $item){
-                                    if(isset($item['cost_centre_id'])){
-                                        $unit_id = CostCentre::find($item['cost_centre_id'])->hr_unit_id;
-                                    }
                                     if($item['debit'] > 0 || $item['credit'] > 0){
                                         EntryItem::create([
                                             'entry_id' => $entry->id,
@@ -179,14 +175,12 @@ class SupplierLoan extends Command
                                             'narration' => isset($item['narration']) ? $item['narration'] : '',
                                             'type' => isset($item['type']) ? $item['type'] : '',
                                             'source' => isset($item['source']) ? $item['source'] : '',
-                                            'unit_id' => $unit_id
+                                            'unit_id' => $file_info->hr_unit
                                         ]);
                                     }
                                 }
 
-                                Entry::where('id', $entry->id)->update([
-                                    'unit_id' => $unit_id
-                                ]);
+
 
                                 if($entry)
                                 {
@@ -224,6 +218,7 @@ class SupplierLoan extends Command
                     }
                 }
             }
+
         DB::commit();
         } catch (\Throwable $th) {
             DB::rollBack();

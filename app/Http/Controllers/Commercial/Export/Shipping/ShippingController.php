@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Commercial\Export\Shipping;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\Commercial\Bank\CmFile;
 use App\Models\Commercial\ExportMaster;
 use App\Models\Commercial\Export\StuffingLocation;
 use App\Models\Commercial\Setup\ExportForwarder;
@@ -49,7 +50,6 @@ class ShippingController extends Controller
 
     public function dataTable(Request $request)
     {
-
         $query = DB::table('mbmcomm.export_master as e')
         ->join('cm_file as f', 'e.file_id', '=', 'f.id')
         ->join('mr_buyer as byr', 'e.buyer_id', '=', 'byr.b_id')
@@ -412,7 +412,17 @@ class ShippingController extends Controller
         // dd($data);
         // account journal
         $journalInfo = [];
-        $buyer = buyer_by_id();
+        $buyer = DB::table('mr_buyer')->pluck('b_name','b_id')->toArray();
+        $file = CmFile::findOrFail($data->file_id);
+        $invoiceBank = DB::table('mbmcomm.export_master as a')
+        ->leftJoin('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
+        ->leftJoin('bank as lean_bnk', 'b.lc_open_bank_id', '=', 'lean_bnk.id')
+        ->leftJoin('mbmcomm.elc as elc', 'a.elc_id', '=', 'elc.id')
+        ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
+        ->select(DB::raw("COALESCE(lean_bnk.short_code,leanb.short_code) as bank"))
+        ->where('a.id',$data->id)
+        ->first();
+
         $systemExchangeRates = $this->financeService->current_exchange_rate('USD');
         $exchangeRateId = $systemExchangeRates->id;
         $exchangeRate = $systemExchangeRates->selling_rate;
@@ -459,7 +469,7 @@ class ShippingController extends Controller
         $journalInfo['debit_account_id'] = $accountInfo['debit_account_id'];
         $journalInfo['credit_account_id'] = $accountInfo['credit_account_id'];
         $journalInfo['details_id'] = $data->id;
-        $journalInfo['name'] = 'Export';
+        $journalInfo['name'] = 'TRE to RE';
         $journalInfo['des'] = $accountInfo['des'];
         // get unit by file id
         $unit_id = DB::table('cm_file')->where('id', $data->file_id)->pluck('hr_unit')->first();
@@ -481,9 +491,18 @@ class ShippingController extends Controller
         $total_amount = number_format($data->total_invoice_value * $exchangeRate, 2, '.', '');
         $journalInfo['item_details'] = [
             [
+                'key' => 'Bank',
+                'value' =>  $invoiceBank->bank
+            ],
+            [
+                'key' => 'File No.',
+                'value' => $file->file_no
+            ],
+            [
                 'key' => 'Buyer',
-                'value' => $buyer[$data->buyer_id]->b_name??''
-            ],[
+                'value' => $buyer[$data->buyer_id] ??''
+            ],
+            [
                 'key' => 'Invoice No',
                 'value' => $data->invoice_no??''
             ],[
@@ -533,15 +552,15 @@ class ShippingController extends Controller
             'show_json_data' => 1,
             'details' => $json_details,
             'subject_id' => $data->id,
-            'subject_type' => 'mbmcomm.export_master',
+            'subject_type' => 'export_receivable',
         ];
         array_push($item_data, [
             'cost_centre_id' => $costCenterId,
             'chart_of_account_id' => $journalInfo['debit_account_id'],
             'debit' => $total_amount,
             'credit' => 0,
-            'narration' => "Trade Receivable Export Debit :: Invoice No. $data->invoice_no",
-            'type' => 'mbmcomm.export_master',
+            'narration' => "Goods sold to ".($buyer[$data->buyer_id] ?? null).", $".$data->total_invoice_value."@$exchangeRate Fno: $file->file_no, Invno# $data->invoice_no, Bank: $invoiceBank->bank",
+            'type' => 'export_receivable',
             'source' => $data->id,
         ]);
 
@@ -550,8 +569,8 @@ class ShippingController extends Controller
             'chart_of_account_id' => $journalInfo['credit_account_id'],
             'debit' => 0,
             'credit' => $total_amount,
-            'narration' => "Revenue Export Credit :: Invoice No. $data->invoice_no",
-            'type' => 'mbmcomm.export_master',
+            'narration' => "Goods sold to ".($buyer[$data->buyer_id] ?? null).", $".$data->total_invoice_value."@$exchangeRate Fno: $file->file_no, Invno# $data->invoice_no, Bank: $invoiceBank->bank",
+            'type' => 'export_receivable',
             'source' => $data->id,
         ]);
 

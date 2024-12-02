@@ -183,7 +183,7 @@
             @endforeach
             @if($debit1 > 0 && $credit1)
             <tr class="bg-aliceblue">
-                <td colspan="5">
+                <td colspan="4">
                     <h4 class="py-2 font-weight-bold">
                         {{ $g_entry->cash_ledger }}
                     </h4>
@@ -227,7 +227,6 @@
                         <p>Credit: {{ $entry->items->where('debit_credit', 'C')->pluck('chartOfAccount.name')->implode(', ').'['.$entry->items->where('debit_credit', 'C')->pluck('chartOfAccount.code')->implode(', ').']' }}</p>
                     </a>
                 </td>
-                <td>{{ $entry->entryType ? $entry->entryType->name : '' }}</td>
                 <td class="text-right">{{ $debit > 0 ? $debit : '' }}</td>
                 <td class="text-right">{{ $credit > 0 ? $credit : '' }}</td>
                 <td class="text-right">{{ systemMoneyFormat($row_cl_balance > 0 ? $row_cl_balance : -$row_cl_balance) }}</td>
@@ -256,7 +255,7 @@
 
             @if($debit4 > 0 && $debit4)
             <tr>
-                <td colspan="5" class="text-right"><strong>Total: </strong></td>
+                <td colspan="4" class="text-right"><strong>Total: </strong></td>
                 <td class="text-right"><strong>{{ $total_debit > 0 ? systemMoneyFormat($total_debit) : '' }}</strong></td>
                 <td class="text-right"><strong>{{ $total_credit > 0 ? systemMoneyFormat($total_credit) : '' }}</strong></td>
                 <td class="text-right"><strong>{{ systemMoneyFormat($row_cl_balance > 0 ? $row_cl_balance : -$row_cl_balance) }}</strong></td>

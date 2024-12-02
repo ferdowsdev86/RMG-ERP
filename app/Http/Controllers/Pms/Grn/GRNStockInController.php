@@ -260,8 +260,8 @@ class GRNStockInController extends Controller
 
         $json_data = (object)[
             'subject_id' => $grn->id,
-            'subject_type' => 'pms_grn',
-            'source_point' => 'pms_grn',
+            'subject_type' => 'pms_grn_expense',
+            'source_point' => 'pms_grn_expense',
         ];
 
         return saveLedgerEntries(5, date('Y-m-d H:i:s', strtotime($grn->grn_date)), 1, '', 'GRN Expense', $items, $grn->relPurchaseOrder->relQuotation->exchange_rate_id, 0, 0, 0,

@@ -1056,7 +1056,7 @@ class ExportEntryController extends Controller
                 'a.garment_description',DB::raw("REPLACE(d.remarks,'_','/') as job_no"),
                 DB::raw("(CASE WHEN d.po_type= 'regular' THEN m.clr_name ELSE d.remarks END) as pc9"),'m.clr_code',
                 'd.buyer_contract',
-                'a.sl_no',
+                'a.sl_no','a.gs_unit_price','a.gs_value',
                 'a.lot_no','a.tc_status',
                 DB::raw("CONCAT(d.po_no,'_',c.stl_no) as po_style"),
                 'a.mr_order_entry_order_id','a.delivery_id','a.material_group',

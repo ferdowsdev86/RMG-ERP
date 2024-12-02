@@ -869,7 +869,7 @@ export default {
             viewMenu: false,
             top: '0px',
             left: '0px',
-            order_type: [{key:"Bulk",value:'1'},{key:"Sample",value:'2'},{key:"Combined",value:'3'},{key:"SMS",value:'5'}],
+            order_type: [{key:"Bulk",value:'1'},{key:"Sample",value:'2'},{key:"Combined",value:'3'},{key:"SMS",value:'5'},{key:"2nd Quality",value:'7'}],
             lsa_type: ['LSA', 'NON LSA'],
             loaderContent: '<div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>'
         };
@@ -969,7 +969,8 @@ export default {
                 "2": "Sample",
                 "3": "Combine",
                 "4": "Chemical",
-                "5": "SMS"
+                "5": "SMS",
+                "7": "2nd Quality"
             };
             return orderTypeMap[row.order_type] || 'Unknown';
         },

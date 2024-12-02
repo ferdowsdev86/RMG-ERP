@@ -202,6 +202,7 @@ class DiscountingController extends Controller
                     ['key' => 'BANK','value' => $bankName],
                     ['key' => 'FILE NO', 'value' => $fileName],
                     ['key' => 'INVOICE NO','value' => $export_bill['invoice_no']],
+                    ['key' => 'BANK REF NO','value' => $export_bill['bill_no']],
                     ['key' => 'INVOICE VALUE','value' => 'USD '.$export_bill['value']],
                     ['key' => 'DISCOUNT VALUE','value' => 'USD '.$export_bill['discount_value']],
                     ['key'=> 'INTEREST RATE (%)','value'=> $request['interest_rate']],
@@ -219,7 +220,7 @@ class DiscountingController extends Controller
                         'chart_of_account_id' => $bank_debit_account[3]->chart_of_account_id,
                         'debit' => $dad_value,
                         'credit' => 0,
-                        'narration' => "Discount Loan Bank Debit :: Invoice No. ".$export_bill['invoice_no']." Int Rate ".$request['interest_rate']."%",
+                        'narration' => "Amount received by bank for Discount loan drawdown under ref no. ".$export_bill['bill_no']." Invno# ".$export_bill['invoice_no'].", Invoice value: $".$export_bill['value'].", Amount of $".$export_bill['discount_value']."*$exchangeRate",
                         'type' => 'export_dicount_loan',
                         'source' => $export_bill['export_master_id'],
                     ]);
@@ -228,8 +229,8 @@ class DiscountingController extends Controller
                         'chart_of_account_id' => $discount_loan_coa_id,
                         'debit' => 0,
                         'credit' => $dad_value,
-                        'narration' => "Discount Loan Credit :: Invoice No. ".$export_bill['invoice_no']." Int Rate ".$request['interest_rate']."%",
-                        'type' => 'export_dicount_loanr',
+                        'narration' => "Amount received by bank for Discount loan drawdown under ref no. ".$export_bill['bill_no']." Invno# ".$export_bill['invoice_no'].", Invoice value: $".$export_bill['value'].", Amount of $".$export_bill['discount_value']."*$exchangeRate",
+                        'type' => 'export_dicount_loan',
                         'source' => $export_bill['export_master_id']
                     ]);
                     $json_data = (object)[
@@ -241,7 +242,6 @@ class DiscountingController extends Controller
                     ];
 
                     $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($request['discount_date'])), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, ($costCenter ? $costCenter->company_id : 0), $json_data);
-
                     if($journal['success'] == false)
                     {
                         $data['type'] = 'error';

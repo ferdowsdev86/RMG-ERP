@@ -58,7 +58,7 @@ class TrialBalanceController extends Controller
             ->leftJoin('pms.account_groups as accg', 'accg.id', 'coa.account_group_id')
             ->select(
                 'coa.id', 
-                'coa.name', 
+                'coa.name as combine_group', 
                 'coa.code',
                 'coa.account_group_id',
                 'accg.name as group_name'
@@ -70,6 +70,9 @@ class TrialBalanceController extends Controller
             ->toArray();
         
         $leadger_heads = array_merge($leadger_heads, $leadger_heads1);
+        usort($leadger_heads, function($a1, $b1) {
+            return strcasecmp($a1->code, $b1->code);
+        });
         
         //$leadger_heads = ledgerHeads();
         // Fetch opening balances

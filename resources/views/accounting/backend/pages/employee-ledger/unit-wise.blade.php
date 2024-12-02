@@ -41,7 +41,9 @@
             <td style="text-align:left;vertical-align: top;">{{ $dt->payment_details }}</td>
             <td style="text-align:left;vertical-align: top;">{{ $dt->notes }}</td>
             <td style="text-align:center;text-transform:capitalize;vertical-align: top;">
-                <a href="{{ url('accounting/entries', $dt->entry_id) }}" target="_blank">{{ $dt->journal_no }}</a>
+                <a href="{{ url('accounting/entries', $dt->entry_id) }}" target="_blank">
+                    {{ $dt->journal_no }} @if($dt->entry_id) [{{ $dt->entry_id }}] @endif
+                </a>
             </td>
             <td style="text-align:center;text-transform:capitalize;vertical-align: top;">{{ $dt->payment_type }}</td>
             <td style="text-align:right;vertical-align: top;">{{ $dt->debit }}</td>

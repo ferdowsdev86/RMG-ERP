@@ -181,15 +181,12 @@ class UpasInterest extends Command
                                     'subject_type' => $json_data->subject_type,
                                     'source_point' => $json_data->source_point,
                                     'show_json_data' => $json_data->show_json_data,
-                                    'json_details' => $json_data->details
+                                    'json_details' => $json_data->details,
+                                    'unit_id' => $file_info->hr_unit
                                 ]);
                                 if($entry)
                                 {
-                                    $unit_id = NULL;
                                     foreach($items as $key => $item){
-                                        if(isset($item['cost_centre_id'])){
-                                            $unit_id = CostCentre::find($item['cost_centre_id'])->hr_unit_id;
-                                        }
                                         if($item['debit'] > 0 || $item['credit'] > 0){
                                             EntryItem::create([
                                                 'entry_id' => $entry->id,
@@ -200,15 +197,11 @@ class UpasInterest extends Command
                                                 'narration' => isset($item['narration']) ? $item['narration'] : '',
                                                 'type' => isset($item['type']) ? $item['type'] : '',
                                                 'source' => isset($item['source']) ? $item['source'] : '',
-                                                'unit_id' => $unit_id
+                                               'unit_id' => $file_info->hr_unit
                                             ]);
                                         }
                                     }
 
-                                    Entry::where('id', $entry->id)->update([
-                                        'unit_id' => $unit_id
-                                    ]);
-                                    
                                 }else{
                                     $message = "BL No $import_master failed to create provision interest journal Time ".date('Y-m-d H:i:s');
                                     $history = json_encode([]);

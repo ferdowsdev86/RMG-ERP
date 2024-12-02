@@ -29,7 +29,7 @@ class AttSalTransferController extends Controller
 
     public function index()
     {
-        // return $this->dataModify();
+        return $this->dataModify();
     }
 
     public function salaryTransfer()
@@ -79,10 +79,10 @@ class AttSalTransferController extends Controller
     public function dataModify()
     {
         $shift_out_limit = 6;
-        $startDate = date('Y-m-d', strtotime('2024-10-11'));
-        $endDate = date('Y-m-d', strtotime('2024-10-31'));
+        $startDate = date('Y-m-d', strtotime('2024-11-01'));
+        $endDate = date('Y-m-d', strtotime('2024-11-30'));
         // $endDate = date('Y-m-t', strtotime($startDate));
-        $tableName = 'hr_attendance_ceil';
+        $tableName = 'hr_attendance_cew';
         $getAttendance = DB::table($tableName)
             ->select('id', 'as_id', 'in_date', 'in_time', 'out_time', 'hr_shift_code', 'ot_hour', 'remarks', 'night_flag', 'shift_end', 'break_minute')
             ->whereBetween('in_date', [$startDate, $endDate])
@@ -212,7 +212,7 @@ class AttSalTransferController extends Controller
         }
         $hour_diff = collect($hour_diff)->sortByDesc('as_id');
         // dd($data);
-        // return (new FastExcel(collect($hour_diff)))->download('att-issue.xlsx');
+        return (new FastExcel(collect($hour_diff)))->download('att-issue.xlsx');
         $chunked = array_chunk($data, 500);
         foreach ($chunked as $key => $update) {
             if(count($update) > 0){

@@ -62,6 +62,26 @@ class EntryController extends Controller
         );
     }
 
+    public function unit2entries(){
+        $qry = EntryItem::whereNull('unit_id')->latest()->get(['id', 'cost_centre_id', 'entry_id']);
+        $effected_rows = 0;
+        foreach($qry as $ftc){
+            if($ftc->cost_centre_id){
+                $unit_id = CostCentre::find($ftc->cost_centre_id)->hr_unit_id;
+                EntryItem::where('id', $ftc->id)->update([
+                    'unit_id' => $unit_id
+                ]);
+                Entry::where('id', $ftc->entry_id)->update([
+                    'unit_id' => $unit_id
+                ]);
+
+                $effected_rows++;
+            }
+        }
+
+        return $effected_rows;
+    }
+
     public function index()
     {
         try {
@@ -328,6 +348,7 @@ class EntryController extends Controller
             'entry' => $entry,
             //'unit' => $entry->items[0]->costCentre->unit,
             'costCentres' => getUnitCostCentres(false, $unit->hr_unit_id, 'yes'),
+            'mdSirCostCentres' => getMDSirCostCentres(),
             'subCostCentres' => $cc,
             'mdSirCoa' => Entry::MD_SIR_COA,
             'unit' => $unit,
@@ -374,7 +395,6 @@ class EntryController extends Controller
             }
 
             $cc = CostCentre::where('hr_unit_id', $unit->hr_unit_id)->whereNotNull('account_group_id')->get(['id', 'name', 'code']);
-
             $data = [
                 'title' => 'New '.$entryType->name.' Entry',
                 'suppliers' => Suppliers::has('relQuotations.relPurchaseOrder')
@@ -948,6 +968,7 @@ class EntryController extends Controller
             $entry->debit = $this->amount($request)['debit'];
             $entry->credit = $this->amount($request)['credit'];
             $entry->notes = $request->notes;
+            $entry->updated_by = auth()->user()->id;
             $entry->save();
             reviewStatus($entry, true);
 

@@ -111,20 +111,17 @@ class ChequeRegisterController extends Controller
         })
         ->when($from_date && $to_date,function($q) use ($from_date,$to_date){
             $q->whereBetween('cheque_date',[$from_date,$to_date]);
-        })
-        ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
-            $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
-        })
-        ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
-            $q->orderByDesc('cheque_registers.id');
         });
 
         if(isset($request->excel) && $request->excel == 'download')
         {
-            $data = $query->get();
-
+            $data = $query->orderBy('cheque_registers.id','asc')->get();
             return $this->excelDownload($data);
         }
+
+        $query = $query->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
+            $q->orderByDesc('cheque_registers.id');
+        });
 
         if(isset($request->pdf) && $request->pdf == 'download')
         {

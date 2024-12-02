@@ -99,9 +99,10 @@ function getUnitCostCentres($ledger = false, $unit_id = 0,$with_common='no'){
         'cost_centers'
     ])
     ->when($unit_id > 0, function($query) use($unit_id){
-        return $query->where('hr_unit_id', $unit_id);
+        $query->where('hr_unit_id', $unit_id);
     })
     ->get();
+    
     $costCentres = ($unit_id > 0 ? '' : '<option selected value="" data-company-id="">Choose Cost Center</option>');
     if(!$units->isEmpty()){
         foreach($units as $key => $unit){
@@ -125,6 +126,7 @@ function getUnitCostCentres($ledger = false, $unit_id = 0,$with_common='no'){
             }
 
             $costCentres .= '</optgroup>';
+            //$costCentres .= getMDSirCostCentres();
         }
 
     }
@@ -141,7 +143,7 @@ function getMDSirCostCentres($ledger = false, $unit_id = 0,$with_common='no'){
     ])
     ->get();
 
-    $costCentres = ($unit_id > 0 ? '' : '<option selected value="" data-company-id="">Choose Cost Center</option>');
+    $costCentres = ($unit_id > 0 ? '' : '<optgroup label="MD Sir Cost Centers">');
     if(!$units->isEmpty()){
         foreach($units as $key => $unit){
             foreach($unit->cost_centers as $key => $costCentre){
@@ -163,6 +165,8 @@ function getMDSirCostCentres($ledger = false, $unit_id = 0,$with_common='no'){
             }
         }
     }
+
+    $costCentres .= '</optgroup>';
 
     return $costCentres;
 }
@@ -793,7 +797,7 @@ function unit_opening_balance($unit_id, $cost_center = null, $date_up_to, $chart
     $ob = DB::table('pms.chart_of_accounts')->find($chart_of_account_id);
 
     return [
-        'opening_balance' => $ob->opening_balance + $qry->op_balance
+        'opening_balance' => ($ob ? $ob->opening_balance : 0) + $qry->op_balance
     ];
 
     // $opening_balance = 0;
@@ -1233,8 +1237,7 @@ function getActiveFiscalYear($company_id = 0){
     ->orderBy('id', 'desc')->first();
 }
 
-function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, $items, $exchange_rate_id = 3, $is_advance = 0, $advance_category_id = 0,
- $is_manual = 0, $company_id = 0,$optional_data = null){
+function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, $items, $exchange_rate_id = 3, $is_advance = 0, $advance_category_id = 0, $is_manual = 0, $company_id = 0,$optional_data = null){
 
     if($company_id == 0){
         $company_id = auth()->user()->costCentre ? auth()->user()->costCentre->company_id : 0;
@@ -1273,7 +1276,12 @@ function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, 
             ]);
             reviewStatus($entry, true);
 
+            $unit_id = NULL;
             foreach($items as $key => $item){
+                if(isset($item['cost_centre_id'])){
+                    $unit_id = CostCentre::find($item['cost_centre_id'])->hr_unit_id;
+                }
+
                 if($item['debit'] > 0 || $item['credit'] > 0){
                     \App\Models\PmsModels\Accounts\EntryItem::create([
                         'entry_id' => $entry->id,
@@ -1285,9 +1293,14 @@ function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, 
                         'narration' => isset($item['narration']) ? $item['narration'] : '',
                         'type' => isset($item['type']) ? $item['type'] : '',
                         'source' => isset($item['source']) ? $item['source'] : '',
+                        'unit_id' => $unit_id
                     ]);
                 }
             }
+
+            Entry::where('id', $entry->id)->update([
+                'unit_id' => $unit_id
+            ]);
 
             if($entry->is_reviewed == 'pending'){
                 $reviewer = \App\User::role('Accounts-Reviewer')->first();

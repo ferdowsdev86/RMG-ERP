@@ -57,7 +57,11 @@ class FinanceService
                     reviewStatus($entry, true);
                 }
 
+                $unit_id = NULL;
                 foreach($items as $key => $item){
+                    if(isset($item['cost_centre_id'])){
+                        $unit_id = CostCentre::find($item['cost_centre_id'])->hr_unit_id;
+                    }
                     if($item['debit'] > 0 || $item['credit'] > 0){
                         EntryItem::create([
                             'entry_id' => $entry->id,
@@ -68,9 +72,14 @@ class FinanceService
                             'narration' => isset($item['narration']) ? $item['narration'] : '',
                             'type' => isset($item['type']) ? $item['type'] : '',
                             'source' => isset($item['source']) ? $item['source'] : '',
+                            'unit_id' => $unit_id
                         ]);
                     }
                 }
+
+                Entry::where('id', $entry->id)->update([
+                    'unit_id' => $unit_id
+                ]);
 
                 if($entry->is_reviewed == 'pending'){
                     $reviewer = User::role('Accounts-Reviewer')->first();
@@ -86,7 +95,7 @@ class FinanceService
                     'message' => "Entry Has been saved successfully.",
                     'entry' => $entry
                 ];
-            } catch (\Throwable $th) {
+            } catch (\Exception $th) {
                 DB::rollback();
                 return [
                     'success' => false,
@@ -133,10 +142,10 @@ class FinanceService
         ];
     }
 
-    public function current_exchange_rate($currency_type)
+    public function current_exchange_rate($currency_type,$data = null)
     {
         $systemCurrency = systemCurrency();
-        $systemExchangeRates = getDailyExchangeRates($systemCurrency->id, date('Y-m-d'), date('H:i:s'));
+        $systemExchangeRates = getDailyExchangeRates($systemCurrency->id, $data ?? date('Y-m-d'), $data ? '23:59:59' : date('H:i:s'));
         $exchangeRateId = isset($systemExchangeRates['rate']->id) ? $systemExchangeRates['rate']->id : false;
         // if($currency_type == 'USD')
         // {

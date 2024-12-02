@@ -137,7 +137,7 @@ tr td{
                                         <tr>
                                             <td>
                                                <select name="cost_centre_id[]" class="form-control cost_centre_id select2 select-cost-centre" data-selected-cost-centre="{{ $item->cost_centre_id }}">
-                                                    {!! $costCentres !!}
+                                                    {!! $costCentres !!} {!! $mdSirCostCentres !!}
                                                </select>
                                             </td>
                                             <td>
@@ -369,7 +369,7 @@ tr td{
     function add() {
         $('.entries').append(`<tr>
             <td>
-                <select name="cost_centre_id[]" class="form-control cost_centre_id select2">{!! $costCentres !!}</select>
+                <select name="cost_centre_id[]" class="form-control cost_centre_id select2">{!! $costCentres !!} {!! $mdSirCostCentres !!}</select>
             </td>
             <td>
                 <select name="sub_cost_center_id[]" class="form-control sub_cost_center_id"></select>

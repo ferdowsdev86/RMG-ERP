@@ -2503,8 +2503,8 @@
                                     <tr>
                                         <td colspan="7" style="text-transform:uppercase;text-align:center;position:relative;border-top:1px solid white;border-left:1px solid white;border-right:1px solid white;">
                                             <h3 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;font-size:18px;">GREAT SYNERGY LIMITED</h3>
-                                            <span class="address" style="text-transform:uppercase;font-weight:bold;margin:0;color:black;">UNIT D, 8/F, MORRISON PLAZA, 9 MORRISON HILL ROAD, WANCHAI, HONG KONG</span>
-                                            <h4 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;margin: 5px 0;font-size: 15px;">COMMERCIAL INVOICE</h4>
+                                            <span class="address" style="text-transform:uppercase;margin:0;color:black;">UNIT D, 8/F, MORRISON PLAZA, 9 MORRISON HILL ROAD, WANCHAI, HONG KONG</span>
+                                            <h4 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;margin: 5px 0;font-size: 15px; text-decoration: underline;">COMMERCIAL INVOICE</h4>
                                         </td>
                                     </tr>
                                     <tr>
@@ -2535,9 +2535,9 @@
                                     </tr>
 
                                     <tr>
-                                        <th style="text-align: left;" colspan="4">SHIPMENT FROM CHITTAGONG, BANGLADESH. <br />SHIP TO : FOREST PARK, USA <br />BY SEA</th>
+                                        <th style="text-align: left;" colspan="4">SHIPMENT FROM CHITTAGONG, BANGLADESH. <br />SHIP TO&nbsp;:&nbsp;FOREST PARK, USA <br />BY SEA</th>
                                         <th style="text-align: left;">SHIPPER BANK</th>
-                                        <td colspan="2">THE HONG KONG SHANGHAI BANKING CORP. LTD<br />1, QUEEN'S ROAD, CENTRAL HONG KONG<br />ACCOUNT NO: 652482704838<br />SWIFT CODE: HSBCCHKHHHKH</td>
+                                        <td colspan="2">THE HONG KONG SHANGHAI BANKING CORP. LTD<br />1, QUEEN'S ROAD, CENTRAL HONG KONG<br />ACCOUNT NO:&nbsp;652482704838<br />SWIFT CODE:&nbsp;HSBCCHKHHHKH</td>
                                     </tr>
 
                                     <tr>
@@ -2574,7 +2574,7 @@
 
                                     <tr v-for="(po, i) in item.po_info" :key="i">
                                         <td style="text-align: left;">{{ po.delivery_id }}</td>
-                                        <td style="text-align: left;">{{ po.po_no.toString() }}</td>
+                                        <td style="text-align: left;">{{ parseInt(po.po_no).toString() }}</td>
                                         <td style="text-align: left;">{{ po.lot_no }}</td>
                                         <td style="text-align: left;">{{ po.carton_qty ? parseInt(po.carton_qty) : 0 }}</td>
                                         <td style="text-align: left;">{{ parseInt(po.inv_qty) }} PCS</td>
@@ -2616,7 +2616,7 @@
                                     </tr>
 
                                     <tr>
-                                        <th style="text-align: left;" colspan="7">INVOICE VALUE IN WORDS : U.S. DOLLARS {{ convertNumberToWords(item.po_info.reduce((total, item) => total + parseFloat(item.gs_value || 0), 0), 'USD').toUpperCase() }}</th>
+                                        <th style="text-align: left;" colspan="7">INVOICE VALUE IN WORDS&nbsp;:&nbsp;U.S. DOLLARS {{ convertNumberToWords(item.po_info.reduce((total, item) => total + parseFloat(item.gs_value || 0), 0), 'USD').toUpperCase() }}</th>
                                     </tr>
 
                                     <tr>
@@ -2624,9 +2624,9 @@
                                     </tr>
 
                                     <tr>
-                                        <td colspan="4">EXP NO. : {{ item.exp_no.toString() }}</td>
+                                        <td colspan="4">EXP NO.&nbsp;:&nbsp;{{ item.exp_no.toString() }}</td>
                                         <!-- <th colspan="2"></th> -->
-                                        <td colspan="3">DATED: {{ item.exp_date }}</td>
+                                        <td colspan="3">DATED&nbsp;:&nbsp;{{ item.exp_date }}</td>
                                         <!-- <td></td>
                                         <td>&nbsp;</td> -->
                                     </tr>
@@ -3930,7 +3930,7 @@ export default {
         excelDownloadReport(){
             var url =
                     "data:application/vnd.ms-excel," +
-                    encodeURIComponent($("#printArea").html());
+                    encodeURIComponent($("#printArea").html()).replace(/(\d{12,})/g, "&nbsp;$1");
                 location.href = url;
                 return false;
         },

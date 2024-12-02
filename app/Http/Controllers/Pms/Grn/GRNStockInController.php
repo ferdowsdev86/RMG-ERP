@@ -241,7 +241,7 @@ class GRNStockInController extends Controller
                     'debit' => $item->total_amount,
                     'credit' => 0,
                     'narration' => 'GRN Expense',
-                    'type' => 'grn',
+                    'type' => 'pms_grn_expense',
                     'source' => $item->id
                 ]);
 
@@ -252,7 +252,7 @@ class GRNStockInController extends Controller
                     'debit' => 0,
                     'credit' => $item->total_amount,
                     'narration' => 'GRN Expense :: Inventory Credit',
-                    'type' => 'grn',
+                    'type' => 'pms_grn_expense',
                     'source' => $item->id
                 ]);
             }

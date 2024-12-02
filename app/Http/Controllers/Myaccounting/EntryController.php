@@ -531,7 +531,14 @@ class EntryController extends Controller
             $entryType = EntryType::where('label', request()->get('type'))->first();
             $unit = Unit::where('hr_unit_id', request()->get('unit'))->first();
             $company = Company::where('id', request()->get('company'))->first();
-            $optional_data = ['show_json_data' => 1];
+            $optional_data = (object)[
+                'source_point' => null,
+                'show_json_data' => 1,
+                'details' => [],
+                'subject_id' => null,
+                'subject_type' => null
+            ];
+
             $entry = saveLedgerEntries($entryType->id, $request->datetime, 1, $request->number, $request->notes, $items, getExchangeRates($request->currency_id, date('Y-m-d', strtotime($request->datetime)), date('H:i:s', strtotime($request->datetime)))['rate']->id, 1, $request->advance_category_id, $is_manual, $company->id,$optional_data);
 
             if(isset($entry['success']) && $entry['success']){

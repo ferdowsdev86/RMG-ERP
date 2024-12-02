@@ -39,7 +39,8 @@ class Entry extends Model
         'json_details',
         'subject_id',
         'subject_type',
-        'meta'
+        'meta',
+        'unit_id'
     ];
 
     const MD_SIR_COA = 925;

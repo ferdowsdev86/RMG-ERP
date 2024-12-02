@@ -16,6 +16,7 @@ use App\Models\PmsModels\Accounts\FiscalYear;
 use App\Models\PmsModels\Accounts\BankAccount;
 use App\Models\PmsModels\Accounts\LTLMonthlyInterest;
 use App\Models\PmsModels\Accounts\LTLMonthlyPrincipal;
+use \App\Models\PmsModels\Accounts\CostCentre;
 
 class LoanLTLMonthlyProvision extends Command
 {
@@ -359,7 +360,11 @@ class LoanLTLMonthlyProvision extends Command
                 // reviewStatus($entry, true);
 
                 // dd('arman dobba');
+                $unit_id = NULL;
                 foreach($items as $key => $item){
+                    if(isset($item['cost_centre_id'])){
+                        $unit_id = CostCentre::find($item['cost_centre_id'])->hr_unit_id;
+                    }
                     if($item['debit'] > 0 || $item['credit'] > 0){
                         EntryItem::create([
                             'entry_id' => $entry->id,
@@ -370,9 +375,14 @@ class LoanLTLMonthlyProvision extends Command
                             'narration' => isset($item['narration']) ? $item['narration'] : '',
                             'type' => isset($item['type']) ? $item['type'] : '',
                             'source' => isset($item['source']) ? $item['source'] : '',
+                            'unit_id' => $unit_id
                         ]);
                     }
                 }
+
+                Entry::where('id', $entry->id)->update([
+                    'unit_id' => $unit_id
+                ]);
 
                 if($entry->is_reviewed == 'pending'){
                     $reviewer = User::role('Accounts-Reviewer')->first();

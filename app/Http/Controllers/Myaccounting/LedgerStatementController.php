@@ -46,34 +46,46 @@ class LedgerStatementController extends Controller
         $coa_ids = request()->has('coa_ids') ? request()->coa_ids : '';
         $report_type = request()->has('report_type') ? request()->report_type : '';
         $empl_info = $employee_id ? User::find($employee_id) : '';
-
+        $all_units = Unit::where('hr_unit_id', '<>', 5)->orderBy('hr_unit_short_name', 'asc');
         $entries = [];
         $g_entries = [];
         $coass = $pdf_link = "";
         if($coa_id || $coa_ids){
-
+            $get_all_units = $coa_id;
+            $getCashPoints = [];
             if($coa_id == ['all']){
                 $css = [];
                 foreach(get_cash_ledgers() as $unit){
                     $coas = $unit->coas;
                     foreach($coas as $coa){
                         $css[] = $coa->id;
+                        $getCashPoints[] = $coa->id;
                     }
                 }
 
                 $coa_id = $css;
+
+                $get_all_units = $coa_id = $all_units->pluck("hr_unit_id");
+            } else {
+                foreach(get_cash_ledgers() as $unit){
+                    $coas = $unit->coas;
+                    foreach($coas as $coa){
+                        $getCashPoints[] = $coa->id;
+                    }
+                }
             }
 
-
+            //dd($coa_id);
             if($report_type == 'pdf'){
                 $coa_id = explode(",", $coa_ids);
             }
 
             $cost_centres = [];
             for($ci = 0; $ci < count($coa_id); $ci++){
+                
                 $coass .= $coa_id[$ci].',';
                 $ci_coaid = $coa_id[$ci];
-                $cash_ledger_name = ChartOfAccount::find($coa_id[$ci]);
+                $cash_ledger_name = Unit::find($coa_id[$ci]);// ChartOfAccount::find($coa_id[$ci]);
 
                 $entries = Entry::with([
                     'entryType',
@@ -82,8 +94,9 @@ class LedgerStatementController extends Controller
                     'exchangeRate.currency'
                 ])
                 ->whereBetween('date', [$from, $to])
-                ->whereHas('items', function($query) use($ci_coaid, $cost_centres){
-                    $query->where('chart_of_account_id', $ci_coaid);
+                ->whereHas('items', function($query) use($getCashPoints, $cost_centres, $get_all_units){
+                    $query->whereIn('chart_of_account_id', $getCashPoints)
+                    ->whereIn('unit_id', $get_all_units);
                     if($cost_centres){
                         $query->whereIn('cost_centre_id', $cost_centres)
                         ->orWhereIn('sub_cost_center_id', $cost_centres);
@@ -102,9 +115,9 @@ class LedgerStatementController extends Controller
 
                 $entries = $entries->orderBy('date','asc')->get();
 
-                $unit_wise_op_balance = unit_opening_balance($cash_ledger_name->unit_id, '', date('Y-m-d', strtotime($from.' -1 days')), $ci_coaid)['opening_balance'];
+                $unit_wise_op_balance = unit_opening_balance($coa_id[$ci], '', date('Y-m-d', strtotime($from.' -1 days')), $ci_coaid)['opening_balance'];
                 $g_entries[] = (object) [
-                    'cash_ledger' => $cash_ledger_name->name,
+                    'cash_ledger' => $cash_ledger_name->hr_unit_name,
                     'op_balance' => $unit_wise_op_balance,
                     'entries' => $entries,
                     'entry_count' => count($entries),
@@ -147,7 +160,8 @@ class LedgerStatementController extends Controller
                 'error'  => false,
                 'msg'    => 'Success',
                 'cashiers' => $cashiers,
-                'empl_info' => $empl_info
+                'empl_info' => $empl_info,
+                'all_units' => $all_units->get()
             ];
 
             if(request()->has('report_type')){

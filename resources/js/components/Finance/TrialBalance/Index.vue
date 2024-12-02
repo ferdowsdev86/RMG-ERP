@@ -94,7 +94,7 @@
                                                 <table class="table table-bordered table-hover table-sm" border="1" style="width:100%;">
                                                     <thead>
                                                         <tr>
-                                                            <th rowspan="2" class="sticky-head bg-primary text-white" style="text-align: center;">Sl</th>
+                                                            <th rowspan="2" class="sticky-head bg-primary text-white" style="text-align: center;">Sls</th>
                                                             <th rowspan="2" class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Code</th>
                                                             <th rowspan="2" class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Group</th>
                                                             <th rowspan="2" class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Ledger</th>
@@ -117,7 +117,7 @@
                                                                     <td style="text-align: center;">{{(i * 100) + (j+1)}}</td>
                                                                     <td style="text-align: center;white-space: nowrap;">{{ data.code }}</td>
                                                                     <td style="text-align: left;white-space: nowrap;">{{ data.group_name }}</td>
-                                                                    <td style="text-align: left;white-space: nowrap;">{{ data.name }}</td>
+                                                                    <td style="text-align: left;white-space: nowrap;">{{ data.name ? data.name : data.group_name }}</td>
                                                                     <td style="text-align: right;white-space: nowrap;">{{ data.opening_balance > 0 ? data.opening_balance : 0 }}</td>
                                                                     <td style="text-align: right;white-space: nowrap;">{{ data.opening_balance < 0 ? -data.opening_balance : 0 }}</td>
                                                                     <td style="text-align: right;white-space: nowrap;">{{ data.debit }}</td>

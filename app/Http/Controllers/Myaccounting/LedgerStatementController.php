@@ -37,7 +37,7 @@ class LedgerStatementController extends Controller
     }
 
     public function cashPointEmployeeLedger(){
-        $title = 'Cash Point Ledger';
+        $title = 'CASH POINT LEDGER';
         $cashiers = User::role('Cashier')->get();
         $from = request()->has('from') ? request()->from : date('Y-m-01');
         $to = request()->has('to') ? request()->to : date('Y-m-t');
@@ -50,9 +50,9 @@ class LedgerStatementController extends Controller
         $entries = [];
         $g_entries = [];
         $coass = $pdf_link = "";
+        $getCashPoints = [];
         if($coa_id || $coa_ids){
-            $get_all_units = $coa_id;
-            $getCashPoints = [];
+            $get_all_units = $coa_id;            
             if($coa_id == ['all']){
                 $css = [];
                 foreach(get_cash_ledgers() as $unit){
@@ -77,10 +77,11 @@ class LedgerStatementController extends Controller
 
             //dd($coa_id);
             if($report_type == 'pdf'){
-                $coa_id = explode(",", $coa_ids);
+                $coa_id = $get_all_units = explode(",", $coa_ids);
             }
 
             $cost_centres = [];
+            //return $get_all_units;
             for($ci = 0; $ci < count($coa_id); $ci++){
                 
                 $coass .= $coa_id[$ci].',';
@@ -95,15 +96,14 @@ class LedgerStatementController extends Controller
                 ])
                 ->whereBetween('date', [$from, $to])
                 ->whereHas('items', function($query) use($getCashPoints, $cost_centres, $get_all_units){
-                    $query->whereIn('chart_of_account_id', $getCashPoints)
-                    ->whereIn('unit_id', $get_all_units);
+                    $query->whereIn('chart_of_account_id', $getCashPoints)->whereIn('unit_id', $get_all_units);
                     if($cost_centres){
                         $query->whereIn('cost_centre_id', $cost_centres)
                         ->orWhereIn('sub_cost_center_id', $cost_centres);
                     }
 
                     return $query;
-                });
+                });                
 
                 if($employee_id){
                     $entries = $entries->where('created_by', $employee_id);
@@ -124,6 +124,8 @@ class LedgerStatementController extends Controller
                     'ci_coaid' => $ci_coaid
                 ];
             }
+
+            //return 3;
 
             if($coass){
                 $coass = rtrim($coass,',');
@@ -161,7 +163,8 @@ class LedgerStatementController extends Controller
                 'msg'    => 'Success',
                 'cashiers' => $cashiers,
                 'empl_info' => $empl_info,
-                'all_units' => $all_units->get()
+                'all_units' => $all_units->get(),
+                'getCashPoints' => $getCashPoints
             ];
 
             if(request()->has('report_type')){

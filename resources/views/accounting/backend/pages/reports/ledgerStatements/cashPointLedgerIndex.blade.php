@@ -19,7 +19,7 @@
 @section('main-content')
 <div class="main-content">
     <div class="main-content-inner">
-        <div class="breadcrumbs ace-save-state" id="breadcrumbs">
+        <div class="breadcrumbs ace-save-state no-print" id="breadcrumbs">
             <ul class="breadcrumb">
                 <li>
                     <i class="ace-icon fa fa-home home-icon"></i>
@@ -31,7 +31,7 @@
             </ul>
         </div>
         
-        <div class="card radius-10">
+        <div class="card radius-10 no-print">
             <div class="card-body">
                 <form action="{{ url('accounting/cash-point-employee-ledger') }}" method="get" accept-charset="utf-8" id="report-form">
                     <input type="hidden" name="report_type" id="report_type" value="report">
@@ -90,6 +90,9 @@
                                 <i class="la la-search"></i>&nbsp;Search
                             </button>
                             <a class="btn btn-sm btn-danger py-2" href="{{ url('accounting/cash-point-employee-ledger') }}"><i class="la la-times"></i>&nbsp;Clear</a>
+                            <a class="btn btn-sm btn-success py-2" href="#" onclick="print();">
+                                <i class="fa fa-print"></i>&nbsp;Print
+                            </a>
                             <a class="btn btn-sm btn-success py-2 pdf_link" target="_blank" href="#"><i class="fa fa-file-pdf-o"></i>&nbsp;PDF</a>
                             <button class="btn btn-sm btn-primary py-2" type="button" onclick="exportReportToExcel('{{ $title }}')"><i class="lar la-file-excel"></i>&nbsp;Excel</button>
                             @if(auth()->user()->canany(['Cash Point Ledger', 'Cash Point Employee Ledger']) || auth()->user()->hasRole('Central Cashier'))
@@ -118,6 +121,12 @@
 }
 .bg-aliceblue{
     background: aliceblue;
+}
+@media print{
+    .iq-sidebar, .no-print, footer{
+        display: none !important;
+    }
+    a{text-decoration: none !important; color: #000 !important;}
 }
 </style>
 <script type="text/javascript" src="https://unpkg.com/xlsx@0.15.1/dist/xlsx.full.min.js"></script>

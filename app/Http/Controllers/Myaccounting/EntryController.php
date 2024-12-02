@@ -62,6 +62,26 @@ class EntryController extends Controller
         );
     }
 
+    public function unit2entries(){
+        $qry = EntryItem::whereNull('unit_id')->latest()->get(['id', 'cost_centre_id', 'entry_id']);
+        $effected_rows = 0;
+        foreach($qry as $ftc){
+            if($ftc->cost_centre_id){
+                $unit_id = CostCentre::find($ftc->cost_centre_id)->hr_unit_id;
+                EntryItem::where('id', $ftc->id)->update([
+                    'unit_id' => $unit_id
+                ]);
+                Entry::where('id', $ftc->entry_id)->update([
+                    'unit_id' => $unit_id
+                ]);
+
+                $effected_rows++;
+            }
+        }
+
+        return $effected_rows;
+    }
+
     public function index()
     {
         try {

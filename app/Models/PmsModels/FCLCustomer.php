@@ -1,0 +1,26 @@
+<?php
+
+namespace App\Models\PmsModels;
+
+use Illuminate\Database\Eloquent\Model;
+use App\Models\PmsModels\SupplierLedgers;
+
+class FCLCustomer extends Model
+{
+	protected $table = 'pythondb.contact_customer';
+	protected $primaryKey = 'id';
+    protected $guarded = [];
+
+    protected $dates = [
+        
+    ];
+
+    protected $fillable = [
+        
+    ];
+
+    public function supplierLedgers()
+    {
+        return $this->hasMany(SupplierLedgers::class, 'supplier_id', 'id')->where('supplier_type', 11);
+    }
+}

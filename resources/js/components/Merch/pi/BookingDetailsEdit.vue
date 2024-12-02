@@ -89,7 +89,7 @@
                         </div>
                         <div class="col-xs-12 col-sm-2">
                             <div  class="form-group has-float-label has-required">
-                                <v-select v-if="getdata.item_name !== 'Fabric' || getdata.contract_id == ''" id="sales_contract" class="select-data" v-model="getdata.contract_id" :options="sales_contract" label="lc_contract_no" :reduce="(contract) => contract.id" placeholder="Choose Sales Contract..." ></v-select>
+                                <v-select v-if="sales_contract_id == '' || sales_contract_id == null" id="sales_contract" class="select-data" v-model="getdata.contract_id" :options="sales_contract" label="lc_contract_no" :reduce="(contract) => contract.id" placeholder="Choose Sales Contract..." ></v-select>
                                 <v-select v-else id="sales_contract" class="select-data" :value="getdata.contract_id" :options="sales_contract" label="lc_contract_no" :reduce="(contract) => contract.id" placeholder="Choose Sales Contract..." disabled></v-select>
                                 <label for="sales_contract"> Sales Contract </label>
                             </div>
@@ -536,6 +536,7 @@
                 priceFlag: true,
                 qtyFlag: true,
                 attachments:"",
+                sales_contract_id:'',
                 req_value: 0,
                 cal_summary: {
                     qty: 0,
@@ -559,6 +560,7 @@
             this.getdata.tt_foc_type = parseInt(this.getdata.tt_foc_type);
             this.getdata.tt_payment_type = parseInt(this.getdata.tt_payment_type);
             this.getdata.unit_id = parseInt(this.getdata.unit_id);
+            this.sales_contract_id = JSON.parse(JSON.stringify(this.getdata.contract_id));
             // this.summary.total_price = parseFloat(this.summary.unit_consumption * this.summary.precost_unit_price).toFixed(4);
             // this.fields.shipment_date = this.booking_master.delivery_date;
             axios.get("/merch/get_block_pi/", {

@@ -909,7 +909,7 @@ class RollUpdateController extends Controller
             })->values();
             $result['clrArtList'] = collect($rolls)->groupBy('clr_art_id', true)->map(function($clr_art, $ck){
                 $c = (object)[];
-                $c->label = $clr_art->first()->art_name != null?$clr_art->first()->full_color.'#art-'.$clr_art->first()->art_name:$clr_art->first()->full_color;
+                $c->label = $clr_art->first()->art_name != null?$clr_art->first()->full_color.'#Art-'.$clr_art->first()->art_name:$clr_art->first()->full_color;
                 $c->value = $ck;
                 $c->clr_id = $clr_art->first()->aw_clr_id;
                 $c->art_id = $clr_art->first()->art_id;

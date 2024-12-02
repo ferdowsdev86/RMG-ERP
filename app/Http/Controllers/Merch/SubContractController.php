@@ -64,18 +64,19 @@ class SubContractController extends Controller
         return $qry;
     }
 
-    public function getInvoices(Request $request){
-        // $qry = DB::table('sub_contract_invoices as sci')
-        // ->join('mbm_bt.bill_receive as br')
-        // ->join('sub_contract_orders as sco', 'sco.id', 'sci.sc_order_id')
-        // ->select(
-        //     DB::raw('sum(qty) as qty'),
-        //     DB::raw('sum(qty) as qty')
-        // )
-        // ->orderBy('sci.invoice_date', 'desc')
-        // ->groupBy('sci.invoice_no')
-        // ->get();
+    public function getInvoiceList(Request $request){
+        if($request->from_sp == 1 && $request->bill_type == 'Sub Contract'){
+            $qry = DB::table('mbm_bt.bill_receive')->where('bill_receive_type', 94)
+            ->where('supplier_id', $request->supplier_id)->pluck('invoice_no');
+        } else {
+            $qry = DB::table('pms.billing_master')->where('supplier_id', $request->supplier_id)
+            ->pluck('bill_no');            
+        }
 
+        return $qry;
+    }
+
+    public function getInvoices(Request $request){
         $qry = DB::table('mbm_bt.bill_receive as br')
         ->join('sub_contract_invoices as sci', 'sci.invoice_no', 'br.invoice_no')
         ->join('hr_unit as unit', 'unit.hr_unit_id', 'br.unit_id')
@@ -174,20 +175,21 @@ class SubContractController extends Controller
         $description = 'Sub Contract Audit';
         
         $getProcess = SubContract::getAuditProcess();
+        //dd($getProcess->active_process[0]);
         if($getProcess != null && count($getProcess->active_process) > 0){
             $firstStage = $getProcess->active_process[0];                
             $users = User::where('associate_id', auth()->user()->employee->reporting_to)->get();
 
-            // $flag = 1;
-            // if($users->isEmpty()){
-            //     $flag = 0;
-            // }
+            $flag = 1;
+            if($users->isEmpty()){
+                $flag = 0;
+            }
 
-            // if($flag == 0){
-            //     $data['error'] = true;
-            //     $data['msg'] = 'Date successfully saved';
-            //     return response()->json($data);
-            // }
+            if($flag == 0){
+                $data['error'] = true;
+                $data['msg'] = 'No Approval Person (HOD) found';
+                return response()->json($data);
+            }
 
             $approval = [
                 'process_id'    => $firstStage->id,

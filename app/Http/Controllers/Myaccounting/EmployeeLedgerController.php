@@ -76,10 +76,11 @@ class EmployeeLedgerController extends BaseController
             ->map(function($q){
                 // dd($q->entry->items->first()->costCentre->company->name);
                 return (Object)[
-                    'unit_id' => $q->entry->items->first()->costCentre->company->id,
-                    'unit_name' => $q->entry->items->first()->costCentre->company->name,
+                    'unit_id' => $q->entry ? $q->entry->items->first()->costCentre->company->id : '',
+                    'unit_name' => $q->entry ? $q->entry->items->first()->costCentre->company->name : '',
                     'date' => $q->date,
-                    'journal_no' => $q->entry->code,
+                    'journal_no' => $q->entry ? $q->entry->code : '',
+                    'entry_id' => $q->entry_id,
                     'payment_details' => $q->payment_details,
                     'notes' => $q->notes,
                     'payment_type' => $q->payment_type,
@@ -92,10 +93,10 @@ class EmployeeLedgerController extends BaseController
             })
             ->sortBy('unit_id')->groupBy('unit_id')->map(function($q){
                 return (Object)[
-                    'unit' => $q->first()->unit_name,
-                    'items' => collect($q)->sortBy('date'),
-                    'debit' => $q->sum('debit'),
-                    'credit' => $q->sum('credit')
+                    'unit' => $q ? $q->first()->unit_name : '',
+                    'items' => $q ? collect($q)->sortBy('date') : '',
+                    'debit' => $q ? $q->sum('debit') : '',
+                    'credit' => $q ? $q->sum('credit') : ''
                 ];
             });
 

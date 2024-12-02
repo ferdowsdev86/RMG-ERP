@@ -1314,7 +1314,7 @@ class PurchaseController extends BaseController
                             'date' => date('d-M-Y h:i:s A')
                         ];
                     }
-                    $updateArray = ['approval_status' => $approval_status,'hod_approved_by'=>auth()->user()->id,'hod_approved_date'=> date('d-M-Y h:i:s'),'history'=>json_encode($history),'gate_in_status' => 2];
+                    $updateArray = ['approval_status' => $approval_status,'hod_approved_by'=>auth()->user()->id,'hod_approved_date'=> date('d-M-Y h:i:s'),'history'=>json_encode($history)];
                 }
 
                 $updated = PurchaseOrderAmend::find($amend->id)->update($updateArray);

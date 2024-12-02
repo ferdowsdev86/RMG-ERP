@@ -1219,6 +1219,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::get('/sub-contract/invoice/{id}', 'SubContractController@getInvoiceInfo');
     Route::get('/sub-contract/invoices', 'SubContractController@invoices');
     Route::get('/sub-contract/get-invoices', 'SubContractController@getInvoices');
+    Route::post('/sub-contract/get-invoice-list', 'SubContractController@getInvoiceList');
     Route::get('/sub-contract/get-invoice-wise-contract-list/{invoice_no}', 'SubContractController@getContractList');
     Route::resource('/sub-contract', 'SubContractController');    
     Route::get('/sub-contract-data', 'SubContractController@dataTable');

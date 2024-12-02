@@ -130,6 +130,7 @@ class ShipmentScheduleController extends Controller
                 'a.vendor_code as vendor_code',
                 'a.ship_mode as ship_mode',
                 'a.rfid_requirement',
+                'a.ship_priority_flag',
                 'a.hanger_status',
                 'a.buyer_contract',
                 'a.inco_term as inco_term',
@@ -150,7 +151,7 @@ class ShipmentScheduleController extends Controller
                 'c.stl_smv as smv',
                 'c.techpack as techpack',
                 'u.name as sender_name','b.order_month','e.invoice_no','e.ex_factory_date',
-                'wsh.unit_price as wash','elc.elc_no')
+                'wsh.unit_price as wash','elc.elc_no', 'b.lsa_status')
             ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
             ->leftJoin('contract_pi_orders as cpo', 'a.mr_order_entry_order_id', '=', 'cpo.order_id')
             ->leftJoin('contract_pi as cpi', 'cpo.contract_pi_id', '=', 'cpi.id')
@@ -260,7 +261,11 @@ class ShipmentScheduleController extends Controller
                     $q->article = $order_bom_costing_booking ? $order_bom_costing_booking->art_name : null;
                     $q->sup_name = $order_bom_costing_booking ? $order_bom_costing_booking->sup_name : null;
                     $q->cnt_name = $order_bom_costing_booking ? $order_bom_costing_booking->cnt_name : null;
-
+                    if($q->lsa_status == 'LSA'){
+                        $q->seller = 'APPAREL';
+                    }else{
+                        $q->seller = $q->unit;
+                    }
                     $q->lc_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
                     $q->file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
                     return $q;
@@ -315,7 +320,7 @@ class ShipmentScheduleController extends Controller
             //     $data['unit'] = $poData->unit;
             // }
 
-
+            
             if ($request->has('excel') && $request->excel == 'download') {
                 $data['type'] = 'success';
                 $data['report'] = ShipmentScheduleResource::collection($po_data);

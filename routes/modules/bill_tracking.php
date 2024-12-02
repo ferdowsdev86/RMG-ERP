@@ -49,4 +49,5 @@ Route::group(['prefix' => 'bill_tracking/reports'], function () {
 
 Route::get('bill-tracking-insurance-list', 'BillTracking\BillReceiveController@insurance_list');
 Route::get('bill-finance-journals/{id}', 'BillTracking\BillFinanceController@bill_journals');
+Route::get('get-cost-centers/{unit_id}', 'BillTracking\BillFinanceController@getCostCenters');
 

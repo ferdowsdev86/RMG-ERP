@@ -221,7 +221,7 @@ input::placeholder {
                                                                                     @if(count($choa['coacc']) > 0)
                                                                                     <optgroup label="[{{ $choa['code'] }}] {{ $choa['name'] }}">
                                                                                     @foreach($choa['coacc'] as $coac)
-                                                                                    <option value="{{ $coac['id'] }}">
+                                                                                    <option value="{{ $coac['id'] }}" @if($ldgr->expense_head_id == $coac['id']) selected @endif>
                                                                                         &nbsp;&nbsp;&nbsp;[{{ $coac['code'] }}] {{ $coac['name'] }}
                                                                                     </option>
                                                                                     @endforeach
@@ -459,6 +459,7 @@ $("form").on("submit", function(e){
                         $(this).text(++i);
                     });
 
+                    ts.find(".submit-btn").prop("disabled", false).html(btn_txt);
                 }, 2500);
             } else {
                 $(".form-error").html("<div class='text-danger'><i class='fa fa-warning'></i> "+ rsp.message +"</div>");

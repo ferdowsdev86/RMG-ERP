@@ -260,8 +260,8 @@ class GRNStockInController extends Controller
 
         $json_data = (object)[
             'subject_id' => $grn->id,
-            'subject_type' => 'pms_grn',
-            'source_point' => 'pms_grn',
+            'subject_type' => 'pms_grn_expense',
+            'source_point' => 'pms_grn_expense',
         ];
 
         return saveLedgerEntries(5, date('Y-m-d H:i:s', strtotime($grn->grn_date)), 1, '', 'GRN Expense', $items, $grn->relPurchaseOrder->relQuotation->exchange_rate_id, 0, 0, 0,
@@ -269,6 +269,7 @@ class GRNStockInController extends Controller
     }
 
     public function post_grn_expense_process(Request $e){
+        //dd($e->all());
         //hit on grn expense ledger as per meeting with finance as on September 30, 2024
         $dr_coa_id = $e->dr_coa_id;
         $data['status'] = 'error';
@@ -311,7 +312,176 @@ class GRNStockInController extends Controller
         return response()->json($data);
     }
 
+    public function check_grn_expense_process(){
+        $qry = DB::table('pms.entries as e')
+        ->join('pms.entry_items as ei', 'e.id', '.ei.entry_id')
+        ->join('pms.goods_received_items_stock_in as gris', 'gris.id', 'ei.source')
+        ->join('pms.purchase_orders as po', 'po.id', 'gris.purchase_order_id')
+        ->join('pms.chart_of_accounts as coa', 'coa.id', '.ei.chart_of_account_id')
+        ->join('pms.account_groups as ag', 'ag.id', 'coa.account_group_id')
+        ->join('pms.entry_types as et', 'et.id', 'e.entry_type_id')
+        ->join('pms.goods_received_items as gri', 'gri.id', 'gris.goods_received_item_id')
+        ->join('pms.goods_received_notes as grn', 'grn.id', 'gri.goods_received_note_id')
+        ->join('pms.products as p', 'p.id', 'gri.product_id')
+        ->leftJoin('pms.chart_of_accounts as inv_acc', 'p.inventory_account_id', 'inv_acc.id')
+        ->join('pms.account_groups as inv_acc_group', 'inv_acc_group.id', 'inv_acc.account_group_id')
+        ->leftJoin('pms.chart_of_accounts as exp_acc', 'p.expense_account_id', 'exp_acc.id')
+        ->join('pms.account_groups as exp_acc_group', 'exp_acc_group.id', 'exp_acc.account_group_id')
+        ->select(
+            'p.name as product',
+            'grn.grn_reference_no as grn_no',
+            'po.reference_no as po_no',
+            'gris.purchase_order_id as po_id',
+            'p.id as product_id',
+            'inv_acc.code as p_inv_acc_code',
+            'inv_acc.name as p_inv_acc',
+            'inv_acc_group.name as inv_acc_group_name',
+            'inv_acc_group.code as inv_acc_group_code',
+            'exp_acc.code as p_exp_acc_code',
+            'exp_acc.name as p_exp_acc',
+            'exp_acc_group.name as exp_acc_group_name',
+            'exp_acc_group.code as exp_acc_group_code',
+            'et.name as entry_type',
+            'e.id as entry_id',
+            'e.code as jcode',
+            'e.created_at', 
+            'e.date', 
+            'e.time',
+            'ei.amount',
+            'ei.debit_credit',
+            'ag.code as group_code',
+            'ag.name as group',
+            'coa.code', 
+            'coa.name',
+        )
+        ->where('e.notes', 'GRN Expense')
+        ->whereDate('e.created_at', '>', '2024-10-31')
+        ->orderBy('e.created_at', 'desc')
+        ->orderBy('ei.id', 'desc')
+        ->paginate(100);
+        return view('pms.backend.pages.grn.check', compact('qry'));
+    }
+
     public function grn_expense_process(){
+        // $qry = DB::table('pms.entry_items as ei')
+        // ->join('pms.goods_received_items_stock_in as gris', 'gris.id', 'ei.source')
+        // ->select('')
+        // ->where('narration', 'GRN Expense')
+        // ->whereDate('created_at', '>', '2024-10-31')->get();
+        // return $qry;
+
+        // $qry = DB::table('pms.goods_received_items_stock_in as gris')
+        // ->join('pms.entry_items');
+
+        $date = date('Y-m-d', (strtotime('-1 day', strtotime(date('Y-m-d')))));
+        //$fdt = request()->has('fdt') && request()->fdt != '' ? request()->fdt : $date;
+        $fdt = isset($_GET['fdt']) ? $_GET['fdt'] : $date;
+        $tdt = isset($_GET['tdt']) ? $_GET['tdt'] : $date;
+        $unit_id = isset($_GET['unit_id']) ? $_GET['unit_id'] : '';
+        $arr = GoodsReceivedNote::with([
+            'relPurchaseOrder.Unit',
+            'relPurchaseOrder.costCentre',
+            'relPurchaseOrder.relQuotation.relSuppliers',
+            'relGoodsReceivedItems',
+            'relGoodsReceivedItems.relProduct',
+            'relGoodsReceivedItems.itemStockIn',
+            'relGoodsReceivedItems.itemStockIn.entry_item',
+            'relGoodsReceivedItems.itemStockIn.entry_item.chartOfAccount'
+        ])
+        ->whereHas('relGoodsReceivedItems.itemStockIn', function($q){
+            return $q->where('is_grn_complete', 'yes');
+        })
+        ->whereHas('relGoodsReceivedItems.itemStockIn.entry_item', function($q){
+            return $q->where('debit_credit', 'D')->where('type', 'grn');
+        })
+        ->whereHas('relGoodsReceivedItems.relProduct', function($q){
+            return $q->where('inventory_account_id', '>', 0)
+            ->orWhere('expense_account_id', '>', 0);
+        })
+        ->whereHas('relPurchaseOrder', function($q) use($unit_id){
+            if($unit_id){
+                $q->where('hr_unit_id', $unit_id);
+            }
+        })
+        ->whereNull('grn_expense_entry')
+        ->whereBetween('grn_date', [$fdt.' 00:00:01', $tdt.' 23:59:59'])
+        ->paginate(25);
+
+        $qry = [];
+        foreach($arr as $ftc){
+            $items = [];
+            foreach($ftc->relGoodsReceivedItems as $item){
+                $items[] = (object) [
+                    'good_rcv_item_id' => $item->id,
+                    'item_id'   => $item->product_id,
+                    'item_name' => $item->relProduct->name,
+                    'price'     => $item->sub_total,
+                    'coa'    => $item->itemStockIn->entry_item->chartOfAccount->name,
+                    'coa_code'    => $item->itemStockIn->entry_item->chartOfAccount->code,
+                    'coa_id'    => $item->itemStockIn->entry_item->chartOfAccount->id,
+                    'expense_head_id' => $item->relProduct->expense_account_id
+                ];
+            }
+
+            $supplier = $ftc->relPurchaseOrder->relQuotation->relSuppliers->name;
+            $cc = DB::table('pms.cost_centres')->whereIn("hr_unit_id", [$ftc->relPurchaseOrder->hr_unit_id])->orderBy('name', 'asc')->where('name', '!=', 'COMMON')->pluck('name')->toArray();
+            $cost_centers = array_values(array_unique($cc));
+
+            $qry[] = (object) [
+                'grn_ref'           => $ftc->grn_reference_no,
+                'grn_id'            => $ftc->id,
+                'gross_price'       => $ftc->gross_price,
+                'unit_id'           => $ftc->relPurchaseOrder->Unit->hr_unit_id,
+                'unit_name'         => $ftc->relPurchaseOrder->Unit->hr_unit_short_name,
+                'grn_date'          => $ftc->grn_date,
+                'po_id'             => $ftc->relPurchaseOrder->id,
+                'po_ref_no'         => $ftc->relPurchaseOrder->reference_no,
+                'items'             => $items,
+                'supplier'          => $ftc->relPurchaseOrder->relQuotation->relSuppliers->name,
+                'dept'              => $ftc->relPurchaseOrder->costCentre->name,
+                'cost_centers'      => $cost_centers
+            ];
+        }
+
+        $groups_n = DB::table('pms.account_groups')->whereIn('id', [165, 176, 177, 178, 179, 181, 183, 184, 185, 186, 187, 188, 217])->select('id', 'name', 'code')->get();
+        $coa_ledger = [];
+        foreach($groups_n as $group_n){
+            $coacc_n = ChartOfAccount::where('account_group_id', $group_n->id)->select('id', 'name', 'code')->get();
+            $coa_ledger[] = [
+                'code' => $group_n->code,
+                'name' => $group_n->name,
+                'coacc' => $coacc_n
+            ];
+        }
+
+        return view('pms.backend.pages.grn.grn-expense-process', [
+            'title' => "GRN Expense Process List",
+            'qry' => $qry,
+            'coa' => $coa_ledger,
+            'links' => $arr->links(),
+            'fdt' => $fdt,
+            'tdt' => $tdt,
+            'unit_id' => $unit_id,
+            'units' => Unit::all()
+        ]);
+        
+        return $qry;
+
+        // $arr = DB::table('pms.goods_received_items_stock_in as gris')
+        // ->join('pms.entry_items as ei', 'ei.source', 'gris.id')
+        // ->join('pms.goods_received_items as gri', 'gri.id', 'gris.goods_received_item_id')
+        // ->join('pms.products as p', 'p.id', 'gri.product_id')
+        // ->select(
+        //     'p.name as item'
+        // )
+        // ->where('ei.debit_credit', 'D')
+        // ->where('ei.type', 'grn')
+        // ->where('gris.is_grn_complete', 'yes')
+        // ->where('p.inventory_account_id', '>', 0)
+        // ->where('p.expense_account_id', '>', 0)
+        // ->get();
+        return $arr;
+
         $groups_n = DB::table('pms.account_groups')->whereIn('id', [165, 176, 177, 178, 179, 181, 183, 184, 185, 186, 187, 188, 217])->select('id', 'name', 'code')->get();
         $coa_ledger = [];
         foreach($groups_n as $group_n){

@@ -49,6 +49,7 @@ class SupplierPaymentService
 
     public function billingList($request)
     {
+        //dd($request->invoice_no);
         if ($request->bill_type == 'PO Advance') {
             $bill_type = 'po-advance';
         }elseif ($request->bill_type == 'PO Bill') {
@@ -59,17 +60,23 @@ class SupplierPaymentService
         
         $data = [];
         if($bill_type == 'po-advance' || $bill_type == 'po'){
+            
             $payment_list = SupplierPayment::with(['relSupplier','relPurchaseOrder.unit','bill'])
             ->where([['payment_status','<>',2],['supplier_id',$request->supplier_id]])
-            ->where('bill_type',$bill_type)
-            ->orderBy('id','asc')
-            ->get();
+            ->where('bill_type', $bill_type);
+
+            if(count($request->invoice_no) > 0){
+                $payment_list = $payment_list->whereHas('bill', function ($q) use ($request) {                        
+                    $q->whereIn('bill_no', $request['invoice_no']);
+                });
+            }
+
+            $payment_list = $payment_list->orderBy('id','asc')->get();
+            //return $payment_list;
         } else if($bill_type = 'sub-contract'){
-            //$adjustment = SupplierLedgers::select(DB::raw('sum(debit - credit) as amount'))->where('supplier_id', $request->supplier_id)->where('supplier_type', 10)->groupBy('supplier_id');
             $adjustment = SubContractInvoice::selectRaw('sum(value - received_value) as amount')
                 ->where('supplier_id', $request->supplier_id)->whereNotNull('reversed_journal_id');
 
-            //dd(@$adj->first()->amount);
             $payment_list = BillReceive::with([
                     'subContractInv',
                     'subContractInv.sc_order', 
@@ -77,18 +84,14 @@ class SupplierPaymentService
                     'subContractInv.sc_order.sub_contract', 
                 ])
                 ->where('bill_receive_type', 94)
-                ->where('status', 9)
-                ->where('supplier_id', $request->supplier_id)
-                ->get();
-            //dd($payment_list);
+                ->where('status', 16)
+                ->where('supplier_id', $request->supplier_id);
 
-            // $payment_list = SubContractInvoice::with([
-            //     'sc_order', 
-            //     'sc_order.order', 
-            //     'sc_order.sub_contract', 
-            //     'sc_order.sub_contract.unit'
-            // ])->whereSupplierId($request->supplier_id)
-            // ->get();
+            if(count($request->invoice_no) > 0){
+                $payment_list = $payment_list->whereIn('invoice_no', $request->invoice_no);
+            }
+            
+            $payment_list = $payment_list->get();
 
             if(!$payment_list->isEmpty()){
                 foreach ($payment_list as $key => $item) {
@@ -115,7 +118,7 @@ class SupplierPaymentService
                     $bill->status = $item->status;
                     $bill->bill_date =  $item->bill_of_date;
                     $bill->order_codes = rtrim($order_codes, ', ');
-                    $bill->sub_contract_code = $item->subContractInv[0]->sc_order->sub_contract->contract_no;
+                    $bill->sub_contract_code = @$item->subContractInv[0]->sc_order->sub_contract->contract_no;
                     $bill->checked = false;
                     $bill->sub_total_amount = $item->amount;
                     $bill->paid_amount = 0;
@@ -233,14 +236,14 @@ class SupplierPaymentService
                     $bankAccount = BankAccount::find($request->bank_account_id);
                     $bank_account = $bankAccount->chart_of_account_id ? $bankAccount->chart_of_account_id : $accountDefaultSettings['bank_account'];
                 }
-
-                if($bill_type == 'PO Advance' || $bill_type == 'PO'){
+                
+                if($bill_type == 'PO Advance' || $bill_type == 'PO Bill'){
                     $bill_no = implode(', ',collect($request->bills)->pluck('bill_no')->unique()->filter()->all());
                     $po_no = implode(', ',collect($request->bills)->pluck('po_no')->unique()->filter()->all());
                     $supplier = Suppliers::find($request->supplier_id);
                     $supplier_name = $supplier->name;
                     $key_txt = 'PO NO.';
-                } else {                    
+                } else {
                     $po_no = implode(', ',collect($request->bills)->pluck('invoice_no')->unique()->filter()->all());
                     $bill_no = 'Sub Contract Bill Paid :: [Bill NO:: '.$po_no.']';
                     $supplier = SubContractSupplier::find($request->supplier_id);

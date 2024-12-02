@@ -252,7 +252,16 @@
                                 {{ isset($item['country_address']) ? explode(', ', $item['country_address'])[0] : 'NL01' }}
                             </td>
                             <td style="border:1px solid black; text-align:center">
-                                {{ isset($item['country_address']) ? explode(', ', $item['country_address'])[1] : '0010' }}
+                                @php
+                                    $countryAdd = '0010';
+                                    if(isset($item['country_address'])){
+                                        $exConAdd = explode(', ', $item['country_address']);
+                                        if(isset($exConAdd[1])){
+                                            $countryAdd = $exConAdd[1];
+                                        }
+                                    }
+                                @endphp
+                                {{ $countryAdd }}
                             </td>
                             <td style="border:1px solid black;">
                                 {{ $item['order_exfactory_date'] != null ? date('F j, Y', strtotime($item['order_exfactory_date'])) : date('F j, Y', strtotime($item['order_delivery_date'])) }}

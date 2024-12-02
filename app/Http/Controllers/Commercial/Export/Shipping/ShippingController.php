@@ -367,20 +367,26 @@ class ShippingController extends Controller
                 $accountInfo['debit_account_id'] = $default_coa['dmc_acc_id'];//Direct materials consumed 292
                 $accountInfo['credit_account_id'] = $default_coa['gite_acc_id'];//Goods in transit-Export 288
                 $accountInfo['des'] = 'GITE to COGS';
-                $this->createChallanJournal($export_master, $accountInfo);
+                $journal = $this->createChallanJournal($export_master, $accountInfo);
+                if($journal['status'] == 'error')
+                {
+                    DB::rollback();
+                    $data['type'] = 'error';
+                    $data['message'] = $journal['message'];
+                    return $data;
+                }
             }
 
             DB::commit();
             $this->logFileWrite("Export Shipping Info Updated", $id);
             $data['type'] = 'success';
             $data['message'] = 'Successfully Shipping info Saved';
-            return $data;
         } catch (\Exception $e) {
             DB::rollback();
             $data['type'] = 'error';
             $data['message'] = $e->getMessage();
-            return $data;
         }
+        return $data;
     }
 
     public function unlock_ex_fty_date(int $id)
@@ -403,6 +409,7 @@ class ShippingController extends Controller
 
     public function createChallanJournal($data, $accountInfo)
     {
+        // dd($data);
         // account journal
         $journalInfo = [];
         $buyer = buyer_by_id();
@@ -410,44 +417,44 @@ class ShippingController extends Controller
         $exchangeRateId = $systemExchangeRates->id;
         $exchangeRate = $systemExchangeRates->selling_rate;
         // dd($exchangeRate);
-        if($accountInfo['des'] == 'GITE to COGS'){
+        // if($accountInfo['des'] == 'GITE to COGS'){
 
-            $getChildPo = DB::table('mbmcomm.export_child_po_info')->select('id', 'mr_order_entry_order_id', 'inv_qty')->where('export_master_id', $data->id)->get();
-            $ordIds = array_column($getChildPo->toArray(), 'mr_order_entry_order_id');
-            $washPrice = DB::table('mr_order_operation_n_cost')
-                ->whereIn('mr_order_entry_order_id', $ordIds)
-                ->where('mr_operation_opr_id', 9)
-                ->pluck('unit_price', 'mr_order_entry_order_id');
+        //     $getChildPo = DB::table('mbmcomm.export_child_po_info')->select('id', 'mr_order_entry_order_id', 'inv_qty')->where('export_master_id', $data->id)->get();
+        //     $ordIds = array_column($getChildPo->toArray(), 'mr_order_entry_order_id');
+        //     $washPrice = DB::table('mr_order_operation_n_cost')
+        //         ->whereIn('mr_order_entry_order_id', $ordIds)
+        //         ->where('mr_operation_opr_id', 9)
+        //         ->pluck('unit_price', 'mr_order_entry_order_id');
 
-            $ordBomData = DB::table('mr_order_bom_costing_booking')
-                ->select('id', 'order_id', 'issue_price', DB::raw('FORMAT((((consumption / 100) * extra_percent) + consumption) * precost_unit_price, 4) as unit_cost'))
-                ->whereIn('order_id', $ordIds)
-                ->where('issue_flag', 1)
-                ->get();
+        //     $ordBomData = DB::table('mr_order_bom_costing_booking')
+        //         ->select('id', 'order_id', 'issue_price', DB::raw('FORMAT((((consumption / 100) * extra_percent) + consumption) * precost_unit_price, 4) as unit_cost'))
+        //         ->whereIn('order_id', $ordIds)
+        //         ->where('issue_flag', 1)
+        //         ->get();
 
-            $ordWisePrice = collect($ordBomData)->groupBy('order_id', true)
-                ->map(function($q, $ordKey)use($washPrice, $exchangeRate){
-                    $price = collect($q)->sum('issue_price')??0;
-                    // wash cost
-                    $washPrice = $washPrice[$ordKey]??0;
-                    if($washPrice > 0){
-                        $washPrice = number_format($washPrice * $exchangeRate, 3, '.', '');
-                        $price += $washPrice;
-                    }
-                    return $price;
-                });
+        //     $ordWisePrice = collect($ordBomData)->groupBy('order_id', true)
+        //         ->map(function($q, $ordKey)use($washPrice, $exchangeRate){
+        //             $price = collect($q)->sum('issue_price')??0;
+        //             // wash cost
+        //             $washPrice = $washPrice[$ordKey]??0;
+        //             if($washPrice > 0){
+        //                 $washPrice = number_format($washPrice * $exchangeRate, 3, '.', '');
+        //                 $price += $washPrice;
+        //             }
+        //             return $price;
+        //         });
 
-            $totalAmount = 0;
-            foreach ($getChildPo as $key => $value) {
-                $qty = $value->inv_qty??0;
-                $fob = $ordWisePrice[$value->mr_order_entry_order_id]??0;
-                $poFob = $fob*$qty;
-                $totalAmount += $poFob;
-            }
-            $journalInfo['price'] = $totalAmount;
-        }else{
-            $journalInfo['price'] = $data->total_invoice_value;
-        }
+        //     $totalAmount = 0;
+        //     foreach ($getChildPo as $key => $value) {
+        //         $qty = $value->inv_qty??0;
+        //         $fob = $ordWisePrice[$value->mr_order_entry_order_id]??0;
+        //         $poFob = $fob*$qty;
+        //         $totalAmount += $poFob;
+        //     }
+        //     $journalInfo['price'] = $totalAmount;
+        // }else{
+        //     $journalInfo['price'] = $data->total_invoice_value;
+        // }
 
         $journalInfo['debit_account_id'] = $accountInfo['debit_account_id'];
         $journalInfo['credit_account_id'] = $accountInfo['credit_account_id'];
@@ -471,6 +478,7 @@ class ShippingController extends Controller
         }
         $costCenterId = $costCenter->id;
         $companyId = $costCenter->company_id??0;
+        $total_amount = number_format($data->total_invoice_value * $exchangeRate, 2, '.', '');
         $journalInfo['item_details'] = [
             [
                 'key' => 'Buyer',
@@ -503,15 +511,22 @@ class ShippingController extends Controller
                 'key' => 'BL Date',
                 'value' => date('d-M-y',strtotime($data->bl_date))??''
             ],
+            ['key'=> 'INVOICE QTY','value'=> $data->total_invoice_qty.' Pcs'],
+            ['key'=> 'INVOICE VALUE','value'=> 'USD '.$data->total_invoice_value],
+            ['key'=> 'INVOICE VALUE','value'=> 'BDT '.$total_amount],
             ['key'=> 'EXCHANGE RATE','value'=> 'BDT '.$exchangeRate],
         ];
 
-        if($accountInfo['des'] == 'GITE to COGS'){
-            $total_amount = number_format($journalInfo['price'], 2, '.', '');
-        }else{
-            $total_amount = number_format($journalInfo['price'] * $exchangeRate, 2, '.', '');
-        }
+        // if($accountInfo['des'] == 'GITE to COGS'){
+        //     $total_amount = number_format($journalInfo['price'], 2, '.', '');
+        // }else{
+
+        // }
         $json_details = $journalInfo['item_details'];
+        $default_coa = accountDefaultSettings();
+        $journalInfo['debit_account_id'] = $default_coa['tre_acc_id'];
+        $journalInfo['credit_account_id'] = $default_coa['re_acc_id'];
+        $journalInfo['des'] = 'TRE to RE';
         $item_data = [];
         $json_data = (object)[
             'source_point' => $journalInfo['des'],
@@ -525,7 +540,7 @@ class ShippingController extends Controller
             'chart_of_account_id' => $journalInfo['debit_account_id'],
             'debit' => $total_amount,
             'credit' => 0,
-            'narration' => '',
+            'narration' => "Trade Receivable Export Debit :: Invoice No. $data->invoice_no",
             'type' => 'mbmcomm.export_master',
             'source' => $data->id,
         ]);
@@ -535,12 +550,13 @@ class ShippingController extends Controller
             'chart_of_account_id' => $journalInfo['credit_account_id'],
             'debit' => 0,
             'credit' => $total_amount,
-            'narration' => '',
+            'narration' => "Revenue Export Credit :: Invoice No. $data->invoice_no",
             'type' => 'mbmcomm.export_master',
             'source' => $data->id,
         ]);
+
         $result = $this->financeService->saveLedgerEntries(5, ($data->bl_date ? date('Y-m-d H:i:s',strtotime($data->bl_date)) : date('Y-m-d H:i:s')), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, $companyId, $json_data);
-        if($accountInfo['des'] == 'TRE to RE'){
+        if($result['success'] == true){
             $buyer_ledger = (object)[
                 'supplier_id' => $data->buyer_id,
                 'date' => $data->bl_date,
@@ -548,22 +564,40 @@ class ShippingController extends Controller
                 'credit' => 0,
                 'payment_type' => 'bank-transfer',
                 'payment_details' => 'Trade Receivable',
-                'notes' => "Invoice no - ".$data->invoice_no,
+                'notes' => "Invoice No. $data->invoice_no",
                 'bank_account_id' => 0,
                 'supplier_payment_id' => 0,
                 'exchange_rate_id' =>  $exchangeRateId,
                 'supplier_type'=> 9,
                 'entry_id' => $result['entry']->id
             ];
-            $supplier_ledger_data =  $this->financeService->saveSupplierLedger($buyer_ledger,9);
+            $buyer_ledger_data =  $this->financeService->saveSupplierLedger($buyer_ledger,9);
+            if(!$buyer_ledger_data)
+            {
+                return [
+                    'status' => 'error',
+                    'message' => 'Failed to insert buyer ledger data'
+                ];
+            }else{
+                return [
+                    'status' => 'success',
+                    'message' => 'Success'
+                ];
+            }
+        }else{
+            return [
+                'status' => 'error',
+                'message' => 'Failed to create journal'
+            ];
         }
 
-        if($accountInfo['des'] == 'GITE to COGS'){
-            $default_coa = accountDefaultSettings();
-            $accountInfo['debit_account_id'] = $default_coa['tre_acc_id'];
-            $accountInfo['credit_account_id'] = $default_coa['re_acc_id'];
-            $accountInfo['des'] = 'TRE to RE';
-            $this->createChallanJournal($data, $accountInfo);
-        }
+
+        // if($accountInfo['des'] == 'GITE to COGS'){
+        //     $default_coa = accountDefaultSettings();
+        //     $accountInfo['debit_account_id'] = $default_coa['tre_acc_id'];
+        //     $accountInfo['credit_account_id'] = $default_coa['re_acc_id'];
+        //     $accountInfo['des'] = 'TRE to RE';
+        //     $this->createChallanJournal($data, $accountInfo);
+        // }
     }
 }

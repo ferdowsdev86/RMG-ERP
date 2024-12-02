@@ -256,10 +256,7 @@ class ChequeRegisterController extends Controller
             ->orderBy('cbp.id','asc')
             ->first();
 
-            if($cheque_book_page)
-            {
-                $json_details = [];
-
+            if($cheque_book_page) {
                 $register = ChequeRegister::create([
                     'bank_account_id' => $request->bank_account_id,
                     'entry_id' => null,
@@ -277,50 +274,57 @@ class ChequeRegisterController extends Controller
                     // 'subject_id' => $request->beneficiary ? $request->beneficiary : NULL
                 ]);
 
-                $json_details[] =  ['key'=> 'CHEQUE TYPE','value'=> 'CASH'];
-                $json_details[] =  ['key'=> 'DATE','value'=> $request->cheque_date];
-                $json_data = (object)[
-                    'source_point' => 'CASH CHEQUE REGISTER',
-                    'show_json_data' => 1,
-                    'details' => $json_details,
-                    'subject_id' => $register->id,
-                    'subject_type' => 'cash_cheque',
-                ];
+                if ($request->type != 'cash-supplier pay/others') {
+                    $json_details = [];
+                    $json_details[] =  ['key'=> 'CHEQUE TYPE','value'=> 'CASH'];
+                    $json_details[] =  ['key'=> 'DATE','value'=> $request->cheque_date];
+                    $json_data = (object)[
+                        'source_point' => 'CASH CHEQUE REGISTER',
+                        'show_json_data' => 1,
+                        'details' => $json_details,
+                        'subject_id' => $register->id,
+                        'subject_type' => 'cash_cheque',
+                    ];
 
-                $item_data = [];
-                $default_coa = accountDefaultSettings();
-                array_push($item_data, [
-                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                    'chart_of_account_id' => $cash_accounts[$bank_account->unit_id],
-                    'debit' => $request->amount,
-                    'credit' => 0,
-                    'narration' => $request->remarks,
-                    'type' => 'cash_cheque',
-                    'source' => $register->id
-                ]);
-                array_push($item_data, [
-                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                    'chart_of_account_id' =>  $bank_account->chart_of_account_id,
-                    'debit' => 0,
-                    'credit' => $request->amount,
-                    'narration' => $request->remarks,
-                    'type' => 'cash_cheque',
-                    'source' => $register->id,
-                ]);
+                    $item_data = [];
+                    $default_coa = accountDefaultSettings();
+                    array_push($item_data, [
+                        'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                        'chart_of_account_id' => $cash_accounts[$bank_account->unit_id],
+                        'debit' => $request->amount,
+                        'credit' => 0,
+                        'narration' => $request->remarks,
+                        'type' => 'cash_cheque',
+                        'source' => $register->id
+                    ]);
+                    array_push($item_data, [
+                        'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                        'chart_of_account_id' =>  $bank_account->chart_of_account_id,
+                        'debit' => 0,
+                        'credit' => $request->amount,
+                        'narration' => $request->remarks,
+                        'type' => 'cash_cheque',
+                        'source' => $register->id,
+                    ]);
 
-                $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($request->cheque_date)), 1, '', 'Cash Cheque', $item_data,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);//LS = Loan Settlement
-                $register = ChequeRegister::with(['bankAccount','subject','cheque_book_page'])->find($register->id);
-                ChequeBookPage::find($cheque_book_page->id)->update(['entry_id'=>$journal['entry']->id]);
-                $register->update(['entry_id'=>$journal['entry']->id]);
+                    $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($request->cheque_date)), 1, '', 'Cash Cheque', $item_data,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);//LS = Loan Settlement
+
+                    $register = ChequeRegister::with(['bankAccount','subject','cheque_book_page'])->find($register->id);
+                    ChequeBookPage::find($cheque_book_page->id)->update(['entry_id'=>$journal['entry']->id]);
+                    $register->update(['entry_id'=>$journal['entry']->id]);
+                } else {
+                    $register = ChequeRegister::with(['bankAccount','subject','cheque_book_page'])->find($register->id);
+                }
+                
+                
                 $data['value'] = $register;
-                if($register->id)
-                {
+                if ($register->id) {
                     $data['status'] = 'success';
                     $data['message'] = 'New cash cheque registered and page number is '.$cheque_book_page->page_number;
-                }else{
+                } else {
                     $data['message'] = 'Failed to register new cash cheque!';
                 }
-            }else{
+            } else {
                 $data['message'] = 'No cheque book found';
             }
             DB::commit();

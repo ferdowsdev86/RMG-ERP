@@ -544,7 +544,7 @@ class BankAdviceController extends Controller
         ->leftJoin('bank as b','pm.bank_id','=','b.id')
         ->select('pc.id','pc.export_master_id as invoice_id','f.file_no','em.invoice_no','em.total_invoice_value','pc.realize_amount','pc.fcc_amount', 'pm.fc_percantage',
          'pm.cd_percantage', 'pm.tax_at_source', 'pm.rmg_fund','em.bank_sub_date','pc.created_at','pm.currency_id','pm.bank_id','pm.id as planning_master_id',
-         'pm.file_id','b.bank_name','em.buyer_id')
+         'pm.file_id','b.bank_name','b.short_code','em.buyer_id')
         ->where([['em.bank_bill_no',$bl_no],['pc.dad_status',2]])
         ->orderBy('em.bank_sub_date','asc')
         ->get();
@@ -631,7 +631,7 @@ class BankAdviceController extends Controller
 
             // account journal
             $journalInfo = [];
-            $buyer = buyer_by_id();
+            $buyer = DB::table('mr_buyer')->pluck('b_name','b_id')->toArray();
             $epp_value = number_format(($value['invoice_value'] - $value['rim_value']) * $value['rate'],2,'.','');
             $fc_value = number_format($value['fc_amount'] * $value['rate'],2,'.','') ?? 0;//ERQ
 
@@ -653,6 +653,7 @@ class BankAdviceController extends Controller
             $journalInfo['details_id'] = $dId;
             $journalInfo['name'] = 'Bank Advice';
             $journalInfo['des'] = 'TRE to Bank';
+            $bank_code = DB::table('bank')->where('id',$value['bank_id'])->value('short_code');
             $bankName = $request->bank_name;
 
             $costCenter = $this->financeService->cost_center_by_unit_dept($unit_id, 56); // 56 = commercial department
@@ -665,7 +666,7 @@ class BankAdviceController extends Controller
             $journalInfo['item_details'] = [
                 [
                     'key' => 'Buyer',
-                    'value' => $buyer[$value['buyer_id']]->b_name??''
+                    'value' => $buyer[$value['buyer_id']]??''
                 ],[
                     'key' => 'Bill No',
                     'value' => $request->bill_no
@@ -704,7 +705,7 @@ class BankAdviceController extends Controller
                     'chart_of_account_id' => $journalInfo['fcc_charge'],
                     'debit' => $fcc_value,
                     'credit' => 0,
-                    'narration' => 'Bank FCC Charge :: Debit',
+                    'narration' => 'Transfer to FCC charge account from RIM value '.$value['invoice_value'].'@'.$value['rate'].',Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
                     'type' => 'mbmcomm.cm_bank_advice_child',
                     'source' => $journalInfo['details_id'],
                 ]);
@@ -719,7 +720,7 @@ class BankAdviceController extends Controller
                     'chart_of_account_id' => $bank_coa[1]->chart_of_account_id,
                     'debit' => $cd_value,
                     'credit' => 0,
-                    'narration' => 'Bank CD Amount :: Debit',
+                    'narration' => 'Transfer to CD account from RIM value '.$value['invoice_value'].'@'.$value['rate'].',Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
                     'type' => 'mbmcomm.cm_bank_advice_child',
                     'source' => $journalInfo['details_id'],
                 ]);
@@ -733,7 +734,7 @@ class BankAdviceController extends Controller
                     'chart_of_account_id' => $bank_coa[4]->chart_of_account_id,
                     'debit' => $fcy_value,
                     'credit' => 0,
-                    'narration' => 'Bank FCY Amount:: Debit',
+                    'narration' => 'Transfer to FCY account from RIM value '.$value['invoice_value'].'@'.$value['rate'].',Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
                     'type' => 'mbmcomm.cm_bank_advice_child',
                     'source' => $journalInfo['details_id'],
                 ]);
@@ -747,7 +748,7 @@ class BankAdviceController extends Controller
                     'chart_of_account_id' => $bank_coa[2]->chart_of_account_id,
                     'debit' => $fc_value,
                     'credit' => 0,
-                    'narration' => 'Bank FC Amount :: Debit',
+                    'narration' => 'Transfer to ERQ account from RIM value '.$value['invoice_value'].'@'.$value['rate'].',Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
                     'type' => 'mbmcomm.cm_bank_advice_child',
                     'source' => $journalInfo['details_id'],
                 ]);
@@ -758,9 +759,11 @@ class BankAdviceController extends Controller
 
             if($export_master->type == 2)
             {
-                $invoice_discount = EntryItem::where([['source',$value['invoice_id']],['chart_of_account_id',$discount_loan_coa_id]])->orderByDesc('id')->first();
+                $invoice_discount = EntryItem::with('entry.exchangeRate')->where([['source',$value['invoice_id']],['type','export_dicount_loan'],['chart_of_account_id',$discount_loan_coa_id]])->orderByDesc('id')->first();
+
                 if($invoice_discount)
                 {
+                    $discount_exchange_rate = collect(json_decode($invoice_discount->entry->exchangeRate->rates))->all()[2]->selling_rate;//2=USD
                     if($discount_loan_coa_id && $discount_int_coa_id)
                     {
                         $interest_amount = number_format($value['interest_amount'] * $value['rate'],2,'.','');
@@ -771,7 +774,7 @@ class BankAdviceController extends Controller
                                 'chart_of_account_id' => $discount_loan_coa_id,
                                 'debit' => $invoice_discount->amount,
                                 'credit' => 0,
-                                'narration' => 'Bank Dicount Loan :: Debit',
+                                'narration' => 'Discount loan settlement under ref no. '.$request->bill_no.' Invno# '.$value['invoice_no'].'; Invoice value: $'.$value['invoice_value'].', Amount of $'.$value['discount_amount'].'*'.$discount_exchange_rate,
                                 'type' => 'mbmcomm.cm_bank_advice_child',
                                 'source' => $journalInfo['details_id'],
                             ]);
@@ -785,7 +788,7 @@ class BankAdviceController extends Controller
                                 'chart_of_account_id' => $discount_int_coa_id,
                                 'debit' => $interest_amount,
                                 'credit' => 0,
-                                'narration' => 'Bank Discount Interest Amount :: Debit',
+                                'narration' => 'Interest on Discount loan settlement under ref no. '.$request->bill_no.' Invno# '.$value['invoice_no'].'; Invoice value: $'.$value['invoice_value'].', Amount of $'.$value['interest_amount'].'*'.$value['rate'],
                                 'type' => 'mbmcomm.cm_bank_advice_child',
                                 'source' => $journalInfo['details_id'],
                             ]);
@@ -804,7 +807,7 @@ class BankAdviceController extends Controller
                     'chart_of_account_id' => $bank_coa[3]->chart_of_account_id,
                     'debit' => $dad_value,
                     'credit' => 0,
-                    'narration' => 'Bank DAD :: Debit',
+                    'narration' => 'Transfer to DAD account from RIM value '.$value['invoice_value'].'@'.$value['rate'].',Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
                     'type' => 'mbmcomm.cm_bank_advice_child',
                     'source' => $journalInfo['details_id'],
                 ]);
@@ -819,23 +822,23 @@ class BankAdviceController extends Controller
             $json_details = $journalInfo['item_details'];
 
             $invoice_receivable = Entry::with('exchangeRate')->where(['source_point'=>'TRE to RE','subject_id'=>$value['invoice_id']])->orderByDesc('id')->first();
-            $invoice_receivable_amount = $invoice_receivable ? $invoice_receivable['debit'] : 0;
-            if($invoice_receivable_amount <= 0)
+            if($invoice_receivable)
             {
+                $invoice_receivable_amount = $invoice_receivable ? $invoice_receivable['debit'] : 0;
+                array_push($item_data, [
+                    'cost_centre_id' => $costCenterId,
+                    'chart_of_account_id' => $journalInfo['credit_account_id'],
+                    'debit' => 0,
+                    'credit' => $invoice_receivable_amount,
+                    'narration' => 'Payment received from '.$buyer[$value['buyer_id']].' invoice value '.$value['invoice_value'].'@'.$value['rate'].',Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
+                    'type' => 'mbmcomm.cm_bank_advice_child',
+                    'source' => $journalInfo['details_id']
+                ]);
+            }else{
                 $data['type'] = 'error';
                 $data['message'] = 'Buyer Receivable Journal Missing';
                 return $data;
             }
-
-            array_push($item_data, [
-                'cost_centre_id' => $costCenterId,
-                'chart_of_account_id' => $journalInfo['credit_account_id'],
-                'debit' => 0,
-                'credit' => $invoice_receivable_amount,
-                'narration' => 'Trade Receivable Export :: BDT '.number_format($total_amount,2,'.',''),
-                'type' => 'mbmcomm.cm_bank_advice_child',
-                'source' => $journalInfo['details_id']
-            ]);
 
             $gain = $loss = 0;
 
@@ -860,7 +863,7 @@ class BankAdviceController extends Controller
                     'chart_of_account_id' => $default_coa['currency_gain_loss_account'],
                     'debit' => $loss > 0 ? $loss : 0,
                     'credit' => $gain > 0 ? $gain : 0,
-                    'narration' => ($gain > 0 ? 'Gain' : 'Loss').' :: BDT '.($gain > 0 ? $gain : $loss),
+                    'narration' => 'Exchange '. ($gain > 0 ? 'gain' : 'loss').' for Invoice value: $'.$value['invoice_value'].', Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
                     'type' => 'mbmcomm.cm_bank_advice_child',
                     'source' => $journalInfo['details_id']
                 ]);
@@ -875,6 +878,7 @@ class BankAdviceController extends Controller
                 'subject_id' => $mId,
                 'subject_type' => 'mbmcomm.cm_bank_advice_master',
             ];
+
             $debitSum = number_format(collect($item_data)->sum('debit'), 2, '.', '');
             $creditSum = number_format(collect($item_data)->sum('credit'), 2, '.', '');
 
@@ -894,7 +898,7 @@ class BankAdviceController extends Controller
                     $journalInfo['item_details'] = [
                         [
                             'key' => 'Buyer',
-                            'value' => $buyer[$value['buyer_id']]->b_name??''
+                            'value' => $buyer[$value['buyer_id']]??''
                         ],[
                             'key' => 'Bill No',
                             'value' => $request->bill_no
@@ -922,7 +926,7 @@ class BankAdviceController extends Controller
                             'chart_of_account_id' => $journalInfo['central_fund'],
                             'debit' => $rmg_value,
                             'credit' => 0,
-                            'narration' => 'Bank Central Fund (RMG) :: Debit',
+                            'narration' => $request->rmg_percentage.'% invoice value '.$value['invoice_value'].'@'.$value['rate'].',Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
                             'type' => 'mbmcomm.cm_bank_advice_child',
                             'source' => $journalInfo['details_id'],
                         ]);
@@ -936,7 +940,7 @@ class BankAdviceController extends Controller
                             'chart_of_account_id' => $journalInfo['ait_on_export'],
                             'debit' => $tax_value,
                             'credit' => 0,
-                            'narration' => 'Bank Tax At Source :: Debit',
+                            'narration' => $request->tax_rate.'% invoice value '.$value['invoice_value'].'@'.$value['rate'].',Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
                             'type' => 'mbmcomm.cm_bank_advice_child',
                             'source' => $journalInfo['details_id'],
                         ]);
@@ -950,7 +954,7 @@ class BankAdviceController extends Controller
                             'chart_of_account_id' => $bank_coa[1]->chart_of_account_id,
                             'debit' => 0,
                             'credit' => $total_amount,
-                            'narration' => 'Bank CD Amount :: Credit',
+                            'narration' => 'Settlement from CD account invoice value '.$value['invoice_value'].'@'.$value['rate'].',Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
                             'type' => 'mbmcomm.cm_bank_advice_child',
                             'source' => $journalInfo['details_id'],
                         ]);
@@ -993,6 +997,7 @@ class BankAdviceController extends Controller
                 ];
                 $this->financeService->saveSupplierLedger($buyer_ledger,9);//8=Buyer In Supplier Ledger Table Supplier Type
                 $data['message'] = 'Successfully journal created';
+
                 DB::commit();
             }else{
                 DB::rollBack();

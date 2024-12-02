@@ -43,7 +43,7 @@ $global_balance = 0;
         $debit = 0;
         $credit = 0;
 
-        foreach($entry->items->where('chart_of_account_id', $g_entry->ci_coaid) as $key => $item){
+        foreach($entry->items->where('unit_id', $g_entry->ci_coaid) as $key => $item){//chart_of_account_id
             $debit += ($item->debit_credit == "D" ? $item->amount : 0);
             $credit += ($item->debit_credit == "C" ? $item->amount : 0);
         }
@@ -61,7 +61,7 @@ $global_balance = 0;
     @endphp
     <tr>
         <td>{{ $entry->date }}</td>
-        <td>{{ $item->costCentre->name }}<br>[{{ $item->costCentre->code }}]</td>
+        <td>{{ @$item->costCentre->name }}<br>[{{ @$item->costCentre->code }}]</td>
         <td><a href="{{ url('accounting/entries', $entry->id) }}" target="_blank">{{ $entry->code }}</a></td>
         <td>
             <a class="text-primary" onclick="getShortDetails($(this))" data-id="{{ $entry->id }}" data-entry-type="{{ $entry->entryType->name }}" data-code="{{ $entry->code }}">

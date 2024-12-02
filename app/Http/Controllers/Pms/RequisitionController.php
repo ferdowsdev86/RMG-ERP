@@ -230,7 +230,7 @@ class RequisitionController extends Controller
                         // </li>';
 
                         $photo = (auth()->user()->employee->as_pic??'');
-                        $additInfo = '&referrer=ERP&associateID='.auth()->user()->name.'&name='.auth()->user()->name.'&photo='.url('/').$photo.'&redirect=requisition&editor=author';
+                        $additInfo = '&referrer=ERP&associateID='.auth()->user()->associate_id.'&name='.auth()->user()->name.'&photo='.url('/').$photo.'&redirect=requisition&editor=author';
                         $actions .='<li><a href="https://erpreport.fcltdbd.com/pms/requisition/update/?id='.$requisition->id.$additInfo.'"  title="Click Here To Edit" class="requisition-edit"><i class="la la-edit"></i>Edit</a></li>';
                         if($requisition->status == 3)
                         {
@@ -1361,7 +1361,7 @@ class RequisitionController extends Controller
                         }
                         // $actions .='<li><a href="'.route('pms.requisition.requisition.edit',$values->id).'?redirect=list-view&editor=boss" title="Click Here To Edit"><i class="la la-edit"></i>Edit</a></li>';
                         $photo = (auth()->user()->employee->as_pic??'');
-                        $additInfo = '&referrer=ERP&associateID='.auth()->user()->name.'&name='.auth()->user()->name.'&photo='.url('/').$photo.'&redirect=list-view&editor=boss';
+                        $additInfo = '&referrer=ERP&associateID='.auth()->user()->associate_id.'&name='.auth()->user()->name.'&photo='.url('/').$photo.'&redirect=list-view&editor=boss';
                         $actions .='<li><a href="https://erpreport.fcltdbd.com/pms/requisition/update/?id='.$values->id.$additInfo.'" title="Click Here To Edit"><i class="la la-edit"></i>Edit</a></li>';
                         if($values->status !=1 && !$values->project_task_id){
                             if(auth()->user()->hasPermissionTo('requisition-acknowledge')){

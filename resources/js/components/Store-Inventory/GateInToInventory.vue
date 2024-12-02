@@ -288,7 +288,7 @@
                                                                     <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Package')).isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;">{{ data.package }}</td>
                                                                     <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Item')).isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.item_name">{{ data.item_name }}</td>
                                                                     <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'UOM')).isVisible">{{ data.uom ?? 'Yard' }}</td>
-                                                                    <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Aging')).isVisible" :data-max-date="data.max_date">{{ data.aging }}</td>
+                                                                    <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Aging')).isVisible" :data-max-date="data.receive_date??'-'" :title="`Gate In Receive Date: ${data.receive_date}`??'-'" ref="tooltipButton">{{ data.aging }}</td>
                                                                     <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'In Process')).isVisible">
                                                                         <template v-if="fields.categories == 2">
                                                                             {{ numberFormat(data.incomplete_stock_qty, 2, '.', ',') }}
@@ -774,6 +774,7 @@
     import FabricInspectionDetails from "./FabricInspectionDetails";
     import { http } from "@/http";
     import Pagination from 'vue-pagination-2';
+    import { Tooltip } from 'bootstrap';
 
     export default {
         name: "GateInToInventory",
@@ -945,6 +946,12 @@
         },
         created() {
             this.loadAttributes();
+        },
+        mounted() {
+            new Tooltip(this.$refs.tooltipButton, {
+                placement: 'top',
+                trigger: 'hover focus',
+            });
         },
         methods: {
             loadAttributes() {
@@ -1378,6 +1385,7 @@
         },
     };
 </script>
+
 
 <style scoped>
     .cost_making{

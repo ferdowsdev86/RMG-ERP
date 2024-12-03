@@ -705,7 +705,7 @@ class BankAdviceController extends Controller
                     'chart_of_account_id' => $journalInfo['fcc_charge'],
                     'debit' => $fcc_value,
                     'credit' => 0,
-                    'narration' => 'Transfer to FCC charge account from RIM value '.$value['invoice_value'].'@'.$value['rate'].',Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
+                    'narration' => 'Transfer to FCC charge account from RIM value $'.$value['invoice_value'].'@'.$value['rate'].',Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
                     'type' => 'mbmcomm.cm_bank_advice_child',
                     'source' => $journalInfo['details_id'],
                 ]);
@@ -720,7 +720,7 @@ class BankAdviceController extends Controller
                     'chart_of_account_id' => $bank_coa[1]->chart_of_account_id,
                     'debit' => $cd_value,
                     'credit' => 0,
-                    'narration' => 'Transfer to CD account from RIM value '.$value['invoice_value'].'@'.$value['rate'].',Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
+                    'narration' => 'Transfer to CD account from RIM value $'.$value['invoice_value'].'@'.$value['rate'].',Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
                     'type' => 'mbmcomm.cm_bank_advice_child',
                     'source' => $journalInfo['details_id'],
                 ]);
@@ -734,7 +734,7 @@ class BankAdviceController extends Controller
                     'chart_of_account_id' => $bank_coa[4]->chart_of_account_id,
                     'debit' => $fcy_value,
                     'credit' => 0,
-                    'narration' => 'Transfer to FCY account from RIM value '.$value['invoice_value'].'@'.$value['rate'].',Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
+                    'narration' => 'Transfer to FCY account from RIM value $'.$value['invoice_value'].'@'.$value['rate'].',Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
                     'type' => 'mbmcomm.cm_bank_advice_child',
                     'source' => $journalInfo['details_id'],
                 ]);
@@ -748,7 +748,7 @@ class BankAdviceController extends Controller
                     'chart_of_account_id' => $bank_coa[2]->chart_of_account_id,
                     'debit' => $fc_value,
                     'credit' => 0,
-                    'narration' => 'Transfer to ERQ account from RIM value '.$value['invoice_value'].'@'.$value['rate'].',Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
+                    'narration' => 'Transfer to ERQ account from RIM value $'.$value['invoice_value'].'@'.$value['rate'].',Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
                     'type' => 'mbmcomm.cm_bank_advice_child',
                     'source' => $journalInfo['details_id'],
                 ]);
@@ -807,7 +807,7 @@ class BankAdviceController extends Controller
                     'chart_of_account_id' => $bank_coa[3]->chart_of_account_id,
                     'debit' => $dad_value,
                     'credit' => 0,
-                    'narration' => 'Transfer to DAD account from RIM value '.$value['invoice_value'].'@'.$value['rate'].',Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
+                    'narration' => 'Transfer to DAD account from RIM value $'.$value['invoice_value'].'@'.$value['rate'].',Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
                     'type' => 'mbmcomm.cm_bank_advice_child',
                     'source' => $journalInfo['details_id'],
                 ]);
@@ -830,7 +830,7 @@ class BankAdviceController extends Controller
                     'chart_of_account_id' => $journalInfo['credit_account_id'],
                     'debit' => 0,
                     'credit' => $invoice_receivable_amount,
-                    'narration' => 'Payment received from '.$buyer[$value['buyer_id']].' invoice value '.$value['invoice_value'].'@'.$value['rate'].',Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
+                    'narration' => 'Payment received from '.$buyer[$value['buyer_id']].' invoice value $'.$value['invoice_value'].'@'.$value['rate'].',Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
                     'type' => 'mbmcomm.cm_bank_advice_child',
                     'source' => $journalInfo['details_id']
                 ]);
@@ -863,7 +863,7 @@ class BankAdviceController extends Controller
                     'chart_of_account_id' => $default_coa['currency_gain_loss_account'],
                     'debit' => $loss > 0 ? $loss : 0,
                     'credit' => $gain > 0 ? $gain : 0,
-                    'narration' => 'Exchange '. ($gain > 0 ? 'gain' : 'loss').' for Invoice value: $'.$value['invoice_value'].', Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
+                    'narration' => 'Exchange '. ($gain > 0 ? 'gain' : 'loss').' for invoice value: $'.$value['invoice_value'].', Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
                     'type' => 'mbmcomm.cm_bank_advice_child',
                     'source' => $journalInfo['details_id']
                 ]);
@@ -926,7 +926,7 @@ class BankAdviceController extends Controller
                             'chart_of_account_id' => $journalInfo['central_fund'],
                             'debit' => $rmg_value,
                             'credit' => 0,
-                            'narration' => $request->rmg_percentage.'% invoice value '.$value['invoice_value'].'@'.$value['rate'].',Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
+                            'narration' => $request->rmg_percentage.'% invoice value $'.$value['invoice_value'].'@'.$value['rate'].',Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
                             'type' => 'mbmcomm.cm_bank_advice_child',
                             'source' => $journalInfo['details_id'],
                         ]);
@@ -940,7 +940,7 @@ class BankAdviceController extends Controller
                             'chart_of_account_id' => $journalInfo['ait_on_export'],
                             'debit' => $tax_value,
                             'credit' => 0,
-                            'narration' => $request->tax_rate.'% invoice value '.$value['invoice_value'].'@'.$value['rate'].',Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
+                            'narration' => $request->tax_rate.'% invoice value $'.$value['invoice_value'].'@'.$value['rate'].',Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
                             'type' => 'mbmcomm.cm_bank_advice_child',
                             'source' => $journalInfo['details_id'],
                         ]);
@@ -954,7 +954,7 @@ class BankAdviceController extends Controller
                             'chart_of_account_id' => $bank_coa[1]->chart_of_account_id,
                             'debit' => 0,
                             'credit' => $total_amount,
-                            'narration' => 'Settlement from CD account invoice value '.$value['invoice_value'].'@'.$value['rate'].',Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
+                            'narration' => 'Settlement from CD account invoice value $'.$value['invoice_value'].'@'.$value['rate'].',Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
                             'type' => 'mbmcomm.cm_bank_advice_child',
                             'source' => $journalInfo['details_id'],
                         ]);

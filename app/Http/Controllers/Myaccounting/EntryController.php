@@ -37,6 +37,7 @@ use App\Models\PmsModels\IOU;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Models\PmsModels\FCLCustomer;
 use App\Models\PmsModels\Utilities;
+use App\Models\PmsModels\Grn\GoodsReceivedNote;
 
 class EntryController extends Controller
 {

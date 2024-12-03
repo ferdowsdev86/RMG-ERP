@@ -200,16 +200,17 @@ input::placeholder {
                                                                                 <select name="cost_centre[]" class="form-control cost_center_id" required>
                                                                                     <option value="">Select</option>
                                                                                 @foreach($ftc->cost_centers as $cost_center)
-                                                                                    <option value="{{ $cost_center }}">{{ $cost_center }}</option>
+                                                                                    <option value="{{ $cost_center->id }}">{{ $cost_center->name }}</option>
                                                                                 @endforeach
-                                                                                    <option value="COMMON">COMMON</option>
                                                                                 </select>
                                                                             </td>
                                                                             <td rowspan="2">
                                                                                 <select name="sub_cost_center_id[]" class="form-control sub_cost_center_id d-none">
                                                                                     <option value="">Select</option>
                                                                                 @foreach($ftc->cost_centers as $sub_cost_center)
-                                                                                    <option value="{{ $sub_cost_center }}">{{ $sub_cost_center }}</option>
+                                                                                    @if($sub_cost_center->name != 'COMMON')
+                                                                                    <option value="{{ $sub_cost_center->id }}">{{ $sub_cost_center->name }}</option>
+                                                                                    @endif
                                                                                 @endforeach
                                                                                 </select>
                                                                             </td>
@@ -236,12 +237,9 @@ input::placeholder {
                                                                         <tr>
                                                                             <td class="text-right font-weight-bold">
                                                                                 {{ $ldgr->coa ? '['.$ldgr->coa_code.'] '. $ldgr->coa : '-' }}
-                                                                                <input type="hidden" name="cr_coa_name[]" value="{{ $ldgr->coa }}">
                                                                                 <input type="hidden" name="cr_coa_id[]" value="{{ $ldgr->coa_id }}">
                                                                                 <input type="hidden" name="amount[]" value="{{ $ldgr->price }}">
-                                                                                <input type="hidden" name="item_name[]" value="{{ $ldgr->item_name }}">
-                                                                                <input type="hidden" name="item_id[]" value="{{ $ldgr->item_id }}">
-                                                                                <input type="hidden" name="good_rcv_item_id[]" value="{{ $ldgr->good_rcv_item_id }}">
+                                                                                <input type="hidden" name="stock_in_id[]" value="{{ $ldgr->stock_in_id }}">
                                                                             </td>
                                                                             <td class="text-right"></td>
                                                                             <td class="text-right">{{ $ldgr->price }}</td>

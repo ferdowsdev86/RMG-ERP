@@ -185,10 +185,10 @@ export default {
         reportData()
         {
             return this.report_data.accounts.length > 0 ? _.chunk(this.report_data.accounts.map(account => {
-                const opening_balance   = Math.round(this.report_data.openingBalances[account.id]?.opening_balance || 0);
+                const opening_balance   = !account.code.startsWith('50') ? Math.round(this.report_data.openingBalances[account.id]?.opening_balance || 0) : 0;
                 const debit             = Math.round(this.report_data.transactions[account.id]?.debit || 0);
                 const credit            = Math.round(this.report_data.transactions[account.id]?.credit || 0);
-                const closing_balance   = Math.round((parseFloat(opening_balance||0) + parseFloat(debit||0)) - parseFloat(credit||0));
+                const closing_balance   = !account.code.startsWith('50') ? Math.round((parseFloat(opening_balance||0) + parseFloat(debit||0)) - parseFloat(credit||0)) : 0;
                 return {
                 ...account,opening_balance,debit,credit,closing_balance
                 };

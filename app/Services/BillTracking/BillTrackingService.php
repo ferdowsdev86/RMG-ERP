@@ -1885,7 +1885,7 @@ class BillTrackingService
     {
         $default_coa = accountDefaultSettings();
         $supplier_type = 'Supplier';
-        $supplier_name = '';
+        $supplier_name = $credit_account_id = '';
         $billType = BillType::find($billReceive->bill_receive_type);
         $stype = '';//supplier type for finance supplier ledger
         $debit_account_id = $billType->coa_id;
@@ -1954,7 +1954,7 @@ class BillTrackingService
                     $stype = 10;                    
                 }
             }
-            
+
             // else{
             //     $pms_supplier = Suppliers::findOrFail($default_coa['dummy_supplier_id']);
             //     $supplier_name = $billReceive->supplier_name;
@@ -1967,7 +1967,7 @@ class BillTrackingService
             'supplier_category'=>$supplier_type,
             'supplier_name'=>$supplier_name,
             'debit_account_id'=>$debit_account_id,
-            'credit_account_id'=>$credit_account_id,
+            'credit_account_id'=> @$credit_account_id,
             'supplier_type'=>$stype,
         ];
     }

@@ -37,6 +37,7 @@ use App\Models\PmsModels\IOU;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Models\PmsModels\FCLCustomer;
 use App\Models\PmsModels\Utilities;
+use App\Models\PmsModels\Grn\GoodsReceivedNote;
 
 class EntryController extends Controller
 {
@@ -60,6 +61,26 @@ class EntryController extends Controller
             ['credit', 'credit', 'text-right'],
             ['options', 'options', 'text-center','width:15%']
         );
+    }
+
+    public function unit2entries(){
+        $qry = EntryItem::whereNull('unit_id')->latest()->get(['id', 'cost_centre_id', 'entry_id']);
+        $effected_rows = 0;
+        foreach($qry as $ftc){
+            if($ftc->cost_centre_id){
+                $unit_id = CostCentre::find($ftc->cost_centre_id)->hr_unit_id;
+                EntryItem::where('id', $ftc->id)->update([
+                    'unit_id' => $unit_id
+                ]);
+                Entry::where('id', $ftc->entry_id)->update([
+                    'unit_id' => $unit_id
+                ]);
+
+                $effected_rows++;
+            }
+        }
+
+        return $effected_rows;
     }
 
     public function index()
@@ -345,6 +366,7 @@ class EntryController extends Controller
     public function create()
     {
         try{
+            $general_suppliers = Suppliers::all();
             $fcl_customers = FCLCustomer::all(); //DB::table('pythondb.contact_customer')->get();
             $utilities = Utilities::all();
 
@@ -389,6 +411,7 @@ class EntryController extends Controller
                 'entryType' => $entryType,
                 'vehicles' => $vehicles,
                 'fcl_customers' => $fcl_customers,
+                'general_suppliers' => $general_suppliers,
                 'utilities' => $utilities,
                 'employees' => $employees,
                 'tags' => Tag::all(),
@@ -484,6 +507,14 @@ class EntryController extends Controller
             $items = [];
             if(isset($request->chart_of_account_id[0])){
                 foreach($request->chart_of_account_id as $key => $chart_of_account_id){
+                    $supplier_info = "";
+                    if(count($request->fcl_customer_id) > 0){
+                        for($fcc2 = 0; $fcc2 < count($request->fcl_customer_id); $fcc2++) {
+                            if($request->fcl_customer_id[$fcc2]){
+                                $supplier_info = FCLCustomer::find($request->fcl_customer_id[$fcc2]);
+                            }
+                        }
+                    }
                     array_push($items, [
                         'cost_centre_id' => $request->cost_centre_id[$key],
                         'sub_cost_center_id' => isset($request->sub_cost_center_id[$key]) ? $request->sub_cost_center_id[$key] : NULL,
@@ -492,6 +523,8 @@ class EntryController extends Controller
                         'credit' => $request->credit[$key],
                         'amount' => ($request->debit[$key] > 0 ? $request->debit[$key] : $request->credit[$key]),
                         'debit_credit' => ($request->debit[$key] > 0 ? 'D' : 'C'),
+                        'notes' => $supplier_info ? $supplier_info->name : '',
+                        'narration' => $supplier_info ? $supplier_info->name : '',
                     ]);
                 }
             }
@@ -499,7 +532,14 @@ class EntryController extends Controller
             $entryType = EntryType::where('label', request()->get('type'))->first();
             $unit = Unit::where('hr_unit_id', request()->get('unit'))->first();
             $company = Company::where('id', request()->get('company'))->first();
-            $optional_data = [];
+            $optional_data = (object)[
+                'source_point' => null,
+                'show_json_data' => 1,
+                'details' => [],
+                'subject_id' => null,
+                'subject_type' => null
+            ];
+
             $entry = saveLedgerEntries($entryType->id, $request->datetime, 1, $request->number, $request->notes, $items, getExchangeRates($request->currency_id, date('Y-m-d', strtotime($request->datetime)), date('H:i:s', strtotime($request->datetime)))['rate']->id, 1, $request->advance_category_id, $is_manual, $company->id,$optional_data);
 
             if(isset($entry['success']) && $entry['success']){
@@ -625,6 +665,33 @@ class EntryController extends Controller
                             $qry->payment_details = '';
                             $qry->bank_account_id = 0;
                             $qry->supplier_type = 11;
+                            $qry->entry_id = $entry['entry']->id;
+                            $qry->opening_balance = $opening_balance['balance'];
+                            $qry->debit = $v_debit;
+                            $qry->credit = $v_credit;
+                            $qry->closing_balance = $closing_balance;
+                            $qry->notes = $request->notes;
+                            $qry->save();    
+                        }
+                    }
+                }
+
+                if(count($request->general_supplier_id) > 0){
+                    for($fcc = 0; $fcc < count($request->general_supplier_id); $fcc++) {
+                        if($request->general_supplier_id[$fcc]){
+                            $opening_balance = supplierOpeningBalance((int) $request->general_supplier_id[$fcc], 2);
+                            $v_debit = $request->debit[$fcc] ?? 0;
+                            $v_credit = $request->credit[$fcc] ?? 0;
+                            $closing_balance = ((($v_debit*-1)+$v_credit))+$opening_balance['balance'];
+                            $qry = new SupplierLedgers;
+                            $qry->supplier_id = (int) $request->general_supplier_id[$fcc];
+                            $qry->supplier_payment_id = 0;
+                            $qry->date = date('Y-m-d', strtotime($request->datetime));
+                            $qry->exchange_rate_id = 3;
+                            $qry->payment_type = 'cash';
+                            $qry->payment_details = '';
+                            $qry->bank_account_id = 0;
+                            $qry->supplier_type = 2;
                             $qry->entry_id = $entry['entry']->id;
                             $qry->opening_balance = $opening_balance['balance'];
                             $qry->debit = $v_debit;

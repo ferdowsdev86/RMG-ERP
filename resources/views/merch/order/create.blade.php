@@ -194,6 +194,7 @@
 		                                                <option value="2">Sample</option>
 		                                                <option value="3">Combined</option>
 		                                                <option value="5">SMS</option>
+		                                                <option value="7">2nd Quality</option>
 		                                            </select>
 		                                            <label for="ord-type"> Order Type </label>
 		                                        </div>

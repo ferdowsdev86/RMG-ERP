@@ -60,6 +60,7 @@ class SupplierPaymentService
         
         $data = [];
         if($bill_type == 'po-advance' || $bill_type == 'po'){
+            
             $payment_list = SupplierPayment::with(['relSupplier','relPurchaseOrder.unit','bill'])
             ->where([['payment_status','<>',2],['supplier_id',$request->supplier_id]])
             ->where('bill_type', $bill_type);
@@ -71,6 +72,7 @@ class SupplierPaymentService
             }
 
             $payment_list = $payment_list->orderBy('id','asc')->get();
+            //return $payment_list;
         } else if($bill_type = 'sub-contract'){
             $adjustment = SubContractInvoice::selectRaw('sum(value - received_value) as amount')
                 ->where('supplier_id', $request->supplier_id)->whereNotNull('reversed_journal_id');

@@ -11,6 +11,7 @@ use App\Services\Finance\FinanceService;
 use App\Models\PmsModels\Accounts\EntryItem;
 use App\Models\PmsModels\Accounts\EntryType;
 use App\Models\PmsModels\Accounts\FiscalYear;
+use App\Models\PmsModels\Accounts\CostCentre;
 
 class UpasInterest extends Command
 {
@@ -180,7 +181,8 @@ class UpasInterest extends Command
                                     'subject_type' => $json_data->subject_type,
                                     'source_point' => $json_data->source_point,
                                     'show_json_data' => $json_data->show_json_data,
-                                    'json_details' => $json_data->details
+                                    'json_details' => $json_data->details,
+                                    'unit_id' => $file_info->hr_unit
                                 ]);
                                 if($entry)
                                 {
@@ -195,9 +197,11 @@ class UpasInterest extends Command
                                                 'narration' => isset($item['narration']) ? $item['narration'] : '',
                                                 'type' => isset($item['type']) ? $item['type'] : '',
                                                 'source' => isset($item['source']) ? $item['source'] : '',
+                                               'unit_id' => $file_info->hr_unit
                                             ]);
                                         }
                                     }
+
                                 }else{
                                     $message = "BL No $import_master failed to create provision interest journal Time ".date('Y-m-d H:i:s');
                                     $history = json_encode([]);

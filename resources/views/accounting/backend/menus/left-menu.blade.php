@@ -53,17 +53,27 @@
                         {{--activeSubMenu--}}
 
                         <?php
-                        $menuToggle='';
-                        $collapsed='';
-                        $dropDownIcon='';
-                        $url=URL::to($menu->url);
-                        if ($activeSubmenuNumber>0)
-                        {
-                            $menuToggle='collapse';
-                            $collapsed='collapsed';
-                            $dropDownIcon="las la-angle-right iq-arrow-right";
-                            $url='#'.\Str::slug( $menu->name.$menu->id);
-                        }
+                            $menuToggle='';
+                            $collapsed='';
+                            $dropDownIcon='';
+                            $url=URL::to($menu->url);
+                            if ($activeSubmenuNumber>0)
+                            {
+                                $menuToggle='collapse';
+                                $collapsed='collapsed';
+                                $dropDownIcon="las la-angle-right iq-arrow-right";
+                                $url='#'.\Str::slug( $menu->name.$menu->id);
+                            }
+                            if(isset($menu->outside_status) && $menu->outside_status > 0){
+                                $parameter = '';
+                                if($menu->outside_status == 2){
+                                    // add extra parameter
+                                    $photo = (auth()->user()->employee->as_pic??'');
+                                    $parameter = '?referrer=ERP&associateID='.auth()->user()->associate_id.'&name='.auth()->user()->name.'&photo='.url('/').$photo;
+                                }
+                                $menu->url = rtrim($menu->url, ', /');
+                                $url = $menu->outside_url.$menu->url.$parameter;
+                            }
                         ?>
                         <a href="{{$url}}" class="iq-waves-effect {{$collapsed}}" data-toggle="{{$menuToggle}}" target="{{$menu->open_new_tab==App\Models\PmsModels\Accounts\Menu\AccountsMenu::OPEN_NEW_TAB?'_blank':''}}" aria-expanded="false"><i class="{{$menu->icon_class}}"></i><span>{{ __($menu->name) }}</span><i class="{{$dropDownIcon}}"></i></a>
 
@@ -75,7 +85,21 @@
 
                                     @can(json_decode($subMenu->slug,true))
                                         <li class="{{ Request()->path() == $subMenu->url?'active':'' }}">
-                                            <a  href="{{URL::to($subMenu->url)}}"><i class="{{ !empty($subMenu->icon_class) ? $subMenu->icon_class : 'las la-arrow-right' }}" target="{{$subMenu->open_new_tab==App\Models\PmsModels\Accounts\Menu\AccountsSubMenu::OPEN_NEW_TAB?'_blank':''}}"></i>{{ __($subMenu->name) }}</a>
+                                            @php
+                                                if(isset($subMenu->outside_status) && $subMenu->outside_status > 0){
+                                                    $parameter = '';
+                                                    if($subMenu->outside_status == 2){
+                                                        // add extra parameter
+                                                        $photo = (auth()->user()->employee->as_pic??'');
+                                                        $parameter = '?referrer=ERP&associateID='.auth()->user()->associate_id.'&name='.auth()->user()->name.'&photo='.url('/').$photo;
+                                                    }
+                                                    $subMenu->url = rtrim($subMenu->url, ', /');
+                                                    $subMenuUrl = $subMenu->outside_url.$subMenu->url.$parameter;
+                                                }else{
+                                                    $subMenuUrl = URL::to($subMenu->url);
+                                                }
+                                            @endphp
+                                            <a  href="{{ $subMenuUrl }}"><i class="{{ !empty($subMenu->icon_class) ? $subMenu->icon_class : 'las la-arrow-right' }}" target="{{$subMenu->open_new_tab==App\Models\PmsModels\Accounts\Menu\AccountsSubMenu::OPEN_NEW_TAB?'_blank':''}}"></i>{{ __($subMenu->name) }}</a>
                                         </li>
                                     @endcan
 

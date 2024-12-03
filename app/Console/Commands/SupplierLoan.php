@@ -160,10 +160,9 @@ class SupplierLoan extends Command
                                     'subject_type' => $json_data->subject_type,
                                     'source_point' => $json_data->source_point,
                                     'show_json_data' => $json_data->show_json_data,
-                                    'json_details' => $json_data->details
+                                    'json_details' => $json_data->details,
+                                    'unit_id' => $file_info->hr_unit
                                 ]);
-
-                                // reviewStatus($entry, true);
 
                                 foreach($items as $key => $item){
                                     if($item['debit'] > 0 || $item['credit'] > 0){
@@ -176,9 +175,13 @@ class SupplierLoan extends Command
                                             'narration' => isset($item['narration']) ? $item['narration'] : '',
                                             'type' => isset($item['type']) ? $item['type'] : '',
                                             'source' => isset($item['source']) ? $item['source'] : '',
+                                            'unit_id' => $file_info->hr_unit
                                         ]);
                                     }
                                 }
+
+
+
                                 if($entry)
                                 {
                                     $supplier_ledger = (object)[
@@ -215,6 +218,7 @@ class SupplierLoan extends Command
                     }
                 }
             }
+
         DB::commit();
         } catch (\Throwable $th) {
             DB::rollBack();

@@ -70,7 +70,7 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        return $this->buyerSalaryProcess();
+        return $this->billUpdate();
         // $input['from_date'] = date('Y-m-d', strtotime('-1 days'));
         // $input['to_date'] = $input['from_date'];
         // $d = $this->storeService->sendMailReceiveReport($input);
@@ -1501,17 +1501,17 @@ class TestXYZController extends Controller
         
     }
     public function ceilBillOld(){
-        $date = '2024-10-';
+        $date = '2024-11-';
         $data = [];
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2024-10-01', '2024-10-31'])
+            ->whereBetween('bill_date', ['2024-11-01', '2024-11-30'])
             ->where('bill_type', 2)
             ->get()
             ->keyBy('asdate')
             ->toArray();
-        for ($i=01; $i <= 31; $i++) { 
+        for ($i=01; $i <= 30; $i++) { 
             $day = date('Y-m-d', strtotime($date.$i));
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
             $getatt = DB::table('hr_attendance_ceil AS m')
@@ -1640,7 +1640,7 @@ class TestXYZController extends Controller
 
     public function ceilBillTiffin(){
         $shiftTime = '11:00:00'; // 06, 07, 08, 11
-        $date = '2024-10-';
+        $date = '2024-11-';
         $startDate = date('Y-m-d', strtotime($date . '01'));
         $endDate = date('Y-m-t', strtotime($startDate));
         $billType = 1; // 1=tiffin, 2=dinner, 5=night
@@ -1747,7 +1747,7 @@ class TestXYZController extends Controller
 
     public function ceilBillNight(){
         $shiftTime = '11:00:00'; // 06, 07, 08, 11
-        $date = '2024-10-';
+        $date = '2024-11-';
         $startDate = date('Y-m-d', strtotime($date . '01'));
         $endDate = date('Y-m-t', strtotime($startDate));
         $billType = 5; // 1=tiffin, 2=dinner, 5=night
@@ -2035,8 +2035,8 @@ class TestXYZController extends Controller
         //->where('b.as_subsection_id', 108)
         ->whereIn('b.as_location', [7])
         //->whereIn('b.as_location', [12,13])
-        ->where('t.bill_date', '>=', '2024-10-01')
-        ->where('t.bill_date', '<=', '2024-10-31')
+        ->where('t.bill_date', '>=', '2024-11-01')
+        ->where('t.bill_date', '<=', '2024-11-30')
         //->where('t.created_at', '>', '2021-06-02 15:00:00')
         //->whereIn('b.as_subsection_id', [185,108])
         //->whereIn('b.as_designation_id', [408,397,218,229,204,211,356,470,407,221,293,375,449,196,454,402,463])
@@ -2051,7 +2051,7 @@ class TestXYZController extends Controller
     }
     public function billUpdate()
     {
-        $date = '2024-10-';
+        $date = '2024-11-';
         $startDate = date('Y-m-d', strtotime($date . '01'));
         $endDate = date('Y-m-t', strtotime($startDate));
         $billType = 1;
@@ -7570,10 +7570,10 @@ class TestXYZController extends Controller
 
     public function recurementMigrate($value='')
     {
-        foreach ([19666] as $id) {
+        foreach ([24227] as $id) {
             $d = $this->recruit->recruitmentApprovalProcess($id);
         }
-        
+        dd($d);
         return 'hi';
     }
 

@@ -212,7 +212,11 @@ class DisposalController extends Controller{
 
             if($entry)
             {
+                $unit_id = NULL;
                 foreach($value['batch']['journal'] as $key => $item){
+                    if(isset($item['cost_centre_id'])){
+                        $unit_id = CostCentre::find($item['cost_centre_id'])->hr_unit_id;
+                    }
                     if($item['debit'] > 0 || $item['credit'] > 0){
                         EntryItem::create([
                             'entry_id' => $entry->id,
@@ -223,9 +227,14 @@ class DisposalController extends Controller{
                             'narration' => isset($item['narration']) ? $item['narration'] : '',
                             'type' => isset($item['type']) ? $item['type'] : '',
                             'source' => isset($item['source']) ? $item['source'] : '',
+                            'unit_id' => $unit_id
                         ]);
                     }
                 }
+
+                Entry::where('id', $entry->id)->update([
+                    'unit_id' => $unit_id
+                ]);
             }
 
             if(!$entry)

@@ -84,6 +84,7 @@ class TrialBalanceController extends Controller
             ->leftJoin('pms.entries as e','ei.entry_id', 'e.id')
             ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
             ->where('e.date', '<', $startDate)
+            //->where('coa.code', 'not like', '50%')
             ->whereNotNull('coa.code')
             ->when(!empty($unit_id) && $unit_id != -1, function ($q) use ($unit_id) {
                 //$q->where('cc.hr_unit_id', $unit_id);

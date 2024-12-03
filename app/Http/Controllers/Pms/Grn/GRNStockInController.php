@@ -355,6 +355,7 @@ class GRNStockInController extends Controller
         $unit_id = isset($_GET['unit_id']) ? $_GET['unit_id'] : '';
         $arr = GoodsReceivedNote::with([
             'relPurchaseOrder.Unit',
+            'relPurchaseOrder.relPurchaseOrderItems',
             'relPurchaseOrder.costCentre',
             'relPurchaseOrder.relQuotation.relSuppliers',
             'relGoodsReceivedItems',
@@ -374,9 +375,12 @@ class GRNStockInController extends Controller
         })
         ->whereHas('relPurchaseOrder', function($q) use($unit_id){
             if($unit_id){
-                $q->where('hr_unit_id', $unit_id);
+                return $q->where('hr_unit_id', $unit_id);
             }
         })
+        // ->whereHas('relPurchaseOrder.relPurchaseOrderItems', function($q){
+        //     return $q->where('inventory_account_id', '>', 0);
+        // })
         ->whereNull('grn_expense_entry')
         ->whereBetween('grn_date', [$fdt.' 00:00:01', $tdt.' 23:59:59'])
         ->paginate(25);

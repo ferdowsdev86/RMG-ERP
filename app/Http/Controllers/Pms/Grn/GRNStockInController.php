@@ -393,7 +393,7 @@ class GRNStockInController extends Controller
                     'good_rcv_item_id'  => $item->id,
                     'item_id'           => $item->product_id,
                     'item_name'         => $item->relProduct->name,
-                    'price'             => $item->sub_total,
+                    'price'             => $item->total_amount,
                     'coa'               => $item->itemStockIn->entry_item->chartOfAccount->name,
                     'coa_code'          => $item->itemStockIn->entry_item->chartOfAccount->code,
                     'coa_id'            => $item->itemStockIn->entry_item->chartOfAccount->id,

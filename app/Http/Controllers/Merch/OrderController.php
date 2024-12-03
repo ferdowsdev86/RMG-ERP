@@ -150,11 +150,11 @@ class OrderController extends Controller
             $brand = brand_by_id();
             //$unitList = unit_by_id();
             $unitList = collect(unit_by_id())
-                ->whereNotIn('hr_unit_id', [4,5,9])
+                ->whereIn('hr_unit_id', [1,2,3,16])
                 ->pluck("hr_unit_name", "hr_unit_id")
                 ->toArray();
             $prodUnitList = DB::table('hr_unit')
-                ->whereIn('hr_unit_id', [1,2,3,8,17,16,18,19])
+                ->whereIn('hr_unit_id', [1,2,3,16,18,19])
                 ->pluck("hr_unit_name", "hr_unit_id")
                 ->toArray();
             
@@ -189,7 +189,7 @@ class OrderController extends Controller
     {   
         // return $request->all();
         $input = $request->all();
-
+        // dd($input);
         $data["type"] = "error";
         $data["stl_size_group"] = "";
         $input["created_by"] = auth()->user()->id;
@@ -233,6 +233,7 @@ class OrderController extends Controller
             }
 
             $order = OrderEntry::getResIdWiseOrder($input["res_id"]);
+
             $orderQty = $order->sum ?? 0;
             if ($input['order_type'] != '2') {
                 $input["res_quantity"] = $input["res_quantity"] + $orderQty;
@@ -1059,6 +1060,7 @@ class OrderController extends Controller
                                                 "Combine" => "3",
                                                 "Chemical" => "4",
                                                 "SMS" => "5",
+                                                "2nd Quality" => "7",
                                             ];
                                             $matchedOrderType = collect($orderTypeMap)->first(function ($code, $type) use ($value) {
                                                 return Str::startsWith(strtolower($type), strtolower($value));

@@ -350,7 +350,7 @@
                                                 <label for="coa_id">Debit Ledger Head</label>
                                             </div>
                                         </div>
-                                        <div class="col-12" v-if="parseFloat(fieldsConfirm.payment_method) == 2 || parseFloat(fieldsConfirm.payment_method) == 4">
+                                        <div class="col-12" v-if="parseFloat(fieldsConfirm.payment_method) == 2 || parseFloat(fieldsConfirm.payment_method) == 4 || parseFloat(fieldsConfirm.payment_method) == 5">
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                 <v-select @input="calculateTotalBill" v-model="fieldsConfirm.bank_id"
                                                             :options="attributes.banks.filter(item => parseInt(item.unit_id) === parseInt(fieldsConfirm.unit_id))" label="bank" id="bank_id" :reduce="(bank) => bank.id"
@@ -359,7 +359,7 @@
                                             </div>
                                         </div>
 
-                                        <div class="col-12" v-if="parseFloat(fieldsConfirm.payment_method) == 1 || parseFloat(fieldsConfirm.payment_method) == 4">
+                                        <div class="col-12" v-if="parseFloat(fieldsConfirm.payment_method) == 1 || parseFloat(fieldsConfirm.payment_method) == 4 || parseFloat(fieldsConfirm.payment_method) == 5 || parseFloat(fieldsConfirm.payment_method) == 6">
                                             <div class="form-group has-float-label has-required mb-0">
                                                 <select class="form-control" v-model="fieldsConfirm.cash_ledger" placeholder="Select Please..." id="cash_ledger" style="line-height: 25px;">
                                                     <option value="">Select Cash Ledger</option>
@@ -915,7 +915,9 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     {key:'Cash',value:1},
                     {key:'Bank',value:2},
                     {key:'IOU Adjustment',value:3},
-                    {key:'Cash & Bank',value:4}                    
+                    {key:'Cash & Bank',value:4},                    
+                    {key:'TT/RTGS',value:5},                    
+                    {key:'TT/RTGS/CASH',value:6}                    
                 ],
                 modalType: "Add",
                 modalTitle: "",

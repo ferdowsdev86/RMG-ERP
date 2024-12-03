@@ -771,7 +771,7 @@ export default {
                     narration:''
                 },
             },
-            chequeTypes:[{key:'Cash',value:'cash'},{key:'A/C Payee',value:'cheque'}],
+            chequeTypes:[{key:'Cash',value:'cash'},{key:'Cash-Supplier Pay/Others',value:'cash-supplier pay/others'},{key:'A/C Payee',value:'cheque'}],
             selectAll:false,
             approvalStatusBtnDisable:false,
             approvalStatusBtnLoader:false,

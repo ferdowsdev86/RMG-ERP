@@ -390,11 +390,14 @@ class GRNStockInController extends Controller
                     'item_id'           => $item->product_id,
                     'item_name'         => $item->relProduct->name,
                     'price'             => $item->sub_total,
-                    'coa'               => $item->itemStockIn->entry_item->chartOfAccount->name,
-                    'coa_code'          => $item->itemStockIn->entry_item->chartOfAccount->code,
-                    'coa_id'            => $item->itemStockIn->entry_item->chartOfAccount->id,
+                    // 'coa'               => $item->itemStockIn->entry_item->chartOfAccount->name,
+                    // 'coa_code'          => $item->itemStockIn->entry_item->chartOfAccount->code,
+                    // 'coa_id'            => $item->itemStockIn->entry_item->chartOfAccount->id,
                     'stock_in_id'       => $item->itemStockIn->id,
-                    'expense_head_id'   => $item->relProduct->expense_account_id
+                    'expense_head_id'   => $item->relProduct->expense_account_id,
+                    'coa'               => $item->relProduct->inventoryAccount->name,
+                    'coa_code'          => $item->relProduct->inventoryAccount->code,
+                    'coa_id'            => $item->relProduct->inventoryAccount->id,
                 ];
             }
 

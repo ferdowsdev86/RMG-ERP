@@ -79,7 +79,7 @@ class BillTrackingService
         DB::beginTransaction();
         try {
             $default_coa = accountDefaultSettings();
-            $dummy_supplier_id = $default_coa['dummy_supplier_id'];
+            //$dummy_supplier_id = $default_coa['dummy_supplier_id'];
             $cost_center = $this->financeService->cost_center_by_unit_dept($billReceive->unit_id,$billReceive->department_id);
             $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
             $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
@@ -622,9 +622,9 @@ class BillTrackingService
                         'source' => $billReceive->id
                     ]);
 
-                    if($billReceive->supplier_id == ''){
-                        $billReceive['supplier_id'] = $dummy_supplier_id;
-                    }
+                    // if($billReceive->supplier_id == ''){
+                    //     $billReceive['supplier_id'] = $dummy_supplier_id;
+                    // }
 
                     if($billReceive->payable_amount > 0){
                         if($bill_rcv_credit_acc_id2){
@@ -1372,7 +1372,7 @@ class BillTrackingService
         if ((int)$cnfData['payment_method'] == 3) {
             $default_coa = accountDefaultSettings();
             $total_aj_amount = 0;
-            $dummy_supplier_id = $default_coa['dummy_supplier_id'];
+            //$dummy_supplier_id = $default_coa['dummy_supplier_id'];
             $cost_center = $this->financeService->cost_center_by_unit_dept($billReceive->unit_id,$billReceive->department_id);
             $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
             $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
@@ -1953,12 +1953,14 @@ class BillTrackingService
                     $credit_account_id = $supplier_info->payable_account_id;
                     $stype = 10;                    
                 }
-            }else{
-                $pms_supplier = Suppliers::findOrFail($default_coa['dummy_supplier_id']);
-                $supplier_name = $billReceive->supplier_name;
-                //$credit_account_id = $billReceive->coa_id ? $billReceive->coa_id : $billType->coa_id;
-                $credit_account_id = $pms_supplier->payable_account_id;
             }
+            
+            // else{
+            //     $pms_supplier = Suppliers::findOrFail($default_coa['dummy_supplier_id']);
+            //     $supplier_name = $billReceive->supplier_name;
+            //     //$credit_account_id = $billReceive->coa_id ? $billReceive->coa_id : $billType->coa_id;
+            //     $credit_account_id = $pms_supplier->payable_account_id;
+            // }
         }
 
         return [

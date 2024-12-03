@@ -44,6 +44,7 @@
                                 <th>Product</th>
                                 <th>Inventory ID</th>
                                 <th>Expense ID</th>
+                                <th>GRN Stage</th>
                                 <th>Current HIT</th>
                                 <th>Debit</th>
                                 <th>Credit</th>
@@ -70,6 +71,9 @@
                                 <td>
                                     [{{ $ftc->exp_acc_group_code }}] {{ $ftc->exp_acc_group_name }}<br>
                                     -- [{{ $ftc->p_exp_acc_code }}] {{ $ftc->p_exp_acc }}
+                                </td>
+                                <td>
+                                    <a href="javascript:" onclick="getGrnStage('{{ $ftc->stock_in_id }}', '{{ $ftc->product }}', '[{{ $ftc->inv_acc_group_code }}] {{ $ftc->inv_acc_group_name }}<br>-- [{{ $ftc->p_inv_acc_code }}] {{ $ftc->p_inv_acc }}')">View</a>
                                 </td>
                                 <td>
                                     @if($ftc->debit_credit == "C")
@@ -125,6 +129,18 @@
         $.dialog({
             title: (element.attr('data-entry-type'))+" Voucher #"+(element.attr('data-code')),
             content: "url:{{ url('accounting/entries') }}/"+(element.attr('data-id'))+"?short-details",
+            animation: 'scale',
+            columnClass: 'col-md-12',
+            closeAnimation: 'scale',
+            backgroundDismiss: true
+        });
+    }
+
+    function getGrnStage(val, item, inv_head){
+        console.log(item);
+        $.dialog({
+            title: item+'<br><br>Curent Inventory Head::<br><small style="font-size: 15px;">'+inv_head+'</small>',
+            content: "url:{{ url('accounting/check-grn-expense-process') }}?sd="+val,
             animation: 'scale',
             columnClass: 'col-md-12',
             closeAnimation: 'scale',

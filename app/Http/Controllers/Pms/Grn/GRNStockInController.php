@@ -395,7 +395,7 @@ class GRNStockInController extends Controller
                     'coa_id'            => $item->itemStockIn->entry_item->chartOfAccount->id,
                     'stock_in_id'       => $item->itemStockIn->id,
                     'expense_head_id'   => $item->relProduct->expense_account_id
-                ]; 
+                ];
             }
 
             $supplier = $ftc->relPurchaseOrder->relQuotation->relSuppliers->name;

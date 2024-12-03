@@ -30,7 +30,14 @@ use App\Models\PmsModels\Accounts\ChequeRegister;
 class BillTrackingService
 {
     protected $financeService;
-    protected const PAYMENT_TYPE = [1 => 'cash',2=>'bank-transfer',3=>'others-gl',4=>'cash-and-cheque'];
+    protected const PAYMENT_TYPE = [
+        1 => 'cash',
+        2 => 'bank-transfer',
+        3 => 'others-gl',
+        4 => 'cash-and-cheque',
+        5 => 'tt-rtgs',
+        6 => 'tt-rtgs-cash'
+    ];
     protected const SUPPLIER_TYPE = [
         1 => 'App\Models\Merch\Supplier',
         2 => 'App\Models\PmsModels\Suppliers',
@@ -114,11 +121,11 @@ class BillTrackingService
             {
                 $bill_rcv_credit_acc_id  = $cash_ledger; //$default_coa['cash_in_hand_account'];
                 $bill_rcv_credit_account =  "Cash in hand for bill settlement :: [Bill NO:: ".$billReceive->invoice_no."]";
-            }elseif($billReceive->payment_method == 2){
+            }elseif($billReceive->payment_method == 2 || $billReceive->payment_method == 5){
                 $pms_bank = DB::table('pms.bank_accounts')->select('bank_name','number','chart_of_account_id')->where('id',$billReceive->bank_id)->first();
                 $bill_rcv_credit_acc_id  = $pms_bank->chart_of_account_id;
                 $bill_rcv_credit_account =  $pms_bank->bank_name.' ('.$pms_bank->number.')'." for bill settlement :: [Bill NO:: ".$billReceive->invoice_no."]";
-            }elseif($billReceive->payment_method == 4){
+            }elseif($billReceive->payment_method == 4 || $billReceive->payment_method == 6){
                 $bill_rcv_credit_acc_id  = $cash_ledger; //$default_coa['cash_in_hand_account'];
                 $pms_bank = DB::table('pms.bank_accounts')->select('bank_name','number','chart_of_account_id')->where('id',$billReceive->bank_id)->first();
                 $bill_rcv_credit_acc_id2 = $pms_bank->chart_of_account_id;

@@ -529,7 +529,7 @@ tr td{
         var electric_meters = [460];
         var wasa_meters = [465];
         var trade_receivable_local = [931];
-        var trade_payable_local = [181, 182, 584];//trade payable local, trade payable project, account payable
+        var trade_payable_local = [181, 182, 584, 585, 586];//trade payable local, trade payable project, account payable
         var vids = [328,329,330,354,362,363,364,382,383,390,418,439,444,459,486,498];
         var req_f = [354,444];
         var val = parseFloat($("option:selected", this).val());

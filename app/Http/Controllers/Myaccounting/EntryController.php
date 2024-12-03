@@ -1025,6 +1025,7 @@ class EntryController extends Controller
                     $account = ChartOfAccount::find($chart_of_account_id);
                     EntryItem::create([
                         'entry_id' => $entry->id,
+                        'unit_id' => $entry->unit_id,
                         'cost_centre_id' => $request->cost_centre_id[$key],
                         'sub_cost_center_id' => @$request->sub_cost_center_id[$key],
                         'chart_of_account_id' => $request->chart_of_account_id[$key],

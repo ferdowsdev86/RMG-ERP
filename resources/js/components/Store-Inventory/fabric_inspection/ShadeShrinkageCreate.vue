@@ -49,7 +49,7 @@
                                                             autocomplete="off" placeholder="Number OF Wash" readonly />
                                                         <label for="number_of_wash">No OF Wash</label>
                                                     </div>
-                                                    <button style="position: absolute; right: 0; top: 12px; padding: 8px; border-top-left-radius: 0; border-bottom-left-radius: 0;" type="button" class="btn btn-primary mx-1" @click="no_of_wash_generate(1)"><i
+                                                    <button style="position: absolute; right: 0; top: 12px; padding: 8px; border-top-left-radius: 0; border-bottom-left-radius: 0;" type="button" class="btn btn-primary mx-1" @click="no_of_wash_generate(1)" v-if="false"><i
                                                             class="fa fa-arrow-up" aria-hidden="true"></i></button>
                                                     <button style="position: absolute; left: 0; top: 12px; padding: 8px; border-top-right-radius: 0; border-bottom-right-radius: 0;" type="button" class="btn btn-primary" @click="no_of_wash_generate(-1)"><i
                                                             class="fa fa-arrow-down" aria-hidden="true"></i></button>

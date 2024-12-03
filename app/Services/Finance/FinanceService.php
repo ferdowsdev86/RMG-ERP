@@ -28,7 +28,10 @@ class FinanceService
                 })
                 ->first();
                 $code = entryUniqueCode(strlen($entryType->prefix)+12, $entryType->prefix.'-'.date('ymd', strtotime($datetime)).'-', 'pms.entries', 'code');
-
+                if(DB::table('pms.entries')->where('code',$code )->exists())
+                {
+                    $code = entryUniqueCode(strlen($entryType->prefix)+12, $entryType->prefix.'-'.date('ymd', strtotime($datetime)).'-', 'pms.entries', 'code');
+                }
                 $entry = Entry::create([
                     'code' => $code,
                     'fiscal_year_id' => 6, //@$fiscalYear->id,

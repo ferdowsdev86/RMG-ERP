@@ -108,6 +108,8 @@ class BillTrackingService
                 }
             }            
 
+            //dd($cash_ledger);
+
             if($billReceive->payment_method == 1)
             {
                 $bill_rcv_credit_acc_id  = $cash_ledger; //$default_coa['cash_in_hand_account'];
@@ -193,7 +195,7 @@ class BillTrackingService
             if ($billReceive->bill_receive_type == 13) {
 
                 $supplier = $this->supplier_info($billReceive);
-                $debit_acc_id = $supplier['credit_account_id'];
+                $debit_acc_id = $supplier['debit_account_id'];
                 $credit_acc_id =  $bill_rcv_credit_acc_id;
                 $btb_insurance = DB::table('mbmcomm.btb_child_insurance as bci')
                 ->join('mbmcomm.btb_master as b','bci.btb_master_id','b.id')
@@ -563,8 +565,9 @@ class BillTrackingService
                     $data['message'] = 'Failed!';
                 }
             }else{
+                
                 $supplier = $this->supplier_info($billReceive);                
-                $debit_acc_id = $supplier['credit_account_id'];
+                $debit_acc_id = $supplier['debit_account_id'];
                 $credit_acc_id = $bill_rcv_credit_acc_id;
                 //dd($debit_acc_id.', '.$credit_acc_id);
 
@@ -1885,7 +1888,7 @@ class BillTrackingService
     {
         $default_coa = accountDefaultSettings();
         $supplier_type = 'Supplier';
-        $supplier_name = '';
+        $supplier_name = $credit_account_id = '';
         $billType = BillType::find($billReceive->bill_receive_type);
         $stype = '';//supplier type for finance supplier ledger
         $debit_account_id = $billType->coa_id;
@@ -1954,7 +1957,7 @@ class BillTrackingService
                     $stype = 10;                    
                 }
             }
-            
+
             // else{
             //     $pms_supplier = Suppliers::findOrFail($default_coa['dummy_supplier_id']);
             //     $supplier_name = $billReceive->supplier_name;
@@ -1966,8 +1969,8 @@ class BillTrackingService
         return [
             'supplier_category'=>$supplier_type,
             'supplier_name'=>$supplier_name,
-            'debit_account_id'=>$debit_account_id,
-            'credit_account_id'=>$credit_account_id,
+            'debit_account_id' => $debit_account_id,
+            'credit_account_id'=> $credit_account_id,
             'supplier_type'=>$stype,
         ];
     }

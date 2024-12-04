@@ -325,7 +325,6 @@ class ChequeRegisterController extends Controller
             } else {
                 $data['message'] = 'No cheque book found';
             }
-            dd('ok');
             DB::commit();
         }catch (\Throwable $th){
            DB::rollback();

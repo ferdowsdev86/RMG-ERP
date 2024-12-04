@@ -102,7 +102,7 @@ function getUnitCostCentres($ledger = false, $unit_id = 0,$with_common='no'){
         $query->where('hr_unit_id', $unit_id);
     })
     ->get();
-    
+
     $costCentres = ($unit_id > 0 ? '' : '<option selected value="" data-company-id="">Choose Cost Center</option>');
     if(!$units->isEmpty()){
         foreach($units as $key => $unit){
@@ -1252,6 +1252,11 @@ function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, 
             })
             ->first();
             $code = entryUniqueCode(strlen($entryType->prefix)+12, $entryType->prefix.'-'.date('ymd', strtotime($datetime)).'-', 'pms.entries', 'code');
+
+            if(DB::table('pms.entries')->where('code',$code )->exists())
+            {
+                $code = entryUniqueCode(strlen($entryType->prefix)+12, $entryType->prefix.'-'.date('ymd', strtotime($datetime)).'-', 'pms.entries', 'code');
+            }
 
             $entry = \App\Models\PmsModels\Accounts\Entry::create([
                 'code' => $code,

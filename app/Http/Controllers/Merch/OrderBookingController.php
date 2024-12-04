@@ -3909,7 +3909,6 @@ class OrderBookingController extends Controller
         $result['type'] = 'error';
         DB::beginTransaction();
         try {
-            // dd($request->all());
             $total_booking_qty = 0;
             $total_booking_value = 0;
             foreach ($request->data as $bookData) {
@@ -4432,6 +4431,7 @@ class OrderBookingController extends Controller
                                                     'puller_color' => $value['puller_color'],
                                                     'puller_color_reference' => $value['puller_color_reference'],
                                                     'description' => $request->description,
+                                                    'size_length' => $value['size_length'],
                                                 ]);
                                         } else {
                                             DB::table('mr_booking_size_details')

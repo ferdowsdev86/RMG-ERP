@@ -1611,13 +1611,22 @@ function saveCheque($bank_account_id, $entry_id, $supplier_ledger_id = 0, $datet
     // dd('bank_account_id = '.$bank_account_id, 'entry_id = '.$entry_id, 'supplier_ledger_id = '.$supplier_ledger_id, $datetime, $source, $type, $cheque_number, $debit_credit, $amount, $narration);
     $data['status'] = 'error';
     try {
+        // $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
+        // ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
+        // ->where('cb.bank_account_id',$bank_account_id)
+        // ->whereNull('cbp.entry_id')
+        // ->select('cbp.id')
+        // ->orderBy('cbp.id','asc')
+        // ->first();
         $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
-        ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
-        ->where('cb.bank_account_id',$bank_account_id)
-        ->whereNull('cbp.entry_id')
-        ->select('cbp.id')
-        ->orderBy('cbp.id','asc')
-        ->first();
+                            ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
+                            ->leftJoin('pms.cheque_registers as cr','cbp.id','cr.cheque_book_page_id')
+                            ->where('cb.bank_account_id',$bank_account_id)
+                            ->where('cbp.is_damaged','<>',1)
+                            ->whereNull('cr.id')
+                            ->select('cbp.*')
+                            ->orderBy('cbp.id','asc')
+                            ->first();
         if($cheque_book_page)
         {
             $register = ChequeRegister::create([

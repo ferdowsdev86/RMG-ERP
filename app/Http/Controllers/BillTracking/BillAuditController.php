@@ -222,24 +222,26 @@ class BillAuditController extends Controller
     {
         $filename = storage_path('audit-list.xlsx');
        (new FastExcel($data))->export($filename,function($row){
-
-            return [
-                'Unit' => optional($row->subject->unit)->hr_unit_short_name,
-                'Bill Type' => optional($row->subject->bill)->bill_type.(isset($row->subject->tr_bill_type) ? ' ('.$row->subject->tr_bill_type->name.')' : '') ?? '',
-                'Beneficiary' => $row->subject->supplier_name ? $row->subject->supplier_name : ($row->subject->supplier_id ? $this->subject_data($row) : ''),
-                'Invoice No' => $row->subject->invoice_no,
-                'Invoice Date' => $row->subject->bill_of_date,
-                'Currency' => optional($row->subject->currencyData)->currency_name,
-                'Amount' => (float) $row->subject->amount,
-                'Submitted By' => $row->subject->author->name,
-                'Department' => $row->subject->department->hr_department_name,
-                'Status' => $row->status == 1 ? 'Approved' : ($row->status == 2 ? 'Rejected' : 'Pending'),
-                'Approved By' => $row->creator->name,
-                'Approved Date' => Carbon::parse($row->created_at)->format('Y-m-d'),
-                'Audited By' => isset($row->approver->name) ? $row->approver->name : '',
-                'Audited Date' => isset($row->approver->name) ? Carbon::parse($row->updated_at)->format('Y-m-d') : '',
-                'Remarks' => $row->comment,
-            ];
+            if(isset($row->subject) && !empty($row->subject))
+            {
+                return [
+                    'Unit' => optional($row->subject->unit)->hr_unit_short_name,
+                    'Bill Type' => optional($row->subject->bill)->bill_type.(isset($row->subject->tr_bill_type) ? ' ('.$row->subject->tr_bill_type->name.')' : '') ?? '',
+                    'Beneficiary' => $row->subject->supplier_name ? $row->subject->supplier_name : ($row->subject->supplier_id ? $this->subject_data($row) : ''),
+                    'Invoice No' => $row->subject->invoice_no,
+                    'Invoice Date' => $row->subject->bill_of_date,
+                    'Currency' => optional($row->subject->currencyData)->currency_name,
+                    'Amount' => (float) $row->subject->amount,
+                    'Submitted By' => $row->subject->author->name,
+                    'Department' => $row->subject->department->hr_department_name,
+                    'Status' => $row->status == 1 ? 'Approved' : ($row->status == 2 ? 'Rejected' : 'Pending'),
+                    'Approved By' => $row->creator->name,
+                    'Approved Date' => Carbon::parse($row->created_at)->format('Y-m-d'),
+                    'Audited By' => isset($row->approver->name) ? $row->approver->name : '',
+                    'Audited Date' => isset($row->approver->name) ? Carbon::parse($row->updated_at)->format('Y-m-d') : '',
+                    'Remarks' => $row->comment,
+                ];
+            }
         });
         return response()->download($filename)->deleteFileAfterSend(true);
     }
@@ -274,8 +276,8 @@ class BillAuditController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-            $approval = MrCommonApproval::with('process_details')->findOrFail($id);            
-            if($approval->status == 0) 
+            $approval = MrCommonApproval::with('process_details')->findOrFail($id);
+            if($approval->status == 0)
             {
                 $billReceive = BillReceive::with('bill','subject','tr_bill_type','invoice')->findOrFail($approval->subject_id);
                 //dd($billReceive);
@@ -308,7 +310,7 @@ class BillAuditController extends Controller
 
                         // $approve_data_exist = false;
                         $notification_data = [];
-                        if(auth()->user()->canany(['Cost and Freight Bill Audit Head','Bill Approval Audit Head','TT RTGS Audit Head'])) 
+                        if(auth()->user()->canany(['Cost and Freight Bill Audit Head','Bill Approval Audit Head','TT RTGS Audit Head']))
                         {
                             if(in_array($approval['process_details']['permission'],['Cost and Freight Bill Audit','Bill Approval Audit','TT RTGS Audit']))
                             {
@@ -414,11 +416,11 @@ class BillAuditController extends Controller
                             {
                                 BTBChildInsurance::where('bill_rcv_id',$id)->update(['audit_status'=>1]);
                             }
-                            
+
                             if($billReceive->status == 7 )
                             {
                                 if (in_array($billReceive->bill_receive_type,[22])) {
-                                    if($billReceive->subject->type == 'Internal') { 
+                                    if($billReceive->subject->type == 'Internal') {
                                         $journal = $this->billTrackingService->cnf_import_expense_journal($billReceive);
                                         if($journal['status'] == false)
                                         {
@@ -454,9 +456,10 @@ class BillAuditController extends Controller
                                                     ['key'=> 'Date','value'=> $billReceive->bill_of_date]
                                                 ],
                                                 'subject_id' => $billReceive->id,
-                                                'subject_type' => 'courier-document-bill-payable'
+                                                'subject_type' => 'courier-document-bill-payable',
+                                                'unit_id' => $billReceive->unit_id
                                             ];
-    
+
                                             $item_data = [];
                                             array_push($item_data, [
                                                 'cost_centre_id' => $billReceive->cost_center,
@@ -476,7 +479,7 @@ class BillAuditController extends Controller
                                                 'type' => 'courier-bill-payable',
                                                 'source' => $courir->payable_account_id,
                                             ]);
-    
+
                                             $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'COURIER BILL', $item_data, 135, 0, 0, 0, '', $json_data);
                                         } else {
                                             if($billReceive->bill_receive_type != 94){
@@ -496,7 +499,7 @@ class BillAuditController extends Controller
                             }
 
 
-                      
+
                             Cache::forget('typewise_approval_count');
                         }
 

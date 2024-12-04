@@ -317,6 +317,15 @@
                                     <div class="row">
                                         <div class="col-md-12 mb-3">
                                             <div class="form-group has-float-label has-required">
+                                                <label for="cheque_date">Create Voucher</label>
+                                                <div class="custom-input-div" style="justify-content: flex-start !important;">
+                                                    <input type="radio" v-model="fields.is_journal" id="is_journal_1" value="1"> Yes
+                                                    <input type="radio" v-model="fields.is_journal" id="is_journal_2" value="2" class="ml-2"> No
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12 mb-3">
+                                            <div class="form-group has-float-label has-required">
                                                 <input type="date" v-model="fields.cheque_date" class="form-control text-right" id="cheque_date">
                                                 <label for="cheque_date">Date</label>
                                             </div>
@@ -771,7 +780,7 @@ export default {
                     narration:''
                 },
             },
-            chequeTypes:[{key:'Cash',value:'cash'},{key:'Cash-Supplier Pay/Others',value:'cash-supplier pay/others'},{key:'A/C Payee',value:'cheque'}],
+            chequeTypes:[{key:'Cash',value:'cash'},{key:'A/C Payee',value:'cheque'}],
             selectAll:false,
             approvalStatusBtnDisable:false,
             approvalStatusBtnLoader:false,
@@ -999,6 +1008,7 @@ export default {
                 vat:'',
                 tax:'',
                 remarks:'',
+                is_journal:'1'
             };
             this.cashChequeModal = true;
         },
@@ -1701,4 +1711,5 @@ a.dropdown-item.btn:hover {
     align-items: center;
     padding: 5px;
 }
+
 </style>

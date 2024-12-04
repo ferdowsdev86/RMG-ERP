@@ -805,6 +805,7 @@ class ImportDataUpdateController extends Controller
                             ],
                             'subject_id' => $import_master->id,
                             'subject_type' => 'git_'.str_replace(' ','_',str_replace('&','n',strtolower($provision->bill_type->type_name))),
+                            'unit_id' => $unit_id
                         ];
 
                         $item_data = [];

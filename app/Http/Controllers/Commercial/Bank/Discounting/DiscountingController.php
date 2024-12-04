@@ -239,6 +239,7 @@ class DiscountingController extends Controller
                         'details' => $journalInfo['item_details'],
                         'subject_id' => $mId,
                         'subject_type' => 'export_dicount_loan',
+                        'unit_id' => $unit_id,
                     ];
 
                     $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($request['discount_date'])), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, ($costCenter ? $costCenter->company_id : 0), $json_data);

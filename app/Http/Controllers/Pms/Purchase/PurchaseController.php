@@ -1279,7 +1279,7 @@ class PurchaseController extends BaseController
             $amends = PurchaseOrderAmend::whereIn('id',$request->ids)->get();
 
             foreach ($amends as $amend) {
-                $history = $amend->history != null?json_decode($amend->history):[];
+                $history = $amend->history ? $amend->history : [];
                 if(auth()->user()->can('PO Amend Management Approve'))
                 {
                     $approval_status = $request->approval_status == 1 ? 5 : 6;

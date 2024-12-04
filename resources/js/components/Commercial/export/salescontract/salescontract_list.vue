@@ -5,7 +5,6 @@
                 <div class="panel panel-info">
                     <div class="panel-body">
                         <div class="row">
-
                             <div class="col-sm-4 col-md-2 px-1">
                                 <div class="form-group m-0 has-float-label select-search-group">
                                     <v-select v-model="options.filter.file_id" :options="dbdata.files" label="file_no"
@@ -166,6 +165,7 @@
                                             <thead>
                                                 <tr>
                                                     <th class="text-center table-title"
+                                                        :style="column.colType != undefined || column.colType == 'select_input' ? 'color: #000000' : ''"
                                                         v-for="(column, index) in options.columns"
                                                         v-if="column.isVisible" :key="index">
                                                         <template v-if="column.colType == undefined">
@@ -248,23 +248,23 @@
                                                             <template v-else-if="column.key === 'contract_value'">
                                                                 <template v-if="row.mr_buyer_b_id === '44'">
                                                                     <span>{{ row.last_locked_amend ?
-                                                                        ((row.last_locked_amend.contract_value)-((6/100)*(row.last_locked_amend.contract_value))).toFixed(2):''}}</span>
+                                                                        numberFormat((row.last_locked_amend.contract_value)-((6/100)*(row.last_locked_amend.contract_value)), 2, '.', ','):''}}</span>
                                                                 </template>
                                                                 <template
                                                                     v-else-if="row.mr_buyer_b_id == 68 && row.lsa_status == 1">
                                                                     <span>{{ row.last_locked_amend ?
-                                                                        row.last_locked_amend.lsa_value:''}}</span>
+                                                                        numberFormat(row.last_locked_amend.lsa_value, 2, '.', ','):''}}</span>
                                                                 </template>
                                                                 <template v-else>
                                                                     <span>{{ row.last_locked_amend ?
-                                                                        row.last_locked_amend.contract_value:''
+                                                                        numberFormat(row.last_locked_amend.contract_value, 2, '.', ','):''
                                                                         }}</span>
                                                                 </template>
                                                             </template>
 
                                                             <template v-else-if="column.key === 'shipped_value'">
                                                                 <span>{{ row.total_invoice_value ?
-                                                                    row.total_invoice_value : 0 }}</span>
+                                                                    numberFormat(row.total_invoice_value, 2, '.', ',') : 0 }}</span>
                                                             </template>
                                                             <template v-else-if="column.key === 'remaining_value'">
                                                                 <span>{{ row.last_locked_amend ?

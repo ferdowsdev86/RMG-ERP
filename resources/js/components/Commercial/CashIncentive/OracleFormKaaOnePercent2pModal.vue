@@ -47,7 +47,7 @@
                                           <td style="text-align:center;vertical-align: top;" width="20%">প্রযোজ্য ক্ষেত্রে জাহাজ ভাড়ার পরিমান</td>
                                           <td style="text-align:center;vertical-align: top;" width="20%">বৈদেশিক মুদ্রায় পরিশোধ্য কমিশন, ইনসুরেন্স ইত্যাদি (যদি থাকে) </td>
                                           <td style="text-align:center;vertical-align: top;" width="20%">নীট এফওবি রপ্তানি মূল্য <br> (বৈদেশিক মুদ্রায়)<br><br>(১)-(২ + ৩)</td>
-                                          <td style="text-align:center;vertical-align: top;" width="20%">পরিশোধ্য বিশেষ নগদ সহায়তার পরিমান (টাকায়)<br>৪ * {{ parseInt(item.incentive_type) == 1 ? '১'  : '০.৫' }}%  *(রপ্তানিমূল্য প্রত্যাবাসনের তারিখে সংশিষ্ঠ বৈদেশিক মুদ্রার ওডি সাইট ক্রয় মূল্য)</td>
+                                          <td style="text-align:center;vertical-align: top;" width="20%">পরিশোধ্য বিশেষ নগদ সহায়তার পরিমান (টাকায়)<br>৪ * {{ $parent.incentive_type_bangla[item.incentive_type] }}%  *(রপ্তানিমূল্য প্রত্যাবাসনের তারিখে সংশিষ্ঠ বৈদেশিক মুদ্রার ওডি সাইট ক্রয় মূল্য)</td>
                                       </tr>
                                       <tr>
                                           <td style="text-align:center;">১</td>

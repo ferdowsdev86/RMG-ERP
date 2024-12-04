@@ -646,9 +646,9 @@ class BankAdviceController extends Controller
             $journalInfo['debit_account_id'] = coa_info('10208020102')->id??'';
             $journalInfo['credit_account_id'] = $default_coa['trade_rcv_exp_acc_id'];//Trade Receivable Export
             $journalInfo['ait_on_export'] = $default_coa['ait_exp_acc_id'];//AIT On Export
-            $journalInfo['central_fund'] = $bank_accounts ? $bank_accounts->cf_acc_id : null;;//Central Fund
-            $journalInfo['fcc_charge'] = $bank_accounts ? $bank_accounts->fcc_acc_id : null;;//FCC CHARGE
-            $journalInfo['epp'] = $bank_accounts ? $bank_accounts->epp_acc_id : null;;//FCC CHARGE
+            $journalInfo['central_fund'] = $bank_accounts ? $bank_accounts->cf_acc_id : null;//Central Fund
+            $journalInfo['fcc_charge'] = $bank_accounts ? $bank_accounts->fcc_acc_id : null;//FCC CHARGE
+            $journalInfo['epp'] = $bank_accounts ? $bank_accounts->epp_acc_id : null;//FCC CHARGE
 
             $journalInfo['details_id'] = $dId;
             $journalInfo['name'] = 'Bank Advice';

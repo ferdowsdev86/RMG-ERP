@@ -89,6 +89,7 @@ class BankAcceptanceEntryController extends Controller
                     return response()->json($data);
                 }
                 $loan_ledger = $this->loan_ledger_data($bank_acceptance,$request);
+
                 if($loan_ledger != true)
                 {
                     DB::rollBack();
@@ -423,7 +424,7 @@ class BankAcceptanceEntryController extends Controller
                             'credit' => $provision_interest_amount,
                             'narration' => "Interest on upas loanInterest on upas loan  :: ILC No. $cm_bank_acpt->lc_number ($cm_bank_acpt->lc_type_name) and B/L NO.:: $import_master",
                             'type' => 'loan_settlement',
-                            'source' => $cm_bank_acpt->acceptance_id
+                            'source' => $cm_bank_acpt->id
                         ]);
                     }
                 }
@@ -445,6 +446,11 @@ class BankAcceptanceEntryController extends Controller
                         $supplier_paid_amount = $supplier_payment_loan_amount;
                     }else{
                         $supplier_payable_amount = collect($journal_entries)->where('subject_type','git_bank_acceptane_imp')->sum('credit');
+                        if($supplier_payable_amount <= 0)
+                        {
+                            $data['message'] = 'Acceptance payable journal missing';
+                            return $data;
+                        }
                         array_push($item_data, [
                             'cost_centre_id' => $cost_center ? $cost_center->id : null,
                             'chart_of_account_id' => $cm_bank_acpt->payable_account_id,
@@ -459,6 +465,11 @@ class BankAcceptanceEntryController extends Controller
                     }
                 }else{
                     $supplier_payable_amount = collect($journal_entries)->where('subject_type','git_bank_acceptane_imp')->sum('credit');
+                    if($supplier_payable_amount <= 0)
+                    {
+                        $data['message'] = 'Acceptance payable journal missing';
+                        return $data;
+                    }
                     array_push($item_data, [
                         'cost_centre_id' => $cost_center ? $cost_center->id : null,
                         'chart_of_account_id' => $cm_bank_acpt->payable_account_id,
@@ -471,8 +482,6 @@ class BankAcceptanceEntryController extends Controller
                     $totalSum += $supplier_payable_amount;
                     $supplier_paid_amount = $supplier_payable_amount;
                 }
-
-
 
 
                 array_push($item_data, [

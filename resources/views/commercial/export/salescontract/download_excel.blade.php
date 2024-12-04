@@ -59,6 +59,9 @@
             <td style="text-transform: uppercase;font-weight: bold; font-size:12px; background:#fff;text-align:center; border:1px solid black; ">
                Last Shipment Date
             </td>
+            <td style="text-transform: uppercase;font-weight: bold; font-size:12px; background:#fff;text-align:center; border:1px solid black; ">
+               File Closing Status
+            </td>
              <td style="text-transform: uppercase;font-weight: bold; font-size:12px; background:#fff;text-align:center; border:1px solid black; ">
                Buyer Bank
             </td>
@@ -138,6 +141,9 @@
              <td style=" font-size:11px; background:#fff;text-align:center; border:1px solid black; ">
                 {{ $exp->lsd }}
             </td>
+            <td style=" font-size:11px; background:#fff;text-align:center; border:1px solid black; ">
+               {{ $exp->file_closing_status }}
+           </td>
             <td style=" font-size:11px; background:#fff;text-align:center; border:1px solid black; ">
                 {{ $exp->buyer_name }}
             </td>

@@ -5,7 +5,6 @@
                 <div class="panel panel-info">
                     <div class="panel-body">
                         <div class="row">
-
                             <div class="col-sm-4 col-md-2 px-1">
                                 <div class="form-group m-0 has-float-label select-search-group">
                                     <v-select v-model="options.filter.file_id" :options="dbdata.files" label="file_no"
@@ -166,6 +165,7 @@
                                             <thead>
                                                 <tr>
                                                     <th class="text-center table-title"
+                                                        :style="column.colType != undefined || column.colType == 'select_input' ? 'color: #000000' : ''"
                                                         v-for="(column, index) in options.columns"
                                                         v-if="column.isVisible" :key="index">
                                                         <template v-if="column.colType == undefined">

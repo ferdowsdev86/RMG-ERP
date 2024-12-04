@@ -117,7 +117,7 @@
                                 <table class="table table-bordered table-sm" id="app-table">
                                     <thead>
                                         <tr>
-                                            <th class="text-center table-title" v-for="(column, index) in options.columns" v-if="column.isVisible" :key="index">
+                                            <th class="text-center table-title" :style="column.colType != undefined || column.colType == 'select_input' ? 'color: #000000' : ''" v-for="(column, index) in options.columns" v-if="column.isVisible" :key="index">
                                                 <template v-if="column.colType == undefined">
                                                     {{ column.title }}
 

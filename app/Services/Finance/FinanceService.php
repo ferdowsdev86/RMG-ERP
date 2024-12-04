@@ -53,6 +53,7 @@ class FinanceService
                     'source_point' => $json_data->source_point,
                     'show_json_data' => $json_data->show_json_data,
                     'json_details' => $json_data->details,
+                    'unit_id' => isset($json_data->unit_id) ? $json_data->unit_id : null,
                     'meta' => $meta,
                 ]);
 
@@ -60,11 +61,11 @@ class FinanceService
                 //     reviewStatus($entry, true);
                 // }
 
-                $unit_id = NULL;
+                // $unit_id = NULL;
                 foreach($items as $key => $item){
-                    if(isset($item['cost_centre_id'])){
-                        $unit_id = CostCentre::find($item['cost_centre_id'])->hr_unit_id;
-                    }
+                    // if(isset($item['cost_centre_id'])){
+                    //     $unit_id = CostCentre::find($item['cost_centre_id'])->hr_unit_id;
+                    // }
                     if($item['debit'] > 0 || $item['credit'] > 0){
                         EntryItem::create([
                             'entry_id' => $entry->id,
@@ -75,22 +76,22 @@ class FinanceService
                             'narration' => isset($item['narration']) ? $item['narration'] : '',
                             'type' => isset($item['type']) ? $item['type'] : '',
                             'source' => isset($item['source']) ? $item['source'] : '',
-                            'unit_id' => $unit_id
+                            'unit_id' => isset($json_data->unit_id) ? $json_data->unit_id : null,
                         ]);
                     }
                 }
 
-                Entry::where('id', $entry->id)->update([
-                    'unit_id' => $unit_id
-                ]);
+                // Entry::where('id', $entry->id)->update([
+                //     'unit_id' => $unit_id
+                // ]);
 
-                if($entry->is_reviewed == 'pending'){
-                    $reviewer = User::role('Accounts-Reviewer')->first();
-                    if(isset($reviewer->id)){
-                        $message = '<span class="notification-links" data-title="Waiting for Review">A New '.$entryType->name.' Entry with code #'.$entry->code.' has been submitted and waiting for review</span>';
-                        CreateOrUpdateNotification('', $reviewer->id, $message, 'unread', 'accounting-review');
-                    }
-                }
+                // if($entry->is_reviewed == 'pending'){
+                //     $reviewer = User::role('Accounts-Reviewer')->first();
+                //     if(isset($reviewer->id)){
+                //         $message = '<span class="notification-links" data-title="Waiting for Review">A New '.$entryType->name.' Entry with code #'.$entry->code.' has been submitted and waiting for review</span>';
+                //         CreateOrUpdateNotification('', $reviewer->id, $message, 'unread', 'accounting-review');
+                //     }
+                // }
 
                 DB::commit();
                 return [

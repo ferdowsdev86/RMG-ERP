@@ -381,6 +381,7 @@ class BankAcceptanceEntryController extends Controller
                     ],
                     'subject_id' => $cm_bank_acpt->id,
                     'subject_type' => 'loan_settlement',
+                    'unit_id'=>$file_info->hr_unit
                 ];
 
                 $item_data = [];
@@ -631,7 +632,8 @@ class BankAcceptanceEntryController extends Controller
                         ['key'=> 'L/C CURRENCY','value'=> $btb_master->currency_name],
                     ],
                     'subject_id' => $bank_acceptance->id,
-                    'subject_type' => 'git_bank_acceptane_imp'
+                    'subject_type' => 'git_bank_acceptane_imp',
+                    'unit_id'=>$file_info->hr_unit
                 ];
 
                 $item_data = [];
@@ -695,7 +697,8 @@ class BankAcceptanceEntryController extends Controller
                                 ['key'=> 'L/C CURRENCY','value'=> $btb_master->currency_name]
                             ],
                             'subject_id' => $bank_acceptance->id,
-                            'subject_type' => 'acceptance_commission'
+                            'subject_type' => 'acceptance_commission',
+                            'unit_id'=>$file_info->hr_unit
                         ];
 
                         $lc_item_data = [];
@@ -780,6 +783,7 @@ class BankAcceptanceEntryController extends Controller
                         ],
                         'subject_id' => $bank_acceptance->id,
                         'subject_type' => 'supplier_payment_loan_creation',
+                        'unit_id'=>$file_info->hr_unit
                     ];
 
                     $item_data = [];

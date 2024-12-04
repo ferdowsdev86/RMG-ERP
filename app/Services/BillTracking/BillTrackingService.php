@@ -113,7 +113,7 @@ class BillTrackingService
                         }
                     }
                 }
-            }            
+            }
 
             //dd($cash_ledger);
 
@@ -234,6 +234,7 @@ class BillTrackingService
                         'details' => $json_details,
                         'subject_id' => $billReceive->id,
                         'subject_type' => 'Bill Settlement',
+                        'unit_id' => $billReceive->unit_id
                     ];
 
                     $item_data = [];
@@ -259,7 +260,7 @@ class BillTrackingService
                     ]);
                     $debitSum = number_format(collect($item_data)->sum('debit'), 2, '.', '');
                     $creditSum = number_format(collect($item_data)->sum('credit'), 2, '.', '');
-        
+
                     if ($debitSum != $creditSum) {
                         $data['status'] = false;
                         $data['message'] = 'Journal debit and credit balance mismatch, l-251';
@@ -365,6 +366,7 @@ class BillTrackingService
                             ],
                             'subject_id' => $billReceive->id,
                             'subject_type' => 'pcs_'.str_replace(' ','_',str_replace('&','n',strtolower($type->name))),
+                            'unit_id' => $billReceive->unit_id
                         ];
 
                         $item_data = [];
@@ -410,7 +412,7 @@ class BillTrackingService
                         }
                         $debitSum = number_format(collect($item_data)->sum('debit'), 2, '.', '');
                         $creditSum = number_format(collect($item_data)->sum('credit'), 2, '.', '');
-            
+
                         if ($debitSum != $creditSum) {
                             $data['status'] = false;
                             $data['message'] = 'Journal debit and credit balance mismatch, l-402';
@@ -446,7 +448,8 @@ class BillTrackingService
                         ['key'=> 'DATE','value'=> date('d-M-Y h:i:s A')],
                     ],
                     'subject_id' => $billReceive->supplier_id,
-                    'subject_type' => 'courier-bill-payment'
+                    'subject_type' => 'courier-bill-payment',
+                    'unit_id' => $billReceive->unit_id
                 ];
 
                 $items[] = [
@@ -470,7 +473,7 @@ class BillTrackingService
                 ];
                 $debitSum = number_format(collect($items)->sum('debit'), 2, '.', '');
                 $creditSum = number_format(collect($items)->sum('credit'), 2, '.', '');
-    
+
                 if ($debitSum != $creditSum) {
                     $data['status'] = false;
                     $data['message'] = 'Journal debit and credit balance mismatch, l-462';
@@ -489,7 +492,7 @@ class BillTrackingService
                     if($billReceive->supplier_id && $courier->short_name){
                         $json_details[] =  ['key'=> 'Courier','value'=> $courier->short_name];
                     }
-                    
+
                     $json_details[] =  ['key'=> 'BILL AMOUNT','value'=> $billReceive->amount];
 
                     $json_data = (object)[
@@ -498,6 +501,7 @@ class BillTrackingService
                         'details' => $json_details,
                         'subject_id' => $billReceive->id,
                         'subject_type' => 'Bill Settlement',
+                        'unit_id' => $billReceive->unit_id
                     ];
 
                     array_push($vat_tax_item, [
@@ -551,7 +555,7 @@ class BillTrackingService
                     ];
                     $debitSum = number_format(collect($vat_tax_item)->sum('debit'), 2, '.', '');
                     $creditSum = number_format(collect($vat_tax_item)->sum('credit'), 2, '.', '');
-        
+
                     if ($debitSum != $creditSum) {
                         $data['status'] = false;
                         $data['message'] = 'Journal debit and credit balance mismatch, l-543';
@@ -562,7 +566,7 @@ class BillTrackingService
                 }
 
                 BillReceive::find($billReceive->id)->update([
-                    'coa_id' => $bill_rcv_credit_acc_id, 
+                    'coa_id' => $bill_rcv_credit_acc_id,
                     'coa_id2' => $bill_rcv_credit_acc_id2
                 ]);
                 if($journal['success'] == true){
@@ -572,8 +576,8 @@ class BillTrackingService
                     $data['message'] = 'Failed!';
                 }
             }else{
-                
-                $supplier = $this->supplier_info($billReceive);                
+
+                $supplier = $this->supplier_info($billReceive);
                 $debit_acc_id = $supplier['debit_account_id'];
                 $credit_acc_id = $bill_rcv_credit_acc_id;
                 //dd($debit_acc_id.', '.$credit_acc_id);
@@ -619,9 +623,10 @@ class BillTrackingService
                         'details' => $json_details,
                         'subject_id' => $billReceive->id,
                         'subject_type' => 'Bill Settlement',
+                        'unit_id' => $billReceive->unit_id
                     ];
 
-                    $item_data = [];                    
+                    $item_data = [];
                     array_push($item_data, [
                         'cost_centre_id' => $cost_center ? $cost_center->id : null,
                         'chart_of_account_id' => $debit_acc_id,
@@ -648,7 +653,7 @@ class BillTrackingService
                                 'source' => $billReceive->id,
                             ]);
                         }
-                        
+
                         array_push($item_data, [
                             'cost_centre_id' => $cost_center ? $cost_center->id : null,
                             'chart_of_account_id' => $cash_ledger, //$default_coa['cash_in_hand_account'],
@@ -695,7 +700,7 @@ class BillTrackingService
                     //     $debitSum = $debitSum - $vat_amount - $tax_amount;
                     //     $creditSum = $creditSum - $vat_amount - $tax_amount;;
                     // }
-                    
+
                     //dd($debitSum.', '.$creditSum);
 
                     if ($debitSum != $creditSum) {
@@ -728,6 +733,7 @@ class BillTrackingService
                             'details' => $json_details,
                             'subject_id' => $billReceive->id,
                             'subject_type' => 'Bill Settlement',
+                            'unit_id' => $billReceive->unit_id
                         ];
                         array_push($vat_tax_item, [
                             'cost_centre_id' => $cost_center ? $cost_center->id : null,
@@ -776,11 +782,12 @@ class BillTrackingService
                             'details' => $json_details,
                             'subject_id' => $billReceive->id,
                             'subject_type' => 'Bill Vat & Tax',
+                            'unit_id' => $billReceive->unit_id
                         ];
 
                         $debitSum = number_format(collect($vat_tax_item)->sum('debit'), 2, '.', '');
                         $creditSum = number_format(collect($vat_tax_item)->sum('credit'), 2, '.', '');
-            
+
                         if ($debitSum != $creditSum) {
                             $data['status'] = false;
                             $data['message'] = 'Journal debit and credit balance mismatch, l-757';
@@ -940,6 +947,7 @@ class BillTrackingService
                     'details' => $json_details,
                     'subject_id' => $billReceive->id,
                     'subject_type' => 'Bill Provision',
+                    'unit_id' => $billReceive->unit_id
                 ];
 
                 $item_data = [];
@@ -1066,6 +1074,7 @@ class BillTrackingService
                     'details' => $json_details,
                     'subject_id' => $billReceive->id,
                     'subject_type' => 'Bill Payable',
+                    'unit_id' => $billReceive->unit_id
                 ];
 
                 $item_data = [];
@@ -1173,14 +1182,14 @@ class BillTrackingService
         $data['status'] = false;
         $data['message'] = 'Failed!';
         try {
-            if ($billReceive->subject->type == 'Internal') { 
+            if ($billReceive->subject->type == 'Internal') {
                 if ($billReceive->subject->bill_type == 1) { //Import Master
                     $provision_charges = DB::table('mbmcomm.import_bill_category_types')
                                             ->where('provision_status',1)
                                             ->select('id','type_name','coa_id')->get()->keyBy('id');
-    
+
                     // dd($provision_charges);
-    
+
                     $default_coa = accountDefaultSettings();
                     $cost_center = $this->financeService->cost_center_by_unit_dept($billReceive->unit_id,$billReceive->department_id);
                     $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
@@ -1188,37 +1197,37 @@ class BillTrackingService
                     $exchangeRate = $billReceive->currencyData->pms_currency->code != 'BDT' ? $rate['rates'][$billReceive->currencyData->pms_currency->id]['rate'] : 0;
                     $bill_amount =  $exchangeRate > 0 ? number_format($billReceive->amount *  $exchangeRate,2,'.','') : $billReceive->amount;
                     $supplier = $this->supplier_info($billReceive);
-                    
+
                     $ids = $provision_charges->pluck('id')->toArray();
                     // dump($ids);
-    
+
                     $import_provisions = ImportMaster::findOrFail($billReceive->subject->import_master_id);
-                    
+
                     if ($import_provisions) {
                         $import_provision_charges = $import_provisions->provision_data ? json_decode($import_provisions->provision_data) : [];
-    
+
                         $import_bill_childs = DB::table('mbmcomm.cf_import_bill_child')
                                                     ->where('bill_master_id',$billReceive->subject_id)
                                                     ->get();
-    
+
                         $totalCnFBillWithoutExclude = $import_bill_childs->where('calculation', 1)->sum('amount');
-    
+
                         $onlyCnFChild = collect($import_bill_childs)
                         ->whereIn('imp_bill_type_id',$ids)
                         ->map(function ($child) use ($provision_charges) {
                             $child->name = isset($provision_charges[$child->imp_bill_type_id]) && isset($provision_charges[$child->imp_bill_type_id]->type_name) ? $provision_charges[$child->imp_bill_type_id]->type_name : '';
-                            if (is_null($child->coa_id) || $child->coa_id == '' || $child->coa_id == 0) { 
+                            if (is_null($child->coa_id) || $child->coa_id == '' || $child->coa_id == 0) {
                                 $child->coa_id = isset($provision_charges[$child->imp_bill_type_id]) && isset($provision_charges[$child->imp_bill_type_id]->coa_id) ? $provision_charges[$child->imp_bill_type_id]->coa_id : '';
                             }
-    
+
                             return $child;
                         });
-    
-    
+
+
                         // check cnf bill is in provision
                         $importProvisionChargesByKey = collect($import_provision_charges)->keyBy('ibct_id')->toArray();
                         $onlyCnfChildByKey = $onlyCnFChild->keyBy('imp_bill_type_id')->toArray();
-    
+
                         $miscellaneousCostName = "MISCELLANEOUS COST";
                         $miscellaneousChartOfAccount = "535";
                         $miscellaneousCreditAmount = round((float)$totalCnFBillWithoutExclude - (float)$onlyCnFChild->sum('amount'), 2);
@@ -1229,7 +1238,7 @@ class BillTrackingService
                             'name' => $miscellaneousCostName,
                         ];
                         // dump($importProvisionChargesByKey, $onlyCnfChildByKey);
-    
+
                         foreach ($onlyCnfChildByKey as $key => $cnfChild) {
                             if (isset($importProvisionChargesByKey[$key])) { // has any amount of provision present
                                 // check provision value is greated, less or equal
@@ -1238,12 +1247,12 @@ class BillTrackingService
                                     $amount = round((float)$importProvisionChargesByKey[$key]->amount - (float)$cnfChild->amount, 2);
                                     $creditAccountId = $importProvisionChargesByKey[$key]->coa_id;
                                     $chargeName = $importProvisionChargesByKey[$key]->name;
-    
+
                                     // credit journal
-    
+
                                     // debit journal provision lc charge
                                     $debitAccountId = $default_coa['pro_lc_cha_acc_id'];
-    
+
                                     $this->_processJournal([
                                         'debit_acc_id' => $debitAccountId,
                                         'credit_acc_id' => $creditAccountId,
@@ -1261,12 +1270,12 @@ class BillTrackingService
                                     $amount = round((float)$cnfChild->amount - (float)$importProvisionChargesByKey[$key]->amount, 2);
                                     $debitAccountId = $importProvisionChargesByKey[$key]->coa_id;
                                     $chargeName = $importProvisionChargesByKey[$key]->name;
-    
+
                                     // debit journal port charge
-    
+
                                     // credit journal provision lc charge
                                     $creditAccountId = $default_coa['pro_lc_cha_acc_id'];
-    
+
                                     $this->_processJournal([
                                         'debit_acc_id' => $debitAccountId,
                                         'credit_acc_id' => $creditAccountId,
@@ -1283,7 +1292,7 @@ class BillTrackingService
                                 }
                                 // Adjustment Journal End
                             }
-    
+
                             if (!isset($importProvisionChargesByKey[$key])) { // no provision as actual bill cost
                                 // debit journal of actual bill cost
                                 $amount = round((float)$cnfChild->amount, 2);
@@ -1294,12 +1303,12 @@ class BillTrackingService
                                     // dd($importProvisionChargesByKey[$provision_charges[$cnfChild->imp_bill_type_id]]);
                                     $debitAccountId = $provision_charges[$cnfChild->imp_bill_type_id]->coa_id;
                                 }
-    
+
                                 $chargeName = $provision_charges[$key]->type_name;
-    
+
                                 // provision lc charge credit
                                 $creditAccountId = $default_coa['pro_lc_cha_acc_id'];
-    
+
                                 $this->_processJournal([
                                     'debit_acc_id' => $debitAccountId,
                                     'credit_acc_id' => $creditAccountId,
@@ -1314,17 +1323,17 @@ class BillTrackingService
                                     ]
                                 ]);
                             }
-    
+
                             // credit journal of actual bill
                         }
-    
+
                         foreach ($importProvisionChargesByKey as $key => $provisionCharge) {
-                            if (!isset($onlyCnfChildByKey[$key])) { // as provision charges placed but not exists on actual charge and the provision is debit, 
+                            if (!isset($onlyCnfChildByKey[$key])) { // as provision charges placed but not exists on actual charge and the provision is debit,
                                 // resulting credit journal of provision charge
                                 $amount = round((float)$provisionCharge->amount, 2); // port charge
                                 $creditAccountId = $provisionCharge->coa_id;
                                 $chargeName = $provisionCharge->name;
-    
+
                                 // provision lc charge debit
                                 $debitAccountId = $default_coa['pro_lc_cha_acc_id'];
                                 $this->_processJournal([
@@ -1342,7 +1351,7 @@ class BillTrackingService
                                 ]);
                             }
                         }
-    
+
                         // Expance Journal
                         $this->_expanceJournal([
                             'exchange_rate' => $exchangeRate,
@@ -1353,16 +1362,16 @@ class BillTrackingService
                                 'bill_receive' => $billReceive,
                             ]
                         ]);
-    
+
                         $data['status'] = true;
                         $data['message'] = 'Journal Created!';
-    
+
                         // foreach ($import_provision_charges as $key => $value) {
                         //     # code...
                         // }
                     }
                 } else { //FOC
-    
+
                 }
             }
         } catch (Exception $exception) {
@@ -1392,7 +1401,7 @@ class BillTrackingService
             // dd($bill_amount);
             $employee_name = $billReceive->author->name;
             $employee_id = $billReceive->author->associate_id;
-            
+
 
             // $bill_rcv_credit_acc_id  = $default_coa['emp_adv_coa'];
 
@@ -1430,13 +1439,14 @@ class BillTrackingService
             if($comm_invoice) {
                 $json_details[] =  ['key' => 'Reference No.', 'value'=> $comm_invoice];
             }
-          
+
             $json_data = (object)[
                 'source_point' => strtoupper($billReceive->bill->bill_type).' BILL',
                 'show_json_data' => 1,
                 'details' => $json_details,
                 'subject_id' => $billReceive->id,
                 'subject_type' => 'Bill Payable',
+                'unit_id' => $billReceive->unit_id
             ];
 
             $item_data = [];
@@ -1549,7 +1559,7 @@ class BillTrackingService
         return ['status' => 'success', 'message' => 'C&F Settlement Successful!'];
     }
 
-    private function _billAmountSettlement(BillReceive $billReceive, array $cnfData) 
+    private function _billAmountSettlement(BillReceive $billReceive, array $cnfData)
     {
         $default_coa = accountDefaultSettings();
         $default_coa['pro_lc_cha_acc_id'];
@@ -1602,6 +1612,7 @@ class BillTrackingService
             'details' => $json_details,
             'subject_id' => $billReceive->id,
             'subject_type' => 'Bill Payable',
+            'unit_id' => $billReceive->unit_id
         ];
 
         $item_data = [];
@@ -1696,6 +1707,7 @@ class BillTrackingService
             'details' => $json_details,
             'subject_id' => $billReceive->id,
             'subject_type' => 'Bill Payable',
+            'unit_id' => $billReceive->unit_id
         ];
 
         $item_data = [];
@@ -1777,6 +1789,7 @@ class BillTrackingService
             'details' => $json_details,
             'subject_id' => $meta['bill_receive']->id,
             'subject_type' => 'Bill Payable',
+            'unit_id' => $meta['bill_receive']->unit_id
         ];
 
         $item_data = [];
@@ -1852,6 +1865,7 @@ class BillTrackingService
             'details' => $json_details,
             'subject_id' => $meta['bill_receive']->id,
             'subject_type' => 'Bill Payable',
+            'unit_id' => $meta['bill_receive']
         ];
 
         $item_data = [];
@@ -1961,7 +1975,7 @@ class BillTrackingService
                     $supplier_info = SubContractSupplier::findOrFail($billReceive->supplier_id);
                     $supplier_name = $supplier_info->sup_name;
                     $credit_account_id = $supplier_info->payable_account_id;
-                    $stype = 10;                    
+                    $stype = 10;
                 }
             }
 
@@ -1988,12 +2002,12 @@ class BillTrackingService
         DB::beginTransaction();
         try {
             $entries = Entry::with('items')->where('subject_id',$billReceive->id)->whereIn('subject_type', ['Bill Payable','Bill Provision'])->get();
-            if(!$entries->isEmpty()) 
+            if(!$entries->isEmpty())
             {
                 EntryItem::whereIn('entry_id',collect($entries)->pluck('id')->unique()->filter()->all())->delete();
                 SupplierLedgers::whereIn('entry_id',collect($entries)->pluck('id')->unique()->filter()->all())->delete();
                 $deleted = Entry::whereIn('id',collect($entries)->pluck('id')->unique()->filter()->all())->delete();
-                if($deleted) 
+                if($deleted)
                 {
                     $data['status'] = 'success';
                     $data['message'] = 'Removed';

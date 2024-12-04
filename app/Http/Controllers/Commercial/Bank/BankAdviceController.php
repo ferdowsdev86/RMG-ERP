@@ -877,6 +877,7 @@ class BankAdviceController extends Controller
                 'details' => $json_details,
                 'subject_id' => $mId,
                 'subject_type' => 'mbmcomm.cm_bank_advice_master',
+                'unit_id'=>$unit_id
             ];
 
             $debitSum = number_format(collect($item_data)->sum('debit'), 2, '.', '');
@@ -968,6 +969,7 @@ class BankAdviceController extends Controller
                         'details' => $json_details,
                         'subject_id' => $mId,
                         'subject_type' => 'mbmcomm.cm_bank_advice_master',
+                        'unit_id'=>$unit_id
                     ];
                     $debitSum = number_format(collect($item_data)->sum('debit'), 2, '.', '');
                     $creditSum = number_format(collect($item_data)->sum('credit'), 2, '.', '');

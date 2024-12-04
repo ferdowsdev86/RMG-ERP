@@ -553,6 +553,7 @@ class ShippingController extends Controller
             'details' => $json_details,
             'subject_id' => $data->id,
             'subject_type' => 'export_receivable',
+            'unit_id' => $unit_id
         ];
         array_push($item_data, [
             'cost_centre_id' => $costCenterId,

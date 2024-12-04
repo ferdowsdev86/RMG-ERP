@@ -46,9 +46,13 @@
                                 >
                                     {{apparel_invoice === false ? 'Show Apparel Invoice' : 'Show Non Apparel Invoice'}}
                                 </button>
+                                <template v-if="parseInt(item.mr_buyer_b_id) == 44 && gsl_status">
+                                    <a href="javascript:void(0)" class="btn btn-sm hidden-print mr-2" @click="gslEditMode = !gslEditMode" :class="gslEditMode ? 'btn-success' : 'btn-warning'">{{ gslEditMode ? 'Save' : 'Edit Invoice'}}</a>
+                                </template>
                                 <button v-if="parseInt(item.mr_buyer_b_id) === 44"
                                     type="button"
-                                    class="btn btn-sm btn-info hidden-print"
+                                    class="btn btn-sm hidden-print"
+                                    :class="gsl_status === true ? 'btn-info' : 'btn-success'"
                                     @click="gsl_status = !gsl_status"
                                     data-toggle="tooltip"
                                     data-placement="top"
@@ -83,7 +87,9 @@
                                     <i class="las la-print"></i>
                                 </button>
                                 <template v-if="parseInt(item.mr_buyer_b_id) == 44 && gsl_status">
-                                    <a href="javascript:void()" @click="excelDownloadReport()" ><i class="fa fa-file-excel-o"></i></a>
+                                    <a href="javascript:void(0)" class="btn btn-sm btn-success hidden-print mr-2" @click="excelDownloadReport()" ><i class="fa fa-file-excel-o"></i></a>
+
+                                    <a href="javascript:void(0)" class="btn btn-sm btn-danger hidden-print" @click="pdfDownloadReport()" ><i class="las la-file-pdf"></i></a>
                                 </template>
                                <a v-else :href="`/commercial/export/export-entry/download-invoice/${item.id}/excel?view_type=${view_type}`"
                                     target="_blank"
@@ -2496,123 +2502,149 @@
 
                         
                         <!-- Start :: JCP -->
-                        <div style="width:100%;" id="printArea" v-else-if="parseInt(item.mr_buyer_b_id) == 44 && gsl_status">
-                            
+                        <div style="width:100%;" id="printArea" ref="contentToConvert" v-else-if="parseInt(item.mr_buyer_b_id) == 44 && gsl_status">
+                            <!-- <button @click="generatePDF">Generate PDF</button> -->
                             <table class="table table-bordered table-sm custom-table" width="100%">
                                 <tbody>
                                     <tr>
-                                        <td colspan="7" style="text-transform:uppercase;text-align:center;position:relative;border-top:1px solid white;border-left:1px solid white;border-right:1px solid white;">
-                                            <h3 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;font-size:18px;">GREAT SYNERGY LIMITED</h3>
+                                        <td colspan="8" style="text-transform:uppercase;text-align:center;position:relative;border-top:1px solid white;border-left:1px solid white;border-right:1px solid white;">
+                                            <h3 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;font-size:14px;">GREAT SYNERGY LIMITED</h3>
                                             <span class="address" style="text-transform:uppercase;margin:0;color:black;">UNIT D, 8/F, MORRISON PLAZA, 9 MORRISON HILL ROAD, WANCHAI, HONG KONG</span>
-                                            <h4 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;margin: 5px 0;font-size: 15px; text-decoration: underline;">COMMERCIAL INVOICE</h4>
+                                            <h4 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;margin: 5px 0;font-size: 15px; text-decoration: underline; font-size: 20px;">COMMERCIAL INVOICE</h4>
                                         </td>
                                     </tr>
                                     <tr>
-                                        <th style="text-align: left;">INVOICE NO.</th>
-                                        <td style="text-align: left;" colspan="4"></td>
+                                        <th style="text-align: left;">INVOICE #</th>
+                                        <td style="text-align: left;" colspan="5">
+                                            <input v-if="gslEditMode" v-model="gsl_invoice_no" class="form-control">
+                                            <span v-else>{{ gsl_invoice_no }}</span>
+                                        </td>
                                         <!-- <th style="text-align: left;">&nbsp;</th> -->
                                         <th style="text-align: left;" colspan="2">ULTIMATE CONSIGNEE/ BUYER</th>
                                     </tr>
                                     <tr>
                                         <td>DATE</td>
-                                        <td colspan="4">{{ item.exp_date }}</td>
+                                        <td style="text-align: left;" colspan="5">{{ dateFormat(item.exp_date) }}</td>
                                         <!-- <td>&nbsp;</td> -->
                                         <td colspan="2">JC PENNEY PURCHASING LLC <br> 6501 LEGACY DRIVE.<br>PLANO, TX, U.S.A. 75024-3698</td>
                                     </tr>
-
                                     <tr>
-                                        <th style="text-align: left;" colspan="5">SELLER</th>
+                                        <td colspan="8">&nbsp;</td>
+                                    </tr>
+                                    <tr>
+                                        <th style="text-align: left;" colspan="6">SELLER</th>
                                         <!-- <td style="text-align: left;">&nbsp;</td> -->
                                         <th style="text-align: left;" colspan="2">SHIPPER</th>
                                     </tr>
 
                                     <tr>
-                                        <td colspan="5">GREAT SYNERGY LIMITED <br />UNIT D, 8/F, MORRISON PLAZA, 9 <br/> MORRISON HILL ROAD, WANCHAI, HONG KONG</td>
-                                        <!-- <td colspan="2">&nbsp;</td> -->
+                                        <td colspan="2">GREAT SYNERGY LIMITED UNIT D, 8/F, MORRISON PLAZA, 9 MORRISON HILL ROAD, WANCHAI, HONG KONG</td>
+                                        <td colspan="4">&nbsp;</td>
                                         <td colspan="2">
-                                            {{ item.hr_unit_name }} <br>{{ item.hr_unit_address }}<br>{{ item.hr_unit_telephone }}
+                                            {{ item.hr_unit_name }} {{ item.hr_unit_address }} {{ item.hr_unit_telephone }}
                                         </td>
                                     </tr>
 
                                     <tr>
-                                        <th style="text-align: left;" colspan="4">SHIPMENT FROM CHITTAGONG, BANGLADESH. <br />SHIP TO&nbsp;:&nbsp;FOREST PARK, USA <br />BY SEA</th>
-                                        <th style="text-align: left;">SHIPPER BANK</th>
-                                        <td colspan="2">THE HONG KONG SHANGHAI BANKING CORP. LTD<br />1, QUEEN'S ROAD, CENTRAL HONG KONG<br />ACCOUNT NO:&nbsp;652482704838<br />SWIFT CODE:&nbsp;HSBCCHKHHHKH</td>
+                                        <td colspan="8">&nbsp;</td>
                                     </tr>
 
                                     <tr>
-                                        <td colspan="4">&nbsp;</td>
+                                        <th style="text-align: left;" colspan="5">SHIPMENT FROM CHITTAGONG, BANGLADESH. SHIP TO&nbsp;:&nbsp;FOREST PARK, USA BY SEA</th>
+                                        <th style="text-align: left; width: 300px; vertical-align: text-top !important;">SHIPPER BANK</th>
+                                        <td colspan="2">THE HONG KONG SHANGHAI BANKING CORP. LTD 1, QUEEN'S ROAD, CENTRAL HONG KONG ACCOUNT NO:&nbsp;652482704838 SWIFT CODE:&nbsp;HSBCCHKHHHKH</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="8">&nbsp;</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="5">&nbsp;</td>
                                         <td colspan="3"><b>PAYMENT :</b> T.T PAYMENT</td>
                                     </tr>
-
                                     <tr>
-                                        <td colspan="4">&nbsp;</td>
-                                        <th colspan="3" style="text-align: left;">CONTRACT NO. : {{ item.elc_no }} DATED: {{ item.elc_date }}</th>
+                                        <td colspan="8">&nbsp;</td>
                                     </tr>
 
                                     <tr>
-                                        <td style="border: 1px solid black;" colspan="4">DESCRIPTION OF GOODS</td>
+                                        <td colspan="5">&nbsp;</td>
+                                        <th colspan="3" style="text-align: left;">CONTRACT No. : {{ item.elc_no }} DATED: {{ item.elc_date }}</th>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="border: 1px solid black;" colspan="5">DESCRIPTION OF GOODS</td>
+                                        <!-- <td>&nbsp;</td> -->
                                         <td style="border: 1px solid black;">QUANTITY</td>
                                         <td style="border: 1px solid black;">UNIT PRICE</td>
                                         <td style="border: 1px solid black;">TOTAL VALUE</td>
                                     </tr>
 
                                     <tr>
-                                        <td colspan="5">AS PER CONTRACT {{ item.buyer_contract }} <br /> 100% COTTON WOMENS WOVEN SHIRT</td>
+                                        <td colspan="6">AS PER CONTRACT {{ item.buyer_contract }} <br /> 100% COTTON WOMENS WOVEN SHIRT</td>
                                         <td style="border: 1px solid black;">PRICE/ PCS</td>
                                         <td style="border: 1px solid black;">EXW</td>
                                     <tr>
 
                                     <tr>
-                                        <td style="text-decoration: underline;">PO/ DI NO.</td>
-                                        <td style="text-decoration: underline;">ORDER #</td>
-                                        <td style="text-decoration: underline;">LOT NO.</td>
-                                        <td style="text-decoration: underline;">CTNS</td>
-                                        <td style="text-decoration: underline;">PCS</td>
+                                        <td style="text-decoration: underline; width: 180px;">PO/ DI NO.</td>
+                                        <td style="text-decoration: underline; width: 230px;">ORDER #</td>
+                                        <td style="text-decoration: underline; width: 200px;">LOT NO.</td>
+                                        <td style="text-decoration: underline; width: 100px;">CTNS</td>
+                                        <td style="width: 80px;">&nbsp;</td>
+                                        <td style="text-decoration: underline; width: 300px;">PCS</td>
                                         <td colspan="2">&nbsp;</td>
                                     </tr>
 
                                     <tr v-for="(po, i) in item.po_info" :key="i">
-                                        <td style="text-align: left;">{{ po.delivery_id }}</td>
-                                        <td style="text-align: left;">{{ parseInt(po.po_no).toString() }}</td>
-                                        <td style="text-align: left;">{{ po.lot_no }}</td>
-                                        <td style="text-align: left;">{{ po.carton_qty ? parseInt(po.carton_qty) : 0 }}</td>
-                                        <td style="text-align: left;">{{ parseInt(po.inv_qty) }} PCS</td>
-                                        <td style="text-align: left;">US $ {{ parseFloat(po.gs_unit_price) }} / PC</td>
-                                        <td style="text-align: left;">US$ {{ parseFloat(po.gs_value) }}</td>
+                                        <td style="text-align: left; width: 180px;">{{ po.delivery_id }}</td>
+                                        <td style="text-align: left; width: 230px;">{{ parseInt(po.po_no).toString() }}</td>
+                                        <td style="text-align: left; width: 200px;">{{ po.lot_no }}</td>
+                                        <td style="text-align: left; width: 100px;">{{ po.carton_qty ? parseInt(po.carton_qty) : 0 }}</td>
+                                        <td style="width: 80px;">&nbsp;</td>
+                                        <td style="text-align: left; width: 100px;">{{ parseInt(po.inv_qty) }} PCS</td>
+                                        <td style="text-align: left; width: 200px;">US {{ currencyFormat(parseFloat(po.gs_unit_price)) }} / PC</td>
+                                        <td style="text-align: left; width: 300px;">US {{ currencyFormat(parseFloat(po.gs_value)) }}</td>
                                     </tr>
 
                                     <tr>
                                         <td colspan="3">&nbsp;</td>
-                                        <th style="text-align: left; border-top: 1px solid black;">{{ item.po_info.reduce((total, item) => total + parseFloat(item.carton_qty ? parseInt(item.carton_qty) : 0 || 0), 0) }}</th>
-                                        <th style="text-align: left; border-top: 1px solid black;">{{ item.po_info.reduce((total, item) => total + parseFloat(item.inv_qty || 0), 0) }} PCS</th>
-                                        <td style="text-align: left;">&nbsp;</td>
-                                        <th style="text-align: left; border-top: 1px solid black;">US$ {{ item.po_info.reduce((total, item) => total + parseFloat(item.gs_value || 0), 0) }}</th>
+                                        <th style="text-align: left; border-top: 1px solid black; width: 100px;">{{ item.po_info.reduce((total, item) => total + parseFloat(item.carton_qty ? parseInt(item.carton_qty) : 0 || 0), 0) }}</th>
+                                        <td style="width: 20px;">&nbsp;</td>
+                                        <th style="text-align: left; border-top: 1px solid black; width: 200px;">{{ item.po_info.reduce((total, item) => total + parseFloat(item.inv_qty || 0), 0) }} PCS</th>
+                                        <td>&nbsp;</td>
+                                        <th style="text-align: left; border-top: 1px solid black; width: 300px;">US {{ currencyFormat(item.po_info.reduce((total, item) => total + parseFloat(item.gs_value || 0), 0)) }}</th>
                                     </tr>
 
                                     <tr>
-                                        <td colspan="7">H.S CODE# {{ item.hs_code }}</td>
+                                        <td colspan="8">H.S CODE# {{ item.hs_code }}</td>
                                     </tr>
                                     <tr>
-                                        <td colspan="5">&nbsp;</td>
+                                        <td colspan="6">&nbsp;</td>
                                         <td>NET WT:</td>
                                         <td>{{ parseFloat(item.total_net_weight).toFixed(2) }} KGS</td>
                                     </tr>
 
                                     <tr>
                                         <!-- <th colspan="2">DELIVERY TO PARTY</th> -->
-                                        <td colspan="5">&nbsp;</td>
+                                        <td colspan="6">&nbsp;</td>
                                         <td>GROSS WT:</td>
                                         <td>{{ parseFloat(item.total_gross_weight).toFixed(2) }} KGS</td>
                                     </tr>
 
                                     <tr>
                                         <td colspan="2"><b>DELIVERY TO PARTY</b><br />JC PENNEY PURCHASING LLC <br> WAREHOUSE NO. 9468-0<br />120 PENNEY ROAD<br />FOREST PARK, GA 30297, USA</td>
-                                        <td colspan="5"></td>
+                                        <td colspan="6">&nbsp;</td>
                                     </tr>
 
                                     <tr>
-                                        <td colspan="7">THIS IS TO STATE THAT THE COUNTRY OF ORIGIN OF THIS MERCHENDISE IS BANGLADESH <br/>DEDUCT 0 PERCENT FOR TICKET</td>
+                                        <td colspan="8">&nbsp;</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td colspan="8">THIS IS TO STATE THAT THE COUNTRY OF ORIGIN OF THIS MERCHENDISE IS BANGLADESH <br/>DEDUCT 0 PERCENT FOR TICKET</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td colspan="8">&nbsp;</td>
                                     </tr>
 
                                     <tr>
@@ -2620,13 +2652,13 @@
                                     </tr>
 
                                     <tr>
-                                        <td colspan="7"></td>
+                                        <td colspan="8">&nbsp;</td>
                                     </tr>
 
                                     <tr>
-                                        <td colspan="4">EXP NO.&nbsp;:&nbsp;{{ item.exp_no.toString() }}</td>
+                                        <td colspan="5">EXP NO.&nbsp;:&nbsp;{{ item.exp_no.toString() }}</td>
                                         <!-- <th colspan="2"></th> -->
-                                        <td colspan="3">DATED&nbsp;:&nbsp;{{ item.exp_date }}</td>
+                                        <td colspan="3">DATED&nbsp;:&nbsp;{{ dateFormat(item.exp_date) }}</td>
                                         <!-- <td></td>
                                         <td>&nbsp;</td> -->
                                     </tr>
@@ -3891,7 +3923,9 @@ export default {
             viewWeightReportModal:false,
             weightReportData:{},
             customText:false,
-            gsl_status: false
+            gsl_status: false,
+            gslEditMode: false,
+            gsl_invoice_no: null,
         }
     },
     created(){
@@ -3927,12 +3961,64 @@ export default {
             });
             print.render(document.getElementById("printArea"));
         },
-        excelDownloadReport(){
-            var url =
-                    "data:application/vnd.ms-excel," +
-                    encodeURIComponent($("#printArea").html()).replace(/(\d{12,})/g, "&nbsp;$1");
-                location.href = url;
-                return false;
+        excelDownloadReport() {
+            // Get the content of the target element
+            const content = $("#printArea").html();
+
+            // Create the Excel-compatible data URL
+            const url = "data:application/vnd.ms-excel," + encodeURIComponent(content).replace(/(\d{12,})/g, "&nbsp;$1");
+
+            // Create a temporary anchor element
+            const link = document.createElement("a");
+            link.href = url;
+
+            // Set the desired file name
+            let filename = this.gsl_invoice_no??'';
+            link.download = `${filename}-gsl-commercial-invoice.xls`;
+
+            // Trigger the download
+            document.body.appendChild(link);
+            link.click();
+
+            // Clean up the DOM
+            document.body.removeChild(link);
+
+            return false;
+        },
+        pdfDownloadReport() {
+            // Get the content of the target area
+            const content = document.getElementById("printArea").innerHTML;
+
+            // Create a hidden iframe
+            const iframe = document.createElement("iframe");
+            iframe.style.position = "absolute";
+            iframe.style.top = "-9999px";
+            document.body.appendChild(iframe);
+
+            // Write the content to the iframe's document
+            const doc = iframe.contentWindow || iframe.contentDocument;
+            const docContent = doc.document || doc;
+            docContent.open();
+            docContent.write(`<html>
+                <head>
+                <title>Export to PDF</title>
+                <style>
+                    /* Customize your styles here */
+                    body { font-family: Arial, sans-serif; padding: 20px; }
+                    table { border-collapse: collapse; width: 100%; }
+                    th, td { padding: 8px; text-align: left; }
+                </style>
+                </head>
+                <body>${content}</body>
+            </html>`);
+            docContent.close();
+
+            // Wait for the iframe content to load and trigger print
+            iframe.onload = () => {
+                doc.focus();
+                doc.print(); // Opens print dialog for user to save as PDF
+                document.body.removeChild(iframe); // Clean up the iframe
+            };
         },
         number_format(num=0){
             num = parseFloat(num).toFixed(2);

@@ -293,17 +293,27 @@ class VatTaxPaymentController extends Controller
                 if($request->payment_type == 2)
                 {
 
+                    // $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
+                    //             ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
+                    //             ->where('cb.bank_account_id',$request->bank_account_id)
+                    //             ->where(function($q){
+                    //                 $q->whereNull('cbp.entry_id')
+                    //                 ->where('cbp.is_damaged','<>',1);
+                    //             })
+                    //             ->where('cb.status',1)
+                    //             ->select('cbp.id')
+                    //             ->orderBy('cbp.id','asc')
+                    //             ->first();
+
                     $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
-                                ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
-                                ->where('cb.bank_account_id',$request->bank_account_id)
-                                ->where(function($q){
-                                    $q->whereNull('cbp.entry_id')
-                                    ->where('cbp.is_damaged','<>',1);
-                                })
-                                ->where('cb.status',1)
-                                ->select('cbp.id')
-                                ->orderBy('cbp.id','asc')
-                                ->first();
+                    ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
+                    ->leftJoin('pms.cheque_registers as cr','cbp.id','cr.cheque_book_page_id')
+                    ->where('cb.bank_account_id',$request->bank_account_id)
+                    ->where('cbp.is_damaged','<>',1)
+                    ->whereNull('cr.id')
+                    ->select('cbp.*')
+                    ->orderBy('cbp.id','asc')
+                    ->first();
                     if($cheque_book_page)
                     {
                         $cheque_register = ChequeRegister::create([

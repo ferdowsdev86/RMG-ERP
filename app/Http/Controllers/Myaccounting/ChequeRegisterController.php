@@ -242,13 +242,22 @@ class ChequeRegisterController extends Controller
             $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
             $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
             $cash_accounts= ChartOfAccount::whereIn('account_group_id',[221,222])->pluck('id','unit_id')->toArray();
+            // $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
+            // ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
+            // ->leftJoin('pms.cheque_registers as cr','cbp.id','cr.cheque_book_page_id')
+            // ->where('cb.bank_account_id',$request->bank_account_id)
+            // ->where('cbp.is_damaged','<>',1)
+            // ->whereNull('cr.id')
+            // ->select('cbp.*')
+            // ->orderBy('cbp.id','asc')
+            // ->first();
+
             $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
             ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
+            ->leftJoin('pms.cheque_registers as cr','cbp.id','cr.cheque_book_page_id')
             ->where('cb.bank_account_id',$request->bank_account_id)
-            ->where(function($q){
-                $q->whereNull('cbp.entry_id')
-                ->where('cbp.is_damaged','<>',1);
-            })
+            ->where('cbp.is_damaged','<>',1)
+            ->whereNull('cr.id')
             ->select('cbp.*')
             ->orderBy('cbp.id','asc')
             ->first();
@@ -418,16 +427,26 @@ class ChequeRegisterController extends Controller
             if($result)
             {
                 $chequeRegister = ChequeRegister::find($request->id);
+                // $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
+                // ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
+                // ->where('cb.bank_account_id',$chequeRegister->bank_account_id)
+                // ->where(function($q){
+                //     $q->whereNull('cbp.entry_id')
+                //     ->where('cbp.is_damaged','<>',1);
+                // })
+                // ->select('cbp.*')
+                // ->orderBy('cbp.id','asc')
+                // ->first();
+
                 $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
-                ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
-                ->where('cb.bank_account_id',$chequeRegister->bank_account_id)
-                ->where(function($q){
-                    $q->whereNull('cbp.entry_id')
-                    ->where('cbp.is_damaged','<>',1);
-                })
-                ->select('cbp.*')
-                ->orderBy('cbp.id','asc')
-                ->first();
+                            ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
+                            ->leftJoin('pms.cheque_registers as cr','cbp.id','cr.cheque_book_page_id')
+                            ->where('cb.bank_account_id',$chequeRegister->bank_account_id)
+                            ->where('cbp.is_damaged','<>',1)
+                            ->whereNull('cr.id')
+                            ->select('cbp.*')
+                            ->orderBy('cbp.id','asc')
+                            ->first();
 
                 if($cheque_book_page)
                 {

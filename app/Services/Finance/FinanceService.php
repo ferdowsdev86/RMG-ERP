@@ -56,9 +56,9 @@ class FinanceService
                     'meta' => $meta,
                 ]);
 
-                if($scheduler == ''){
-                    reviewStatus($entry, true);
-                }
+                // if($scheduler == ''){
+                //     reviewStatus($entry, true);
+                // }
 
                 $unit_id = NULL;
                 foreach($items as $key => $item){
@@ -145,10 +145,10 @@ class FinanceService
         ];
     }
 
-    public function current_exchange_rate($currency_type,$data = null)
+    public function current_exchange_rate($currency_type,$date = null)
     {
         $systemCurrency = systemCurrency();
-        $systemExchangeRates = getDailyExchangeRates($systemCurrency->id, $data ?? date('Y-m-d'), $data ? '23:59:59' : date('H:i:s'));
+        $systemExchangeRates = getDailyExchangeRates($systemCurrency->id, $date ?? date('Y-m-d'), $date ? '23:59:59' : date('H:i:s'));
         $exchangeRateId = isset($systemExchangeRates['rate']->id) ? $systemExchangeRates['rate']->id : false;
         // if($currency_type == 'USD')
         // {

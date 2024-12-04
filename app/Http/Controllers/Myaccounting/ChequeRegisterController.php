@@ -260,7 +260,7 @@ class ChequeRegisterController extends Controller
                     'supplier_ledger_id' => null,
                     'cheque_date' => $request->cheque_date,
                     'source' => 'bank-payment',
-                    'type' => $request->type == 'cash-supplier pay/others' ? 'cash' : $request->type,
+                    'type' => $request->type,
                     'debit_credit' => 'C',
                     'amount' => $request->amount,
                     'vat' => $request->vat,
@@ -268,10 +268,11 @@ class ChequeRegisterController extends Controller
                     'narration' => $request->remarks,
                     'cheque_book_page_id' => $cheque_book_page->id,
                     'beneficiary' => $request->beneficiary ?? NULL,
+                    'is_journal' => $request->is_journal
                     // 'subject_id' => $request->beneficiary ? $request->beneficiary : NULL
                 ]);
 
-                if ($request->type != 'cash-supplier pay/others') {
+                if ($request->is_journal == 1) {
                     $json_details = [];
                     $json_details[] =  ['key'=> 'CHEQUE TYPE','value'=> 'CASH'];
                     $json_details[] =  ['key'=> 'DATE','value'=> $request->cheque_date];
@@ -285,7 +286,7 @@ class ChequeRegisterController extends Controller
                     ];
 
                     $item_data = [];
-                    $default_coa = accountDefaultSettings();
+                    // $default_coa = accountDefaultSettings();
                     array_push($item_data, [
                         'cost_centre_id' => $cost_center ? $cost_center->id : null,
                         'chart_of_account_id' => $cash_accounts[$bank_account->unit_id],

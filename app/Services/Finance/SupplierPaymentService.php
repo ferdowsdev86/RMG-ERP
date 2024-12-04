@@ -57,16 +57,16 @@ class SupplierPaymentService
         }elseif ($request->bill_type == 'Sub Contract') {
             $bill_type = 'sub-contract';
         }
-        
+
         $data = [];
         if($bill_type == 'po-advance' || $bill_type == 'po'){
-            
+
             $payment_list = SupplierPayment::with(['relSupplier','relPurchaseOrder.unit','bill'])
             ->where([['payment_status','<>',2],['supplier_id',$request->supplier_id]])
             ->where('bill_type', $bill_type);
 
             if(count($request->invoice_no) > 0){
-                $payment_list = $payment_list->whereHas('bill', function ($q) use ($request) {                        
+                $payment_list = $payment_list->whereHas('bill', function ($q) use ($request) {
                     $q->whereIn('bill_no', $request['invoice_no']);
                 });
             }
@@ -79,9 +79,9 @@ class SupplierPaymentService
 
             $payment_list = BillReceive::with([
                     'subContractInv',
-                    'subContractInv.sc_order', 
-                    'subContractInv.sc_order.order', 
-                    'subContractInv.sc_order.sub_contract', 
+                    'subContractInv.sc_order',
+                    'subContractInv.sc_order.order',
+                    'subContractInv.sc_order.sub_contract',
                 ])
                 ->where('bill_receive_type', 94)
                 ->where('status', 16)
@@ -90,7 +90,7 @@ class SupplierPaymentService
             if(count($request->invoice_no) > 0){
                 $payment_list = $payment_list->whereIn('invoice_no', $request->invoice_no);
             }
-            
+
             $payment_list = $payment_list->get();
 
             if(!$payment_list->isEmpty()){
@@ -99,7 +99,7 @@ class SupplierPaymentService
                     if(count($item->subContractInv) > 0){
                         foreach($item->subContractInv as $orderCode){
                             $order_codes .= $orderCode->sc_order->order->order_code.', ';
-                        }    
+                        }
                     }
 
                     $bill = (Object)[];
@@ -224,7 +224,7 @@ class SupplierPaymentService
 
                 // $bill_type= collect($request->bills)->pluck('bill_type')->unique()->filter()->values()[0]['bill_type'];
                 $bill_type = $request->bill_type;
-                $accountDefaultSettings = accountDefaultSettings();                
+                $accountDefaultSettings = accountDefaultSettings();
                 $cost_center_id = collect($request->bills)->first()['cost_center_id'];
                 if($request->payment_type == 'Cash'){
                     $credit_account = $cash_ledger; //$accountDefaultSettings['cash_in_hand_account'];
@@ -236,7 +236,7 @@ class SupplierPaymentService
                     $bankAccount = BankAccount::find($request->bank_account_id);
                     $bank_account = $bankAccount->chart_of_account_id ? $bankAccount->chart_of_account_id : $accountDefaultSettings['bank_account'];
                 }
-                
+
                 if($bill_type == 'PO Advance' || $bill_type == 'PO Bill'){
                     $bill_no = implode(', ',collect($request->bills)->pluck('bill_no')->unique()->filter()->all());
                     $po_no = implode(', ',collect($request->bills)->pluck('po_no')->unique()->filter()->all());
@@ -292,7 +292,7 @@ class SupplierPaymentService
                         'source' => null
                     ];
                 }
-                
+
                 $adjusted_amount = 0;
                 if($bill_type == 'Sub Contract'){
 
@@ -372,7 +372,7 @@ class SupplierPaymentService
                         'source' => null
                     ];
                 }
-                
+
                 $json_data->details[] = ['key'=> 'PAID AMOUNT','value'=> ($request->sub_total_amount + $request->vat_amount + $request->tax_amount)];
                 $json_data->details[] = ['key'=> 'DATE','value'=> date('d-M-Y',strtotime($request->date_time))];
                 //dd(collect($items)->sum('debit') .' - '. collect($items)->sum('credit'));
@@ -448,15 +448,24 @@ class SupplierPaymentService
 
                         if(in_array($request->payment_type,['Cheque','Cash & Cheque']))
                         {
+                            // $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
+                            // ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
+                            // ->where('cb.bank_account_id',$request->bank_account_id)
+                            // ->where(function($q){
+                            //     $q->whereNull('cbp.entry_id')
+                            //     ->where('cbp.is_damaged','<>',1);
+                            // })
+                            // ->where('cb.status',1)
+                            // ->select('cbp.id')
+                            // ->orderBy('cbp.id','asc')
+                            // ->first();
                             $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
                             ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
+                            ->leftJoin('pms.cheque_registers as cr','cbp.id','cr.cheque_book_page_id')
                             ->where('cb.bank_account_id',$request->bank_account_id)
-                            ->where(function($q){
-                                $q->whereNull('cbp.entry_id')
-                                ->where('cbp.is_damaged','<>',1);
-                            })
-                            ->where('cb.status',1)
-                            ->select('cbp.id')
+                            ->where('cbp.is_damaged','<>',1)
+                            ->whereNull('cr.id')
+                            ->select('cbp.*')
                             ->orderBy('cbp.id','asc')
                             ->first();
                             if($cheque_book_page)
@@ -531,7 +540,7 @@ class SupplierPaymentService
                                 $supplier_bill->paid_amount = $paid_amount;
                                 $supplier_bill->payment_status = ($paid_amount+$bill_advance_amount) >= ($bill['sub_total_amount'] - ($supplier_bill->tax_paid ?? 0)) ? 2 : 1;
                                 $supplier_bill->update();
-                                
+
                                 // dd($supplier_bill);
                                 if(!empty($bill['bill_id']))
                                 {
@@ -571,7 +580,7 @@ class SupplierPaymentService
                                     ];
                                 }
                             }
-                            
+
                             if($bill_type == 'Sub Contract'){
                                 $qry = BillReceive::find($bill['id']);
                                 $qry->status = 16;
@@ -588,7 +597,7 @@ class SupplierPaymentService
                                     'payment_journal_id' => $journal['entry']->id
                                 ]);
                             }
-                            
+
                             if($bill_type == 'PO Bill' || $bill_type == 'PO Advance'){
                                 $supplier_ledger = SupplierLedgers::updateOrCreate([
                                     'supplier_id' => $request->supplier_id,
@@ -618,9 +627,9 @@ class SupplierPaymentService
                                     DB::rollback();
                                     $data['message'] = 'Failed to create supplier ledger';
                                     return $data;
-                                }    
+                                }
                             }
-                            
+
                         }
 
                         if($bill_type == 'Sub Contract'){
@@ -655,15 +664,15 @@ class SupplierPaymentService
                                 $qry->full_payment = 1;
                                 $qry->update();
                             }
-                            
+
                             if(!$supplier_ledger)
                             {
                                 DB::rollback();
                                 $data['message'] = 'Failed to create supplier ledger';
                                 return $data;
-                            }    
+                            }
                         }
-                        
+
 
                         if($bill_type == 'PO Bill')
                         {

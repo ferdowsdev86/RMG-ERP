@@ -9,6 +9,12 @@ class MrBuyer extends Model
 {
     protected $table = "mr_buyer";
 
+    const JCP = 44;
+    const LEVIS = 68;
+    const QLC = 167;
+
+    public static $orderShareGroup = [MrBuyer::LEVIS, MrBuyer::QLC];
+
     public function supplierLedgers()
     {
         return $this->hasMany(SupplierLedgers::class, 'supplier_id', 'b_id')->where('supplier_type', 9);

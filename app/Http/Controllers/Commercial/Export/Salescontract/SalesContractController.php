@@ -1283,75 +1283,175 @@ class SalesContractController extends Controller
 
     public function dataTable(Request $request)
     {
-        $query = SalesContract::with(['last_locked_amend','sc_files'])
-        ->leftJoin('cm_file as f','cm_sales_contract.file_no_id','f.id')
-        ->leftJoin('bank as lb','cm_sales_contract.lc_open_bank_id','lb.id')
-        ->leftJoin('bank as bb','cm_sales_contract.btb_bank_id','bb.id')
-        ->leftJoin('mr_buyer as b','cm_sales_contract.mr_buyer_b_id','b.b_id')
-        ->leftJoin('hr_unit as u','f.hr_unit','u.hr_unit_id')
-        ->leftJoin('mbmcomm.export_master as e','cm_sales_contract.id','e.cm_sales_contract_id')
-        ->selectRaw("
-        cm_sales_contract.id,
-        cm_sales_contract.file_no_id,
-        cm_sales_contract.mr_buyer_b_id,
-        cm_sales_contract.hr_unit_id,
-        cm_sales_contract.lc_contract_type,
-        cm_sales_contract.lc_contract_no,
-        cm_sales_contract.currency_id,
-        cm_sales_contract.buyer_status,
-        DATE_FORMAT(cm_sales_contract.contract_issue_date,'%d-%b-%Y') as contract_issue_date,
-        cm_sales_contract.btb_bank_id,
-        cm_sales_contract.lc_open_bank_id,
-        cm_sales_contract.buyer_bank_branch_id,
-        cm_sales_contract.lc_bank_branch_id,
-        cm_sales_contract.close_date,
-        cm_sales_contract.lsd,
-        cm_sales_contract.lsa_status,
-        f.file_no,
-        b.b_name,
-        lb.bank_name as lien_bank,
-        bb.bank_name as buyer_name,
-        u.hr_unit_short_name as unit_name,
-        DATEDIFF(cm_sales_contract.lsd,CURRENT_DATE) as lsd_count,
-        IFNULL(SUM(e.total_invoice_qty),0) as total_invoice_qty,IFNULL(SUM(e.total_invoice_value),0) as total_invoice_value
-        ")
-        ->whereHas('last_locked_amend')
-        ->whereIn('cm_sales_contract.buyer_status', [1, 2])
-        ->when($request->filled('file_id'), function ($q) use ($request) {
-            $q->whereIn('f.id', $request->file_id);
-        })
-        ->when($request->filled('buyer_id'), function ($q) use ($request) {
-            $q->whereIn('cm_sales_contract.mr_buyer_b_id', $request->buyer_id);
-        })
-        ->when($request->filled('unit_id'), function ($q) use ($request) {
-            $q->whereIn('u.hr_unit_id', $request->unit_id);
-        })
-        ->when($request->filled('issue_date_from') && $request->filled('issue_date_to'), function ($q) use ($request) {
-            $q->whereBetween('cm_sales_contract.contract_issue_date', [$request->issue_date_from, $request->issue_date_to]);
-        })
-        ->when($request->filled('expiry_date_from') && $request->filled('expiry_date_to'), function ($q) use ($request) {
-            $q->whereBetween('cm_sales_contract.close_date', [$request->expiry_date_from, $request->expiry_date_to]);
-        })
-        ->when($request->filled('last_shipment_date_from') && $request->filled('last_shipment_date_to'), function ($q) use ($request) {
-            $q->whereBetween('cm_sales_contract.lsd', [$request->last_shipment_date_from, $request->last_shipment_date_to]);
-        })
-        ->when($request->filled('search'), function ($q) use ($request) {
-            $q->where(function ($o) use ($request) {
-                $o->where('f.file_no', 'like', "%{$request->search}%")
-                ->orWhere('b.b_name', 'like', "%{$request->search}%")
-                ->orWhere('lb.bank_name', 'like', "%{$request->search}%")
-                ->orWhere('bb.bank_name', 'like', "%{$request->search}%")
-                ->orWhere('u.hr_unit_short_name', 'like', "%{$request->search}%")
-                ->orWhere('cm_sales_contract.lc_contract_no', 'like', "%{$request->search}%");
-            });
-        })
-       ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
-            $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
-        })
-        ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
-            $q->orderByDesc('cm_sales_contract.id');
-        })
-        ->groupBy('cm_sales_contract.id');
+    //     $query = SalesContract::with(['last_locked_amend','sc_files'])
+    //     ->leftJoin('cm_file as f','cm_sales_contract.file_no_id','f.id')
+    //     ->leftJoin('bank as lb','cm_sales_contract.lc_open_bank_id','lb.id')
+    //     ->leftJoin('bank as bb','cm_sales_contract.btb_bank_id','bb.id')
+    //     ->leftJoin('mr_buyer as b','cm_sales_contract.mr_buyer_b_id','b.b_id')
+    //     ->leftJoin('hr_unit as u','f.hr_unit','u.hr_unit_id')
+    //     ->leftJoin('mbmcomm.export_master as e','cm_sales_contract.id','e.cm_sales_contract_id')
+    //     ->selectRaw("
+    //     cm_sales_contract.id,
+    //     cm_sales_contract.file_no_id,
+    //     cm_sales_contract.mr_buyer_b_id,
+    //     cm_sales_contract.hr_unit_id,
+    //     cm_sales_contract.lc_contract_type,
+    //     cm_sales_contract.lc_contract_no,
+    //     cm_sales_contract.currency_id,
+    //     cm_sales_contract.buyer_status,
+    //     DATE_FORMAT(cm_sales_contract.contract_issue_date,'%d-%b-%Y') as contract_issue_date,
+    //     cm_sales_contract.btb_bank_id,
+    //     cm_sales_contract.lc_open_bank_id,
+    //     cm_sales_contract.buyer_bank_branch_id,
+    //     cm_sales_contract.lc_bank_branch_id,
+    //     cm_sales_contract.close_date,
+    //     cm_sales_contract.lsd,
+    //     cm_sales_contract.lsa_status,
+    //     f.file_no,
+    //     b.b_name,
+    //     lb.bank_name as lien_bank,
+    //     bb.bank_name as buyer_name,
+    //     u.hr_unit_short_name as unit_name,
+    //     DATEDIFF(cm_sales_contract.lsd,CURRENT_DATE) as lsd_count,
+    //     IFNULL(SUM(e.total_invoice_qty),0) as total_invoice_qty,IFNULL(SUM(e.total_invoice_value),0) as total_invoice_value
+    //     CASE 
+    //         WHEN DATE_ADD(lsd, INTERVAL 2 MONTH) < CURDATE() THEN 'Initial File Closed'
+    //         ELSE 'Open'
+    //     END AS file_closing_status
+    //     ")
+    //     ->whereHas('last_locked_amend')
+    //     ->whereIn('cm_sales_contract.buyer_status', [1, 2])
+    //     // ->when($status, function ($query, $status) {
+    //     //     // Add filter based on the requested file_closing_status
+    //     //     $query->having('file_closing_status', '=', $status);
+    //     // })
+    //     ->when($request->filled('file_id'), function ($q) use ($request) {
+    //         $q->whereIn('f.id', $request->file_id);
+    //     })
+    //     ->when($request->filled('buyer_id'), function ($q) use ($request) {
+    //         $q->whereIn('cm_sales_contract.mr_buyer_b_id', $request->buyer_id);
+    //     })
+    //     ->when($request->filled('unit_id'), function ($q) use ($request) {
+    //         $q->whereIn('u.hr_unit_id', $request->unit_id);
+    //     })
+    //     ->when($request->filled('issue_date_from') && $request->filled('issue_date_to'), function ($q) use ($request) {
+    //         $q->whereBetween('cm_sales_contract.contract_issue_date', [$request->issue_date_from, $request->issue_date_to]);
+    //     })
+    //     ->when($request->filled('expiry_date_from') && $request->filled('expiry_date_to'), function ($q) use ($request) {
+    //         $q->whereBetween('cm_sales_contract.close_date', [$request->expiry_date_from, $request->expiry_date_to]);
+    //     })
+    //     ->when($request->filled('last_shipment_date_from') && $request->filled('last_shipment_date_to'), function ($q) use ($request) {
+    //         $q->whereBetween('cm_sales_contract.lsd', [$request->last_shipment_date_from, $request->last_shipment_date_to]);
+    //     })
+    //     ->when($request->filled('search'), function ($q) use ($request) {
+    //         $q->where(function ($o) use ($request) {
+    //             if ($request->search == 'closed' || $request->search == 'initial closed' || $request->search == 'initial file closed') {
+    //                 $o->having('file_closing_status', '=', 'Initial File Closed');
+    //             } else if ($request->search == 'open' || $request->search == 'Open') {
+    //                 $o->having('file_closing_status', '=', 'Open');
+    //             } else {
+    //                 $o->where('f.file_no', 'like', "%{$request->search}%")
+    //                 ->orWhere('b.b_name', 'like', "%{$request->search}%")
+    //                 ->orWhere('lb.bank_name', 'like', "%{$request->search}%")
+    //                 ->orWhere('bb.bank_name', 'like', "%{$request->search}%")
+    //                 ->orWhere('u.hr_unit_short_name', 'like', "%{$request->search}%")
+    //                 ->orWhere('cm_sales_contract.lc_contract_no', 'like', "%{$request->search}%");
+    //             }
+                
+    //         });
+    //     })
+    //    ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
+    //         $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
+    //     })
+    //     ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
+    //         $q->orderByDesc('cm_sales_contract.id');
+    //     })
+    //     ->groupBy('cm_sales_contract.id');
+
+    $query = SalesContract::with(['last_locked_amend', 'sc_files'])
+                            ->leftJoin('cm_file as f', 'cm_sales_contract.file_no_id', '=', 'f.id')
+                            ->leftJoin('bank as lb', 'cm_sales_contract.lc_open_bank_id', '=', 'lb.id')
+                            ->leftJoin('bank as bb', 'cm_sales_contract.btb_bank_id', '=', 'bb.id')
+                            ->leftJoin('mr_buyer as b', 'cm_sales_contract.mr_buyer_b_id', '=', 'b.b_id')
+                            ->leftJoin('hr_unit as u', 'f.hr_unit', '=', 'u.hr_unit_id')
+                            ->leftJoin('mbmcomm.export_master as e', 'cm_sales_contract.id', '=', 'e.cm_sales_contract_id')
+                            ->selectRaw("
+                                cm_sales_contract.id,
+                                cm_sales_contract.file_no_id,
+                                cm_sales_contract.mr_buyer_b_id,
+                                cm_sales_contract.hr_unit_id,
+                                cm_sales_contract.lc_contract_type,
+                                cm_sales_contract.lc_contract_no,
+                                cm_sales_contract.currency_id,
+                                cm_sales_contract.buyer_status,
+                                DATE_FORMAT(cm_sales_contract.contract_issue_date, '%d-%b-%Y') as contract_issue_date,
+                                cm_sales_contract.btb_bank_id,
+                                cm_sales_contract.lc_open_bank_id,
+                                cm_sales_contract.buyer_bank_branch_id,
+                                cm_sales_contract.lc_bank_branch_id,
+                                cm_sales_contract.close_date,
+                                cm_sales_contract.lsd,
+                                cm_sales_contract.lsa_status,
+                                f.file_no,
+                                b.b_name,
+                                lb.bank_name as lien_bank,
+                                bb.bank_name as buyer_name,
+                                u.hr_unit_short_name as unit_name,
+                                DATEDIFF(cm_sales_contract.lsd, CURRENT_DATE) as lsd_count,
+                                IFNULL(SUM(e.total_invoice_qty), 0) as total_invoice_qty,
+                                IFNULL(SUM(e.total_invoice_value), 0) as total_invoice_value,
+                                CASE 
+                                    WHEN DATE_ADD(cm_sales_contract.lsd, INTERVAL 2 MONTH) < CURDATE() THEN 'Initial File Closed'
+                                    ELSE 'Open'
+                                END AS file_closing_status
+                            ")
+                            ->whereHas('last_locked_amend')
+                            ->whereIn('cm_sales_contract.buyer_status', [1, 2])
+                            ->when($request->filled('file_id'), function ($q) use ($request) {
+                                $q->whereIn('f.id', $request->file_id);
+                            })
+                            ->when($request->filled('buyer_id'), function ($q) use ($request) {
+                                $q->whereIn('cm_sales_contract.mr_buyer_b_id', $request->buyer_id);
+                            })
+                            ->when($request->filled('unit_id'), function ($q) use ($request) {
+                                $q->whereIn('u.hr_unit_id', $request->unit_id);
+                            })
+                            ->when($request->filled('issue_date_from') && $request->filled('issue_date_to'), function ($q) use ($request) {
+                                $q->whereBetween('cm_sales_contract.contract_issue_date', [$request->issue_date_from, $request->issue_date_to]);
+                            })
+                            ->when($request->filled('expiry_date_from') && $request->filled('expiry_date_to'), function ($q) use ($request) {
+                                $q->whereBetween('cm_sales_contract.close_date', [$request->expiry_date_from, $request->expiry_date_to]);
+                            })
+                            ->when($request->filled('last_shipment_date_from') && $request->filled('last_shipment_date_to'), function ($q) use ($request) {
+                                $q->whereBetween('cm_sales_contract.lsd', [$request->last_shipment_date_from, $request->last_shipment_date_to]);
+                            })
+                            ->when($request->filled('file_closing_status'), function ($q) use ($request) {
+                                $q->having('file_closing_status', '=', $request->file_closing_status);
+                            })
+                            ->when($request->filled('search'), function ($q) use ($request) {
+                                $q->where(function ($o) use ($request) {
+                                    $o->where('f.file_no', 'like', "%{$request->search}%")
+                                    ->orWhere('b.b_name', 'like', "%{$request->search}%")
+                                    ->orWhere('lb.bank_name', 'like', "%{$request->search}%")
+                                    ->orWhere('bb.bank_name', 'like', "%{$request->search}%")
+                                    ->orWhere('u.hr_unit_short_name', 'like', "%{$request->search}%")
+                                    ->orWhere('cm_sales_contract.lc_contract_no', 'like', "%{$request->search}%");
+                                });
+                            })
+                            ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
+                                $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
+                            })
+                            ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) {
+                                $q->orderByDesc('cm_sales_contract.id');
+                            })
+                            ->groupBy([
+                                'cm_sales_contract.id',
+                                'f.file_no',
+                                'b.b_name',
+                                'lb.bank_name',
+                                'bb.bank_name',
+                                'u.hr_unit_short_name'
+                            ]);
 
         if($request->document=='excel')
         {

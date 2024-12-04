@@ -260,7 +260,7 @@ class ChequeRegisterController extends Controller
                     'supplier_ledger_id' => null,
                     'cheque_date' => $request->cheque_date,
                     'source' => 'bank-payment',
-                    'type' => $request->type,
+                    'type' => $request->type == 'cash-supplier pay/others' ? 'cash' : $request->type,
                     'debit_credit' => 'C',
                     'amount' => $request->amount,
                     'vat' => $request->vat,
@@ -281,6 +281,7 @@ class ChequeRegisterController extends Controller
                         'details' => $json_details,
                         'subject_id' => $register->id,
                         'subject_type' => 'cash_cheque',
+                        'unit_id' => $bank_account->unit_id
                     ];
 
                     $item_data = [];
@@ -312,8 +313,8 @@ class ChequeRegisterController extends Controller
                 } else {
                     $register = ChequeRegister::with(['bankAccount','subject','cheque_book_page'])->find($register->id);
                 }
-                
-                
+
+
                 $data['value'] = $register;
                 if ($register->id) {
                     $data['status'] = 'success';
@@ -324,6 +325,7 @@ class ChequeRegisterController extends Controller
             } else {
                 $data['message'] = 'No cheque book found';
             }
+            dd('ok');
             DB::commit();
         }catch (\Throwable $th){
            DB::rollback();

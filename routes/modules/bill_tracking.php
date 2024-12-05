@@ -4,6 +4,7 @@ Route::resource('tracking-booking', 'BillTracking\TrackingBookingController');
 Route::resource('bill-receive', 'BillTracking\BillReceiveController');
 Route::get('bill-receive-list', 'BillTracking\BillReceiveController@list');
 Route::get('bill-history/{id}', 'BillTracking\BillReceiveController@bill_history');
+Route::get('bill-history/{id}/{approval_name}', 'BillTracking\BillReceiveController@bill_history');
 Route::get('bill-approval-list', 'BillTracking\BillApprovalController@dataTable');
 Route::get('bill-audit-list', 'BillTracking\BillAuditController@dataTable');
 Route::get('bill-finance-list', 'BillTracking\BillFinanceController@dataTable');

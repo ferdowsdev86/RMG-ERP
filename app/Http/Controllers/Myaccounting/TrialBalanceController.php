@@ -36,10 +36,6 @@ class TrialBalanceController extends Controller
         $endDate   = $request->to_date;
 
         $upd = [156, 157, 164, 167, 190, 191, 192, 193, 194, 195, 201, 202, 203, 204, 205, 206, 207, 211, 213, 214, 215, 217, 218, 219, 221];
-
-        //$coa_groups = ChartOfAccount::with(['accountGroup'])->groupBy('account_group_id')->get();
-        //return $coa_groups;
-
         $leadger_heads = DB::table('pms.chart_of_accounts as coa')
             ->leftJoin('pms.account_groups as accg', 'accg.id', 'coa.account_group_id')
             ->select(
@@ -47,36 +43,35 @@ class TrialBalanceController extends Controller
                 'coa.name', 
                 'coa.code',
                 'coa.account_group_id',
-                'accg.name as group_name'
+                'accg.name as group_name',
+                'accg.code as group_code',
             )
-            ->whereNotIn('coa.account_group_id', $upd)
             ->whereNotNull('coa.code')
             ->orderBy('coa.code', 'asc')
-            ->get()
-            ->toArray();
+            ->get();
 
-        $leadger_heads1 = DB::table('pms.chart_of_accounts as coa')
-            ->leftJoin('pms.account_groups as accg', 'accg.id', 'coa.account_group_id')
-            ->select(
-                'coa.id', 
-                'coa.name as combine_group', 
-                'coa.code',
-                'coa.account_group_id',
-                'accg.name as group_name'
-            )
-            ->whereIn('coa.account_group_id', $upd)
-            ->whereNotNull('coa.code')
-            ->orderBy('coa.code', 'asc')
-            ->groupBy(('coa.account_group_id'))
-            ->get()
-            ->toArray();
+        $account_groups = collect($leadger_heads)->whereIn('account_group_id',$upd)->groupBy('account_group_id')->map(function($group,$group_id){
+            $grpData = $group->first();
+            return (Object)[
+                'id' => $group_id,
+                'name' => $grpData->group_name,
+                'code' => $grpData->group_code,
+                "account_group_id" => $group_id,
+                "group_name" => $grpData->group_name,
+                "group_code" =>  $grpData->group_code,
+                'ledgers' => collect($group)->pluck('id')->all()
+            ];
+        })->values()->all();
+        $leadger_heads = collect($leadger_heads)->whereNotIn('account_group_id',$upd)->map(function($q){
+            $q->ledgers = [];
+            return $q;
+        })->all();
         
-        $leadger_heads = array_merge($leadger_heads, $leadger_heads1);
+        $leadger_heads = array_merge($leadger_heads, $account_groups);
         usort($leadger_heads, function($a1, $b1) {
             return strcasecmp($a1->code, $b1->code);
         });
-        
-        //$leadger_heads = ledgerHeads();
+        // dd($leadger_heads);
         // Fetch opening balances
         $openingBalances = DB::table('pms.chart_of_accounts as coa')
             ->select('coa.id', 'coa.name', 'coa.code')
@@ -86,7 +81,6 @@ class TrialBalanceController extends Controller
             ->where('e.date', '<', $startDate)
             ->whereNotNull('coa.code')
             ->when(!empty($unit_id) && $unit_id != -1, function ($q) use ($unit_id) {
-                //$q->where('cc.hr_unit_id', $unit_id);
                 $q->where('coa.unit_id', $unit_id);
             })
             ->selectRaw('COALESCE(IF(coa.type = "D", coa.opening_balance, -coa.opening_balance) + SUM(IF(ei.debit_credit = "D", ei.amount, -ei.amount)), 0) as opening_balance')
@@ -111,10 +105,9 @@ class TrialBalanceController extends Controller
             ->when(!empty($unit_id) && $unit_id != -1,function($q) use ($unit_id){
                 $q->where('cc.hr_unit_id',$unit_id);
             })
-            //->whereNotIn('coa.account_group_id', $upd)
             ->groupBy('coa.id', 'coa.name', 'coa.code')
             ->get()
-            ->keyBy('id');//->toArray();
+            ->keyBy('id');
 
         return response()->json([
             'accounts' => $leadger_heads,

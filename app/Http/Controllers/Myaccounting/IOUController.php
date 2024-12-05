@@ -300,20 +300,6 @@ class IOUController extends BaseController
                 $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
                 $employeeName = $iou->employee->name;
                 $employeeId = $iou->employee->associate_id;
-                $json_data = (object)[
-                    'source_point' => $iou_data->iou_category == 1?'IOU EMPLOYEE LOAN':'IOU EMPLOYEE ADVANCE',
-                    'show_json_data' => 1,
-                    'details' => [
-                        ['key'=> 'IOU NO.','value'=> $iou->iou_code],
-                        ['key'=> 'EMPLOYEE','value'=> $employeeName.' ['.$employeeId.']'],
-                        ['key'=> 'AMOUNT','value'=> $request->payable_amount],
-                        ['key'=> 'EMPLOYEE ADVANCE','value'=> 'YES'],
-                    ],
-                    'subject_id' => $iou->id,
-                    'subject_type' => 'iou'
-                ];
-
-                $item_data = [];
                 if($iou_data->iou_category == 1){
                     $narrationTitle = 'IOU-LOAN';
                     $paymentDetails = 'IOU Employee Loan Payment';
@@ -325,6 +311,23 @@ class IOUController extends BaseController
                     $narrationHead = "IOU :: $iou->iou_code Employee Advance To ". $employeeName.' ['.$employeeId.']';
                     $notes = "IOU :: $iou->iou_code Employee Advance To ". $employeeName.' ['.$employeeId."] Paid By ".$iou->credit_coa->name.' ['.$iou->credit_coa->code.']';
                 }
+                $keyEmp = $iou_data->iou_category == 1?'EMPLOYEE LOAN':'EMPLOYEE ADVANCE';
+                $json_data = (object)[
+                    'source_point' => $iou_data->iou_category == 1?'IOU EMPLOYEE LOAN':'IOU EMPLOYEE ADVANCE',
+                    'show_json_data' => 1,
+                    'details' => [
+                        ['key'=> 'IOU NO.','value'=> $iou->iou_code],
+                        ['key'=> 'EMPLOYEE','value'=> $employeeName.' ['.$employeeId.']'],
+                        ['key'=> 'AMOUNT','value'=> $request->payable_amount],
+                        ['key'=> $keyEmp,'value'=> 'YES'],
+                    ],
+                    'subject_id' => $iou->id,
+                    'unit_id' => $iou->hr_unit_id,
+                    'subject_type' => strtolower($narrationTitle)
+                ];
+
+                $item_data = [];
+                
                 array_push($item_data, [
                     'cost_centre_id' => $iou->cost_center_id,
                     'chart_of_account_id' => $iou->dr_coa_id,
@@ -333,6 +336,7 @@ class IOUController extends BaseController
                     'narration' => $narrationHead,
                     'type' => strtolower($narrationTitle),
                     'source' => $iou->id,
+                    'unit_id' => $iou->hr_unit_id
                 ]);
                 array_push($item_data, [
                     'cost_centre_id' => $iou->cost_center_id,
@@ -341,7 +345,8 @@ class IOUController extends BaseController
                     'credit' => $request->payable_amount,
                     'narration' => $narrationTitle." :: $iou->iou_code cash credit ",
                     'type' => strtolower($narrationTitle),
-                    'source' => $iou->id
+                    'source' => $iou->id,
+                    'unit_id' => $iou->hr_unit_id
                 ]);
                 //dd($item_data);
 

@@ -95,8 +95,9 @@
                                                     <thead>
                                                         <tr>
                                                             <th rowspan="2" class="sticky-head bg-primary text-white" style="text-align: center;">Sls</th>
-                                                            <th rowspan="2" class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Code</th>
+                                                            <th rowspan="2" class="sticky-head bg-primary text-center" style="text-align: center;white-space: nowrap;">Code</th>
                                                             <th rowspan="2" class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Group</th>
+                                                            <!-- <th rowspan="2" class="sticky-head bg-primary text-center" style="text-align: center;white-space: nowrap;">LedgerCode</th> -->
                                                             <th rowspan="2" class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Ledger</th>
                                                             <th colspan="2" class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Opening Balance</th>
                                                             <th rowspan="2" class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Debit</th>
@@ -115,9 +116,18 @@
                                                             <template v-for="(report,i) in reportData">
                                                                 <tr v-for="(data, j) in report" :key="i+'_'+j">
                                                                     <td style="text-align: center;">{{(i * 100) + (j+1)}}</td>
-                                                                    <td style="text-align: center;white-space: nowrap;">{{ data.code }}</td>
-                                                                    <td style="text-align: left;white-space: nowrap;">{{ data.group_name }}</td>
-                                                                    <td style="text-align: left;white-space: nowrap;">{{ data.name ? data.name : data.group_name }}</td>
+                                                                    <td style="text-align: left;white-space: nowrap;">
+                                                                        {{ data.code }}
+                                                                    </td>
+                                                                    <td style="text-align: left;white-space: nowrap;">
+                                                                        {{ data.group_name }}
+                                                                    </td>
+                                                                    <!-- <td style="text-align: left;white-space: nowrap;">
+                                                                        {{ data.code }}
+                                                                    </td>  -->
+                                                                    <td style="text-align: left;white-space: nowrap;" :style="data.ledgers.length > 0 ? 'font-weight:bold;' : ''">
+                                                                        {{ data.name }}
+                                                                    </td> 
                                                                     <td style="text-align: right;white-space: nowrap;">{{ data.opening_balance > 0 ? data.opening_balance : 0 }}</td>
                                                                     <td style="text-align: right;white-space: nowrap;">{{ data.opening_balance < 0 ? -data.opening_balance : 0 }}</td>
                                                                     <td style="text-align: right;white-space: nowrap;">{{ data.debit }}</td>
@@ -185,10 +195,31 @@ export default {
         reportData()
         {
             return this.report_data.accounts.length > 0 ? _.chunk(this.report_data.accounts.map(account => {
-                const opening_balance   = Math.round(this.report_data.openingBalances[account.id]?.opening_balance || 0);
-                const debit             = Math.round(this.report_data.transactions[account.id]?.debit || 0);
-                const credit            = Math.round(this.report_data.transactions[account.id]?.credit || 0);
-                const closing_balance   = Math.round((parseFloat(opening_balance||0) + parseFloat(debit||0)) - parseFloat(credit||0));
+                let opening_balance = 0;
+                if(!account.code.startsWith('50') && !account.code.startsWith('40'))
+                {
+                    if(account.ledgers.length > 0)
+                    {
+                        opening_balance =  Math.round(Object.values(this.report_data.openingBalances).filter(item => account.ledgers.includes(item.id)).reduce((total,{opening_balance}) => parseFloat(total) + parseFloat(opening_balance||0),0));
+                    }else{
+                        opening_balance = Math.round(this.report_data.openingBalances[account.id]?.opening_balance || 0);
+                    }
+                }
+                let debit = 0;
+                if(account.ledgers.length > 0)
+                {
+                    debit =  Math.round(Object.values(this.report_data.transactions).filter(item => account.ledgers.includes(item.id)).reduce((total,{debit}) => parseFloat(total) + parseFloat(debit||0),0));
+                }else{
+                    debit = Math.round(this.report_data.transactions[account.id]?.debit || 0);
+                }
+                let credit = 0;
+                if(account.ledgers.length > 0)
+                {
+                    credit =  Math.round(Object.values(this.report_data.transactions).filter(item => account.ledgers.includes(item.id)).reduce((total,{credit}) => parseFloat(total) + parseFloat(credit||0),0));
+                }else{
+                    credit = Math.round(this.report_data.transactions[account.id]?.credit || 0);
+                }
+                const closing_balance   = !account.code.startsWith('50') && !account.code.startsWith('40') ? Math.round((parseFloat(opening_balance||0) + parseFloat(debit||0)) - parseFloat(credit||0)) : 0;
                 return {
                 ...account,opening_balance,debit,credit,closing_balance
                 };
@@ -355,5 +386,8 @@ th, td{
 }
 .p-top-30{
     top: 30px !important;
+}
+.text-center{
+    text-align: center !important;
 }
 </style>

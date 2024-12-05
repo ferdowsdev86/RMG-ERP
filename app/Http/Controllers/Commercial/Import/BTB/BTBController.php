@@ -18,6 +18,7 @@ use App\Models\Commercial\cmSalesContractOrder;
 use App\Http\Requests\Commercial\BTBFormRequest;
 use App\Models\Commercial\Setup\InsuranceCompanyName;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\Commercial\Bank\CmFile;
 use App\Models\PmsModels\Accounts\EntryItem;
 
 class BTBController extends Controller
@@ -110,7 +111,7 @@ class BTBController extends Controller
                 'created_by'=>auth()->user()->id,'created_at' => date('Y-m-d H:i:s')
                 ])
                 ->all());
-
+                $fileInfo = CmFile::findOrFail($btb_master->file_id);
                 $lc_type = DB::table('mbmcomm.setup_lc_type')->where('id',$btb_master->lc_type_id)->value('lc_type_name');
                 $currency_code = DB::table('currencies')->where('id',$btb_master->lc_currency)->value('currency_name');
                 if($btb_master)
@@ -209,6 +210,7 @@ class BTBController extends Controller
                                     ],
                                     'subject_id' => $btb_master->id,
                                     'subject_type' => 'lc_charge',
+                                    'unit_id' => $fileInfo->hr_unit,
                                 ];
 
                                 $item_data = [];
@@ -220,7 +222,6 @@ class BTBController extends Controller
                                     'narration' => "GIT :: [L/C NO.: $btb_master->lc_number @ $lc_type] L/C Charge",
                                     'type' => 'git_lc_charge',
                                     'source' => $btb_child->id,
-
                                 ]);
                                 array_push($item_data, [
                                     'cost_centre_id' => $cost_center ? $cost_center->id : null,
@@ -256,6 +257,7 @@ class BTBController extends Controller
                                             ],
                                             'subject_id' => $btb_master->id,
                                             'subject_type' => 'lc_insurance',
+                                            'unit_id' => $fileInfo->hr_unit,
                                         ];
 
                                         $item_data = [];
@@ -391,7 +393,7 @@ class BTBController extends Controller
                     "from_port_id", "to_port_id","total_ic","total_lc_charge","epz_status"
                 ])->merge(['updated_by'=>auth()->user()->id,'updated_at' => date('Y-m-d H:i:s')])->all();
 
-                $btb_master = BTBMaster::with(['has_btb_child','supplier','ins_comp','currency','lc_type'])->find($request->id);
+                $btb_master = BTBMaster::with(['has_btb_child','supplier','ins_comp','currency','lc_type','file'])->find($request->id);
                 $lc_type = $btb_master->lc_type->lc_type_name;
                 $currency_code = $btb_master->currency->currency_name;
                 $total_lc_charge = 0;
@@ -544,6 +546,7 @@ class BTBController extends Controller
                                             ],
                                             'subject_id' => $btb_master->id,
                                             'subject_type' => 'lc_charge',
+                                            'unit_id' => optional($btb_master->file)->hr_unit,
                                         ];
 
                                         $item_data = [];
@@ -596,6 +599,7 @@ class BTBController extends Controller
                                                         ],
                                                         'subject_id' => $btb_master->id,
                                                         'subject_type' => 'lc_insurance',
+                                                        'unit_id' => optional($btb_master->file)->hr_unit,
                                                     ];
                                                     $item_data = [];
                                                     if($insurance['insurance_charge'] > ($insurance['old_insurance_charge'] ?? 0))
@@ -659,6 +663,7 @@ class BTBController extends Controller
                                                     ],
                                                     'subject_id' => $btb_master->id,
                                                     'subject_type' => 'lc_insurance',
+                                                    'unit_id' => optional($btb_master->file)->hr_unit,
                                                 ];
 
                                                 $item_data = [];
@@ -736,6 +741,7 @@ class BTBController extends Controller
                                         ],
                                         'subject_id' => $btb_master->id,
                                         'subject_type' => 'lc_charge',
+                                        'unit_id' => optional($btb_master->file)->hr_unit,
                                     ];
 
                                     $item_data = [];
@@ -780,6 +786,7 @@ class BTBController extends Controller
                                                 ],
                                                 'subject_id' => $btb_master->id,
                                                 'subject_type' => 'lc_insurance',
+                                                'unit_id' => optional($btb_master->file)->hr_unit,
                                             ];
 
                                             $item_data = [];
@@ -853,6 +860,7 @@ class BTBController extends Controller
                                     ],
                                     'subject_id' => $btb_master->id,
                                     'subject_type' => 'lc_insurance',
+                                    'unit_id' => optional($btb_master->file)->hr_unit,
                                 ];
 
                                 $item_data = [];

@@ -117,19 +117,34 @@
                                 <table class="table table-bordered table-sm" id="app-table">
                                     <thead>
                                         <tr>
-                                            <th class="text-center table-title" v-for="(column, index) in options.columns" v-if="column.isVisible" :key="index">
-                                                {{ column.title }}
+                                            <th class="text-center table-title" :style="column.colType != undefined || column.colType == 'select_input' ? 'color: #000000' : ''" v-for="(column, index) in options.columns" v-if="column.isVisible" :key="index">
+                                                <template v-if="column.colType == undefined">
+                                                    {{ column.title }}
 
-                                                <template v-if="column.orderable">
-                                                    <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
-                                                        &#8595;
-                                                    </span>
-                                                    <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
-                                                        &#8593;
-                                                    </span>
-                                                    <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
-                                                        &#8593; &#8595;
-                                                    </span>
+                                                    <template v-if="column.orderable">
+                                                        <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                            &#8595;
+                                                        </span>
+                                                        <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                            &#8593;
+                                                        </span>
+                                                        <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
+                                                            &#8593; &#8595;
+                                                        </span>
+                                                    </template>
+                                                </template>
+                                                <template
+                                                    v-if="column.colType != undefined || column.colType == 'select_input'">
+                                                    <div class="form-group m-0 has-float-label select-search-group"
+                                                        style="min-width: 180px;">
+                                                        <v-select v-model="options.filter.file_closing_status"
+                                                            :options="column.options" label="label"
+                                                            :reduce="item => item.value"
+                                                            id="file_closing_status"
+                                                            placeholder="file closing status ..."
+                                                            @input="getListData(dataUrl)"> </v-select>
+                                                        <label for="buyer_id">File Closing Status</label>
+                                                    </div>
                                                 </template>
                                             </th>
                                         </tr>
@@ -1056,7 +1071,19 @@ export default {
                         isVisible: true,
                         orderable: true,
                     },
-
+                    {
+                        title: "File Closing Status",
+                        type: "text",
+                        colType: "select_input",
+                        options: [
+                            { label: 'Open', value: 'Open' },
+                            { label: 'Initial File Closed', value: 'Initial File Closed' },
+                        ],
+                        callback: 'getListData',
+                        key: "file_closing_status",
+                        isVisible: true,
+                        textAlign: "center",
+                    },
                     {
                         title: "ELC Value",
                         type: "text",
@@ -1113,6 +1140,7 @@ export default {
                     last_shipment_date_to: "",
                     expiry_date_from: "",
                     expiry_date_to: "",
+                    file_closing_status: "",
                 },
             },
             elcData:{}

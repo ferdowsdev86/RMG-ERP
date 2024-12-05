@@ -1657,11 +1657,18 @@ class BillReceiveController extends Controller
         return response()->json($data);
     }
 
-    public function bill_history(int $id)
+    public function bill_history(int $id, $get_approval_name = null)
     {
-        $bill_history = MrCommonApproval::with(['creator','approver'])->where('subject_id',$id)->where(function($q){
-            $q->whereIn('approval_name',['bill_approval','cf_bill','tt_rtgs_bill','sub_contract_bill_approval']);
-        })->orderBy('id','asc')->get();
+        $bill_history = MrCommonApproval::with(['creator','approver'])->where('subject_id',$id)->where(function($q) use($get_approval_name){
+            if($get_approval_name){
+                $approval_name = [$get_approval_name];
+            } else {
+                $approval_name = ['bill_approval','cf_bill','tt_rtgs_bill','sub_contract_bill_approval','courier_document_approval'];
+            }
+
+            return $q->whereIn('approval_name', $approval_name);
+        })
+        ->orderBy('id','asc')->get();
         $history = [];
         if(!$bill_history->isEmpty())
         {
@@ -1695,6 +1702,7 @@ class BillReceiveController extends Controller
                 'Sub Contract Bill Finance Head' => 'Bill Sent to Finance Head',
                 'Sub Contract Bill DMD' => 'Bill Sent to DMD',
                 'Sub Contract Bill CEO' => 'Bill Sent to CEO',
+                'Courier Document HOD' => 'HOD Approval'
             ];
 
             foreach ($bill_history as $value) {

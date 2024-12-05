@@ -500,10 +500,19 @@ class LeaseService
                    $cheque_register_id = '';
                     if($request->payment_type == 1)
                     {
+                        // $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
+                        // ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
+                        // ->where('cb.bank_account_id',$request->payee_bank_id)
+                        // ->whereNull('cbp.entry_id')
+                        // ->select('cbp.*')
+                        // ->orderBy('cbp.id','asc')
+                        // ->first();
                         $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
                         ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
+                        ->leftJoin('pms.cheque_registers as cr','cbp.id','cr.cheque_book_page_id')
                         ->where('cb.bank_account_id',$request->payee_bank_id)
-                        ->whereNull('cbp.entry_id')
+                        ->where('cbp.is_damaged','<>',1)
+                        ->whereNull('cr.id')
                         ->select('cbp.*')
                         ->orderBy('cbp.id','asc')
                         ->first();

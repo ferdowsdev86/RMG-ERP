@@ -102,7 +102,7 @@ function getUnitCostCentres($ledger = false, $unit_id = 0,$with_common='no'){
         $query->where('hr_unit_id', $unit_id);
     })
     ->get();
-    
+
     $costCentres = ($unit_id > 0 ? '' : '<option selected value="" data-company-id="">Choose Cost Center</option>');
     if(!$units->isEmpty()){
         foreach($units as $key => $unit){
@@ -1253,6 +1253,11 @@ function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, 
             ->first();
             $code = entryUniqueCode(strlen($entryType->prefix)+12, $entryType->prefix.'-'.date('ymd', strtotime($datetime)).'-', 'pms.entries', 'code');
 
+            if(DB::table('pms.entries')->where('code',$code )->exists())
+            {
+                $code = entryUniqueCode(strlen($entryType->prefix)+12, $entryType->prefix.'-'.date('ymd', strtotime($datetime)).'-', 'pms.entries', 'code');
+            }
+
             $entry = \App\Models\PmsModels\Accounts\Entry::create([
                 'code' => $code,
                 'fiscal_year_id' => $fiscalYear->id,
@@ -1276,9 +1281,9 @@ function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, 
             ]);
             reviewStatus($entry, true);
 
-            $unit_id = NULL;
+            $unit_id = isset($items[0]) ? $items[0]->unit_id : NULL;
             foreach($items as $key => $item){
-                if(isset($item['cost_centre_id'])){
+                if($unit_id == NULL && isset($item['cost_centre_id'])){
                     $unit_id = CostCentre::find($item['cost_centre_id'])->hr_unit_id;
                 }
 
@@ -1606,13 +1611,22 @@ function saveCheque($bank_account_id, $entry_id, $supplier_ledger_id = 0, $datet
     // dd('bank_account_id = '.$bank_account_id, 'entry_id = '.$entry_id, 'supplier_ledger_id = '.$supplier_ledger_id, $datetime, $source, $type, $cheque_number, $debit_credit, $amount, $narration);
     $data['status'] = 'error';
     try {
+        // $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
+        // ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
+        // ->where('cb.bank_account_id',$bank_account_id)
+        // ->whereNull('cbp.entry_id')
+        // ->select('cbp.id')
+        // ->orderBy('cbp.id','asc')
+        // ->first();
         $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
-        ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
-        ->where('cb.bank_account_id',$bank_account_id)
-        ->whereNull('cbp.entry_id')
-        ->select('cbp.id')
-        ->orderBy('cbp.id','asc')
-        ->first();
+                            ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
+                            ->leftJoin('pms.cheque_registers as cr','cbp.id','cr.cheque_book_page_id')
+                            ->where('cb.bank_account_id',$bank_account_id)
+                            ->where('cbp.is_damaged','<>',1)
+                            ->whereNull('cr.id')
+                            ->select('cbp.*')
+                            ->orderBy('cbp.id','asc')
+                            ->first();
         if($cheque_book_page)
         {
             $register = ChequeRegister::create([

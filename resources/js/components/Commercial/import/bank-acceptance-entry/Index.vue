@@ -1209,15 +1209,16 @@ export default {
                         this.fields
                     )
                     .then((res) => {
+                        $.notify(
+                                res.data.message,
+                                res.data.status === true ? "success" : "error"
+                            );
                         if (res.data.status === true) {
                             Object.values(res.data.value).forEach((item) => {
                                 this.filteredData.unshift(item);
                             });
 
-                            $.notify(
-                                res.data.message,
-                                res.data.status === true ? "success" : "error"
-                            );
+
                             this.bankAcceptanceModal = false;
                         } else {
                             this.errors = res.data.errors;

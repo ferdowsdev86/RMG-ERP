@@ -350,7 +350,7 @@
                                                 <label for="coa_id">Debit Ledger Head</label>
                                             </div>
                                         </div>
-                                        <div class="col-12" v-if="parseFloat(fieldsConfirm.payment_method) == 2 || parseFloat(fieldsConfirm.payment_method) == 4 || parseFloat(fieldsConfirm.payment_method) == 5">
+                                        <div class="col-12" v-if="parseFloat(fieldsConfirm.payment_method) == 2 || parseFloat(fieldsConfirm.payment_method) == 4 || parseFloat(fieldsConfirm.payment_method) == 5 || parseFloat(fieldsConfirm.payment_method) == 6">
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                 <v-select @input="calculateTotalBill" v-model="fieldsConfirm.bank_id"
                                                             :options="attributes.banks.filter(item => parseInt(item.unit_id) === parseInt(fieldsConfirm.unit_id))" label="bank" id="bank_id" :reduce="(bank) => bank.id"
@@ -359,7 +359,7 @@
                                             </div>
                                         </div>
 
-                                        <div class="col-12" v-if="parseFloat(fieldsConfirm.payment_method) == 1 || parseFloat(fieldsConfirm.payment_method) == 4 || parseFloat(fieldsConfirm.payment_method) == 5 || parseFloat(fieldsConfirm.payment_method) == 6">
+                                        <div class="col-12" v-if="parseFloat(fieldsConfirm.payment_method) == 1 || parseFloat(fieldsConfirm.payment_method) == 4 || parseFloat(fieldsConfirm.payment_method) == 6">
                                             <div class="form-group has-float-label has-required mb-0">
                                                 <select class="form-control" v-model="fieldsConfirm.cash_ledger" placeholder="Select Please..." id="cash_ledger" style="line-height: 25px;">
                                                     <option value="">Select Cash Ledger</option>
@@ -373,7 +373,7 @@
                                             </div>
                                         </div>
 
-                                        <div class="col-12" v-if="parseFloat(fieldsConfirm.payment_method) == 2 || parseFloat(fieldsConfirm.payment_method) == 4">
+                                        <div class="col-12" v-if="parseFloat(fieldsConfirm.payment_method) == 2 || parseFloat(fieldsConfirm.payment_method) == 4 || parseFloat(fieldsConfirm.payment_method) == 5 || parseFloat(fieldsConfirm.payment_method) == 6">
                                             <div class="form-group has-float-label mb-0">
                                                 <v-select
                                                     v-model="fieldsConfirm.cheque_type"
@@ -512,9 +512,9 @@
                                                     </div>
                                                 </div>
                                             </fieldset>
-                                            <fieldset class="p-2 aliceblue radius-5 border-1" v-if="parseFloat(fieldsConfirm.payment_method) == 1 || parseFloat(fieldsConfirm.payment_method) == 4">
+                                            <fieldset class="p-2 aliceblue radius-5 border-1" v-if="parseFloat(fieldsConfirm.payment_method) == 1 || parseFloat(fieldsConfirm.payment_method) == 4 || parseFloat(fieldsConfirm.payment_method) == 5 || parseFloat(fieldsConfirm.payment_method) == 6">
                                                 <legend class="mb-0">Adjustment</legend>
-                                                <div class="row align-items-center mt-0" v-if="parseFloat(fieldsConfirm.payment_method) == 1 || parseFloat(fieldsConfirm.payment_method) == 4">
+                                                <div class="row align-items-center mt-0" v-if="parseFloat(fieldsConfirm.payment_method) == 1 || parseFloat(fieldsConfirm.payment_method) == 4 || parseFloat(fieldsConfirm.payment_method) == 6">
                                                     <div class="col-lg-6 pt-0 font-weight-bold text-right">Cash Payment</div>
                                                     <div class="col-lg-6 pt-0">
                                                         <div class="input-group">
@@ -525,7 +525,7 @@
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div class="row align-items-center mt-1" v-if="parseFloat(fieldsConfirm.payment_method) == 4">
+                                                <div class="row align-items-center mt-1" v-if="parseFloat(fieldsConfirm.payment_method) == 4 || parseFloat(fieldsConfirm.payment_method) == 5 || parseFloat(fieldsConfirm.payment_method) == 6">
                                                     <div class="col-lg-6 pt-0 font-weight-bold text-right">Cheque Payment</div>
                                                     <div class="col-lg-6 pt-0">
                                                         <div class="input-group">
@@ -1582,6 +1582,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
             },
             resetIOUData()
             {
+                console.log(this.fieldsConfirm.payment_method);
                 this.fieldsConfirm.bank_id = '';
                 this.fieldsConfirm.coa_id = '';
                 this.fieldsConfirm.receivable_amount = '';

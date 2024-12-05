@@ -263,6 +263,13 @@
             @endif
             @endif
             @endforeach
+
+            <tr>
+              <td colspan="4" class="text-right"><strong>Grand Total</strong></td>
+              <td class="text-right"><strong>{{ $grand_debit > 0 ? systemMoneyFormat($grand_debit) : '' }}</strong></td>
+              <td class="text-right"><strong>{{ $grand_credit > 0 ? systemMoneyFormat($grand_credit) : '' }}</strong></td>
+              <td></td>
+            </tr>
         </table>
     </div>
   </body>

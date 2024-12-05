@@ -294,6 +294,7 @@ class IOUController extends BaseController
                         ['key'=> 'EMPLOYEE ADVANCE','value'=> 'YES'],
                     ],
                     'subject_id' => $iou->id,
+                    'unit_id' => $iou->hr_unit_id,
                     'subject_type' => 'iou'
                 ];
 
@@ -306,6 +307,7 @@ class IOUController extends BaseController
                     'narration' => "IOU :: $iou->iou_code Employee Advance To ". $iou->employee->name.' ['.$iou->employee->associate_id.']',
                     'type' => 'iou',
                     'source' => $iou->id,
+                    'unit_id' => $iou->hr_unit_id
                 ]);
                 array_push($item_data, [
                     'cost_centre_id' => $iou->cost_center_id,
@@ -314,7 +316,8 @@ class IOUController extends BaseController
                     'credit' => $request->payable_amount,
                     'narration' => "IOU :: $iou->iou_code cash credit ",
                     'type' => 'iou',
-                    'source' => $iou->id
+                    'source' => $iou->id,
+                    'unit_id' => $iou->hr_unit_id
                 ]);
                 //dd($item_data);
 

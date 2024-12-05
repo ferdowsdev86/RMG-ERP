@@ -590,7 +590,7 @@ class EntryController extends Controller
 
                 $iouData = '';
                 $billAmount = $entry['entry']->credit;
-                if(isset($request->employee_id)){
+                if(count($request->employee_id) > 0 && isset($request->employee_id[0])){
                     $iou_list = IOUAdjustment::with('debit_coa','employee')
                     ->where('iou_category', 0)
                     ->where([['created_by', $request->employee_id],['aj_status','<>',2]])
@@ -636,7 +636,7 @@ class EntryController extends Controller
                     for($empp = 0; $empp < count($request->employee_id); $empp++) {
                         if($request->employee_id[$empp]){
                             $adj_amount = Entry::find($entry['entry']->id);
-                            $adj_amount->narration  = $adj_amount->narration ? $adj_amount->narration.", IOU :: $iouData Adjustment" : $adj_amount->narration;
+                            $adj_amount->notes  = $adj_amount->notes ? $adj_amount->notes.", IOU :: $iouData Adjustment" : $adj_amount->notes;
                             $adj_amount->save();
 
                             EmployeeLedger::create([

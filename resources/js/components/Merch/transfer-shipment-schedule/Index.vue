@@ -400,7 +400,7 @@
                                         <th class="capitalize cursor-pointer text-center">color qty</th>
                                         <th class="capitalize cursor-pointer text-center">inspection date</th>
                                         <th class="capitalize cursor-pointer text-center">po ex fty</th>
-                                        <th class="capitalize cursor-pointer text-center">tod</th>
+                                        <!-- <th class="capitalize cursor-pointer text-center">tod</th> -->
                                         <th class="capitalize cursor-pointer text-center">cm</th>
                                         <th class="capitalize cursor-pointer text-center">smv</th>
                                         <th class="capitalize cursor-pointer text-center">Unit Price</th>
@@ -460,7 +460,7 @@
                                             <td class="text-center">{{ item.color_qty }}</td>
                                             <td class="text-center">{{ item.final_inspection_date }}</td>
                                             <td class="text-center">{{ item.po_ex_fty }}</td>
-                                            <td class="text-center">{{ item.tod }}</td>
+                                            <!-- <td class="text-center">{{ item.tod }}</td> -->
                                             <td class="text-center">{{ item.cm }}</td>
                                             <td class="text-center">{{ getSmv(item) }}</td>
                                             <td class="text-center">{{item.unit_price_po }}</td>

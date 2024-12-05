@@ -695,7 +695,7 @@
                     } else {
                         $('#heading #viou_code').text(data.iou.iou_code);
                         $('#heading #viou_date').text(data.iou.iou_date);
-                        $('#heading #receiver').text(data.iou.employee.name);
+                        
                         $('#company #iou_date').text(data.print_date);
                         $('#company #iou_unit').text(data.iou.unit ? data.iou.unit
                             .hr_unit_name : '');
@@ -708,7 +708,8 @@
                         $('#view_modal #vremarks').text(data.iou.remarks);
                         let total_qty = 0;
                         let total_amount = 0;
-                        if (data.iou.po.length > 0) {
+                        if (data.iou.iou_category == 0 && data.iou.po.length > 0) {
+                            $('#heading #receiver').text(data.iou.employee.name);
                             let trhtml = '';
                             let month_text = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
                                 "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
@@ -725,12 +726,28 @@
                                 <td style="text-align:center;vertical-align: middle;padding:2px 5px !important;">${po_date}</td>
 
                                 <td style="text-align:right;vertical-align: middle;padding:2px 5px !important;">${new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(po.pivot.amount)}</td>
-                        </tr>`;
+                                </tr>`;
                                 // total_qty += po.pivot.qty > 0 ? parseFloat(po.pivot.qty) : 0 ;
                                 total_amount += po.pivot.amount > 0 ?
                                     parseFloat(po.pivot.amount) : 0;
 
                             });
+                            $('#view_modal #ijo_list tbody').append(trhtml);
+                            // $('#ijo_list #vtotal_qty b').text(total_qty);
+                            $('#ijo_list #vtotal_amount b').text(new Intl.NumberFormat(
+                                'en-IN', {
+                                    minimumFractionDigits: 2
+                                }).format(total_amount));
+                        }
+                        if (data.iou.iou_category == 1) {
+                            $('#heading #receiver').text(data.iou.receiver.name);
+                            let trhtml = '';
+                            total_amount = data.iou.total_amount;
+                            trhtml += `<tr>
+                                <td class="text-center">${data.iou.associate_id} - ${data.iou.name} - Dept#${data.iou.department}</td>
+                                <td class="text-center">${data.iou.iou_date}</td>
+                                <td class="text-right">${data.iou.total_amount}</td>
+                            </tr>`;
                             $('#view_modal #ijo_list tbody').append(trhtml);
                             // $('#ijo_list #vtotal_qty b').text(total_qty);
                             $('#ijo_list #vtotal_amount b').text(new Intl.NumberFormat(

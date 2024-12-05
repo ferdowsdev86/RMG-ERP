@@ -1874,8 +1874,8 @@ class BillTrackingService
 
         // DEBIT PART
         $btbType = DB::table('mbmcomm.btb_master')->select('btb_type')->where('id', $meta['bill_receive']->subject->import_master->btb_master_id)->first()->btb_type;
-
-        $expenceDebitAccount = in_array($btbType, [4, 6]) ? 264 : 344;
+        $default_coa = accountDefaultSettings();
+        $expenceDebitAccount = in_array($btbType, [4, 6]) ? $default_coa['cwip_plan_and_machinery_acc_id'] : $default_coa['clearing_expense_acc_id'];
         $expenceDebitNarration = in_array($btbType, [4, 6]) ? 'PLANT & MACHINERY EXPENSE :: [BILL NO. '. $meta['bill_receive']->invoice_no . "]" : 'CLEARING EXPENSE :: [BILL NO. '. $meta['bill_receive']->invoice_no . "]";
         $name = in_array($btbType, [4, 6]) ? 'CWIP-PLANT & MACHINERY' : 'CLEARING EXPENSE';
         array_push($item_data, [

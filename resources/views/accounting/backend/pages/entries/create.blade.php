@@ -258,8 +258,6 @@ tr td{
                                 <label><strong>{{ __('IOU Adjustment Info') }}:</strong></label>
                                 <div>
                                     <label for="" class="custom_text"></label>
-                                    <!-- <input type="hidden" name="employee_id" id="inp_employee_id">
-                                    <input type="hidden" name="iou_id" id="inp_iou_id"> -->
                                 </div>
                             </div>
                         </div>
@@ -293,39 +291,6 @@ tr td{
     </div>
   </div>
 </div>
-
-<!-- <div class="modal fade" id="iou_adjustment_modal" role="dialog" aria-labelledby="iou_adjustment_modal_label">
-  <div class="modal-dialog" role="document">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="iou_adjustment_modal_label">Employee IOU Adjustment</h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-      <div class="modal-body">
-        <div class="form-group row">
-            <div class="col-lg-12">
-                <select id="employee_id" class="form-control">
-                    <option value="">Select</option>
-                    @foreach($employees as $employee)
-                    <option value="{{ $employee->id }}">{{ $employee->name.' ['.$employee->associate_id.']' }}</option>
-                    @endforeach
-                </select>
-            </div>
-        </div>
-        <div class="form-group row d-none">
-            <div class="col-lg-12">
-                <select id="iou_id" class="form-control"></select>
-            </div>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-primary iou-selection">Select</button>
-      </div>
-    </div>
-  </div>
-</div> -->
 
 @endsection
 @section('page-script')

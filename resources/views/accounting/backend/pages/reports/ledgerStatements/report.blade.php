@@ -9,7 +9,7 @@
     @endforeach
 @endfor
 
-<table class="table table-bordered" id="export_data_excel">
+<table class="table table-bordered export-table" id="export_data_excel" border="1">
     <tr>
         <th colspan="3">Group</th>
         <th colspan="4">Ledger</th>

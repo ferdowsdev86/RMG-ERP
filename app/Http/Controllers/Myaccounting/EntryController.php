@@ -507,14 +507,19 @@ class EntryController extends Controller
             $items = [];
             if(isset($request->chart_of_account_id[0])){
                 foreach($request->chart_of_account_id as $key => $chart_of_account_id){
-                    $supplier_info = "";
+                    $uInfo = "";
                     if(count($request->fcl_customer_id) > 0){
                         for($fcc2 = 0; $fcc2 < count($request->fcl_customer_id); $fcc2++) {
                             if($request->fcl_customer_id[$fcc2]){
-                                $supplier_info = FCLCustomer::find($request->fcl_customer_id[$fcc2]);
+                                $uInfo = FCLCustomer::find($request->fcl_customer_id[$fcc2]);
                             }
                         }
                     }
+
+                    if(isset($request->employee_id)){
+                        $uInfo = User::find($request->employee_id);
+                    }
+
                     array_push($items, [
                         'cost_centre_id' => $request->cost_centre_id[$key],
                         'sub_cost_center_id' => isset($request->sub_cost_center_id[$key]) ? $request->sub_cost_center_id[$key] : NULL,
@@ -523,12 +528,13 @@ class EntryController extends Controller
                         'credit' => $request->credit[$key],
                         'amount' => ($request->debit[$key] > 0 ? $request->debit[$key] : $request->credit[$key]),
                         'debit_credit' => ($request->debit[$key] > 0 ? 'D' : 'C'),
-                        'notes' => $supplier_info ? $supplier_info->name : '',
-                        'narration' => $supplier_info ? $supplier_info->name : '',
+                        'notes' => $uInfo ? $uInfo->name : '',
+                        'narration' => $uInfo ? $uInfo->name : '',
+                        'unit_id' => $request->unit_id
                     ]);
                 }
             }
-
+            
             $entryType = EntryType::where('label', request()->get('type'))->first();
             $unit = Unit::where('hr_unit_id', request()->get('unit'))->first();
             $company = Company::where('id', request()->get('company'))->first();
@@ -537,7 +543,8 @@ class EntryController extends Controller
                 'show_json_data' => 1,
                 'details' => [],
                 'subject_id' => null,
-                'subject_type' => null
+                'subject_type' => null,
+                'unit_id' => $request->unit_id
             ];
 
             $entry = saveLedgerEntries($entryType->id, $request->datetime, 1, $request->number, $request->notes, $items, getExchangeRates($request->currency_id, date('Y-m-d', strtotime($request->datetime)), date('H:i:s', strtotime($request->datetime)))['rate']->id, 1, $request->advance_category_id, $is_manual, $company->id,$optional_data);
@@ -622,87 +629,72 @@ class EntryController extends Controller
                         return $data;
                     }
                 }
-                
-                if(count($request->vehicle_id) > 0){
-                    for($vi = 0; $vi < count($request->vehicle_id); $vi++) {
-                        if($request->vehicle_id[$vi]){
-                            //dd((int) $request->vehicle_id[$vi]);
-                            $opening_balance = supplierOpeningBalance((int) $request->vehicle_id[$vi]);
-                            $v_debit = $request->debit[$vi] ?? 0;
-                            $v_credit = $request->credit[$vi] ?? 0;
-                            $closing_balance = ((($v_debit*-1)+$v_credit))+$opening_balance['balance'];
-                            $qry = new SupplierLedgers;
-                            $qry->supplier_id = (int) $request->vehicle_id[$vi];
-                            $qry->supplier_payment_id = 0;
-                            $qry->date = date('Y-m-d', strtotime($request->datetime));
-                            $qry->exchange_rate_id = 3;
-                            $qry->payment_type = 'cash';
-                            $qry->payment_details = '';
-                            $qry->bank_account_id = 0;
-                            $qry->supplier_type = 7;
-                            $qry->entry_id = $entry['entry']->id;
-                            $qry->opening_balance = $opening_balance['balance'];
-                            $qry->debit = $v_debit;
-                            $qry->credit = $v_credit;
-                            $qry->closing_balance = $closing_balance;
-                            $qry->notes = $request->notes;
-                            $qry->save();    
-                        }
-                    }
+
+                if($request->employee_id && $iouData){
+                    $adj_amount = Entry::find($entry['entry']->id);
+                    $adj_amount->narration  = $adj_amount->narration ? $adj_amount->narration.", IOU :: $iouData Adjustment" : $adj_amount->narration;
+                    $adj_amount->save();
+
+                    EmployeeLedger::create([
+                        'employee_id' => $request->employee_id,
+                        'date' => date('Y-m-d'),
+                        'debit' => 0,
+                        'credit' => $adj_amount->credit,
+                        'payment_type' => 'cash',
+                        'payment_details' => 'IOU Adjustment',
+                        'notes' => "IOU :: $iouData Adjustment",
+                        'bank_account_id' => 0,
+                        'exchange_rate_id' => 194,
+                        'subject_type' => 'App\Models\PmsModels\Accounts\Entry',
+                        'subject_id' => '',
+                        'entry_id' => $entry['entry']->id
+                    ]);
                 }
                 
-                if(count($request->fcl_customer_id) > 0){
-                    for($fcc = 0; $fcc < count($request->fcl_customer_id); $fcc++) {
-                        if($request->fcl_customer_id[$fcc]){
-                            $opening_balance = supplierOpeningBalance((int) $request->fcl_customer_id[$fcc], 11);
-                            $v_debit = $request->debit[$fcc] ?? 0;
-                            $v_credit = $request->credit[$fcc] ?? 0;
-                            $closing_balance = ((($v_debit*-1)+$v_credit))+$opening_balance['balance'];
-                            $qry = new SupplierLedgers;
-                            $qry->supplier_id = (int) $request->fcl_customer_id[$fcc];
-                            $qry->supplier_payment_id = 0;
-                            $qry->date = date('Y-m-d', strtotime($request->datetime));
-                            $qry->exchange_rate_id = 3;
-                            $qry->payment_type = 'cash';
-                            $qry->payment_details = '';
-                            $qry->bank_account_id = 0;
-                            $qry->supplier_type = 11;
-                            $qry->entry_id = $entry['entry']->id;
-                            $qry->opening_balance = $opening_balance['balance'];
-                            $qry->debit = $v_debit;
-                            $qry->credit = $v_credit;
-                            $qry->closing_balance = $closing_balance;
-                            $qry->notes = $request->notes;
-                            $qry->save();    
-                        }
-                    }
+                if($request->fcl_customer_id){
+                    $opening_balance = supplierOpeningBalance((int) $request->fcl_customer_id, 11);
+                    $v_debit = $request->debit ?? 0;
+                    $v_credit = $request->credit ?? 0;
+                    $closing_balance = ((($v_debit*-1)+$v_credit))+$opening_balance['balance'];
+                    $qry = new SupplierLedgers;
+                    $qry->supplier_id = (int) $request->fcl_customer_id;
+                    $qry->supplier_payment_id = 0;
+                    $qry->date = date('Y-m-d', strtotime($request->datetime));
+                    $qry->exchange_rate_id = 3;
+                    $qry->payment_type = 'cash';
+                    $qry->payment_details = '';
+                    $qry->bank_account_id = 0;
+                    $qry->supplier_type = 11;
+                    $qry->entry_id = $entry['entry']->id;
+                    $qry->opening_balance = $opening_balance['balance'];
+                    $qry->debit = $v_debit;
+                    $qry->credit = $v_credit;
+                    $qry->closing_balance = $closing_balance;
+                    $qry->notes = $request->notes;
+                    $qry->save();    
                 }
-                
-                if(count($request->general_supplier_id) > 0){                    
-                    for($fcc = 0; $fcc < count($request->general_supplier_id); $fcc++) {
-                        if($request->general_supplier_id[$fcc]){
-                            $opening_balance = supplierOpeningBalance((int) $request->general_supplier_id[$fcc], 2);
-                            $v_debit = $request->debit[$fcc] ?? 0;
-                            $v_credit = $request->credit[$fcc] ?? 0;
-                            $closing_balance = ((($v_debit*-1)+$v_credit))+$opening_balance['balance'];
-                            $qry = new SupplierLedgers;
-                            $qry->supplier_id = (int) $request->general_supplier_id[$fcc];
-                            $qry->supplier_payment_id = 0;
-                            $qry->date = date('Y-m-d', strtotime($request->datetime));
-                            $qry->exchange_rate_id = 3;
-                            $qry->payment_type = 'cash';
-                            $qry->payment_details = '';
-                            $qry->bank_account_id = 0;
-                            $qry->supplier_type = 2;
-                            $qry->entry_id = $entry['entry']->id;
-                            $qry->opening_balance = $opening_balance['balance'];
-                            $qry->debit = $v_debit;
-                            $qry->credit = $v_credit;
-                            $qry->closing_balance = $closing_balance;
-                            $qry->notes = $request->notes;
-                            $qry->save();    
-                        }
-                    }
+
+                if($request->general_supplier_id){
+                    $opening_balance = supplierOpeningBalance((int) $request->general_supplier_id, 2);
+                    $v_debit = $request->debit ?? 0;
+                    $v_credit = $request->credit ?? 0;
+                    $closing_balance = ((($v_debit*-1)+$v_credit))+$opening_balance['balance'];
+                    $qry = new SupplierLedgers;
+                    $qry->supplier_id = (int) $request->general_supplier_id;
+                    $qry->supplier_payment_id = 0;
+                    $qry->date = date('Y-m-d', strtotime($request->datetime));
+                    $qry->exchange_rate_id = 3;
+                    $qry->payment_type = 'cash';
+                    $qry->payment_details = '';
+                    $qry->bank_account_id = 0;
+                    $qry->supplier_type = 2;
+                    $qry->entry_id = $entry['entry']->id;
+                    $qry->opening_balance = $opening_balance['balance'];
+                    $qry->debit = $v_debit;
+                    $qry->credit = $v_credit;
+                    $qry->closing_balance = $closing_balance;
+                    $qry->notes = $request->notes;
+                    $qry->save();    
                 }
                 
                 if(count($request->electric_meter_id) > 0){
@@ -785,23 +777,33 @@ class EntryController extends Controller
                         }
                     }
                 }
-                
-                if(isset($request->employee_id) && $iouData){
-                    $adj_amount = Entry::find($entry['entry']->id);
-                    EmployeeLedger::create([
-                        'employee_id' => $request->employee_id,
-                        'date' => date('Y-m-d'),
-                        'debit' => 0,
-                        'credit' => $adj_amount->credit,
-                        'payment_type' => 'cash',
-                        'payment_details' => 'IOU Adjustment',
-                        'notes' => "IOU :: $iouData Adjustment",
-                        'bank_account_id' => 0,
-                        'exchange_rate_id' => 194,
-                        'subject_type' => 'App\Models\PmsModels\Accounts\Entry',
-                        'subject_id' => '',
-                        'entry_id' => $entry['entry']->id
-                    ]);
+
+                if(count($request->vehicle_id) > 0){
+                    for($vi = 0; $vi < count($request->vehicle_id); $vi++) {
+                        if($request->vehicle_id[$vi]){
+                            //dd((int) $request->vehicle_id[$vi]);
+                            $opening_balance = supplierOpeningBalance((int) $request->vehicle_id[$vi]);
+                            $v_debit = $request->debit[$vi] ?? 0;
+                            $v_credit = $request->credit[$vi] ?? 0;
+                            $closing_balance = ((($v_debit*-1)+$v_credit))+$opening_balance['balance'];
+                            $qry = new SupplierLedgers;
+                            $qry->supplier_id = (int) $request->vehicle_id[$vi];
+                            $qry->supplier_payment_id = 0;
+                            $qry->date = date('Y-m-d', strtotime($request->datetime));
+                            $qry->exchange_rate_id = 3;
+                            $qry->payment_type = 'cash';
+                            $qry->payment_details = '';
+                            $qry->bank_account_id = 0;
+                            $qry->supplier_type = 7;
+                            $qry->entry_id = $entry['entry']->id;
+                            $qry->opening_balance = $opening_balance['balance'];
+                            $qry->debit = $v_debit;
+                            $qry->credit = $v_credit;
+                            $qry->closing_balance = $closing_balance;
+                            $qry->notes = $request->notes;
+                            $qry->save();    
+                        }
+                    }
                 }
 
                 DB::commit();

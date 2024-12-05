@@ -541,6 +541,9 @@ tr td{
         var wasa_cls = $(this).parents('tr').find('.wasa-meter-data');
         var electric_cls = $(this).parents('tr').find('.electric-meter-data');
         var global_idn = $(this).parents('tr').find('.all-data-hide'); 
+
+        global_idn.find('select').val("").change();
+
         if(vids.includes(val)){
             if(req_f.includes(val)){
                 idn.prop('required', false);

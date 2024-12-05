@@ -111,9 +111,7 @@
     <tr>
         <td>{{ $entry->date }}</td>
         <td>{{ $item->costCentre->name }}<br>[{{ $item->costCentre->code }}]</td>
-        <!-- <td>{{ $hr_unit }}</td> -->
-        <td>{{ $entry->number }} {{ $keys }}</td>
-
+        <td>{{ $entry->number }}</td>
         <td>
             <a class="text-primary" onclick="getShortDetails($(this))" data-id="{{ $entry->id }}" data-entry-type="{{ $entry->entryType->name }}" data-code="{{ $entry->code }}">
                 <p>Debit: {{ $entry->items->where('debit_credit', 'D')->pluck('chartOfAccount.name')->implode(', ').'['.$entry->items->where('debit_credit', 'D')->pluck('chartOfAccount.code')->implode(', ').']' }}</p>
@@ -121,9 +119,7 @@
             </a>
         </td>
         <td>{{ $entry->notes }}</td>
-        <td>
-            {{ getEntryVendor($entry) }}
-        </td>
+        <td>{{ getEntryVendor($entry) }}</td>
         <td>{{ $entry->entryType ? $entry->entryType->name : '' }}</td>
         <!-- <td class="text-center">{{ @$entry->exchangeRate->currency->code }}</td>
         <td class="text-right">{{ $debit > 0 ? systemMoneyFormat($debit) : '' }}</td>

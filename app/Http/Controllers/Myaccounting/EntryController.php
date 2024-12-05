@@ -583,10 +583,12 @@ class EntryController extends Controller
                 $billAmount = $entry['entry']->credit;
                 if(isset($request->employee_id)){
                     $iou_list = IOUAdjustment::with('debit_coa','employee')
+                    ->where('iou_category', 0)
                     ->where([['created_by', $request->employee_id],['aj_status','<>',2]])
                     ->whereNotNull('paid_by')
                     ->orderBy('id','asc')
                     ->get();
+                    //dd($iou_list);
 
                     if(!$iou_list->isEmpty()){
                         $iouAmount = collect($iou_list)->map(function($i){
@@ -675,8 +677,8 @@ class EntryController extends Controller
                         }
                     }
                 }
-
-                if(count($request->general_supplier_id) > 0){
+                
+                if(count($request->general_supplier_id) > 0){                    
                     for($fcc = 0; $fcc < count($request->general_supplier_id); $fcc++) {
                         if($request->general_supplier_id[$fcc]){
                             $opening_balance = supplierOpeningBalance((int) $request->general_supplier_id[$fcc], 2);

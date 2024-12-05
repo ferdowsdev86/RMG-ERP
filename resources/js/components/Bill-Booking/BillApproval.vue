@@ -784,7 +784,7 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
             async actionBulkApprove() {
                 if (confirm('Are you sure you want to approve the selected bills?')) {
                     this.options.loader = true;
-                    await axios.post('/bill-tracking-approval/bulk-status-change/', { bill_ids: this.bulkApproves })
+                    await axios.post('/bill-tracking-approval/bulk-status-change', { bill_ids: this.bulkApproves })
                             .then(res => {
                                 // console.log(res.data, res.status)
                                 if (res.status == 200) {

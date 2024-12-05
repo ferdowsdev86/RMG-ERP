@@ -636,7 +636,7 @@ class EntryController extends Controller
                     for($empp = 0; $empp < count($request->employee_id); $empp++) {
                         if($request->employee_id[$empp]){
                             $adj_amount = Entry::find($entry['entry']->id);
-                            $adj_amount->narration  = $adj_amount->narration ? $adj_amount->narration.", IOU :: $iouData Adjustment" : $adj_amount->narration;
+                            $adj_amount->notes  = $adj_amount->notes ? $adj_amount->notes.", IOU :: $iouData Adjustment" : $adj_amount->notes;
                             $adj_amount->save();
 
                             EmployeeLedger::create([

@@ -161,18 +161,19 @@ class IOUController extends BaseController
             }
             $this->set_datatable_default_properties($request);//set datatable default properties
             $list = $this->model->getDatatableListFinance();//get table data
+
             $data = [];
             $no = $request->input('start');
             foreach ($list as $value) {
                 // dd(optional($value->cost_center->unit));
                 $action = '';
-                if(auth()->user()->canany(['Finance IOU Edit','Finane IOU Payment']) &&  $value->approval_status == 1 && $value->paid_status != 2){
-                    $action .= ' <a class="dropdown-item btn btn-sm" target="_blank" href="'.url("accounting/iou/$value->id/edit").'"><i class="fa fa-edit text-primary mr-2"></i> Edit</a>';
+                if(auth()->user()->canany(['Finance IOU Edit','Finance IOU Payment']) && $value->approval_status == 1 && $value->paid_status != 2){
+                    $action .= ' <a class="dropdown-item btn btn-sm" target="_blank" href="'.url("accounting/iou/$value->id/edit").'"><i class="fa fa-edit text-primary mr-2"></i> Payment</a>';
                 }
                 if(auth()->user()->canany(['Finance IOU View'])){
                     $action .= ' <a class="dropdown-item btn btn-sm view_item" href="javascript:void(0);" data-id="'.$value->id.'" data-code="'.$value->iou_code.'"><i class="fa fa-eye text-warning mr-2"></i> View</a>';
                 }
-                if(auth()->user()->canany(['Finance IOU Edit']) && !in_array($value->aj_status,[1,2])){
+                if($value->iou_category == 0 && auth()->user()->canany(['Finance IOU Edit']) && !in_array($value->aj_status,[1,2])){
                     $action .= ' <a class="dropdown-item btn btn-sm cancel_item" href="javascript:void(0);" data-id="'.$value->id.'" data-code="'.$value->iou_code.'"><i class="fa fa-money text-success mr-2"></i> Cash Refund</a>';
                 }
 
@@ -220,9 +221,20 @@ class IOUController extends BaseController
     public function edit(int $id)
     {
         try{
-
             $iou_data = IOU::with(['po','receiver','unit','employee'])->find($id);
-            $cost_center = CostCentre::find(collect($iou_data->po)->first()->cost_centre_id);
+            if($iou_data->iou_category == 1){
+                $cost_center = CostCentre::find($iou_data->cost_center_id);
+            }else{
+                $cost_center = CostCentre::find(collect($iou_data->po)->first()->cost_centre_id);
+            }
+            if($iou_data != null && $iou_data['iou_category'] == '1'){
+                $employee = DB::table('hr_as_basic_info')->select('as_name', 'associate_id', 'as_department_id', 'as_designation_id')->where('associate_id', $iou_data->employee->associate_id)->first();
+                $iou_data['name'] = $employee->as_name??null;
+                $iou_data['associate_id'] = $employee->associate_id??null;
+                $iou_data['department'] = department_by_id()[$employee->as_department_id]['hr_department_name']??null;
+                $iou_data['designation'] = designation_by_id()[$employee->as_designation_id]['hr_designation_name']??null;
+            }
+
             //dd(collect($iou_data->po)->first()->cost_centre_id);
             $company = Company::where('id', $cost_center->company_id)->first();
             $accountDefaultSettings = accountDefaultSettings();
@@ -252,60 +264,77 @@ class IOUController extends BaseController
 
     public function update(Request $request)
     {
-
         $data['status'] = 'error';
+        // dd($request->all());
         DB::beginTransaction();
         try {
             $iou_data = IOU::with('employee')->findOrFail($request->update_id);
             if($iou_data && $iou_data->paid_status != 2)
             {
                 $paid_amount = ($iou_data->paid_amount ?? 0) + $request->payable_amount;
-                $user_due = number_format(employee_due($iou_data->created_by),2,'.','');
-                $iou_limit = $iou_data->employee->iou_limit ?? 0;
-                if(($paid_amount+$user_due) > $iou_limit)
-                {
-                    $text = "IOU Limit is $iou_limit.";
-                    if($user_due > 0)
+                if($iou_data->iou_category == 0){
+                    $user_due = number_format(employee_due($iou_data->created_by),2,'.','');
+                    $iou_limit = $iou_data->employee->iou_limit ?? 0;
+                    if(($paid_amount+$user_due) > $iou_limit)
                     {
-                        $text .= $iou_data->employee->name." Previous due $user_due.";
+                        $text = "IOU Limit is $iou_limit.";
+                        if($user_due > 0)
+                        {
+                            $text .= $iou_data->employee->name." Previous due $user_due.";
+                        }
+                        $text .= "Exceeding the IOU limit, this amount cannot be paid. You can only pay ".($iou_limit-$user_due)." now.";
+                        $data['message'] = $text;
+                        return response()->json($data);
                     }
-                    $text .= "Exceeding the IOU limit, this amount cannot be paid. You can only pay ".($iou_limit-$user_due)." now.";
-                    $data['message'] = $text;
-                    return response()->json($data);
                 }
 
                 $paid_status = $paid_amount >= $iou_data->total_amount ? 2 : 1;
                 $request['cr_coa_id'] = $request->cash_ledger;
                 $iou_data->update(collect($request->all())
-                ->except(['update_id','total_amount','payable_amount','due_amount','paid_amount', 'cash_ledger'])->merge(['paid_by'=>auth()->user()->id,'paid_date'=>date('Y-m-d H:i:s'),'paid_amount'=>$paid_amount,'paid_status'=>$paid_status])->all());
+                ->except(['update_id', 'employee_id', 'total_amount','payable_amount','due_amount','paid_amount', 'cash_ledger'])->merge(['paid_by'=>auth()->user()->id,'paid_date'=>date('Y-m-d H:i:s'),'paid_amount'=>$paid_amount,'paid_status'=>$paid_status])->all());
                 $iou = IOU::with(['employee','po','fiscalYear','cost_center','currency','debit_coa','credit_coa'])->findOrFail($request->update_id);
                 PurchaseOrder::whereIn('id',collect($iou->po)->pluck('id')->all())->update([
                     'cash_status' => "approved",
                 ]);
                 $rate = getExchangeRates($request->pcr_id, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
                 $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
+                $employeeName = $iou->employee->name;
+                $employeeId = $iou->employee->associate_id;
+                if($iou_data->iou_category == 1){
+                    $narrationTitle = 'IOU-LOAN';
+                    $paymentDetails = 'IOU Employee Loan Payment';
+                    $narrationHead = "IOU-LOAN :: $iou->iou_code Employee Loan To ". $employeeName.' ['.$employeeId.']';
+                    $notes = "IOU-LOAN :: $iou->iou_code Employee Loan To ". $employeeName.' ['.$employeeId."] Paid By ".$iou->credit_coa->name.' ['.$iou->credit_coa->code.']';
+                }else{
+                    $narrationTitle = 'IOU';
+                    $paymentDetails = 'IOU Employee Advance Payment';
+                    $narrationHead = "IOU :: $iou->iou_code Employee Advance To ". $employeeName.' ['.$employeeId.']';
+                    $notes = "IOU :: $iou->iou_code Employee Advance To ". $employeeName.' ['.$employeeId."] Paid By ".$iou->credit_coa->name.' ['.$iou->credit_coa->code.']';
+                }
+                $keyEmp = $iou_data->iou_category == 1?'EMPLOYEE LOAN':'EMPLOYEE ADVANCE';
                 $json_data = (object)[
-                    'source_point' => 'IOU EMPLOYEE ADVANCE',
+                    'source_point' => $iou_data->iou_category == 1?'IOU EMPLOYEE LOAN':'IOU EMPLOYEE ADVANCE',
                     'show_json_data' => 1,
                     'details' => [
                         ['key'=> 'IOU NO.','value'=> $iou->iou_code],
-                        ['key'=> 'EMPLOYEE','value'=> $iou->employee->name.' ['.$iou->employee->associate_id.']'],
+                        ['key'=> 'EMPLOYEE','value'=> $employeeName.' ['.$employeeId.']'],
                         ['key'=> 'AMOUNT','value'=> $request->payable_amount],
-                        ['key'=> 'EMPLOYEE ADVANCE','value'=> 'YES'],
+                        ['key'=> $keyEmp,'value'=> 'YES'],
                     ],
                     'subject_id' => $iou->id,
                     'unit_id' => $iou->hr_unit_id,
-                    'subject_type' => 'iou'
+                    'subject_type' => strtolower($narrationTitle)
                 ];
 
                 $item_data = [];
+                
                 array_push($item_data, [
                     'cost_centre_id' => $iou->cost_center_id,
                     'chart_of_account_id' => $iou->dr_coa_id,
                     'debit' => $request->payable_amount,
                     'credit' => 0,
-                    'narration' => "IOU :: $iou->iou_code Employee Advance To ". $iou->employee->name.' ['.$iou->employee->associate_id.']',
-                    'type' => 'iou',
+                    'narration' => $narrationHead,
+                    'type' => strtolower($narrationTitle),
                     'source' => $iou->id,
                     'unit_id' => $iou->hr_unit_id
                 ]);
@@ -314,14 +343,14 @@ class IOUController extends BaseController
                     'chart_of_account_id' => $iou->cr_coa_id,
                     'debit' => 0,
                     'credit' => $request->payable_amount,
-                    'narration' => "IOU :: $iou->iou_code cash credit ",
-                    'type' => 'iou',
+                    'narration' => $narrationTitle." :: $iou->iou_code cash credit ",
+                    'type' => strtolower($narrationTitle),
                     'source' => $iou->id,
                     'unit_id' => $iou->hr_unit_id
                 ]);
                 //dd($item_data);
 
-                $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'IOU', $item_data,$exchangeRateId, 0, 0, 0, $iou->cost_center_id, $json_data);
+                $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $narrationTitle, $item_data,$exchangeRateId, 0, 0, 0, $iou->cost_center_id, $json_data);
                 if($journal['success'] == true){
                     $bank_account = BankAccount::where('chart_of_account_id',$iou->cr_coa_id)->first();
                     if(!EmployeeLedger::where([['subject_id',$iou->id],['employee_id',$iou->employee_id], ['debit','>',0]])->exists())
@@ -332,8 +361,8 @@ class IOUController extends BaseController
                             'debit' => $request->payable_amount,
                             'credit' => 0,
                             'payment_type' => $iou->payment_type,
-                            'payment_details' => 'IOU Employee Advance Payment',
-                            'notes' => "IOU :: $iou->iou_code Employee Advance To ". $iou->employee->name.' ['.$iou->employee->associate_id."] Paid By ".$iou->credit_coa->name.' ['.$iou->credit_coa->code.']',
+                            'payment_details' => $paymentDetails,
+                            'notes' => $notes,
                             'bank_account_id' => $bank_account ? $bank_account->id : 0,
                             'exchange_rate_id' => $exchangeRateId,
                             'subject_type' => 'App\Models\PmsModels\IOU',
@@ -548,9 +577,16 @@ class IOUController extends BaseController
     {
         $data['status'] = 'error';
         try {
-            $data['iou'] = IOU::with('po','employee','iou_approver','approver','paid_by','debit_coa','credit_coa','unit')->findOrFail($id);
+            $data['iou'] = IOU::with('po','employee', 'receiver','iou_approver','approver','paid_by','debit_coa','credit_coa','unit')->findOrFail($id);
             if($data['iou'])
             {
+                if($data['iou']->iou_category == 1){
+                    $employee = DB::table('hr_as_basic_info')->select('as_name', 'associate_id', 'as_department_id', 'as_designation_id')->where('associate_id', $data['iou']->employee->associate_id)->first();
+                    $data['iou']->name = $employee->as_name??null;
+                    $data['iou']->associate_id = $employee->associate_id??null;
+                    $data['iou']->department = department_by_id()[$employee->as_department_id]['hr_department_name']??null;
+                    $data['iou']->designation = designation_by_id()[$employee->as_designation_id]['hr_designation_name']??null;
+                }
                 $data['iou']->iou_date = date('d-M-Y',strtotime( $data['iou']->iou_date));
                 $data['print_date'] = date('d-M-Y');
                 $data['status'] = 'success';
@@ -567,22 +603,25 @@ class IOUController extends BaseController
         try {
             $status = $request->status;
             $iou = IOU::with('employee')->find($id);
-            if($status == 1)
-            {
-                $user_due = number_format(employee_due($iou->created_by),2,'.','');
-                $iou_limit = $iou->employee->iou_limit ?? 0;
-                if(($iou->total_amount+$user_due) > $iou_limit)
+            if($iou->iou_category == 0){
+                if($status == 1)
                 {
-                    $text = "IOU Limit is $iou_limit.";
-                    if($user_due > 0)
+                    $user_due = number_format(employee_due($iou->created_by),2,'.','');
+                    $iou_limit = $iou->employee->iou_limit ?? 0;
+                    if(($iou->total_amount+$user_due) > $iou_limit)
                     {
-                        $text .= $iou->employee->name." Previous due $user_due.";
+                        $text = "IOU Limit is $iou_limit.";
+                        if($user_due > 0)
+                        {
+                            $text .= $iou->employee->name." Previous due $user_due.";
+                        }
+                        $text .= "Exceeding the IOU limit, cannot approve this $iou->total_amount amount. ";
+                        $data['message'] = $text;
+                        return response()->json($data);
                     }
-                    $text .= "Exceeding the IOU limit, cannot approve this $iou->total_amount amount. ";
-                    $data['message'] = $text;
-                    return response()->json($data);
                 }
             }
+
             $iou->approval_status = $status;
             $iou->approved_by = auth()->user()->id;
             $iou->approved_date = date('Y-m-d H:i:s');

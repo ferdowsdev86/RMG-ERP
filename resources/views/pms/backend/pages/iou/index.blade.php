@@ -3,6 +3,7 @@
 @section('title', config('app.name', 'laravel'). ' | '.$title)
 
 @section('page-css')
+<link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
 <style>
      .dt-buttons .btn-secondary{
         background: #fba144 !important;
@@ -87,6 +88,20 @@
         vertical-align: top;
     }
     .badge{font-size:12px;}
+    .select-has-float label{
+        margin-left: 16px;
+        margin-top: -5px;
+        background: #fff;
+    }
+    .ui-autocomplete {
+        max-height: 200px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding-right: 20px;  /* To avoid scrollbar issues */
+    }
+    .ui-autocomplete {
+        z-index: 1050 !important;  /* Adjust z-index to be higher than the modal */
+    }
 </style>
 @endsection
 
@@ -155,29 +170,32 @@
                 <input type="hidden" name="update_id" id="update_id"/>
                 <div class="modal-body">
                     <div class="row">
-
-                        <div class="col-md-3">
-                            <label for="hr_unit_id">Unit</label>
-                            <div class="input-group input-group-md">
-                                <select name="hr_unit_id" id="hr_unit_id"
-                                    style="width: 100%" class="form-control select2">
+                        <div class="col-md-3 mt-3">
+                            <div class="form-group has-float-label select-has-float">
+                                <select name="hr_unit_id" id="hr_unit_id" class="form-control select2">
                                     <option value="">Select Name</option>
                                     @foreach($units as $unit)
                                         <option value="{{ $unit->hr_unit_id }}">{{ $unit->hr_unit_name }}</option>
                                     @endforeach
                                 </select>
-
+                                <label for="hr_unit_id">Unit</label>
                             </div>
                         </div>
-                        <div class="col-md-3">
-                            <label for="iou_date">Date</label>
-                            <div class="form-group has-float-label has-required">
+                        <div class="col-md-3 mt-2">
+                            <div class="form-group has-float-label">
                                 <input type="date" name="iou_date" id="iou_date" class="form-control">
                                 <input type="hidden" name="iou_limit" id="iou_limit" value="{{$iou_limit}}" class="form-control">
                                 <input type="hidden" name="employee_due" id="employee_due" class="form-control">
+                                <label for="iou_date">Date</label>
                             </div>
                         </div>
-                        <div class="col-md-12 table-responsive" style="height: 300px;overflow:auto;">
+                        <div class="col-md-3 mt-3">
+                            <div class="custom-control custom-checkbox custom-checkbox-color-check">
+                                <input type="checkbox" value="0" onclick="onChangeCategory()" name="iou_category" class="custom-control-input bg-primary" id="iou_category" >
+                                <label class="custom-control-label" for="iou_category"> <p>Loan</p></label>
+                            </div>
+                        </div>
+                        <div class="col-md-12 table-responsive" id="regular-iou" style="height: 300px;overflow:auto;">
                             <table class="table table-bordered table-sm" id="po_table">
                                 <thead>
                                     <th class="bg-primary text-white text-center sticky-head">Reference No</th>
@@ -197,6 +215,46 @@
                                         <td class="sticky-head2"></td>
                                     </tr>
                                 </tfoot>
+                            </table>
+                        </div>
+                        <div class="col-md-12 table-responsive hide" id="loan-iou">
+                            <table class="table table-bordered table-sm"]]>
+                                <thead>
+                                    <th class="bg-primary text-white text-center sticky-head">Employee</th>
+                                    <th class="bg-primary text-white text-center sticky-head">Name</th>
+                                    <th class="bg-primary text-white text-center sticky-head">Department</th>
+                                    <th class="bg-primary text-white text-center sticky-head">Designation</th>
+                                    <th class="bg-primary text-white text-center sticky-head">Amount (BDT)</th>
+                                    <!-- <th class="bg-primary text-white text-center sticky-head"><i class="fa fa-trash text-white"></i></th> -->
+                                </thead>
+                                <tbody>
+                                    <tr id="self_loan">
+                                        <td class="text-center">
+                                            {{ auth()->user()->associate_id }}
+                                            @if(auth()->user()->can('Other User Loan Create'))
+                                            <a onClick="showOtherLoan()" class="btn btn-sm btn-outline-primary text-right pull-right"><i class="fa fa-users"></i></a>
+                                            @endif
+                                        </td>
+                                        <td class="text-center">{{ auth()->user()->name }}</td>
+                                        <td class="text-center">{{ $self_info['department']??null }}</td>
+                                        <td class="text-center">{{ $self_info['designation']??null }}</td>
+                                        <td>
+                                            <input type="hidden" name="id" id="self_id" value="{{ auth()->user()->id }}">
+                                            <input type="text"  id="form_data_amount_0" name="form_data[0][amount]" class="form-control text-right amount" autocomplete="off" />
+                                        </td>
+                                    </tr>
+                                    <tr id="other_loan" class="hide">
+                                        <td class="text-center"><input type="text" data-type="associateid" name="associate_id" id="associate_1" class="form-control autocomplete_txt" placeholder="Search Employee..." autofocus="autofocus" autocomplete="off" ></td>
+                                        <td><p id="name_1"></p></td>
+                                        <td>
+                                            <input type="hidden" name="id" id="id_1" value="">
+                                            <p id="department_1"></p></td>
+                                        <td><p id="designation_1"></p></td>
+                                        <td>
+                                            <input type="text"  id="form_data_amount_0" name="form_data[0][amount]" class="form-control text-right amount" autocomplete="off" />
+                                        </td>
+                                    </tr>
+                                </tbody>
                             </table>
                         </div>
                         <div class="col-md-12 mt-4">
@@ -245,7 +303,7 @@
                         </div>
                     </div>
                     <div class="table-responsive">
-                        <table class="table table-bordered table-hover">
+                        <table class="table table-bordered table-hover" id="regular-view-iou">
                             <thead>
                                 <th class="text-center">IJO NO</th>
                                 <th class="text-center">Date</th>
@@ -260,6 +318,17 @@
                                     <td class="text-right" id="vtotal_amount"><b></b></td>
                                 </tr>
                             </tfoot>
+                        </table>
+                        <table class="table table-bordered table-hover hide" id="loan-view-iou">
+                            <thead>
+                                <th class="text-center">ID No</th>
+                                <th class="text-center">Name</th>
+                                <th class="text-center">Department</th>
+                                <th class="text-center">Designation</th>
+                                <th class="text-center">Amount (BDT)</th>
+                            </thead>
+                            <tbody></tbody>
+
                         </table>
                     </div>
                     <div class="col-md-12">
@@ -363,6 +432,9 @@
 @endsection
 
 @section('page-script')
+
+<!-- <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script> -->
+<script src="{{asset('assets/js/jquery-ui.js')}}"></script>
 <script>
 $('#user_id').select2({
         tags: true,
@@ -661,9 +733,9 @@ $(document).ready(function(){
                                             trhtml += `</tr>`;
                                             $('#store_or_update_form #po_table tbody').append(trhtml);
                                             $('.select2').select2({
-      placeholder: 'Search for an option',
-      allowClear: true // Optional: Adds a clear button
-    });
+                                              placeholder: 'Search for an option',
+                                              allowClear: true // Optional: Adds a clear button
+                                            });
                                             $(`#form_data_po_id_${row}`).val(po.id).trigger("change");
 
                                         });
@@ -704,13 +776,14 @@ $(document).ready(function(){
                     $('#view_modal #viou_code').text(data.iou.iou_code);
                     $('#view_modal #hr_unit').text(data.iou.unit.hr_unit_name);
                     $('#view_modal #viou_date').text(data.iou.iou_date);
-                    $('#view_modal #receiver').text(data.iou.employee.name);
+                    
                     $('#view_modal #approver').text(data.iou.iou_approver ? data.iou.iou_approver.name : '');
                     $('#view_modal #vremarks').text(data.iou.remarks);
                     let total_qty = 0;
                     let total_amount = 0;
-                    if(data.iou.po.length > 0)
+                    if(data.iou.iou_category == 0 && data.iou.po.length > 0)
                     {
+                        $('#view_modal #receiver').text(data.iou.employee.name);
                         let trhtml = '';
                         let month_text = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
                         data.iou.po.forEach((po,row) => {
@@ -728,9 +801,29 @@ $(document).ready(function(){
                             total_amount += po.pivot.amount > 0 ? parseFloat(po.pivot.amount) : 0 ;
 
                         });
+
+                        $("#regular-view-iou").removeClass('hide');
+                        $('#loan-view-iou').addClass('hide');
                         $('#view_modal table tbody').append(trhtml);
                         $('#vtotal_qty b').text(total_qty);
                         $('#vtotal_amount b').text(parseFloat(total_amount).toLocaleString('en-US'));
+                    }
+                    if(data.iou.iou_category == 1)
+                    {
+                        $('#view_modal #receiver').text(data.iou.receiver.name);
+                        let trhtml = '';
+                        trhtml += `<tr>
+                                    <td class="text-center">${data.iou.associate_id}</td>
+                                    <td class="text-center">${data.iou.name}</td>
+                                    <td class="text-right">${data.iou.department}</td>
+                                    <td class="text-right">${data.iou.designation}</td>
+                                    <td class="text-right">${data.iou.total_amount}</td>
+                            </tr>`;
+                        $("#regular-view-iou").addClass('hide');
+                        $('#loan-view-iou').removeClass('hide');
+                        $('#view_modal table tbody').append(trhtml);
+                        $('#vtotal_qty b').text(data.iou.total_amount);
+                        $('#vtotal_amount b').text(parseFloat(data.iou.total_amount).toLocaleString('en-US'));
                     }
                     $('#view_modal').modal({
                         keyboard: false,
@@ -862,10 +955,11 @@ function employeeDue()
 }
 
 function store_data(){
+    var active = $('#iou_category').is(':checked');
     var rownumber = $('#po_table tbody tr:last').index();
     if(!$('#hr_unit_id').val())
     {
-        $.notify("Please seelct unit!","error");
+        $.notify("Please select unit!","error");
     }else if (rownumber < 0) {
         $.notify("Please insert data to table!","error");
     }else{
@@ -874,7 +968,7 @@ function store_data(){
         const employee_due = document.getElementById('employee_due').value;
 
         const iou_amount= parseFloat(total_amount ? total_amount : 0) + parseFloat(employee_due ? employee_due : 0);
-        if(parseFloat(iou_amount) > (iou_limit))
+        if(active == false && parseFloat(iou_amount) > (iou_limit))
         {   let notify_text = `Total IOU Limit is ${iou_limit}.`;
             if(parseFloat(employee_due) > 0)
             {
@@ -885,20 +979,22 @@ function store_data(){
             $.notify(notify_text,'error');
         }else{
             let counter = 0;
-            $('#po_table .po_id').each(function() {
-                if ($(this).val() == '') {
-                    counter++;
-                }
-            });
-            if(counter > 0)
-            {
+            if(active == false){
+                $('#po_table .po_id').each(function() {
+                    if ($(this).val() == '') {
+                        counter++;
+                    }
+                });
+            }
+
+            if(counter > 0) {
                 $.notify("Please select IJO Reference No!","error");
-            }else if(!$('#iou_date').val())
-            {
+            }else if(!$('#iou_date').val()) {
                 $.notify("Date is required!","error");
             }else{
                 let form = document.getElementById('store_or_update_form');
                 let formData = new FormData(form);
+                formData.append('iou_category', active);
                 let url = "{{url('pms/iou')}}";
                 $.ajax({
                     url: url,
@@ -938,6 +1034,57 @@ function store_data(){
 
 }
 
+function onChangeCategory(){
+    var active = $('#iou_category').is(':checked');
+    if(active){
+        $('#regular-iou').addClass('hide');
+        $('#loan-iou').removeClass('hide');
+    }else{
+        $('#loan-iou').addClass('hide');
+        $('#regular-iou').removeClass('hide');
+    }
+}
+
+function showOtherLoan(){
+    $('#self_loan').addClass('hide');
+    $('#other_loan').removeClass('hide');
+}
+//auto-complete script
+
+$('.autocomplete_txt').autocomplete({
+    source: function(request, response) {
+        $.ajax({
+            url: `{{url('pms/iou-employee-search')}}`,
+            method: 'get',
+            data: { keyvalue: request.term },
+            success: function(data) {
+                response($.map(data, function(item) {
+                    return {
+                        label: item.label,
+                        value: item.associate_id,
+                        data: item
+                    };
+                }));
+            }
+        });
+    },
+    autoFocus: false,
+    minLength: 1,
+    open: function() {
+        var autocompleteDropdown = $(this).autocomplete("widget");
+        autocompleteDropdown.css('z-index', '1051');  // Ensure it's above the modal
+    },
+    select: function(event, ui) {
+        var item = ui.item.data;
+        var id_arr = $(this).attr('id');
+        var id = id_arr.split("_");
+        $('#associate_' + id[1]).val(item.label);
+        $('#id_' + id[1]).val(item.id);
+        $('#name_' + id[1]).html(item.name);
+        $('#designation_' + id[1]).html(item.designation);
+        $('#department_' + id[1]).html(item.department);
+    }
+});
 
 </script>
 @endsection

@@ -255,14 +255,6 @@ tr td{
                         </div>
                         <div class="row mt-3">
                             <div class="col-md-12">
-                                <label><strong>{{ __('IOU Adjustment Info') }}:</strong></label>
-                                <div>
-                                    <label for="" class="custom_text"></label>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row mt-3">
-                            <div class="col-md-12">
                                 <label for="notes"><strong>{{ __('Narration') }}:</strong></label>
                                 <div class="input-group input-group-md mb-3 d-">
                                     <textarea name="notes" id="notes" class="form-control rounded">{{ old('notes') }}</textarea>
@@ -377,15 +369,15 @@ tr td{
                         <label class='p-abs t--10 l-12 bg-white'>Gas Meters</label>
                     </div>
                     <div class='fcl-customer-data d-none p-rel all-data-hide'>
-                        <select name="fcl_customer_id" class="form-control select2">`+fcl_customer_data+`</select>
+                        <select name="fcl_customer_id[]" class="form-control select2">`+fcl_customer_data+`</select>
                         <label class='p-abs t--10 l-12 bg-white'>FCL Customers</label>
                     </div>
                     <div class='general-supplier-data d-none p-rel all-data-hide'>
-                        <select name="general_supplier_id" class="form-control select2">`+general_suppliers_data+`</select>
+                        <select name="general_supplier_id[]" class="form-control select2">`+general_suppliers_data+`</select>
                         <label class='p-abs t--10 l-12 bg-white'>Suppliers</label>
                     </div>
                     <div class='employee-data d-none p-rel all-data-hide'>
-                        <select name="employee_id" class="form-control select2">`+employees_data+`</select>
+                        <select name="employee_id[]" class="form-control select2">`+employees_data+`</select>
                         <label class='p-abs t--10 l-12 bg-white'>Employee</label>
                     </div>
                 </td>
@@ -435,68 +427,6 @@ tr td{
 
         calculation();
     }
-    
-    // $(document).on("change", "#employee_id", function(){
-    //     var id = $(":selected", this).val();
-    //     $.ajax({
-    //         url: "{{ url('accounting/employee-iou-list') }}/"+id,
-    //         method: "get",
-    //         beforeSend: function(){
-
-    //         },
-    //         success: function(rsp){
-    //             console.log(rsp);
-    //             var cont = "<option value=''>Select IOU</option>";
-    //             $(rsp).each(function(){
-    //                 var paid_amount = parseFloat(this.paid_amount);
-    //                 var rcv_amount = parseFloat(this.total_rcvd_amount);
-    //                 var rem_amount = paid_amount - rcv_amount;
-    //                 cont += "<option value='"+ this.id +"' data-code='"+this.iou_code+"' data-amount='"+ parseFloat(rem_amount).toFixed(0) +"'>"+ this.iou_code +" [Tk "+parseFloat(rem_amount).toFixed(0)+"]</option>";
-    //             });
-
-    //             $("#iou_id").html(cont);
-    //         },
-    //         error: function(err){
-    //             console.log(err);
-    //         }
-    //     });
-    // });
-
-    // $(document).on("click", ".iou-selection", function(){
-    //     var iou_id = $("#iou_id :selected").val();
-    //     var iou_code = $("#iou_id :selected").data('code');
-    //     var employee_id = $("#employee_id :selected").val();
-    //     var employee_info = $("#employee_id :selected").text();
-    //     var cont = employee_info;//+'<br>'+iou_code;
-    //     $(".custom_text").html(cont);
-
-    //     $("#inp_employee_id").val(employee_id);
-    //     $("#inp_iou_id").val(iou_id);
-
-    //     console.log(employee_info+', '+employee_id+', '+iou_code+', '+iou_id);
-    //     $("#iou_adjustment_modal").modal('hide');
-    // });
-    
-    // $(document).on("change", "#iou_id", function(){
-    //     var id = $(":selected", this).val();
-    //     var amount = $(":selected", this).data('amount');
-    //     //console.log('ID: '+id+', Amount: '+amount);
-    // });
-
-    // function iou_adjustment_check(){
-    //     var adj_check = 0;
-    //     $('.chart_of_account_id').each(function(){
-    //         if($(":selected", this).val() == 229){
-    //             adj_check++;
-    //         }
-    //     });
-
-    //     if(adj_check == 0){
-    //         $(".custom_text").html("N/A");
-    //         $("#inp_employee_id").val('');
-    //         $("#inp_iou_id").val('');
-    //     }
-    // }
 
     $(document).on("change", ".chart_of_account_id", function(){
         //var vids = [362, 363, 364, 449, 494];

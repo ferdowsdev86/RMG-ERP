@@ -390,11 +390,8 @@ class EntryController extends Controller
             }
 
             $accountDefaultSettings = accountDefaultSettings();
-            $vehicles = TrVehicle::select('id','vehicle_no')->get();
-            $employees = [];
-            if(request()->has('type') && request()->type == 'journal'){
-                $employees = User::orderBy('name', 'asc')->get(['id', 'name', 'associate_id']);
-            }
+            $vehicles = TrVehicle::select('id','vehicle_no')->get();            
+            $employees = User::orderBy('name', 'asc')->get(['id', 'name', 'associate_id']);
 
             $cc = CostCentre::where('hr_unit_id', $unit->hr_unit_id)->whereNotNull('account_group_id')->get(['id', 'name', 'code']);
             $data = [
@@ -428,6 +425,7 @@ class EntryController extends Controller
                 })->get(),
                 'advanceCategories' => AdvanceCategory::all()
             ];
+            
             return view('accounting.backend.pages.entries.create', $data);
         }catch (\Throwable $th){
             return $this->backWithError($th->getMessage());
@@ -807,7 +805,7 @@ class EntryController extends Controller
                             $v_debit = $request->debit[$vi] ?? 0;
                             $v_credit = $request->credit[$vi] ?? 0;
                             $closing_balance = ((($v_debit*-1)+$v_credit))+$opening_balance['balance'];
-                            
+
                             $qry = new SupplierLedgers;
                             $qry->supplier_id = (int) $request->vehicle_id[$vi];
                             $qry->supplier_payment_id = 0;

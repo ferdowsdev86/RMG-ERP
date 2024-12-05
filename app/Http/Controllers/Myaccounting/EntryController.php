@@ -590,7 +590,7 @@ class EntryController extends Controller
 
                 $iouData = '';
                 $billAmount = $entry['entry']->credit;
-                if(isset($request->employee_id)){
+                if(count($request->employee_id) > 0 && isset($request->employee_id[0])){
                     $iou_list = IOUAdjustment::with('debit_coa','employee')
                     ->where('iou_category', 0)
                     ->where([['created_by', $request->employee_id],['aj_status','<>',2]])

@@ -21,6 +21,22 @@ class Unit extends Model
         'created_at', 'updated_at', 'deleted_at'
     ];
 
+    const MBM = 1;
+    const CEIL = 2;
+    const AQL = 3;
+    const GSL = 16;
+
+    public static $productionUnit = [Unit::MBM, Unit::CEIL, Unit::AQL, Unit::GSL];
+
+    public static function getUnitMap() {
+      return [
+        Unit::MBM => 'mbm',
+        Unit::CEIL => 'ceil',
+        Unit::AQL => 'aql',
+        Unit::GSL => 'gsl'
+    ];
+    }
+
     public static function unitList()
     {
         return Unit::pluck('hr_unit_name', 'hr_unit_id');

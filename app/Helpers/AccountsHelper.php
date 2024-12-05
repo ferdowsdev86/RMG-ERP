@@ -1281,7 +1281,7 @@ function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, 
             ]);
             reviewStatus($entry, true);
 
-            $unit_id = isset($items[0]) ? $items[0]->unit_id : NULL;
+            $unit_id = isset($optional_data->unit_id) ? $optional_data->unit_id : NULL;
             foreach($items as $key => $item){
                 if($unit_id == NULL && isset($item['cost_centre_id'])){
                     $unit_id = CostCentre::find($item['cost_centre_id'])->hr_unit_id;

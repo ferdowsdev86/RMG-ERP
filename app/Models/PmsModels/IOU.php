@@ -252,7 +252,7 @@ class IOU extends BaseModel
         ->leftJoin('users as approver','iou.approved_by','approver.id')
         ->leftJoin('users as paidby','iou.paid_by','paidby.id')
         ->leftJoin('hr_unit as unit','iou.hr_unit_id','unit.hr_unit_id')
-        ->selectRaw("iou.id,iou.iou_code,iou.finance_sent_dt,employee.name as emp_name,employee.associate_id as emp_associate_id,
+        ->selectRaw("iou.id,iou.iou_code, iou.iou_category,iou.finance_sent_dt,employee.name as emp_name,employee.associate_id as emp_associate_id,
         hod.name as hod_name,hod.associate_id as hod_associate_id,employee_info.as_department_id,unit.hr_unit_short_name,unit.hr_unit_name,
         approver.name as approver_name,approver.associate_id as approver_associate_id,
         paidby.name as paidby_name,paidby.associate_id as paidby_associate_id,

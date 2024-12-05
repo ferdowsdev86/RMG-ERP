@@ -37,7 +37,7 @@
                                     </div>
                                 </div>
                             </a>
-                            @else  
+                            @elseif(isset($notification->data['url']))  
                             <a href="{{ $notification->data['url'] }}" class="iq-sub-card" >
                                 <div class="media align-items-center">
                                     <div class="bg-primary" style="width: 35px; height: 35px;border-radius: 50%;color:white;font-size:14px;display: flex;justify-content: center;align-items: center;">

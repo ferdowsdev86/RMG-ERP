@@ -99,6 +99,9 @@ class ChallanController extends Controller
             ->when($request->filled('challan_type_name'), function ($q) use ($request) {
                 $q->where('pcm.challan_type', $request->challan_type_name);
             })
+            ->when($request->filled('from_date') && $request->filled('to_date'), function ($q) use ($request) {
+                $q->whereBetween('pcm.challan_date', [$request->from_date,$request->to_date]);
+            })
             ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->where('pcm.challan_no', 'like', "%{$request->search}%")

@@ -223,7 +223,10 @@ class IOUController extends BaseController
                     if($request->has('form_data') && count($request->form_data) > 0)
                     {
                         $po_data = [];
-                        foreach ($request->form_data as $value) {
+                        foreach ($request->form_data as $key => $value) {
+                            if ($key == 0) {
+                                continue;
+                            }
                             if($value['po_id'] && $value['qty'] && $value['amount'])
                             {
                                 $po_data[$value['po_id']] = ['qty'=>$value['qty'],'amount'=>$value['amount']];

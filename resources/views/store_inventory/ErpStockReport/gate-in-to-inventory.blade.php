@@ -46,6 +46,9 @@
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Inventory Qty.</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Stock Qty.</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Leftover Qty.</th>
+                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Receive Qty.</th>
+                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Issue Qty.</th>
+                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Receive Date</th>
                 </tr>
             </thead>
             
@@ -77,12 +80,17 @@
                             <td style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9;">{{ number_format($row->inventory_qty, 2, '.', ',') ?? '' }}</td>
                             <td style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9;">{{ number_format($row->stock_qty, 2, '.', ',') ?? '' }}</td>
                             <td style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9;">{{ number_format($row->leftover, 2, '.', ',') ?? '' }}</td>
+                            <td style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9;">{{ number_format($row->receive, 2, '.', ',') ?? '' }}</td>
+                            <td style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9;">{{ number_format($row->issue, 2, '.', ',') ?? '' }}</td>
+                            <td style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9;">{{ $row->receive_date }}</td>
                         @else
-                            <td colspan="18">Total</td>
+                            <td colspan="20">Total</td>
                             <th style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9; font-weight: bold;">{{ $attrs['prev_request']['has_incomplete'] == 'true' && $row->incomplete_stock_qty ? number_format($row->incomplete_stock_qty, 0, '.', ',') : '' }}</th>
                             <th style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9; font-weight: bold;">{{ $attrs['prev_request']['has_inventory'] == 'true' && $row->inventory_qty ? number_format($row->inventory_qty, 0, '.', ',') : '' }}</th>
                             <th style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9; font-weight: bold;">{{ $attrs['prev_request']['has_stock'] == 'true' && $row->stock_qty ? number_format($row->stock_qty, 0, '.', ',') : '' }}</th>
                             <th style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9; font-weight: bold;">{{ $attrs['prev_request']['has_leftover'] == 'true' && $row->leftover ? number_format($row->leftover, 0, '.', ',') : '' }}</th>
+                            <th style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9; font-weight: bold;">{{ $attrs['prev_request']['has_receive'] == 'true' && $row->receive ? number_format($row->receive, 0, '.', ',') : '' }}</th>
+                            <th style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9; font-weight: bold;">{{ $attrs['prev_request']['has_issue'] == 'true' && $row->issue ? number_format($row->issue, 0, '.', ',') : '' }}</th>
                         @endif
                     </tr>
                 @endforeach

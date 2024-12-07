@@ -308,7 +308,7 @@ class IOUController extends BaseController
                 $data['message'] = 'Data Has Been Saved';
             } 
             
-            DB::rollback();
+            DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
             $data['message'] = $th->getMessage();

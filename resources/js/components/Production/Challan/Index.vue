@@ -108,7 +108,34 @@
                                                             </span>
                                                         </template>
                                                         <template v-else-if="column.orderable && index == 3">
-                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.buyer_name" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
+                                                            <!-- <input type="text" name="filter" id="filter_category" v-model="options.filter.challan_date" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" /> -->
+                                                            <div class="btn-group column-hide-show" role="group">
+                                                                <a id="per-page-dropdown" type="button" class="dropdown-toggle bg-white text-custom" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                                    {{ column.title }} <i class="fa fa-calendar"></i>
+                                                                </a>
+                                                                <div class="dropdown-menu hide-show-column" aria-labelledby="btnGroupDrop1" style="padding: 25px;width:250px;">
+                                                                    <div class="dropdown-item">
+                                                                        <div class="row">
+                                                                            <div class="col-md-3">
+                                                                                <label for="from" class="text-dark" style="font-weight: bold;">From:</label>
+                                                                            </div>
+                                                                            <div class="col-md-9 text-right">
+                                                                                <input type="date" id="from" name="from" v-model="options.filter.from_date" @change="dateRangeFrom($event)">
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="row my-2">
+                                                                            <div class="col-md-3">
+                                                                                <label for="to" class="text-dark" style="font-weight: bold;">To:</label>
+                                                                            </div>
+                                                                            <div class="col-md-9 text-right">
+                                                                                <input type="date" id="to" name="to" v-model="options.filter.to_date">
+                                                                            </div>
+                                                                        </div>
+                                                                        <button class="btn btn-sm btn-success float-left" type="button" @click="refreshTable()">Clear</button>
+                                                                        <button class="btn btn-sm btn-primary float-right" type="button" @click="getListData()">Submit</button>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
                                                             <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
                                                                 &#8595;
                                                             </span>
@@ -120,7 +147,7 @@
                                                             </span>
                                                         </template>
                                                         <template v-else-if="column.orderable && index == 4">
-                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.shipping_mode_name" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.buyer_name" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
                                                             <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
                                                                 &#8595;
                                                             </span>
@@ -132,6 +159,18 @@
                                                             </span>
                                                         </template>
                                                         <template v-else-if="column.orderable && index == 5">
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.shipping_mode_name" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
+                                                            <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                                &#8595;
+                                                            </span>
+                                                            <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                                &#8593;
+                                                            </span>
+                                                            <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
+                                                                &#8593; &#8595;
+                                                            </span>
+                                                        </template>
+                                                        <template v-else-if="column.orderable && index == 6">
                                                             <v-select v-model="options.filter.challan_type_name"
                                                                 :options="challan_types"
                                                                 label="key"
@@ -333,6 +372,14 @@
                             textAlign: "center",
                         },
                         {
+                            title: "Date",
+                            type: "text",
+                            key: "challan_date",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign: "center",
+                        },
+                        {
                             title: "Buyer",
                             type: "text",
                             key: "b_name",
@@ -411,6 +458,8 @@
                         buyer_name: "",
                         shipping_mode_name: "",
                         challan_type_name: "",
+                        from_date:'',
+                        to_date:''
                     },
                 },
                 tableData: [],
@@ -1000,4 +1049,27 @@
     div#challan_type_name div#vs1__combobox {
         padding: 0px !important;
     }
+    .dropdown-menu {
+margin: 0.4rem 0 0;
+padding-left: 0px !important;
+}
+.dropdown-button-menu div:not(:last-child) {
+border-bottom: 1px solid #ccc;
+}
+.dropdown-menu .btn i {
+padding-right: 10px;
+margin: 0;
+}
+.dropdown-menu span.text-black {
+line-height: 35px;
+font-size: 14px;
+}
+span.pull-right.cursor-pointer.position-absolute {
+position: absolute;
+right: 0;
+top: 20%;
+}
+a.dropdown-item.btn:hover {
+background: #f1f1f1;
+}
 </style>

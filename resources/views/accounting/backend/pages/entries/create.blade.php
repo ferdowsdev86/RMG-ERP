@@ -318,10 +318,10 @@ tr td{
         employees_data += "<option value='"+this.id+"'>"+this.name+' ['+ this.associate_id +"]</option>";
     });
 
-    var general_suppliers = <?=$general_suppliers;?>;
+    var general_suppliers = <?=json_encode($general_suppliers);?>;
     var general_suppliers_data = "<option value=''>Select</option>";
     $(general_suppliers).each(function(){
-        general_suppliers_data += "<option value='"+this.id+"'>"+this.name+"</option>";
+        general_suppliers_data += "<option value='"+this.id+"' supplier_type='"+this.supplier_type+"'>"+this.name+"</option>";
     });
 
     var vehicles = <?=$vehicles;?>;
@@ -373,7 +373,9 @@ tr td{
                         <label class='p-abs t--10 l-12 bg-white'>FCL Customers</label>
                     </div>
                     <div class='general-supplier-data d-none p-rel all-data-hide'>
-                        <select name="general_supplier_id[]" class="form-control select2">`+general_suppliers_data+`</select>
+                        <select name="general_supplier_id[]" class="form-control select2 supplier_type_detection">`+general_suppliers_data+`</select>
+                        <input type="hidden" value="" name="supplier_type[]" class="get_supplier_type">
+                        <input type="hidden" value="" name="general_supplier_name[]" class="general_supplier_name">
                         <label class='p-abs t--10 l-12 bg-white'>Suppliers</label>
                     </div>
                     <div class='employee-data d-none p-rel all-data-hide'>
@@ -504,6 +506,15 @@ tr td{
         // }
 
         //iou_adjustment_check();
+    });
+
+    $(document).on("change", ".supplier_type_detection", function(){
+        var val = $(":selected", this).val();
+        var supplier_type = $(":selected", this).attr('supplier_type');
+        var supplier_name = $(":selected", this).text();
+        $(this).parent('.all-data-hide').find('.get_supplier_type').val(val ? supplier_type : '');
+        $(this).parent('.all-data-hide').find('.general_supplier_name').val(val ? supplier_name : '');
+        console.log(val+', '+supplier_name);
     });
 
     $(document).on("change", ".cost_centre_id", function(){

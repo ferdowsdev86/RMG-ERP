@@ -7,14 +7,14 @@
                     <table class="table table-bordered" style="width:72mm; border:1px solid #000">
                         <tr>
                             <td colspan="2" class="text-center"> <b style="font-size:14px;"> {{
-                                gate_in_data.hr_unit_short_name }} - {{ roll.buyer_name }} </b>
+                                roll.hr_unit_short_name }} - {{ roll.buyer_name }} </b>
                                 
                             </td>
                         </tr>
                         <tr>
                             <td colspan="2">
                                 <b style="display: -webkit-box;-webkit-box-orient: vertical;overflow: hidden;-webkit-line-clamp: 1;">
-                                    Supplier: {{ gate_in_data.sup_name }}
+                                    Supplier: {{ roll.sup_name }}
                                 </b>
                             </td>
                         </tr>
@@ -25,11 +25,11 @@
                         </tr>
                         <tr>
                             <td class="w-50">
-                                <b v-if="gate_in_data.inv_no != null">Invoice: {{ gate_in_data.inv_no }}</b>
-                                <b v-else>Challan: {{ gate_in_data.challan_no }}</b>
+                                <b v-if="roll.inv_no != null">Invoice: {{ roll.inv_no }}</b>
+                                <b v-else>Challan: {{ roll.challan_no }}</b>
                             </td>
                             <td class="w-50">
-                                <b>Package: {{ gate_in_data.package }}</b>
+                                <b>Package: {{ roll.package }}</b>
                             </td>
                         </tr>
 
@@ -77,7 +77,7 @@
                         </tr>
                         <tr v-if="roll.shade != '' && roll.shade != null">
                             <td colspan="2" class="w-50" style="position: relative">
-                                <b style="border: 1px solid #000; border-radius: 30px; padding: 5px;">Shade : {{ roll.shade }}</b> <b style="border: 1px solid #000; border-radius: 30px; padding: 5px;">SG#:{{ roll.shrinkage_group }}</b> <b v-if="gate_in_data.monthyear" style="border: 1px solid #000; border-radius: 30px; padding: 5px;">{{ gate_in_data.monthyear }} </b>
+                                <b style="border: 1px solid #000; border-radius: 30px; padding: 5px;">Shade : {{ roll.shade }}</b> <b style="border: 1px solid #000; border-radius: 30px; padding: 5px;">SG#:{{ roll.shrinkage_group }}</b> <b v-if="roll.monthyear" style="border: 1px solid #000; border-radius: 30px; padding: 5px;">{{ roll.monthyear }} </b>
                                 <b style="margin-left: 10px; font-size:18px; font-weight: 700; color:green; border: 1px solid green; border-radius: 120px; padding: 12px 5px; position: absolute; top: 35px; right: 2px;"> Pass </b>
                             </td>
                         </tr>

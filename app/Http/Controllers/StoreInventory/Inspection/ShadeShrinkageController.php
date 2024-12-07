@@ -717,10 +717,12 @@ class ShadeShrinkageController extends Controller
 
         $data['shrinkage_group'] = $shrinkage_group->get();
 
+        $units = unit_by_id();
+        $suppliers = supplier_by_id();
         if(isset($data['inspection_data'][0])){
             $data['gate_in_data'] = collect($data['inspection_data'][0])->only(['inv_no', 'challan_no', 'package', 'monthyear']);
-            $data['gate_in_data']['hr_unit_short_name'] = unit_by_id()[$data['inspection_data'][0]->unit_id]['hr_unit_short_name']??'';
-            $data['gate_in_data']['sup_name'] = supplier_by_id()[$data['inspection_data'][0]->mr_supplier_id]->sup_name??'';
+            $data['gate_in_data']['hr_unit_short_name'] = $units[$data['inspection_data'][0]->unit_id]['hr_unit_short_name']??'';
+            $data['gate_in_data']['sup_name'] = $suppliers[$data['inspection_data'][0]->mr_supplier_id]->sup_name??'';
         } else {
             $data['gate_in_data'] = [];
         }
@@ -728,8 +730,10 @@ class ShadeShrinkageController extends Controller
         // $data['inspection_data'] = collect($data['inspection_data'])->where('aw_clr_id', $activeColor)->toArray();
         // dd($data['inspection_data']);
         $serial = 1;
-        $data['inspection_data'] = collect($data['inspection_data'])->map(function ($data) use (&$serial) {
+        $data['inspection_data'] = collect($data['inspection_data'])->map(function ($data) use (&$serial, $units, $suppliers) {
             $data->serial = $serial;
+            $data->hr_unit_short_name = $units[$data->unit_id]['hr_unit_short_name']??'';
+            $data->sup_name = $suppliers[$data->mr_supplier_id]->sup_name??'';
 
             $serial++;
 

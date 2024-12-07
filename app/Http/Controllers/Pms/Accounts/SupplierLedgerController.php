@@ -89,7 +89,7 @@ class SupplierLedgerController extends Controller
                     // ->selectRaw("null AS deleted_at")
                     ->find($supplier_id);
             } elseif ($supplier_type == "4") {
-                $selected_supplier = ShippingCompany::select('id', DB::raw("null as code"), 'ship_company_name as name','payable_account_id')
+                $selected_supplier = ShippingCompany::select('id', DB::raw("null as code"), 'short_name as name','payable_account_id')
                     ->selectRaw("null AS email")
                     ->selectRaw("null AS phone")
                     ->selectRaw("null AS mobile_no")
@@ -194,7 +194,7 @@ class SupplierLedgerController extends Controller
             $pms_suppliers = Suppliers::where('status', 'Active')->whereHas('supplierLedgers')->select('id', 'name', 'code')->selectRaw("'2' AS supplier_type")->get()->toArray();
             $merch_supplier = MrSupplier::where('status', 1)->whereHas('supplierLedgers')->select('sup_id as id', 'sup_name as name', 'sup_code as code')->selectRaw("'1' AS supplier_type")->get()->toArray();
             $transport_supplier = TrSupplier::where('status', 1)->whereHas('supplierLedgers')->select('id', 'name', 'code')->selectRaw("'3' AS supplier_type")->get()->toArray();
-            $shipping_supplier = ShippingCompany::whereHas('supplierLedgers')->select('id', 'ship_company_name as name', DB::raw("null as code"))->selectRaw("'4' AS supplier_type")->get()->toArray();
+            $shipping_supplier = ShippingCompany::whereHas('supplierLedgers')->select('id', 'short_name as name', DB::raw("null as code"))->selectRaw("'4' AS supplier_type")->get()->toArray();
             $export_forwarder = ExportForwarder::whereHas('supplierLedgers')->select('id', 'name', DB::raw("null as code"))->selectRaw("'5' AS supplier_type")->get()->toArray();
             $insurance_company = InsuranceCompany::whereHas('supplierLedgers')->select('id', 'company_name as name', DB::raw("null as code"))->selectRaw("'6' AS supplier_type")->get()->toArray();
             $vehicles = TrVehicle::whereHas('supplierLedgers')->select('id', 'vehicle_no as name', DB::raw("null as code"))->selectRaw("'7' AS supplier_type")->get()->toArray();

@@ -67,8 +67,9 @@ class SupplierLoan extends Command
         try {
             if(!$supplier_loans->isEmpty())
             {
-                $exchange_rate = $this->financeService->current_exchange_rate('USD');
+
                 foreach ($supplier_loans as $loan) {
+                    $exchange_rate = $this->financeService->current_exchange_rate('USD',$loan->supplier_due_date);
                     $flag = true;
                     if($loan->lc_type_id == 6 && ($loan->days == $loan->mix_period))
                     {

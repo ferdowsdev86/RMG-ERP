@@ -660,7 +660,7 @@ class GateIn2InventoryController extends Controller
                                 "o.unit_id", "o.mr_buyer_b_id", "o.order_code", "o.order_month", "o.order_year", "o.order_delivery_date as ex_factory_date", 
                                 "o.order_qty", "o.pcd", "a.art_name", 's.art_id', "a.composition", "a.construction", "i.item_name", "i.id as item_id", 
                                 DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, a.id, i.id) as grp_key"),
-                                's.created_at')
+                                's.receive_qty as receive', DB::raw('s.issued_qty + s.issued_stock as issue'), 's.created_at')
                         ->leftJoin('mr_order_entry as o', 'o.order_id', "s.order_id")
                         ->leftJoin('mr_style as stl', 'stl.stl_id', 'o.mr_style_stl_id')
                         ->leftJoin('mr_cat_item as i', 'i.id', 's.item_id')
@@ -739,6 +739,8 @@ class GateIn2InventoryController extends Controller
                 })->groupBy('grp_key')->map(function($grpWise) use (&$_data) {
                     $a = $grpWise->first();
                     $a->total_yds = $grpWise->sum('act_yds');
+                    $a->receive = $a->total_yds;
+                    $a->issue = 0;
                     $a->total_bin_qty = $grpWise->sum('bin_qty');
 
                     $_data[] = $a;
@@ -771,6 +773,8 @@ class GateIn2InventoryController extends Controller
                     if ($item->incomplete_stock_qty < 0) {
                         $item->incomplete_stock_qty = 0;
                     }
+                    // $item->receive = 0;
+                    // $item->issue = 0;
 
                     $item->order_month = Carbon::create()->month($item->order_month)->format('F');
                     $item->color = isset($colors[$item->aw_clr_id]) ? $colors[$item->aw_clr_id]->clr_name . (strlen($colors[$item->aw_clr_id]->clr_addt_name) > 0 ? ' ('. $colors[$item->aw_clr_id]->clr_addt_name . ')' : '') : 'N/A';
@@ -815,6 +819,8 @@ class GateIn2InventoryController extends Controller
                             'stock_qty' => $a->stock??0,
                             'incomplete_stock_qty' => 0,
                             'leftover' => $a->leftover,
+                            'receive' => $a->receive,
+                            'issue' => $a->issue,
                             'order_month' => Carbon::create()->month($a->order_month)->Format('F'),
                             'color' => isset($colors[$a->clr_id]) ? $colors[$a->clr_id]->clr_name . (strlen($colors[$a->clr_id]->clr_addt_name) > 0 ? ' (' . $colors[$a->clr_id]->clr_addt_name . ')' : '') : 'N/A',
                             'item_name' => $a->item_name,
@@ -915,6 +921,8 @@ class GateIn2InventoryController extends Controller
                         'inventory_qty' => collect($data)->sum('inventory_qty'),
                         'stock_qty' => collect($data)->sum('stock_qty'),
                         'leftover' => collect($data)->sum('leftover'),  
+                        'receive' => collect($data)->sum('receive'),
+                        'issue' => collect($data)->sum('issue'),
                     ]);
 
                     return Excel::download(new GateInToInventory(
@@ -933,6 +941,8 @@ class GateIn2InventoryController extends Controller
                     'inventory_qty' => collect($data)->sum('inventory_qty'),
                     'stock_qty' => collect($data)->sum('stock_qty'),
                     'leftover' => collect($data)->sum('leftover'),
+                    'receive' => collect($data)->sum('receive'),
+                    'issue' => collect($data)->sum('issue'),
                 ];
                 
                 $page = $request->has('page') ? $request->page : 1;

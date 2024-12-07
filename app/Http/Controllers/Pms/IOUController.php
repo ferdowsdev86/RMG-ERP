@@ -224,10 +224,7 @@ class IOUController extends BaseController
                     {
                         $po_data = [];
                         foreach ($request->form_data as $key => $value) {
-                            if ($key == 0) {
-                                continue;
-                            }
-                            if($value['po_id'] && $value['qty'] && $value['amount'])
+                            if(isset($value['po_id']) && isset($value['qty']) && $value['amount'] > 0)
                             {
                                 $po_data[$value['po_id']] = ['qty'=>$value['qty'],'amount'=>$value['amount']];
                             }

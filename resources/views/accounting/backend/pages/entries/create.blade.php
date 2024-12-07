@@ -384,10 +384,10 @@ tr td{
                     </div>
                 </td>
                 <td>
-                    <input type="number" min="0" step="any" name="debit[]" class="form-control debit text-right" onchange="debitChanged($(this))" onkeyup="debitChanged($(this))">
+                    <input type="number" min="0" step="0.01" name="debit[]" class="form-control debit text-right" onchange="debitChanged($(this))" onkeyup="debitChanged($(this))">
                 </td>
                 <td>
-                    <input type="number" min="0" step="any" name="credit[]" class="form-control credit text-right" onchange="creditChanged($(this))" onkeyup="creditChanged($(this))">
+                    <input type="number" min="0" step="0.01" name="credit[]" class="form-control credit text-right" onchange="creditChanged($(this))" onkeyup="creditChanged($(this))">
                 </td>
                 <td class="text-center">
                     <a onclick="remove($(this))" class="action-buttons"><i class="text-danger la la-trash" style="transform: scale(2, 2)"></i></a>

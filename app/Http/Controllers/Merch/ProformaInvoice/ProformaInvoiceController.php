@@ -357,7 +357,7 @@ class ProformaInvoiceController extends Controller
         $import_child_info = DB::table("mbmcomm.import_child")
             ->whereIn('cm_pi_master_id', $cm_pi_master_ids)
             ->get();
-        
+
         $tt_approval = DB::table('mr_common_approval as mca')
             ->select('cpm.id', 'mca.approval_name', DB::raw('GROUP_CONCAT(u.name SEPARATOR ", ") as user_names'))
             ->join('cm_pi_master as cpm', 'mca.subject_id', '=', 'cpm.id')
@@ -2326,10 +2326,16 @@ class ProformaInvoiceController extends Controller
             $season = array_unique($season_info);
             $season = implode(",", $season);
         } else {
-            $season = isset($getSeason[$style_info->first()->mr_season_se_id]) && isset($style_info->first()->mr_season_se_id) && $style_info->first()->mr_season_se_id != '0' ?
+            if(sizeof($style_info) > 0){
+                $season = isset($getSeason[$style_info->first()->mr_season_se_id]) && isset($style_info->first()->mr_season_se_id) && $style_info->first()->mr_season_se_id != '0' ?
                 $getSeason[$style_info->first()->mr_season_se_id]->se_name .
                 "-" .
                 $style_info->first()->stl_year : null;
+            }else{
+                $season = null;
+            }
+
+
         }
 
         // if($reportType == 'Fabric'){
@@ -2583,7 +2589,7 @@ class ProformaInvoiceController extends Controller
         if (isset($pIMaster->first()->block_status) && $pIMaster->first()->block_status == 1) {
             $block_child_pi = DB::table('cm_pi_master')->where('block_pi_id', $pIMaster->first()->id)->get() ?? null;
         }
-        
+
         // dd($piOrders);
         $pIMasterInformation = view(
             "merch.pi.get_other_pi_master_information",

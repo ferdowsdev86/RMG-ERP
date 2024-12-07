@@ -206,10 +206,10 @@ tr td{
                                                 </div>
                                             </td>
                                             <td>
-                                                <input type="number" name="debit[]" class="form-control debit text-right" @if($item->debit_credit == "D") value="{{ $item->amount }}" @else value="0" @endif onchange="Entries()" onkeyup="Entries()" onclick="debitClicked($(this))">
+                                                <input type="number" name="debit[]" class="form-control debit text-right" step="0.01" @if($item->debit_credit == "D") value="{{ $item->amount }}" @else value="0" @endif onchange="Entries()" onkeyup="Entries()" onclick="debitClicked($(this))">
                                             </td>
                                             <td>
-                                                <input type="number" name="credit[]" class="form-control credit text-right" @if($item->debit_credit == "C") value="{{ $item->amount }}" @else value="0" @endif onchange="Entries()" onkeyup="Entries()" onclick="creditClicked($(this))">
+                                                <input type="number" name="credit[]" class="form-control credit text-right" step="0.01" @if($item->debit_credit == "C") value="{{ $item->amount }}" @else value="0" @endif onchange="Entries()" onkeyup="Entries()" onclick="creditClicked($(this))">
                                             </td>
                                             {{-- <td>
                                                 <input type="text" name="narration[]" class="form-control narration" value="{{ $item->narration }}">
@@ -401,10 +401,10 @@ tr td{
                 </div>
             </td>
             <td>
-                <input type="number" name="debit[]" class="form-control debit text-right" onchange="Entries()" onkeyup="Entries()" onclick="debitClicked($(this))" value="0">
+                <input type="number" step="0.01" name="debit[]" class="form-control debit text-right" onchange="Entries()" onkeyup="Entries()" onclick="debitClicked($(this))" value="0">
             </td>
             <td>
-                <input type="number" name="credit[]" class="form-control credit text-right" onchange="Entries()" onkeyup="Entries()" onclick="creditClicked($(this))" value="0">
+                <input type="number" step="0.01" name="credit[]" class="form-control credit text-right" onchange="Entries()" onkeyup="Entries()" onclick="creditClicked($(this))" value="0">
             </td>
             <td class="text-center">
                 '<a onclick="remove($(this))"><i class="text-danger la la-trash" style="transform: scale(2, 2)"></i></a>

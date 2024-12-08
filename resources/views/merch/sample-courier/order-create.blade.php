@@ -59,18 +59,6 @@
 										<div class="row">
 											<div class="col-8">
 												<div class="form-group has-float-label has-required select-search-group">
-													{{-- @if($style !='' && $style != null)
-													{{ Form::select('stl_id', [$style->stl_id=>$style->stl_no],
-													$style->stl_id, ['placeholder'=>'Select Style No', 'id'=>'stl_id',
-													'class'=> 'bulk-style-no no-select ','style',
-													'required'=>'required']) }}
-													@else
-													{{ Form::select('stl_id', [Request::get('stl_id') =>
-													Request::get('stl_id')], Request::get('stl_id'),
-													['placeholder'=>'Select Style No', 'id'=>'stl_id', 'class'=>
-													'bulk-style-no no-select ','style', 'required'=>'required']) }}
-													@endif --}}
-
 													@if(isset($style) && $style != null)
 													@php
 													$seName = $season[$style->mr_season_se_id]->se_name??'';
@@ -78,13 +66,13 @@
 													@endphp
 													{{ Form::select('stl_id', [$style->stl_id=>$stlInfo],
 													$style->stl_id, ['placeholder'=>'Select Style No', 'id'=>'stl_id',
-													'class'=> 'bulk-style-no no-select ','style',
+													'class'=> 'sample-courier-styles no-select ','style',
 													'required'=>'required']) }}
 													@else
 													{{ Form::select('stl_id', [Request::get('stl_id') =>
 													Request::get('stl_id')], Request::get('stl_id'),
 													['placeholder'=>'Select Style No', 'id'=>'stl_id', 'class'=>
-													'bulk-style-no no-select ','style', 'required'=>'required']) }}
+													'sample-courier-styles no-select ','style', 'required'=>'required']) }}
 													@endif
 													<label for="stl_id"> Style No </label>
 												</div>

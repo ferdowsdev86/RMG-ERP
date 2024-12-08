@@ -52,7 +52,7 @@ class SupplierPaymentService
 
             return (Object)[
                 'id' => $q->id,
-                'name' => $q->bank_name.' ('.$q->number.') ['.$q->unit->hr_unit_short_name.'] [Cheque Number: '.$cheque_book_page->page_number.']'
+                'name' => $q->bank_name.' ('.$q->number.') ['.$q->unit->hr_unit_short_name.'] [Cheque Number: '. ($cheque_book_page ? $cheque_book_page->page_number : '') .']'
             ];
         })->values();
         return $data;

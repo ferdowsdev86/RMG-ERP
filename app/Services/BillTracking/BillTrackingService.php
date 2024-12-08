@@ -816,7 +816,7 @@ class BillTrackingService
                         ];
                         
                         $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger,$supplier['supplier_type']);
-                        if($billReceive->bank_id){                            
+                        if($billReceive->bank_id){
                             // $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
                             // ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
                             // ->where('cb.bank_account_id',$billReceive->bank_id)

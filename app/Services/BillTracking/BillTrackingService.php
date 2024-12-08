@@ -797,8 +797,6 @@ class BillTrackingService
                         $data['vat_tax_entry'] = $vat_tax_journal['entry'];
                     }
 
-                    //dd($billReceive);
-
                     if($billReceive->supplier_id)
                     {
                         $bill_type_text = $billReceive->bill->bill_type.( $billReceive->tr_bill_type != null ? ' ('.$billReceive->tr_bill_type->name.')' : '');
@@ -816,9 +814,9 @@ class BillTrackingService
                             'supplier_type'=> $supplier['supplier_type'],
                             'entry_id' => $journal['entry']->id
                         ];
+                        
                         $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger,$supplier['supplier_type']);
-
-                        if($billReceive->bank_id){
+                        if($billReceive->bank_id){                            
                             // $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
                             // ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
                             // ->where('cb.bank_account_id',$billReceive->bank_id)
@@ -829,11 +827,11 @@ class BillTrackingService
                             // ->select('cbp.*')
                             // ->orderBy('cbp.id','asc')
                             // ->first();
-                            if(!in_array($billReceive->payment_method, [5,6])){
+                            if(!in_array($billReceive->payment_method, [5,6])){                                
                                 $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
                                 ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
                                 ->leftJoin('pms.cheque_registers as cr','cbp.id','cr.cheque_book_page_id')
-                                ->where('cb.bank_account_id',$billReceive->bank_account_id)
+                                ->where('cb.bank_account_id',$billReceive->bank_id)
                                 ->where('cbp.is_damaged','<>',1)
                                 ->whereNull('cr.id')
                                 ->select('cbp.*')

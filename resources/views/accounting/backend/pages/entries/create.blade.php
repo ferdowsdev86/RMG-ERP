@@ -432,9 +432,9 @@ tr td{
 
     $(document).on("change", ".chart_of_account_id", function(){
         //var vids = [362, 363, 364, 449, 494];
-        var gas_meters = [467];
-        var electric_meters = [460];
-        var wasa_meters = [465];
+        var gas_meters      = [394, 467];
+        var electric_meters = [396, 460];
+        var wasa_meters     = [395, 465];
         var trade_receivable_local = [931];
         var trade_payable_local = [181, 182, 584, 585, 586];//trade payable local, trade payable project, account payable
         var vids = [328,329,330,354,362,363,364,382,383,390,418,439,444,459,486,498];

@@ -22,9 +22,10 @@
                         </div>
                         <div class="col-md-2 pb-0">
                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                <v-select v-model="options.filter.supplier_id" :options="attributes.suppliers"
-                                            label="name" :reduce="supplier=>supplier.id"
-                                            :id="'supplier_id'"></v-select>
+                                <v-select v-model="options.filter.supplier_index" :options="supplier_list" id="sup_group"
+                                                        label="name" :reduce="(sup) => sup.id"
+                                                        placeholder="Select Please...">
+                                                </v-select>
                                 <label :for="'supplier_id'">Supplier</label>
                             </div>
                         </div>
@@ -121,7 +122,13 @@
                                                 <th v-if="attributes.finance_reviewer || attributes.finance_admin" class="text-center">
                                                     <div class="custom-control custom-checkbox">
                                                         <input type="checkbox" class="custom-control-input" id="select_all" v-model="selectAll" @click="select_all()">
-                                                        <label class="custom-control-label" for="select_all"></label>
+                                                        <label class="custom-control-label font-weight-bold" for="select_all">Approve</label>
+                                                    </div>
+                                                </th>
+                                                <th v-if="attributes.finance_user" class="text-center">
+                                                    <div class="custom-control custom-checkbox">
+                                                        <input type="checkbox" class="custom-control-input" id="settle_select_all" v-model="settleSelectAll" @click="settle_select_all()">
+                                                        <label class="custom-control-label font-weight-bold" for="settle_select_all">Settle</label>
                                                     </div>
                                                 </th>
                                                 <th class="text-center table-title" v-for="(column, index) in options.columns" v-if="column.isVisible" :key="index">
@@ -150,6 +157,13 @@
                                                         <label class="custom-control-label" :for="`select_all_${row.id}`"></label>
                                                     </div>
                                                 </td>
+                                                <td v-if="attributes.finance_user && row.subject.supplier_id" :key="row_index+'_checkbox1'" class="text-center">
+                                                    <div class="custom-control custom-checkbox">
+                                                        <input type="checkbox" class="custom-control-input" :id="`settle_select_single_item_${row.id}`" @change="settle_select_single_item()" v-model="settlementIds" :value="row.id">
+                                                        <label class="custom-control-label" :for="`settle_select_single_item_${row.id}`"></label>
+                                                    </div>
+                                                </td>
+                                                <td v-else  class="text-center"><i class="fa fa-window-close" style="color:#ffabab;font-size: 15px;"></i></td>
                                                 <td :style="`text-align:${column.textAlign};white-space:${['action'].includes(column.type) || ['sent_date','approved_date'].includes(column.key) ? 'nowrap' : 'normal'}`" v-for="(column, column_index) in options.columns" :key="column_index">
                                                     <template v-if="column.type === 'sl'">
                                                         {{ (parseInt(options.meta.from) + (parseInt(row_index)+1)) }}
@@ -173,6 +187,19 @@
                                                         <template v-else-if="column.key === 'sent_by'">
                                                             <span v-html="`${row.subject.author.name}<br>(${row.subject.author.associate_id})`"></span>
                                                         </template>
+                                                        <template v-else-if="column.key === 'supplier'">
+                                                                <template v-if="row.subject.supplier_id">
+                                                                    <span v-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Merch-Supplier'">{{ row.subject.supplier?.sup_name }}</span>
+                                                                    <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Transport-TrSupplier'">{{ row.subject.supplier?.name  }}</span>
+                                                                    <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Transport-TrVehicle'">{{ row.subject.supplier?.vehicle_no  }}</span>
+                                                                    <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ShippingCompany'">{{ row.subject.supplier?.ship_company_name }}</span>
+                                                                    <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ExportForwarder'">{{ row.subject.supplier?.name }}</span>
+                                                                    <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-InsuranceCompanyName'">{{ row.subject.supplier?.company_name }}</span>
+                                                                    <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-CnfAgent'">{{ row.subject.supplier?.agent_name }}</span>
+                                                                    <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-PmsModels-Suppliers'">{{ row.subject.supplier?.name }}</span>
+                                                                    <span v-else class="text-danger font-weight-bold">{{ row.subject.supplier_name }} (Non Listed)</span>
+                                                                </template>
+                                                            </template>
                                                         <template v-else-if="column.key === 'sent_date'">
                                                             {{ dateFormat(row.created_at) }}
                                                         </template>
@@ -915,9 +942,9 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     {key:'Cash',value:1},
                     {key:'Bank',value:2},
                     {key:'IOU Adjustment',value:3},
-                    {key:'Cash & Bank',value:4},                    
-                    {key:'TT/RTGS',value:5},                    
-                    {key:'TT/RTGS/CASH',value:6}                    
+                    {key:'Cash & Bank',value:4},
+                    {key:'TT/RTGS',value:5},
+                    {key:'TT/RTGS/CASH',value:6}
                 ],
                 modalType: "Add",
                 modalTitle: "",
@@ -938,9 +965,11 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     truck: "",
                 },
                 selectAll:false,
+                settleSelectAll:false,
                 approvalStatusBtnDisable:false,
                 approvalStatusBtnLoader:false,
                 approvalStatusChangeModal:false,
+                settlementIds:[],
                 approvalData:{
                     ids:[],
                     status:'',
@@ -1045,6 +1074,13 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                             textAlign:'center'
                         },
                         {
+                            title: 'Supplier',
+                            type: 'text',
+                            key: 'supplier',
+                            isVisible: true,
+                            orderable: true
+                        },
+                        {
                             title: "Amount",
                             type: "text",
                             key: "amount",
@@ -1120,6 +1156,8 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                         min_amount:'',
                         max_amount:'',
                         amount:'',
+                        supplier_index:'',
+                        supplier_id:'',
                     },
                 },
                 cnf_charges: null,
@@ -1166,10 +1204,10 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                 // console.log('unit_id');
                 this.getListData();
             },
-            "options.filter.supplier_id": function () {
-                // console.log('supplier_id');
-                this.getListData();
-            },
+            // "options.filter.supplier_id": function () {
+            //     // console.log('supplier_id');
+            //     this.getListData();
+            // },
             "options.filter.department_id": function () {
                 // console.log('department_id');
                 this.getListData();
@@ -1228,6 +1266,13 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     }
                 }
             },
+            "options.filter.supplier_index": function () {
+                this.options.filter.supplier_id = this.supplier_list.find(item => parseInt(item.id) === this.options.filter.supplier_index)?.sup_group;
+                if(this.options.filter.supplier_id)
+                {
+                    this.getListData();
+                }
+            },
 
         },
         computed:{
@@ -1244,7 +1289,14 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                         }, 500);
                     }
                 }
-            }
+            },
+            supplier_list() {
+                let i = 1;
+                const suppliers = this.attributes.suppliers.map(item => ({
+                    id: i++,name:item.name,sup_group:item.sup_group
+                }));
+                return suppliers;
+            },
         },
         methods: {
             changeApprovalStatus(status)
@@ -1261,9 +1313,45 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     this.approvalData.ids = this.options.responseData.map(item => item.id);
                 }
             },
+
             select_single_item()
             {
                 this.selectAll = this.approvalData.ids.length === this.options.responseData.length ? true : false;
+            },
+            settle_select_all()
+            {
+                if(this.options.filter.unit_id && this.options.filter.supplier_index)
+                {
+                    this.settleSelectAll = !this.settleSelectAll;
+                    this.settlementIds = [];
+                    if(this.settleSelectAll && this.options.responseData.filter(item => item.subject.supplier_id).length > 0)
+                    {
+                        this.settlementIds = this.options.responseData.filter(item => item.subject.supplier_id).map(item => item.id);
+                    }
+                }else{
+                    $.notify("Please select unit and supplier",'error');
+                    setTimeout(() => {
+                        this.settleSelectAll = false;
+                        this.settlementIds = [];
+                    }, 500);
+
+
+                }
+
+            },
+            settle_select_single_item()
+            {
+                if(this.options.filter.unit_id && this.options.filter.supplier_index)
+                {
+                    this.settleSelectAll = this.settlementIds.length === this.options.responseData.filter(item => item.subject.supplier_id).length ? true : false;
+                }else{
+                    $.notify("Please select unit and supplier",'error');
+                    setTimeout(() => {
+                        this.settleSelectAll = false;
+                        this.settlementIds = [];
+                    }, 500);
+
+                }
             },
             changeSelectedBillApprovalStatus()
             {
@@ -1517,7 +1605,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                 this.fieldsConfirm.index = k;
 
                 if (parseInt(data.subject.bill_receive_type) == 22) {
-                    
+
                     axios.get(`/accounting/bill-finance/get-bill-info?bill_master_id=${data.subject.subject_id}`)
                         .then(res => {
                             let response = res.data;
@@ -1553,23 +1641,23 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                         .catch(err => {
                             if (err && err.response && err.response.data && err.response.status == 400 && err.response.data.message && err.response.data.status) {
                                 $.notify(err.response.data.message, err.response.data.status);
-                            } 
+                            }
                         })
 
                 } else {
                     this.confirmDialog = true;
                 }
 
-                
+
 
                 if(this.fieldsConfirm.created_by){
                     this.getIOUList();
                 }
-                
+
                 if(this.fieldsConfirm.iou_id && parseInt(data.subject.iou_adjust) == 2)
                 {
                     this.getSetIOUData();
-                    
+
                 }
             },
             getSetIOUData(){
@@ -1678,7 +1766,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
             {
                 this.fieldsConfirm.iou_ids = [];
                 this.fieldsConfirm.total_iou_amount = 0;
-                return new Promise((resolve, reject) => { 
+                return new Promise((resolve, reject) => {
                     if (this.fieldsConfirm.created_by) {
                         axios.get("/accounting/employee-iou-list/" + this.fieldsConfirm.created_by)
                         .then(response => {
@@ -1707,7 +1795,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                         reject('No created_by value specified'); // Reject the promise if created_by is not set
                     }
                 });
-                
+
                 // if(this.fieldsConfirm.created_by)
                 // {
                 //     return new Promise(resolve => {

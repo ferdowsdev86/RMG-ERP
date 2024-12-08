@@ -418,7 +418,7 @@ class BillTrackingService
                             $data['message'] = 'Journal debit and credit balance mismatch, l-402';
                             return $data;
                         }
-                        $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($billReceive->bill_of_date)), 1, '', 'PCS', $item_data, $exchangeRateId, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
+                        $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'PCS', $item_data, $exchangeRateId, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
 
                         // EmployeeLedger::create([
                         //     'employee_id' => $user->id,
@@ -942,7 +942,7 @@ class BillTrackingService
                     $json_details[] =  ['key'=> $supplier['supplier_category'],'value'=> $supplier['supplier_name']];
                 }
                 $json_details[] =  ['key'=> 'AMOUNT','value'=> $billReceive->amount];
-                $json_details[] =  ['key'=> 'DATE','value'=> date('d-M-y',strtotime($billReceive->bill_of_date))];
+                $json_details[] =  ['key'=> 'DATE','value'=> date('d-M-y')];
                 $json_data = (object)[
                     'source_point' => strtoupper($billReceive->bill->bill_type).' BILL',
                     'show_json_data' => 1,
@@ -974,7 +974,7 @@ class BillTrackingService
                     'source' => $billReceive->id,
                 ]);
 
-                $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($billReceive->bill_of_date)), 1, '', 'Bill Provision', $item_data,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
+                $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Provision', $item_data,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
 
                 if($journal['success'] == true)
                 {
@@ -1069,7 +1069,7 @@ class BillTrackingService
                         $json_details[] =  ['key'=> 'EXCHANGE RATE','value'=> $exchangeRate];
                     }
                 // $json_details[] =  ['key'=> 'DATE','value'=> date('d-M-y',strtotime($billReceive->bill_of_date))];
-                $json_details[] =  ['key'=> 'DATE','value'=> date('d-M-y',strtotime($billReceive->bill_of_date))];
+                $json_details[] =  ['key'=> 'DATE','value'=> date('d-M-y')];
                 $json_data = (object)[
                     'source_point' => strtoupper($billReceive->bill->bill_type).' BILL',
                     'show_json_data' => 1,
@@ -1101,7 +1101,7 @@ class BillTrackingService
                     'source' => $billReceive->id,
                 ]);
 
-                $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($billReceive->bill_of_date)), 1, '', 'Bill Payable', $item_data,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
+                $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Payable', $item_data,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
                 if($billReceive->supplier_id)
                 {
                     if($billReceive->bill_receive_type == 1 && $billReceive->tr_bill_type->ledger == 1)
@@ -1111,7 +1111,7 @@ class BillTrackingService
                             foreach ($billReceive->invoice as $key => $value) {
                                 $supplier_ledger = (object)[
                                     'supplier_id' => $billReceive->supplier_id,
-                                    'date' => date('Y-m-d',strtotime($billReceive->bill_of_date)),
+                                    'date' => date('Y-m-d'),
                                     'debit' => 0,
                                     'credit' => $value->amount,
                                     'payment_type' => 'bank-transfer',
@@ -1128,7 +1128,7 @@ class BillTrackingService
                         }else{
                             $supplier_ledger = (object)[
                                 'supplier_id' => $billReceive->supplier_id,
-                                'date' => date('Y-m-d',strtotime($billReceive->bill_of_date)),
+                                'date' => date('Y-m-d'),
                                 'debit' => 0,
                                 'credit' => $bill_amount,
                                 'payment_type' => 'bank-transfer',
@@ -1145,7 +1145,7 @@ class BillTrackingService
                     }else{
                         $supplier_ledger = (object)[
                             'supplier_id' => $billReceive->supplier_id,
-                            'date' => date('Y-m-d',strtotime($billReceive->bill_of_date)),
+                            'date' => date('Y-m-d'),
                             'debit' => 0,
                             'credit' => $bill_amount,
                             'payment_type' => 'bank-transfer',
@@ -1643,7 +1643,7 @@ class BillTrackingService
 
         // dump($item_data);
 
-        $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($billReceive->bill_of_date)), 1, '', 'Bill Payable', $item_data,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
+        $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Payable', $item_data,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
 
     }
 
@@ -1818,7 +1818,7 @@ class BillTrackingService
             'source' => $meta['bill_receive']->id,
         ]);
 
-        $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($meta['bill_receive']->bill_of_date)), 1, '', 'Bill Payable', $item_data,  $exchangeRateId , 0, 0, 0, ($costCenter ? $costCenter->company_id : 0), $json_data);
+        $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Payable', $item_data,  $exchangeRateId , 0, 0, 0, ($costCenter ? $costCenter->company_id : 0), $json_data);
         // dump($item_data);
     }
 
@@ -1902,7 +1902,7 @@ class BillTrackingService
             ]);
         }
 
-        $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($meta['bill_receive']->bill_of_date)), 1, '', 'Bill Payable', $item_data,  $exchangeRateId , 0, 0, 0, ($costCenter ? $costCenter->company_id : 0), $json_data);
+        $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Payable', $item_data,  $exchangeRateId , 0, 0, 0, ($costCenter ? $costCenter->company_id : 0), $json_data);
 
         // dd($item_data);
     }

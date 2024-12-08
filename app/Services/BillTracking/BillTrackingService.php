@@ -797,8 +797,6 @@ class BillTrackingService
                         $data['vat_tax_entry'] = $vat_tax_journal['entry'];
                     }
 
-                    //dd($billReceive);
-
                     if($billReceive->supplier_id)
                     {
                         $bill_type_text = $billReceive->bill->bill_type.( $billReceive->tr_bill_type != null ? ' ('.$billReceive->tr_bill_type->name.')' : '');
@@ -816,8 +814,8 @@ class BillTrackingService
                             'supplier_type'=> $supplier['supplier_type'],
                             'entry_id' => $journal['entry']->id
                         ];
+                        
                         $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger,$supplier['supplier_type']);
-
                         if($billReceive->bank_id){
                             // $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
                             // ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
@@ -829,38 +827,40 @@ class BillTrackingService
                             // ->select('cbp.*')
                             // ->orderBy('cbp.id','asc')
                             // ->first();
+                            if(!in_array($billReceive->payment_method, [5,6])){                                
+                                $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
+                                ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
+                                ->leftJoin('pms.cheque_registers as cr','cbp.id','cr.cheque_book_page_id')
+                                ->where('cb.bank_account_id',$billReceive->bank_id)
+                                ->where('cbp.is_damaged','<>',1)
+                                ->whereNull('cr.id')
+                                ->select('cbp.*')
+                                ->orderBy('cbp.id','asc')
+                                ->first();
 
-                            $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
-                            ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
-                            ->leftJoin('pms.cheque_registers as cr','cbp.id','cr.cheque_book_page_id')
-                            ->where('cb.bank_account_id',$billReceive->bank_account_id)
-                            ->where('cbp.is_damaged','<>',1)
-                            ->whereNull('cr.id')
-                            ->select('cbp.*')
-                            ->orderBy('cbp.id','asc')
-                            ->first();
-
-                            if($cheque_book_page)
-                            {
-                                $register = ChequeRegister::create([
-                                    'bank_account_id' => $billReceive->bank_id,
-                                    'entry_id' => $journal['entry']->id,
-                                    'supplier_ledger_id' => $supplier_ledger_data['id'],
-                                    // 'cheque_number' => $cheque_number,
-                                    'cheque_date' => date('Y-m-d'),
-                                    'source' => 'bank-payment',
-                                    'type' => $cheque_type ? $cheque_type : 'cheque',
-                                    'debit_credit' => 'C',
-                                    'amount' => $bill_amount,
-                                    'narration' => $approval->comment,
-                                    'cheque_book_page_id' => $cheque_book_page->id,
-                                    'subject_type' => self::SUPPLIER_TYPE[$supplier['supplier_type']],
-                                    'subject_id' => $billReceive->supplier_id,
-                                    'beneficiary' => $billReceive->supplier_name
-                                ]);
-                                ChequeBookPage::find($cheque_book_page->id)->update(['entry_id'=>$journal['entry']->id]);
-                                BillReceive::find($billReceive->id)->update(['cheque_register_id'=>$register->id]);
+                                if($cheque_book_page)
+                                {
+                                    $register = ChequeRegister::create([
+                                        'bank_account_id' => $billReceive->bank_id,
+                                        'entry_id' => $journal['entry']->id,
+                                        'supplier_ledger_id' => $supplier_ledger_data['id'],
+                                        // 'cheque_number' => $cheque_number,
+                                        'cheque_date' => date('Y-m-d'),
+                                        'source' => 'bank-payment',
+                                        'type' => $cheque_type ? $cheque_type : 'cheque',
+                                        'debit_credit' => 'C',
+                                        'amount' => $bill_amount,
+                                        'narration' => $approval->comment,
+                                        'cheque_book_page_id' => $cheque_book_page->id,
+                                        'subject_type' => self::SUPPLIER_TYPE[$supplier['supplier_type']],
+                                        'subject_id' => $billReceive->supplier_id,
+                                        'beneficiary' => $billReceive->supplier_name
+                                    ]);
+                                    ChequeBookPage::find($cheque_book_page->id)->update(['entry_id'=>$journal['entry']->id]);
+                                    BillReceive::find($billReceive->id)->update(['cheque_register_id'=>$register->id]);
+                                }
                             }
+                            
                         }
                     }
                     if(count($iouData) > 0 && $total_aj_amount > 0)

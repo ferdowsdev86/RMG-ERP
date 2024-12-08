@@ -114,12 +114,26 @@
                                                 </div>
                                             </div>
 
-                                            <div class="col-md-1"><button type="button" class="btn btn-primary btn-sm" v-if="displayFixNow" @click="fixNow">
+                                            <div class="col-md-1">
+                                                <div class="custom-control custom-checkbox custom-checkbox-color-check text-center">
+                                                    <input type="checkbox" id="has_receive" class="custom-control-input bg-primary unit" v-model="fields.has_receive" @change="receiveToggle()" value="1">
+                                                    <label for="has_receive" class="custom-control-label">Receive</label>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-1">
+                                                <div class="custom-control custom-checkbox custom-checkbox-color-check text-center">
+                                                    <input type="checkbox" id="has_issue" class="custom-control-input bg-primary unit" v-model="fields.has_issue" @change="issueToggle()" value="1">
+                                                    <label for="has_issue" class="custom-control-label">Issue</label>
+                                                </div>
+                                            </div>
+
+                                            <!-- <div class="col-md-1"><button type="button" class="btn btn-primary btn-sm" v-if="displayFixNow" @click="fixNow">
                                                 <i class="las la-spinner" v-if="loadingFixNowModal"></i>
                                                 Fix Now
-                                            </button></div>
+                                            </button></div> -->
 
-                                            <div class="col-md-3 pb-0">
+                                            <div class="col-md-2 pb-0">
                                                 <div class="form-group text-center pull-right">
                                                     <button type="button" class="btn btn-sm btn-success" @click="getReport('web', 1, true);"><i class="fa fa-cogs" aria-hidden="true"></i>Generate</button>
                                                     &nbsp;&nbsp; &nbsp;&nbsp; 
@@ -192,6 +206,10 @@
                                                             <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Aging')).isVisible">Aging</th>
                                                             <th :colspan="Number((availableColumn.find(({ name }) => name === 'In Process')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Inventory')).isVisible)" class="text-center" v-if="(availableColumn.find(({ name }) => name === 'In Process')).isVisible || (availableColumn.find(({ name }) => name === 'Inventory')).isVisible">Inventory</th>
                                                             <th :colspan="Number((availableColumn.find(({ name }) => name === 'Stock')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Leftover')).isVisible)" class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Stock')).isVisible || (availableColumn.find(({ name }) => name === 'Leftover')).isVisible">Stock</th>
+
+                                                            <th rowspan="2" v-if="(availableColumn.find(({ name }) => name === 'Receive')).isVisible">Receive</th>
+                                                            <th rowspan="2" class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Issue')).isVisible">Issue</th>
+                                                            <th rowspan="2" class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Receive Date')).isVisible">Receive Date</th>
                                                         </tr>
                                                         <tr class="bg-primary">
                                                             <th class="vertical-align" v-if="(availableColumn.find(({ name }) => name === 'In Process')).isVisible">In&nbsp;process</th>
@@ -252,6 +270,13 @@
                                                                     <th class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Leftover')).isVisible">
                                                                         <template v-if="prev_request && prev_request.has_leftover == 'true'">{{ numberFormat(summary.leftover, 0, '.', ',') }}</template>
                                                                     </th>
+                                                                    <th class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Receive')).isVisible">
+                                                                        <template v-if="prev_request && prev_request.has_receive == 'true'">{{ numberFormat(summary.receive, 0, '.', ',') }}</template>
+                                                                    </th>
+                                                                    <th class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Issue')).isVisible">
+                                                                        <template v-if="prev_request && prev_request.has_issue == 'true'">{{ numberFormat(summary.issue, 0, '.', ',') }}</template>
+                                                                    </th>
+                                                                    <th>&nbsp;</th>
                                                                 </tr>
                                                             </template>
                                                             <template v-if="tableData.length > 0">
@@ -319,10 +344,27 @@
                                                                             {{ numberFormat(data.leftover, 2, '.', ',') }}
                                                                         </p>
                                                                     </td>
+                                                                    <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Receive')).isVisible">
+                                                                        <a v-if="data.receive.length > 0" class="hover-text-primary">
+                                                                            {{ numberFormat(data.receive, 2, '.', ',') }}
+                                                                        </a>
+                                                                        <p v-else>
+                                                                            {{ numberFormat(data.receive, 2, '.', ',') }}
+                                                                        </p>
+                                                                    </td>
+                                                                    <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Issue')).isVisible">
+                                                                        <a v-if="data.issue.length > 0" class="hover-text-primary">
+                                                                            {{ numberFormat(data.issue, 2, '.', ',') }}
+                                                                        </a>
+                                                                        <p v-else>
+                                                                            {{ numberFormat(data.issue, 2, '.', ',') }}
+                                                                        </p>
+                                                                    </td>
+                                                                    <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Receive Date')).isVisible">{{ data.receive_date }}</td>
                                                                 </tr>
                                                             </template>
                                                             <tr v-else>
-                                                                <td colspan="21" class="text-center">
+                                                                <td colspan="23" class="text-center">
                                                                     <div class="alert alert-primary" role="alert">
                                                                         <div class="iq-alert-text">{{ fallbackMessge }}</div>
                                                                     </div>
@@ -818,6 +860,8 @@
                     has_inventory: true,
                     has_stock: true,
                     has_leftover: true,
+                    has_receive: false,
+                    has_issue: false,
                 },
                 links: {},
                 meta: {
@@ -878,10 +922,10 @@
                     { sl: 9, name: "Color", isVisible: true, isDisabled: false },
                     { sl: 10, name: "Style", isVisible: true, isDisabled: false },
                     { sl: 11, name: "Article", isVisible: true, isDisabled: false },
-                    { sl: 12, name: "Composition", isVisible: true, isDisabled: false },
-                    { sl: 13, name: "PI", isVisible: true, isDisabled: false },
+                    { sl: 12, name: "Composition", isVisible: false, isDisabled: false },
+                    { sl: 13, name: "PI", isVisible: false, isDisabled: false },
                     { sl: 14, name: "Gate In", isVisible: false, isDisabled: false },
-                    { sl: 15, name: "Challan", isVisible: true, isDisabled: false },
+                    { sl: 15, name: "Challan", isVisible: false, isDisabled: false },
                     { sl: 16, name: "Package", isVisible: true, isDisabled: false },
                     { sl: 17, name: "Item", isVisible: true, isDisabled: false },
                     { sl: 18, name: "UOM", isVisible: true, isDisabled: false },
@@ -890,6 +934,9 @@
                     { sl: 21, name: "Inventory", isVisible: true, isDisabled: false },
                     { sl: 22, name: "Stock", isVisible: true, isDisabled: false },
                     { sl: 23, name: "Leftover", isVisible: true, isDisabled: false },
+                    { sl: 24, name: "Receive", isVisible: true, isDisabled: false },
+                    { sl: 25, name: "Issue", isVisible: true, isDisabled: false },
+                    { sl: 26, name: "Receive Date", isVisible: true, isDisabled: false }
                 ],
                 inprocessingRolls: {},
                 displayFixNow: false,
@@ -1018,6 +1065,12 @@
             leftoverToggle() {
                 this.toggling(this.fields.has_leftover, 22);
             },
+            receiveToggle() {
+                this.toggling(this.fields.has_receive, 23);
+            },
+            issueToggle() {
+                this.toggling(this.fields.has_issue, 24);
+            },
             toggling(val, key) {
                 // console.log(Object.values(Object.values(this.availableColumn)[key]), key);
                 this.availableColumn[key].isVisible = val;
@@ -1036,6 +1089,12 @@
                         break;
                     case 22:
                         this.fields.has_leftover = this.fields.has_leftover ? false : true;
+                        break;
+                    case 23:
+                        this.fields.has_receive = this.fields.has_receive ? false : true;
+                        break;
+                    case 24:
+                        this.fields.has_issue = this.fields.has_issue ? false : true;
                         break;
                 }
             },
@@ -1066,6 +1125,8 @@
                     data.has_inventory = this.fields.has_inventory;
                     data.has_stock = this.fields.has_stock;
                     data.has_leftover = this.fields.has_leftover;
+                    data.has_receive = this.fields.has_receive;
+                    data.has_issue = this.fields.has_issue;
 
                     if (action != 'web') {
                         const query = decodeURI($.param(data));

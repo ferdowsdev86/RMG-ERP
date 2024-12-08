@@ -36,12 +36,23 @@ class SupplierPaymentService
         ->whereHas('chequeBooks.pages')
         ->orderBy('id','desc')
         ->get())->map(function($q){
-            $cheque_book_pages = collect($q->chequeBooks)->map(function($c){
-                return collect($c->pages)->whereNull('entry_id')->count();
-            })->sum();
+            $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
+            ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
+            ->leftJoin('pms.cheque_registers as cr','cbp.id','cr.cheque_book_page_id')
+            ->where('cb.bank_account_id',$q->id)
+            ->where('cbp.is_damaged','<>',1)
+            ->whereNull('cr.id')
+            ->select('cbp.*')
+            ->orderBy('cbp.id','asc')
+            ->first();
+
+            // $cheque_book_pages = collect($q->chequeBooks)->map(function($c){
+            //     return collect($c->pages)->whereNull('entry_id')->count();
+            // })->sum();
+
             return (Object)[
                 'id' => $q->id,
-                'name' => $q->bank_name.' ('.$q->number.') ['.$q->unit->hr_unit_short_name.'] [Cheque Book Pages: '.$cheque_book_pages.']'
+                'name' => $q->bank_name.' ('.$q->number.') ['.$q->unit->hr_unit_short_name.'] [Cheque Number: '. ($cheque_book_page ? $cheque_book_page->page_number : '') .']'
             ];
         })->values();
         return $data;

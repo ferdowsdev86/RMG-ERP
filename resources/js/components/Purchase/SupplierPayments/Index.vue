@@ -14,7 +14,7 @@
                                 <label for="bill_type">Bill Type</label>
                             </div>
                         </div>
-                        <div class="col-md-3 col-sm-6">
+                        <div class="col-md-2 col-sm-6">
                             <div class="form-group has-float-label select-search-group has-required">
                                 <v-select
                                     v-model="fields.supplier_id"
@@ -27,7 +27,7 @@
                                 <label for="supplier_id">Supplier</label>
                             </div>
                         </div>                        
-                        <div class="col-md-2 col-sm-6">
+                        <div class="col-md-4 col-sm-6">
                             <div class="form-group has-float-label select-search-group">
                                 <v-select
                                     v-model="fields.invoice_no" multiple
@@ -44,9 +44,9 @@
                                 <label for="date_time">Datetime </label>
                             </div>
                         </div>
-                        <div class="col-md-3 col-sm-12">
+                        <div class="col-md-2 col-sm-12">
                             <div class="form-group">
-                                <button type="button" class="btn btn-md btn-primary mr-3" @click="getPaymentData" title="Search"><i class="fa fa-search"></i> Get Payment List</button>
+                                <button type="button" class="btn btn-md btn-primary mr-3" @click="getPaymentData" title="Search"><i class="fa fa-search"></i> Search</button>
                                 <button type="button" class="btn btn-md btn-danger" @click="refreshTable" title="Reset"><i class="fa fa-undo"></i> Reset</button>
                             </div>
                         </div>
@@ -767,6 +767,7 @@ export default {
     bottom:0;
     background: #fff;
 }
-
-
+.select-search-group{
+    z-index: 99 !important;
+}
 </style>

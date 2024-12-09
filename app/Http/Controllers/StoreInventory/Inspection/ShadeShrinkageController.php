@@ -472,7 +472,7 @@ class ShadeShrinkageController extends Controller
 
                 return $_data;
             });
-        dd(DB::getQueryLog());
+        // dd(DB::getQueryLog());
 
         // dd($data['inspection_data']);
 

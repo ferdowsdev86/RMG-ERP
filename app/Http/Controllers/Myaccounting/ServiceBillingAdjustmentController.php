@@ -43,6 +43,7 @@ use App\Models\Commercial\Setup\InsuranceCompanyName;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Notifications\BillReceive\BillSubmissionNotification;
 use App\Services\Finance\FinanceService;
+use App\Models\PmsModels\Accounts\BankAccount;
 
 class ServiceBillingAdjustmentController extends BaseController{
 
@@ -64,7 +65,6 @@ class ServiceBillingAdjustmentController extends BaseController{
         3 => 'App\Models\Commercial\Setup\ShippingCompany',
         4 => 'App\Models\Commercial\Setup\ExportForwarder',
         5 => 'App\Models\Commercial\Setup\InsuranceCompanyName',
-        // 6 => 'App\Models\Transport\TrVehicle',
         6 => 'App\Models\PmsModels\Suppliers',
         7 => 'App\Models\Commercial\Setup\CnfAgent',
         10 => 'App\Models\Merch\SubContractSupplier'

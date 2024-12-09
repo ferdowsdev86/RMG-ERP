@@ -534,13 +534,14 @@
                                                 <label for="coa_id">Debit Ledger Head</label>
                                             </div>
                                         </div>
-                                        <div class="col-12" v-if="parseFloat(fieldsConfirm.payment_method) == 2 || parseFloat(fieldsConfirm.payment_method) == 4 || parseFloat(fieldsConfirm.payment_method) == 5 || parseFloat(fieldsConfirm.payment_method) == 6">
+                                        <div class="col-12 pb-0" v-if="parseFloat(fieldsConfirm.payment_method) == 2 || parseFloat(fieldsConfirm.payment_method) == 4 || parseFloat(fieldsConfirm.payment_method) == 5 || parseFloat(fieldsConfirm.payment_method) == 6">
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                 <v-select @input="calculateTotalBill" v-model="fieldsConfirm.bank_id"
                                                             :options="attributes.banks.filter(item => parseInt(item.unit_id) === parseInt(fieldsConfirm.unit_id))" label="bank" id="bank_id" :reduce="(bank) => bank.id"
                                                             placeholder="Select Please..."/>
                                                 <label for="bank_id">Bank</label>
                                             </div>
+                                            <label class="font-weight-bold mb-0" v-html="cheque_number"></label>
                                         </div>
 
                                         <div class="col-12" v-if="parseFloat(fieldsConfirm.payment_method) == 1 || parseFloat(fieldsConfirm.payment_method) == 4 || parseFloat(fieldsConfirm.payment_method) == 6">
@@ -1087,6 +1088,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                 vat_tax_journal_data:{},
                 journalModal:false,
                 totalDesserts: 0,
+                cheque_number: '',
                 options: {},
                 iou_list:[],
                 billRecieveDialog: false,
@@ -1684,6 +1686,22 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                 this.fieldsConfirm.iou_balance = iou_balance + payable_amount;
                 this.fieldsConfirm.tax_amount = tax_amount;
                 this.fieldsConfirm.iou_balance_narration = " = " + total_iou_amount + (payable_amount > 0 ? " + "+ payable_amount : '') + " - (" + this.fieldsConfirm.amount_paid + (receive_amount > 0 ? " + " + receive_amount : '') +")";
+
+                if(this.fieldsConfirm.bank_id){
+                    this.getChequeNumber();
+                }                
+            },
+
+            getChequeNumber(){
+                this.cheque_number = "<i class='fa fa-spin fa-spinner'></i>";
+                axios.get('/accounting/get-cheque-number/'+this.fieldsConfirm.bank_id)
+                    .then((res) => {
+                        this.cheque_number = 'Cheque Number: '+ (res.data ? res.data : 'Not Found');
+                        console.log(this.cheque_number);
+                    })
+                    .catch((err) => {
+                        console.log(err);
+                    });
             },
 
             //Start::DataTable

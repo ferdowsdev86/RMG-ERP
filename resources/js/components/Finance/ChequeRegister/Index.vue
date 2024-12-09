@@ -53,6 +53,17 @@
                         </div>
                         <div class="col-md-2">
                             <div class="form-group has-float-label">
+                                <v-select multiple
+                                    :options="attributes.cheque_written_users"
+                                    label="name" placeholder="Select Please"
+                                    id="created_by" :reduce="(users) => users.id"
+                                    v-model="options.filter.created_by"
+                                ></v-select>
+                                <label for="created_by">Created By</label>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group has-float-label">
                                 <v-select
                                     :options="chequeTypes"
                                     label="key" placeholder="Select Please" id="cheque_type" :reduce="(t) => t.value"
@@ -343,10 +354,11 @@
                                         <div class="col-md-12 mb-3">
                                             <div class="form-group has-float-label has-required">
                                                 <v-select v-model="fields.bank_account_id" :options="attributes.banks" label="bank"
-                                                 :reduce="(bank) => bank.id" id="bank_account_id" placeholder="Select Please">
+                                                 :reduce="(bank) => bank.id" id="bank_account_id" @input="getChequeNumber" placeholder="Select Please">
                                                 </v-select>
                                                 <label for="bank_account_id">Bank</label>
                                             </div>
+                                            <label class="font-weight-bold" v-html="cheque_number"></label>
                                         </div>
                                         <div class="col-md-12 mb-3">
                                             <div class="form-group has-float-label has-required">
@@ -602,6 +614,7 @@ export default {
             errors:{},
             types:[{key:'Vehicle',value:1},{key:'Supplier',value:2}],
             editIndex:'',
+            cheque_number: '',
             delayTimeout:null,
             top: "0px",
             left: "0px",
@@ -777,7 +790,8 @@ export default {
                     to_create_date:'',
                     type:'',
                     cheque_no:'',
-                    narration:''
+                    narration:'',
+                    created_by: []
                 },
             },
             chequeTypes:[{key:'Cash',value:'cash'},{key:'A/C Payee',value:'cheque'}],
@@ -825,6 +839,9 @@ export default {
         "options.filter.bank_id": function () {
             this.getListData();
         },
+        "options.filter.created_by": function () {
+            this.getListData();
+        },
         "options.filter.type": function () {
             this.getListData();
         },
@@ -858,6 +875,17 @@ export default {
     },
 
     methods: {
+        getChequeNumber(){
+            this.cheque_number = "<i class='fa fa-spin fa-spinner'></i>";
+            axios.get('/accounting/get-cheque-number/'+this.fields.bank_account_id)
+                .then((res) => {
+                    this.cheque_number = 'Cheque Number: '+ (res.data ? res.data : 'Not Found');
+                    console.log(this.cheque_number);
+                })
+                .catch((err) => {
+                    console.log(err);
+                });
+        },
         changeApprovalStatus(status)
             {
                 this.approvalData.status = status;

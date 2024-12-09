@@ -287,7 +287,7 @@ class BankAcceptanceEntryController extends Controller
                 'dad_time' => date('Y-m-d H:i:s'),
                 'dad_user_id' =>  auth()->user()->id
             ]);
-            $exchange_rate = $this->financeService->current_exchange_rate('USD');
+            $exchange_rate = $this->financeService->current_exchange_rate('USD',$request->date);
             $bank_coa =  $this->financeService->bank_coa($cm_bank_acpt->bank_id,$file_info->hr_unit);
             $upas_interest_account_id = $bank_coa ? $bank_coa->upas_int_acc_id : null;//UPAS ACCOUNT
             $upas_interest_payable_account_id = $bank_coa ? $bank_coa->upas_int_payable_acc_id : null;;//UPAS INTEREST ACCOUNT
@@ -359,9 +359,10 @@ class BankAcceptanceEntryController extends Controller
             if($bank_coa_account && $upas_coa_account)
             {
                 $default_coa = accountDefaultSettings();
+                $buyingRate = $exchange_rate->buying_rate;
                 // $acceptance_value = number_format($request->value * ($request->exchange_rate > 0 ? $request->exchange_rate : $exchange_rate->buying_rate),2,'.','');
-                $total_amount = number_format($request->dad_amount * ($request->exchange_rate > 0 ? $request->exchange_rate : $exchange_rate->buying_rate),2,'.','');
-                $interest_amount = number_format($request->interest_amount * ($request->exchange_rate > 0 ? $request->exchange_rate : $exchange_rate->buying_rate),2,'.','');
+                $total_amount = number_format($request->dad_amount * $buyingRate,2,'.','');
+                $interest_amount = number_format($request->interest_amount * $buyingRate,2,'.','');
                 $acceptance_value = number_format($total_amount - ($interest_amount ?? 0),2,'.','');
                 $paidAmount = number_format($interest_amount + $acceptance_value,2,'.','');
                 // dd($total_amount,$interest_amount,$acceptance_value);
@@ -423,7 +424,7 @@ class BankAcceptanceEntryController extends Controller
                             'chart_of_account_id' => $upas_interest_account_id,
                             'debit' => 0,
                             'credit' => $provision_interest_amount,
-                            'narration' => "Interest on upas loanInterest on upas loan  :: ILC No. $cm_bank_acpt->lc_number ($cm_bank_acpt->lc_type_name) and B/L NO.:: $import_master",
+                            'narration' => "Interest on upas loan :: ILC No. $cm_bank_acpt->lc_number ($cm_bank_acpt->lc_type_name) and B/L NO.:: $import_master",
                             'type' => 'loan_settlement',
                             'source' => $cm_bank_acpt->id
                         ]);
@@ -529,7 +530,7 @@ class BankAcceptanceEntryController extends Controller
                 }
 
                 $json_data->details[] = ['key'=> ($request->dad_erq == 2 ? 'ERQ' : 'DAD').' AMOUNT','value'=> $total_amount];
-                $json_data->details[] = ['key'=> 'EXCHANGE RATE','value'=> $request->exchange_rate > 0 ? $request->exchange_rate : $exchange_rate->buying_rate];
+                $json_data->details[] = ['key'=> 'EXCHANGE RATE','value'=> $buyingRate];
                 $json_data->details[] = ['key'=> 'DATE','value'=> date('d-M-y',strtotime($request->date))];
 
                 if((float) number_format(collect($item_data)->sum('debit'),2,'.','') == (float) number_format(collect($item_data)->sum('credit'),2,'.',''))
@@ -596,7 +597,7 @@ class BankAcceptanceEntryController extends Controller
                 ->where('btb.id',$bank_acceptance->btb_master_id)
                 ->first();
 
-            $exchange_rate = $this->financeService->current_exchange_rate($btb_master->currency_name);
+            $exchange_rate = $this->financeService->current_exchange_rate($btb_master->currency_name,$bank_acceptance->acceptance_date);
 
             if($git_coa_account && $btb_master->payable_account_id)
             {
@@ -756,7 +757,7 @@ class BankAcceptanceEntryController extends Controller
         if($loan->lc_type_id == 2)
         {
             try {
-                $exchange_rate = $this->financeService->current_exchange_rate($loan->currency_name);
+                $exchange_rate = $this->financeService->current_exchange_rate($loan->currency_name,$bank_acceptance->acceptance_date);
                 $file_info = $this->financeService->file_info($loan->file_id);
                 $cost_center = $this->financeService->cost_center_by_unit_dept($file_info->hr_unit,56);//56=Commercial Department
                 $bank_accounts =  $this->financeService->bank_coa($loan->bank_id,$file_info->hr_unit);

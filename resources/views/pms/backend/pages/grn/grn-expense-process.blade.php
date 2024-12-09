@@ -127,6 +127,7 @@ input::placeholder {
                                     <td>
                                         <table class='table table-bordered mb-0'>
                                         @foreach($ftc->items as $item)
+                                        @if($item->inventory_account_id)
                                         <tr>
                                             <td width="500">{{ $item->item_name }}</td>
                                             <td width="300">
@@ -134,11 +135,14 @@ input::placeholder {
                                             </td>
                                             <!-- <td width="70" class="text-right">{{ $item->price }}</td> -->
                                         </tr>
+                                        @endif
                                         @endforeach    
                                         </table>                                    
                                     </td>
                                     <td width="200">{{ $ftc->dept }}</td>
-                                    <td width="300">{{ $ftc->supplier }}</td>
+                                    <td width="300">
+                                        <strong>{{ $ftc->supplier }}</strong><br><small>{{ $ftc->grn_ref }}</small>
+                                    </td>
                                     <td class="text-center">
                                         <label class="btn btn-sm bg-success" data-toggle="modal" data-target="#grn_issue_modal_{{$kk}}"><i class="fa fa-send"></i></label>
 
@@ -194,7 +198,10 @@ input::placeholder {
                                                                             <td>Debit</td>
                                                                             <td>Credit</td>
                                                                         </tr>
+                                                                        @php $gross_price = 0; @endphp
                                                                         @foreach($ftc->items as $ldgr)
+                                                                        @if($ldgr->inventory_account_id)
+                                                                        @php $gross_price += $ldgr->price; @endphp
                                                                         <tr class="get-sub-cost-center">
                                                                             <td rowspan="2">
                                                                                 <select name="cost_centre[]" class="form-control cost_center_id" required>
@@ -214,7 +221,9 @@ input::placeholder {
                                                                                 @endforeach
                                                                                 </select>
                                                                             </td>
-                                                                            <td rowspan="2" class="text-left">{{ $ldgr->item_name }}</td> 
+                                                                            <td rowspan="2" class="text-left">
+                                                                                {{ $ldgr->item_name }}
+                                                                            </td> 
                                                                             <td>
                                                                                 <select name="dr_coa_id[]" class="form-control" required>
                                                                                 <option value="">Select</option>
@@ -244,6 +253,7 @@ input::placeholder {
                                                                             <td class="text-right"></td>
                                                                             <td class="text-right">{{ $ldgr->price }}</td>
                                                                         </tr>
+                                                                        @endif
                                                                         @endforeach
                                                                         <tr class="bg-lightblue">
                                                                             <td></td>
@@ -251,10 +261,10 @@ input::placeholder {
                                                                             <td></td>
                                                                             <td class="font-weight-bold">Total</td>
                                                                             <td class="text-right font-weight-bold">
-                                                                                {{ $ftc->gross_price }}
+                                                                                {{ $gross_price }}
                                                                             </td>
                                                                             <td class="text-right font-weight-bold">
-                                                                                {{ $ftc->gross_price }}
+                                                                                {{ $gross_price }}
                                                                             </td>
                                                                         </tr>
                                                                     </table>

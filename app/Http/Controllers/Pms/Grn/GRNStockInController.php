@@ -348,6 +348,20 @@ class GRNStockInController extends Controller
     }
 
     public function grn_expense_process(){
+        // $qry = DB::select("SELECT g.id as grn_id,x.id as grisi_id,i.product_id,x.total_amount,p.name,p.sku,
+        // ei.id as grn_entry_item_id,ei.chart_of_account_id as credit_account_id,CONCAT_WS(' | ',coa.name,coa.code) as inv_coa_head,
+        // ei.amount,p.expense_account_id as debit_account_id
+        // FROM pms.goods_received_items_stock_in AS x
+        // INNER JOIN pms.goods_received_items AS i ON x.goods_received_item_id = i.id
+        // INNER JOIN pms.goods_received_notes AS g ON i.goods_received_note_id = g.id
+        // INNER JOIN pms.products AS p ON i.product_id = p.id
+        // INNER JOIN pms.entry_items AS ei ON x.id = ei.source AND ei.type = 'grn' AND ei.debit_credit = 'D'
+        // INNER JOIN pms.chart_of_accounts as coa ON ei.chart_of_account_id = coa.id 
+        // INNER JOIN pms.account_groups as ag ON coa.account_group_id  = ag.id
+        // WHERE g.grn_date BETWEEN '2024-11-21 00:00:01' AND '2024-11-21 23:59:59'
+        // AND x.is_grn_complete = 'yes' AND g.grn_expense_entry IS NULL AND ag.code NOT LIKE '5%'");
+        // return $qry;
+
         $date = date('Y-m-d', (strtotime('-1 day', strtotime(date('Y-m-d')))));
         //$fdt = request()->has('fdt') && request()->fdt != '' ? request()->fdt : $date;
         $fdt = isset($_GET['fdt']) ? $_GET['fdt'] : $date;
@@ -371,7 +385,7 @@ class GRNStockInController extends Controller
             return $q->where('debit_credit', 'D')->where('type', 'grn');
         })
         ->whereHas('relGoodsReceivedItems.relProduct', function($q){
-            return $q->where('inventory_account_id', '>', 0);//->where('expense_account_id', 0);
+            return $q->whereNotNull('inventory_account_id')->where('inventory_account_id', '>', 0);
         })
         ->whereHas('relPurchaseOrder', function($q) use($unit_id){
             if($unit_id){
@@ -398,6 +412,7 @@ class GRNStockInController extends Controller
                     'coa_code'          => $item->itemStockIn->entry_item->chartOfAccount->code,
                     'coa_id'            => $item->itemStockIn->entry_item->chartOfAccount->id,
                     'stock_in_id'       => $item->itemStockIn->id,
+                    'inventory_account_id'   => $item->relProduct->inventory_account_id,
                     'expense_head_id'   => $item->relProduct->expense_account_id
                 ];
             }

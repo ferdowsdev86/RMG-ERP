@@ -68,6 +68,9 @@ class SubContractController extends Controller
         if($request->from_sp == 1 && $request->bill_type == 'Sub Contract'){
             $qry = DB::table('mbm_bt.bill_receive')->where('bill_receive_type', 94)
             ->where('supplier_id', $request->supplier_id)->pluck('invoice_no');
+        } else if($request->from_sp == 1 && $request->bill_type == 'Oracle Reference'){
+            $qry = DB::table('mbm_bt.bill_receive')->where('bill_receive_type', 129)
+            ->where('supplier_id', $request->supplier_id)->pluck('invoice_no');
         } else {
             $qry = DB::table('pms.billing_master')->where('supplier_id', $request->supplier_id)
             ->pluck('bill_no');            

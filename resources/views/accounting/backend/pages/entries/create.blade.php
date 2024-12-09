@@ -318,10 +318,10 @@ tr td{
         employees_data += "<option value='"+this.id+"'>"+this.name+' ['+ this.associate_id +"]</option>";
     });
 
-    var general_suppliers = <?=$general_suppliers;?>;
+    var general_suppliers = <?=json_encode($general_suppliers);?>;
     var general_suppliers_data = "<option value=''>Select</option>";
     $(general_suppliers).each(function(){
-        general_suppliers_data += "<option value='"+this.id+"'>"+this.name+"</option>";
+        general_suppliers_data += "<option value='"+this.id+"' supplier_type='"+this.supplier_type+"'>"+this.name+"</option>";
     });
 
     var vehicles = <?=$vehicles;?>;
@@ -373,19 +373,53 @@ tr td{
                         <label class='p-abs t--10 l-12 bg-white'>FCL Customers</label>
                     </div>
                     <div class='general-supplier-data d-none p-rel all-data-hide'>
-                        <select name="general_supplier_id[]" class="form-control select2">`+general_suppliers_data+`</select>
+                        <select name="general_supplier_id[]" class="form-control select2 supplier_type_detection">`+general_suppliers_data+`</select>
+                        <input type="hidden" value="" name="supplier_type[]" class="get_supplier_type">
+                        <input type="hidden" value="" name="general_supplier_name[]" class="general_supplier_name">
                         <label class='p-abs t--10 l-12 bg-white'>Suppliers</label>
                     </div>
                     <div class='employee-data d-none p-rel all-data-hide'>
                         <select name="employee_id[]" class="form-control select2">`+employees_data+`</select>
                         <label class='p-abs t--10 l-12 bg-white'>Employee</label>
                     </div>
+
+                    <div class='general-supplier-data ocl-ref d-none all-data-hide'>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <td width="100" class='py-0'>Invoice No</td>
+                                    <td width="100" class='py-0'>Amount</td>
+                                    <td class='py-0'></td>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class='ocl-ref-tr'>
+                                    <td width="100" class='py-0'><input name='ocl_ref_inv_no[]' placeholder='Invoice No'></td>
+                                    <td width="100" class='py-0'><input name='ocl_ref_inv_val[]' class="text-right" placeholder='Amount'></td>
+                                    <td class='py-0'>
+                                        <a href='javascript:' class='text-danger remove-ocl-inv-ref'>
+                                            <i class='fa fa-times-circle fa-2x'></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td width="100" class='py-0' colspan='3'>
+                                        <a href='javascript:' class='add-more-ocl-ref-inv'>
+                                            <i class='fa fa-plus-circle'></i> Add More
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
                 </td>
                 <td>
-                    <input type="number" min="0" step="any" name="debit[]" class="form-control debit text-right" onchange="debitChanged($(this))" onkeyup="debitChanged($(this))">
+                    <input type="number" min="0" step="0.01" name="debit[]" class="form-control debit text-right" onchange="debitChanged($(this))" onkeyup="debitChanged($(this))">
                 </td>
                 <td>
-                    <input type="number" min="0" step="any" name="credit[]" class="form-control credit text-right" onchange="creditChanged($(this))" onkeyup="creditChanged($(this))">
+                    <input type="number" min="0" step="0.01" name="credit[]" class="form-control credit text-right" onchange="creditChanged($(this))" onkeyup="creditChanged($(this))">
                 </td>
                 <td class="text-center">
                     <a onclick="remove($(this))" class="action-buttons"><i class="text-danger la la-trash" style="transform: scale(2, 2)"></i></a>
@@ -428,11 +462,30 @@ tr td{
         calculation();
     }
 
+    $(document).on('click', '.add-more-ocl-ref-inv', function(){
+        var idn = $(this).parents('.ocl-ref').find('tbody');
+        var cont = '<tr class="ocl-ref-tr">\
+            <td width="100" class="py-0"><input name="ocl_ref_inv_no[]" placeholder="Invoice No"></td>\
+            <td width="100" class="py-0"><input name="ocl_ref_inv_val[]" class="text-right" placeholder="Amount"></td>\
+            <td class="py-0">\
+                <a href="javascript:" class="text-danger remove-ocl-inv-ref">\
+                    <i class="fa fa-times-circle fa-2x"></i>\
+                </a>\
+            </td>\
+        </tr>';
+        idn.append(cont);
+    });
+
+    $(document).on('click', '.remove-ocl-inv-ref', function(){
+        console.log(2);
+        $(this).parents('.ocl-ref-tr').remove();
+    });
+
     $(document).on("change", ".chart_of_account_id", function(){
         //var vids = [362, 363, 364, 449, 494];
-        var gas_meters = [467];
-        var electric_meters = [460];
-        var wasa_meters = [465];
+        var gas_meters      = [394, 467];
+        var electric_meters = [396, 460];
+        var wasa_meters     = [395, 465];
         var trade_receivable_local = [931];
         var trade_payable_local = [181, 182, 584, 585, 586];//trade payable local, trade payable project, account payable
         var vids = [328,329,330,354,362,363,364,382,383,390,418,439,444,459,486,498];
@@ -504,6 +557,15 @@ tr td{
         // }
 
         //iou_adjustment_check();
+    });
+
+    $(document).on("change", ".supplier_type_detection", function(){
+        var val = $(":selected", this).val();
+        var supplier_type = $(":selected", this).attr('supplier_type');
+        var supplier_name = $(":selected", this).text();
+        $(this).parent('.all-data-hide').find('.get_supplier_type').val(val ? supplier_type : '');
+        $(this).parent('.all-data-hide').find('.general_supplier_name').val(val ? supplier_name : '');
+        console.log(val+', '+supplier_name);
     });
 
     $(document).on("change", ".cost_centre_id", function(){

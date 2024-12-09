@@ -53,6 +53,11 @@ class ChequeRegisterController extends Controller
         $data['units'] = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->where('hr_unit_id','<>',5)->get();
         $data['cheque_approve'] = auth()->user()->canany(['Cheque Approve']) || auth()->user()->hasRole('Super Admin') ? true : false;
         $data['beneficiary'] = User::get(['id', 'name', 'associate_id']);
+        $data['cheque_written_users'] = DB::table('users as u')
+        ->join('pms.cheque_registers as cr', 'u.id', 'cr.created_by')
+        ->select('u.id', 'u.name', 'u.associate_id')
+        ->groupBy('cr.created_by')
+        ->get();
         return view('accounting.backend.pages.chequeRegister.index', compact('title','data'));
     }
 
@@ -61,6 +66,7 @@ class ChequeRegisterController extends Controller
 
         $unit_id = isset($request->unit_id) && is_array($request->unit_id) ? $request->unit_id : (!empty($request->unit_id) ? explode(',',$request->unit_id) : []);
         $bank_id = isset($request->bank_id) && is_array($request->bank_id) ? $request->bank_id : (!empty($request->bank_id) ? explode(',',$request->bank_id) : []);
+        $created_by = isset($request->created_by) && is_array($request->created_by) ? $request->created_by : (!empty($request->created_by) ? explode(',',$request->created_by) : []);
         $from_date = isset($request->from_date) && !empty($request->from_date) ?  $request->from_date : '';
         $to_date = isset($request->to_date) && !empty($request->to_date) ?  $request->to_date : '';
         $from_create_date = isset($request->from_create_date) && !empty($request->from_create_date) ?  $request->from_create_date.' 00:00:01' : '';
@@ -99,6 +105,9 @@ class ChequeRegisterController extends Controller
         })
         ->when(isset($request->narration) && !empty($request->narration),function($q) use ($request){
             $q->where('narration','LIKE',"%".$request->narration."%");
+        })
+        ->when(count($created_by) > 0,function($q) use ($created_by){
+            $q->whereIn('created_by',$created_by);
         })
         ->when(count($bank_id) > 0,function($q) use ($bank_id){
             $q->whereIn('bank_account_id',$bank_id);

@@ -35,6 +35,7 @@ use App\Models\Commercial\ImportBillCategoryType;
 use App\Services\BillTracking\BillTrackingService;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Notifications\BillReceive\BillSubmissionNotification;
+use App\Models\PmsModels\Accounts\BankAccount;
 
 class ServiceBillingAdjustmentController extends BaseController{
 
@@ -66,6 +67,27 @@ class ServiceBillingAdjustmentController extends BaseController{
         $data['cash_ledgers'] = get_cash_ledgers();
         $data['cheque_types'] = ['A/C Payee','Cash'];
         $data['suppliers'] = Suppliers::where('status', 'Active')->has('relPayments')->selectRaw("id,CONCAT(name,' | ',code) as name")->get();
+
+        // $data['banks'] = collect(BankAccount::with([
+        //     'currency','unit','chequeBooks.pages'
+        // ])
+        // ->whereHas('chequeBooks.pages')
+        // ->orderBy('id','desc')
+        // ->get())->map(function($q){
+        //     $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
+        //     ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
+        //     ->leftJoin('pms.cheque_registers as cr','cbp.id','cr.cheque_book_page_id')
+        //     ->where('cb.bank_account_id',$q->id)
+        //     ->where('cbp.is_damaged','<>',1)
+        //     ->whereNull('cr.id')
+        //     ->select('cbp.*')
+        //     ->orderBy('cbp.id','asc')
+        //     ->first();
+        //     return (Object)[
+        //         'id' => $q->id,
+        //         'bank' => $q->bank_name.' ('.$q->number.') ['.$q->unit->hr_unit_short_name.'] [Cheque Number: '.$cheque_book_page->page_number.']'
+        //     ];
+        // })->values();
         return view('accounting.backend.pages.service-bill-adjustment.index', compact('data'));
     }
 

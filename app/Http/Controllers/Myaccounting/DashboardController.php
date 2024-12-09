@@ -122,13 +122,23 @@ class DashboardController extends Controller
 
     public function getChequeNumber($bank_account_id)
     {
-        $page = ChequeBookPage::whereHas('chequeBook', function($query) use($bank_account_id){
-            return $query->where('bank_account_id', $bank_account_id);
-        })
-        ->doesntHave('entries')
-        ->where('is_damaged', 0)
-        ->first();
-        return isset($page->page_number) ? $page->page_number : '';
+        $page = DB::table('pms.cheque_book_pages as cbp')
+            ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
+            ->leftJoin('pms.cheque_registers as cr','cbp.id','cr.cheque_book_page_id')
+            ->where('cb.bank_account_id',$bank_account_id)
+            ->where('cbp.is_damaged','<>',1)
+            ->whereNull('cr.id')
+            ->select('cbp.*')
+            ->orderBy('cbp.id','asc')
+            ->first();
+
+        // $page = ChequeBookPage::whereHas('chequeBook', function($query) use($bank_account_id){
+        //     return $query->where('bank_account_id', $bank_account_id);
+        // })
+        // ->doesntHave('entries')
+        // ->where('is_damaged', 0)
+        // ->first();
+        return $page ? $page->page_number : '';
     }
 
     public function approval(Request $request)

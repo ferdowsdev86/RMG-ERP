@@ -53,6 +53,17 @@
                         </div>
                         <div class="col-md-2">
                             <div class="form-group has-float-label">
+                                <v-select multiple
+                                    :options="attributes.cheque_written_users"
+                                    label="name" placeholder="Select Please"
+                                    id="created_by" :reduce="(users) => users.id"
+                                    v-model="options.filter.created_by"
+                                ></v-select>
+                                <label for="created_by">Created By</label>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group has-float-label">
                                 <v-select
                                     :options="chequeTypes"
                                     label="key" placeholder="Select Please" id="cheque_type" :reduce="(t) => t.value"
@@ -779,7 +790,8 @@ export default {
                     to_create_date:'',
                     type:'',
                     cheque_no:'',
-                    narration:''
+                    narration:'',
+                    created_by: []
                 },
             },
             chequeTypes:[{key:'Cash',value:'cash'},{key:'A/C Payee',value:'cheque'}],
@@ -825,6 +837,9 @@ export default {
             this.getListData();
         },
         "options.filter.bank_id": function () {
+            this.getListData();
+        },
+        "options.filter.created_by": function () {
             this.getListData();
         },
         "options.filter.type": function () {

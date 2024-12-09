@@ -210,12 +210,15 @@
                                                             <th rowspan="2" v-if="(availableColumn.find(({ name }) => name === 'Receive')).isVisible">Receive</th>
                                                             <th rowspan="2" class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Issue')).isVisible">Issue</th>
                                                             <th rowspan="2" class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Receive Date')).isVisible">Receive Date</th>
+                                                            <th colspan="2" class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Claimed Yds.')).isVisible || (availableColumn.find(({ name }) => name === 'Claimed Roll Count')).isVisible">Claimed</th>
                                                         </tr>
                                                         <tr class="bg-primary">
                                                             <th class="vertical-align" v-if="(availableColumn.find(({ name }) => name === 'In Process')).isVisible">In&nbsp;process</th>
                                                             <th class="vertical-align" v-if="(availableColumn.find(({ name }) => name === 'Inventory')).isVisible">Inventory</th>
                                                             <th class="vertical-align" v-if="(availableColumn.find(({ name }) => name === 'Stock')).isVisible">Stock</th>
                                                             <th class="vertical-align" v-if="(availableColumn.find(({ name }) => name === 'Leftover')).isVisible">Leftover</th>
+                                                            <th class="vertical-align" v-if="(availableColumn.find(({ name }) => name === 'Claimed Yds.')).isVisible">Claimed Yds.</th>
+                                                            <th class="vertical-align" v-if="(availableColumn.find(({ name }) => name === 'Claimed Roll Count')).isVisible">Claimed Roll Count</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody v-if="loading" style="position: relative; width: 100%; height: 400px;">
@@ -277,6 +280,12 @@
                                                                         <template v-if="prev_request && prev_request.has_issue == 'true'">{{ numberFormat(summary.issue, 0, '.', ',') }}</template>
                                                                     </th>
                                                                     <th>&nbsp;</th>
+                                                                    <th class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Claimed Yds.')).isVisible">
+                                                                        <template>{{ numberFormat(summary.claimed_yds, 0, '.', ',') }}</template>
+                                                                    </th>
+                                                                    <th class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Claimed Roll Count')).isVisible">
+                                                                        <template>{{ numberFormat(summary.claimed_roll_count, 0, '.', ',') }}</template>
+                                                                    </th>
                                                                 </tr>
                                                             </template>
                                                             <template v-if="tableData.length > 0">
@@ -361,6 +370,16 @@
                                                                         </p>
                                                                     </td>
                                                                     <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Receive Date')).isVisible">{{ data.receive_date }}</td>
+                                                                    <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Claimed Yds.')).isVisible">
+                                                                        <a class="hover-text-primary">
+                                                                            {{ numberFormat(data.total_claimed_yds ?? 0, 2, '.', ',') }}
+                                                                        </a>
+                                                                    </td>
+                                                                    <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Claimed Roll Count')).isVisible">
+                                                                        <a class="hover-text-primary">
+                                                                            {{ numberFormat(data.total_claimed_rolls ?? 0, 2, '.', ',') }}
+                                                                        </a>
+                                                                    </td>
                                                                 </tr>
                                                             </template>
                                                             <tr v-else>
@@ -614,6 +633,7 @@
                                                                         </div>
 
                                                                         <div  class="check_section_item" v-if="typeof area_check[tab_active] != 'undefined' && area_check[tab_active].data.length > 0">
+                                                                            <button v-if="canAny(['Claim Roll'])" class="btn btn-xs btn-info" @click="(async ()=>{ await claim() })"><i class="las la-undo-alt f-16"></i> Claim Rolls</button>
                                                                             <button class="btn btn-xs btn-info" @click="(async ()=>{ await moveToInProcess() })"><i class="las la-arrows-alt f-16"></i> Move to In Process</button>
                                                                             <button v-if="tab_active !== 'inventory'" class="btn btn-xs btn-outline-success" @click="(async ()=>{ await onClickMoveRoll('inventory', '1') })"><i class="las la-arrows-alt f-16"></i> Move to Inventory</button>
                                                                             <button v-if="tab_active !== 'stock'" class="btn btn-xs btn-outline-primary" @click="(async ()=>{ await onClickMoveRoll('stock', '2') })"><i class="las la-arrows-alt f-16"></i> Move to Stock</button>
@@ -936,7 +956,9 @@
                     { sl: 23, name: "Leftover", isVisible: true, isDisabled: false },
                     { sl: 24, name: "Receive", isVisible: true, isDisabled: false },
                     { sl: 25, name: "Issue", isVisible: true, isDisabled: false },
-                    { sl: 26, name: "Receive Date", isVisible: true, isDisabled: false }
+                    { sl: 26, name: "Receive Date", isVisible: true, isDisabled: false },
+                    { sl: 26, name: "Claimed Yds.", isVisible: true, isDisabled: false },
+                    { sl: 26, name: "Claimed Roll Count", isVisible: true, isDisabled: false }
                 ],
                 inprocessingRolls: {},
                 displayFixNow: false,
@@ -1001,6 +1023,41 @@
             });
         },
         methods: {
+            async claim () {
+
+                
+
+
+
+                let checkedRolls = this.inspection_data.filter(data => data.checked);
+
+                if (checkedRolls == 0) {
+                    $.notify("Please select at least one roll", 'error');
+                } else {
+                    let concent = confirm("Are you sure you want to claimed the checked rolls?");
+
+                    if (concent) {
+                        await axios.post("/store_inventory/claim-rolls", {
+                            rolls: checkedRolls,
+                            unit: this.fields.unit
+                        })
+                        .then(res => {
+                            if (res.status == 200) {
+                                $.notify(res.data.message, res.data.status);
+
+                                setTimeout(() => {
+                                    this.$emit('hideModal');
+                                }, 500);
+                            }
+                        })
+                        .catch(err => {
+                            if (err && err.response && err.response.data && err.response.data.status == 400) {
+                                $.notify(err.response.data.message, err.response.data.status);
+                            }
+                        });
+                    }
+                }
+            },
             loadAttributes() {
                 this.pageLoader = true;
                 axios.get(`/store_inventory/gate-in-to-inventory-attributes`)

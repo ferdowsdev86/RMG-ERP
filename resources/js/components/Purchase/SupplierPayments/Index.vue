@@ -586,6 +586,7 @@ export default {
                         console.log(this.adjustment);
                         this.report_data = res.data;
                         this.loader = false;
+                        this.cheque_number = "";
 
                         if(this.fields.bill_type == 'Oracle Reference' || this.fields.bill_type == 'Sub Contract'){
                             this.colspan = 9;
@@ -617,6 +618,7 @@ export default {
         {
             this.report_data = [];
             this.checked_bill = [];
+            this.cheque_number = "";
             this.fields = {
                 supplier_id:'',
                 bill_type:'',

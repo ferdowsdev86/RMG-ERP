@@ -189,7 +189,7 @@ class LedgerStatementController extends Controller
         $account = ChartOfAccount::find($chart_of_account_id);
         $exchangeRates = $entryItems = $unit_ids = '';
         $opBalances = 0;
-
+        $grand_closing_balance = 0;
         $entries = [];
         if(request()->has('chart_of_account_id')){
             $cost_centres = [];
@@ -285,7 +285,7 @@ class LedgerStatementController extends Controller
                             'id' => $entry->id,
                             'date' => $entry->date,
                             'number' => $entry->number,
-                            'code' => $entry->code.' > '.$sl,
+                            'code' => $entry->code,
                             'notes' => $entry->notes,
                             'entry_type' => $entry->entryType->name,
                             'cost_center' => @$entry->costCentre->name,
@@ -301,6 +301,8 @@ class LedgerStatementController extends Controller
                     }                    
                 }
 
+                $grand_closing_balance += $unit_closing_balance;
+
                 $sl = 0;
 
                 if(count($unit_entries) > 0){
@@ -314,6 +316,15 @@ class LedgerStatementController extends Controller
                 }                
             }
             //return $entries;
+            if($account->type == 'D' && $grand_closing_balance > 0){
+                $grand_closing_balance += $account->opening_balance;
+            } else if($account->type == 'D' && $grand_closing_balance < 0){
+                $grand_closing_balance += $account->opening_balance;
+            } else if($account->type == 'C' && $grand_closing_balance > 0){
+                $grand_closing_balance -= $account->opening_balance;
+            } else if($account->type == 'C' && $grand_closing_balance < 0){
+                $grand_closing_balance -= $account->opening_balance;
+            }
         }
 
         try {
@@ -332,6 +343,7 @@ class LedgerStatementController extends Controller
                 'currency_id' => $currency_id,
                 'cost_center_id' => $cost_center,
                 'openingBalances' => $opBalances,
+                'grand_closing_balance' => $grand_closing_balance,
                 'units' => Unit::select('hr_unit_name', 'hr_unit_id')->where('hr_unit_id','<>',5)->get(),
                 'pdf_link' => url('accounting/ledger-statement?report_type=pdf&cost_centre='.$cost_center.'&sub_cost_center_id='.$sub_cost_center_id.'&currency_id='.$currency_id.'&chart_of_account_id='.$chart_of_account_id.'&from='.$from.'&to='.$to.'&hr_unit_id='. rtrim($unit_ids, ','))
             ];

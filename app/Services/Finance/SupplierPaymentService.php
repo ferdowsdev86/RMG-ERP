@@ -17,6 +17,7 @@ use App\Models\PmsModels\Accounts\ChequeRegister;
 use App\Models\PmsModels\Accounts\EntryItem;
 use App\Models\Commercial\Setup\ShippingCompany;
 use App\Models\Merch\SubContractSupplier;
+use App\Models\PmsModels\OfficeFactoryRentSupplier;
 use App\Models\Hr\Unit;
 class SupplierPaymentService
 {
@@ -25,8 +26,9 @@ class SupplierPaymentService
         $suppliers = Suppliers::where('status', 'Active')->has('relPayments')->selectRaw("id,CONCAT(name,' | ',code) as name")->get()->toArray();
         $data['shipping_companies'] = ShippingCompany::select('id', 'ship_company_name as name')->get()->toArray();
         $data['sub_contract_suppliers'] = SubContractSupplier::select('id', 'sup_name as name')->get()->toArray();
+        $data['OfficeFactoryRentSupplier'] = OfficeFactoryRentSupplier::all();
         $data['suppliers'] = $suppliers; //array_merge($suppliers, $shipping_supplier, $SubContractSuppliers);
-        $data['bill_types'] = ['PO Advance','PO Bill','Sub Contract','Oracle Reference'];
+        $data['bill_types'] = ['PO Advance','PO Bill','Sub Contract','Oracle Reference'];//,'Office & Factory Rent'];
         $data['cheque_types'] = ['A/C Payee','Cash'];
         $data['payments_types'] = ['Cash','Cheque','Cash & Cheque'];
         $data['units'] = Unit::where('hr_unit_id', '<>', 5)->get();

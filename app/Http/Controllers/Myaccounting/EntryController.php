@@ -42,6 +42,7 @@ use App\Models\Commercial\Setup\ShippingCompany;
 use App\Models\Commercial\InsuranceCompany;
 use App\Models\Transport\TrSupplier;
 use App\Models\BillTracking\BillReceive;
+use App\Models\PmsModels\OfficeFactoryRentSupplier;
 
 class EntryController extends Controller
 {
@@ -375,6 +376,7 @@ class EntryController extends Controller
             $insurance_company = InsuranceCompany::select('id', 'company_name as name', DB::raw("null as code"))->selectRaw("'6' AS supplier_type")->get()->toArray();
             $transport_supplier = TrSupplier::where('status', 1)->select('id', 'name', 'code')->selectRaw("'3' AS supplier_type")->get()->toArray();
             $general_suppliers = array_merge($pms_suppliers, $shipping_supplier, $insurance_company, $transport_supplier);
+            $OfficeFactoryRentSupplier = OfficeFactoryRentSupplier::select('id', 'name', DB::raw("null as code"))->selectRaw("'12' AS supplier_type")->get();
             $fcl_customers = FCLCustomer::all();
             $utilities = Utilities::all();
 
@@ -431,7 +433,8 @@ class EntryController extends Controller
                 'suppliers' => Suppliers::whereHas('relQuotations.relPurchaseOrder', function($query) use($purchaseOrders){
                     return $query->whereIn('id', isset($purchaseOrders[0]) ? $purchaseOrders->pluck('id')->toArray() : []);
                 })->get(),
-                'advanceCategories' => AdvanceCategory::all()
+                'advanceCategories' => AdvanceCategory::all(),
+                'OfficeFactoryRentSuppliers' => $OfficeFactoryRentSupplier
             ];
             
             return view('accounting.backend.pages.entries.create', $data);
@@ -682,6 +685,34 @@ class EntryController extends Controller
                             $qry->payment_details = '';
                             $qry->bank_account_id = 0;
                             $qry->supplier_type = 11;
+                            $qry->entry_id = $entry['entry']->id;
+                            $qry->opening_balance = $opening_balance['balance'];
+                            $qry->debit = $v_debit;
+                            $qry->credit = $v_credit;
+                            $qry->closing_balance = $closing_balance;
+                            $qry->notes = $request->notes;
+                            $qry->save();    
+                        }
+                    }
+                }
+
+                if(count($request->office_factory_rent_supplier_id) > 0){
+                    for($ofrs = 0; $ofrs < count($request->office_factory_rent_supplier_id); $ofrs++) {
+                        if($request->office_factory_rent_supplier_id[$ofrs]){
+                            $opening_balance = supplierOpeningBalance((int) $request->office_factory_rent_supplier_id[$ofrs], 12);
+                            $v_debit = $request->debit[$ofrs] ?? 0;
+                            $v_credit = $request->credit[$ofrs] ?? 0;
+                            $closing_balance = ((($v_debit*-1)+$v_credit))+$opening_balance['balance'];
+
+                            $qry = new SupplierLedgers;
+                            $qry->supplier_id = (int) $request->office_factory_rent_supplier_id[$ofrs];
+                            $qry->supplier_payment_id = 0;
+                            $qry->date = date('Y-m-d', strtotime($request->datetime));
+                            $qry->exchange_rate_id = 3;
+                            $qry->payment_type = 'cash';
+                            $qry->payment_details = '';
+                            $qry->bank_account_id = 0;
+                            $qry->supplier_type = 12;
                             $qry->entry_id = $entry['entry']->id;
                             $qry->opening_balance = $opening_balance['balance'];
                             $qry->debit = $v_debit;

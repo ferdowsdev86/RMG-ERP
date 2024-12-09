@@ -25,7 +25,21 @@
         <td style="width: 9%" class="text-right"><strong>Credit</strong></td>
         <td style="width: 14%" class="text-right"><strong>Closing Balance</strong></td>
     </tr>
-    @php $grand_debit = $grand_credit = 0; @endphp
+    <tr class="bg-lightgreen">   
+        <td colspan="7">            
+            <h4 class="py-2 font-weight-bold">
+                {{ '['.$account->accountGroup->code.'] '.$account->accountGroup->name }}
+                {{ '['.$account->code.'] '.$account->name }}
+                <label class="float-right font-weight-bold">Ledger Opening Balance</label>
+            </h4>
+        </td>
+        <td class="text-right" width="150">{{ $account->type == 'D' ? systemMoneyFormat($account->opening_balance) : 0 }}</td>
+        <td class="text-right" width="150">{{ $account->type == 'C' ? systemMoneyFormat($account->opening_balance) : 0 }}</td>
+        <td width="150"></td>
+    </tr>
+    @php 
+    $grand_debit = $grand_credit = 0; 
+    @endphp
     @foreach($entries as $entry)
     <tr class="bg-aliceblue">   
         <td colspan="7">
@@ -69,9 +83,6 @@
         <td class="text-right" width="150"><strong>{{ $closing_balance > 0 ? systemMoneyFormat($closing_balance) : systemMoneyFormat(-$closing_balance) }}</strong></td>
     </tr>
     @endforeach
-    @php
-    $global_balance = $grand_debit - $grand_credit;
-    @endphp
     <tr>
         <td colspan="7" class="text-right"><strong>Grand Total</strong></td>
         <td class="text-right"><strong>{{ $grand_debit > 0 ? systemMoneyFormat($grand_debit) : 0 }}</strong></td>
@@ -80,8 +91,8 @@
     </tr>
     <tr>
         <td colspan="7" class="text-right"><strong>Total Closing Balance</strong></td>
-        <td class="text-right"><strong>{{ $global_balance > 0 ? systemMoneyFormat($global_balance) : 0 }}</strong></td>
-        <td class="text-right"><strong>{{ $global_balance < 0 ? systemMoneyFormat(-$global_balance) : 0 }}</strong></td>
+        <td class="text-right"><strong>{{ $grand_closing_balance > 0 ? systemMoneyFormat($grand_closing_balance) : 0 }}</strong></td>
+        <td class="text-right"><strong>{{ $grand_closing_balance < 0 ? systemMoneyFormat(-$grand_closing_balance) : 0 }}</strong></td>
         <td></td>
     </tr>
 </table>
@@ -89,6 +100,9 @@
 <style>
 .bg-aliceblue{
     background: aliceblue;
+}
+.bg-lightgreen{
+    background: lightgreen;
 }
 </style>
 

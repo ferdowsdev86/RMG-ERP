@@ -123,6 +123,7 @@ class TTPaymentController extends Controller
                         ],
                         'subject_id' => $result->id,
                         'subject_type' => 'tt_rtgs_payment',
+                        'unit_id' => $file_info->hr_unit
                     ];
 
                     $item_data = [];

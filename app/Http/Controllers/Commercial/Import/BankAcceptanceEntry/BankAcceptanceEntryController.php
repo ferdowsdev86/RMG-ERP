@@ -424,7 +424,7 @@ class BankAcceptanceEntryController extends Controller
                             'chart_of_account_id' => $upas_interest_account_id,
                             'debit' => 0,
                             'credit' => $provision_interest_amount,
-                            'narration' => "Interest on upas loanInterest on upas loan  :: ILC No. $cm_bank_acpt->lc_number ($cm_bank_acpt->lc_type_name) and B/L NO.:: $import_master",
+                            'narration' => "Interest on upas loan :: ILC No. $cm_bank_acpt->lc_number ($cm_bank_acpt->lc_type_name) and B/L NO.:: $import_master",
                             'type' => 'loan_settlement',
                             'source' => $cm_bank_acpt->id
                         ]);

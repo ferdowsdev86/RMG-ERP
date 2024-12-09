@@ -1092,6 +1092,7 @@ export default {
                     if(res.data.status === 'success')
                     {
                         this.getListData();
+                        this.cheque_number = "";
                         if(type === 1)
                         {
                             this.viewItem(res.data.value);

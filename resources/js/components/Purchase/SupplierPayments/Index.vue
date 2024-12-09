@@ -406,7 +406,7 @@
                                                 </optgroup>
                                             </select>
                                             <label for="cash_ledger">Cash Ledger</label>
-                                        </div>                                        
+                                        </div>
                                     </div>
                                     <div class="col-md-2" v-if="fields.payment_type && fields.payment_type !== 'Cash'">
                                         <div class="form-group mb-0 has-float-label select-search-group has-required">
@@ -780,6 +780,7 @@ export default {
                         if (response.data.status === 'success') {
                             this.journal_data = response.data.entry;
                             this.journalModal = true;
+                            this.cheque_number = "";
                             this.resetColumns();
                             this.getPaymentData();
                         }

@@ -382,6 +382,38 @@ tr td{
                         <select name="employee_id[]" class="form-control select2">`+employees_data+`</select>
                         <label class='p-abs t--10 l-12 bg-white'>Employee</label>
                     </div>
+
+                    <div class='general-supplier-data ocl-ref d-none all-data-hide'>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <td width="100" class='py-0'>Invoice No</td>
+                                    <td width="100" class='py-0'>Amount</td>
+                                    <td class='py-0'></td>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class='ocl-ref-tr'>
+                                    <td width="100" class='py-0'><input name='ocl_ref_inv_no[]' placeholder='Invoice No'></td>
+                                    <td width="100" class='py-0'><input name='ocl_ref_inv_val[]' class="text-right" placeholder='Amount'></td>
+                                    <td class='py-0'>
+                                        <a href='javascript:' class='text-danger remove-ocl-inv-ref'>
+                                            <i class='fa fa-times-circle fa-2x'></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td width="100" class='py-0' colspan='3'>
+                                        <a href='javascript:' class='add-more-ocl-ref-inv'>
+                                            <i class='fa fa-plus-circle'></i> Add More
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
                 </td>
                 <td>
                     <input type="number" min="0" step="0.01" name="debit[]" class="form-control debit text-right" onchange="debitChanged($(this))" onkeyup="debitChanged($(this))">
@@ -429,6 +461,25 @@ tr td{
 
         calculation();
     }
+
+    $(document).on('click', '.add-more-ocl-ref-inv', function(){
+        var idn = $(this).parents('.ocl-ref').find('tbody');
+        var cont = '<tr class="ocl-ref-tr">\
+            <td width="100" class="py-0"><input name="ocl_ref_inv_no[]" placeholder="Invoice No"></td>\
+            <td width="100" class="py-0"><input name="ocl_ref_inv_val[]" class="text-right" placeholder="Amount"></td>\
+            <td class="py-0">\
+                <a href="javascript:" class="text-danger remove-ocl-inv-ref">\
+                    <i class="fa fa-times-circle fa-2x"></i>\
+                </a>\
+            </td>\
+        </tr>';
+        idn.append(cont);
+    });
+
+    $(document).on('click', '.remove-ocl-inv-ref', function(){
+        console.log(2);
+        $(this).parents('.ocl-ref-tr').remove();
+    });
 
     $(document).on("change", ".chart_of_account_id", function(){
         //var vids = [362, 363, 364, 449, 494];

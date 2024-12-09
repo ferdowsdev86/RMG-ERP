@@ -1691,6 +1691,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                             this.getListData();
                             this.dialog = false;
                             this.inputFields = {};
+                            this.cheque_number = "";
                         }
 
                     });
@@ -2115,6 +2116,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                             this.commentBox = false;
                             this.confirmButton = false;
                             this.confirmDialog = false;
+                            this.cheque_number = "";
                             this.closeButton();
                         }
 

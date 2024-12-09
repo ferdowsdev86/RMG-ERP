@@ -45,10 +45,18 @@
                                 </div>
                             </div>
                         </div>
+                    </div>
+                    <div class="row mt-3">
                         <div class="col-md-2">
                             <div class="form-group has-float-label">
                                 <input type="text" id="cheque_no" v-model="options.filter.cheque_no" class="form-control">
                                 <label for="cheque_no">Cheque No</label>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group has-float-label">
+                                <input type="text" id="cheque_amount" v-model="options.filter.cheque_amount" class="form-control">
+                                <label for="cheque_amount">Cheque Amount</label>
                             </div>
                         </div>
                         <div class="col-md-2">
@@ -59,7 +67,7 @@
                                     id="created_by" :reduce="(users) => users.id"
                                     v-model="options.filter.created_by"
                                 ></v-select>
-                                <label for="created_by">Created By</label>
+                                <label for="created_by">Prepared By</label>
                             </div>
                         </div>
                         <div class="col-md-2">
@@ -790,6 +798,7 @@ export default {
                     to_create_date:'',
                     type:'',
                     cheque_no:'',
+                    cheque_amount: '',
                     narration:'',
                     created_by: []
                 },
@@ -846,6 +855,9 @@ export default {
             this.getListData();
         },
         "options.filter.cheque_no": function () {
+            this.getListData();
+        },
+        "options.filter.cheque_amount": function () {
             this.getListData();
         },
         "options.filter.narration": function () {

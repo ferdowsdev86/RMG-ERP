@@ -875,7 +875,7 @@ class BankAdviceController extends Controller
                 'source_point' => $journalInfo['des'],
                 'show_json_data' => 1,
                 'details' => $json_details,
-                'subject_id' => $mId,
+                'subject_id' => $journalInfo['details_id'],
                 'subject_type' => 'mbmcomm.cm_bank_advice_master',
                 'unit_id'=>$unit_id
             ];
@@ -967,7 +967,7 @@ class BankAdviceController extends Controller
                         'source_point' => 'Bank Advice RMG & Tax',
                         'show_json_data' => 1,
                         'details' => $json_details,
-                        'subject_id' => $mId,
+                        'subject_id' => $journalInfo['details_id'],
                         'subject_type' => 'mbmcomm.cm_bank_advice_master',
                         'unit_id'=>$unit_id
                     ];

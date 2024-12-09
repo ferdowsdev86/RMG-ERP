@@ -699,7 +699,7 @@ class EntryController extends Controller
                 if(count($request->office_factory_rent_supplier_id) > 0){
                     for($ofrs = 0; $ofrs < count($request->office_factory_rent_supplier_id); $ofrs++) {
                         if($request->office_factory_rent_supplier_id[$ofrs]){
-                            $opening_balance = supplierOpeningBalance((int) $request->office_factory_rent_supplier_id[$ofrs], 12);
+                            $opening_balance = supplierOpeningBalance((int) $request->office_factory_rent_supplier_id[$ofrs], 13);
                             $v_debit = $request->debit[$ofrs] ?? 0;
                             $v_credit = $request->credit[$ofrs] ?? 0;
                             $closing_balance = ((($v_debit*-1)+$v_credit))+$opening_balance['balance'];
@@ -712,7 +712,7 @@ class EntryController extends Controller
                             $qry->payment_type = 'cash';
                             $qry->payment_details = '';
                             $qry->bank_account_id = 0;
-                            $qry->supplier_type = 12;
+                            $qry->supplier_type = 13;
                             $qry->entry_id = $entry['entry']->id;
                             $qry->opening_balance = $opening_balance['balance'];
                             $qry->debit = $v_debit;

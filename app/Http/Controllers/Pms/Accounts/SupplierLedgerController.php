@@ -24,6 +24,7 @@ use App\Models\PmsModels\Purchase\PurchaseOrder;
 use App\Models\Merch\SubContractSupplier;
 use App\Models\PmsModels\FCLCustomer;
 use App\Models\PmsModels\Utilities;
+use App\Models\PmsModels\OfficeFactoryRentSupplier;
 
 class SupplierLedgerController extends Controller
 {
@@ -187,6 +188,18 @@ class SupplierLedgerController extends Controller
                 ->selectRaw("null AS owner_nid")
                 ->selectRaw("null AS owner_contact_no")
                     ->where('id', $supplier_id)->first();
+            } elseif ($supplier_type == "13") {
+                $selected_supplier = OfficeFactoryRentSupplier::select('id', 'name')
+                ->selectRaw("null AS code")
+                ->selectRaw("null AS email")
+                ->selectRaw("null AS phone")
+                ->selectRaw("null AS mobile_no")
+                ->selectRaw("null AS tin")
+                ->selectRaw("null AS trade")
+                ->selectRaw("null AS owner_name")
+                ->selectRaw("null AS owner_nid")
+                ->selectRaw("null AS owner_contact_no")
+                    ->where('id', $supplier_id)->first();
             } else {
                 $selected_supplier = Suppliers::find($supplier_id);
             }
@@ -203,8 +216,9 @@ class SupplierLedgerController extends Controller
             $sub_contract_suppliers = SubContractSupplier::whereHas('supplierLedgers')->select('id', 'sup_name as name', DB::raw("null as code"))->selectRaw("'10' AS supplier_type")->get()->toArray();
             $fcl_customers = FCLCustomer::whereHas('supplierLedgers')->select('id', 'name', DB::raw("null as code"))->selectRaw("'11' AS supplier_type")->get()->toArray();
             $utlity_bills = Utilities::whereHas('supplierLedgers')->select('id', 'name', DB::raw("meter_no as code"))->selectRaw("'12' AS supplier_type")->get()->toArray();
+            $office_factory_rent_suppliers = OfficeFactoryRentSupplier::whereHas('supplierLedgers')->select('id', 'name', DB::raw("null as code"))->selectRaw("'13' AS supplier_type")->get()->toArray();
             //return $utlity_bills;
-            $suppliers = array_merge($pms_suppliers, $merch_supplier, $transport_supplier,$insurance_company,$shipping_supplier,$export_forwarder,$vehicles,$cnf_agents+$buyers, $sub_contract_suppliers, $fcl_customers, $utlity_bills);
+            $suppliers = array_merge($pms_suppliers, $merch_supplier, $transport_supplier,$insurance_company,$shipping_supplier,$export_forwarder,$vehicles,$cnf_agents+$buyers, $sub_contract_suppliers, $fcl_customers, $utlity_bills, $office_factory_rent_suppliers);
 
             $ledgers = SupplierLedgers::with(['entry.entryType'])
             ->where('supplier_id', $supplier_id)->where('supplier_type', $supplier_type)

@@ -754,7 +754,7 @@ class EntryController extends Controller
 
                                 $ocl_invs = rtrim($ocl_invs, ', ');
                                 SupplierLedgers::where('id', $qry->id)->update([
-                                    'notes' => $qry->notes ? $ocl_invs.', '.$qry->notes : $ocl_invs
+                                    'notes' => $qry->notes ? 'Inv No: '.$ocl_invs.', '.$qry->notes : $ocl_invs
                                 ]);    
                             }
                         }

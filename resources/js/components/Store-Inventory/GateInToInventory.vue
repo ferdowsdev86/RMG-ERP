@@ -207,18 +207,18 @@
                                                             <th :colspan="Number((availableColumn.find(({ name }) => name === 'In Process')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Inventory')).isVisible)" class="text-center" v-if="(availableColumn.find(({ name }) => name === 'In Process')).isVisible || (availableColumn.find(({ name }) => name === 'Inventory')).isVisible">Inventory</th>
                                                             <th :colspan="Number((availableColumn.find(({ name }) => name === 'Stock')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Leftover')).isVisible)" class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Stock')).isVisible || (availableColumn.find(({ name }) => name === 'Leftover')).isVisible">Stock</th>
 
-                                                            <th rowspan="2" v-if="(availableColumn.find(({ name }) => name === 'Receive')).isVisible">Receive</th>
-                                                            <th rowspan="2" class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Issue')).isVisible">Issue</th>
-                                                            <th rowspan="2" class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Receive Date')).isVisible">Receive Date</th>
-                                                            <th colspan="2" class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Claimed Yds.')).isVisible || (availableColumn.find(({ name }) => name === 'Claimed Roll Count')).isVisible">Claimed</th>
+                                                            <th rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Receive')).isVisible">Receive</th>
+                                                            <th rowspan="2" class="text-center" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Issue')).isVisible">Issue</th>
+                                                            <th rowspan="2" class="text-center" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Receive Date')).isVisible">Receive Date</th>
+                                                            <th colspan="2" class="text-center" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Claimed Yds.')).isVisible || (availableColumn.find(({ name }) => name === 'Claimed Roll Count')).isVisible">Claimed</th>
                                                         </tr>
                                                         <tr class="bg-primary">
                                                             <th class="vertical-align" v-if="(availableColumn.find(({ name }) => name === 'In Process')).isVisible">In&nbsp;process</th>
                                                             <th class="vertical-align" v-if="(availableColumn.find(({ name }) => name === 'Inventory')).isVisible">Inventory</th>
                                                             <th class="vertical-align" v-if="(availableColumn.find(({ name }) => name === 'Stock')).isVisible">Stock</th>
                                                             <th class="vertical-align" v-if="(availableColumn.find(({ name }) => name === 'Leftover')).isVisible">Leftover</th>
-                                                            <th class="vertical-align" v-if="(availableColumn.find(({ name }) => name === 'Claimed Yds.')).isVisible">Claimed Yds.</th>
-                                                            <th class="vertical-align" v-if="(availableColumn.find(({ name }) => name === 'Claimed Roll Count')).isVisible">Claimed Roll Count</th>
+                                                            <th class="vertical-align" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Claimed Yds.')).isVisible">Claimed Yds.</th>
+                                                            <th class="vertical-align" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Claimed Roll Count')).isVisible">Claimed Roll Count</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody v-if="loading" style="position: relative; width: 100%; height: 400px;">

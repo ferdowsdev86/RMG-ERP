@@ -106,6 +106,9 @@ class ChequeRegisterController extends Controller
         ->when(isset($request->narration) && !empty($request->narration),function($q) use ($request){
             $q->where('narration','LIKE',"%".$request->narration."%");
         })
+        ->when(isset($request->cheque_amount) && !empty($request->cheque_amount),function($q) use ($request){
+            $q->where('amount', $request->cheque_amount);
+        })
         ->when(count($created_by) > 0,function($q) use ($created_by){
             $q->whereIn('created_by',$created_by);
         })

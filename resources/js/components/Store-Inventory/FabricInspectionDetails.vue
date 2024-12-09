@@ -98,41 +98,47 @@
                                         
                                     </thead>
                                     <tbody>
+                                        <template v-if="filteredInspectionData && filteredInspectionData.length > 0">
+                                            <tr v-for="(row, index) in filteredInspectionData" :key="index">
+                                                <td class="text-center">
+                                                    {{ index + 1 }}
+                                                </td>
+                                                <td class="text-center">
+                                                    {{ row.roll_no ?? '' }}
+                                                </td>
+                                                <td class="text-center">
+                                                    {{ row.sup_roll_no ?? '' }}
+                                                </td>
+                                                <td class="text-center">
+                                                    {{ row.style }} | {{ row.order }}
+                                                </td>
 
-                                        <tr v-for="(row, index) in filteredInspectionData" :key="index">
-                                            <td class="text-center">
-                                                {{ index + 1 }}
-                                            </td>
-                                            <td class="text-center">
-                                                {{ row.roll_no ?? '' }}
-                                            </td>
-                                            <td class="text-center">
-                                                {{ row.sup_roll_no ?? '' }}
-                                            </td>
-                                            <td class="text-center">
-                                                {{ row.style }} | {{ row.order }}
-                                            </td>
-
-                                            <td class="text-center">
-                                            {{ row.po }}
-                                            </td>
-                                        
-                                            <td class="text-center">
-                                                {{ row.ref_clr_name }}
-                                            </td>
-                                            <td class="text-center" :class="row.four_point_status == 'No' ? 'bg-danger' : 'bg-success'">
-                                                {{ row.four_point_status }}
-                                            </td>
-                                            <td class="text-center" :class="row.shade_shrinkage_status == 'No' ? 'bg-danger' : 'bg-success'">
-                                                {{ row.shade_shrinkage_status }}
-                                            </td>
-                                            <td class="text-center">
-                                                {{ row.inv_yds }}
-                                            </td>
-                                            <td>
-                                                <input :disabled="row.disabled" type="checkbox" :id="`check_${index}`" :name="`check_${index}`" style="margin-right: 5px;" v-model="row.checked" />
-                                            </td>
-                                        </tr>
+                                                <td class="text-center">
+                                                {{ row.po }}
+                                                </td>
+                                            
+                                                <td class="text-center">
+                                                    {{ row.ref_clr_name }}
+                                                </td>
+                                                <td class="text-center" :class="row.four_point_status == 'No' ? 'bg-danger' : 'bg-success'">
+                                                    {{ row.four_point_status }}
+                                                </td>
+                                                <td class="text-center" :class="row.shade_shrinkage_status == 'No' ? 'bg-danger' : 'bg-success'">
+                                                    {{ row.shade_shrinkage_status }}
+                                                </td>
+                                                <td class="text-center">
+                                                    {{ row.inv_yds }}
+                                                </td>
+                                                <td>
+                                                    <input :disabled="row.disabled" type="checkbox" :id="`check_${index}`" :name="`check_${index}`" style="margin-right: 5px;" v-model="row.checked" />
+                                                </td>
+                                            </tr>
+                                        </template>
+                                        <template v-else>
+                                            <tr>
+                                                <td colspan="10" class="text-center">No Roll Found.</td>
+                                            </tr>
+                                        </template>
                                     </tbody>
                                 </table>
                             <!-- </form> -->
@@ -141,26 +147,55 @@
                         </div>
                     </div>
                     
-                    <div class="row">
-                        <div class="col-md-2 pb-0 pl-5" style="display: inline-flex">
-                            <div class="d-flex gap-2 flex-wrap" v-for="(unit, u) in units" :key="u">
-                                <div class="custom-control custom-radio custom-radio-color-checked custom-control-inline">
-                                    <input type="radio" :id="`customRadio-${unit.label}`" name="customRadio" class="custom-control-input bg-primary me-1" :value="unit.value" v-model="fields.unit">
-                                    <label class="custom-control-label" :for="`customRadio-${unit.label}`"> {{ unit.label }} </label>
+                    <template v-if="filteredInspectionData && filteredInspectionData.length > 0">
+                        <div class="row">
+                            <div class="col-md-2 pb-0 pl-5" style="display: inline-flex">
+                                <div class="d-flex gap-2 flex-wrap" v-for="(unit, u) in units" :key="u">
+                                    <div class="custom-control custom-radio custom-radio-color-checked custom-control-inline">
+                                        <input type="radio" :id="`customRadio-${unit.label}`" name="customRadio" class="custom-control-input bg-primary me-1" :value="unit.value" v-model="fields.unit">
+                                        <label class="custom-control-label" :for="`customRadio-${unit.label}`"> {{ unit.label }} </label>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                        <div class="col-md-2 pb-0">
-                            <button type="button" class="btn btn-sm btn-primary" @click="transfer">Transfer</button>
+                            <div class="col-md-2 pb-0">
+                                <button type="button" class="btn btn-sm btn-primary" @click="transfer">Transfer</button>
+                            </div>
+
+                            <div class="col-md-2 pb-0">
+                                <button type="button" class="btn btn-danger btn-sm" :disabled="loader" @click="save" tabindex="0">
+                                    <i v-if="btnLoader === true" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-times"></i> Clear Inprocess
+                                </button>
+                            </div>
+
+                            <div class="col-md-2 pb-0" v-if="canAny(['Claim Roll'])">
+                                <button type="button" class="btn btn-warning btn-sm" :disabled="loader" @click="claim" tabindex="0">
+                                    <i v-if="btnLoader === true" class="fa fa-spinner fa-spin"></i><i v-else class="las la-undo-alt"></i> Claim Rolls
+                                </button>
+                            </div>
+                            
                         </div>
 
-                        <div class="col-md-2 pb-0">
-                            <button type="button" class="btn btn-danger btn-sm" :disabled="loader" @click="save" tabindex="0">
-                                <i v-if="btnLoader === true" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-times"></i> Clear Inprocess
-                            </button>
+                        <div class="row" style="margin-top: 10rem;">
+                        <div class="col">
+                                <div class="alert alert-top alert-info alert-dismissible fade show mb-3 d-flex gap-2" role="alert" style="width: 80%; margin: 0 auto; border: 1px solid #6ce6f4; border-radius: 4px;border-top: 5px solid #6ce6f4; color: #272626;">
+                                    <ul>
+                                        <li style="line-height: 40px;">By clicking on <button type="button" class="btn btn-sm btn-primary" disabled>Transfer</button> upon selection of inprocess roll your selected roll will be transfered to respective unit.</li>
+                                        <li style="line-height: 40px;">By clicking on 
+                                            <button type="button" class="btn btn-danger btn-sm" disabled>
+                                                <i class="fa fa-times"></i> Clear Inprocess
+                                            </button> the selected inprocess roll will be marked as bin without hit the stock.</li>
+                                        <li v-if="canAny(['Claim Roll'])" style="line-height: 40px;">By clicking on the 
+                                            <button type="button" class="btn btn-warning btn-sm" disabled>
+                                                <i class="las la-undo-alt"></i> Claim Rolls
+                                            </button> upon selection of inprocess rolls will be returned as claim to the supplier.
+                                        </li>
+                                    </ul>
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                        </div> 
                         </div>
-                        
-                    </div>
+                    </template>
+                    
                 </div>
                 <div class="modal-footer">
                     
@@ -326,6 +361,36 @@ export default {
         }
     },
     methods: {
+        async claim () {
+            let checkedRolls = this.inspection_data.filter(data => data.checked);
+
+            if (checkedRolls == 0) {
+                $.notify("Please select at least one roll", 'error');
+            } else {
+                let concent = confirm("Are you sure you want to claimed the checked rolls?");
+
+                if (concent) {
+                    await http.post("/store_inventory/claim-rolls", {
+                        rolls: checkedRolls,
+                        unit: this.fields.unit
+                    })
+                    .then(res => {
+                        if (res.status == 200) {
+                            $.notify(res.data.message, res.data.status);
+
+                            setTimeout(() => {
+                                this.$emit('hideModal');
+                            }, 500);
+                        }
+                    })
+                    .catch(err => {
+                        if (err && err.response && err.response.data && err.response.data.status == 400) {
+                            $.notify(err.response.data.message, err.response.data.status);
+                        }
+                    });
+                }
+            }
+        },
         async transfer() {
             let checkedRolls = this.inspection_data.filter(data => data.checked);
 
@@ -335,7 +400,7 @@ export default {
                 let concent = confirm("Are you sure you want to transfer the checked rolls?");
 
                 if (concent) {
-                    await axios.post("/store_inventory/transfer-from-gate-in-to-inventory", {
+                    await http.post("/store_inventory/transfer-from-gate-in-to-inventory", {
                         rolls: checkedRolls,
                         unit: this.fields.unit
                     })
@@ -370,7 +435,7 @@ export default {
             this.order_list = [],
             this.po_list = [],
             this.pi_list = [],
-            axios
+            http
                 .get(
                     "/store_inventory/inspection-entry-from-gate-in-to-inventory",
                     {
@@ -403,6 +468,9 @@ export default {
                             this.number_of_wash = Object.values(this.inspection_data[0].wash_data).length;
                         }
                     }
+                })
+                .catch((err) => {
+                    this.loader = false;
                 });
         },
         save(event) {

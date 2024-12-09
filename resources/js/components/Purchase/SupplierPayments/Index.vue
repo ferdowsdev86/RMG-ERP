@@ -406,7 +406,7 @@
                                                 </optgroup>
                                             </select>
                                             <label for="cash_ledger">Cash Ledger</label>
-                                        </div>                                        
+                                        </div>
                                     </div>
                                     <div class="col-md-2" v-if="fields.payment_type && fields.payment_type !== 'Cash'">
                                         <div class="form-group mb-0 has-float-label select-search-group has-required">
@@ -586,6 +586,7 @@ export default {
                         console.log(this.adjustment);
                         this.report_data = res.data;
                         this.loader = false;
+                        this.cheque_number = "";
 
                         if(this.fields.bill_type == 'Oracle Reference' || this.fields.bill_type == 'Sub Contract'){
                             this.colspan = 9;
@@ -617,6 +618,7 @@ export default {
         {
             this.report_data = [];
             this.checked_bill = [];
+            this.cheque_number = "";
             this.fields = {
                 supplier_id:'',
                 bill_type:'',
@@ -780,6 +782,7 @@ export default {
                         if (response.data.status === 'success') {
                             this.journal_data = response.data.entry;
                             this.journalModal = true;
+                            this.cheque_number = "";
                             this.resetColumns();
                             this.getPaymentData();
                         }

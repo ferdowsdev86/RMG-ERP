@@ -23,6 +23,8 @@ use App\Models\Commercial\InsuranceCompany;
 use App\Models\PmsModels\Accounts\EntryItem;
 use App\Models\Commercial\Setup\ExportForwarder;
 use App\Models\Commercial\Setup\ShippingCompany;
+use App\Models\Merch\MrCommonApproval;
+use App\Models\PmsModels\Accounts\BillAdjustment;
 use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\Models\PmsModels\Accounts\ChequeBookPage;
 use App\Models\PmsModels\Accounts\ChequeRegister;
@@ -2033,20 +2035,33 @@ class BillTrackingService
         $data['status'] = 'success';
         DB::beginTransaction();
         try {
-            dd($request->all());
-            $currency_code = $request->bills->first()['currency'];
-            $currency_id = $request->bills->first()['currency_id'];
+            // dd($request->all());
+            $supplier_types = [
+                1 => 'App\Models\Merch\Supplier',
+                2 => 'App\Models\Transport\TrSupplier',
+                3 => 'App\Models\Commercial\Setup\ShippingCompany',
+                4 => 'App\Models\Commercial\Setup\ExportForwarder',
+                5 => 'App\Models\Commercial\Setup\InsuranceCompanyName',
+                6 => 'App\Models\PmsModels\Suppliers',
+                7 => 'App\Models\Commercial\Setup\CnfAgent',
+                10 => 'App\Models\Merch\SubContractSupplier'
+            ];
+            $currency_code = $request->bills[0]['currency'];
+            $currency_id = $request->bills[0]['currency_id'];
             $exchangeRate = $this->financeService->current_exchange_rate($currency_code, date('Y-m-d H:i:s'));
             $exchange_rate_id = $exchangeRate->id;
             $exchange_rate = $currency_code != 'BDT' ? (isset($exchangeRate->buying_rate) ? $exchangeRate->buying_rate : $exchangeRate->rate) : 1;
             $total_paid_amount = number_format($request->total_paid_amount * $exchange_rate,2,'.','');
             $bill_no = implode(', ',collect($request->bills)->pluck('invoice_no')->unique()->all());
             $item_data = [];
-            $costCenter = CostCentre::findOfFail($bill[0]['cost_center_id']);
+            $cost_center_id = $sub_cost_center_id = 0;
+            $cost_center_id = $request->bills[0]['cost_center_id'];
+            $sub_cost_center_id = $request->bills[0]['sub_cost_center_id'];
+            $costCenter = CostCentre::findOrFail($cost_center_id);
             // foreach ($request->bills as $key => $bill) {
                 $item_data[] = [
-                    'cost_centre_id' => $bill[0]['cost_center_id'],
-                    'sub_cost_center_id' => $bill[0]['sub_cost_center_id'],
+                    'cost_centre_id' => $cost_center_id,
+                    'sub_cost_center_id' => $sub_cost_center_id,
                     'chart_of_account_id' => $request->debit_coa_id,
                     'debit' => $total_paid_amount,
                     'credit' => 0,
@@ -2059,12 +2074,12 @@ class BillTrackingService
                     if($request->total_cash_amount > 0)
                     {
                         $item_data[] = [
-                            'cost_centre_id' => $bill[0]['cost_center_id'],
-                            'sub_cost_center_id' => $bill[0]['sub_cost_center_id'],
+                            'cost_centre_id' => $cost_center_id,
+                            'sub_cost_center_id' => $sub_cost_center_id,
                             'chart_of_account_id' => $request->cash_ledger_id,
                             'debit' => 0,
                             'credit' => number_format($request->total_cash_amount * $exchange_rate,2,'.',''),
-                            'narration' => 'Supplier Payment :: Invoice No. '.$bill_no ,
+                            'narration' => 'Supplier payment cash :: Invoice No. '.$bill_no ,
                             'type' => 'payment',
                             'source' => null
                         ];
@@ -2072,24 +2087,24 @@ class BillTrackingService
                     if($request->total_bank_amount > 0)
                     {
                         $item_data[] = [
-                            'cost_centre_id' => $bill[0]['cost_center_id'],
-                            'sub_cost_center_id' => $bill[0]['sub_cost_center_id'],
+                            'cost_centre_id' => $cost_center_id,
+                            'sub_cost_center_id' => $sub_cost_center_id,
                             'chart_of_account_id' => $request->bank_ledger_id,
                             'debit' => 0,
                             'credit' => number_format($request->total_bank_amount * $exchange_rate,2,'.',''),
-                            'narration' => 'Supplier Payment :: Invoice No. '.$bill_no ,
+                            'narration' => 'Supplier payment Bank :: Invoice No. '.$bill_no ,
                             'type' => 'payment',
                             'source' => null
                         ];
                     }
                 }else{
                     $item_data[] = [
-                        'cost_centre_id' => $bill[0]['cost_center_id'],
-                        'sub_cost_center_id' => $bill[0]['sub_cost_center_id'],
+                        'cost_centre_id' => $cost_center_id,
+                        'sub_cost_center_id' => $sub_cost_center_id,
                         'chart_of_account_id' => $request->cash_ledger_id ?? $request->bank_ledger_id,
                         'debit' => 0,
                         'credit' => $total_paid_amount,
-                        'narration' => 'Supplier Payment :: Invoice No. '.$bill_no ,
+                        'narration' => 'Supplier payment cash :: Invoice No. '.$bill_no ,
                         'type' => 'payment',
                         'source' => null
                     ];
@@ -2101,7 +2116,7 @@ class BillTrackingService
                 'source_point' => 'SUPPLIER PAYMENT',
                 'show_json_data' => 1,
                 'details' => [
-                    ['key'=> 'SUPPLIER','value'=> $supplier_name],
+                    ['key'=> 'SUPPLIER','value'=> $request->supplier_name],
                     ['key'=> 'BILL TYPE','value'=> implode(', ',collect($request->bills)->pluck('bill_type')->unique()->all())],
                     ['key'=> 'BILL NO.','value'=> $bill_no],
                 ],
@@ -2109,10 +2124,11 @@ class BillTrackingService
                 'subject_type' => 'service-bill-supplier-payment',
                 'unit_id' => $request->unit_id
             ];
-            if($exchange_rate > 0){
-                $json_data['details'][] =  ['key'=> 'AMOUNT','value'=> $currency_code.' '.$request->total_paid_amount];
-                $json_data['details'][] =  ['key'=> 'EXCHANGE RATE','value'=> $exchange_rate];
+            if($exchange_rate > 1){
+                $json_data->details[] =  ['key'=> 'AMOUNT','value'=> $currency_code.' '.$request->total_paid_amount];
+                $json_data->details[] =  ['key'=> 'EXCHANGE RATE','value'=> $exchange_rate];
             }
+
             if((float) collect($item_data)->sum('debit') == (float) collect($item_data)->sum('credit'))
             {
                 $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Settlement', $item_data,  $exchange_rate_id , 0, 0, 0, ($costCenter ? $costCenter->company_id : 0), $json_data);//LS = Loan Settlement
@@ -2126,11 +2142,11 @@ class BillTrackingService
                         'debit' => $total_paid_amount,
                         'credit' => 0,
                         'payment_type' => self::PAYMENT_TYPE[$request->payment_method],
-                        'payment_details' => $billReceive->bill->bill_type.' Bill Settlement',
-                        'notes' => $billReceive->bill->bill_type." Bill Settlement :: [Bill NO:: ".$billReceive->invoice_no."]",
+                        'payment_details' => 'Bill Settlement',
+                        'notes' => " Bill Settlement :: [Bill NO:: ".$bill_no."]",
                         'bank_account_id' => 0,
                         'supplier_payment_id' => 0,
-                        'exchange_rate_id' =>  $exchangeRateId,
+                        'exchange_rate_id' =>  $exchange_rate_id,
                         'supplier_type'=> $supplier_explode[1],
                         'entry_id' => $journal['entry']->id
                     ];
@@ -2160,7 +2176,7 @@ class BillTrackingService
                                     'amount' => $request->total_bank_amount > 0 ? number_format($request->total_bank_amount * $exchange_rate,2,'.','') : $total_paid_amount,
                                     'narration' => $request->remarks,
                                     'cheque_book_page_id' => $cheque_book_page->id,
-                                    'subject_type' => self::SUPPLIER_TYPE[$supplier_explode[1]],
+                                    'subject_type' => $supplier_types[$supplier_explode[1]],
                                     'subject_id' => $request->supplier_id,
                                     'beneficiary' => $request->supplier_name
                                 ]);
@@ -2173,6 +2189,10 @@ class BillTrackingService
                                     return $data;
                                 }
 
+                            }else{
+                                $data['status'] = 'error';
+                                $data['message'] = 'No cheque book page available';
+                                return $data;
                             }
                         }
 
@@ -2190,7 +2210,7 @@ class BillTrackingService
                             'source_point' => 'BILL VAT & TAX',
                             'show_json_data' => 1,
                             'details' => [
-                                ['key'=> 'SUPPLIER','value'=> $supplier_name],
+                                ['key'=> 'SUPPLIER','value'=> $request->supplier_name],
                                 ['key'=> 'BILL TYPE','value'=> implode(', ',collect($request->bills)->pluck('bill_type')->unique()->all())],
                                 ['key'=> 'BILL NO.','value'=> $bill_no],
                                 ['key'=> 'VAT AMOUNT','value'=> 'BDT '.number_format($vat_amount,2,'.',',')],
@@ -2200,30 +2220,30 @@ class BillTrackingService
                             'subject_type' => 'Bill Vat & Tax',
                             'unit_id' => $request->unit_id
                         ];
-                        if($exchange_rate > 0){
+                        if($exchange_rate > 1){
                             $vat_tax_details['details'][] =  ['key'=> 'VAT AMOUNT','value'=> $currency_code.' '.$request->total_vat_amount];
                             $vat_tax_details['details'][] =  ['key'=> 'TAX AMOUNT','value'=> $currency_code.' '.$request->total_tax_amount];
                             $vat_tax_details['details'][] =  ['key'=> 'EXCHANGE RATE','value'=> $exchange_rate];
                         }
                         array_push($vat_tax_item, [
-                            'cost_centre_id' => $bill[0]['cost_center_id'],
-                            'sub_cost_center_id' => $bill[0]['sub_cost_center_id'],
+                            'cost_centre_id' => $cost_center_id,
+                            'sub_cost_center_id' => $sub_cost_center_id,
                             'chart_of_account_id' => $request->debit_coa_id,
                             'debit' => $vat_tax_amount,
                             'credit' => 0,
-                            'narration' =>  'Supplier Payment :: Invoice No. '.$bill_no.'  Vat & Tax',
+                            'narration' =>  'Supplier payment vat & tax :: Invoice No. '.$bill_no,
                             'type' => 'Bill Vat & Tax',
                             'source' => null
                         ]);
 
                         if($vat_amount > 0){
                             array_push($vat_tax_item, [
-                                'cost_centre_id' => $bill[0]['cost_center_id'],
-                                'sub_cost_center_id' => $bill[0]['sub_cost_center_id'],
+                                'cost_centre_id' => $cost_center_id,
+                                'sub_cost_center_id' => $sub_cost_center_id,
                                 'chart_of_account_id' => $vat_acc_id ,
                                 'debit' => 0,
                                 'credit' => $vat_amount,
-                                'narration' => 'Supplier Payment :: Invoice No. '.$bill_no.' vat credit',
+                                'narration' => 'Supplier payment vat :: Invoice No. '.$bill_no,
                                 'type' =>  'Bill Vat & Tax',
                                 'source' => null,
                             ]);
@@ -2232,12 +2252,12 @@ class BillTrackingService
 
                         if($tax_amount > 0){
                             array_push($vat_tax_item, [
-                                'cost_centre_id' => $bill[0]['cost_center_id'],
-                                'sub_cost_center_id' => $bill[0]['sub_cost_center_id'],
+                                'cost_centre_id' => $cost_center_id,
+                                'sub_cost_center_id' => $sub_cost_center_id,
                                 'chart_of_account_id' => $tax_acc_id ,
                                 'debit' => 0,
                                 'credit' => $tax_amount,
-                                'narration' => 'Supplier Payment :: Invoice No. '.$bill_no.' tax credit',
+                                'narration' => 'Supplier payment tax :: Invoice No. '.$bill_no,
                                 'type' =>  'Bill Vat & Tax',
                                 'source' => null,
                             ]);
@@ -2263,8 +2283,52 @@ class BillTrackingService
                         }
 
                     }
-                    $data['message'] = 'All bill settled successfully';
 
+                    foreach ($request->bills as $key => $bill) {
+                       $billData =  BillReceive::findOrFail($bill['id']);
+                       if($billData)
+                       {
+                            $billData->total_paid =  ($billData->total_paid ?? 0) + $request->total_paid_amount;
+                            $billData->vat_amount =  $bill['vat_amount'];
+                            $billData->tax_pct =  $bill['tax_pct'];
+                            $billData->tax_amount =  $bill['tax_amount'];
+                            $billData->payment_method =  $request->payment_method;
+                            $billData->status =  16;
+                            $billData->payment_status = $billData->total_paid > 0 ?  ($billData->total_paid == $billData->amount ? 2 : 1) : 0;
+                            $billData->bill_settled_by =  auth()->user()->id;
+                            $billData->bill_settled_dt =  date('Y-m-d H:i:s');
+                            $billData->cheque_amount =  $request->total_bank_amount;
+                            $billData->update();
+                       }
+                    }
+
+                    $approval_updated = MrCommonApproval::whereIn('id',$request->approvalIds)->update([
+                        'status' => 1,
+                        'comment' => $request->remarks,
+                        'causer_id' =>  auth()->user()->id,
+                        'updated_by' => auth()->user()->id
+                    ]);
+
+                    if($approval_updated)
+                    {
+                        BillAdjustment::create([
+                            'total_bill_amount' => $request->total_bill_amount,
+                            'sub_total_amount' => $request->total_paid_amount,
+                            'total_vat_amount' => $request->total_vat_amount,
+                            'total_tax_amount' => $request->total_tax_amount,
+                            'type' => 2,
+                            'remarks' => $request->remarks,
+                            'bills' => json_encode($request->bills),
+                            'created_by' => auth()->user()->id,
+                            'bill_screen' => 2
+                        ]);
+                        $data['message'] = 'All bill settled successfully';
+                    }else{
+                        DB::rollBack();
+                        $data['status'] = 'error';
+                        $data['message'] = 'Failed to update status';
+                        return $data;
+                    }
                 }else{
                     DB::rollBack();
                     $data['status'] = 'error';
@@ -2272,6 +2336,7 @@ class BillTrackingService
                     return $data;
                 }
             }
+
             DB::commit();
 
         } catch (\Exception $th) {

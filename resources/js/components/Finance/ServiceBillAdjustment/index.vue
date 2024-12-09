@@ -45,13 +45,13 @@
                                 <label :for="'user_id'">Employee</label>
                             </div>
                         </div>
-                        <div class="col-md-3 pb-0">
+                        <div class="col-md-2 pb-0">
                             <div class="form-group m-0 has-float-label select-search-group">
                                 <input class="form-control" id="invoice_no" type="text" v-model.lazy="options.filter.invoice_no" />
                                 <label for="invoice_no">Invoice No.</label>
                             </div>
                         </div>
-                        <div class="col-md-3 pb-0">
+                        <div class="col-md-2 pb-0">
                             <div class="form-group m-0 has-float-label select-search-group">
                                 <input class="form-control text-right" id="amount" type="text"
                                     v-model="options.filter.amount" />
@@ -123,13 +123,13 @@
                                                 <th v-if="attributes.finance_reviewer || attributes.finance_admin" class="text-center">
                                                     <div class="custom-control custom-checkbox">
                                                         <input type="checkbox" class="custom-control-input" id="select_all" v-model="selectAll" @click="select_all()">
-                                                        <label class="custom-control-label font-weight-bold" for="select_all">Approve</label>
+                                                        <label class="custom-control-label font-weight-bold" for="select_all"></label>
                                                     </div>
                                                 </th>
                                                 <th v-if="attributes.finance_user" class="text-center">
                                                     <div class="custom-control custom-checkbox">
                                                         <input type="checkbox" class="custom-control-input" id="settle_select_all" v-model="settleSelectAll" @click="settle_select_all()">
-                                                        <label class="custom-control-label font-weight-bold" for="settle_select_all">Settle</label>
+                                                        <label class="custom-control-label font-weight-bold" for="settle_select_all"></label>
                                                     </div>
                                                 </th>
                                                 <th class="text-center table-title" v-for="(column, index) in options.columns" v-if="column.isVisible" :key="index">
@@ -394,10 +394,11 @@
                                                     placeholder="Select Please..."/>
                                         <label for="bank_id">Bank</label>
                                     </div>
+                                    <label class="font-weight-bold mb-0" v-html="cheque_number"></label>
                                 </div>
 
                                 <div class="col-2" v-if="([2,4]).includes(parseInt(inputFields.payment_method))">
-                                    <div class="form-group has-float-label mb-0">
+                                    <div class="form-group has-float-label mb-0 has-required">
                                         <v-select
                                             v-model="inputFields.cheque_type"
                                             :options="attributes.cheque_types"
@@ -410,7 +411,7 @@
                                 <div class="col-md-12 table-responsive mt-0 pt-0" style="max-height: 500px;overflow: scroll;">
                                     <table class="table table-sm table-bordered" style="width: 100%;">
                                         <thead>
-                                            <tr>
+                                            <tr class="sticky-head">
                                                 <th class="text-center">SL</th>
                                                 <th class="text-center">Bill Type</th>
                                                 <th class="text-center">Invoice No.</th>
@@ -443,26 +444,37 @@
                                                         <input type="number" @input="calculateAllBillSum()" v-model="bill.paid_amount" class="form-control text-right" :id="`paid_amount${i}`" min="1">
                                                     </td>
                                                 </tr>
-                                                <tr>
-                                                    <td colspan="4" class="text-right"><b>Total</b></td>
-                                                    <td class="text-right"><b>{{ inputFields.total_bill_amount }}</b></td>
-                                                    <td class="text-right"><b>{{ inputFields.total_vat_amount }}</b></td>
-                                                    <td></td>
-                                                    <td class="text-right"><b>{{ inputFields.total_tax_amount }}</b></td>
-                                                    <td class="text-right"><b>{{ inputFields.total_paid_amount }}</b></td>
-                                                </tr>
+
                                                 <template v-if="([4,6]).includes(parseInt(inputFields.payment_method))">
-                                                    <tr>
+                                                    <tr class="sticky-head2">
+                                                        <td colspan="4" class="text-right"><b>Total</b></td>
+                                                        <td class="text-right"><b>{{ inputFields.total_bill_amount }}</b></td>
+                                                        <td class="text-right"><b>{{ inputFields.total_vat_amount }}</b></td>
+                                                        <td></td>
+                                                        <td class="text-right"><b>{{ inputFields.total_tax_amount }}</b></td>
+                                                        <td class="text-right"><b>{{ inputFields.total_paid_amount }}</b></td>
+                                                    </tr>
+                                                    <tr class="sticky-head3">
                                                         <td colspan="8" class="text-right"><b>Cash Amount</b></td>
                                                         <td class="text-right">
                                                             <input type="number" @input="calculateCashBankAmount(1)" v-model="inputFields.total_cash_amount" class="form-control text-right" min="1">
                                                         </td>
                                                     </tr>
-                                                    <tr>
+                                                    <tr class="sticky-head4">
                                                         <td colspan="8" class="text-right"><b>Bank Amount</b></td>
                                                         <td class="text-right">
                                                             <input type="number" @input="calculateCashBankAmount(2)" v-model="inputFields.total_bank_amount" class="form-control text-right" min="1">
                                                         </td>
+                                                    </tr>
+                                                </template>
+                                                <template v-else>
+                                                    <tr class="sticky-head5">
+                                                        <td colspan="4" class="text-right"><b>Total</b></td>
+                                                        <td class="text-right"><b>{{ inputFields.total_bill_amount }}</b></td>
+                                                        <td class="text-right"><b>{{ inputFields.total_vat_amount }}</b></td>
+                                                        <td></td>
+                                                        <td class="text-right"><b>{{ inputFields.total_tax_amount }}</b></td>
+                                                        <td class="text-right"><b>{{ inputFields.total_paid_amount }}</b></td>
                                                     </tr>
                                                 </template>
                                             </template>
@@ -1561,6 +1573,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
             setBankLedger()
             {
                 this.inputFields.bank_ledger_id = this.inputFields.bank_id ? this.attributes.banks.find(item => parseInt(item.id) === parseInt(this.inputFields.bank_id))?.chart_of_account_id : null;
+                this.getChequeNumber(this.inputFields.bank_id);
             },
             calculateAllBillSum()
             {
@@ -1597,8 +1610,74 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     return;
                 }
 
-                let flag = false;
-                if(!flag)
+                let flag = 0;
+                if(!this.inputFields.payment_method)
+                {
+                    flag++;
+                    $.notify('Please select payment method','error');
+                }else{
+
+                    if([1].includes(parseInt(this.inputFields.payment_method)) && !this.inputFields.cash_ledger_id)
+                    {
+                        alert(1);
+                        flag++;
+                        $.notify('Please select cash ledger','error');
+                    }
+
+                    if([2,5].includes(parseInt(this.inputFields.payment_method)))
+                    {
+
+                        if(!this.inputFields.bank_id)
+                        {
+                            flag++;
+                            $.notify('Please select bank','error');
+                        }else{
+                            if(!this.inputFields.bank_ledger_id)
+                            {
+                                flag++;
+                                $.notify('This bank ledger account not set','error');
+                            }
+                            if(!this.inputFields.cheque_type && parseInt(this.inputFields.payment_method) === 2)
+                            {
+                                flag++;
+                                $.notify('Please select cheque type','error');
+                            }
+
+                        }
+                    }
+
+                    if([4,6].includes(parseInt(this.inputFields.payment_method)))
+                    {
+                        if(!this.inputFields.cash_ledger_id)
+                        {
+                            flag++;
+                            $.notify('Please select cash ledger','error');
+                        }
+                        if(!this.inputFields.bank_id)
+                        {
+                            flag++;
+                            $.notify('Please select bank','error');
+                        }
+                        if(!this.inputFields.cheque_type && parseInt(this.inputFields.payment_method) === 4)
+                        {
+                            flag++;
+                            $.notify('Please select cheque type','error');
+                        }
+
+                        if(parseFloat(this.inputFields.total_cash_amount) <= 0)
+                        {
+                            flag++;
+                            $.notify('Please enter toatl cash amount','error');
+                        }
+                        if(parseFloat(this.inputFields.total_bank_amount) <= 0)
+                        {
+                            flag++;
+                            $.notify('Please enter toatl bank amount','error');
+                        }
+                    }
+                }
+
+                if(flag === 0)
                 {
                     this.btnDisable = this.btnLoader = true;
                     axios.post("/accounting/bill-finance-multiple-adjustment", this.inputFields)
@@ -1689,12 +1768,12 @@ import Journal from "./../../Bill-Booking/Journal.vue";
 
                 if(this.fieldsConfirm.bank_id){
                     this.getChequeNumber();
-                }                
+                }
             },
 
-            getChequeNumber(){
+            getChequeNumber(val = null){
                 this.cheque_number = "<i class='fa fa-spin fa-spinner'></i>";
-                axios.get('/accounting/get-cheque-number/'+this.fieldsConfirm.bank_id)
+                axios.get('/accounting/get-cheque-number/'+ (val ? val : this.fieldsConfirm.bank_id))
                     .then((res) => {
                         this.cheque_number = 'Cheque Number: '+ (res.data ? res.data : 'Not Found');
                         console.log(this.cheque_number);
@@ -2189,5 +2268,46 @@ legend{
     border: 1px solid #DDD;
     border-radius: 5px;
     text-align: center;
+}
+.sticky-head{
+    position: sticky;
+    top: 0;
+    z-index: 999;
+    background: white;
+    color:black;
+}
+.sticky-head5{
+    position: sticky;
+    bottom: 0;
+    z-index: 999;
+    background: white;
+    color:black;
+}
+.sticky-head4{
+    position: sticky;
+    bottom: 0;
+    z-index: 999;
+    background: white;
+    color:black;
+}
+.sticky-head3{
+    position: sticky;
+    bottom: 44px;
+    z-index: 999;
+    background: white;
+    color:black;
+}
+.sticky-head2{
+    position: sticky;
+    bottom: 86px;
+    z-index: 999;
+    background: white;
+    color:black;
+}
+.modal-header{
+    position: sticky;
+    top: 0;
+    z-index: 9999;
+    background: white;
 }
 </style>

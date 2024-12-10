@@ -1122,7 +1122,7 @@ export default {
     methods: {
         RemoveComma()
         {
-            fields.acceptance_comm = parseFloat(String(fields.acceptance_comm).replace(/,/g, ""));
+            this.fields.acceptance_comm = parseFloat(String(this.fields.acceptance_comm).replace(/,/g, ""));
         },
         findBestCombination() {
             // Call the function when the button is clicked

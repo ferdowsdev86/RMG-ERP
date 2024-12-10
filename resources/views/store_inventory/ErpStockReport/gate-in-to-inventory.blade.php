@@ -198,6 +198,12 @@
                             <td
                                 style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9;">
                                 {{ $row->receive_date }}</td>
+                            <td
+                                style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9;">
+                                {{ number_format($row->total_claimed_yds ?? 0, 2, '.', ',') ?? '' }}</td>
+                            <td
+                                style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9;">
+                                {{ number_format($row->total_claimed_rolls ?? 0, 2, '.', ',') ?? '' }}</td>
                         @else
                             <td colspan="20">Total</td>
                             <th

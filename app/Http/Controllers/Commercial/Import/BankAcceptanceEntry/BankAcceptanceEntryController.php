@@ -68,14 +68,7 @@ class BankAcceptanceEntryController extends Controller
         $data['status'] = false;
         DB::beginTransaction();
         try {
-            if(!empty($request->acceptance_date))
-            {
-                if(empty($request->acceptance_comm) || empty($request->acceptance_comm_date))
-                {
-                    $data['message'] = "Please enter acceptance commission and date";
-                    return response()->json($data);
-                }
-            }
+
             $bank_acceptance = CmBankAcceptanceImp::create(collect($request->validated())->merge([
                 'code' => date('ymdhis'),
                 'created_by' => auth()->user()->id,
@@ -151,14 +144,6 @@ class BankAcceptanceEntryController extends Controller
         DB::beginTransaction();
         try {
 
-            if(!empty($request->acceptance_date))
-            {
-                if(empty($request->acceptance_comm) || empty($request->acceptance_comm_date))
-                {
-                    $data['message'] = "Please enter acceptance commission and date";
-                    return response()->json($data);
-                }
-            }
             $bank_acceptance = CmBankAcceptanceImp::findOrFail($request->id);
             if($bank_acceptance){
                 $bank_acceptance->update(collect($request->validated())->merge(['updated_by'=>auth()->user()->id])->all());

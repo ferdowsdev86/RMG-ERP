@@ -345,7 +345,7 @@
                                         </div>
 
                                         <div class="col-md-2 col-sm-3">
-                                            <div class="form-group has-float-label has-required">
+                                            <div class="form-group has-float-label">
                                                 <label for="acceptance_date">Acceptance Date</label>
                                                 <input type="date"
                                                     id="acceptance_date" class="form-control"
@@ -436,12 +436,12 @@
                                         </div>
 
                                         <div class="col-md-2 col-sm-3">
-                                            <div class="form-group has-float-label has-required">
+                                            <div class="form-group has-float-label">
                                                 <label for="acceptance_comm">Acpt
-                                                    Commission</label>
+                                                    Commission (BDT)</label>
                                                 <input type="text" id="acceptance_comm" class="form-control" v-model="
                                                         fields.acceptance_comm
-                                                    " autocomplete="off" />
+                                                    " @input="RemoveComma" autocomplete="off" />
                                                 <small v-if="
                                                         errors.acceptance_comm
                                                     " class="text-danger">{{
@@ -451,7 +451,7 @@
                                             </div>
                                         </div>
                                         <div class="col-md-2 col-sm-3">
-                                            <div class="form-group has-float-label has-required">
+                                            <div class="form-group has-float-label">
                                                 <label for="acceptance_comm_date">Acpt
                                                     Commission Date</label>
                                                 <input type="date" id="acceptance_comm_date" class="form-control" v-model="
@@ -554,11 +554,10 @@
                                     @click="bankAcceptanceModal = false">
                                     <i class="las la-times"></i> Close
                                 </button>
-                                <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
-                                    @click="
-                                        modalType === 'Add' ? save() : update()
-                                    ">
-                                    <i class="las la-check"></i>
+                                <button type="button" id="splTrackDone" :disabled="btnDisable" class="btn btn-primary btn-sm text-white"
+                                    @click="modalType === 'Add' ? save() : update()">
+                                    <i class="fa fa-spinner fa-spin" v-if="btnLoader"></i>
+                                    <i class="las la-check" v-else></i>
                                     {{
                                         modalType === "Add" ? "Save" : "Update"
                                     }}
@@ -917,6 +916,8 @@ export default {
             viewModal: false,
             editModal: false,
             disabled: true,
+            btnDisable:false,
+            btnLoader:false,
             fields: {},
             yes_no: ["Yes", "No"],
             bank_calculate: ["Bank", "Calculate"],
@@ -1119,6 +1120,10 @@ export default {
     },
 
     methods: {
+        RemoveComma()
+        {
+            fields.acceptance_comm = parseFloat(String(fields.acceptance_comm).replace(/,/g, ""));
+        },
         findBestCombination() {
             // Call the function when the button is clicked
             const bestIds = this.target && this.invoiceList.length > 0 ? this.findBestSumWithIds(this.target.replace(/,/g, ''), this.invoiceList) : [];
@@ -1202,13 +1207,19 @@ export default {
         },
 
         save() {
+            if(this.btnDisable)
+            {
+                return;
+            }
             if (this.fields.invoice_list.length > 0) {
+                this.btnDisable = this.btnLoader = true;
                 axios
                     .post(
                         "/commercial/import/bank-acceptance-entry",
                         this.fields
                     )
                     .then((res) => {
+                        this.btnDisable = this.btnLoader = false;
                         $.notify(
                                 res.data.message,
                                 res.data.status === true ? "success" : "error"

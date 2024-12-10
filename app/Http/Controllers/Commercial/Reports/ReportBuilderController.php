@@ -871,7 +871,7 @@ class ReportBuilderController extends Controller
         $supplier_ids = isset($input['erp_suppliers']) ? $input['erp_suppliers'] : [];
         $unit_id = isset($input['unit']) ? $input['unit'] : null;
         $btb_master_id = isset($input['lc_no']) ? $input['lc_no'] : null;
-        $data = BankAcceptanceImport::with(['btb_master:id,lc_number,file_id,bank_id,mr_supplier_id,lc_currency','btb_master.file','import_masters:id,transp_doc_no1,cm_bank_acpt_id'])
+        $data = BankAcceptanceImport::with(['btb_master:id,lc_number,lc_status,file_id,bank_id,mr_supplier_id,lc_currency,lc_type_id','btb_master.lc_type','btb_master.file','import_masters:id,transp_doc_no1,cm_bank_acpt_id'])
         ->when(count($file_ids) > 0,function($query) use ($file_ids){
             $query->whereHas('btb_master',function($q) use ($file_ids){
                 $q->whereIn('file_id',$file_ids);

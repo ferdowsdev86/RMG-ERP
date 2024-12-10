@@ -4,14 +4,14 @@
             <div class="panel panel-info">
                 <div class="panel-body">
                     <div class="row">
-                        <div class="col-md-1">
+                        <div class="col-md-2">
                             <div class="form-group has-float-label">
                                 <v-select
                                     v-model="fields.unit_id" multiple
                                     :options="Object.values(attributes.units)"
                                     :reduce="(unit) => unit.hr_unit_id"
                                     label="hr_unit_short_name"
-                                    placeholder="Choose Invoice..."
+                                    placeholder="Choose Unit"
                                 ></v-select>
                                 <label for="unit_id">Unit</label>
                             </div>
@@ -39,13 +39,14 @@
                                 <label for="supplier_id">Supplier</label>
                             </div>
                         </div>
-                        <div class="col-md-4 col-sm-6">
+                        <div class="col-md-3 col-sm-6">
                             <div class="form-group has-float-label select-search-group">
                                 <v-select
                                     v-model="fields.invoice_no" multiple
-                                    :options="Object.values(invoiceList)"
-                                    :reduce="(b) => b"
-                                    placeholder="Choose Invoice..."
+                                    :options="invoiceList"
+                                    label="inv_no"
+                                    :reduce="(b) => b.inv_no"
+                                    placeholder="Choose Invoice"
                                 ></v-select>
                                 <label for="invoice"> Invoice </label>
                             </div>
@@ -385,7 +386,7 @@
                             </div>
                             <template v-if="reportData.length > 0">
                                 <div class="row">
-                                    <div class="col-md-1 pr-0">
+                                    <div class="col-md-2 pr-0">
                                         <div class="form-group has-float-label select-search-group has-required">
                                             <v-select
                                                 v-model="fields.payment_type"
@@ -395,7 +396,7 @@
                                             <label for="payment_type">Payment Type</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2" v-if="fields.payment_type && fields.payment_type !== 'Cheque'">
+                                    <div class="col-md-4" v-if="fields.payment_type && fields.payment_type !== 'Cheque'">
                                         <div class="form-group has-float-label select-search-group has-required">
                                             <select class="form-control selectpicker" v-model="fields.cash_ledger" placeholder="Select Please..." id="cash_ledger">
                                                 <option value="">Select Cash Ledger</option>
@@ -408,7 +409,7 @@
                                             <label for="cash_ledger">Cash Ledger</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2" v-if="fields.payment_type && fields.payment_type !== 'Cash'">
+                                    <div class="col-md-4" v-if="fields.payment_type && fields.payment_type !== 'Cash'">
                                         <div class="form-group mb-0 has-float-label select-search-group has-required">
                                             <v-select
                                                 v-model="fields.bank_account_id"
@@ -421,7 +422,7 @@
                                         </div>
                                         <label class="font-weight-bold" v-html="cheque_number"></label>
                                     </div>
-                                    <div class="col-md-1 pr-0" v-if="fields.payment_type && fields.payment_type !== 'Cash'">
+                                    <div class="col-md-2 pr-0" v-if="fields.payment_type && fields.payment_type !== 'Cash'">
                                         <div class="form-group has-float-label select-search-group has-required">
                                             <v-select
                                                 v-model="fields.cheque_type"
@@ -431,13 +432,13 @@
                                             <label for="cheque_type">Cheque Type</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2">
+                                    <div class="col-md-5">
                                         <div class="form-group has-float-label">
                                             <input type="text" v-model="fields.notes" class="form-control" />
                                             <label for="cheque_type">Notes</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2" v-if="fields.payment_type && fields.payment_type !== 'Cash'">
+                                    <div class="col-md-5" v-if="fields.payment_type && fields.payment_type !== 'Cash'">
                                         <div class="form-group has-float-label">
                                             <input type="text" v-model="fields.beneficiary" class="form-control" />
                                             <label>Beneficiary</label>

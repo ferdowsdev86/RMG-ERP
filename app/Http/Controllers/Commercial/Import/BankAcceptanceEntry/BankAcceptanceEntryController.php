@@ -80,7 +80,7 @@ class BankAcceptanceEntryController extends Controller
 
             if($bank_acceptance)
             {
-                if(!empty($request->acceptance_date))
+                if(!empty($request->acceptance_date) && $bank_acceptance->exchange_rate > 0)
                 {
                     $ledger = $this->ledger_data($bank_acceptance,$request);
                     if($ledger['status'] != true)
@@ -148,7 +148,7 @@ class BankAcceptanceEntryController extends Controller
             if($bank_acceptance){
                 $bank_acceptance->update(collect($request->validated())->merge(['updated_by'=>auth()->user()->id])->all());
 
-                if(!empty($request->acceptance_date))
+                if(!empty($request->acceptance_date) && $bank_acceptance->exchange_rate > 0)
                 {
                     $ledger = $this->ledger_data($bank_acceptance,$request);
 
@@ -619,7 +619,6 @@ class BankAcceptanceEntryController extends Controller
             }
 
 
-
             if(!Entry::where(['subject_id' => $bank_acceptance->id,'subject_type' => 'git_bank_acceptane_imp'])->exists())
             {
                 $json_data = (object)[
@@ -665,6 +664,7 @@ class BankAcceptanceEntryController extends Controller
                     ]);
 
                     $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($bank_acceptance->acceptance_date)), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data,json_encode($invoices));
+
                     if($journal['success'] == true)
                     {
                         $accpt_jnl_flag = true;

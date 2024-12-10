@@ -58,7 +58,7 @@
                                 <label for="amount">Amount</label>
                             </div>
                         </div>
-                        <div class="col-md-3 pb-0">
+                        <div class="col-md-2 pb-0">
                             <div class="form-group has-float-label">
                                 <label for="min_amount">Amount</label>
                                 <div class="custom-input-div">
@@ -86,7 +86,11 @@
                                 </div>
                             </div>
                         </div>
-
+                        <div class="col-md-2 pb-0">
+                            <div class="form-group m-0 has-float-label select-search-group">
+                                <input class="" id="expense" type="checkbox" v-model="options.filter.expense" /> <b>Show Direct Expense Bill</b>
+                            </div>
+                        </div>
                     </div>
                     <div class="row">
                         <div class="col-sm-12 col-md-6">
@@ -159,7 +163,7 @@
                                                     </div>
                                                 </td>
                                                 <td v-if="attributes.finance_user" :key="row_index+'_checkbox1'" class="text-center">
-                                                    <div class="custom-control custom-checkbox" v-if="row.subject.supplier_id && parseInt(row.subject.status) === 9">
+                                                    <div class="custom-control custom-checkbox" v-if="parseInt(row.subject.supplier_id) > 0 && parseInt(row.subject.status) === 9 && parseInt(row.status) === 0">
                                                         <input type="checkbox" class="custom-control-input" :id="`settle_select_single_item_${row.id}`" @change="settle_select_single_item()" v-model="settlementIds" :value="row.id">
                                                         <label class="custom-control-label" :for="`settle_select_single_item_${row.id}`"></label>
                                                     </div>
@@ -191,20 +195,23 @@
                                                             <span v-html="`${row.subject.author.name}<br>(${row.subject.author.associate_id})`"></span>
                                                         </template>
                                                         <template v-else-if="column.key === 'supplier'">
-                                                                <template v-if="row.subject.supplier_id">
-                                                                    <span v-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Merch-Supplier'">{{ row.subject.supplier?.sup_name }}</span>
-                                                                    <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Transport-TrSupplier'">{{ row.subject.supplier?.name  }}</span>
-                                                                    <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Transport-TrVehicle'">{{ row.subject.supplier?.vehicle_no  }}</span>
-                                                                    <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ShippingCompany'">{{ row.subject.supplier?.ship_company_name }}</span>
-                                                                    <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ExportForwarder'">{{ row.subject.supplier?.name }}</span>
-                                                                    <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-InsuranceCompanyName'">{{ row.subject.supplier?.company_name }}</span>
-                                                                    <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-CnfAgent'">{{ row.subject.supplier?.agent_name }}</span>
-                                                                    <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-PmsModels-Suppliers'">{{ row.subject.supplier?.name }}</span>
-                                                                    <span v-else class="text-danger font-weight-bold">{{ row.subject.supplier_name }} (Non Listed)</span>
-                                                                </template>
+                                                            <template v-if="parseInt(row.subject.supplier_id) > 0">
+                                                                <span v-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Merch-Supplier'">{{ row.subject.supplier?.sup_name }}</span>
+                                                                <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Transport-TrSupplier'">{{ row.subject.supplier?.name  }}</span>
+                                                                <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Transport-TrVehicle'">{{ row.subject.supplier?.vehicle_no  }}</span>
+                                                                <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ShippingCompany'">{{ row.subject.supplier?.ship_company_name }}</span>
+                                                                <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ExportForwarder'">{{ row.subject.supplier?.name }}</span>
+                                                                <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-InsuranceCompanyName'">{{ row.subject.supplier?.company_name }}</span>
+                                                                <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-CnfAgent'">{{ row.subject.supplier?.agent_name }}</span>
+                                                                <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-PmsModels-Suppliers'">{{ row.subject.supplier?.name }}</span>
                                                             </template>
-                                                        <template v-else-if="column.key === 'sent_date'">
-                                                            {{ dateFormat(row.created_at) }}
+                                                            <template v-else>
+                                                                <span class="text-danger font-weight-bold"> {{ row.subject.supplier_name ? row.subject.supplier_name : 'Non Supplier' }} </span>
+                                                            </template>
+
+                                                        </template>
+                                                        <template v-else-if="column.key === 'bill_date'">
+                                                            {{ dateFormat(row.subject.bill_of_date) }}
                                                         </template>
                                                         <template v-else-if="column.key === 'approved_by'">
                                                             <template v-if="attributes.finance_admin">
@@ -1262,21 +1269,22 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                             textAlign:'center'
                         },
                         {
-                            title: "Sent By",
+                            title: "Invoice Date",
+                            type: "text",
+                            key: "bill_date",
+                            isVisible: true,
+                            orderable: false,
+                            textAlign:'center'
+                        },
+                        {
+                            title: "Generated By",
                             type: "text",
                             key: "sent_by",
                             isVisible: true,
                             orderable: false,
                             textAlign:'center'
                         },
-                        {
-                            title: "Sent Date",
-                            type: "text",
-                            key: "sent_date",
-                            isVisible: true,
-                            orderable: false,
-                            textAlign:'center'
-                        },
+
                         {
                             title: this.attributes.finance_reviewer ? "Audited By" : (this.attributes.finance_admin ? "Reviewed By" : "Approved By"),
                             type: "text",
@@ -1331,6 +1339,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                         amount:'',
                         supplier_index:'',
                         supplier_id:'',
+                        expense: false
                     },
                 },
                 cnf_charges: null,
@@ -1377,6 +1386,9 @@ import Journal from "./../../Bill-Booking/Journal.vue";
             },
             "options.filter.unit_id": function () {
                 // console.log('unit_id');
+                this.getListData();
+            },
+            "options.filter.expense": function () {
                 this.getListData();
             },
             // "options.filter.supplier_id": function () {
@@ -1501,7 +1513,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     this.settlementIds = [];
                     if(this.settleSelectAll && this.options.responseData.filter(item => item.subject.supplier_id).length > 0)
                     {
-                        this.settlementIds = this.options.responseData.filter(item => item.subject.supplier_id).map(item => item.id);
+                        this.settlementIds = this.options.responseData.filter(item => parseInt(item.subject.supplier_id) > 0 && parseInt(item.status) === 0).map(item => item.id);
                     }
                 }else{
                     $.notify("Please select unit and supplier",'error');

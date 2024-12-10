@@ -321,7 +321,7 @@ tr td{
     var OfficeFactoryRentSuppliers = <?=$OfficeFactoryRentSuppliers;?>;
     var office_factory_rent_suppliers_data = "<option value=''>Select</option>";
     $(OfficeFactoryRentSuppliers).each(function(){
-        office_factory_rent_suppliers_data += "<option value='"+this.id+"' supplier_type='"+this.supplier_type+"'>"+this.name+"</option>";
+        office_factory_rent_suppliers_data += "<option value='"+this.id+"'>"+this.name+"</option>";
     });
 
     var general_suppliers = <?=json_encode($general_suppliers);?>;

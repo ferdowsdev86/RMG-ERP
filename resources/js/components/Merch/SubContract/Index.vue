@@ -773,16 +773,15 @@ export default {
                         isVisible: true,
                         orderable: false,
                         textAlign:'center'
-                    }
-                    ,
-                    {
-                        title: "CM",
-                        type: "text",
-                        key: "total_cm",
-                        isVisible: true,
-                        orderable: false,
-                        textAlign:'right'
                     },
+                    // {
+                    //     title: "CM",
+                    //     type: "text",
+                    //     key: "total_cm",
+                    //     isVisible: true,
+                    //     orderable: false,
+                    //     textAlign:'right'
+                    // },
                     {
                         title: "Total Qty",
                         type: "text",
@@ -798,11 +797,19 @@ export default {
                         isVisible: true,
                         orderable: false,
                         textAlign:'right'
-                    },                    
+                    },
                     {
-                        title: "Received Status",
+                        title: "RCV qty",
                         type: "text",
-                        key: "received_status",
+                        key: "total_rcvd_qty",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "RCV Value",
+                        type: "text",
+                        key: "total_rcvd_value",
                         isVisible: true,
                         orderable: false,
                         textAlign:'center'

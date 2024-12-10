@@ -156,7 +156,7 @@ class SupplierPaymentService
                     'subContractInv.sc_order.sub_contract',
                 ])
                 ->where('bill_receive_type', 94)
-                ->where('status', 16)
+                ->where('status', 9)
                 ->where('supplier_id', $request->supplier_id);
 
             if(count($request->invoice_no) > 0){

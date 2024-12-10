@@ -93,7 +93,10 @@
                                                 <th class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">File No.</th>
                                                 <th class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Supplier</th>
                                                 <th class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">L/C No.</th>
+                                                <th class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Local/Foreign</th>
+                                                <th class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">LC Type</th>
                                                 <th class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">B/L No.</th>
+                                                <th class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Bank Bill No</th>
                                                 <th class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Acceptance Date</th>
                                                 <th class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Due Date</th>
                                                 <th class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Supplier Due Date</th>
@@ -126,8 +129,11 @@
                                                         <td style="text-align: center;white-space: nowrap;">{{ $parent.attributes.erp_banks.find(bank => parseInt(bank.id) === parseInt(data.btb_master.bank_id)).short_code }}</td>
                                                         <td style="text-align: center;white-space: nowrap;">{{ $parent.attributes.erp_files.find(file => parseInt(file.id) === parseInt(data.btb_master.file_id)).file_no }}</td>
                                                         <td style="text-align: center;white-space: nowrap;">{{ $parent.attributes.suppliers[parseInt(data.btb_master.mr_supplier_id)].sup_name }}</td>
-                                                        <td style="text-align: center;white-space: nowrap;">{{ data.btb_master.lc_number }}</td>
+                                                        <td style="text-align: center;white-space: nowrap;">{{ data.btb_master?.lc_number }}</td>
+                                                        <td style="text-align: center;white-space: nowrap;">{{ data.btb_master?.lc_status }}</td>
+                                                        <td style="text-align: center;white-space: nowrap;">{{ data.btb_master?.lc_type?.lc_type_name }}</td>
                                                         <td style="text-align: center;white-space: nowrap;">{{ data.import_masters.map(imp => imp.transp_doc_no1).join(', ') }}</td>
+                                                        <td style="text-align: center;white-space: nowrap;">{{ data.bank_bill_no }}</td>
                                                         <td style="text-align: center;white-space: nowrap;">{{ dateFormat(data.acceptance_date) }}</td>
                                                         <td style="text-align: center;white-space: nowrap;">{{ dateFormat(data.due_date) }}</td>
                                                         <td style="text-align: center;white-space: nowrap;">{{ dateFormat(data.supplier_due_date) }}</td>

@@ -158,13 +158,15 @@
                                                         <label class="custom-control-label" :for="`select_all_${row.id}`"></label>
                                                     </div>
                                                 </td>
-                                                <td v-if="attributes.finance_user && row.subject.supplier_id && parseInt(row.subject.status) === 9" :key="row_index+'_checkbox1'" class="text-center">
-                                                    <div class="custom-control custom-checkbox">
+                                                <td v-if="attributes.finance_user" :key="row_index+'_checkbox1'" class="text-center">
+                                                    <div class="custom-control custom-checkbox" v-if="row.subject.supplier_id && parseInt(row.subject.status) === 9">
                                                         <input type="checkbox" class="custom-control-input" :id="`settle_select_single_item_${row.id}`" @change="settle_select_single_item()" v-model="settlementIds" :value="row.id">
                                                         <label class="custom-control-label" :for="`settle_select_single_item_${row.id}`"></label>
                                                     </div>
+                                                    <div v-else>
+                                                        <i class="fa fa-window-close" style="color:#ffabab;font-size: 15px;"></i>
+                                                    </div>
                                                 </td>
-                                                <td v-else  class="text-center"><i class="fa fa-window-close" style="color:#ffabab;font-size: 15px;"></i></td>
                                                 <td :style="`text-align:${column.textAlign};white-space:${['action'].includes(column.type) || ['sent_date','approved_date'].includes(column.key) ? 'nowrap' : 'normal'}`" v-for="(column, column_index) in options.columns" :key="column_index">
                                                     <template v-if="column.type === 'sl'">
                                                         {{ (parseInt(options.meta.from) + (parseInt(row_index)+1)) }}

@@ -275,6 +275,10 @@ class SummaryReportController extends Controller
                             WHEN SUM(
                                 CASE WHEN sp.ot_hour IS NOT NULL AND sp.ot_hour > 0 THEN sp.ot_hour ELSE 0 END 
                                 + a.ot_hour
+                            ) >= 61 THEN "61-70"
+                            WHEN SUM(
+                                CASE WHEN sp.ot_hour IS NOT NULL AND sp.ot_hour > 0 THEN sp.ot_hour ELSE 0 END 
+                                + a.ot_hour
                             ) >= 53 THEN "53-60"
                             WHEN SUM(
                                 CASE WHEN sp.ot_hour IS NOT NULL AND sp.ot_hour > 0 THEN sp.ot_hour ELSE 0 END 

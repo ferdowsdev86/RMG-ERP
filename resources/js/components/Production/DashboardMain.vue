@@ -95,13 +95,13 @@
                                 <table class="table table-striped table-sm   table-bordered w-100">
                                     <thead>
                                         <tr>
-                                            <th scope="row" class="text-center bg-custom text-white">SL</th>
-                                            <th scope="row" class="text-center bg-custom text-white">Buyer</th>
-                                            <th scope="row" class="text-center bg-custom text-white">Cutting</th>
-                                            <th scope="row" class="text-center bg-custom text-white">Sewing</th>
-                                            <th scope="row" class="text-center bg-custom text-white">Washing</th>
-                                            <th scope="row" class="text-center bg-custom text-white">Finishing</th>
-                                            <th scope="row" class="text-center bg-custom text-white">Shipment</th>
+                                            <th class="text-center bg-custom text-white">SL</th>
+                                            <th class="text-center bg-custom text-white">Buyer</th>
+                                            <th class="text-center bg-custom text-white">Cutting</th>
+                                            <th class="text-center bg-custom text-white">Sewing</th>
+                                            <th class="text-center bg-custom text-white">Washing</th>
+                                            <th class="text-center bg-custom text-white">Finishing</th>
+                                            <th class="text-center bg-custom text-white">Shipment</th>
                                         </tr>
                                     </thead>
 
@@ -2929,30 +2929,33 @@ div#floor-wise-modal .sticky-head {
 
 @media (max-width: 768px) {
     .sticky-header2{
-    position: sticky;
-    z-index: 999;
-    background: white;
-    top:auto;
-}
+        position: sticky;
+        z-index: 999;
+        background: white;
+        top:auto;
+    }
+
     .modal-header{
         position: relative!important; 
-}
+    }
 
-.table-responsive {
-    max-height: 70%;
-}
-.sticky-head {
-    position: sticky;
-    top:auto;
-}
+    .table-responsive {
+        max-height: 70%;
+    }
+    .sticky-head {
+        position: sticky;
+        top:auto;
+    }
+
 /* Hide the modals when in mobile */
-.modal
-{
-    display: none !important;
+    .modal
+    {
+        display: none !important;
+    }
 }
-}
-/* 
 
+/* Unfold Table rows on mobile. This uses the data-label attribute */
+/* 
 @media (max-width: 768px) {
     table {
         border: 0;
@@ -2980,7 +2983,6 @@ div#floor-wise-modal .sticky-head {
         text-align: left;
     }
 }
-
 */
 
 </style>

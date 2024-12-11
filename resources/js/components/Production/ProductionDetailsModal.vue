@@ -495,10 +495,10 @@ export default {
 
 <style scoped>
 .modal-header {
-  position: sticky;
-  top: 0;
-  background-color: inherit;
-  z-index: 1055;
+    position: sticky;
+    top: 0;
+    background-color: inherit;
+    z-index: 1055;
 }
 .sticky-head{
     position: sticky;
@@ -522,34 +522,33 @@ export default {
     overflow: auto;
 }
 .custom-input-div {
-        border: 1px solid #d7dbda;
-        border-radius: 5px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 5px;
-    }
+    border: 1px solid #d7dbda;
+    border-radius: 5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px;
+}
 
 @media (max-width: 768px) {
     .sticky-header2{
-    position: sticky;
-    z-index: 999;
-    background: white;
-    top:auto;
-}
+        position: sticky;
+        z-index: 999;
+        background: white;
+        top:auto;
+    }   
     .modal-header{
         position: relative!important; 
-}
-
-.table-responsive {
-    max-height: 70%;
-}
-.sticky-head {
-    position: sticky;
-    top:auto;
-}
-.modal-head-mobile{
-    font-size: small;
-}
+    }
+    .table-responsive {
+        max-height: 70%;
+    }
+    .sticky-head {
+        position: sticky;
+        top:auto;
+    }
+    .modal-head-mobile{
+        font-size: small;
+    }
 }
 </style>

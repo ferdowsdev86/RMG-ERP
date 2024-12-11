@@ -66,6 +66,7 @@
                                 <th class="bg-primary text-white text-center" scope="col">LOCK No.</th>
                                 <th class="bg-primary text-white text-center" scope="col">Buyer</th>
                                 <th class="bg-primary text-white text-center" scope="col">Unit</th>
+                                <th class="bg-primary text-white text-center" scope="col">Destination</th>
                                 <th class="bg-primary text-white text-center" scope="col">Mode Of Shipment</th>
                                 <th class="bg-primary text-white text-center" scope="col">Invoice No.</th>
                                 <th class="bg-primary text-white text-center" scope="col">Style</th>
@@ -103,6 +104,7 @@
                                         <td style="white-space: nowrap;">{{ cd.lock_no }}</td>
                                         <td>{{ cd.b_shortname }}</td>
                                         <td>{{ cd.unit_name }}</td>
+                                        <td>{{ cd.destination }}</td>
                                         <td style="white-space: nowrap;">{{ cd.shipping_mode_name }}</td>
                                         <!-- <td></td> -->
                                         <td></td>
@@ -139,6 +141,7 @@
                                             <td :style="cd.no_of_data > 1 ? 'vertical-align: top;' : ''" style="white-space: nowrap;" :rowspan="cd.no_of_data"> {{ cd.lock_no }} </td>
                                             <td :style="cd.no_of_data > 1 ? 'vertical-align: top;' : ''" style="" :rowspan="cd.no_of_data"> {{ cd.b_shortname }} </td>
                                             <td :style="cd.no_of_data > 1 ? 'vertical-align: top;' : ''" style="" :rowspan="cd.no_of_data"> {{ cd.unit_name }} </td>
+                                            <td :style="cd.no_of_data > 1 ? 'vertical-align: top;' : ''" style="" :rowspan="cd.no_of_data"> {{ cd.destination }} </td>
                                             <td :style="cd.no_of_data > 1 ? 'vertical-align: top;' : ''" style="white-space: nowrap;" :rowspan="cd.no_of_data"> {{ cd.shipping_mode_name }} </td>
 
                                             <td style="white-space: nowrap;"> {{ ch_d.invoice }} </td>

@@ -66,14 +66,22 @@ class SubContractController extends Controller
 
     public function getInvoiceList(Request $request){
         if($request->from_sp == 1 && $request->bill_type == 'Sub Contract'){
-            $qry = DB::table('mbm_bt.bill_receive')->where('bill_receive_type', 94)
-            ->where('supplier_id', $request->supplier_id)->pluck('invoice_no');
+            $qry = DB::table('mbm_bt.bill_receive')
+            ->where('bill_receive_type', 94)
+            ->where('supplier_id', $request->supplier_id)
+            ->where('status', '<>', 16)
+            ->get(['id', 'invoice_no as inv_no']);
         } else if($request->from_sp == 1 && $request->bill_type == 'Oracle Reference'){
-            $qry = DB::table('mbm_bt.bill_receive')->where('bill_receive_type', 129)
-            ->where('supplier_id', $request->supplier_id)->pluck('invoice_no');
+            $qry = DB::table('mbm_bt.bill_receive')
+            ->where('bill_receive_type', 129)
+            ->where('supplier_id', $request->supplier_id)
+            ->where('status', '<>', 16)
+            ->get(['id', 'invoice_no as inv_no']);
         } else {
-            $qry = DB::table('pms.billing_master')->where('supplier_id', $request->supplier_id)
-            ->pluck('bill_no');            
+            $qry = DB::table('pms.billing_master')
+            ->where('payment_status', '<>', 2)
+            ->where('supplier_id', $request->supplier_id)
+            ->get(['id', 'bill_no as inv_no']);
         }
 
         return $qry;

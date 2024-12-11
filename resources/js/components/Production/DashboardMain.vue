@@ -91,16 +91,17 @@
                                         </tr>
                                     </tbody>
                                 </table> -->
-                                <table class="table table-striped table-sm table-bordered w-100">
+                                <!-- <div style="overflow: auto;"> -->
+                                <table class="table table-striped table-sm   table-bordered w-100">
                                     <thead>
                                         <tr>
-                                            <th class="text-center bg-custom text-white">SL</th>
-                                            <th class="text-center bg-custom text-white">Buyer</th>
-                                            <th class="text-center bg-custom text-white">Cutting</th>
-                                            <th class="text-center bg-custom text-white">Sewing</th>
-                                            <th class="text-center bg-custom text-white">Washing</th>
-                                            <th class="text-center bg-custom text-white">Finishing</th>
-                                            <th class="text-center bg-custom text-white">Shipment</th>
+                                            <th scope="row" class="text-center bg-custom text-white">SL</th>
+                                            <th scope="row" class="text-center bg-custom text-white">Buyer</th>
+                                            <th scope="row" class="text-center bg-custom text-white">Cutting</th>
+                                            <th scope="row" class="text-center bg-custom text-white">Sewing</th>
+                                            <th scope="row" class="text-center bg-custom text-white">Washing</th>
+                                            <th scope="row" class="text-center bg-custom text-white">Finishing</th>
+                                            <th scope="row" class="text-center bg-custom text-white">Shipment</th>
                                         </tr>
                                     </thead>
 
@@ -132,10 +133,12 @@
 
                                     </tbody>
                                 </table>
+                                <!-- </div> -->
                             </div>
                             <!--End :: Buyer Wise Daily Production -->
                             <!--Start :: Production Month Wise Buyer Production -->
-                            <div class="col">
+                            <div class="col" >
+                            <!-- <div style="display: flex; flex-direction: column; overflow-y: scroll;"> -->
 
                                 <div class="d-flex justify-content-between align-items-center my-2">
                                     <div>
@@ -165,8 +168,8 @@
                                     </div>
                                 </div>
 
-                                
-                                <table class="table table-striped table-sm table-bordered w-100">
+                                <!-- <div style="overflow: auto;"> -->
+                                <table class="table table-striped table-sm   table-bordered w-100">
                                     <thead>
                                         <tr>
                                             <th class="text-center bg-custom text-white">SL</th>
@@ -225,6 +228,7 @@
 
                                     </tbody>
                                 </table>
+                                <!-- </div> -->
                             </div>
                             <!--End :: Production Month Wise Buyer Production -->
                             <!--Start :: Shipment Date Wise Buyer Production -->
@@ -247,8 +251,8 @@
                                         </div>
                                     </div>
                                 </div>
-                                
-                                <table class="table table-striped table-sm table-bordered w-100">
+                                <!-- <div style="overflow: auto;"> -->
+                                <table class="table table-striped table-sm   table-bordered w-100">
                                     <thead>
                                         <tr>
                                             <th class="text-center bg-custom text-white">SL</th>
@@ -316,6 +320,7 @@
 
                                     </tbody>
                                 </table>
+                                <!-- </div> -->
                             </div>
 
                             <!--End :: Shipment Date Wise Buyer Production -->
@@ -332,7 +337,7 @@
                                         </tr>
                                     </tbody>
                                 </table>
-                                <table class="table table-striped table-sm table-bordered w-100">
+                                <table class="table table-striped table-sm   table-bordered w-100">
                                     <thead>
                                         <tr>
                                             <th class="text-center bg-custom text-white">SL</th>
@@ -461,7 +466,8 @@
                                     <span>Daily Attendance</span>
                                     <input type="date" v-model="dailyDateMp" @change="getManpowerData" class="float-right" />
                                 </p>
-                                <table class="table table-striped table-bordered w-100">
+                                <!-- <div style="overflow: auto;"> -->
+                                <table class="table table-striped table-sm   table-bordered w-100">
                                     <thead>
                                         <tr>
                                             <th class="text-center bg-custom text-white">Emp Type</th>
@@ -526,11 +532,13 @@
                                         </tr>
                                     </tbody>
                                 </table>
+                                <!-- </div> -->
                                 <p class="justify-content-between">
                                     <span>Dept wise Daily Attendance</span>
                                     <input type="date" v-model="dailyDateDept" @change="getDeptAttnData" class="float-right" />
                                 </p>
-                                <table class="table table-striped table-bordered w-100">
+                                <!-- <div style="overflow: auto;"> -->
+                                <table class="table table-striped table-sm   table-bordered w-100">
                                     <thead>
                                         <tr>
                                             <th class="text-center bg-custom text-white">Emp Type</th>
@@ -591,11 +599,12 @@
                                         </tr>
                                     </tbody>
                                 </table>
+                                <!-- </div> -->
                                 <p class="justify-content-between">
                                     <span>Dept wise Daily OT Hour</span>
                                     <input type="date" v-model="dailyDateOT" @change="getOTData" class="float-right" />
                                 </p>
-                                <table class="table table-striped table-bordered w-100">
+                                <table class="table table-striped table-sm   table-bordered w-100">
                                     <thead>
                                         <tr>
                                             <th class="text-center bg-custom text-white">Type</th>
@@ -638,7 +647,7 @@
                                 </table>
                             </div>
                             <div class="col-md-4">
-                                <div ref="barChartAttn" style="width: 100%; height: 150px;"></div>
+                                <div ref="barChartAttn" style="width: 100%; height: 180px;"></div>
                                 <div v-if="manPLoading">
                                     <center>
                                         <div class="spinner-border text-primary" role="status">
@@ -648,7 +657,7 @@
                                 </div>
                                 <p class="text-center">Daily Attendance - <input type="date" v-model="dailyDateMp"
                                         @change="getManpowerData" /></p>
-                                <div ref="barChartAttnDept" style="width: 100%; height: 150px;"></div>
+                                <div ref="barChartAttnDept" style="width: 100%; height: 180px;"></div>
                                 <div v-if="deptAttnLoading">
                                     <center>
                                         <div class="spinner-border text-primary" role="status">
@@ -711,7 +720,7 @@
 
                     </div>
                     <div class="modal-body p-3">
-                        <table class="table table-striped table-sm table-bordered w-100 custom-modal-table mb-0">
+                        <table class="table table-striped table-sm   table-bordered w-100 custom-modal-table mb-0">
                             <thead>
                                 <tr>
                                     <th class="text-center bg-custom text-white sticky-head">SL</th>
@@ -837,7 +846,7 @@
                                     </div>
                                 </div>
                             </div>
-                        <table class="table table-striped table-sm table-bordered w-100 custom-modal-table mb-0" :id="`daily_production_${opr_type ? operation[opr_type] : ''}`">
+                        <table class="table table-striped table-sm   table-bordered w-100 custom-modal-table mb-0" :id="`daily_production_${opr_type ? operation[opr_type] : ''}`">
                             <thead>
                                 <tr>
                                     <th class="text-center bg-custom text-white sticky-head">SL</th>
@@ -910,7 +919,7 @@
                         </button>
                     </div>
                     <div class="modal-body p-3">
-                        <table class="table table-striped table-sm table-bordered w-100 custom-modal-table mb-0">
+                        <table class="table table-striped table-sm   table-bordered w-100 custom-modal-table mb-0">
                             <thead>
                                 <tr>
                                     <th class="text-center bg-custom text-white sticky-head">Floor</th>
@@ -984,7 +993,7 @@
                         <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Employee Details</h5>
                     </div>
                     <div class="modal-body p-3">
-                        <table class="table table-striped table-sm table-bordered w-100 custom-modal-table mb-0">
+                        <table class="table table-striped table-sm   table-bordered w-100 custom-modal-table mb-0">
                             <thead>
                                 <tr>
                                     <th class="text-center bg-custom text-white sticky-head">SL</th>
@@ -1057,7 +1066,7 @@
                         </div>
                     </div>
                     <div class="modal-body">
-                        <table class="table table-striped table-sm table-bordered w-100 custom-modal-table mb-0 floor-wise">
+                        <table class="table table-striped table-sm   table-bordered w-100 custom-modal-table mb-0 floor-wise">
                             <thead>
                                 <tr>
                                     <th class="text-center bg-custom text-white sticky-head">SL</th>
@@ -1085,7 +1094,7 @@
                                         <td data-label="SL" class="text-center">{{ floorIndex + 1 }}</td>
                                         <td data-label="Floor Name" class="text-center">{{ floor.floor_name }}</td>
                                         <td data-label="Floor Emp" class="text-center" style="cursor:pointer;" @click.prevent="tableDetails(floor.empIdArray, dailyDateDept)"><a style="cursor:pointer;">{{ floor.total_empCount }}</a></td>
-                                        <table class="table table-striped table-sm table-bordered w-100 m-0">
+                                        <table class="table table-striped table-sm   table-bordered w-100 m-0">
                                             <template v-for="(designation) in floor.designations">
                                                 <tr>
                                                     <td data-label="Designation" class="text-center">{{ designation.designation_name }}</td>
@@ -1103,7 +1112,7 @@
                                         <tr v-for="(line, lineIndex) in floor.lines" :key="'line-' + floorIndex + '-' + lineIndex">
                                             <td data-label="Line Name" class="text-center">{{ line.line_name }}</td>
                                             <td data-label="Emp Count" class="text-center" @click.prevent="tableDetails(line.empIdArray, dailyDateDept)"><a>{{ line.empCount }}</a></td>
-                                            <table class="table table-striped table-sm table-bordered w-100 m-0">
+                                            <table class="table table-striped table-sm   table-bordered w-100 m-0">
                                                 <template v-for="(designation) in line.designations">
                                                     <tr>
                                                         <td data-label="Designation" class="text-center">{{ designation.designation_name }}</td>
@@ -1139,6 +1148,22 @@ echarts.use([BarChart, PieChart, LineChart, TooltipComponent, GridComponent, Can
 import BuyerWeeklyDataModal from './BuyerWeeklyDataModal.vue';
 import ProductionDetailsModal from './ProductionDetailsModal.vue';
 import ProductionMonthWiseWeeklyDataModal from './ProductionMonthWiseWeeklyDataModal.vue';
+
+function makeTablesResponsive() {
+        const tables = document.querySelectorAll('table'); // Select all tables
+        tables.forEach(table => {
+            if (table.offsetWidth > (window.innerWidth - 30)) {
+                table.classList.add('table-responsive');
+            }
+            // else {
+            //     table.classList.remove('table-responsive');
+            // }
+        });
+    }
+
+    window.onload = makeTablesResponsive;
+    // window.onresize = makeTablesResponsive;
+    // window.onresize = debounce(makeTablesResponsive, 100);
 
 export default {
     
@@ -1331,7 +1356,6 @@ export default {
         this.getDeptAttnData();
         this.getOTData();
 
-
     },
     mounted() {
         this.pieChart();
@@ -1374,6 +1398,7 @@ export default {
                 .catch(error => {
                 })
                 .finally(() => {
+                    makeTablesResponsive();
                 });
             }
         },
@@ -1396,6 +1421,7 @@ export default {
                 .catch(error => {
                 })
                 .finally(() => {
+                    makeTablesResponsive();
                 });
             }
         },
@@ -1404,6 +1430,7 @@ export default {
             if(param1.length > 0){
                 this.showAttnModal = true;
                 this.getAttnDetails(param1, date1);
+                makeTablesResponsive();
             }
         },
         tableDetailsTotal(param1, date1) {
@@ -1495,7 +1522,9 @@ export default {
             if(idList.length > 0) {
                 this.showFloorWiseModal = true;
                 this.getFloorWiseEmp(idList, date1);
+                makeTablesResponsive();
             }
+            
         },
         getFloorWiseEmp(idList) {
             this.showFloorWiseModalLoading = true;
@@ -1516,14 +1545,18 @@ export default {
             })
             .finally(() => {
                 this.showFloorWiseModalLoading = false;
+                makeTablesResponsive();
             });
+            
         },
         tableDetails(param1, date1) {
             this.showFloorWiseModalLoading = false;
             if(param1.length > 0){
                 this.showAttnModal = true;
                 this.getAttnDetails(param1, date1);
+                makeTablesResponsive();
             }
+            
         },
         getAttnDetails(idList, date1) {
             this.modalLoading = true;
@@ -1549,7 +1582,9 @@ export default {
                 this.firstLoading = false;
                 this.secondLoading = false;
                 this.modalLoading = false;
+                makeTablesResponsive();
             });
+            
         },
         calculateAbsentPercentageTotal(data) {
             const total = data.t;
@@ -2115,12 +2150,13 @@ export default {
                         label: {
                             show: true,
                             position: 'top',
-                            rotate: 20,
+                            rotate: 0,
                             align: 'center',
                             offset: [0, 0],
                             color: this.colorTarget,
+                            // fontSize: 12,
                         },
-                        barWidth: 20,
+                        barWidth: 30,
                     },
                     {
                         name: 'Present',
@@ -2132,12 +2168,13 @@ export default {
                         label: {
                             show: true,
                             position: 'top',
-                            rotate: 20,
+                            rotate: 0,
                             align: 'center',
                             offset: [0, 0],
                             color: this.colorAchieved,
+                            // fontSize: 12,
                         },
-                        barWidth: 20,
+                        barWidth: 30,
                     },
                 ],
                 media: [
@@ -2153,20 +2190,25 @@ export default {
                             },
                             xAxis: {
                                 axisLabel: {
-                                    fontSize: 9, // Adjust font size for smaller screens
-                                    rotate: 45,
+                                    // fontSize: 10,
                                 },
                             },
                             series: [
                                 {
                                     label: {
                                         fontSize: 10, // Adjust label font size
+                                        rotate: 0,
+                                        offset: [0, -2],
                                     },
+                                    barWidth: 25,
                                 },
                                 {
                                     label: {
                                         fontSize: 10, // Adjust label font size
+                                        rotate: 0,
+                                        offset: [0, -2],
                                     },
+                                    barWidth: 25,
                                 },
                             ],
                         },
@@ -2573,8 +2615,10 @@ export default {
                     this.secondLoading = false;
                     this.thirdLoading = false;
                     this.fourthLoading = false;
+                    makeTablesResponsive();
                 });
             }
+            
         },
         getBuyerWeeklyData(type) {
             this.buyerModalLoading = true;
@@ -2589,10 +2633,12 @@ export default {
             }).then(response => {
                 this.buyerWeeklyData   = response.data;
                 this.buyerModalLoading = false;
+                makeTablesResponsive();
             }).catch(error => {
                 console.error('API error:', error);
                 this.buyerModalLoading = false;
             });
+            
         },
         getBasedOnProductionMonthData() {
             if(this.production_month && this.selectedUnit)
@@ -2627,10 +2673,12 @@ export default {
             }).then(response => {
                 this.productionMonthWeeklyDetails   = response.data;
                 this.productionDetailsModalLoader = false;
+                makeTablesResponsive();
             }).catch(error => {
                 console.error('API error:', error);
                 this.productionDetailsModalLoader = false;
             });
+            
         },
         getBasedOnShipmentDateData() {
             if(this.shipmentFromDate && this.shipmentToDate && this.selectedUnit)
@@ -2692,11 +2740,13 @@ export default {
                 }).then(response => {
                     this.productionDetailsData   = response.data;
                     this.productionDetailsModalLoader = false;
+                    makeTablesResponsive();
                 }).catch(error => {
                     console.error('API error:', error);
                     this.productionDetailsModalLoader = false;
                 });
             }
+            
         },
         numberFormat(value)
         {
@@ -2877,6 +2927,30 @@ div#floor-wise-modal .sticky-head {
 }
 
 @media (max-width: 768px) {
+    .sticky-header2{
+    position: sticky;
+    z-index: 999;
+    background: white;
+    top:auto;
+}
+    .modal-header{
+        position: relative!important; 
+}
+
+.table-responsive {
+    max-height: 70%;
+}
+.sticky-head {
+    position: sticky;
+    top:auto;
+}
+/* .modal-content{
+    height: 80vh;
+} */
+}
+/* 
+
+@media (max-width: 768px) {
     table {
         border: 0;
     }
@@ -2903,5 +2977,7 @@ div#floor-wise-modal .sticky-head {
         text-align: left;
     }
 }
+
+*/
 
 </style>

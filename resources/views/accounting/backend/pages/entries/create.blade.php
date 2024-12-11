@@ -501,7 +501,7 @@ tr td{
         var ofc_fct_rent_coa = [584, 224];
         var vids = [328,329,330,354,362,363,364,382,383,390,418,439,444,459,486,498];
         var req_f = [354,444];
-        var employee_coa = [229];
+        var employee_coa = [229, 946];
         var val = parseFloat($("option:selected", this).val());
         var idn = $(this).parents('tr').find('.vehicles');
         var idn2 = $(this).parents('tr').find('.vehicle-data');

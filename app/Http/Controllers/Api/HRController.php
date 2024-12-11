@@ -35,7 +35,7 @@ class HRController extends Controller
         $page = $request->input('page', 1);
         $limit = $request->input('limit', 10);
 
-        $query = DB::table('cuttingedgedb.hr_att_line_device as m')
+        $query = DB::table('hr_att_line_device as m')
             ->select('m.id', 'b.as_pic as image', 'b.as_name as name', 'b.as_gender as gender', 'm.line_id', 'l.hr_line_name as line', 'm.in_time', 'm.out_time', 'm.updated_by', 'm.in_date')
             ->leftJoin('hr_as_basic_info AS b', 'b.as_id', 'm.as_id')
             ->leftJoin('hr_line AS l', 'l.hr_line_id', '=', 'm.line_id')
@@ -68,7 +68,7 @@ class HRController extends Controller
         $allData = $requestData['allData'];
         $date = $requestData['date'];
         foreach ($allData as $data) {
-            $dbData = DB::table('cuttingedgedb.hr_att_line_device')->find($data['update_id']);
+            $dbData = DB::table('hr_att_line_device')->find($data['update_id']);
         
             $update = [
                 'updated_by' => auth()->user()->id,
@@ -87,7 +87,7 @@ class HRController extends Controller
                 $update['out_time'] = $data['out_time'];
             }
         
-            $result = DB::table('cuttingedgedb.hr_att_line_device')
+            $result = DB::table('hr_att_line_device')
                 ->where('id', $data['update_id'])
                 ->update($update);
         }

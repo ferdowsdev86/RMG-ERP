@@ -70,7 +70,7 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        return $this->billUpdate();
+        // return $this->aqlBillCheck();
         // $input['from_date'] = date('Y-m-d', strtotime('-1 days'));
         // $input['to_date'] = $input['from_date'];
         // $d = $this->storeService->sendMailReceiveReport($input);
@@ -1437,18 +1437,18 @@ class TestXYZController extends Controller
     }
     public function aqlBillCheck()
     {
-        $date = '2024-10-';
+        $date = '2024-11-';
         $data = [];
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2024-10-01', '2024-10-31'])
+            ->whereBetween('bill_date', ['2024-11-01', '2024-11-30'])
             ->where('bill_type', 1)
             ->get()
             ->keyBy('asdate')
             ->toArray();
         
-        for ($i=01; $i <= 31; $i++) { 
+        for ($i=01; $i <= 30; $i++) { 
             $day = date('Y-m-d', strtotime($date.$i));
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
             $getatt = DB::table('hr_attendance_aql AS m')
@@ -1461,9 +1461,9 @@ class TestXYZController extends Controller
             // })
             ->where('m.in_date', $day)
             // ->where('m.out_time', '>', $addEndDate.' 00:59:59')
-            ->where('m.out_time', '>', $day.' 23:59:59')
-            // ->where('m.out_time', '<=', $day.' 23:59:59')
-            ->where('m.shift_start', '=', $day.' 09:00:00')
+            ->where('m.out_time', '>', $day.' 22:59:59')
+            // ->where('m.out_time', '<=', $day.' 22:59:59')
+            ->where('m.shift_start', '=', $day.' 08:00:00')
             // ->where('s.hr_shift_night_flag', 0)
             ->whereIn('b.as_location', [9])
             //->whereNotIn('b.as_location', [12,13])
@@ -4258,9 +4258,9 @@ class TestXYZController extends Controller
     public function buyerAttProcessWithSalary($value='')
     {
         // 
-        $buyerId = 9; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
+        $buyerId = 5; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
 
-        $start_date = '2024-10-01';
+        $start_date = '2024-11-01';
         // $end_date = '2023-09-30';
         $end_date = date('Y-m-t', strtotime($start_date));
         /*$start_date = '2023-09-26';
@@ -4270,7 +4270,6 @@ class TestXYZController extends Controller
         $buyer = DB::table('hr_buyer_template')->where('id', $buyerId)->first();
 
         $data = [];
-    
         $associateIds = array_values(array_unique(array_column($data, 'associate_id')));
         // dd($associateIds);
         $basicInfo = DB::table('hr_as_basic_info')

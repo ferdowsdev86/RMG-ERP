@@ -79,7 +79,7 @@
                                         border-left: 1px solid;
                                         padding-left: 35px;
                                     ">
-                                    <template v-if="resultData.master_data.challan_type == 2">
+                                    <template v-if="[2,4].includes(parseInt(resultData.master_data.challan_type))">
                                         To Address : <br />
                                         {{
                                             resultData.master_data.destination_unit

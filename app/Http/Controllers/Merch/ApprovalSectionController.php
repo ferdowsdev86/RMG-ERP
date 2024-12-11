@@ -17,7 +17,7 @@ class ApprovalSectionController extends Controller
     {
         $getData = MrCommonApproval::select('id', 'notified_id', 'approval_name', 'description', 'permission')
             // ->whereNotIn('approval_name', ['cf_bill', 'tt_rtgs_bill', 'sales_contract_amend'])
-            ->whereIn('approval_name', ['pi_tt_payment', 'bill_approval', 'order_costing', 'tt_rtgs_bill', 'courier_document_approval', 'sub_contract_audit', 'sub_contract_bill_approval'])
+            ->whereIn('approval_name', ['pi_tt_payment', 'bill_approval', 'order_costing', 'courier_document_approval', 'sub_contract_audit', 'sub_contract_bill_approval'])
             ->where('status', 0)
             ->get();
         if(!auth()->user()->hasRole('Super Admin')){

@@ -225,8 +225,24 @@ class DailyActivityReportController extends Controller
 
             $employee = Employee::getEmployeeAssociateIdWise($input['as_id']);
             // get yearly report
-            $getData = HrMonthlySalary::getBetweenYearMonthlyActivity($input['as_id'], $fromYear, $toYear);
-            
+            if(auth()->user()->hasRole('Buyer Mode')){
+                $buyer = DB::table('hr_buyer_template')->where('table_alias', auth()->user()->name)->first();
+                if($buyer != null){
+                    $salarytable = 'hr_buyer_salary_'.$buyer->table_alias;
+                    $getData = DB::table($salarytable)
+                        ->select('late_count', 'present', 'holiday', 'absent', 'leave', 'year', 'month', 'ot_hour', \DB::raw("CONCAT_WS('-', year, month) as month_year"))
+                        ->where('as_id', $employee->as_id)
+                        ->whereBetween(DB::raw("CONCAT(year,'-',month)"), [$fromYear, $toYear])
+                        ->orderBy('month_year', 'asc')
+                        ->get();
+                }else{
+                    $getData = [];
+                }
+                
+            }else{
+                $getData = HrMonthlySalary::getBetweenYearMonthlyActivity($input['as_id'], $fromYear, $toYear);
+            }
+
             return view('hr.reports.yearly_activity.employee_activity_range_result', compact('getData', 'employee','input'));
         } catch (\Exception $e) {
             return 'error';

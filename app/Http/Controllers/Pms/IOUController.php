@@ -36,6 +36,14 @@ class IOUController extends BaseController
             $data['users'] = User::selectRaw("id,CONCAT(name,' | ',associate_id) as name")->whereIn('id',$includeUsers)->get();
         }
         $data['units'] = Unit::select('hr_unit_id','hr_unit_name')->where('hr_unit_id','<>',5)->get();
+        $employee = auth()->user()->employee;
+        $data['self_info'] = [];
+        if($employee != null){
+            $data['self_info']['name'] = $employee['as_name'];
+            $data['self_info']['id'] = $employee['associate_id'];
+            $data['self_info']['department'] = department_by_id()[$employee['as_department_id']]['hr_department_name']??null;
+            $data['self_info']['designation'] = designation_by_id()[$employee['as_designation_id']]['hr_designation_name']??null;
+        }
         return view('pms.backend.pages.iou.index',$data);
     }
 
@@ -68,8 +76,8 @@ class IOUController extends BaseController
             $no = $request->input('start');
             foreach ($list as $value) {
                 $action = '';
-                if(auth()->user()->canany(['IOU Edit']) && $value->iou_approval_status == 0){
-                    $action .= ' <a class="dropdown-item btn btn-sm edit_item" href="javascript:void(0);" data-id="'.$value->id.'"><i class="fa fa-edit text-primary mr-2"></i> Edit</a>';
+                if(auth()->user()->canany(['IOU Edit']) && $value->iou_approval_status == 0 && $value->iou_category == 0){
+                    $action .= ' <a class="dropdown-item btn btn-sm edit_item" href="javascript:void(0);" data-id="'.$value->id.'" data-iou-category="'.$value->iou_category.'"><i class="fa fa-edit text-primary mr-2"></i> Edit</a>';
                 }
                 if(auth()->user()->canany(['IOU View'])){
                     $action .= ' <a class="dropdown-item btn btn-sm view_item" href="javascript:void(0);" data-code="'.$value->iou_code.'" data-id="'.$value->id.'"><i class="fa fa-eye text-warning mr-2"></i> View</a>';
@@ -89,7 +97,13 @@ class IOUController extends BaseController
                 <tr><td class='text-left p-0' width='30%'><b>Adjusted</b></td><td><b>:</b></td><td class='text-right p-0'>".(number_format($value->total_rcvd_amount,2,'.',','))."</td></tr>
                 <tr><td class='text-left p-0'><b>Due</b></td><td><b>:</b></td><td class='text-right p-0'>".($value->paid_status > 0 ? number_format($value->total_amount - $value->total_rcvd_amount,2,'.',',') : '0.00')."</td></tr>
                 </table>";
-                $row[] = optional($value->employee)->name.' <br>('.optional($value->employee)->associate_id.')';
+                // $row[] = optional($value->employee)->name.' <br>('.optional($value->employee)->associate_id.')';
+                if($value->iou_category == 1){
+                    $row[] = optional($value->receiver)->name.' <br>('.optional($value->receiver)->associate_id.')';
+                }else{
+                    $row[] = optional($value->employee)->name.' <br>('.optional($value->employee)->associate_id.')';
+                }
+                
                 if(auth()->user()->hasRole('Super Admin'))
                 {
                     $row[] = "<select class='form-control iou_approval_status' id='iou_approval_status_.$value->id.' onchange='ChangeApprovalStatus(this.value,$value->id,`$value->iou_code`)'>
@@ -149,64 +163,134 @@ class IOUController extends BaseController
 
     }
 
+    private function generateLoanIOUNO($iouCode)
+    {
+        $iou_no = 'LOAN-'.date('y').'-'.$iouCode;
+        if(DB::table('pms.iou')->where('iou_code',$iou_no)->exists())
+        {
+            $iouCode = $iouCode+1;
+            return $this->generateLoanIOUNO($iouCode);
+        }else{
+            return $iou_no;
+        }
+    }
+
     public function store(Request $request)
     {
         $data['status'] = 'error';
+        // dd($request->all());
         DB::beginTransaction();
         try {
+            $iouCategory = 0;
+            if(isset($request->iou_category) && $request->iou_category == 'true'){
+                $iouCategory = 1;
+            }
             $user_due = employee_due(auth()->user()->id);
             $iou_limit = auth()->user()->iou_limit ?? 0;
-            if(($request->total_amount+$user_due) > $iou_limit)
-            {
-                $text = "Total IOU Limit is $iou_limit.";
-                if($user_due > 0)
+            if($iouCategory == 0){
+                if(($request->total_amount+$user_due) > $iou_limit)
                 {
-                    $text .= " Your Previous due $user_due.";
+                    $text = "Total IOU Limit is $iou_limit.";
+                    if($user_due > 0)
+                    {
+                        $text .= " Your Previous due $user_due.";
+                    }
+                    $text .= "Your can create ".($iou_limit - $user_due)." amount IOU Now.";
+                    $data['message'] = $text ;
+                    return response()->json($data);
                 }
-                $text .= "Your can create ".($iou_limit - $user_due)." amount IOU Now.";
-                $data['message'] = $text ;
-                return response()->json($data);
-            }
-            if(empty($request->update_id))
-            {
-                $iou_code = $this->generateIOUNO();
-                $cost_center = CostCentre::where(['hr_unit_id'=>$request->hr_unit_id,'hr_department_id'=>auth()->user()->employee->as_department_id])->first();
-                $iou = IOU::create(collect($request->all())->only(['iou_date','total_amount','remarks'])->merge([
-                    'iou_code'=>$iou_code,
-                    'hr_unit_id'=>$request->hr_unit_id,
-                    'cost_center_id'=>$cost_center ? $cost_center->id : '',
-                    'created_by'=>auth()->user()->id,
-                    'employee_id'=>auth()->user()->id,
-                ])->all());
-                $iou_data = IOU::with('po')->findOrFail($iou->id);
-            }else{
-                $iou_data = IOU::with('po')->findOrFail($request->update_id);
-                $iou_data->update(collect($request->all())->only(['iou_date','total_amount','remarks','hr_unit_id'])->merge(['updated_by'=>auth()->user()->id])->all());
-            }
-            if($iou_data)
-            {
-                $iou_po_old_list = collect($iou_data->po)->pluck('id')->all();
-                $iou_po_new_list = collect($request->form_data)->pluck('po_id')->all();
-                $iou_po_removed_list = array_diff($iou_po_old_list,$iou_po_new_list);
-                if($request->has('form_data') && count($request->form_data) > 0)
+                if(empty($request->update_id))
                 {
-                    $po_data = [];
-                    foreach ($request->form_data as $value) {
-                        if($value['po_id'] && $value['qty'] && $value['amount'])
+                    $iou_code = $this->generateIOUNO();
+                    $cost_center = CostCentre::where(['hr_unit_id'=>$request->hr_unit_id,'hr_department_id'=>auth()->user()->employee->as_department_id])->first();
+                    $iou = IOU::create(collect($request->all())->only(['iou_date','total_amount','remarks'])->merge([
+                        'iou_code'=>$iou_code,
+                        'hr_unit_id'=>$request->hr_unit_id,
+                        'cost_center_id'=>$cost_center ? $cost_center->id : '',
+                        'created_by'=>auth()->user()->id,
+                        'employee_id'=>auth()->user()->id,
+                    ])->all());
+                    $iou_data = IOU::with('po')->findOrFail($iou->id);
+                }else{
+                    $iou_data = IOU::with('po')->findOrFail($request->update_id);
+                    $iou_data->update(collect($request->all())->only(['iou_date','total_amount','remarks','hr_unit_id'])->merge(['updated_by'=>auth()->user()->id])->all());
+                }
+                if($iou_data)
+                {
+                    $iou_po_old_list = collect($iou_data->po)->pluck('id')->all();
+                    $iou_po_new_list = collect($request->form_data)->pluck('po_id')->all();
+                    $iou_po_removed_list = array_diff($iou_po_old_list,$iou_po_new_list);
+                    if($request->has('form_data') && count($request->form_data) > 0)
+                    {
+                        $po_data = [];
+                        foreach ($request->form_data as $key => $value) {
+                            if(isset($value['po_id']) && isset($value['qty']) && $value['amount'] > 0)
+                            {
+                                $po_data[$value['po_id']] = ['qty'=>$value['qty'],'amount'=>$value['amount']];
+                            }
+                        }
+                        if(count($po_data) > 0)
                         {
-                            $po_data[$value['po_id']] = ['qty'=>$value['qty'],'amount'=>$value['amount']];
+                            $iou_data->po()->sync($po_data);
+                        }
+                        DB::table('pms.purchase_orders')->whereIn('id',$iou_po_new_list)->update(['iou_id'=>$iou_data->id]);
+                    }
+                    if(count($iou_po_removed_list) > 0)
+                    {
+                        DB::table('pms.purchase_orders')->whereIn('id',$iou_po_removed_list)->update(['iou_id'=>NULL]);
+                    }
+                    if(empty($request->update_id))
+                    {
+                        $reportingID = auth()->user()->employee->reporting_to;
+                        if($reportingID)
+                        {
+                            $user = User::where('associate_id',$reportingID)->first();
+                            if($user)
+                            {
+                                $message= '<span class="notification-links" data-src="'.url('pms/iou').'" data-title="IOU Details">IOU No:'.$iou_data->iou_code.'.Waiting for Approval.</span>';
+                                CreateOrUpdateNotification('',$user->id,$message,'unread','send-to-finance','');
+                            }
                         }
                     }
-                    if(count($po_data) > 0)
-                    {
-                        $iou_data->po()->sync($po_data);
-                    }
-                    DB::table('pms.purchase_orders')->whereIn('id',$iou_po_new_list)->update(['iou_id'=>$iou_data->id]);
+
+                    $data['status'] = 'success';
+                    $data['message'] = 'Data Has Been Saved';
+                }else{
+                    $data['message'] = 'Failed To Save Data';
                 }
-                if(count($iou_po_removed_list) > 0)
-                {
-                    DB::table('pms.purchase_orders')->whereIn('id',$iou_po_removed_list)->update(['iou_id'=>NULL]);
+            }else{
+                if(!isset($request->id) || $request->id == null){
+                    $data['message'] = "Employee selected issue, please search and selected again";
+                    return response()->json($data);
                 }
+                $totalLoanAmount = collect($request->form_data)->sum('amount')??0;
+                if($totalLoanAmount == 0){
+                    $data['message'] = "The loan amount must be greater than 0.";
+                    return response()->json($data);
+                }
+                $iouCodeData = DB::table('pms.iou')->where('iou_category', 1)->orderByDesc('id')->pluck('iou_code')->first();
+                if ($iouCodeData != null) {
+                    $iouCodeParts = explode('-', $iouCodeData);
+                    $lastPart = end($iouCodeParts);
+                    $iouCodeExists = is_numeric($lastPart) ? $lastPart + 1 : 1;
+                    $iouCode = str_pad($iouCodeExists, 2, '0', STR_PAD_LEFT);
+                } else {
+                    // Default if no previous code exists
+                    $iouCode = '01';
+                }
+                $iou_code = $this->generateLoanIOUNO($iouCode);
+                $cost_center = CostCentre::where(['hr_unit_id'=>$request->hr_unit_id,'hr_department_id'=>auth()->user()->employee->as_department_id])->first();
+                
+                $iou = IOU::create(collect($request->all())->only(['iou_date','remarks'])->merge([
+                    'iou_code'=>$iou_code,
+                    'hr_unit_id'=>$request->hr_unit_id,
+                    'total_amount'=>$totalLoanAmount,
+                    'cost_center_id'=>$cost_center ? $cost_center->id : '',
+                    'created_by'=>auth()->user()->id,
+                    'employee_id'=>$request->id,
+                    'iou_category'=>$iouCategory,
+                ])->all());
+                
                 if(empty($request->update_id))
                 {
                     $reportingID = auth()->user()->employee->reporting_to;
@@ -215,17 +299,15 @@ class IOUController extends BaseController
                         $user = User::where('associate_id',$reportingID)->first();
                         if($user)
                         {
-                            $message= '<span class="notification-links" data-src="'.url('pms/iou').'" data-title="IOU Details">IOU No:'.$iou_data->iou_code.'.Waiting for Approval.</span>';
+                            $message= '<span class="notification-links" data-src="'.url('pms/iou').'" data-title="IOU Details">IOU No:'.$iou_code.'.Waiting for Approval.</span>';
                             CreateOrUpdateNotification('',$user->id,$message,'unread','send-to-finance','');
                         }
                     }
                 }
-
                 $data['status'] = 'success';
                 $data['message'] = 'Data Has Been Saved';
-            }else{
-                $data['message'] = 'Failed To Save Data';
-            }
+            } 
+            
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
@@ -238,7 +320,15 @@ class IOUController extends BaseController
     {
         $data['status'] = 'error';
         try {
-            $data['iou'] = IOU::with('po','employee','iou_approver','unit')->findOrFail($id);
+            $data['iou'] = IOU::with('po','employee','iou_approver','unit', 'receiver')->findOrFail($id);
+            if($data['iou'] != null && $data['iou']['iou_category'] == '1'){
+                $employee = DB::table('hr_as_basic_info')->select('as_name', 'associate_id', 'as_department_id', 'as_designation_id')->where('associate_id', $data['iou']->employee->associate_id)->first();
+                $data['iou']['name'] = $employee->as_name??null;
+                $data['iou']['associate_id'] = $employee->associate_id??null;
+                $data['iou']['department'] = department_by_id()[$employee->as_department_id]['hr_department_name']??null;
+                $data['iou']['designation'] = designation_by_id()[$employee->as_designation_id]['hr_designation_name']??null;
+            }
+
             if($data['iou'])
             {
                 $data['status'] = 'success';
@@ -255,19 +345,23 @@ class IOUController extends BaseController
         try {
             $status = $request->status;
             $iou = IOU::find($id);
-            $user_due = employee_due($iou->created_by);
-            $iou_limit = User::find($iou->created_by)->iou_limit ?? 0;
-            if(($iou->total_amount+$user_due) > $iou_limit)
-            {
-                $text = "Total IOU Limit is $iou_limit.";
-                if($user_due > 0)
+            
+            if($iou->iou_category == 0){
+                $user_due = employee_due($iou->created_by);
+                $iou_limit = User::find($iou->created_by)->iou_limit ?? 0;
+                if(($iou->total_amount+$user_due) > $iou_limit)
                 {
-                    $text .= " Your Previous due $user_due.";
+                    $text = "Total IOU Limit is $iou_limit.";
+                    if($user_due > 0)
+                    {
+                        $text .= " Your Previous due $user_due.";
+                    }
+                    $text .= "Your can create ".($iou_limit - $user_due)." amount IOU Now.";
+                    $data['message'] = $text ;
+                    return response()->json($data);
                 }
-                $text .= "Your can create ".($iou_limit - $user_due)." amount IOU Now.";
-                $data['message'] = $text ;
-                return response()->json($data);
             }
+            
             $iou->iou_approval_status = $status;
             $iou->iou_approved_by = auth()->user()->id;
             if($iou->iou_approval_status == 1)
@@ -281,6 +375,7 @@ class IOUController extends BaseController
                     $iou->approved_by = auth()->user()->id;
                 }
             }
+            
             if($iou->update())
             {
                 if(!auth()->user()->canany(['Finance IOU Approve']))
@@ -344,5 +439,40 @@ class IOUController extends BaseController
                                             ->groupBy('employee_id')
                                             ->first();
         return $previous_data ? $previous_data->balance : 0;
+    }
+
+    public function employeeSearch(Request $request)
+    {
+        $input = $request->all();
+        $data = array();
+        if(!empty($input['keyvalue'])){
+            $queryData = DB::table('users AS u')
+                ->select('u.id', 'b.as_id', 'b.associate_id','b.as_name','b.as_designation_id','b.as_department_id')
+                ->where('b.as_status', '!=', 0)
+                ->join('hr_as_basic_info as b', 'u.associate_id', 'b.associate_id')
+                ->whereIn('b.as_location', auth()->user()->location_permissions())
+                ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
+                ->where(function ($query) use ($input) {
+                    $query->where('b.associate_id', 'LIKE', '%' . $input['keyvalue'] . '%')
+                        ->orWhere('b.as_name', 'LIKE', '%' . $input['keyvalue'] . '%');
+                });
+            
+            $getEmployee = $queryData->limit(10)->get();
+            // dd($getEmployee);
+            $getDepartment = department_by_id();
+            $getDesignation = designation_by_id();
+            foreach ($getEmployee as $emp) {
+                $empAdjust = (object)[];
+                $empAdjust->id = $emp->id;
+                $empAdjust->as_id = $emp->as_id;
+                $empAdjust->associate_id = $emp->associate_id;
+                $empAdjust->name = $emp->as_name;
+                $empAdjust->designation = $getDesignation[$emp->as_designation_id]['hr_designation_name']??'';
+                $empAdjust->department = $getDepartment[$emp->as_department_id]['hr_department_name']??'';
+                $empAdjust->label = $emp->as_name.'-'.$emp->associate_id.'-'.$empAdjust->department;
+                $data[] = $empAdjust;
+            }
+        }
+        return $data;
     }
 }

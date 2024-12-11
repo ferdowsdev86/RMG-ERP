@@ -95,6 +95,8 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
 
     Route::get('trial-balance','Myaccounting\TrialBalanceController@index')->middleware('permission:trial-balance');
     Route::post('trial-balance-data','Myaccounting\TrialBalanceController@report_data')->middleware('permission:trial-balance');
+
+   
     //Monthly Budget Report
     Route::get('monthly-budget','Myaccounting\MonthlyBudgetController@index');
     Route::post('monthly-budget-data','Myaccounting\MonthlyBudgetController@report_data');
@@ -273,6 +275,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::patch('bill-finance/statusChange/{id}', 'Myaccounting\ServiceBillingAdjustmentController@billRecieve');
     Route::get('employee-iou-list/{id}', 'Myaccounting\ServiceBillingAdjustmentController@employee_iou_list');
     Route::get('bill-finance-journals/{id}', 'Myaccounting\ServiceBillingAdjustmentController@bill_journals');
+    Route::post('bill-finance-multiple-adjustment', 'Myaccounting\ServiceBillingAdjustmentController@settleMultipleBill');
 
     Route::get('cf_import_bill_show/{id}', 'Myaccounting\ServiceBillingAdjustmentController@cf_import_bill_show');
     Route::get('cf_export_bill_show/{id}', 'Myaccounting\ServiceBillingAdjustmentController@cf_export_bill_show');

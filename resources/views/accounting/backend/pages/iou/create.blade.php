@@ -46,9 +46,15 @@
                                     </div>
                                     <div class="col-md-5">
                                         <div class="form-group has-float-label has-required select-search-group">
-                                            <input type="text" readonly class="form-control bg-white" value="{{ $iou_data->receiver->name.' - '.$iou_data->receiver->associate_id}}">
-                                            <input type="hidden" name="employee_id" id="employee_id" value="{{$iou_data->receiver->id}}">
+                                            <input type="hidden" name="employee_id" id="employee_id" value="{{$iou_data->employee_id}}">
+                                            @if($iou_data->iou_category == 1)
+                                            <input type="text" readonly class="form-control bg-white" value="{{ $iou_data->name.' - '.$iou_data->associate_id}}">
                                             <input type="hidden" name="dr_coa_id" id="dr_coa_id" value="{{$receving_coa->id}}">
+                                            
+                                            @else
+                                            <input type="text" readonly class="form-control bg-white" value="{{ $iou_data->receiver->name.' - '.$iou_data->receiver->associate_id}}">
+                                            <input type="hidden" name="dr_coa_id" id="dr_coa_id" value="{{$receving_coa->id}}">
+                                            @endif
                                             <label for="cost_centre_id">Employee</label>
                                         </div>
                                     </div>
@@ -120,6 +126,50 @@
                         </div>
                         <div class="form-group row">
                             <div class="col-md-12">
+                                @if($iou_data->iou_category == 1)
+                                <table class="table table-bordered table-sm">
+                                    <thead>
+                                        <th class="text-center bg-primary text-white">ID No</th>
+                                        <th class="text-center bg-primary text-white">Name</th>
+                                        <th class="text-center bg-primary text-white">Department</th>
+                                        <th class="text-center bg-primary text-white">Designation</th>
+                                        <th class="text-center bg-primary text-white">Amount</th>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td class="text-center">{{ $iou_data->associate_id??null }}</td>
+                                            <td class="text-center">{{ $iou_data->name??null }}</td>
+                                            <td class="text-center">{{ $iou_data->department??null }}</td>
+                                            <td class="text-center">{{ $iou_data->designation??null }}</td>
+                                            <td class="text-center">{{ $iou_data->total_amount??0 }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-right" colspan="4"><b>Total</b></td>
+                                            <td class="text-right">
+                                                <input type="text" class="form-control text-right" name="total_amount" id="total_amount" readonly value="{{$iou_data->total_amount}}">
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-right" colspan="4"><b>Paid</b></td>
+                                            <td class="text-right">
+                                                <input type="text" class="form-control text-right" name="paid_amount" id="paid_amount" readonly value="{{$iou_data->paid_amount ?? 0}}">
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-right" colspan="4"><b>Payable</b></td>
+                                            <td class="text-right">
+                                                <input type="text" class="form-control text-right" onkeyup="calculateDue()" name="payable_amount" id="payable_amount" value="{{$iou_data->total_amount - ($iou_data->paid_amount ?? 0)}}">
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-right" colspan="4"><b>Due</b></td>
+                                            <td class="text-right">
+                                                <input type="text" class="form-control text-right" name="due_amount" id="due_amount" readonly value="0">
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                @else
                                 <table class="table table-bordered table-sm">
                                     <thead>
                                         <th class="text-center bg-primary text-white">SL</th>
@@ -170,8 +220,8 @@
                                         @endif
                                     </tbody>
                                 </table>
+                                @endif
                             </div>
-
 
                             <div class="col-md-12 mt-5 text-right">
                                 <button type="button" class="btn btn-primary rounded" id="save-btn" onclick="store_data()"><i class="fa fa-floppy-o"></i> Save</button>

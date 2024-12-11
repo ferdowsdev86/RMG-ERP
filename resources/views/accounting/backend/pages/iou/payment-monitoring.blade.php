@@ -681,7 +681,7 @@
                         $('#view_modal #vremarks').text(data.iou.remarks);
                         let total_qty = 0;
                         let total_amount = 0;
-                        if (data.iou.po.length > 0) {
+                        if (data.iou.iou_category == 0 && data.iou.po.length > 0) {
                             let trhtml = '';
                             let month_text = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
                                 "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
@@ -704,6 +704,21 @@
                                     parseFloat(po.pivot.amount) : 0;
 
                             });
+                            $('#view_modal #ijo_list tbody').append(trhtml);
+                            // $('#ijo_list #vtotal_qty b').text(total_qty);
+                            $('#ijo_list #vtotal_amount b').text(new Intl.NumberFormat(
+                                'en-IN', {
+                                    minimumFractionDigits: 2
+                                }).format(total_amount));
+                        }
+                        if (data.iou.iou_category == 1) {
+                            let trhtml = '';
+                            total_amount = data.iou.total_amount;
+                            trhtml += `<tr>
+                                <td class="text-center">${data.iou.employee.associate_id} - ${data.iou.employee.name}</td>
+                                <td class="text-center">${data.iou.iou_date}</td>
+                                <td class="text-right">${data.iou.total_amount}</td>
+                            </tr>`;
                             $('#view_modal #ijo_list tbody').append(trhtml);
                             // $('#ijo_list #vtotal_qty b').text(total_qty);
                             $('#ijo_list #vtotal_amount b').text(new Intl.NumberFormat(

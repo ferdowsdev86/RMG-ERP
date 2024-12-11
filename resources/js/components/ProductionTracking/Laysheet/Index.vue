@@ -1560,11 +1560,11 @@ export default {
                 flag = true;
                 $.notify("Please enter pattern group",'error');
             }
-            if(this.fields.sg_group.length === 0)
-            {
-                flag = true;
-                $.notify("Shrinkage group is required",'error');
-            }
+            // if(this.fields.sg_group.length === 0)
+            // {
+            //     flag = true;
+            //     $.notify("Shrinkage group is required",'error');
+            // }
             if(!this.fields.marker_efficiency)
             {
                 flag = true;
@@ -1802,11 +1802,11 @@ export default {
                 flag = true;
                 $.notify("Please enter pattern group",'error');
             }
-            if(this.fields.sg_group.length === 0)
-            {
-                flag = true;
-                $.notify("Shrinkage group is required",'error');
-            }
+            // if(this.fields.sg_group.length === 0)
+            // {
+            //     flag = true;
+            //     $.notify("Shrinkage group is required",'error');
+            // }
             if(!this.fields.marker_efficiency)
             {
                 flag = true;

@@ -205,6 +205,7 @@
                                                 <a>
                                                     <!-- <i style="font-size: 18px;margin-right: 5px;background:#ececec;" class="fa fa-times text-danger"></i>  -->
                                                 {{ ord.title }}</a>
+                                                <button class="btn btn-sm btn-outline-danger" @click="removeBucket(i)"><i class="las la-trash f-16"></i> Remove Order</button>
                                             </div>
                                             <div class="panel-body">
                                                 <div v-if="ord.category == 'new'">
@@ -1289,6 +1290,54 @@ export default {
                 this.remainingFlag = false;
                 this.updateBtn = true;
             }
+            this.setInitialBucket();
+        },
+        setInitialBucket(){
+            if (this.remainingFlag) {
+                if(this.remaining_bucket.length === 0){
+                    const todayDate = moment();
+                    const deliveryDate = todayDate.add(21, 'days').format("YYYY-MM-DD");
+
+                    let initialSetData = {
+                      ...this.objectOnlyFields(this.order_edit.order_info, [
+                        'lsa_status', 'mr_buyer_b_id', 'mr_season_se_id', 'mr_style_stl_id', 
+                        'order_type', 'prd_type_id', 'stl_no', 'product_no', 'order_year'
+                      ]),
+                      category: 'new',
+                      title: `New - ${this.objectOnlyFields(this.order_edit.order_info, ['stl_no']).stl_no}`,
+                      stl_year: this.order_edit.order_info.order_year,
+                      stl_product_name: this.order_edit.order_info.product_no,
+                      unit_id: null,
+                      prod_unit: null,
+                      pcd: null,
+                      qty: 0,
+                      error_msg: null,
+                      po_ids: [],
+                      min_delivery_date: deliveryDate,
+                      order_delivery_date: null
+                    };
+                    delete initialSetData.order_year;
+                    delete initialSetData.product_no;
+                    this.remaining_bucket.push(initialSetData);
+                }
+            }else{
+                this.remaining_bucket = [];
+            }
+        },
+        removeBucket(index) {
+              if (index > -1 && index < this.remaining_bucket.length) {
+                this.remaining_bucket.splice(index, 1); // Remove the item at the given index
+              }
+            this.onChangeNewQty();
+        },
+        objectOnlyFields(obj, fields){
+            const result = {};
+            fields.forEach(field => {
+                if (field in obj) {
+                  result[field] = obj[field];
+                }
+            });
+            return result;
         },
         onClickPoChoose(position, value, title){
             this.order_po_data = {
@@ -1371,6 +1420,7 @@ export default {
                 this.set_bucket.style.prod_unit = null;
                 this.set_bucket.style.order_type = null;
                 this.set_bucket.style.pcd = null;
+                this.set_bucket.style.order_delivery_date = null;
                 data = JSON.parse(JSON.stringify(this.set_bucket.style));
                 data.po_ids = [];
             }

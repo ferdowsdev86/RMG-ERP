@@ -76,6 +76,7 @@ tr td{
 
                     <form action="{{ route('accounting.entries.store') }}?type={{ request()->get('type') }}&unit={{ request()->get('unit') }}&company={{ request()->get('company') }}" method="post" accept-charset="utf-8" class="entry-form">
                     @csrf
+                    <input type="hidden" name="unit_id" value="{{ $unit->hr_unit_id }}">
                     @if(request()->get('type') == "payment")
                         <div class="row pr-3">
                             <div class="col-md-2">
@@ -254,16 +255,6 @@ tr td{
                         </div>
                         <div class="row mt-3">
                             <div class="col-md-12">
-                                <label><strong>{{ __('IOU Adjustment Info') }}:</strong></label>
-                                <div>
-                                    <label for="" class="custom_text"></label>
-                                    <input type="hidden" name="employee_id" id="inp_employee_id">
-                                    <input type="hidden" name="iou_id" id="inp_iou_id">
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row mt-3">
-                            <div class="col-md-12">
                                 <label for="notes"><strong>{{ __('Narration') }}:</strong></label>
                                 <div class="input-group input-group-md mb-3 d-">
                                     <textarea name="notes" id="notes" class="form-control rounded">{{ old('notes') }}</textarea>
@@ -289,39 +280,6 @@ tr td{
         <form data-url="{{ url('accounting/entries/missing-journal-entry') }}" data-method="post" id="missing_journal_entry">@csrf
 
         </form>
-    </div>
-  </div>
-</div>
-
-<div class="modal fade" id="iou_adjustment_modal" role="dialog" aria-labelledby="iou_adjustment_modal_label" aria-hidden="true">
-  <div class="modal-dialog" role="document">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="iou_adjustment_modal_label">Employee IOU Adjustment</h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-      <div class="modal-body">
-        <div class="form-group row">
-            <div class="col-lg-12">
-                <select id="employee_id" class="form-control">
-                    <option value="">Select</option>
-                    @foreach($employees as $employee)
-                    <option value="{{ $employee->id }}">{{ $employee->name.' ['.$employee->associate_id.']' }}</option>
-                    @endforeach
-                </select>
-            </div>
-        </div>
-        <div class="form-group row d-none">
-            <div class="col-lg-12">
-                <select id="iou_id" class="form-control"></select>
-            </div>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-primary iou-selection">Select</button>
-      </div>
     </div>
   </div>
 </div>
@@ -354,10 +312,22 @@ tr td{
         fcl_customer_data += "<option value='"+this.id+"'>"+this.name+"</option>";
     });
 
-    var general_suppliers = <?=$general_suppliers;?>;
+    var employees = <?=$employees;?>;
+    var employees_data = "<option value=''>Select</option>";
+    $(employees).each(function(){
+        employees_data += "<option value='"+this.id+"'>"+this.name+' ['+ this.associate_id +"]</option>";
+    });
+
+    var OfficeFactoryRentSuppliers = <?=$OfficeFactoryRentSuppliers;?>;
+    var office_factory_rent_suppliers_data = "<option value=''>Select</option>";
+    $(OfficeFactoryRentSuppliers).each(function(){
+        office_factory_rent_suppliers_data += "<option value='"+this.id+"'>"+this.name+"</option>";
+    });
+
+    var general_suppliers = <?=json_encode($general_suppliers);?>;
     var general_suppliers_data = "<option value=''>Select</option>";
     $(general_suppliers).each(function(){
-        general_suppliers_data += "<option value='"+this.id+"'>"+this.name+"</option>";
+        general_suppliers_data += "<option value='"+this.id+"' supplier_type='"+this.supplier_type+"'>"+this.name+"</option>";
     });
 
     var vehicles = <?=$vehicles;?>;
@@ -392,15 +362,6 @@ tr td{
                         <select name="vehicle_id[]" class="form-control vehicles select2">`+vehicleData+`</select>
                         <label class='p-abs t--10 l-12 bg-white'>Vehicle No <span class='text-red'>*</span></label>
                     </div>
-                    <div class='fcl-customer-data d-none p-rel all-data-hide'>
-                        <select name="fcl_customer_id[]" class="form-control select2">`+fcl_customer_data+`</select>
-                        <label class='p-abs t--10 l-12 bg-white'>FCL Customers</label>
-                    </div>
-                    <div class='general-supplier-data d-none p-rel all-data-hide'>
-                        <select name="general_supplier_id[]" class="form-control select2">`+general_suppliers_data+`</select>
-                        <label class='p-abs t--10 l-12 bg-white'>Suppliers</label>
-                    </div>
-
                     <div class='electric-meter-data d-none p-rel all-data-hide'>
                         <select name="electric_meter_id[]" class="form-control select2">`+electric_meters+`</select>
                         <label class='p-abs t--10 l-12 bg-white'>Electric Meters</label>
@@ -413,12 +374,62 @@ tr td{
                         <select name="gas_meter_id[]" class="form-control select2">`+gas_meters+`</select>
                         <label class='p-abs t--10 l-12 bg-white'>Gas Meters</label>
                     </div>
+                    <div class='fcl-customer-data d-none p-rel all-data-hide'>
+                        <select name="fcl_customer_id[]" class="form-control select2">`+fcl_customer_data+`</select>
+                        <label class='p-abs t--10 l-12 bg-white'>FCL Customers</label>
+                    </div>
+                    <div class='office-factory-rent-supplier-data d-none p-rel all-data-hide'>
+                        <select name="office_factory_rent_supplier_id[]" class="form-control select2">`+office_factory_rent_suppliers_data+`</select>
+                        <label class='p-abs t--10 l-12 bg-white'>Office & Factory Rent</label>
+                    </div>
+                    <div class='general-supplier-data d-none p-rel all-data-hide'>
+                        <select name="general_supplier_id[]" class="form-control select2 supplier_type_detection">`+general_suppliers_data+`</select>
+                        <input type="hidden" value="" name="supplier_type[]" class="get_supplier_type">
+                        <input type="hidden" value="" name="general_supplier_name[]" class="general_supplier_name">
+                        <label class='p-abs t--10 l-12 bg-white'>Suppliers</label>
+                    </div>
+                    <div class='employee-data d-none p-rel all-data-hide'>
+                        <select name="employee_id[]" class="form-control select2">`+employees_data+`</select>
+                        <label class='p-abs t--10 l-12 bg-white'>Employee</label>
+                    </div>
+
+                    <div class='general-supplier-data ocl-ref d-none all-data-hide'>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <td width="100" class='py-0'>Invoice No</td>
+                                    <td width="100" class='py-0'>Amount</td>
+                                    <td class='py-0'></td>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class='ocl-ref-tr'>
+                                    <td width="100" class='py-0'><input name='ocl_ref_inv_no[]' placeholder='Invoice No'></td>
+                                    <td width="100" class='py-0'><input name='ocl_ref_inv_val[]' class="text-right" placeholder='Amount'></td>
+                                    <td class='py-0'>
+                                        <a href='javascript:' class='text-danger remove-ocl-inv-ref'>
+                                            <i class='fa fa-times-circle fa-2x'></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td width="100" class='py-0' colspan='3'>
+                                        <a href='javascript:' class='add-more-ocl-ref-inv'>
+                                            <i class='fa fa-plus-circle'></i> Add More
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
                 </td>
                 <td>
-                    <input type="number" min="0" step="any" name="debit[]" class="form-control debit text-right" onchange="debitChanged($(this))" onkeyup="debitChanged($(this))">
+                    <input type="number" min="0" step="0.01" name="debit[]" class="form-control debit text-right" onchange="debitChanged($(this))" onkeyup="debitChanged($(this))">
                 </td>
                 <td>
-                    <input type="number" min="0" step="any" name="credit[]" class="form-control credit text-right" onchange="creditChanged($(this))" onkeyup="creditChanged($(this))">
+                    <input type="number" min="0" step="0.01" name="credit[]" class="form-control credit text-right" onchange="creditChanged($(this))" onkeyup="creditChanged($(this))">
                 </td>
                 <td class="text-center">
                     <a onclick="remove($(this))" class="action-buttons"><i class="text-danger la la-trash" style="transform: scale(2, 2)"></i></a>
@@ -460,78 +471,37 @@ tr td{
 
         calculation();
     }
-    
-    // $(document).on("change", "#employee_id", function(){
-    //     var id = $(":selected", this).val();
-    //     $.ajax({
-    //         url: "{{ url('accounting/employee-iou-list') }}/"+id,
-    //         method: "get",
-    //         beforeSend: function(){
 
-    //         },
-    //         success: function(rsp){
-    //             console.log(rsp);
-    //             var cont = "<option value=''>Select IOU</option>";
-    //             $(rsp).each(function(){
-    //                 var paid_amount = parseFloat(this.paid_amount);
-    //                 var rcv_amount = parseFloat(this.total_rcvd_amount);
-    //                 var rem_amount = paid_amount - rcv_amount;
-    //                 cont += "<option value='"+ this.id +"' data-code='"+this.iou_code+"' data-amount='"+ parseFloat(rem_amount).toFixed(0) +"'>"+ this.iou_code +" [Tk "+parseFloat(rem_amount).toFixed(0)+"]</option>";
-    //             });
-
-    //             $("#iou_id").html(cont);
-    //         },
-    //         error: function(err){
-    //             console.log(err);
-    //         }
-    //     });
-    // });
-
-    $(document).on("click", ".iou-selection", function(){
-        //var iou_id = $("#iou_id :selected").val();
-        //var iou_code = $("#iou_id :selected").data('code');
-        var employee_id = $("#employee_id :selected").val();
-        var employee_info = $("#employee_id :selected").text();
-        var cont = employee_info;//+'<br>'+iou_code;
-        $(".custom_text").html(cont);
-
-        $("#inp_employee_id").val(employee_id);
-        //$("#inp_iou_id").val(iou_id);
-
-        //console.log(employee_info+', '+employee_id+', '+iou_code+', '+iou_id);
-        $("#iou_adjustment_modal").modal('hide');
+    $(document).on('click', '.add-more-ocl-ref-inv', function(){
+        var idn = $(this).parents('.ocl-ref').find('tbody');
+        var cont = '<tr class="ocl-ref-tr">\
+            <td width="100" class="py-0"><input name="ocl_ref_inv_no[]" placeholder="Invoice No"></td>\
+            <td width="100" class="py-0"><input name="ocl_ref_inv_val[]" class="text-right" placeholder="Amount"></td>\
+            <td class="py-0">\
+                <a href="javascript:" class="text-danger remove-ocl-inv-ref">\
+                    <i class="fa fa-times-circle fa-2x"></i>\
+                </a>\
+            </td>\
+        </tr>';
+        idn.append(cont);
     });
-    
-    // $(document).on("change", "#iou_id", function(){
-    //     var id = $(":selected", this).val();
-    //     var amount = $(":selected", this).data('amount');
-    //     //console.log('ID: '+id+', Amount: '+amount);
-    // });
 
-    function iou_adjustment_check(){
-        var adj_check = 0;
-        $('.chart_of_account_id').each(function(){
-            if($(":selected", this).val() == 229){
-                adj_check++;
-            }
-        });
-
-        if(adj_check == 0){
-            $(".custom_text").html("N/A");
-            $("#inp_employee_id").val('');
-            $("#inp_iou_id").val('');
-        }
-    }
+    $(document).on('click', '.remove-ocl-inv-ref', function(){
+        console.log(2);
+        $(this).parents('.ocl-ref-tr').remove();
+    });
 
     $(document).on("change", ".chart_of_account_id", function(){
         //var vids = [362, 363, 364, 449, 494];
-        var gas_meters = [467];
-        var electric_meters = [460];
-        var wasa_meters = [465];
-        var trade_receivable_local = [931];
+        var gas_meters      = [394, 467];
+        var electric_meters = [396, 460];
+        var wasa_meters     = [395, 465];
+        var trade_receivable_local = [931];        
         var trade_payable_local = [181, 182, 584, 585, 586];//trade payable local, trade payable project, account payable
+        var ofc_fct_rent_coa = [584, 224];
         var vids = [328,329,330,354,362,363,364,382,383,390,418,439,444,459,486,498];
         var req_f = [354,444];
+        var employee_coa = [229];
         var val = parseFloat($("option:selected", this).val());
         var idn = $(this).parents('tr').find('.vehicles');
         var idn2 = $(this).parents('tr').find('.vehicle-data');
@@ -541,6 +511,11 @@ tr td{
         var wasa_cls = $(this).parents('tr').find('.wasa-meter-data');
         var electric_cls = $(this).parents('tr').find('.electric-meter-data');
         var global_idn = $(this).parents('tr').find('.all-data-hide'); 
+        var employee_idn = $(this).parents('tr').find('.employee-data');
+        var ofc_fct_rent_spl = $(this).parents('tr').find('.office-factory-rent-supplier-data');
+
+        global_idn.find('select').val("").change();
+
         if(vids.includes(val)){
             if(req_f.includes(val)){
                 idn.prop('required', false);
@@ -556,6 +531,11 @@ tr td{
             global_idn.addClass('d-none');
             idn3.removeClass('d-none');
         } 
+
+        else if(ofc_fct_rent_coa.includes(val)){
+            global_idn.addClass('d-none');
+            ofc_fct_rent_spl.removeClass('d-none');
+        }
         
         else if(trade_payable_local.includes(val)){
             global_idn.addClass('d-none');
@@ -576,19 +556,33 @@ tr td{
             global_idn.addClass('d-none');
             wasa_cls.removeClass('d-none');
         } 
+
+        else if(employee_coa.includes(val)){
+            global_idn.addClass('d-none');
+            employee_idn.removeClass('d-none');
+        }
         
         else {
             idn.prop('required', false);
             global_idn.addClass('d-none');
         }
 
-        if(val == 229){
-            $("#iou_adjustment_modal").modal('show');
-        } else {
-            $("#iou_adjustment_modal").modal('hide');
-        }
+        // if(val == 229){
+        //     $("#iou_adjustment_modal").modal('show');
+        // } else {
+        //     $("#iou_adjustment_modal").modal('hide');
+        // }
 
-        iou_adjustment_check();
+        //iou_adjustment_check();
+    });
+
+    $(document).on("change", ".supplier_type_detection", function(){
+        var val = $(":selected", this).val();
+        var supplier_type = $(":selected", this).attr('supplier_type');
+        var supplier_name = $(":selected", this).text();
+        $(this).parent('.all-data-hide').find('.get_supplier_type').val(val ? supplier_type : '');
+        $(this).parent('.all-data-hide').find('.general_supplier_name').val(val ? supplier_name : '');
+        console.log(val+', '+supplier_name);
     });
 
     $(document).on("change", ".cost_centre_id", function(){
@@ -642,7 +636,8 @@ tr td{
         $('.total-debit').html(total_debit.toFixed(2));
         $('.total-credit').html(total_credit.toFixed(2));
 
-        if(total_debit == total_credit){
+        console.log(total_debit+', '+total_credit);
+        if(parseFloat(total_debit) == parseFloat(total_credit)){
             $('.total-debit').removeClass('bg-danger').addClass('bg-success');
             $('.total-credit').removeClass('bg-danger').addClass('bg-success');
             $('.debit-difference').html('-');
@@ -650,7 +645,7 @@ tr td{
         }else{
             $('.total-debit').removeClass('bg-success').addClass('bg-danger');
             $('.total-credit').removeClass('bg-success').addClass('bg-danger');
-            if(total_debit > total_credit){
+            if(parseFloat(total_debit) > parseFloat(total_credit)){
                 $('.debit-difference').html('');
                 $('.credit-difference').html((total_debit-total_credit).toFixed(2));
             }else{

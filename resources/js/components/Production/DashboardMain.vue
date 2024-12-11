@@ -1152,7 +1152,8 @@ import ProductionMonthWiseWeeklyDataModal from './ProductionMonthWiseWeeklyDataM
 function makeTablesResponsive() {
         const tables = document.querySelectorAll('table'); // Select all tables
         tables.forEach(table => {
-            if (table.offsetWidth > (window.innerWidth - 30)) {
+            if (table.offsetWidth > (window.innerWidth - 30) || table.offsetWidth > (table.parentElement.offsetWidth - 20)) {
+                
                 table.classList.add('table-responsive');
             }
             // else {
@@ -2944,9 +2945,11 @@ div#floor-wise-modal .sticky-head {
     position: sticky;
     top:auto;
 }
-/* .modal-content{
-    height: 80vh;
-} */
+/* Hide the modals when in mobile */
+.modal
+{
+    display: none !important;
+}
 }
 /* 
 

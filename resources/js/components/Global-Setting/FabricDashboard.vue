@@ -834,12 +834,20 @@ export default {
                     text: 'Cutting Status',
                     left: 'center',
                     top: '5%',
-                    padding: 10,
+                    padding: [
+                        5,  // up
+                        10, // right
+                        -15,  // down
+                        10, // left
+                    ],
                     textStyle: {
                         color: '#333',
                         fontSize: 16,
                         fontWeight: 'bold',
                     },
+                },
+                grid: {
+                    top: '20%',
                 },
                 tooltip: {
                     trigger: 'axis',
@@ -859,6 +867,7 @@ export default {
                 },
                 yAxis: {
                     type: 'value',
+
                     axisLabel: {
                         formatter: value => `${value}`,
                     },
@@ -911,7 +920,7 @@ export default {
                         
                         option: {
                             grid: {
-                                top: '25%',
+                                top: '30%',
                                 bottom: "20%",
                                 left: "30%",
                                 right: "5%",
@@ -956,12 +965,20 @@ export default {
                     text: 'Fabric Status',
                     left: 'center',
                     top: '5%',
-                    padding: 10,
+                    padding: [
+                        5,  // up
+                        10, // right
+                        -15,  // down
+                        10, // left
+                    ],
                     textStyle: {
                         color: '#333',
                         fontSize: 16,
                         fontWeight: 'bold',
                     },
+                },
+                grid: {
+                    top: '20%',
                 },
                 tooltip: {
                     trigger: 'axis',
@@ -1034,7 +1051,7 @@ export default {
                         
                         option: {
                             grid: {
-                                top: '25%',
+                                top: '30%',
                                 bottom: "20%",
                                 left: "30%",
                                 right: "5%",

@@ -19,7 +19,7 @@ use App\Models\PmsModels\SupplierLedgers;
 use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\Models\PmsModels\Accounts\Currency;
 use Rap2hpoutre\FastExcel\FastExcel;
-
+use App\Models\Merch\SubContractSupplier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 use DB, View, DataTables;
@@ -254,6 +254,16 @@ class SupplierController extends Controller
     }
 
     public function excelDownload(){
+        // $sups = ['New Genaration Fashion Ltd.','New Line Clothings Ltd.','Patriot ECO Apparel Ltd.','Powertex Fashions Ltd.','RAM Apparel Ltd.','Rabab Fashion Ind. Ltd.','Red INC.','Royal Exports Apparels','S21 Apparels Ltd.','SP Garments Ltd.','SPOTFAME APPARELS LTD.','ST Fashion & Accessories','Seaview Dresses Ltd.','Shanta Garments Ltd.','Sharaf Apparels Ltd.','Style Generation Ltd.','Suhcheon Company BD Ltd.','Suprov Composite Knit Ltd.','TEX AMIGO','Taher Apparels Ltd.','Tammam Design Limited','Tessera Outfitters Ltd.','Texpro Eco Apparel Ltd.','Tora Apparels','Trouser Land Limited','Trouser Line Ltd.','Well Lord Knit Wear Limited.','Well touch Apparels Ltd.','Wex Fashion Ltd.','Z 3 Dresses Ltd.','Zoraya Apparels Ltd.'];
+        // for($i = 0; $i < count($sups); $i++){
+        //     SubContractSupplier::create([
+        //         'sup_name' => $sups[$i],
+        //         'payable_account_id' => 181
+        //     ]);
+        // }
+
+        // return 2;
+
         $qry = DB::table('pms.entries as e')
         ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
         ->join('pms.chart_of_accounts as coa', 'coa.id', 'ei.chart_of_account_id')
@@ -282,21 +292,25 @@ class SupplierController extends Controller
             'coa.code as coa_code'
         )
         ->where('br.bill_receive_type', 58)
-        ->where('e.date', '>=', '2024-11-01')
+        //->where('br.bill_of_date', '>=', '2024-11-01')
         ->where('e.source_point', 'SERVICE & SUPPORT BILL')
-        ->orderBy('e.date', 'desc')
+        ->orderBy('br.bill_of_date', 'desc')
         ->get();
 
         $d = [];
         foreach ($qry as $att) {
             $d[] = array(
+                'Bill Date' => $att->bill_of_date,
+                'Invoice No' => $att->invoice_no,
                 'Journal Code' => $att->code,
-                'Date' => $att->journal_date,
+                'Journal Date' => $att->journal_date,
                 'Ledger Head' => '['.$att->coa_code.'] '.$att->coa."\n".$att->narration,
                 'Debit' => $att->debit_credit == 'D' ? $att->journal_amount : 0,
                 'Credit' => $att->debit_credit == 'C' ? $att->journal_amount : 0
             );
         }
+
+        return $d;
         
         return (new FastExcel(collect($d)))->download('service_and_support.xlsx');
 

@@ -1705,6 +1705,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                             this.getListData();
                             this.dialog = false;
                             this.inputFields = {};
+                            this.settlementIds = [];
                             this.cheque_number = "";
                         }
 

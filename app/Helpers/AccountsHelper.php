@@ -416,10 +416,12 @@ function chartOfAccountsOptions($groups, $chosen = 0, $step = 0, $all = [], $uni
     return $data;
 }
 
-function getAllGroupAndLedgers($terms = null){
+function getAllGroupAndLedgers($terms = null,$group_ids = []){
     $qry = ChartOfAccount::with([
         'exchangeRate.currency','hr_unit'
-    ]);
+    ])->when(count($group_ids) > 0,function($q) use ($group_ids){
+        $q->whereIn('account_group_id',$group_ids);
+    });
 
     if($terms){
         $qry = $qry->select('id', 'code', 'name', 'account_group_id')
@@ -429,7 +431,9 @@ function getAllGroupAndLedgers($terms = null){
 
     $qry = $qry->get();
     return [
-        'groups' => AccountGroup::with(['parent', 'accountClass', 'chartOfAccounts'])->get(),
+        'groups' => AccountGroup::with(['parent', 'accountClass', 'chartOfAccounts'])->when(count($group_ids) > 0,function($q) use ($group_ids){
+            $q->whereIn('id',$group_ids);
+        })->get(),
         'accounts' => $qry, //ChartOfAccount::with(['exchangeRate.currency','hr_unit'])->get()
     ];
 }
@@ -629,7 +633,7 @@ function chartOfAccountsWithGroup($groups, $step = 0, $all = [], $data)
             $accounts = $all['accounts']->where('account_group_id', $group->id);
             if ($accounts->count() > 0) {
                 foreach ($accounts as $key => $account) {
-                    $data[] = ['id' => $account->id, 'selectable' => true, 'value' => spaces2($step + 2) . '[' . $account->code . '] ' . $account->name.($account->unit_id ? ' ('.$account->hr_unit->hr_unit_short_name.')' : '')];
+                    $data[] = ['id' => $account->id, 'selectable' => true, 'value' => spaces2($step + 2) . '[' . $account->code . '] ' . $account->name.($account->unit_id ? ' ('.$account->hr_unit->hr_unit_short_name.')' : ''),'account_group_id' => $account->account_group_id];
                     // $data[] = ['id' => $account->id, 'selectable' => true, 'value' =>  '[' . $account->code . '] ' . $account->name, 'selected' => $chosen == $account->id ? true : false];
                 }
             }

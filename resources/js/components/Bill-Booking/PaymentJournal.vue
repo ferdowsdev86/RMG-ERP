@@ -8,7 +8,7 @@
                         data-placement="top" title="" data-original-title="Back">
                         <i class="las la-chevron-right"></i>
                     </a>
-                    <h5 class="modal-title right-modal-title text-center capitalize float-left" id="modal-title-right">Voucher # {{item.code}} {{ vat_tax ? ' & '+vat_tax.code : '' }}</h5>
+                    <h5 class="modal-title right-modal-title text-center capitalize float-left" id="modal-title-right">Voucher # {{item.code}} {{ Object.keys(vat_tax).length ? ' & '+vat_tax.code : '' }}</h5>
                     <button class="btn btn-outline-warning btn-sm mr-2 float-right"
                         @click="printVoucher"><i class="las la-print"></i> Print
                     </button>
@@ -44,7 +44,7 @@
                                             <tbody>
                                                 <tr>
                                                     <td style="text-align: center;padding-bottom:15px;">
-                                                        <span style="border: 2px solid black;border-radius:5px;padding:5px 10px;font-weight:bold;">{{ entry.notes }} Voucher</span>
+                                                        <span style="border: 2px solid black;border-radius:5px;padding:5px 10px;font-weight:bold;">{{ types[entry.entry_type_id] }} Voucher</span>
                                                     </td>
                                                 </tr>
                                                 <tr><td style="border-bottom: 1px dashed black;"></td></tr>
@@ -175,6 +175,7 @@ export default {
             loader:false,
             entries:[],
             jsonDataModal:false,
+            types:{ 3: 'Receipt', 4: 'Payment', 5: 'Journal' }
         };
     },
     props: ["item","vat_tax"],

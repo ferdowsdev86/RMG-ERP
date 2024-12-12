@@ -20,7 +20,7 @@
                             </div>
                         </div>
                         <div class="card-body">
-                            <table class="table table-borderless table-sm" style="width: 100%;">
+                            <table class="table fabric-dashboard-table-responsive table-borderless table-sm" style="width: 100%;">
                                 <tbody>
                                     <template v-if="storeStockLoader">
                                         <tr><td colspan="3" class="text-center text-primary"><i class="fa fa-spinner fa-spin fa-2x"></i></td></tr>
@@ -79,7 +79,7 @@
                             </div>
                         </div>
                         <div class="card-body">
-                            <table class="table table-borderless table-sm" style="width: 100%;">
+                            <table class="table fabric-dashboard-table-responsive table-borderless table-sm" style="width: 100%;">
                                 <tbody>
                                     <template v-if="storeSummaryLoader">
                                         <tr><td colspan="3" class="text-center text-primary"><i class="fa fa-spinner fa-spin fa-2x"></i></td></tr>
@@ -133,7 +133,7 @@
 
                         </div>
                         <div class="card-body">
-                            <table class="table table-bordered table-sm" style="width: 100%;">
+                            <table class="table fabric-dashboard-table-responsive table-bordered table-sm" style="width: 100%;">
                                 <thead>
                                     <tr class="text-center">
                                         <th>Order</th>
@@ -172,7 +172,7 @@
                             </div>
                         </div>
                         <div class="card-body">
-                            <table class="table table-bordered table-sm" style="width: 100%;">
+                            <table class="table fabric-dashboard-table-responsive table-bordered table-sm" style="width: 100%;">
                                 <thead>
                                     <tr class="text-center">
                                         <th>Order</th>
@@ -374,7 +374,7 @@
                         <div id="report-section-fixed" style="height: 85vh;overflow: scroll;width: 100% Im !important;">
                             <template v-if="modal_title === 'store_summary_details'">
                                 <template v-if="type === 'receive_data'">
-                                    <table class="table table-striped table-sm table-bordered w-100 custom-modal-table mb-0 w-100 erp-received" border="1">
+                                    <table class="table fabric-dashboard-table-responsive table-striped table-sm table-bordered w-100 custom-modal-table mb-0 w-100 erp-received" border="1">
                                         <thead class="bg-primary">
                                             <tr class="text-center">
                                                 <th>SL</th>
@@ -446,7 +446,7 @@
                                     </table>
                                 </template>
                                 <template v-else>
-                                    <table class="table table-striped table-sm table-bordered w-100 custom-modal-table mb-0 w-100" border="1">
+                                    <table class="table fabric-dashboard-table-responsive table-striped table-sm table-bordered w-100 custom-modal-table mb-0 w-100" border="1">
                                         <thead>
                                             <tr class="sticky-head">
                                                 <th class="text-center bg-primary text-white">SL</th>
@@ -492,7 +492,7 @@
                                 </template>
                             </template>
                             <template v-else-if="modal_title === 'cut_start_details'">
-                                <table class="table table-striped table-sm table-bordered w-100 custom-modal-table mb-0 w-100" border="1">
+                                <table class="table fabric-dashboard-table-responsive table-striped table-sm table-bordered w-100 custom-modal-table mb-0 w-100" border="1">
                                     <thead>
                                         <tr class="sticky-head">
                                             <th class="text-center bg-primary text-white">SL</th>
@@ -546,7 +546,7 @@
                                 </table>
                             </template>
                             <template v-else-if="modal_title === 'cut_complete_details'">
-                                <table class="table table-striped table-sm table-bordered w-100 custom-modal-table mb-0 w-100" border="1">
+                                <table class="table fabric-dashboard-table-responsive table-striped table-sm table-bordered w-100 custom-modal-table mb-0 w-100" border="1">
                                     <thead>
                                         <tr class="sticky-head">
                                             <th class="text-center bg-primary text-white">SL</th>
@@ -615,6 +615,22 @@ import { BarChart, PieChart, LineChart } from 'echarts/charts';
 import { TooltipComponent, GridComponent, TitleComponent, LegendComponent, DataZoomComponent, ToolboxComponent, VisualMapComponent } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
 echarts.use([BarChart, PieChart, LineChart, TooltipComponent, GridComponent, CanvasRenderer, TitleComponent, LegendComponent, DataZoomComponent, ToolboxComponent, VisualMapComponent ]);
+
+function makeFabricDashboardTablesResponsive() {
+        const tables = document.querySelectorAll('.fabric-dashboard-table-responsive'); // Select all tables
+        console.log(tables);
+        tables.forEach(table => {
+            if (table.offsetWidth > (window.innerWidth - 30) || table.offsetWidth > (table.parentElement.offsetWidth - 20)) {
+                
+                table.classList.add('table-responsive');
+            }
+            // else {
+            //     table.classList.remove('table-responsive');
+            // }
+        });
+    }
+
+    window.onload = makeFabricDashboardTablesResponsive;
 
 export default {
     name:"FabricDashboard",

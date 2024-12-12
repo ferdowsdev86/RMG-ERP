@@ -18,6 +18,7 @@ use App\Models\PmsModels\Category;
 use App\Models\PmsModels\SupplierLedgers;
 use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\Models\PmsModels\Accounts\Currency;
+use Rap2hpoutre\FastExcel\FastExcel;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -250,6 +251,74 @@ class SupplierController extends Controller
         }catch (\Throwable $th){
             return $this->backWithError($th->getMessage());
         }
+    }
+
+    public function excelDownload(){
+        $qry = DB::table('pms.entries as e')
+        ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
+        ->join('pms.chart_of_accounts as coa', 'coa.id', 'ei.chart_of_account_id')
+        ->join('mbm_bt.bill_receive as br', 'e.subject_id', 'br.id')
+        ->select(
+            'br.id as bill_id',
+            'br.invoice_no', 
+            'br.amount as bill_amount', 
+            'br.bill_of_date',
+
+            'e.code', 
+            'e.date as journal_date', 
+            'e.notes',
+            'e.source_point',
+            'e.subject_id',
+            'e.subject_type',
+            'e.json_details',
+
+            'ei.debit_credit', 
+            'ei.amount as journal_amount',
+            'ei.narration',
+            'ei.chart_of_account_id',
+            'ei.id as entry_item_id',
+
+            'coa.name as coa',
+            'coa.code as coa_code'
+        )
+        ->where('br.bill_receive_type', 58)
+        ->where('e.date', '>=', '2024-11-01')
+        ->where('e.source_point', 'SERVICE & SUPPORT BILL')
+        ->orderBy('e.date', 'desc')
+        ->get();
+
+        $d = [];
+        foreach ($qry as $att) {
+            $d[] = array(
+                'Journal Code' => $att->code,
+                'Date' => $att->journal_date,
+                'Ledger Head' => '['.$att->coa_code.'] '.$att->coa."\n".$att->narration,
+                'Debit' => $att->debit_credit == 'D' ? $att->journal_amount : 0,
+                'Credit' => $att->debit_credit == 'C' ? $att->journal_amount : 0
+            );
+        }
+        
+        return (new FastExcel(collect($d)))->download('service_and_support.xlsx');
+
+        //supplier download
+        $qry = Suppliers::with([
+            'payableAccount',
+            'advanceAccount'
+        ])->get(['code', 'name', 'payable_account_id', 'advance_account_id']);
+
+        $d = [];
+        foreach ($qry as $att) {
+            $d[] = array(
+                'code' => $att->code,
+                'name' => $att->name,
+                'payable_account' => $att->payableAccount->name,
+                'payable_account_code' => $att->payableAccount->code,
+                'advance_account' => $att->advanceAccount->name,
+                'advance_account_code' => $att->advanceAccount->code
+            );
+        }
+        
+        return (new FastExcel(collect($d)))->download('suppliers.xlsx');
     }
 
     public function showDeclineSuppliers()

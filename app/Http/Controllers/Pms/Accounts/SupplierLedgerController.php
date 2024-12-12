@@ -227,7 +227,7 @@ class SupplierLedgerController extends Controller
             ->get();
 
             $ledger_balance = SupplierLedgers::where('supplier_id', $supplier_id)->where('supplier_type', $supplier_type)->whereDate('date', '<', $from_date);
-            $suplier_ob = $ledger_balance->sum('credit') - $ledger_balance->sum('debit');
+            $supplier_ob = $ledger_balance->sum('debit') - $ledger_balance->sum('credit');
             //return 'total Credit: '. (int) $ledger_balance->sum('credit').' - total Debit: '. (int) $ledger_balance->sum('debit') . ' = '. (int) $suplier_ob;
 
             // if (request()->ajax()) {
@@ -287,7 +287,7 @@ class SupplierLedgerController extends Controller
                 'selected_supplier' => $selected_supplier,
                 'headerColumns' => $this->headerColumns(),
                 'ledgers' => $ledgers,
-                'supplier_ob' => $suplier_ob
+                'supplier_ob' => $supplier_ob
             ];
 
             return view('pms.backend.pages.accounts.supplier-ledger-list', $data);

@@ -616,16 +616,6 @@ import { TooltipComponent, GridComponent, TitleComponent, LegendComponent, DataZ
 import { CanvasRenderer } from 'echarts/renderers';
 echarts.use([BarChart, PieChart, LineChart, TooltipComponent, GridComponent, CanvasRenderer, TitleComponent, LegendComponent, DataZoomComponent, ToolboxComponent, VisualMapComponent ]);
 
-function makeTablesResponsive() {
-        const tables = document.querySelectorAll('table'); // Select all tables
-        tables.forEach(table => {
-            if (table.offsetWidth > (window.innerWidth - 30) || table.offsetWidth > (table.parentElement.offsetWidth - 20)) {
-                table.classList.add('table-responsive');
-            }
-        });
-    }
-
-    window.onload = makeTablesResponsive;
 export default {
     name:"FabricDashboard",
     data() {

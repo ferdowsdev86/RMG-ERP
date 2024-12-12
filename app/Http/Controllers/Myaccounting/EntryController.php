@@ -43,6 +43,7 @@ use App\Models\Commercial\InsuranceCompany;
 use App\Models\Transport\TrSupplier;
 use App\Models\BillTracking\BillReceive;
 use App\Models\PmsModels\OfficeFactoryRentSupplier;
+use App\Models\Merch\SubContractSupplier;
 
 class EntryController extends Controller
 {
@@ -377,6 +378,7 @@ class EntryController extends Controller
             $transport_supplier = TrSupplier::where('status', 1)->select('id', 'name', 'code')->selectRaw("'3' AS supplier_type")->get()->toArray();
             $general_suppliers = array_merge($pms_suppliers, $shipping_supplier, $insurance_company, $transport_supplier);
             $OfficeFactoryRentSupplier = OfficeFactoryRentSupplier::select('id', 'name', DB::raw("null as code"))->selectRaw("'13' AS supplier_type")->get();
+            $subContractSuppliers = SubContractSupplier::select('id', 'sup_name as name', DB::raw("null as code"))->selectRaw("'10' AS supplier_type")->orderBy('sup_name', 'asc')->get();
             $fcl_customers = FCLCustomer::all();
             $utilities = Utilities::all();
 
@@ -434,7 +436,8 @@ class EntryController extends Controller
                     return $query->whereIn('id', isset($purchaseOrders[0]) ? $purchaseOrders->pluck('id')->toArray() : []);
                 })->get(),
                 'advanceCategories' => AdvanceCategory::all(),
-                'OfficeFactoryRentSuppliers' => $OfficeFactoryRentSupplier
+                'OfficeFactoryRentSuppliers' => $OfficeFactoryRentSupplier,
+                'subContractSuppliers' => $subContractSuppliers
             ];
             
             return view('accounting.backend.pages.entries.create', $data);
@@ -713,6 +716,34 @@ class EntryController extends Controller
                             $qry->payment_details = '';
                             $qry->bank_account_id = 0;
                             $qry->supplier_type = 13;
+                            $qry->entry_id = $entry['entry']->id;
+                            $qry->opening_balance = $opening_balance['balance'];
+                            $qry->debit = $v_debit;
+                            $qry->credit = $v_credit;
+                            $qry->closing_balance = $closing_balance;
+                            $qry->notes = $request->notes;
+                            $qry->save();    
+                        }
+                    }
+                }
+
+                if(count($request->sub_contract_supplier_id) > 0){
+                    for($scs = 0; $scs < count($request->sub_contract_supplier_id); $scs++) {
+                        if($request->sub_contract_supplier_id[$scs]){
+                            $opening_balance = supplierOpeningBalance((int) $request->sub_contract_supplier_id[$scs], 10);
+                            $v_debit = $request->debit[$scs] ?? 0;
+                            $v_credit = $request->credit[$scs] ?? 0;
+                            $closing_balance = ((($v_debit*-1)+$v_credit))+$opening_balance['balance'];
+
+                            $qry = new SupplierLedgers;
+                            $qry->supplier_id = (int) $request->sub_contract_supplier_id[$scs];
+                            $qry->supplier_payment_id = 0;
+                            $qry->date = date('Y-m-d', strtotime($request->datetime));
+                            $qry->exchange_rate_id = 3;
+                            $qry->payment_type = 'cash';
+                            $qry->payment_details = '';
+                            $qry->bank_account_id = 0;
+                            $qry->supplier_type = 10;
                             $qry->entry_id = $entry['entry']->id;
                             $qry->opening_balance = $opening_balance['balance'];
                             $qry->debit = $v_debit;
@@ -1120,7 +1151,7 @@ class EntryController extends Controller
             $entry->notes = $request->notes;
             $entry->updated_by = auth()->user()->id;
             $entry->save();
-            reviewStatus($entry, true);
+            //reviewStatus($entry, true);
 
             if(isset($request->chart_of_account_id[0])){
                 EntryItem::where('entry_id', $id)->delete();

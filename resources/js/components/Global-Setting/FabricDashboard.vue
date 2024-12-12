@@ -27,9 +27,33 @@
                                     </template>
                                     <template v-else>
                                         <tr class="text-center">
-                                            <td  style="cursor: pointer;"><a :href="`/store_inventory/gate-in-to-inventory?unit=${fields.unit_id}&category=1`" target="_blank" style="text-decoration: none;"><b class="text-success"><i class="fa fa-cube fa-2x" aria-hidden="true"></i> {{ numberFormat(stock_summary_data.inventory_qty) }}</b></a></td>
-                                            <td  style="cursor: pointer;"><a :href="`/store_inventory/gate-in-to-inventory?unit=${fields.unit_id}&category=1`" target="_blank" style="text-decoration: none;"></a><b style="color: #ce8603;"><i class="fa fa-th-large fa-2x" aria-hidden="true"></i> {{ numberFormat(stock_summary_data.stock_qty) }}</b></a></td>
-                                            <td  style="cursor: pointer;"><a :href="`/store_inventory/gate-in-to-inventory?unit=${fields.unit_id}&category=1`" target="_blank" style="text-decoration: none;"></a><b class="text-primary"><i class="fa fa-archive fa-2x" aria-hidden="true"></i> {{ numberFormat(stock_summary_data.leftover) }}</b></a></td>
+                                            <td  style="cursor: pointer;">
+                                                <a :href="`/store_inventory/gate-in-to-inventory?unit=${fields.unit_id}&category=1`" target="_blank" style="text-decoration: none;">
+                                                    <b class="text-success">
+                                                        <i class="fa fa-cube fa-2x" aria-hidden="true"></i>
+                                                        <br/>
+                                                        {{ numberFormat(stock_summary_data.inventory_qty) }}
+                                                    </b>
+                                                </a>
+                                            </td>
+                                            <td  style="cursor: pointer;">
+                                                <a :href="`/store_inventory/gate-in-to-inventory?unit=${fields.unit_id}&category=1`" target="_blank" style="text-decoration: none;">
+                                                    <b style="color: #ce8603;">
+                                                        <i class="fa fa-th-large fa-2x" aria-hidden="true"></i>
+                                                        <br/>
+                                                        {{ numberFormat(stock_summary_data.stock_qty) }}
+                                                    </b>
+                                                </a>
+                                            </td>
+                                            <td  style="cursor: pointer;">
+                                                <a :href="`/store_inventory/gate-in-to-inventory?unit=${fields.unit_id}&category=1`" target="_blank" style="text-decoration: none;">
+                                                    <b class="text-primary">
+                                                        <i class="fa fa-archive fa-2x" aria-hidden="true"></i>
+                                                        <br/>
+                                                        {{ numberFormat(stock_summary_data.leftover) }}
+                                                    </b>
+                                                </a>
+                                            </td>
                                         </tr>
                                         <tr class="text-center">
                                             <td><b class="text-success">Total Inventory (Yds)</b></td>
@@ -45,11 +69,11 @@
 
                     <div class="card border flex-grow-1 m-2" style="min-width: 300px;">
                         <div class="card-header bg-primary">
-                            <div class="row">
-                                <div class="col-md-6 py-2">
+                            <div class="d-flex justify-content-between align-items-center p-0 m-0">
+                                <div class="col-md-6 m-0 p-0">
                                     <h6 class="m-0 font-weight-bold text-white">Fabric Issue & Receive Summary</h6>
                                 </div>
-                                <div class="col-md-6 py-2">
+                                <div class="col-md-6 m-0 p-0">
                                     <input type="month" class="form-control bg-white float-right" style="width: 150px;height: 25px;" id="cut_start_month" @change="storeSummaryData" v-model="fields.summary_month">
                                 </div>
                             </div>
@@ -62,15 +86,32 @@
                                     </template>
                                     <template v-else>
                                         <tr class="text-center">
-                                            <td  style="cursor: pointer;" @click="detailsModalData('store_summary_details','receive_data')"><b class="text-success"><i class="fa fa-cubes fa-2x" aria-hidden="true"></i> {{ numberFormat(summary_data.total_receive_qty) }}</b></td>
-                                            <td  style="cursor: pointer;" @click="detailsModalData('store_summary_details','issue_data')"><b style="color: #ce8603;"><i class="fa fa-file-text-o fa-2x" aria-hidden="true"></i> {{ numberFormat(summary_data.total_issue_qty) }}</b></td>
+                                            <td style="cursor: pointer;" @click="detailsModalData('store_summary_details','receive_data')">
+                                                <b class="text-success">
+                                                    <i class="fa fa-cubes fa-2x" aria-hidden="true"></i> 
+                                                    <br/>
+                                                    {{ numberFormat(summary_data.total_receive_qty) }}
+                                                </b>
+                                            </td>
+                                            <td  style="cursor: pointer;" @click="detailsModalData('store_summary_details','issue_data')">
+                                                <b style="color: #ce8603;">
+                                                    <i class="fa fa-file-text-o fa-2x" aria-hidden="true"></i> 
+                                                    <br/>
+                                                    {{ numberFormat(summary_data.total_issue_qty) }}
+                                                </b>
+                                            </td>
 
-                                            <td  style="cursor: pointer;" @click="detailsModalData('store_summary_details','return_data')"><b class="text-primary"><i class="fa fa-retweet fa-2x" aria-hidden="true"></i> {{ numberFormat(summary_data.total_return_qty) }}</b></td>
+                                            <td  style="cursor: pointer;" @click="detailsModalData('store_summary_details','return_data')">
+                                                <b class="text-primary">
+                                                    <i class="fa fa-retweet fa-2x" aria-hidden="true"></i> 
+                                                    <br/>
+                                                    {{ numberFormat(summary_data.total_return_qty) }}
+                                                </b>
+                                            </td>
                                         </tr>
                                         <tr class="text-center">
                                             <td><b class="text-success">Total Receive (Yds)</b></td>
                                             <td><b style="color: #ce8603;">Total Issue (Yds)</b></td>
-
                                             <td><b class="text-primary">Total Return (Yds)</b></td>
                                         </tr>
                                     </template>
@@ -81,11 +122,11 @@
 
                     <div class="card border flex-grow-1 m-2" style="min-width: 300px;">
                         <div class="card-header bg-primary">
-                            <div class="row">
-                                <div class="col-md-6 py-2">
+                            <div class="d-flex justify-content-between align-items-center p-0 m-0">
+                                <div class="col-md-6 p-0 m-0">
                                     <h6 class="m-0 font-weight-bold text-white">No Of Cutting Start</h6>
                                 </div>
-                                <div class="col-md-6 py-2">
+                                <div class="col-md-6 p-0 m-0">
                                     <input type="month" class="form-control bg-white float-right" style="width: 150px;height: 25px;" id="cut_start_month" @change="cutStartData()" v-model="fields.cut_start_month">
                                 </div>
                             </div>
@@ -120,11 +161,12 @@
                     </div>
                     <div class="card border flex-grow-1 m-2" style="max-width: 465px;">
 
-                        <div class="card-header bg-primary"><div class="row">
-                                <div class="col-md-6 py-2">
+                        <div class="card-header bg-primary">
+                            <div class="d-flex justify-content-between align-items-center p-0 m-0">
+                                <div class="col-md-6 p-0 m-0">
                                     <h6 class="m-0 font-weight-bold text-white">No Of Cutting Complete</h6>
                                 </div>
-                                <div class="col-md-6 py-2">
+                                <div class="col-md-6 p-0 m-0">
                                     <input type="month" class="form-control bg-white float-right" style="width: 150px;height: 25px;" id="cut_start_month" @change="cutCompleteData()" v-model="fields.cut_complete_month">
                                 </div>
                             </div>
@@ -159,11 +201,11 @@
                 <div class="col-md-12 px-0">
                     <div class="card border flex-grow-1 m-2" style="min-width: 300px;">
                         <div class="card-header bg-primary">
-                            <div class="row">
-                                <div class="col-md-6 py-2">
+                            <div class="d-flex justify-content-between align-items-center p-0 m-0">
+                                <div class="col-md-6 p-0 m-0">
                                     <h6 class="m-0 font-weight-bold text-white">Cutting Summary</h6>
                                 </div>
-                                <div class="col-md-6 py-2">
+                                <div class="col-md-6 p-0 m-0">
                                     <input type="month" class="form-control bg-white float-right" style="width: 150px;height: 25px;" id="cut_start_month" @change="cutSummaryData" v-model="fields.cut_summary_month">
                                 </div>
                             </div>
@@ -573,6 +615,17 @@ import { BarChart, PieChart, LineChart } from 'echarts/charts';
 import { TooltipComponent, GridComponent, TitleComponent, LegendComponent, DataZoomComponent, ToolboxComponent, VisualMapComponent } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
 echarts.use([BarChart, PieChart, LineChart, TooltipComponent, GridComponent, CanvasRenderer, TitleComponent, LegendComponent, DataZoomComponent, ToolboxComponent, VisualMapComponent ]);
+
+function makeTablesResponsive() {
+        const tables = document.querySelectorAll('table'); // Select all tables
+        tables.forEach(table => {
+            if (table.offsetWidth > (window.innerWidth - 30) || table.offsetWidth > (table.parentElement.offsetWidth - 20)) {
+                table.classList.add('table-responsive');
+            }
+        });
+    }
+
+    window.onload = makeTablesResponsive;
 export default {
     name:"FabricDashboard",
     data() {
@@ -780,12 +833,21 @@ export default {
                 title: {
                     text: 'Cutting Status',
                     left: 'center',
-                    top: 10,
+                    top: '5%',
+                    padding: [
+                        5,  // up
+                        10, // right
+                        -15,  // down
+                        10, // left
+                    ],
                     textStyle: {
                         color: '#333',
                         fontSize: 16,
                         fontWeight: 'bold',
                     },
+                },
+                grid: {
+                    top: '20%',
                 },
                 tooltip: {
                     trigger: 'axis',
@@ -805,6 +867,7 @@ export default {
                 },
                 yAxis: {
                     type: 'value',
+
                     axisLabel: {
                         formatter: value => `${value}`,
                     },
@@ -827,7 +890,7 @@ export default {
                         label: {
                             show: true,
                             position: 'top',
-                            formatter: params => `${this.numberFormat(params.data.value,0)} Pcs (${params.data.pct}%)`,
+                            formatter: params => `${this.numberFormat(params.data.value,0)} Pcs \n(${params.data.pct}%)`,
                             color: '#000',
                             fontSize: 10,
                             fontWeight: 'bold',
@@ -849,6 +912,38 @@ export default {
                         animationDelay: (idx) => idx * 100, // Delay each bar animation by index for a staggered effect
                     }
                 ],
+                media: [
+                    {
+                        query: {
+                            maxWidth: 500, // Mobile screen size
+                        },
+                        
+                        option: {
+                            grid: {
+                                top: '30%',
+                                bottom: "20%",
+                                left: "30%",
+                                right: "5%",
+                            },
+                            xAxis: {
+                                axisLabel: {
+                                    fontSize: 9, // Adjust font size for smaller screens
+                                    rotate: 45,
+                                },
+                            },
+                            series: [
+                                {
+                                    label: {
+                                        fontSize: 10, // Adjust label font size
+                                        rotate: 45,
+                                        offset: [20, -7],
+                                    },
+                                    barWidth:30,
+                                },
+                            ],
+                        },
+                    },
+                ],
             };
 
             chart.setOption(options);
@@ -869,12 +964,21 @@ export default {
                 title: {
                     text: 'Fabric Status',
                     left: 'center',
-                    top: 10,
+                    top: '5%',
+                    padding: [
+                        5,  // up
+                        10, // right
+                        -15,  // down
+                        10, // left
+                    ],
                     textStyle: {
                         color: '#333',
                         fontSize: 16,
                         fontWeight: 'bold',
                     },
+                },
+                grid: {
+                    top: '20%',
                 },
                 tooltip: {
                     trigger: 'axis',
@@ -938,6 +1042,38 @@ export default {
                         animationEasing: 'elasticOut', // Easing function for the animation
                         animationDelay: (idx) => idx * 100, // Delay each bar animation by index for a staggered effect
                     }
+                ],
+                media: [
+                    {
+                        query: {
+                            maxWidth: 500, // Mobile screen size
+                        },
+                        
+                        option: {
+                            grid: {
+                                top: '30%',
+                                bottom: "20%",
+                                left: "30%",
+                                right: "5%",
+                            },
+                            xAxis: {
+                                axisLabel: {
+                                    fontSize: 9, // Adjust font size for smaller screens
+                                    rotate: 45,
+                                },
+                            },
+                            series: [
+                                {
+                                    label: {
+                                        fontSize: 10, // Adjust label font size
+                                        rotate: 45,
+                                        offset: [30, -7],
+                                    },
+                                    barWidth:25,
+                                },
+                            ],
+                        },
+                    },
                 ],
             };
 
@@ -1212,4 +1348,14 @@ export default {
     line-height: 1.2;
   }
   .card-counter .count-name small{font-size: 13px !important;}
+
+@media (max-width: 768px) {
+
+/* Hide the modals when in mobile */
+    .modal
+    {
+        display: none !important;
+    }
+}
+
 </style>

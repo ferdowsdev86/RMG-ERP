@@ -1120,7 +1120,7 @@ class EntryController extends Controller
             $entry->notes = $request->notes;
             $entry->updated_by = auth()->user()->id;
             $entry->save();
-            reviewStatus($entry, true);
+            //reviewStatus($entry, true);
 
             if(isset($request->chart_of_account_id[0])){
                 EntryItem::where('entry_id', $id)->delete();

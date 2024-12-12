@@ -1174,7 +1174,7 @@ function trialbalanceOnlyClosingBalanceLedger($account, $start, $end, $currency_
 }
 
 function reviewStatus($object, $user = false){
-    $prepared_by = (isset($object->prepared_by) && !empty($object->prepared_by) ? $object->prepared_by : auth()->user()->id);
+    $prepared_by = auth()->user()->id; //(isset($object->prepared_by) && !empty($object->prepared_by) ? $object->prepared_by : auth()->user()->id);
 
     $is_reviewed = (!empty($object->is_reviewed) ? $object->is_reviewed : 'pending');
     $reviewed_by = (isset($object->reviewed_by) && !empty($object->reviewed_by) ? $object->reviewed_by : 0);
@@ -1278,8 +1278,9 @@ function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, 
                 'subject_id' => isset($optional_data->subject_id) ? $optional_data->subject_id : '',
                 'show_json_data' => isset($optional_data->show_json_data) ? $optional_data->show_json_data : '',
                 'json_details' => isset($optional_data->details) ? $optional_data->details : '',
+                'prepared_by' => auth()->user()->id
             ]);
-            reviewStatus($entry, true);
+            //reviewStatus($entry, true);
 
             $unit_id = isset($optional_data->unit_id) ? $optional_data->unit_id : NULL;
             foreach($items as $key => $item){

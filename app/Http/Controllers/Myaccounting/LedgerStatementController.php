@@ -51,6 +51,39 @@ class LedgerStatementController extends Controller
         $g_entries = [];
         $coass = $pdf_link = "";
         $getCashPoints = [];
+
+        if($report_type == 'emp_summary'){
+            $acps = [];
+            foreach(get_cash_ledgers() as $unit){
+                $cps = $unit->coas;
+                foreach($cps as $coa){
+                    $acps[] = $coa->id;
+                }
+            }
+
+            $data['date'] = 'From '. date('M d, Y', strtotime($from)).' to '.date('M d, Y', strtotime($to));
+            $data['from'] = $from;
+            $data['to'] = $to;
+            $data['qry'] = DB::table('pms.entries as e')
+            ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
+            ->join('pms.chart_of_accounts as coa', 'coa.id', 'ei.chart_of_account_id')
+            ->select(
+                'coa.name as coa',
+                DB::raw("sum(case when ei.debit_credit = 'D' then amount else 0 end) as dr"),
+                DB::raw("sum(case when ei.debit_credit = 'C' then amount else 0 end) as cr"),
+            )
+            ->whereBetween('e.date', [$from, $to])
+            ->whereIn('ei.chart_of_account_id', $acps)
+            ->groupBy('ei.chart_of_account_id')
+            ->get();
+
+            if(request()->has('pdf')){
+                return viewMPDF('accounting.backend.pages.reports.ledgerStatements.unit-summary-pdf', $data, $data['date'], $data['date'], 'a4', 'P');
+            }
+
+            return view('accounting.backend.pages.reports.ledgerStatements.unit-summary', $data);
+        }
+
         if($coa_id || $coa_ids){
             $get_all_units = $coa_id;            
             if($coa_id == ['all']){

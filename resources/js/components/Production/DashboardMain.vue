@@ -92,7 +92,7 @@
                                     </tbody>
                                 </table> -->
                                 <!-- <div style="overflow: auto;"> -->
-                                <table class="table table-striped table-sm   table-bordered w-100">
+                                <table class="table table-striped table-sm production-dashboard-table-responsive  table-bordered w-100">
                                     <thead>
                                         <tr>
                                             <th class="text-center bg-custom text-white">SL</th>
@@ -169,7 +169,7 @@
                                 </div>
 
                                 <!-- <div style="overflow: auto;"> -->
-                                <table class="table table-striped table-sm   table-bordered w-100">
+                                <table class="table table-striped table-sm production-dashboard-table-responsive  table-bordered w-100">
                                     <thead>
                                         <tr>
                                             <th class="text-center bg-custom text-white">SL</th>
@@ -252,7 +252,7 @@
                                     </div>
                                 </div>
                                 <!-- <div style="overflow: auto;"> -->
-                                <table class="table table-striped table-sm   table-bordered w-100">
+                                <table class="table table-striped table-sm production-dashboard-table-responsive  table-bordered w-100">
                                     <thead>
                                         <tr>
                                             <th class="text-center bg-custom text-white">SL</th>
@@ -337,7 +337,7 @@
                                         </tr>
                                     </tbody>
                                 </table>
-                                <table class="table table-striped table-sm   table-bordered w-100">
+                                <table class="table table-striped table-sm production-dashboard-table-responsive  table-bordered w-100">
                                     <thead>
                                         <tr>
                                             <th class="text-center bg-custom text-white">SL</th>
@@ -467,7 +467,7 @@
                                     <input type="date" v-model="dailyDateMp" @change="getManpowerData" class="float-right" />
                                 </p>
                                 <!-- <div style="overflow: auto;"> -->
-                                <table class="table table-striped table-sm   table-bordered w-100">
+                                <table class="table table-striped table-sm production-dashboard-table-responsive  table-bordered w-100">
                                     <thead>
                                         <tr>
                                             <th class="text-center bg-custom text-white">Emp Type</th>
@@ -538,7 +538,7 @@
                                     <input type="date" v-model="dailyDateDept" @change="getDeptAttnData" class="float-right" />
                                 </p>
                                 <!-- <div style="overflow: auto;"> -->
-                                <table class="table table-striped table-sm   table-bordered w-100">
+                                <table class="table table-striped table-sm production-dashboard-table-responsive  table-bordered w-100">
                                     <thead>
                                         <tr>
                                             <th class="text-center bg-custom text-white">Emp Type</th>
@@ -604,7 +604,7 @@
                                     <span>Dept wise Daily OT Hour</span>
                                     <input type="date" v-model="dailyDateOT" @change="getOTData" class="float-right" />
                                 </p>
-                                <table class="table table-striped table-sm   table-bordered w-100">
+                                <table class="table table-striped table-sm production-dashboard-table-responsive  table-bordered w-100">
                                     <thead>
                                         <tr>
                                             <th class="text-center bg-custom text-white">Type</th>
@@ -720,7 +720,7 @@
 
                     </div>
                     <div class="modal-body p-3">
-                        <table class="table table-striped table-sm   table-bordered w-100 custom-modal-table mb-0">
+                        <table class="table table-striped table-sm production-dashboard-table-responsive  table-bordered w-100 custom-modal-table mb-0">
                             <thead>
                                 <tr>
                                     <th class="text-center bg-custom text-white sticky-head">SL</th>
@@ -846,7 +846,7 @@
                                     </div>
                                 </div>
                             </div>
-                        <table class="table table-striped table-sm   table-bordered w-100 custom-modal-table mb-0" :id="`daily_production_${opr_type ? operation[opr_type] : ''}`">
+                        <table class="table table-striped table-sm production-dashboard-table-responsive  table-bordered w-100 custom-modal-table mb-0" :id="`daily_production_${opr_type ? operation[opr_type] : ''}`">
                             <thead>
                                 <tr>
                                     <th class="text-center bg-custom text-white sticky-head">SL</th>
@@ -919,7 +919,7 @@
                         </button>
                     </div>
                     <div class="modal-body p-3">
-                        <table class="table table-striped table-sm   table-bordered w-100 custom-modal-table mb-0">
+                        <table class="table table-striped table-sm production-dashboard-table-responsive  table-bordered w-100 custom-modal-table mb-0">
                             <thead>
                                 <tr>
                                     <th class="text-center bg-custom text-white sticky-head">Floor</th>
@@ -993,7 +993,7 @@
                         <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Employee Details</h5>
                     </div>
                     <div class="modal-body p-3">
-                        <table class="table table-striped table-sm   table-bordered w-100 custom-modal-table mb-0">
+                        <table class="table table-striped table-sm production-dashboard-table-responsive  table-bordered w-100 custom-modal-table mb-0">
                             <thead>
                                 <tr>
                                     <th class="text-center bg-custom text-white sticky-head">SL</th>
@@ -1066,7 +1066,7 @@
                         </div>
                     </div>
                     <div class="modal-body">
-                        <table class="table table-striped table-sm   table-bordered w-100 custom-modal-table mb-0 floor-wise dashboard-table-responsive">
+                        <table class="table table-striped table-sm production-dashboard-table-responsive  table-bordered w-100 custom-modal-table mb-0 floor-wise production-dashboard-table-responsive">
                             <thead>
                                 <tr>
                                     <th class="text-center bg-custom text-white sticky-head">SL</th>
@@ -1094,7 +1094,7 @@
                                         <td data-label="SL" class="text-center">{{ floorIndex + 1 }}</td>
                                         <td data-label="Floor Name" class="text-center">{{ floor.floor_name }}</td>
                                         <td data-label="Floor Emp" class="text-center" style="cursor:pointer;" @click.prevent="tableDetails(floor.empIdArray, dailyDateDept)"><a style="cursor:pointer;">{{ floor.total_empCount }}</a></td>
-                                        <table class="table table-striped table-sm   table-bordered w-100 m-0">
+                                        <table class="table table-striped table-sm production-dashboard-table-responsive table-bordered w-100 m-0">
                                             <template v-for="(designation) in floor.designations">
                                                 <tr>
                                                     <td data-label="Designation" class="text-center">{{ designation.designation_name }}</td>
@@ -1112,7 +1112,7 @@
                                         <tr v-for="(line, lineIndex) in floor.lines" :key="'line-' + floorIndex + '-' + lineIndex">
                                             <td data-label="Line Name" class="text-center">{{ line.line_name }}</td>
                                             <td data-label="Emp Count" class="text-center" @click.prevent="tableDetails(line.empIdArray, dailyDateDept)"><a>{{ line.empCount }}</a></td>
-                                            <table class="table table-striped table-sm   table-bordered w-100 m-0">
+                                            <table class="table table-striped table-sm production-dashboard-table-responsive  table-bordered w-100 m-0">
                                                 <template v-for="(designation) in line.designations">
                                                     <tr>
                                                         <td data-label="Designation" class="text-center">{{ designation.designation_name }}</td>
@@ -1149,8 +1149,9 @@ import BuyerWeeklyDataModal from './BuyerWeeklyDataModal.vue';
 import ProductionDetailsModal from './ProductionDetailsModal.vue';
 import ProductionMonthWiseWeeklyDataModal from './ProductionMonthWiseWeeklyDataModal.vue';
 
-function makeTablesResponsive() {
-        const tables = document.querySelectorAll('dashboard-table-responsive'); // Select all tables
+function makeProductionDashboardTablesResponsive() {
+        const tables = document.querySelectorAll('.production-dashboard-table-responsive'); // Select all tables
+        console.log(tables);
         tables.forEach(table => {
             if (table.offsetWidth > (window.innerWidth - 30) || table.offsetWidth > (table.parentElement.offsetWidth - 20)) {
                 
@@ -1162,9 +1163,9 @@ function makeTablesResponsive() {
         });
     }
 
-    window.onload = makeTablesResponsive;
-    // window.onresize = makeTablesResponsive;
-    // window.onresize = debounce(makeTablesResponsive, 100);
+    window.onload = makeProductionDashboardTablesResponsive;
+    // window.onresize = makeProductionDashboardTablesResponsive;
+    // window.onresize = debounce(makeProductionDashboardTablesResponsive, 100);
 
 export default {
     
@@ -1399,7 +1400,7 @@ export default {
                 .catch(error => {
                 })
                 .finally(() => {
-                    makeTablesResponsive();
+                    makeProductionDashboardTablesResponsive();
                 });
             }
         },
@@ -1422,7 +1423,7 @@ export default {
                 .catch(error => {
                 })
                 .finally(() => {
-                    makeTablesResponsive();
+                    makeProductionDashboardTablesResponsive();
                 });
             }
         },
@@ -1431,7 +1432,7 @@ export default {
             if(param1.length > 0){
                 this.showAttnModal = true;
                 this.getAttnDetails(param1, date1);
-                makeTablesResponsive();
+                makeProductionDashboardTablesResponsive();
             }
         },
         tableDetailsTotal(param1, date1) {
@@ -1523,7 +1524,7 @@ export default {
             if(idList.length > 0) {
                 this.showFloorWiseModal = true;
                 this.getFloorWiseEmp(idList, date1);
-                makeTablesResponsive();
+                makeProductionDashboardTablesResponsive();
             }
             
         },
@@ -1546,7 +1547,7 @@ export default {
             })
             .finally(() => {
                 this.showFloorWiseModalLoading = false;
-                makeTablesResponsive();
+                makeProductionDashboardTablesResponsive();
             });
             
         },
@@ -1555,7 +1556,7 @@ export default {
             if(param1.length > 0){
                 this.showAttnModal = true;
                 this.getAttnDetails(param1, date1);
-                makeTablesResponsive();
+                makeProductionDashboardTablesResponsive();
             }
             
         },
@@ -1583,7 +1584,7 @@ export default {
                 this.firstLoading = false;
                 this.secondLoading = false;
                 this.modalLoading = false;
-                makeTablesResponsive();
+                makeProductionDashboardTablesResponsive();
             });
             
         },
@@ -2616,7 +2617,7 @@ export default {
                     this.secondLoading = false;
                     this.thirdLoading = false;
                     this.fourthLoading = false;
-                    makeTablesResponsive();
+                    makeProductionDashboardTablesResponsive();
                 });
             }
             
@@ -2634,7 +2635,7 @@ export default {
             }).then(response => {
                 this.buyerWeeklyData   = response.data;
                 this.buyerModalLoading = false;
-                makeTablesResponsive();
+                makeProductionDashboardTablesResponsive();
             }).catch(error => {
                 console.error('API error:', error);
                 this.buyerModalLoading = false;
@@ -2674,7 +2675,7 @@ export default {
             }).then(response => {
                 this.productionMonthWeeklyDetails   = response.data;
                 this.productionDetailsModalLoader = false;
-                makeTablesResponsive();
+                makeProductionDashboardTablesResponsive();
             }).catch(error => {
                 console.error('API error:', error);
                 this.productionDetailsModalLoader = false;
@@ -2741,7 +2742,7 @@ export default {
                 }).then(response => {
                     this.productionDetailsData   = response.data;
                     this.productionDetailsModalLoader = false;
-                    makeTablesResponsive();
+                    makeProductionDashboardTablesResponsive();
                 }).catch(error => {
                     console.error('API error:', error);
                     this.productionDetailsModalLoader = false;

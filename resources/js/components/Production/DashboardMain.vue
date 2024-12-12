@@ -1066,7 +1066,7 @@
                         </div>
                     </div>
                     <div class="modal-body">
-                        <table class="table table-striped table-sm   table-bordered w-100 custom-modal-table mb-0 floor-wise">
+                        <table class="table table-striped table-sm   table-bordered w-100 custom-modal-table mb-0 floor-wise dashboard-table-responsive">
                             <thead>
                                 <tr>
                                     <th class="text-center bg-custom text-white sticky-head">SL</th>
@@ -1150,7 +1150,7 @@ import ProductionDetailsModal from './ProductionDetailsModal.vue';
 import ProductionMonthWiseWeeklyDataModal from './ProductionMonthWiseWeeklyDataModal.vue';
 
 function makeTablesResponsive() {
-        const tables = document.querySelectorAll('table'); // Select all tables
+        const tables = document.querySelectorAll('dashboard-table-responsive'); // Select all tables
         tables.forEach(table => {
             if (table.offsetWidth > (window.innerWidth - 30) || table.offsetWidth > (table.parentElement.offsetWidth - 20)) {
                 

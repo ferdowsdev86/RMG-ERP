@@ -324,6 +324,12 @@ tr td{
         office_factory_rent_suppliers_data += "<option value='"+this.id+"'>"+this.name+"</option>";
     });
 
+    var subContractSuppliers = <?=$subContractSuppliers;?>;
+    var subContractSuppliersData = "<option value=''>Select</option>";
+    $(subContractSuppliers).each(function(){
+        subContractSuppliersData += "<option value='"+this.id+"'>"+this.name+"</option>";
+    });
+
     var general_suppliers = <?=json_encode($general_suppliers);?>;
     var general_suppliers_data = "<option value=''>Select</option>";
     $(general_suppliers).each(function(){
@@ -381,6 +387,10 @@ tr td{
                     <div class='office-factory-rent-supplier-data d-none p-rel all-data-hide'>
                         <select name="office_factory_rent_supplier_id[]" class="form-control select2">`+office_factory_rent_suppliers_data+`</select>
                         <label class='p-abs t--10 l-12 bg-white'>Office & Factory Rent</label>
+                    </div>
+                    <div class='sub-contract-supplier-data d-none p-rel all-data-hide'>
+                        <select name="sub_contract_supplier_id[]" class="form-control select2">`+subContractSuppliersData+`</select>
+                        <label class='p-abs t--10 l-12 bg-white'>Sub Contract Suppliers</label>
                     </div>
                     <div class='general-supplier-data d-none p-rel all-data-hide'>
                         <select name="general_supplier_id[]" class="form-control select2 supplier_type_detection">`+general_suppliers_data+`</select>
@@ -502,6 +512,8 @@ tr td{
         var vids = [328,329,330,354,362,363,364,382,383,390,418,439,444,459,486,498];
         var req_f = [354,444];
         var employee_coa = [229, 946];
+        var sub_contract_suppliers_coa = [933]; //Advance Against Subcontract
+
         var val = parseFloat($("option:selected", this).val());
         var idn = $(this).parents('tr').find('.vehicles');
         var idn2 = $(this).parents('tr').find('.vehicle-data');
@@ -513,6 +525,7 @@ tr td{
         var global_idn = $(this).parents('tr').find('.all-data-hide'); 
         var employee_idn = $(this).parents('tr').find('.employee-data');
         var ofc_fct_rent_spl = $(this).parents('tr').find('.office-factory-rent-supplier-data');
+        var sub_contract_suppliers_idn = $(this).parents('tr').find('.sub-contract-supplier-data');
 
         global_idn.find('select').val("").change();
 
@@ -535,6 +548,11 @@ tr td{
         else if(ofc_fct_rent_coa.includes(val)){
             global_idn.addClass('d-none');
             ofc_fct_rent_spl.removeClass('d-none');
+        }
+
+        else if(sub_contract_suppliers_coa.includes(val)){
+            global_idn.addClass('d-none');
+            sub_contract_suppliers_idn.removeClass('d-none');
         }
         
         else if(trade_payable_local.includes(val)){

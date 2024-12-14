@@ -3517,6 +3517,71 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         key: 'Rent',
         value: 2
       }],
+      vehicleTypes: [{
+        key: 'Private Car',
+        value: 1
+      }, {
+        key: 'Pick-up',
+        value: 2
+      }, {
+        key: 'Covered-van',
+        value: 3
+      }],
+      fuelTypes: [{
+        key: 'Octane',
+        value: 1
+      }, {
+        key: 'Diesel',
+        value: 2
+      }, {
+        key: 'LPG',
+        value: 3
+      }, {
+        key: 'CNG',
+        value: 4
+      }],
+      units: [{
+        key: 'MBM',
+        value: 1
+      }, {
+        key: 'CEIL',
+        value: 2
+      }, {
+        key: 'AQL',
+        value: 3
+      }, {
+        key: 'MFW',
+        value: 4
+      }, {
+        key: 'MBM-2',
+        value: 5
+      }, {
+        key: 'CEW-1',
+        value: 8
+      }, {
+        key: 'FCL-1',
+        value: 9
+      }, {
+        key: 'FCL-2',
+        value: 10
+      }, {
+        key: 'GSL',
+        value: 16
+      }, {
+        key: 'CEW-2',
+        value: 17
+      }, {
+        key: 'SDF',
+        value: 18
+      }, {
+        key: 'MCON',
+        value: 19
+      }, {
+        key: 'MTL',
+        value: 20
+      }],
+      locations: [],
+      users: [],
       editIndex: '',
       delayTimeout: null,
       top: "0px",
@@ -3558,9 +3623,44 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           orderable: true,
           textAlign: 'center'
         }, {
-          title: "Vehicle Type",
+          title: "Ownership",
           type: "text",
           key: "type",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'left'
+        }, {
+          title: "Vehicle Type",
+          type: "text",
+          key: "vehicleType",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'left'
+        }, {
+          title: "Fuel Type",
+          type: "text",
+          key: "fuelType",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'left'
+        }, {
+          title: "Used By",
+          type: "text",
+          key: "usedBy",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'left'
+        }, {
+          title: "Unit",
+          type: "text",
+          key: "unit",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'left'
+        }, {
+          title: "Location",
+          type: "text",
+          key: "location",
           isVisible: true,
           orderable: true,
           textAlign: 'left'
@@ -3622,35 +3722,96 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     }
   },
   methods: {
-    //Start::DataTable
-    getListData: function getListData(url) {
+    onUserSearch: function onUserSearch(search, loading) {
       var _this2 = this;
+      if (search.length && search.length > 3) {
+        clearTimeout(this.delayTimeout);
+        this.delayTimeout = setTimeout(function () {
+          loading(true);
+          _this2.challan_list = [];
+          axios.get("/transport/vehicle/get-users?search_text=".concat(search)).then(function (response) {
+            _this2.users = response.data;
+          })["catch"](function (error) {
+            console.log(error);
+            _this2.errors = true;
+          })["finally"](function () {
+            loading(false);
+          });
+        }, 1000);
+      }
+    },
+    getLocationByUnit: function getLocationByUnit() {
+      var _this3 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) {
             switch (_context.prev = _context.next) {
               case 0:
-                _this2.options.loader = true;
-                _this2.options.responseData = [];
-                _this2.options.meta = {};
-                _this2.options.links = {};
-                _context.next = 6;
-                return axios.get(url !== null && url !== void 0 ? url : _this2.dataUrl, {
-                  params: Object.assign(_this2.options.request, _this2.options.filter)
-                }).then(function (res) {
-                  _this2.options.responseData = res.data.data;
-                  _this2.options.links = res.data.links;
-                  _this2.options.meta = res.data.meta;
-                  _this2.options.loader = false;
-                })["catch"](function (err) {
-                  console.log(err);
+                _context.next = 2;
+                return axios.get("/transport/vehicle/get-locations-by-unit?unit_id=".concat(_this3.fields.unit_id)).then(function (response) {
+                  _this3.locations = response.data;
+                })["catch"](function (error) {
+                  if (error.response && error.response.status == 400) {
+                    if (error.response.data.message != undefined) {
+                      $.notify(error.response.data.message, 'error');
+                    } else {
+                      $.notify('Something went wrong! Please contact with ERP Team.', 'error');
+                    }
+                  }
+                  if (error.response && error.response.status === 401) {
+                    $.notify("Your session has expired! Redirecting to login in 3 sec.", "error");
+                    setTimeout(function () {
+                      window.location.href = uri;
+                    }, 3000);
+                  }
+                  if (error.response && error.response.status == 419) {
+                    $.notify("Reloading in 3 sec.", "error");
+                    setTimeout(function () {
+                      window.location.reload();
+                    }, 3000);
+                  }
+                  if (error.response && error.response.status == 500) {
+                    $.notify(error.response.data.message, 'error');
+                  }
+                  return Promise.reject(error);
                 });
-              case 6:
+              case 2:
               case "end":
                 return _context.stop();
             }
           }
         }, _callee);
+      }))();
+    },
+    //Start::DataTable
+    getListData: function getListData(url) {
+      var _this4 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
+        return _regeneratorRuntime().wrap(function _callee2$(_context2) {
+          while (1) {
+            switch (_context2.prev = _context2.next) {
+              case 0:
+                _this4.options.loader = true;
+                _this4.options.responseData = [];
+                _this4.options.meta = {};
+                _this4.options.links = {};
+                _context2.next = 6;
+                return axios.get(url !== null && url !== void 0 ? url : _this4.dataUrl, {
+                  params: Object.assign(_this4.options.request, _this4.options.filter)
+                }).then(function (res) {
+                  _this4.options.responseData = res.data.data;
+                  _this4.options.links = res.data.links;
+                  _this4.options.meta = res.data.meta;
+                  _this4.options.loader = false;
+                })["catch"](function (err) {
+                  console.log(err);
+                });
+              case 6:
+              case "end":
+                return _context2.stop();
+            }
+          }
+        }, _callee2);
       }))();
     },
     setOrderable: function setOrderable(orderBy, orderDir) {
@@ -3668,28 +3829,28 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       });
     },
     exportData: function exportData(url, type) {
-      var _this3 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
+      var _this5 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
         var params;
-        return _regeneratorRuntime().wrap(function _callee2$(_context2) {
+        return _regeneratorRuntime().wrap(function _callee3$(_context3) {
           while (1) {
-            switch (_context2.prev = _context2.next) {
+            switch (_context3.prev = _context3.next) {
               case 0:
                 params = {
-                  columns: _this3.options.columns,
-                  filter: Object.assign(_this3.options.filter, _this3.options.request)
+                  columns: _this5.options.columns,
+                  filter: Object.assign(_this5.options.filter, _this5.options.request)
                 };
                 if (type === "print") {
-                  _this3.printFunction(url + "&q=" + JSON.stringify(params));
+                  _this5.printFunction(url + "&q=" + JSON.stringify(params));
                 } else {
                   window.open(url + "&q=" + JSON.stringify(params), "_blank");
                 }
               case 2:
               case "end":
-                return _context2.stop();
+                return _context3.stop();
             }
           }
-        }, _callee2);
+        }, _callee3);
       }))();
     },
     printFunction: function printFunction(url) {
@@ -3747,7 +3908,13 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         driver_mobile_no: '',
         type: '',
         supplier_id: '',
-        payable_account_id: ''
+        payable_account_id: '',
+        vehicle_type: '',
+        fuel_type: '',
+        used_by: '',
+        rent_amount: '',
+        unit_id: '',
+        location_id: ''
       };
       this.dialog = true;
       this.modalType = 'Add';
@@ -3755,14 +3922,51 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.editIndex = '';
     },
     editItem: function editItem(data) {
+      var _this6 = this;
       this.viewData = {};
       this.fields = _objectSpread({}, data);
       this.fields.type = this.fields.type ? parseInt(this.fields.type) : '';
+      this.fields.vehicle_type = this.fields.vehicle_type ? parseInt(this.fields.vehicle_type) : '';
+      this.fields.fuel_type = this.fields.fuel_type ? parseInt(this.fields.fuel_type) : '';
+      this.fields.unit_id = this.fields.unit_id ? parseInt(this.fields.unit_id) : '';
       this.fields.supplier_id = this.fields.supplier_id ? parseInt(this.fields.supplier_id) : '';
       this.fields.payable_account_id = this.fields.payable_account_id ? parseInt(this.fields.payable_account_id) : '';
-      this.dialog = true;
-      this.modalType = 'Edit';
-      this.modalTitle = "".concat(data.vehicle_no, " - Edit");
+      axios.get("/transport/vehicle/get-user-n-location?id=".concat(data.id)).then(function (response) {
+        _this6.users = response.data.users;
+        _this6.fields.used_by = _this6.fields.used_by ? parseInt(_this6.fields.used_by) : '';
+        _this6.locations = response.data.locations;
+        _this6.fields.location_id = _this6.fields.location_id ? parseInt(_this6.fields.location_id) : '';
+        _this6.dialog = true;
+        _this6.modalType = 'Edit';
+        _this6.modalTitle = "".concat(data.vehicle_no, " - Edit");
+      })["catch"](function (error) {
+        if (error.response && error.response.status == 400) {
+          if (error.response.data.message != undefined) {
+            $.notify(error.response.data.message, 'error');
+          } else {
+            $.notify('Something went wrong! Please contact with ERP Team.', 'error');
+          }
+        }
+        if (error.response && error.response.status === 401) {
+          $.notify("Your session has expired! Redirecting to login in 3 sec.", "error");
+          setTimeout(function () {
+            window.location.href = uri;
+          }, 3000);
+        }
+        if (error.response && error.response.status == 419) {
+          $.notify("Reloading in 3 sec.", "error");
+          setTimeout(function () {
+            window.location.reload();
+          }, 3000);
+        }
+        if (error.response && error.response.status == 500) {
+          $.notify(error.response.data.message, 'error');
+        }
+        return Promise.reject(error);
+      });
+      // this.dialog = true;
+      // this.modalType = 'Edit';
+      // this.modalTitle = `${data.vehicle_no} - Edit`;
     },
     viewItem: function viewItem(data) {
       this.viewData = _objectSpread({}, data);
@@ -3771,17 +3975,17 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.modalTitle = "".concat(data.vehicle_no, " - Details");
     },
     save: function save() {
-      var _this4 = this;
+      var _this7 = this;
       this.btnLoader = true;
       this.errors = {};
       axios.post('vehicle', this.fields).then(function (res) {
-        _this4.btnLoader = false;
+        _this7.btnLoader = false;
         $.notify(res.data.message, res.data.status);
         if (res.data.status === 'success') {
-          _this4.dialog = false;
-          _this4.getListData();
+          _this7.dialog = false;
+          _this7.getListData();
         } else {
-          _this4.errors = res.data.hasOwnProperty('errors') ? res.data.errors : {};
+          _this7.errors = res.data.hasOwnProperty('errors') ? res.data.errors : {};
         }
       })["catch"](function (err) {
         console.log(err);
@@ -7245,12 +7449,198 @@ var render = function render() {
     attrs: {
       "for": ""
     }
+  }, [_vm._v("Ownership")]), _vm._v(" "), _vm.errors.type ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.type[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required pl-0",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("v-select", {
+    attrs: {
+      "background-color": "white",
+      options: _vm.vehicleTypes,
+      label: "key",
+      reduce: function reduce(type) {
+        return parseInt(type.value);
+      }
+    },
+    model: {
+      value: _vm.fields.vehicle_type,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "vehicle_type", $$v);
+      },
+      expression: "fields.vehicle_type"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": ""
+    }
   }, [_vm._v("Vehicle Type")]), _vm._v(" "), _vm.errors.type ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.type[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required pl-0",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("v-select", {
+    attrs: {
+      "background-color": "white",
+      options: _vm.fuelTypes,
+      label: "key",
+      reduce: function reduce(type) {
+        return parseInt(type.value);
+      }
+    },
+    model: {
+      value: _vm.fields.fuel_type,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "fuel_type", $$v);
+      },
+      expression: "fields.fuel_type"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": ""
+    }
+  }, [_vm._v("Fuel Type")]), _vm._v(" "), _vm.errors.type ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.type[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required pl-0",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("v-select", {
+    attrs: {
+      filterable: false,
+      options: _vm.users,
+      label: "label",
+      reduce: function reduce(item) {
+        return item.value;
+      },
+      id: "used_by",
+      placeholder: "Search User..."
+    },
+    on: {
+      search: _vm.onUserSearch
+    },
+    model: {
+      value: _vm.fields.used_by,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "used_by", $$v);
+      },
+      expression: "fields.used_by"
+    }
+  }, [_c("template", {
+    slot: "no-options"
+  }, [_vm._v("\n                                                        Type to search User ...\n                                                    ")])], 2), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "used_by"
+    }
+  }, [_vm._v("Used By")]), _vm._v(" "), _vm.errors.type ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.type[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-md-6 col-sm-4"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.rent_amount,
+      expression: "fields.rent_amount"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "driver_name"
+    },
+    domProps: {
+      value: _vm.fields.rent_amount
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "rent_amount", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "driver_name"
+    }
+  }, [_vm._v("Rent Amount")]), _vm._v(" "), _vm.errors.driver_name ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.driver_name[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required pl-0",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("v-select", {
+    attrs: {
+      "background-color": "white",
+      options: _vm.units,
+      label: "key",
+      reduce: function reduce(type) {
+        return parseInt(type.value);
+      }
+    },
+    on: {
+      input: _vm.getLocationByUnit
+    },
+    model: {
+      value: _vm.fields.unit_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "unit_id", $$v);
+      },
+      expression: "fields.unit_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": ""
+    }
+  }, [_vm._v("Unit")]), _vm._v(" "), _vm.errors.type ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.type[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label pl-0",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("v-select", {
+    attrs: {
+      "background-color": "white",
+      options: _vm.locations,
+      label: "key",
+      reduce: function reduce(type) {
+        return parseInt(type.value);
+      }
+    },
+    model: {
+      value: _vm.fields.location_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "location_id", $$v);
+      },
+      expression: "fields.location_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": ""
+    }
+  }, [_vm._v("Location")]), _vm._v(" "), _vm.errors.type ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.type[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-6 col-sm-4"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
       name: "model",

@@ -4330,7 +4330,7 @@ __webpack_require__.r(__webpack_exports__);
 var router = new vue_router__WEBPACK_IMPORTED_MODULE_1__["default"]({
   mode: 'history',
   routes: [{
-    path: '/hr/operation/job_card?associate=:id&month_year=:month',
+    path: '/hr/operation/job_card?associate=:id&month_year=:month&tb=:tb',
     name: 'jobcard',
     component: _report__WEBPACK_IMPORTED_MODULE_0__["default"],
     props: true
@@ -4355,7 +4355,8 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
     return {
       fields: {
         month_year: '',
-        associate: ''
+        associate: '',
+        tb: 'null'
       },
       associates: [],
       errors: {},
@@ -4413,7 +4414,8 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
             name: 'jobcard',
             params: {
               id: this.fields.associate.associate_id,
-              month: this.fields.month_year
+              month: this.fields.month_year,
+              tb: this.fields.tb
             }
           });
         } else {
@@ -4443,6 +4445,11 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
     }
   },
   mounted: function mounted() {
+    if (this.attributes.tb !== undefined && this.attributes.tb == 'mode') {
+      this.fields.tb = 'mode';
+    } else {
+      this.fields.tb = 'null';
+    }
     if (this.attributes.associate !== undefined && this.attributes.associate !== '') {
       this.viewtype = this.view;
       this.setAssociate();
@@ -4898,7 +4905,8 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
       axios.get('/hr/reports/job-card-report-data', {
         params: {
           month_year: this.params.month_year,
-          associate: this.params.associate.associate_id
+          associate: this.params.associate.associate_id,
+          tb: this.params.tb
         }
       }).then(function (response) {
         // console.log(response.data)
@@ -7654,7 +7662,73 @@ var render = function render() {
       }, [column.type === "sl" ? [_vm._v("\n                                        " + _vm._s(_vm.options.meta.current_page > 1 ? _vm.options.meta.per_page * (_vm.options.meta.current_page - 1) + row_index + 1 : row_index + 1) + "\n                                    ")] : column.key === "lock_status" ? [_c("i", {
         staticClass: "las f-25",
         "class": row[column.key] ? "la-check-circle text-green" : "la-exclamation-triangle text-yellow"
-      })] : column.key === "paths" ? [_c("span", {
+      })] : column.key === "batch" ? [_c("span", {
+        staticClass: "text-primary",
+        staticStyle: {
+          cursor: "pointer"
+        },
+        on: {
+          click: function click($event) {
+            return _vm.$parent.showBatchItem(row);
+          }
+        }
+      }, [_vm._v(_vm._s(row.batch))])] : column.key === "journal" ? [_c("button", {
+        staticClass: "btn btn-outline-success btn-sm",
+        staticStyle: {
+          cursor: "pointer"
+        },
+        attrs: {
+          type: "button"
+        },
+        on: {
+          click: function click($event) {
+            return _vm.$parent.showJournal(row);
+          }
+        }
+      }, [_c("i", {
+        staticClass: "fa fa-file-o"
+      })])] : column.key === "po_no" ? [_c("span", {
+        staticClass: "text-primary",
+        staticStyle: {
+          cursor: "pointer"
+        },
+        attrs: {
+          type: "button"
+        },
+        on: {
+          click: function click($event) {
+            return _vm.$parent.showPoDetails(row);
+          }
+        }
+      }, [_vm._v(_vm._s(row.po_no))])] : column.key === "gate_in_no" ? [_c("span", {
+        staticClass: "text-primary",
+        staticStyle: {
+          cursor: "pointer"
+        },
+        attrs: {
+          type: "button"
+        },
+        on: {
+          click: function click($event) {
+            return _vm.$parent.showGateInDetails(row);
+          }
+        }
+      }, [_vm._v(_vm._s(row.gate_in_no))])] : column.key === "grn_no" ? [_c("a", {
+        staticClass: "text-primary",
+        staticStyle: {
+          cursor: "pointer"
+        },
+        attrs: {
+          href: "/pms/grn-slip/".concat(row.id),
+          target: "_blank"
+        }
+      }, [_vm._v(_vm._s(row.grn_no))])] : column.key === "subject_type" ? [row.subject_type.replace(/\\/g, "-") == "App-Models-Hr-Department" ? _c("span", {
+        staticClass: "badge badge-success"
+      }, [_vm._v("Department")]) : row.subject_type.replace(/\\/g, "-") == "App-Models-Employee" ? _c("span", {
+        staticClass: "badge badge-info"
+      }, [_vm._v("Employee")]) : row.subject_type.replace(/\\/g, "-") == "App-Models-Hr-Line" ? _c("span", {
+        staticClass: "badge badge-warning"
+      }, [_vm._v("Line")]) : _vm._e()] : column.key === "subject_id" ? [row.subject_type.replace(/\\/g, "-") == "App-Models-Hr-Department" ? _c("span", [_vm._v(_vm._s(row.subject.hr_department_name))]) : row.subject_type.replace(/\\/g, "-") == "App-Models-Employee" ? _c("span", [_vm._v("\n                                            " + _vm._s(row.subject.as_name)), _c("br"), _vm._v("(" + _vm._s(row.subject.associate_id) + ")"), _c("br"), _vm._v("(" + _vm._s(row.subject.department.hr_department_name) + ")\n                                        ")]) : row.subject_type.replace(/\\/g, "-") == "App-Models-Hr-Line" ? _c("span", [_vm._v(_vm._s(row.subject.hr_line_name) + " | " + _vm._s(row.subject.floor.hr_floor_name))]) : _vm._e()] : column.key === "paths" ? [_c("span", {
         staticClass: "badge badge-sm",
         "class": row[column.key] ? "badge-success" : "badge-danger",
         attrs: {

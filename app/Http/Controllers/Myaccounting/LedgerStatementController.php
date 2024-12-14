@@ -70,7 +70,7 @@ class LedgerStatementController extends Controller
             ->select(
                 'coa.name as coa',
                 DB::raw("sum(case when ei.debit_credit = 'D' then amount else 0 end) as dr"),
-                DB::raw("sum(case when ei.debit_credit = 'C' then amount else 0 end) as cr"),
+                DB::raw("sum(case when ei.debit_credit = 'C' then amount else 0 end) as cr")
             )
             ->whereBetween('e.date', [$from, $to])
             ->whereIn('ei.chart_of_account_id', $acps)

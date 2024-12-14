@@ -116,6 +116,23 @@
                                     >
                                 </div>
                             </div>
+                            <div class="col-3 pb-0">
+                                <div
+                                    class="form-group has-required has-float-label mb-0"
+                                >
+                                    <input
+                                        type="text"
+                                        class="form-control text-right"
+                                        id="interest_rate"
+                                        v-model="inputField.interest_rate"
+                                        placeholder="Date"
+                                        autocomplete="off"
+                                    />
+                                    <label for="interest_rate"
+                                        >Interest Rate (%)</label
+                                    >
+                                </div>
+                            </div>
 
                         </div>
 
@@ -353,6 +370,7 @@ export default {
                 fcy: "",
                 cd: "",
                 discount_date: "",
+                interest_rate: "",
                 // unit_id: null,
                 // buyer_id: null,
                 // file_id: null,
@@ -432,14 +450,14 @@ export default {
         calculate_total_export_value() {
             let totalValue = 0;
             let discountValue = 0;
-                
+
             Object.values(this.filteredExportData).forEach((val) => {
                 // console.log(val)
                 if (this.initialCheck == null && val.check) {
                     this.initialCheck = val.lc_open_bank_id;
                 }
                 // val.discount_amount = val.discount_amount == undefined || val.discount_amount == null ? 0 : val.discount_amount
-             
+
                 if (val.check === true) {
                     if (this.initialCheck != null && val.lc_open_bank_id != this.initialCheck) {
                         $.notify("Please make sure you select only one \"Vendor Bank\"", "error");
@@ -448,7 +466,7 @@ export default {
                         discountValue += parseFloat(val.discount_value);
                     }
                 }
-                
+
                 if (parseInt(val.value) < parseInt(val.discount_value)) {
                     $.notify("Discount amount can't be greater than value.", "error");
                     val.discount_value = val.value
@@ -465,7 +483,7 @@ export default {
             //     $.notify("FCY is required", "error");
             // } else if (this.inputField.cd == "") {
             //     $.notify("CD is required", "error");
-            // } else 
+            // } else
             if (this.inputField.discount_date == "") {
                 $.notify("Date is required", "error");
             } else {
@@ -499,30 +517,37 @@ export default {
                     $.notify("Please Check at least one Invoice", "error");
                 }
                 if (check && hasProvidedDiscount) {
-                    let inputField = {};
-                    inputField.export_bills = this.inputField.export_bills.filter(bill => {
-                        return bill.check
-                    });
-                    inputField.discount_date = this.inputField.discount_date
-                    inputField.total_discount_value = this.inputField.total_discount_value
-                    inputField.total_export_value = this.inputField.total_export_value
-                    // console.log(inputField);
-                    axios
-                        .post(
-                            "/commercial/bank/discounting",
-                            inputField
-                        )
-                        .then(function (response) {
-                            if (response.data.type === "success") {
-                                setTimeout(function () {
-                                    window.location.href =
-                                        window.location.origin +
-                                        "/commercial/bank/discounting";
-                                }, 500);
-                            }
-
-                            $.notify(response.data.message, response.data.type);
+                    if(!this.inputField.interest_rate)
+                    {
+                        $.notify("Please enter interest rate", "error");
+                    }else{
+                        let inputField = {};
+                        inputField.export_bills = this.inputField.export_bills.filter(bill => {
+                            return bill.check
                         });
+                        inputField.discount_date = this.inputField.discount_date;
+                        inputField.interest_rate = this.inputField.interest_rate;
+                        inputField.total_discount_value = this.inputField.total_discount_value;
+                        inputField.total_export_value = this.inputField.total_export_value;
+                        // console.log(inputField);
+                        axios
+                            .post(
+                                "/commercial/bank/discounting",
+                                inputField
+                            )
+                            .then(function (response) {
+                                if (response.data.type === "success") {
+                                    setTimeout(function () {
+                                        window.location.href =
+                                            window.location.origin +
+                                            "/commercial/bank/discounting";
+                                    }, 500);
+                                }
+
+                                $.notify(response.data.message, response.data.type);
+                            });
+                    }
+
                 }
             }
         },

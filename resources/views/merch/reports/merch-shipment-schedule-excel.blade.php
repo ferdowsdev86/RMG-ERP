@@ -43,12 +43,13 @@
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Carton Size</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">final inspection date</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">PO Ex Fty</th>
-                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">TOD</th>
+                            <!-- <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">TOD</th> -->
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">CM</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">SMV</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Month</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Year</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">DC&nbsp;Code&nbsp;/&nbsp;Plant</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold; background-color:yellow;">Shipment&nbsp;Priority</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Mill&nbsp;Name</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Article</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Mill&nbsp;Country</th>
@@ -89,14 +90,26 @@
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->color_qty }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->carton_qty }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->carton_size }}</td>
-                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->final_inspection_date }}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">
+                                @if($item->final_inspection_date != null && $item->b_id == 44)
+                                {{ date("Y-m-d", strtotime('-1 day', strtotime($item->final_inspection_date))) }}
+                                @else
+                                {{ $item->final_inspection_date }}
+                                @endif
+                            </td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->po_ex_fty }}</td>
-                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->tod }}</td>
+                            <!-- <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->tod }}</td> -->
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->cm }}</td>
                             <td style="border: 1px solid #ccc !important; text-align: center;">{{ optional(json_decode($item->unit_wise_stl_smv))->{$item->hr_unit_id} ?? $item->smv }}</td>                      
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->order_month}}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->order_year}}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->dc_code_plant }}</td>
+                            @if($item->ship_priority_flag == '1')
+                            <td style="border:1px solid #ccc !important;text-align:center; background-color: green;">{{ $item->ship_priority_flag == '1'?'HOT':'Regular' }}</td>
+                            @else
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->ship_priority_flag == '1'?'HOT':'Regular' }}</td>
+                            @endif
+                            
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->sup_name  }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->article }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->cnt_name }}</td>

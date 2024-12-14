@@ -6,6 +6,7 @@ use App\Models\Hr\Unit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use App\Models\PmsModels\Accounts\ChartOfAccount;
 
 class TrialBalanceController extends Controller
 {
@@ -34,6 +35,7 @@ class TrialBalanceController extends Controller
         $startDate = $request->from_date;
         $endDate   = $request->to_date;
 
+        $upd = [156, 157, 164, 167, 190, 191, 192, 193, 194, 195, 201, 202, 203, 204, 205, 206, 207, 211, 213, 214, 215, 217, 218, 219, 221];
         $leadger_heads = DB::table('pms.chart_of_accounts as coa')
             ->leftJoin('pms.account_groups as accg', 'accg.id', 'coa.account_group_id')
             ->select(
@@ -41,10 +43,35 @@ class TrialBalanceController extends Controller
                 'coa.name', 
                 'coa.code',
                 'coa.account_group_id',
-                'accg.name as group_name'
+                'accg.name as group_name',
+                'accg.code as group_code',
             )
-            ->orderBy('coa.code', 'asc')->get()->toArray();
-        //$leadger_heads = ledgerHeads();
+            ->whereNotNull('coa.code')
+            ->orderBy('coa.code', 'asc')
+            ->get();
+
+        $account_groups = collect($leadger_heads)->whereIn('account_group_id',$upd)->groupBy('account_group_id')->map(function($group,$group_id){
+            $grpData = $group->first();
+            return (Object)[
+                'id' => $group_id,
+                'name' => $grpData->group_name,
+                'code' => $grpData->group_code,
+                "account_group_id" => $group_id,
+                "group_name" => $grpData->group_name,
+                "group_code" =>  $grpData->group_code,
+                'ledgers' => collect($group)->pluck('id')->all()
+            ];
+        })->values()->all();
+        $leadger_heads = collect($leadger_heads)->whereNotIn('account_group_id',$upd)->map(function($q){
+            $q->ledgers = [];
+            return $q;
+        })->all();
+        
+        $leadger_heads = array_merge($leadger_heads, $account_groups);
+        usort($leadger_heads, function($a1, $b1) {
+            return strcasecmp($a1->code, $b1->code);
+        });
+        // dd($leadger_heads);
         // Fetch opening balances
         $openingBalances = DB::table('pms.chart_of_accounts as coa')
             ->select('coa.id', 'coa.name', 'coa.code')
@@ -52,8 +79,8 @@ class TrialBalanceController extends Controller
             ->leftJoin('pms.entries as e','ei.entry_id', 'e.id')
             ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
             ->where('e.date', '<', $startDate)
+            ->whereNotNull('coa.code')
             ->when(!empty($unit_id) && $unit_id != -1, function ($q) use ($unit_id) {
-                //$q->where('cc.hr_unit_id', $unit_id);
                 $q->where('coa.unit_id', $unit_id);
             })
             ->selectRaw('COALESCE(IF(coa.type = "D", coa.opening_balance, -coa.opening_balance) + SUM(IF(ei.debit_credit = "D", ei.amount, -ei.amount)), 0) as opening_balance')
@@ -73,7 +100,8 @@ class TrialBalanceController extends Controller
                 DB::raw("SUM(case when ei.debit_credit = 'D' then ei.amount else 0 end) as debit"),
                 DB::raw("SUM(case when ei.debit_credit = 'C' then ei.amount else 0 end) as credit")
             )
-            ->whereBetween('e.date', [$startDate, $endDate])
+            ->whereNotNull('coa.code')
+            ->whereBetween('e.date', [$startDate, $endDate])            
             ->when(!empty($unit_id) && $unit_id != -1,function($q) use ($unit_id){
                 $q->where('cc.hr_unit_id',$unit_id);
             })

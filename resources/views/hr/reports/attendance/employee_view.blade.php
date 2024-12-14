@@ -54,7 +54,7 @@
 						<thead>
 			                <tr>
 			                    <th >Sl</th>
-			                    @if(in_array($request['status'], ['A', 'L', 'H']))
+			                    @if(isset($request['status']) && in_array($request['status'], ['A', 'L', 'H']))
 			                    <th >Photo</th>
 			                    @endif
 			                    <th >Associate ID</th>
@@ -66,7 +66,7 @@
 			                    <th >Sub Section</th>
 			                    <th >Floor</th>
 			                    <th >Line</th>
-			                    @if($request['status'] == 'A')
+			                    @if(isset($request['status']) && $request['status'] == 'A')
 			                    <th >Last 6 Month</th>
 			                    <th class="text-center">Absent %</th>
 			                    @endif
@@ -78,7 +78,7 @@
 							@foreach($att as $key => $employee)
 				            	<tr>
 				            		<td>{{ ++$i }}</td>
-				            		@if(in_array($request['status'], ['A', 'L', 'H']))
+				            		@if(isset($request['status']) && in_array($request['status'], ['A', 'L', 'H']))
 				            		<td><img src="{{ emp_profile_picture($employee) }}" class='small-image min-img-file' style="height: 40px; width: auto;"></td>
 				            		@endif
 					            	<td><a class="job_card" data-name="{{ $employee->as_name }}" data-associate="{{ $employee->associate_id }}" data-month-year="{{ $month }}" data-toggle="tooltip" data-placement="top" title="" data-original-title="Job Card">{{ $employee->associate_id }}</a></td>
@@ -93,7 +93,7 @@
 					            	<td>{{ $subSection[$employee->as_subsection_id]['hr_subsec_name']??'' }}</td>
 					            	<td>{{ $floor[$employee->as_floor_id]['hr_floor_name']??'' }}</td>
 					            	<td>{{ $line[$employee->as_line_id]['hr_line_name']??'' }}</td>
-					            	@if($request['status'] == 'A')
+					            	@if(isset($request['status']) && $request['status'] == 'A')
 				                    <td >
 				                    	@if(isset($getAbsentList[$employee->associate_id]))
 				                    	@php

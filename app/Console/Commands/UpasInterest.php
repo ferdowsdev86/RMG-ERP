@@ -11,6 +11,7 @@ use App\Services\Finance\FinanceService;
 use App\Models\PmsModels\Accounts\EntryItem;
 use App\Models\PmsModels\Accounts\EntryType;
 use App\Models\PmsModels\Accounts\FiscalYear;
+use App\Models\PmsModels\Accounts\CostCentre;
 
 class UpasInterest extends Command
 {
@@ -56,7 +57,7 @@ class UpasInterest extends Command
             ->leftJoin('mbmcomm.setup_lc_type as l','btb.lc_type_id','=','l.id')
             ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
             ->whereNull('acc.dad_date')
-            ->whereNotIn('btb.lc_type_id',[1,7,9])
+            ->whereIn('btb.lc_type_id',[2,3,6])//2=UPAS,3=MIXED UPAS,6=DAYS
             ->where([['acc.loan_journal_status',1],['acc.supplier_due_date','<',date('Y-m-d')]])
             ->get();
 
@@ -98,10 +99,10 @@ class UpasInterest extends Command
                         $interest_amount_dollar = number_format($per_day_interest * $days,2,'.','');
 
 
-                        $total_amount = number_format($interest_amount_dollar * $exchange_rate->rate,2,'.','');
+                        $total_amount = number_format($interest_amount_dollar * $exchange_rate->buying_rate,2,'.','');
                         if($total_amount > 0)
                         {
-                            $perDayInterestAmount = number_format($per_day_interest * $exchange_rate->rate,4,'.','');
+                            $perDayInterestAmount = number_format($per_day_interest * $exchange_rate->buying_rate,4,'.','');
                             $json_data = (object)[
                                 'source_point' => 'INTEREST CHARGING',
                                 'show_json_data' => 1,
@@ -109,10 +110,10 @@ class UpasInterest extends Command
                                     ['key'=> 'ILC NO.','value'=> $loan->lc_number],
                                     ['key'=> 'TYPE','value'=> $loan->lc_type_name],
                                     ['key'=> 'B/L NO.','value'=> $import_master],
-                                    ['key'=> 'AMOUNT','value'=> number_format($loan->value * $exchange_rate->rate,2,'.','')],
+                                    ['key'=> 'AMOUNT','value'=> number_format($loan->value * $exchange_rate->buying_rate,2,'.','')],
                                     ['key'=> 'PER DAY INTEREST','value'=> $perDayInterestAmount],
                                     ['key'=> 'INTEREST AMOUNT','value'=> round($total_amount)],
-                                    ['key'=> 'EXCHANGE RATE','value'=> $exchange_rate->rate],
+                                    ['key'=> 'EXCHANGE RATE','value'=> $exchange_rate->buying_rate],
                                     ['key'=> 'START DATE','value'=> date('d-M-Y',strtotime($startDate))],
                                     ['key'=> 'END DATE','value'=> date('d-M-Y',strtotime($endDate))],
                                     ['key'=> 'TOTAL DAYS','value'=> $days],
@@ -122,80 +123,101 @@ class UpasInterest extends Command
                             ];
 
                             $item_data = [];
-                            array_push($item_data, [
-                                'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                                'chart_of_account_id' => $upas_interest_account_id,
-                                'debit' => $total_amount,
-                                'credit' => 0,
-                                'narration' => "UPAS Interest :: ILC No. $loan->lc_number ($loan->lc_type_name) and B/L NO.:: $import_master  [Interest BDT $total_amount for $days days @ $interestRate%]",
-                                'type' => 'interest_charging',
-                                'source' => $loan->id
-                            ]);
-                            array_push($item_data, [
-                                'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                                'chart_of_account_id' => $upas_interest_payable_account_id,
-                                'debit' => 0,
-                                'credit' => $total_amount,
-                                'narration' => "UPAS Interest Payable :: ILC No. $loan->lc_number ($loan->lc_type_name) and B/L NO.:: $import_master  [Interest BDT $total_amount for $days days @ $interestRate%]",
-                                'type' => 'interest_charging',
-                                'source' => $loan->id,
-                            ]);
+                            if($upas_interest_account_id && $upas_interest_payable_account_id)
+                            {
+                                array_push($item_data, [
+                                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                                    'chart_of_account_id' => $upas_interest_account_id,
+                                    'debit' => $total_amount,
+                                    'credit' => 0,
+                                    'narration' => "UPAS Interest :: ILC No. $loan->lc_number ($loan->lc_type_name) and B/L NO.:: $import_master  [Interest BDT $total_amount for $days days @ $interestRate%]",
+                                    'type' => 'interest_charging',
+                                    'source' => $loan->id
+                                ]);
+                                array_push($item_data, [
+                                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                                    'chart_of_account_id' => $upas_interest_payable_account_id,
+                                    'debit' => 0,
+                                    'credit' => $total_amount,
+                                    'narration' => "UPAS Interest Payable :: ILC No. $loan->lc_number ($loan->lc_type_name) and B/L NO.:: $import_master  [Interest BDT $total_amount for $days days @ $interestRate%]",
+                                    'type' => 'interest_charging',
+                                    'source' => $loan->id,
+                                ]);
 
-                            $entry_type_id = 5;
-                            $datetime = date('Y-m-d H:i:s');
-                            $tag_id = 1;
-                            $number = '';
-                            $notes = 'UPASS INTEREST';
-                            $items = $item_data;
-                            $exchange_rate_id = $exchange_rate->id;
-                            $is_advance = 0;
-                            $advance_category_id = 0;
-                            $is_manual = 0;
-                            $company_id = $cost_center ? $cost_center->company_id : 0;
-                            $entryType = EntryType::findOrFail($entry_type_id);
-                            $fiscalYear = FiscalYear::whereDoesntHave('fromFiscalYearClosing', function($query) use($company_id){
-                                return $query->where('company_id', $company_id);
-                            })
-                            ->first();
-                            $code = entryUniqueCode(strlen($entryType->prefix)+12, $entryType->prefix.'-'.date('ymd', strtotime($datetime)).'-', 'pms.entries', 'code');
+                                $entry_type_id = 5;
+                                $datetime = date('Y-m-d H:i:s');
+                                $tag_id = 1;
+                                $number = '';
+                                $notes = 'UPASS INTEREST';
+                                $items = $item_data;
+                                $exchange_rate_id = $exchange_rate->id;
+                                $is_advance = 0;
+                                $advance_category_id = 0;
+                                $is_manual = 0;
+                                $company_id = $cost_center ? $cost_center->company_id : 0;
+                                $entryType = EntryType::findOrFail($entry_type_id);
+                                $fiscalYear = FiscalYear::whereDoesntHave('fromFiscalYearClosing', function($query) use($company_id){
+                                    return $query->where('company_id', $company_id);
+                                })
+                                ->first();
+                                $code = entryUniqueCode(strlen($entryType->prefix)+12, $entryType->prefix.'-'.date('ymd', strtotime($datetime)).'-', 'pms.entries', 'code');
 
-                            $entry = Entry::create([
-                                'code' => $code,
-                                'fiscal_year_id' => $fiscalYear->id,
-                                'entry_type_id' => $entryType->id,
-                                'tag_id' => $tag_id,
-                                'number' => (empty($number) ? $code : $number),
-                                'date' => date('Y-m-d', strtotime($datetime)),
-                                'time' => date('H:i:s', strtotime($datetime)),
-                                'exchange_rate_id' => $exchange_rate_id,
-                                'debit' => collect($items)->sum('debit'),
-                                'credit' => collect($items)->sum('credit'),
-                                'is_advance' => $is_advance,
-                                'advance_category_id' => $advance_category_id,
-                                'notes' => (empty($notes) ? $code : $notes),
-                                'is_manual' => $is_manual,
-                                'subject_id' => $json_data->subject_id,
-                                'subject_type' => $json_data->subject_type,
-                                'source_point' => $json_data->source_point,
-                                'show_json_data' => $json_data->show_json_data,
-                                'json_details' => $json_data->details
-                            ]);
+                                $entry = Entry::create([
+                                    'code' => $code,
+                                    'fiscal_year_id' => $fiscalYear->id,
+                                    'entry_type_id' => $entryType->id,
+                                    'tag_id' => $tag_id,
+                                    'number' => (empty($number) ? $code : $number),
+                                    'date' => date('Y-m-d', strtotime($datetime)),
+                                    'time' => date('H:i:s', strtotime($datetime)),
+                                    'exchange_rate_id' => $exchange_rate_id,
+                                    'debit' => collect($items)->sum('debit'),
+                                    'credit' => collect($items)->sum('credit'),
+                                    'is_advance' => $is_advance,
+                                    'advance_category_id' => $advance_category_id,
+                                    'notes' => (empty($notes) ? $code : $notes),
+                                    'is_manual' => $is_manual,
+                                    'subject_id' => $json_data->subject_id,
+                                    'subject_type' => $json_data->subject_type,
+                                    'source_point' => $json_data->source_point,
+                                    'show_json_data' => $json_data->show_json_data,
+                                    'json_details' => $json_data->details,
+                                    'unit_id' => $file_info->hr_unit
+                                ]);
+                                if($entry)
+                                {
+                                    foreach($items as $key => $item){
+                                        if($item['debit'] > 0 || $item['credit'] > 0){
+                                            EntryItem::create([
+                                                'entry_id' => $entry->id,
+                                                'cost_centre_id' => isset($item['cost_centre_id']) ? $item['cost_centre_id'] : 0,
+                                                'chart_of_account_id' => $item['chart_of_account_id'],
+                                                'amount' => ($item['debit'] > 0 ? $item['debit'] : $item['credit']),
+                                                'debit_credit' => ($item['debit'] > 0 ? 'D' : 'C'),
+                                                'narration' => isset($item['narration']) ? $item['narration'] : '',
+                                                'type' => isset($item['type']) ? $item['type'] : '',
+                                                'source' => isset($item['source']) ? $item['source'] : '',
+                                               'unit_id' => $file_info->hr_unit
+                                            ]);
+                                        }
+                                    }
 
-                            // reviewStatus($entry, true);
-
-                            foreach($items as $key => $item){
-                                if($item['debit'] > 0 || $item['credit'] > 0){
-                                    EntryItem::create([
-                                        'entry_id' => $entry->id,
-                                        'cost_centre_id' => isset($item['cost_centre_id']) ? $item['cost_centre_id'] : 0,
-                                        'chart_of_account_id' => $item['chart_of_account_id'],
-                                        'amount' => ($item['debit'] > 0 ? $item['debit'] : $item['credit']),
-                                        'debit_credit' => ($item['debit'] > 0 ? 'D' : 'C'),
-                                        'narration' => isset($item['narration']) ? $item['narration'] : '',
-                                        'type' => isset($item['type']) ? $item['type'] : '',
-                                        'source' => isset($item['source']) ? $item['source'] : '',
+                                }else{
+                                    $message = "BL No $import_master failed to create provision interest journal Time ".date('Y-m-d H:i:s');
+                                    $history = json_encode([]);
+                                    DB::table('error')->insert([
+                                        'msg' => $message,
+                                        'history' => $history
                                     ]);
                                 }
+                                // reviewStatus($entry, true);
+                            }else{
+                                $message = "BL No $import_master failed to create provision interest journal Time ".date('Y-m-d H:i:s');
+                                $history = json_encode([]);
+                                DB::table('error')->insert([
+                                    'msg' => $message,
+                                    'history' => $history
+                                ]);
                             }
 
                         }

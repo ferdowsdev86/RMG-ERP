@@ -39,7 +39,14 @@ class Entry extends Model
         'json_details',
         'subject_id',
         'subject_type',
-        'meta'
+        'meta',
+        'unit_id'
+    ];
+
+    const MD_SIR_COA = 925;
+
+    public static $md_sir_cost_centre = [
+        211, 212, 213, 214, 215
     ];
 
     protected $dates = [

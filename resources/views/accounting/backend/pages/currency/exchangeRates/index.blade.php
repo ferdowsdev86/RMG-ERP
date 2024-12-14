@@ -87,6 +87,7 @@
                            <th class="text-center" style="width: 7.5%">Code</th>
                            <th class="text-center" style="width: 7.5">Name</th>
                            <th class="text-center" style="width: 7.5%">Symbol</th>
+
                        </tr>
                    </thead>
                    <tbody>
@@ -108,11 +109,15 @@
                             <table class="table table-bordered">
                                 <thead>
                                     <tr>
-                                       <th class="text-center" style="width: 15%">Code</th>
-                                       <th class="text-center" style="width: 15">Name</th>
-                                       <th class="text-center" style="width: 15%">Symbol</th>
-                                       <th class="text-center" style="width: 20%">Rate</th>
-                                       <th class="text-center" style="width: 35%">Description</th>
+                                       <th class="text-center" style="width: 15%" rowspan="2">Code</th>
+                                       <th class="text-center" style="width: 15" rowspan="2">Name</th>
+                                       <th class="text-center" style="width: 15%" rowspan="2">Symbol</th>
+                                       <th class="text-center" style="width: 20%" colspan="2">Rate</th>
+                                       <th class="text-center" style="width: 35%" rowspan="2">Description</th>
+                                   </tr>
+                                   <tr>
+                                    <th class="text-center">Buying</th>
+                                    <th class="text-center">Selling</th>
                                    </tr>
                                 </thead>
                                 <tbody>
@@ -121,7 +126,8 @@
                                         <td class="text-center">{{ $rate['currency']->code }}</td>
                                         <td class="text-center">{{ $rate['currency']->name }}</td>
                                         <td class="text-center">{{ $rate['currency']->symbol }}</td>
-                                        <td class="text-center">{{ $rate['rate'] }}</td>
+                                        <td class="text-center">{{ $rate['buying_rate'] }}</td>
+                                        <td class="text-center">{{ $rate['selling_rate'] }}</td>
                                         <td class="text-center">{{ $rate['description'] }}</td>
                                     </tr>
                                     @endforeach

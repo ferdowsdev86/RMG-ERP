@@ -40,7 +40,7 @@ class AttSalTransferController extends Controller
         // $endDate = date('Y-m-t', strtotime($startDate));
         $getSalary = HrMonthlySalary::select($select)
             ->where('year', 2024)
-            ->where('month', '10')
+            ->where('month', '11')
             ->whereIn('unit_id', [2])
             // ->where('ot_status', 0)
             ->get()
@@ -79,8 +79,8 @@ class AttSalTransferController extends Controller
     public function dataModify()
     {
         $shift_out_limit = 6;
-        $startDate = date('Y-m-d', strtotime('2024-10-11'));
-        $endDate = date('Y-m-d', strtotime('2024-10-31'));
+        $startDate = date('Y-m-d', strtotime('2024-11-16'));
+        $endDate = date('Y-m-d', strtotime('2024-11-30'));
         // $endDate = date('Y-m-t', strtotime($startDate));
         $tableName = 'hr_attendance_ceil';
         $getAttendance = DB::table($tableName)

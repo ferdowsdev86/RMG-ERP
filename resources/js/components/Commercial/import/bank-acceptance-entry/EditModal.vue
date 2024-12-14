@@ -127,11 +127,26 @@
 
                                 <div class="col-md-2 col-sm-3">
                                     <div class="form-group has-float-label ">
-                                        <label for="acceptance_comm" >Acceptance Comm</label>
-                                        <input type="text" id="acceptance_comm" class="form-control" v-model="fields.acceptance_comm" autocomplete="off" />
+                                        <label for="acceptance_comm" >Acpt Commission</label>
+                                        <input type="text" id="acceptance_comm" class="form-control" v-model="fields.acceptance_comm" @input="RemoveComma" autocomplete="off" />
                                         <small v-if="errors.acceptance_comm" class="text-danger">{{ errors.acceptance_comm[0] }}</small>
                                     </div>
                                 </div>
+                                <div class="col-md-2 col-sm-3">
+                                            <div class="form-group has-float-label">
+                                                <label for="acceptance_comm_date">Acpt
+                                                    Commission Date</label>
+                                                <input type="date" id="acceptance_comm_date" class="form-control" v-model="
+                                                        fields.acceptance_comm_date
+                                                    " autocomplete="off" />
+                                                <small v-if="
+                                                        errors.acceptance_comm_date
+                                                    " class="text-danger">{{
+                                                        errors
+                                                            .acceptance_comm_date[0]
+                                                    }}</small>
+                                            </div>
+                                        </div>
                                 <div class="col-md-2 col-sm-3">
                                     <div class="form-group has-float-label ">
                                         <v-select v-model="fields.bank_frd_receive" :options="yes_no">
@@ -185,7 +200,9 @@
                         </div>
                         <div class="modal-footer">
                             <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="$emit('hideModal')"><i class="las la-times"></i> Close</button>
-                            <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="update()"><i class="las la-check"></i> Update</button>
+                            <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" :disabled="btnDisable" @click="update()">
+                                <i class="fa fa-spinner fa-spin" v-if="btnLoader"></i>
+                                <i class="las la-check" v-else></i>Update</button>
                         </div>
                     </form>
                 </div>
@@ -202,6 +219,8 @@ export default {
         return {
             yes_no:['Yes','No'],
             bank_calculate:['Bank','Calculate'],
+            btnDisable:false,
+            btnLoader:false,
             fields:{},
         }
     },
@@ -210,13 +229,22 @@ export default {
         console.log(this.item);
     },
     methods:{
+        RemoveComma()
+        {
+            this.fields.acceptance_comm = parseFloat(String(this.fields.acceptance_comm).replace(/,/g, ""));
+        },
         update(){
+            if(this.btnDisable)
+            {
+                return;
+            }
+            this.btnDisable = this.btnLoader = true;
             axios.put('/commercial/import/bank-acceptance-entry/'+this.fields.id,this.fields)
             .then(res => {
+                this.btnDisable = this.btnLoader = false;
+                $.notify(res.data.message,res.data.status === true ? 'success' : 'error');
                 if(res.data.status === true)
                 {
-
-                    $.notify(res.data.message,res.data.status === true ? 'success' : 'error');
                     this.$emit('update',res.data);
                 }else{
                     this.errors = res.data.errors;

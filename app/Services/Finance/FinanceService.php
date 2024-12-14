@@ -14,11 +14,11 @@ use Illuminate\Support\Facades\DB;
 class FinanceService
 {
     public function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, $items, $exchange_rate_id = 3, $is_advance = 0, $advance_category_id = 0, $is_manual = 0, $company_id = 0,$json_data = [], $meta = [], $scheduler = null){
-        
+
         if($company_id == 0){
             $company_id = auth()->user()->costCentre ? auth()->user()->costCentre->company_id : 0;
         }
-        
+
         if(isset($items[0]) && collect($items)->sum('debit')+collect($items)->sum('credit') > 0){
             DB::beginTransaction();
             try {
@@ -28,7 +28,10 @@ class FinanceService
                 })
                 ->first();
                 $code = entryUniqueCode(strlen($entryType->prefix)+12, $entryType->prefix.'-'.date('ymd', strtotime($datetime)).'-', 'pms.entries', 'code');
-
+                if(DB::table('pms.entries')->where('code',$code )->exists())
+                {
+                    $code = entryUniqueCode(strlen($entryType->prefix)+12, $entryType->prefix.'-'.date('ymd', strtotime($datetime)).'-', 'pms.entries', 'code');
+                }
                 $entry = Entry::create([
                     'code' => $code,
                     'fiscal_year_id' => 6, //@$fiscalYear->id,
@@ -50,35 +53,47 @@ class FinanceService
                     'source_point' => $json_data->source_point,
                     'show_json_data' => $json_data->show_json_data,
                     'json_details' => $json_data->details,
+                    'unit_id' => isset($json_data->unit_id) ? $json_data->unit_id : null,
                     'meta' => $meta,
+                    'prepared_by' => auth()->user()->id
                 ]);
 
-                if($scheduler == ''){
-                    reviewStatus($entry, true);
-                }
+                // if($scheduler == ''){
+                //     reviewStatus($entry, true);
+                // }
 
+                // $unit_id = NULL;
                 foreach($items as $key => $item){
+                    // if(isset($item['cost_centre_id'])){
+                    //     $unit_id = CostCentre::find($item['cost_centre_id'])->hr_unit_id;
+                    // }
                     if($item['debit'] > 0 || $item['credit'] > 0){
                         EntryItem::create([
                             'entry_id' => $entry->id,
                             'cost_centre_id' => isset($item['cost_centre_id']) ? $item['cost_centre_id'] : 0,
+                            'sub_cost_center_id' => isset($item['sub_cost_center_id']) ? $item['sub_cost_center_id'] : 0,
                             'chart_of_account_id' => $item['chart_of_account_id'],
                             'amount' => ($item['debit'] > 0 ? $item['debit'] : $item['credit']),
                             'debit_credit' => ($item['debit'] > 0 ? 'D' : 'C'),
                             'narration' => isset($item['narration']) ? $item['narration'] : '',
                             'type' => isset($item['type']) ? $item['type'] : '',
                             'source' => isset($item['source']) ? $item['source'] : '',
+                            'unit_id' => isset($json_data->unit_id) ? $json_data->unit_id : null,
                         ]);
                     }
                 }
 
-                if($entry->is_reviewed == 'pending'){
-                    $reviewer = User::role('Accounts-Reviewer')->first();
-                    if(isset($reviewer->id)){
-                        $message = '<span class="notification-links" data-title="Waiting for Review">A New '.$entryType->name.' Entry with code #'.$entry->code.' has been submitted and waiting for review</span>';
-                        CreateOrUpdateNotification('', $reviewer->id, $message, 'unread', 'accounting-review');
-                    }
-                }
+                // Entry::where('id', $entry->id)->update([
+                //     'unit_id' => $unit_id
+                // ]);
+
+                // if($entry->is_reviewed == 'pending'){
+                //     $reviewer = User::role('Accounts-Reviewer')->first();
+                //     if(isset($reviewer->id)){
+                //         $message = '<span class="notification-links" data-title="Waiting for Review">A New '.$entryType->name.' Entry with code #'.$entry->code.' has been submitted and waiting for review</span>';
+                //         CreateOrUpdateNotification('', $reviewer->id, $message, 'unread', 'accounting-review');
+                //     }
+                // }
 
                 DB::commit();
                 return [
@@ -86,7 +101,7 @@ class FinanceService
                     'message' => "Entry Has been saved successfully.",
                     'entry' => $entry
                 ];
-            } catch (\Throwable $th) {
+            } catch (\Exception $th) {
                 DB::rollback();
                 return [
                     'success' => false,
@@ -133,20 +148,22 @@ class FinanceService
         ];
     }
 
-    public function current_exchange_rate($currency_type)
+    public function current_exchange_rate($currency_type,$date = null)
     {
         $systemCurrency = systemCurrency();
-        $systemExchangeRates = getDailyExchangeRates($systemCurrency->id, date('Y-m-d'), date('H:i:s'));
+        $systemExchangeRates = getDailyExchangeRates($systemCurrency->id, $date ?? date('Y-m-d'), $date ? '23:59:59' : date('H:i:s'));
         $exchangeRateId = isset($systemExchangeRates['rate']->id) ? $systemExchangeRates['rate']->id : false;
         // if($currency_type == 'USD')
         // {
             $exchangeRate = isset($systemExchangeRates['rates'][$currency_type]['rate']) ? $systemExchangeRates['rates'][$currency_type]['rate'] : 0;
+            $exchangeBuyingRate = isset($systemExchangeRates['rates'][$currency_type]['buying_rate']) ? $systemExchangeRates['rates'][$currency_type]['buying_rate'] : 0;
+            $exchangeSellingRate = isset($systemExchangeRates['rates'][$currency_type]['selling_rate']) ? $systemExchangeRates['rates'][$currency_type]['selling_rate'] : 0;
         // }elseif ($currency_type == 'EUR') {
         //     $exchangeRate = isset($systemExchangeRates['rates'][3]['rate']) ? $systemExchangeRates['rates'][3]['rate'] : 0;
         // }elseif ($currency_type == 'GBP') {
         //     $exchangeRate = isset($systemExchangeRates['rates'][4]['rate']) ? $systemExchangeRates['rates'][4]['rate'] : 0;
         // }
-        return (object)['id'=>$exchangeRateId,'rate'=>(float) $exchangeRate];
+        return (object)['id'=>$exchangeRateId,'rate'=>(float) $exchangeRate,'buying_rate'=>(float) $exchangeBuyingRate,'selling_rate'=>(float) $exchangeSellingRate];
     }
 
     public function cost_center_by_unit_dept($unit_id, $department_id)

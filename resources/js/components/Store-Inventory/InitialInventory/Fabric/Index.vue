@@ -155,6 +155,7 @@
                                                                         <th>Style</th>
                                                                         <th>Order</th>
                                                                         <th>Color</th>
+                                                                        <th>Article</th>
                                                                         <th>Gmt Qty</th>
                                                                         <th>Cons.</th>
                                                                         <th>PI Qty (Yds)</th>
@@ -168,6 +169,7 @@
                                                                             <td>{{ pi.stl_no }}</td>
                                                                             <td>{{ pi.order_code }}</td>
                                                                             <td>{{ pi.clr_combine_name }}</td>
+                                                                            <td>{{ pi.art_name }}</td>
                                                                             <td>{{ pi.garment_qty }}</td>
                                                                             <td>{{ pi.consumption }}</td>
                                                                             <td>{{ pi.pi_qty }}</td>
@@ -831,14 +833,6 @@ export default {
                         orderable: false
                     },
                     {
-                        title: 'PKG Qty',
-                        type: 'text',
-                        key: 'package',
-                        isVisible: true,
-                        isFilter: true,
-                        orderable: true
-                    },
-                    {
                         title: 'Roll Qty',
                         type: 'text',
                         key: 'roll_count',
@@ -853,6 +847,23 @@ export default {
                         isVisible: true,
                         orderable: false,
                         render: row => this.attributes.uom[row.pkg_uom_id],
+                    },
+                    {
+                        title: 'PKG Qty',
+                        type: 'text',
+                        key: 'package',
+                        isVisible: true,
+                        isFilter: true,
+                        orderable: true
+                    },
+                    {
+                        title: 'Supplier',
+                        type: 'custom-html',
+                        key: 'mr_supplier_id',
+                        isVisible: true,
+                        isFilter: true,
+                        orderable: true,
+                        render: row => this.attributes.supplier[row.mr_supplier_id]
                     },
                     {
                         title: 'Value',
@@ -875,15 +886,6 @@ export default {
                         key: 'transp_doc_date',
                         isVisible: true,
                         orderable: true
-                    },
-                    {
-                        title: 'Supplier',
-                        type: 'custom-html',
-                        key: 'mr_supplier_id',
-                        isVisible: true,
-                        isFilter: true,
-                        orderable: true,
-                        render: row => this.attributes.supplier[row.mr_supplier_id]
                     },
                     // {
                     //     title: "Received Qty",

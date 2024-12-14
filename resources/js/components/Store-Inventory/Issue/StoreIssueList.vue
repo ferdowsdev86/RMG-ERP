@@ -133,6 +133,24 @@ export default {
                     textAlign: 'center'
                 },
                 {
+                    title: "Issued To",
+                    type: "text",
+                    key: "issued_to",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: false,
+                    textAlign: 'center'
+                },
+                {
+                    title: "Issued By",
+                    type: "text",
+                    key: "issued_by",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: false,
+                    textAlign: 'center'
+                },
+                {
                     title: "Approve By",
                     type: "text",
                     key: "approval_name",

@@ -318,18 +318,17 @@ class DailyProductionListService extends BaseService
                         if($finish_available_qty[$fkey] >= $val['prod_qty'])
                         {
                             $finish_available_qty[$fkey] = $finish_available_qty[$fkey] - $val['prod_qty'];
-                        }else{
+                        } else {
                             DB::rollback();
                             $data['type'] = 'error';
                             $data['message'] = $val['e_po_no']." available qty ".$finish_available_qty[$fkey].' which is less then your given finishing qty '.$val['prod_qty'];
                             return response()->json($data);
                         }
-                    }else{
-                        if(in_array($val['order_id'],$washableOrders))
-                        {
+                    } else {
+                        if(in_array($val['order_id'],$washableOrders)) {
                             $gkey = $val['prod_unit_id'].'-'.$val['po_id'].'-'.$val['clr_id'].'-9';
                             $in_qty = isset($sewing_wash_production_data[$gkey]) ? (collect($sewing_wash_production_data[$gkey])->sum('prod_qty') - collect($sewing_wash_production_data[$gkey])->sum('rewash_qty')) : 0;
-                        }else{
+                        } else {
                             $gkey = $val['prod_unit_id'].'-'.$val['po_id'].'-'.$val['clr_id'].'-2';
                             $in_qty = isset($sewing_wash_production_data[$gkey]) ? collect($sewing_wash_production_data[$gkey])->sum('prod_qty') : 0;
                         }
@@ -337,15 +336,17 @@ class DailyProductionListService extends BaseService
                         $totalFinishQty =  isset($sewing_wash_production_data[$fkey]) ? collect($sewing_wash_production_data[$fkey])->where('prod_date','<',$request['input']['production_date'])->sum('prod_qty') : 0;
                         // dd($in_qty,$totalFinishQty,collect($sewing_wash_production_data[$fkey])->where('prod_date','<',$request['input']['production_date']));
                         $available_qty = $in_qty - $totalFinishQty > 0 ? ($in_qty - $totalFinishQty) : 0;
-                        if($available_qty >= $val['prod_qty'])
-                        {
-                            $finish_available_qty[$fkey] = $available_qty - $val['prod_qty'];
-                        }else{
-                            DB::rollback();
-                            $data['type'] = 'error';
-                            $data['message'] = $val['e_po_no']." available qty ".$available_qty.' which is less then your given finishing qty '.$val['prod_qty'];
-                            return response()->json($data);
-                        }
+                        // if ($request->opr_id != Line::OPR_FINISHING) {
+                            if($available_qty >= $val['prod_qty']) {
+                                $finish_available_qty[$fkey] = $available_qty - $val['prod_qty'];
+                            } else {
+                                DB::rollback();
+                                $data['type'] = 'error';
+                                $data['message'] = $val['e_po_no']." available qty ".$available_qty.' which is less then your given finishing qty '.$val['prod_qty'];
+                                return response()->json($data);
+                            }
+                        // }
+                        
                     }
                 }
                 $valD = $val['id'];
@@ -563,7 +564,7 @@ class DailyProductionListService extends BaseService
             }
 
             DB::commit();
-
+            
             $data['message'] = 'Successfully save';
 
             return response()->json($data);

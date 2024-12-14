@@ -62,74 +62,89 @@ class AppServiceProvider extends ServiceProvider
             [
                 'pms.backend.menus.left-menu',
             ],
-            function ($view)
-            {
+            function ($view) {
                 // if( Cache::has('menus')) {
                 //     $menus = Cache::get('menus');
                 // }else{
-                    $menus=Menu::with(['subMenu', 'activeSubMenu'])->where(['menu_for'=>Menu::ADMIN_MENU,'status'=>Menu::ACTIVE])->orderBy('serial_num','ASC')->get();
-                   // Cache::forever('menus',$menus);
-                    /*Cache::put('menus',$menus,'60');
+                $menus = Menu::with(['subMenu', 'activeSubMenu'])->where(['menu_for' => Menu::ADMIN_MENU, 'status' => Menu::ACTIVE])->orderBy('serial_num', 'ASC')->get();
+                // Cache::forever('menus',$menus);
+                /*Cache::put('menus',$menus,'60');
                     $menus = Cache::get('menus');*/
-              //  }
+                //  }
 
-                $view->with(['menus'=>$menus]);
-            });
+                $view->with(['menus' => $menus]);
+            }
+        );
         View::composer( // for admin menu --------------
             [
                 'my_project.backend.menus.left-menu',
             ],
-            function ($view)
-            {
+            function ($view) {
 
                 // if( Cache::has('ProjectMenus')) {
                 //     $menus = Cache::get('ProjectMenus');
                 // }else{
-                    $menus=ProjectMenu::with(['subMenu', 'activeSubMenu'])->where(['menu_for'=>ProjectMenu::ADMIN_MENU,'status'=>ProjectMenu::ACTIVE])->orderBy('serial_num','ASC')->get();
-                  //  Cache::forever('ProjectMenus',$menus);
-                    /*Cache::put('ProjectMenus',$menus,'60');
+                $menus = ProjectMenu::with(['subMenu', 'activeSubMenu'])->where(['menu_for' => ProjectMenu::ADMIN_MENU, 'status' => ProjectMenu::ACTIVE])->orderBy('serial_num', 'ASC')->get();
+                //  Cache::forever('ProjectMenus',$menus);
+                /*Cache::put('ProjectMenus',$menus,'60');
                     $menus = Cache::get('ProjectMenus');*/
-               // }
+                // }
 
-                $view->with(['menus'=>$menus]);
-            });
+                $view->with(['menus' => $menus]);
+            }
+        );
         View::composer( // for admin menu --------------
             [
                 'accounting.backend.menus.left-menu',
             ],
-            function ($view)
-            {
+            function ($view) {
 
                 // if( Cache::has('AccMenus')) {
                 //     $menus = Cache::get('AccMenus');
                 // }else{
-                    $menus=AccountsMenu::with(['subMenu', 'activeSubMenu'])->where(['menu_for'=>AccountsMenu::ADMIN_MENU,'status'=>AccountsMenu::ACTIVE])->orderBy('serial_num','ASC')->get();
-                  //  Cache::forever('AccMenus',$menus);
+                $menus = AccountsMenu::with(['subMenu', 'activeSubMenu'])->where(['menu_for' => AccountsMenu::ADMIN_MENU, 'status' => AccountsMenu::ACTIVE])->orderBy('serial_num', 'ASC')->get();
+                //  Cache::forever('AccMenus',$menus);
 
-                    /*Cache::put('AccMenus',$menus,'60');
+                /*Cache::put('AccMenus',$menus,'60');
                     $menus = Cache::get('AccMenus');*/
-               // }
+                // }
 
-                $view->with(['menus'=>$menus]);
-            });
+                $view->with(['menus' => $menus]);
+            }
+        );
 
         View::composer(
-            ['store_inventory.transfer-inventory.index'], RoleComposer::class
+            ['store_inventory.transfer-inventory.index'],
+            RoleComposer::class
         );
         View::composer(
-            ['store_inventory.transfer-inventory.index'], PermissionComposer::class
+            ['store_inventory.transfer-inventory.index'],
+            PermissionComposer::class
         );
         View::composer(
-            ['store_inventory.index'], RoleComposer::class
+            ['store_inventory.index'],
+            RoleComposer::class
         );
         View::composer(
-            ['store_inventory.index'], PermissionComposer::class
+            ['store_inventory.index'],
+            PermissionComposer::class
         );
         View::composer(
-            ['commercial.import.pi.pi_forwarding_list'], RoleComposer::class
+            ['commercial.import.pi.pi_forwarding_list'],
+            RoleComposer::class
         );
         View::composer(
-            ['commercial.import.pi.pi_forwarding_list'], PermissionComposer::class
+            ['commercial.import.pi.pi_forwarding_list'],
+            PermissionComposer::class
+        );
+
+        View::composer(
+            ['store_inventory.index'],
+            RoleComposer::class
+        );
+        View::composer(
+            ['store_inventory.index'],
+            PermissionComposer::class
         );
     }
 }

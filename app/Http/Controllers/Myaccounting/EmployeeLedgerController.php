@@ -32,7 +32,7 @@ class EmployeeLedgerController extends BaseController
     public function report_data(Request $request)
     {
         $data['status'] = 'error';
-        //try {
+        try {
             $employee_id = $request->employee_id;
             $from_date = $request->from_date;
             $to_date = $request->to_date;
@@ -48,47 +48,60 @@ class EmployeeLedgerController extends BaseController
             {
                 $opening_balance = $previous_data->balance;
             }
-
-            $data['data'] = EmployeeLedger::with(['subject'])
-            ->when(isset($request->unit_id),function($q) use ($request){
-                $q->whereHasMorph('subject',
-                [
-                    BillReceive::class,
-                    IOU::class,
-                    Entry::class
-                ],
-                function ($query, $type) use($request) {
-                    if($type == "App\Models\BillTracking\BillReceive"){
-                        $query->where('unit_id', $request->unit_id);
-                    }elseif ($type == "App\Models\PmsModels\IOU") {
-                        $query->where('hr_unit_id', $request->unit_id);
-                    }
-            });
-            })
+// DB::enableQueryLog();
+            $data['data'] = EmployeeLedger::with(['subject', 'entry.items.costCentre.unit' => function ($query) use($request) {
+                if ($request->has('unit_id') && !empty($request->unit_id)) {
+                    $query->where('hr_unit_id', $request->unit_id);
+                }            }])
+            // ->when(isset($request->unit_id),function($q) use ($request){
+            //     $q->whereHasMorph('subject',
+            //     [
+            //         BillReceive::class,
+            //         IOU::class,
+            //         Entry::class
+            //     ],
+            //     function ($query, $type) use($request) {
+            //         if($type == "App\Models\BillTracking\BillReceive"){
+            //             $query->where('unit_id', $request->unit_id);
+            //         } elseif ($type == "App\Models\PmsModels\IOU") {
+            //             $query->where('hr_unit_id', $request->unit_id);
+            //         }
+            //     });
+            // })
             ->where('employee_id', $employee_id)
             ->whereBetween('date', [$from_date, $to_date])
             ->orderBy('date','asc')
-            ->get()->map(function($q){
+            ->get()
+            // dd($data['data'], DB::getQueryLog());
+            ->map(function($q){
+                // dd($q->entry->items->first()->costCentre->company->name);
                 return (Object)[
-                    'unit_id' => $q->subject_id ?  $q->subject->unit->hr_unit_id : 1,
-                    'unit_name' => $q->subject_id ?  $q->subject->unit->hr_unit_short_name : 'MBM',
+                    'unit_id' => $q->entry ? $q->entry->items->first()->costCentre->company->id : '',
+                    'unit_name' => $q->entry ? $q->entry->items->first()->costCentre->company->name : '',
                     'date' => $q->date,
+                    'journal_no' => $q->entry ? $q->entry->code : '',
+                    'entry_id' => $q->entry_id,
                     'payment_details' => $q->payment_details,
                     'notes' => $q->notes,
                     'payment_type' => $q->payment_type,
                     'debit' => $q->debit,
                     'credit' => $q->credit,
                 ];
-            })->sortBy('unit_id')->groupBy('unit_id')->map(function($q){
+            })
+            ->when($request->has('unit_id') && !empty($request->unit_id), function($q) use ($request){
+                return $q->where('unit_id', $request->unit_id);
+            })
+            ->sortBy('unit_id')->groupBy('unit_id')->map(function($q){
                 return (Object)[
-                    'unit' => $q->first()->unit_name,
-                    'items' => collect($q)->sortBy('date'),
-                    'debit' => $q->sum('debit'),
-                    'credit' => $q->sum('credit')
+                    'unit' => $q ? $q->first()->unit_name : '',
+                    'items' => $q ? collect($q)->sortBy('date') : '',
+                    'debit' => $q ? $q->sum('debit') : '',
+                    'credit' => $q ? $q->sum('credit') : ''
                 ];
             });
 
             $data['opening_balance'] = $opening_balance;
+            // dd($data);
             if($employee_id){
                 return view('accounting.backend.pages.employee-ledger.unit-wise', $data);
             }
@@ -241,10 +254,10 @@ class EmployeeLedgerController extends BaseController
                 return view('accounting.backend.pages.employee-ledger.employee-wise', $data);
             }
 
-        // } catch (\Throwable $th) {
-        //     $data['message'] = $th->getMessage();
-        // }
-        // return response()->json($data);
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
 
     }
 

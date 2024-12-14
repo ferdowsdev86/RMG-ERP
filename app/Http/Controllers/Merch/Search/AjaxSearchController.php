@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers\Merch\Search;
 
-use App\Http\Controllers\Controller;
 use App\Models\Merch\Style;
-use App\Models\Merch\Supplier;
-use DB;
 use Illuminate\Http\Request;
+use App\Models\Merch\Supplier;
+use App\Models\Commercial\MrBuyer;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
 
 class AjaxSearchController extends Controller
 {
@@ -268,19 +269,24 @@ class AjaxSearchController extends Controller
     {
         $query = DB::table('mr_order_entry as o')
             ->join('mr_style as s','o.mr_style_stl_id','s.stl_id');
-        if(isset($request->b_id)){
-            $query->where('o.mr_buyer_b_id',$request->b_id);
+
+        if (isset($request->b_id)) {
+            $buyers = in_array(intval($request->b_id), MrBuyer::$orderShareGroup) ? MrBuyer::$orderShareGroup : [$request->b_id];
+            $query->whereIn('o.mr_buyer_b_id',$buyers);
         }
-        if(isset($request->not_in_orders) && $request->not_in_orders != null){
+
+        if (isset($request->not_in_orders) && $request->not_in_orders != null) {
             $ordEx = array_filter(explode(',', $request->not_in_orders));
             if(count($ordEx) > 0){
                 $query->whereNotIn('o.order_id', $ordEx);
             }
         }
+
         $query->where('o.order_code','LIKE',"%{$request->search_text}%")
             ->select('o.order_id', 'o.order_code', 'order_qty','o.mr_style_stl_id','o.unit_id', 's.stl_no', 'o.prod_unit as previous_prod_unit', 'o.prod_unit', 'o.mr_season_se_id', 'o.order_month', 'o.order_year', DB::raw("CONCAT(o.order_year, '-', LPAD(o.order_month, 2, '0')) as yr_mon"), 's.prd_type_id', DB::raw("'0' as qty"), 'o.mr_buyer_b_id', 'o.order_ref_no', 'o.order_delivery_date', 'o.pcd', 'o.res_id', 'o.lsa_status', 'o.order_type', 'o.product_no')
             ->orderBy('o.order_id', 'desc');
         $orders = $query->take(30)->get();
+        
         return response()->json($orders);
     }
 
@@ -439,6 +445,23 @@ class AjaxSearchController extends Controller
     {
         $id = $request->keyword;
         $data = Style::getStyleIdWiseStyleInfo($id, ['stl_id', 'stl_no']);
+        return response()->json($data);
+    }
+
+    public function sampleCourierStyles(Request $request)
+    {
+        $data = [];
+        if ($request->has('keyword')) {
+            $search = $request->keyword;
+            $data = DB::table('mr_style as s')
+                ->leftJoin('mr_season as se', 's.mr_season_se_id', 'se.se_id')
+                ->select("s.stl_id", 's.stl_no', 's.stl_year', 'se.se_name')
+                ->whereIn('s.mr_buyer_b_id', auth()->user()->buyer_permissions())
+                ->where("s.stl_no", "LIKE", "%{$search}%")
+                ->take(30)
+                ->get();
+        }
+
         return response()->json($data);
     }
 

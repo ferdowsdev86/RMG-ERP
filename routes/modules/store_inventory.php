@@ -51,7 +51,6 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::resource('/', PiForwardingController::class);
         Route::post('/return_to_merch', 'PiForwardingController@returnToMerch');
         Route::post('/sent_to_commercial', 'PiForwardingController@sentToCommercial');
-
     });
 
     Route::group(['prefix' => 'direct_gate_in'], function () {
@@ -102,16 +101,16 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     });
     //Initial Inventory Fabric
     // Route::get('initial-inventory-fabric','FabricInitialInventoryController@index');
-    Route::get('initial-inventory-fabric', function (){
+    Route::get('initial-inventory-fabric', function () {
         return view('store_inventory.index');
     });
-    Route::get('initial-inventory-fabric-attributes','FabricInitialInventoryController@fabAttributes');
-    Route::post('back-to-the-draft-mode','FabricInitialInventoryController@packingDraft');
-    Route::get('initial-inventory-fabric-list','FabricInitialInventoryController@list');
-    Route::get('initial-inventory-fabric-gate-in-data/{id}','FabricInitialInventoryController@gate_in_data');
-    Route::post('initial-inventory-fabric-packing-data-store','FabricInitialInventoryController@packingDataStore');
-    Route::post('initial-inventory-fabric-head-cut-update','FabricInitialInventoryController@head_cut_roll_data_update');
-    Route::get('initial-inventory-fabric-package-roll-list/{id}','FabricInitialInventoryController@package_roll_list');
+    Route::get('initial-inventory-fabric-attributes', 'FabricInitialInventoryController@fabAttributes');
+    Route::post('back-to-the-draft-mode', 'FabricInitialInventoryController@packingDraft');
+    Route::get('initial-inventory-fabric-list', 'FabricInitialInventoryController@list');
+    Route::get('initial-inventory-fabric-gate-in-data/{id}', 'FabricInitialInventoryController@gate_in_data');
+    Route::post('initial-inventory-fabric-packing-data-store', 'FabricInitialInventoryController@packingDataStore');
+    Route::post('initial-inventory-fabric-head-cut-update', 'FabricInitialInventoryController@head_cut_roll_data_update');
+    Route::get('initial-inventory-fabric-package-roll-list/{id}', 'FabricInitialInventoryController@package_roll_list');
     Route::get('initial-inventory-fabric-head-cut-excel/{gi_id}/{clr_id}', 'FabricInitialInventoryController@export_head_cut');
     Route::get('initial-inventory-fabric-head-cut-excel-with-gate-in-code/{gateInCode}', 'FabricInitialInventoryController@export_head_cut_with_gate_in_code');
     Route::post('initial-inventory-fabric-color-list', 'FabricInitialInventoryController@color_list');
@@ -150,7 +149,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/attributes', 'PiForwardingController@attributes');
     });
     /* inspection */
-    Route::group(['prefix' => 'inspection','namespace' => 'Inspection'], function() {
+    Route::group(['prefix' => 'inspection', 'namespace' => 'Inspection'], function () {
         Route::group(['middleware' => ['can:Shade Shrinkage'], 'prefix' => 'shade-shrinkages'], function () {
             /** Shade Shrinkage */
             Route::get('/challan-invoice-seach', 'ShadeShrinkageController@challanSearch');
@@ -192,7 +191,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
         /* Start :: Four Point Inspection */
         // Route::get('four-point-inspection', 'FourPointInspectionController@index');
-        Route::get('four-point-inspection', function (){
+        Route::get('four-point-inspection', function () {
             return view('store_inventory.index');
         });
         Route::get('four-point-inspection-table-data', 'FourPointInspectionController@list');
@@ -224,13 +223,13 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::post('fabric-defect-instruction-point/store', 'FabricDefectInstructionPointController@store');
         /* End :: Fabric Defect Instruction Point */
 
-         /* Start :: Fabric Inspection Subsidiary */
-         Route::get('fabric-inspection-subsidiary', 'FarbricInspectionSubsidiaryController@index');
-         Route::get('fabric-inspection-subsidiary-table-data', 'FarbricInspectionSubsidiaryController@list');
+        /* Start :: Fabric Inspection Subsidiary */
+        Route::get('fabric-inspection-subsidiary', 'FarbricInspectionSubsidiaryController@index');
+        Route::get('fabric-inspection-subsidiary-table-data', 'FarbricInspectionSubsidiaryController@list');
         //  Route::get('fabric-inspection-subsidiary/{barcode}', 'FarbricInspectionSubsidiaryController@inspection_data');
-         Route::get('fabric-inspection-subsidiary-by-challan', 'FarbricInspectionSubsidiaryController@inspection_data');
-         Route::post('fabric-inspection-subsidiary/store', 'FarbricInspectionSubsidiaryController@store');
-         /* End :: Fabric Inspection Subsidiary */
+        Route::get('fabric-inspection-subsidiary-by-challan', 'FarbricInspectionSubsidiaryController@inspection_data');
+        Route::post('fabric-inspection-subsidiary/store', 'FarbricInspectionSubsidiaryController@store');
+        /* End :: Fabric Inspection Subsidiary */
 
         /* Start :: Fabric Weight Record */
         Route::get('fabric-weight-record', 'FarbricWeightRecordController@index');
@@ -264,7 +263,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     });
 
     // store raw-material requisition/review/issue
-    Route::group(['prefix' => 'raw-material'], function(){
+    Route::group(['prefix' => 'raw-material'], function () {
         Route::get('/requisition-create', 'RequisitionController@requisitionCreate');
         Route::get('/requisition-review', 'RequisitionController@requisitionReview');
         Route::post('/requisition-store', 'RequisitionController@requisitionStore');
@@ -273,6 +272,9 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         // issue
         Route::get('/issue-pending/{id}', 'RequisitionController@issuePending');
         Route::post('/issue-store', 'StoreIssueController@issueRawMaterial');
+        // issue pending group data
+        Route::post('/issue-pending-group-data', 'RequisitionController@issuePendingGrp');
+        Route::post('/issue-pending-group-filter', 'RequisitionController@issuePendingFilter');
     });
 
     Route::group(['prefix' => 'requisition'], function () {
@@ -308,11 +310,10 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::resource('/', WarehouseInventoryController::class);
         Route::get('/list', 'WarehouseInventoryController@list');
         Route::get('/report/{type}', 'WarehouseInventoryController@downloadFile');
-
     });
 
     // Route::get('wash-color-assign', 'WashColorAssignController@index');
-    Route::get('wash-color-assign', function (){
+    Route::get('wash-color-assign', function () {
         return view('store_inventory.index');
     });
     Route::get('wash-color-roll', 'WashColorAssignController@roll');
@@ -363,7 +364,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('stock_data_list', 'StockController@dataTable');
 
     // Route::get('gate-in-to-inventory', 'GateIn2InventoryController@index');
-    Route::get('gate-in-to-inventory', function (){
+    Route::get('gate-in-to-inventory', function () {
         return view('store_inventory.index');
     });
     Route::get('gate-in-to-inventory-attributes', 'GateIn2InventoryController@attributes');
@@ -373,6 +374,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
     Route::get('open-time-line', 'GateIn2InventoryController@openTimeLine');
     Route::get('details-from-inspection', 'GateIn2InventoryController@detailsFromInspection');
+    Route::post('claim-rolls', 'GateIn2InventoryController@claimRolls');
     Route::post('transfer-from-gate-in-to-inventory', 'GateIn2InventoryController@transferFromGateInToInventory');
     Route::get('inspection-entry-from-gate-in-to-inventory', 'GateIn2InventoryController@inspectionEntry');
     Route::get('transfer-to-bin-without-stock', 'GateIn2InventoryController@transferToBinWithoutStock');
@@ -400,12 +402,11 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/shrinkage-group', 'Setup\ShrinkageGroupController@index');
         Route::get('/shrinkage_group_data_list', 'Setup\ShrinkageGroupController@list');
     });
-
 });
 
 Route::group(['prefix' => 'store_inventory/reports'], function () {
     // Route::get('builder', 'StoreInventory\Reports\ReportBuilderController@index');
-    Route::get('builder', function (){
+    Route::get('builder', function () {
         return view('store_inventory.index');
     });
     Route::group(['prefix' => 'builder'], function () {
@@ -421,15 +422,20 @@ Route::group(['prefix' => 'store_inventory/reports'], function () {
 });
 
 // issue pending
-Route::group(['prefix' => 'store_inventory','namespace' => 'StoreInventory'], function () {
+Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], function () {
     // Route::get('store-issue-pending', 'StoreIssueController@issuePending');
-    Route::get('store-issue-pending', function (){
+    Route::get('store-issue-pending', function () {
+        return view('store_inventory.index');
+    });
+    Route::get('store-issue-pending-requisition', function () {
         return view('store_inventory.index');
     });
     Route::get('store-issue-pending/{id}', 'StoreIssueController@pendingView');
     Route::get('store-issue-get-roll', 'StoreIssueController@getRoll');
     Route::get('store-issue-pending-list', 'StoreIssueController@issuePendingList');
     Route::get('store-issue-pending-list-data', 'StoreIssueController@issuePendingListdata');
+    Route::get('store-issue-order-pending-list-data', 'StoreIssueController@issueOrdPendingListdata');
+    Route::post('store-issue-order-pending-issue', 'StoreIssueController@issueOrdPendingSave');
     Route::resource('store-issue', 'StoreIssueController');
     Route::get('store-issue-attributes', 'StoreIssueController@issueAttributes');
     Route::get('stock-order-wise-items', 'StoreIssueController@ordItems');
@@ -439,11 +445,11 @@ Route::group(['prefix' => 'store_inventory','namespace' => 'StoreInventory'], fu
     Route::get('store-issue', 'StoreIssueController@issue');
     Route::get('store-issue-list', 'StoreIssueController@issueList');
 
-    Route::get('issue-list','StoreIssueController@dataTable');
+    Route::get('issue-list', 'StoreIssueController@dataTable');
 });
 
 // issue return
-Route::group(['prefix' => 'store_inventory','namespace' => 'StoreInventory'], function () {
+Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], function () {
     Route::get('store-return-pending', 'StoreReturnController@issuePending');
     Route::get('store-return-pending/{id}', 'StoreReturnController@pendingView');
     Route::get('store-return-get-roll', 'StoreReturnController@getRoll');
@@ -455,20 +461,23 @@ Route::group(['prefix' => 'store_inventory','namespace' => 'StoreInventory'], fu
     Route::get('store-return', 'StoreReturnController@list');
     Route::get('store-return-list', 'StoreReturnController@issueList');
 
-    Route::get('issue-return-list','StoreReturnController@dataTable');
+    Route::get('issue-return-list', 'StoreReturnController@dataTable');
 
     // cutting end bils
-    Route::get('cutting-end-bits', 'StoreReturnController@endBitIndex'); 
-    Route::get('cutting-end-bits-list-data', 'StoreReturnController@endBitList'); 
-    Route::get('cutting-end-bits-rolls', 'StoreReturnController@endBitRoll'); 
-    Route::post('cutting-end-bits-return', 'StoreReturnController@endBitRollReturn'); 
-    Route::post('cutting-end-bits-return-store', 'StoreReturnController@endBitRollReturnStore'); 
-    Route::get('search-store-roll-autocomplete', 'StoreReturnController@rollSearch'); 
-    Route::get('search-store-return-roll-autocomplete', 'StoreReturnController@rollReturnSearch'); 
+    Route::get('cutting-end-bits', 'StoreReturnController@endBitIndex');
+    Route::get('cutting-end-bits-list-data', 'StoreReturnController@endBitList');
+    Route::get('cutting-end-bits-rolls', 'StoreReturnController@endBitRoll');
+    Route::post('cutting-end-bits-return', 'StoreReturnController@endBitRollReturn');
+    Route::post('cutting-end-bits-return-store', 'StoreReturnController@endBitRollReturnStore');
+    Route::get('search-store-roll-autocomplete', 'StoreReturnController@rollSearch');
+    Route::get('search-store-return-roll-autocomplete', 'StoreReturnController@rollReturnSearch');
+    //order
+    Route::get('orders-roll-info', 'StoreReturnController@ordRolls');
+    Route::post('roll-relocation', 'StoreReturnController@rollRe');
 });
 
 // direct issue
-Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], function(){
+Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], function () {
     Route::resource('direct-issue', 'DirectIssueController');
     Route::get('direct-issue-employees', 'DirectIssueController@employees');
     Route::get('direct-issue-filter', 'DirectIssueController@filter');
@@ -479,7 +488,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::post('get-po-with-buyer-n-order', 'StoreIssueController@getPoWithBuyerNOrder');
 });
 
-Route::group(['prefix' => 'direct-inventory', 'namespace' => 'DirectInventory'], function() {
+Route::group(['prefix' => 'direct-inventory', 'namespace' => 'DirectInventory'], function () {
     Route::post('get-items-by-category', 'DirectMachinaryInventoryController@getItemsByCategory');
     Route::get('get-sub-categories', 'DirectInventoryController@getSubCategories');
     Route::get('get-items', 'DirectInventoryController@getItems');
@@ -515,11 +524,11 @@ Route::group(['prefix' => 'direct-inventory', 'namespace' => 'DirectInventory'],
     Route::post('get-receive_n_issue_transaction', 'StockReportController@postReceiveNIssueTransaction');
 });
 
-Route::group(['prefix' => 'machinary-inventory', 'namespace' => 'DirectInventory'], function() {
+Route::group(['prefix' => 'machinary-inventory', 'namespace' => 'DirectInventory'], function () {
     Route::post('get-items-by-category', 'DirectMachinaryInventoryController@getMachinaryItemsByCategory');
 });
 
-Route::group(['prefix' => 'stationary-inventory', 'namespace' => 'DirectInventory'], function() {
+Route::group(['prefix' => 'stationary-inventory', 'namespace' => 'DirectInventory'], function () {
     Route::post('get-items-by-category', 'DirectMachinaryInventoryController@getStationaryItemsByCategory');
     Route::post('get-items-by-search', 'DirectMachinaryInventoryController@getStationaryItemsBySearch');
 });

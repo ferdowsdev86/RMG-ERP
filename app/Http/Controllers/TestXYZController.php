@@ -70,7 +70,7 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        // return $this->outTimeSecUpdate();
+        // return $this->aqlBillCheck();
         // $input['from_date'] = date('Y-m-d', strtotime('-1 days'));
         // $input['to_date'] = $input['from_date'];
         // $d = $this->storeService->sendMailReceiveReport($input);
@@ -1437,18 +1437,18 @@ class TestXYZController extends Controller
     }
     public function aqlBillCheck()
     {
-        $date = '2024-10-';
+        $date = '2024-11-';
         $data = [];
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2024-10-01', '2024-10-31'])
+            ->whereBetween('bill_date', ['2024-11-01', '2024-11-30'])
             ->where('bill_type', 1)
             ->get()
             ->keyBy('asdate')
             ->toArray();
         
-        for ($i=01; $i <= 31; $i++) { 
+        for ($i=01; $i <= 30; $i++) { 
             $day = date('Y-m-d', strtotime($date.$i));
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
             $getatt = DB::table('hr_attendance_aql AS m')
@@ -1461,9 +1461,9 @@ class TestXYZController extends Controller
             // })
             ->where('m.in_date', $day)
             // ->where('m.out_time', '>', $addEndDate.' 00:59:59')
-            ->where('m.out_time', '>', $day.' 23:59:59')
-            // ->where('m.out_time', '<=', $day.' 23:59:59')
-            ->where('m.shift_start', '=', $day.' 09:00:00')
+            ->where('m.out_time', '>', $day.' 22:59:59')
+            // ->where('m.out_time', '<=', $day.' 22:59:59')
+            ->where('m.shift_start', '=', $day.' 08:00:00')
             // ->where('s.hr_shift_night_flag', 0)
             ->whereIn('b.as_location', [9])
             //->whereNotIn('b.as_location', [12,13])
@@ -1501,17 +1501,17 @@ class TestXYZController extends Controller
         
     }
     public function ceilBillOld(){
-        $date = '2024-10-';
+        $date = '2024-11-';
         $data = [];
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2024-10-01', '2024-10-31'])
+            ->whereBetween('bill_date', ['2024-11-01', '2024-11-30'])
             ->where('bill_type', 2)
             ->get()
             ->keyBy('asdate')
             ->toArray();
-        for ($i=01; $i <= 31; $i++) { 
+        for ($i=01; $i <= 30; $i++) { 
             $day = date('Y-m-d', strtotime($date.$i));
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
             $getatt = DB::table('hr_attendance_ceil AS m')
@@ -1640,7 +1640,7 @@ class TestXYZController extends Controller
 
     public function ceilBillTiffin(){
         $shiftTime = '11:00:00'; // 06, 07, 08, 11
-        $date = '2024-10-';
+        $date = '2024-11-';
         $startDate = date('Y-m-d', strtotime($date . '01'));
         $endDate = date('Y-m-t', strtotime($startDate));
         $billType = 1; // 1=tiffin, 2=dinner, 5=night
@@ -1747,7 +1747,7 @@ class TestXYZController extends Controller
 
     public function ceilBillNight(){
         $shiftTime = '11:00:00'; // 06, 07, 08, 11
-        $date = '2024-10-';
+        $date = '2024-11-';
         $startDate = date('Y-m-d', strtotime($date . '01'));
         $endDate = date('Y-m-t', strtotime($startDate));
         $billType = 5; // 1=tiffin, 2=dinner, 5=night
@@ -2035,8 +2035,8 @@ class TestXYZController extends Controller
         //->where('b.as_subsection_id', 108)
         ->whereIn('b.as_location', [7])
         //->whereIn('b.as_location', [12,13])
-        ->where('t.bill_date', '>=', '2024-10-01')
-        ->where('t.bill_date', '<=', '2024-10-31')
+        ->where('t.bill_date', '>=', '2024-11-01')
+        ->where('t.bill_date', '<=', '2024-11-30')
         //->where('t.created_at', '>', '2021-06-02 15:00:00')
         //->whereIn('b.as_subsection_id', [185,108])
         //->whereIn('b.as_designation_id', [408,397,218,229,204,211,356,470,407,221,293,375,449,196,454,402,463])
@@ -2051,7 +2051,7 @@ class TestXYZController extends Controller
     }
     public function billUpdate()
     {
-        $date = '2024-10-';
+        $date = '2024-11-';
         $startDate = date('Y-m-d', strtotime($date . '01'));
         $endDate = date('Y-m-t', strtotime($startDate));
         $billType = 1;
@@ -4260,7 +4260,7 @@ class TestXYZController extends Controller
         // 
         $buyerId = 5; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
 
-        $start_date = '2024-10-01';
+        $start_date = '2024-11-01';
         // $end_date = '2023-09-30';
         $end_date = date('Y-m-t', strtotime($start_date));
         /*$start_date = '2023-09-26';
@@ -4270,7 +4270,6 @@ class TestXYZController extends Controller
         $buyer = DB::table('hr_buyer_template')->where('id', $buyerId)->first();
 
         $data = [];
-    
         $associateIds = array_values(array_unique(array_column($data, 'associate_id')));
         // dd($associateIds);
         $basicInfo = DB::table('hr_as_basic_info')
@@ -4402,10 +4401,10 @@ class TestXYZController extends Controller
 
 
 
-        $buyerId = 5; //3 = ceil2, 4 = ceil4, 8 =ceil, 9=mbm, 7=aql, 5= cew2
+        $buyerId = 9; //3 = ceil2, 4 = ceil4, 8 =ceil, 9=mbm, 7=aql, 5= cew2
         
-        $insert = [1957];
-        $date = '2024-08-01';
+        $insert = [24];
+        $date = '2024-10-01';
 
         $buyer = DB::table('hr_buyer_template')->where('id', $buyerId)->first();
         // dd($buyer);
@@ -7570,10 +7569,10 @@ class TestXYZController extends Controller
 
     public function recurementMigrate($value='')
     {
-        foreach ([19666] as $id) {
+        foreach ([24227] as $id) {
             $d = $this->recruit->recruitmentApprovalProcess($id);
         }
-        
+        dd($d);
         return 'hi';
     }
 
@@ -7806,7 +7805,7 @@ class TestXYZController extends Controller
         /*if($production_date == null){
             $production_date = date('Y-m-d', strtotime('-1 day'));
         }*/
-        $production_date= '2024-09-17';
+        $production_date= '2024-11-22';
         $unitId= 1;
         $d = $this->dailyLineTarget->updateTargetManPower($production_date, $unitId);
         dd($d);

@@ -12,7 +12,7 @@ use App\Exports\Commercial\ExportEntryExcel;
 use App\Http\Resources\Merchandise\ContractPIResources;
 use App\Models\Commercial\ELCAmendPO;
 use App\Models\Merch\PurchaseOrder;
-
+use Rap2hpoutre\FastExcel\FastExcel;
 class ElcController extends Controller
 {
     public function __construct()
@@ -29,7 +29,11 @@ class ElcController extends Controller
     public function getList(Request $request)
     {
         $data = DB::table('mbmcomm.elc AS a')
-            ->select( 'a.*','f.file_no','b.b_shortname','bb.bank_name as buyer_bank','lb.bank_name as lean_bank')
+            ->select( 'a.*','f.file_no','b.b_shortname','bb.bank_name as buyer_bank','lb.bank_name as lean_bank',
+            DB::raw("CASE 
+                WHEN DATE_ADD(a.expiry_date, INTERVAL 2 MONTH) < CURDATE() THEN 'Initial File Closed'
+                ELSE 'Open'
+            END AS file_closing_status"))
             ->leftJoin('mr_buyer AS b', 'a.buyer_id', 'b.b_id')
             ->leftJoin('cm_file AS f', 'a.file_id', 'f.id')
             ->leftJoin('bank AS bb', 'a.buyer_bank_id', 'bb.id')
@@ -49,6 +53,9 @@ class ElcController extends Controller
             ->when($request->filled('last_shipment_date_from') && $request->filled('last_shipment_date_to'), function ($q) use ($request) {
                 $q->whereBetween('a.lsd', [$request->last_shipment_date_from, $request->last_shipment_date_to]);
             })
+            ->when($request->filled('file_closing_status'), function ($q) use ($request) {
+                $q->having('file_closing_status', '=', $request->file_closing_status);
+            })
             ->when($request->filled('search'), function ($q) use ($request) {
                 $q->where('a.elc_no', 'like', "%{$request->search}%")
                     ->orWhere('f.file_no', 'like', "%{$request->search}%")
@@ -62,28 +69,11 @@ class ElcController extends Controller
                 $q->orderByDesc('a.id');
             });
 
-        if(in_array($request['type'],['csv','excel','pdf','print']))
-        {
+        if(isset($request->excel) && $request->excel == 'download') {
             $data = $data->get();
-            if($request['type'] == 'csv')
-            {
-                // return Excel::download(new ExportEntryExcel($data, $columns), 'export-entry-list.csv');
-            }
-            if($request['type'] == 'excel')
-            {
-                // return Excel::download(new ExportEntryExcel($data, $columns), 'export-entry-list.xlsx');
-            }
-            if($request['type'] == 'pdf')
-            {
-                // $pdf = PDF::loadView('commercial.export.export_data.export_entry_list_pdf', compact('data', 'columns'));
-                // return $pdf->download('export_entry.pdf');
-            }
-            if($request['type'] == 'print')
-            {
-                // return view('commercial.export.export_data.export_entry_list_print', compact('data', 'columns'));
-            }
-        }
 
+            return $this->excelDownload($data);
+        }
 
         if ($request->per_page == 'All' && $data->count() > 0) {
             $per_page = $data->count();
@@ -96,6 +86,26 @@ class ElcController extends Controller
         $data = $data->paginate($per_page);
 
         return new ContractPIResources($data, []);
+    }
+
+    private function excelDownload($data)
+    {
+        $filename = storage_path('elc-list.xlsx');
+       (new FastExcel($data))->export($filename, function($q){
+            return [
+                'File No.' => $q->file_no,
+                'Buyer' => $q->b_shortname,
+                'ELC No' => $q->elc_no,
+                'ELC Date' => $q->elc_date,
+                'Expiry Date' => $q->expiry_date,
+                'Last Shipment Date' => $q->lsd,
+                'File Closing Status' => $q->file_closing_status,
+                'ELC Value' => (float) $q->total_value,
+                'Buyer Bank' => $q->buyer_bank,
+                'Negotiating Bank' => $q->lean_bank,
+            ];
+        });
+        return response()->download($filename)->deleteFileAfterSend(true);
     }
 
     public function store(Request $request)

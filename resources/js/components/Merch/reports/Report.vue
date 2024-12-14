@@ -3668,12 +3668,12 @@
                                             style="font-size: 14px">
                                             <i class="fa fa-file-excel-o"></i>
                                         </button>
-                                        <button v-else-if="fields.report_type === 'production'" type="button" class="btn btn-sm btn-success hidden-print"
+                                        <!-- <button v-else-if="fields.report_type === 'production'" type="button" class="btn btn-sm btn-success hidden-print"
                                             @click="excelDownloadHtml('production-report')" data-toggle="tooltip" data-placement="top"
                                             title="Download Details" data-original-title="Excel Download"
                                             style="font-size: 14px">
                                             <i class="fa fa-file-excel-o"></i>
-                                        </button>
+                                        </button> -->
                                         <a v-else :href="urldata+'&show_details='+showDetails"
                                             target="_blank"
                                             class="btn btn-sm btn-info hidden-print"

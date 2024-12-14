@@ -479,11 +479,13 @@
         }
     }
 
-    function exportReportToExcel(filename = '') {
+    /*function exportReportToExcel(filename = '') {
         var downloadLink;
         var dataType = 'application/vnd.ms-excel';
         let tableSelect = document.querySelector(".export-table");
-        var tableHTML = tableSelect.outerHTML.replace(/ /g, '%20');
+        if (tableSelect) {
+            var tableHTML = tableSelect.outerHTML.replace(/ /g, '%20');
+        }
 
         filename = filename?filename+'.xls':'Report.xls';
         downloadLink = document.createElement("a");
@@ -511,7 +513,65 @@
             //adding some delay in removing the dynamically created link solved the problem in FireFox
             setTimeout(function() {window.URL.revokeObjectURL(url);},0);
         }
+    }*/
+
+    function exportReportToExcel(filename = '') {
+    // Default the filename if not provided
+    filename = filename.trim() !== '' ? filename + '.xls' : 'Report.xls';
+
+    let tableSelect = document.querySelector(".export-table");
+
+    if (!tableSelect) {
+        console.error("Table with class 'export-table' not found!");
+        return;
     }
+
+    // Get the table HTML content
+    let tableHTML = tableSelect.outerHTML;
+
+    // Correctly format the HTML for Excel download (including proper Excel namespace)
+    tableHTML = `
+        <html xmlns:x="urn:schemas-microsoft-com:office:excel">
+            
+            <body>
+                ${tableHTML}
+            </body>
+        </html>
+    `;
+
+    // Create a Blob and download link
+    try {
+        var downloadLink = document.createElement("a");
+        document.body.appendChild(downloadLink); // Append to body
+
+        // For Internet Explorer and Edge (msSaveOrOpenBlob method)
+        if (navigator.msSaveOrOpenBlob) {
+            var blob = new Blob(['\ufeff', tableHTML], { type: 'application/vnd.ms-excel' });
+            navigator.msSaveOrOpenBlob(blob, filename);
+        } else {
+            // For modern browsers (Chrome, Firefox, etc.)
+            var myBlob = new Blob([tableHTML], { type: 'application/vnd.ms-excel' });
+            var url = window.URL.createObjectURL(myBlob);
+            downloadLink.href = url;
+            downloadLink.download = filename;
+            downloadLink.click();
+
+            // Cleanup URL object
+            setTimeout(function () {
+                window.URL.revokeObjectURL(url);
+            }, 0);
+        }
+    } catch (error) {
+        console.error("Error creating or downloading Excel file: ", error);
+    } finally {
+        // Clean up: remove the download link from the DOM after use
+        if (downloadLink) {
+            document.body.removeChild(downloadLink);
+        }
+    }
+}
+
+
 </script>
 
 <link rel="stylesheet" href="{{ asset('plugins/selectpicker/bootstrap-select.min.css') }}">

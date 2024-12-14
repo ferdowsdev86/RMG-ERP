@@ -256,35 +256,39 @@ class FabricInitialInventoryController extends Controller
     public function color_list(Request $request)
     {
         $gateIn = GateIn::find($request->id);
-        if($gateIn->import_master_id)
-        {
+        if($gateIn->import_master_id) {
+            // dd($gateIn->import_master_id);
             $orders = DB::table('mbmcomm.import_child_pi as icp')
-            ->join('cm_pi_master as pi','icp.cm_pi_master_id','pi.id')
-            ->join('mbmcomm.import_child as ic', 'icp.import_child_id', 'ic.id')
-            ->join('mr_order_entry as o', 'icp.order_id', 'o.order_id')
-            ->join('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
-            ->leftJoin('mr_material_color as c','icp.clr_id','c.clr_id')
-            ->where('ic.import_id',  $gateIn->import_master_id)
-            ->where('icp.mr_cat_item_mcat_id',1)
-            ->select('ic.import_id','icp.cm_pi_details_id as details_id','icp.order_id','o.order_code',
-            'ic.cm_pi_master_id as pi_id','icp.clr_id','icp.qty','icp.pi_qty','pi.pi_no','s.stl_no','icp.garment_qty','icp.consumption',
-            DB::raw("CONCAT_WS('_',ic.cm_pi_master_id,icp.order_id,icp.clr_id) as order_color"),DB::raw("CONCAT_WS('_',ic.cm_pi_master_id,icp.order_id) as order_pi"),
-            DB::raw("CONCAT_WS(' | ',REPLACE(REPLACE(c.clr_name, ',', ''),'+',''),REPLACE(REPLACE(c.clr_addt_name, ',', ''),'+','')) as clr_combine_name"))
-            ->get();
+                            ->join('cm_pi_master as pi','icp.cm_pi_master_id','pi.id')
+                            ->leftJoin('cm_pi_details as pid', 'pid.pi_id', 'pi.id')
+                            ->leftJoin('mr_article as a', 'a.id', 'pid.art_id')
+                            ->join('mbmcomm.import_child as ic', 'icp.import_child_id', 'ic.id')
+                            ->join('mr_order_entry as o', 'icp.order_id', 'o.order_id')
+                            ->join('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+                            ->leftJoin('mr_material_color as c','icp.clr_id','c.clr_id')
+                            ->where('ic.import_id',  $gateIn->import_master_id)
+                            ->where('icp.mr_cat_item_mcat_id',1)
+                            ->select('ic.import_id','icp.cm_pi_details_id as details_id','icp.order_id','o.order_code',
+                                'ic.cm_pi_master_id as pi_id','icp.clr_id','icp.qty','icp.pi_qty','pi.pi_no','s.stl_no','icp.garment_qty','icp.consumption',
+                                DB::raw("CONCAT_WS('_',ic.cm_pi_master_id,icp.order_id,icp.clr_id) as order_color"),DB::raw("CONCAT_WS('_',ic.cm_pi_master_id,icp.order_id) as order_pi"),
+                                DB::raw("CONCAT_WS(' | ',REPLACE(REPLACE(c.clr_name, ',', ''),'+',''),REPLACE(REPLACE(c.clr_addt_name, ',', ''),'+','')) as clr_combine_name"),
+                                'a.art_name')
+                            ->get();
 
-        }else{
+            // dd($orders);
+
+        } else {
             $orders = DB::table('mbm_store_inventory.direct_gate_in_child as dgi')
-            ->join('cm_pi_master as pi','dgi.pi_id','pi.id')
-            ->join('cm_pi_details as pd','pi.id','pd.pi_id')
-            ->join('mr_order_entry as o', 'pd.order_id', 'o.order_id')
-            ->join('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
-            ->where('dgi.gate_in_id',$request->id)
-            ->where('pd.mr_cat_item_mcat_id',1)
-            ->select(DB::raw("null as import_id"),'pd.id as details_id','pd.order_id','o.order_code','dgi.pi_id','pd.clr_id','pd.pi_qty as qty','pd.pi_qty','pi.pi_no','s.stl_no',
-            DB::raw("CONCAT_WS('_',dgi.pi_id,pd.order_id,pd.clr_id) as order_color"),
-            DB::raw("CONCAT_WS('_',dgi.pi_id,pd.order_id) as order_pi")
-            )
-            ->get();
+                            ->join('cm_pi_master as pi','dgi.pi_id','pi.id')
+                            ->join('cm_pi_details as pd','pi.id','pd.pi_id')
+                            ->join('mr_order_entry as o', 'pd.order_id', 'o.order_id')
+                            ->join('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+                            ->where('dgi.gate_in_id',$request->id)
+                            ->where('pd.mr_cat_item_mcat_id',1)
+                            ->select(DB::raw("null as import_id"),'pd.id as details_id','pd.order_id','o.order_code','dgi.pi_id','pd.clr_id','pd.pi_qty as qty','pd.pi_qty','pi.pi_no','s.stl_no',
+                                DB::raw("CONCAT_WS('_',dgi.pi_id,pd.order_id,pd.clr_id) as order_color"),
+                                DB::raw("CONCAT_WS('_',dgi.pi_id,pd.order_id) as order_pi")
+                            )->get();
         }
 
         // dd(collect($orders)->pluck('order_id')->unique()->toArray());
@@ -356,60 +360,64 @@ class FabricInitialInventoryController extends Controller
         ->get()
         ->keyBy('order_color');
 
-        if(empty($gateIn->import_master_id))
-        {
+        if(empty($gateIn->import_master_id)) { // Direct Gate in
             $pi_clr_order = DB::table('cm_pi_details as pid')
-            ->join('cm_pi_master as pi','pid.pi_id','pi.id')
-            ->leftJoin('mr_material_color as c','pid.clr_id','c.clr_id')
-            ->leftJoin('mr_order_entry as o','pid.order_id','o.order_id')
-            ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
-            ->selectRaw("pid.id,pid.pi_id,pid.order_id,o.order_code,pid.clr_id,pid.pi_qty,pid.pi_qty as qty,o.order_delivery_date,pi.pi_no,s.stl_no,
-            CONCAT_WS('_',pid.pi_id,pid.order_id,pid.clr_id) as order_color,
-            CONCAT_WS('_',pid.pi_id,pid.order_id) as order_pi,
-            pid.garments_qty as garment_qty,pid.consumption,
-            CASE WHEN pid.clr_id = 0 THEN 'NO COLOR' ELSE CONCAT_WS(' | ',REPLACE(REPLACE(c.clr_name, ',', ''),'+',''),REPLACE(REPLACE(c.clr_addt_name, ',', ''),'+','')) END
-            as clr_combine_name")
-            // ->whereIn('pid.order_id',$orderIds)
-            // ->whereIn('pid.pi_id',$piIds)
-            ->whereIn('pid.id',$detailIds)
-            ->where('pid.mr_cat_item_mcat_id',1)
-            ->get();
+                                ->join('cm_pi_master as pi','pid.pi_id','pi.id')
+                                ->leftJoin('mr_article as a', 'a.id', 'pid.art_id')
+                                ->leftJoin('mr_material_color as c','pid.clr_id','c.clr_id')
+                                ->leftJoin('mr_order_entry as o','pid.order_id','o.order_id')
+                                ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+                                ->selectRaw("pid.id, a.art_name,pid.pi_id,pid.order_id,o.order_code,pid.clr_id,pid.pi_qty,pid.pi_qty as qty,o.order_delivery_date,pi.pi_no,s.stl_no,
+                                    CONCAT_WS('_',pid.pi_id,pid.order_id,pid.clr_id) as order_color,
+                                    CONCAT_WS('_',pid.pi_id,pid.order_id) as order_pi,
+                                    pid.garments_qty as garment_qty,pid.consumption,
+                                    CASE WHEN pid.clr_id = 0 THEN 'NO COLOR' ELSE CONCAT_WS(' | ',REPLACE(REPLACE(c.clr_name, ',', ''),'+',''),REPLACE(REPLACE(c.clr_addt_name, ',', ''),'+','')) END
+                                    as clr_combine_name")
+                                // ->whereIn('pid.order_id',$orderIds)
+                                // ->whereIn('pid.pi_id',$piIds)
+                                ->whereIn('pid.id',$detailIds)
+                                ->where('pid.mr_cat_item_mcat_id',1)
+                                ->get();
+            
             $pi_size_clr_order = DB::table('cm_pi_details as pid')
-            ->join('cm_pi_master as pi','pid.pi_id','pi.id')
-            ->leftJoin('cm_pi_size_details as cs','pid.id','cs.cm_pi_details_id')
-            ->leftJoin('mr_material_color as c','cs.clr_id','c.clr_id')
-            ->leftJoin('mr_order_entry as o','pid.order_id','o.order_id')
-            ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
-            ->selectRaw("pid.id,pid.order_id,o.order_code,cs.clr_id,cs.pi_qty,cs.pi_qty as qty,o.order_delivery_date,pid.pi_id,pi.pi_no,s.stl_no,
-             CONCAT_WS('_',pid.pi_id,pid.order_id,cs.clr_id) as order_color,
-             CONCAT_WS('_',pid.pi_id,pid.order_id) as order_pi,
-             cs.garment_qty,cs.pi_unit_consumption as consumption,
-            CASE WHEN cs.clr_id = 0 THEN 'NO COLOR' ELSE CONCAT_WS(' | ',REPLACE(REPLACE(c.clr_name, ',', ''),'+',''),REPLACE(REPLACE(c.clr_addt_name, ',', ''),'+','')) END
-            as clr_combine_name")
-            // ->whereIn('pid.order_id',$orderIds)
-            // ->whereIn('pid.pi_id',$piIds)
-            ->whereIn('pid.id',$detailIds)
-            ->where('pid.mr_cat_item_mcat_id',1)
-            ->get()->groupBy('id');
-            if(count($pi_size_clr_order) > 0)
-            {
+                                    ->join('cm_pi_master as pi','pid.pi_id','pi.id')
+                                    ->leftJoin('mr_article as a', 'a.id', 'pid.art_id')
+                                    ->leftJoin('cm_pi_size_details as cs','pid.id','cs.cm_pi_details_id')
+                                    ->leftJoin('mr_material_color as c','cs.clr_id','c.clr_id')
+                                    ->leftJoin('mr_order_entry as o','pid.order_id','o.order_id')
+                                    ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+                                    ->selectRaw("pid.id, a.art_name,pid.order_id,o.order_code,cs.clr_id,cs.pi_qty,cs.pi_qty as qty,o.order_delivery_date,pid.pi_id,pi.pi_no,s.stl_no,
+                                        CONCAT_WS('_',pid.pi_id,pid.order_id,cs.clr_id) as order_color,
+                                        CONCAT_WS('_',pid.pi_id,pid.order_id) as order_pi,
+                                        cs.garment_qty,cs.pi_unit_consumption as consumption,
+                                        CASE WHEN cs.clr_id = 0 THEN 'NO COLOR' ELSE CONCAT_WS(' | ',REPLACE(REPLACE(c.clr_name, ',', ''),'+',''),REPLACE(REPLACE(c.clr_addt_name, ',', ''),'+','')) END
+                                        as clr_combine_name")
+                                    // ->whereIn('pid.order_id',$orderIds)
+                                    // ->whereIn('pid.pi_id',$piIds)
+                                    ->whereIn('pid.id',$detailIds)
+                                    ->where('pid.mr_cat_item_mcat_id',1)
+                                    ->get()->groupBy('id');
+
+            // dd($pi_size_clr_order);
+
+            if (count($pi_size_clr_order) > 0) {
                 foreach ($pi_clr_order as $pi_order) {
-                    if($pi_order->clr_id == 0)
-                    {
-                        if(isset($pi_size_clr_order[$pi_order->id]))
-                        {
+                    if($pi_order->clr_id == 0) {
+                        if(isset($pi_size_clr_order[$pi_order->id])) {
                             foreach ($pi_size_clr_order[$pi_order->id] as $size_clr) {
                                 $pi_wise_order_color = collect($pi_wise_order_color)->merge([$size_clr]);
                             }
                         }
-                    }else{
+                    } else {
                         $pi_wise_order_color = collect($pi_wise_order_color)->merge([$pi_order]);
                     }
                 }
             }
+
             $data['pi_info'] = collect($pi_wise_order_color)->groupBy('order_color')->map(function($q){
                 return $q->first();
             })->values();
+
             $data['pi_clr_order']  = collect($pi_wise_order_color)->groupBy('clr_id')->map(function($q) use ($order_store_received){
                 $clr = (Object)[];
                 $clr->clr_id = $q->first()->clr_id;
@@ -435,9 +443,11 @@ class FabricInitialInventoryController extends Controller
             })->values();
         }else{
             $pi_wise_order_color = collect($pi_wise_order_color)->merge($orders);
+            // dd($pi_wise_order_color);
             $data['pi_info'] = collect($pi_wise_order_color)->groupBy('order_color')->map(function($q){
                 return $q->first();
             })->values();
+
             $data['pi_clr_order']  = collect($pi_wise_order_color)->groupBy('clr_id')->map(function($q) use ($order_store_received){
                 $clr = (Object)[];
                 $clr->clr_id = $q->first()->clr_id;
@@ -462,6 +472,7 @@ class FabricInitialInventoryController extends Controller
                 return $clr;
             })->values();
         }
+
         return response()->json($data);
     }
 
@@ -652,18 +663,22 @@ class FabricInitialInventoryController extends Controller
                                 
                             //     (collect($orderData)->sum('remaining_qty') * 1000) / ($gsm * $mtr);
                             // } else {
+                            if (!auth()->user()->hasAnyRole(['Store Pro User', 'Super Admin'])) {
                                 if((collect($orderData)->sum('remaining_qty')+100) < collect($value['rolls'])->sum('inv_yds'))
                                 {
                                     $data['status'] = 'error';
                                     $data['message'] = $value['clr_name']." total challan receivable qty ".collect($orderData)->sum('remaining_qty')." is less then total roll qty ".collect($value['rolls'])->sum('inv_yds');
                                     return response()->json($data);
                                 }
+                            }
+                                
                             // }
 
                             
                         }
                         $currentIndex = array_key_first($orderData);
                         $lastIndex = array_key_last($orderData);
+                        // dd($currentIndex,$lastIndex,$orderData);
                     }
                     $supplier_rolls[$color->id] = [];
                     $color_keys[] = $key;
@@ -678,26 +693,41 @@ class FabricInitialInventoryController extends Controller
                                 $gi_pi_id = $gi_order_id = $gi_clr_id = null;
                                 if($request->type == 1)
                                 {
-                                    if($lastIndex >= $currentIndex && $orderData[$currentIndex]['remaining_qty'] < $rollInfo['inv_yds'])
-                                    {
-                                        $currentIndex++;
-                                    }
+                                    // dd($lastIndex >= $currentIndex, (float)$orderData[$currentIndex]['remaining_qty'] < (float)$rollInfo['inv_yds']);
+                                    // dump($currentIndex);
+                                    // if ($currentIndex - 1 <= count($orderData)) 
                                     if(isset($orderData[$currentIndex]))
                                     {
-                                        if($orderData[$currentIndex]['remaining_qty'] >= $rollInfo['inv_yds'])
+                                        if($lastIndex >= $currentIndex && (float)$orderData[$currentIndex]['remaining_qty'] < (float)$rollInfo['inv_yds'])
                                         {
-                                            $orderData[$currentIndex]['remaining_qty'] -= $rollInfo['inv_yds'];
-                                            $gi_pi_id =  $orderData[$currentIndex]['pi_id'];
-                                            $gi_order_id =  $orderData[$currentIndex]['order_id'];
-                                            $gi_clr_id =  $orderData[$currentIndex]['clr_id'];
+                                            $currentIndex++;
+                                        }
+                                        if(isset($orderData[$currentIndex]))
+                                        {
+                                            if($orderData[$currentIndex]['remaining_qty'] >= $rollInfo['inv_yds'])
+                                            {
+                                                $orderData[$currentIndex]['remaining_qty'] -= $rollInfo['inv_yds'];
+                                                $gi_pi_id =  $orderData[$currentIndex]['pi_id'];
+                                                $gi_order_id =  $orderData[$currentIndex]['order_id'];
+                                                $gi_clr_id =  $orderData[$currentIndex]['clr_id'];
+                                            }
+                                        }
+                                        if ($gi_order_id === null && isset($orderData[$lastIndex])) {
+                                            $gi_pi_id = $orderData[$lastIndex]['pi_id'];
+                                            $gi_order_id = $orderData[$lastIndex]['order_id'];
+                                            $gi_clr_id = $orderData[$lastIndex]['clr_id'];
+                                        }
+                                    }else{
+                                        if ($gi_order_id === null && isset($orderData[$lastIndex])) {
+                                            $gi_pi_id = $orderData[$lastIndex]['pi_id'];
+                                            $gi_order_id = $orderData[$lastIndex]['order_id'];
+                                            $gi_clr_id = $orderData[$lastIndex]['clr_id'];
                                         }
                                     }
-                                    if ($gi_order_id === null && isset($orderData[$lastIndex])) {
-                                        $gi_pi_id = $orderData[$lastIndex]['pi_id'];
-                                        $gi_order_id = $orderData[$lastIndex]['order_id'];
-                                        $gi_clr_id = $orderData[$lastIndex]['clr_id'];
-                                    }
+                                    
                                 }
+
+                                // dd($gi_pi_id,$gi_order_id,$gi_clr_id);
                                 if(isset($rollInfo['id']) && !empty($rollInfo['id']))
                                 {
                                     $roll = FabricColorRoll::findOrFail($rollInfo['id']);

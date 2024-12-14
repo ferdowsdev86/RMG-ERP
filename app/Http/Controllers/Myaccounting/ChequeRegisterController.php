@@ -48,11 +48,16 @@ class ChequeRegisterController extends Controller
         $data['banks'] = DB::table('pms.bank_accounts as b')
         ->leftJoin('hr_unit as u','b.unit_id','u.hr_unit_id')
         ->selectRaw("b.*,u.hr_unit_name,u.hr_unit_short_name,CONCAT(CONCAT(CONCAT(b.bank_name,' (',b.number),') [', u.hr_unit_short_name),']') as bank")
-        ->where('b.type',1)
+        // ->where('b.type',1)
         ->get();
         $data['units'] = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->where('hr_unit_id','<>',5)->get();
         $data['cheque_approve'] = auth()->user()->canany(['Cheque Approve']) || auth()->user()->hasRole('Super Admin') ? true : false;
         $data['beneficiary'] = User::get(['id', 'name', 'associate_id']);
+        $data['cheque_written_users'] = DB::table('users as u')
+        ->join('pms.cheque_registers as cr', 'u.id', 'cr.created_by')
+        ->select('u.id', 'u.name', 'u.associate_id')
+        ->groupBy('cr.created_by')
+        ->get();
         return view('accounting.backend.pages.chequeRegister.index', compact('title','data'));
     }
 
@@ -61,8 +66,11 @@ class ChequeRegisterController extends Controller
 
         $unit_id = isset($request->unit_id) && is_array($request->unit_id) ? $request->unit_id : (!empty($request->unit_id) ? explode(',',$request->unit_id) : []);
         $bank_id = isset($request->bank_id) && is_array($request->bank_id) ? $request->bank_id : (!empty($request->bank_id) ? explode(',',$request->bank_id) : []);
+        $created_by = isset($request->created_by) && is_array($request->created_by) ? $request->created_by : (!empty($request->created_by) ? explode(',',$request->created_by) : []);
         $from_date = isset($request->from_date) && !empty($request->from_date) ?  $request->from_date : '';
         $to_date = isset($request->to_date) && !empty($request->to_date) ?  $request->to_date : '';
+        $from_create_date = isset($request->from_create_date) && !empty($request->from_create_date) ?  $request->from_create_date.' 00:00:01' : '';
+        $to_create_date = isset($request->to_create_date) && !empty($request->to_create_date) ?  $request->to_create_date.' 23:59:59' : '';
         $query = ChequeRegister::with([
             'bankAccount.unit','subject','cheque_book_page','creator'
         ])
@@ -71,9 +79,18 @@ class ChequeRegisterController extends Controller
         })
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
-                $o->where('cheque_registers.name', 'like', "%{$request->search}%")
-                ->orWhere('cheque_registers.bank_name', 'like', "%{$request->search}%")
-                ->orWhere('cheque_registers.number', 'like', "%{$request->search}%");
+                $o->where('cheque_registers.narration', 'like', "%{$request->search}%")
+                ->orWhere('cheque_registers.beneficiary', 'like', "%{$request->search}%")
+                ->orWhereHas('cheque_book_page', function ($query) use ($request) {
+                    $query->where('page_number', 'like', "%{$request->search}%");
+                })
+                ->orWhereHas('bankAccount', function ($query) use ($request) {
+                    $query->where('name', 'like', "%{$request->search}%")
+                    ->orWhere('number', 'like', "%{$request->search}%")
+                    ->orwhere('bank_name', 'like', "%{$request->search}%");
+                });
+                // ->orWhere('cheque_registers.bank_name', 'like', "%{$request->search}%")
+                // ->orWhere('cheque_registers.number', 'like', "%{$request->search}%");
             });
         })
         ->when(count($unit_id) > 0,function($q) use ($unit_id){
@@ -86,28 +103,37 @@ class ChequeRegisterController extends Controller
                 $u->where('page_number','LIKE',"%".$request->cheque_no."%");
             });
         })
+        ->when(isset($request->narration) && !empty($request->narration),function($q) use ($request){
+            $q->where('narration','LIKE',"%".$request->narration."%");
+        })
+        ->when(isset($request->cheque_amount) && !empty($request->cheque_amount),function($q) use ($request){
+            $q->where('amount', $request->cheque_amount);
+        })
+        ->when(count($created_by) > 0,function($q) use ($created_by){
+            $q->whereIn('created_by',$created_by);
+        })
         ->when(count($bank_id) > 0,function($q) use ($bank_id){
             $q->whereIn('bank_account_id',$bank_id);
         })
         ->when(isset($request->type) && !empty($request->type),function($q) use ($request){
             $q->where('type',$request->type);
         })
+        ->when($from_create_date && $to_create_date,function($q) use ($from_create_date,$to_create_date){
+            $q->whereBetween('created_at',[$from_create_date,$to_create_date]);
+        })
         ->when($from_date && $to_date,function($q) use ($from_date,$to_date){
             $q->whereBetween('cheque_date',[$from_date,$to_date]);
-        })
-        ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
-            $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
-        })
-        ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
-            $q->orderByDesc('cheque_registers.id');
         });
 
         if(isset($request->excel) && $request->excel == 'download')
         {
-            $data = $query->get();
-
+            $data = $query->orderBy('cheque_registers.id','asc')->get();
             return $this->excelDownload($data);
         }
+
+        $query = $query->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
+            $q->orderByDesc('cheque_registers.id');
+        });
 
         if(isset($request->pdf) && $request->pdf == 'download')
         {
@@ -121,9 +147,9 @@ class ChequeRegisterController extends Controller
                         'benificiary' => empty($q->beneficiary) && empty($q->subject_id) ? 'Cash' : ($q->beneficiary ? $q->beneficiary : $this->subject_data($q)),
                         'narration' => $q->narration,
                         'cheque_type' => $q->type == 'cash' ? 'Cash' : 'A/C Payee',
-                        'tax' => $q->tax,
-                        'vat' => $q->vat,
-                        'amount' => $q->amount,
+                        'tax' =>  $q->tax,
+                        'vat' =>  $q->vat,
+                        'amount' =>  $q->amount,
                         'prepared_by' => $q->creator->name,
                         'sign_by1' => 'Mr. Mehroz Sir / Mr. Kamran Sir',
                         'sign_by2' => 'Mr. Arif Sir',
@@ -176,14 +202,14 @@ class ChequeRegisterController extends Controller
             return [
                 'Unit' => $q->bankAccount->unit->hr_unit_short_name,
                 'Bank Name' => $q->bankAccount->bank_name.' (A/C No.: '.$q->bankAccount->number.')',
-                'Cheque No' => $q->cheque_book_page->page_number,
-                'Issue Date' => date('d-M-y',strtotime($q->cheque_date)),
+                'Cheque No' => (int) $q->cheque_book_page->page_number,
+                'Issue Date' => $q->cheque_date,
                 'Beneficiary' => empty($q->beneficiary) && empty($q->subject_id) ? 'Cash' : ($q->beneficiary ? $q->beneficiary : $this->subject_data($q)),
                 'Narration' => $q->narration,
                 'Cheque Type' => $q->type == 'cash' ? 'Cash' : 'A/C Payee',
-                'TDS Amount' => $q->tax,
-                'Vat' => $q->vat,
-                'Amount' => $q->amount,
+                'TDS Amount' => (float) $q->tax,
+                'Vat' => (float) $q->vat,
+                'Amount' => (float) $q->amount,
                 'Prepared By' => $q->creator->name,
                 'Print Status' => $q->cheque_book_page->print_status == 1 ? 'Printed' : 'Pending',
             ];
@@ -228,28 +254,34 @@ class ChequeRegisterController extends Controller
             $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
             $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
             $cash_accounts= ChartOfAccount::whereIn('account_group_id',[221,222])->pluck('id','unit_id')->toArray();
+            // $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
+            // ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
+            // ->leftJoin('pms.cheque_registers as cr','cbp.id','cr.cheque_book_page_id')
+            // ->where('cb.bank_account_id',$request->bank_account_id)
+            // ->where('cbp.is_damaged','<>',1)
+            // ->whereNull('cr.id')
+            // ->select('cbp.*')
+            // ->orderBy('cbp.id','asc')
+            // ->first();
+
             $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
             ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
+            ->leftJoin('pms.cheque_registers as cr','cbp.id','cr.cheque_book_page_id')
             ->where('cb.bank_account_id',$request->bank_account_id)
-            ->where(function($q){
-                $q->whereNull('cbp.entry_id')
-                ->where('cbp.is_damaged','<>',1);
-            })
+            ->where('cbp.is_damaged','<>',1)
+            ->whereNull('cr.id')
             ->select('cbp.*')
             ->orderBy('cbp.id','asc')
             ->first();
 
-            if($cheque_book_page)
-            {
-                $json_details = [];
-
+            if($cheque_book_page) {
                 $register = ChequeRegister::create([
                     'bank_account_id' => $request->bank_account_id,
                     'entry_id' => null,
                     'supplier_ledger_id' => null,
-                    'cheque_date' => date('Y-m-d'),
+                    'cheque_date' => $request->cheque_date,
                     'source' => 'bank-payment',
-                    'type' => $request->beneficiary ? 'cheque' : 'cash',
+                    'type' => $request->type,
                     'debit_credit' => 'C',
                     'amount' => $request->amount,
                     'vat' => $request->vat,
@@ -257,53 +289,62 @@ class ChequeRegisterController extends Controller
                     'narration' => $request->remarks,
                     'cheque_book_page_id' => $cheque_book_page->id,
                     'beneficiary' => $request->beneficiary ?? NULL,
+                    'is_journal' => $request->is_journal
                     // 'subject_id' => $request->beneficiary ? $request->beneficiary : NULL
                 ]);
 
-                $json_details[] =  ['key'=> 'CHEQUE TYPE','value'=> 'CASH'];
-                $json_details[] =  ['key'=> 'DATE','value'=> date('d-M-y')];
-                $json_data = (object)[
-                    'source_point' => 'CASH CHEQUE REGISTER',
-                    'show_json_data' => 1,
-                    'details' => $json_details,
-                    'subject_id' => $register->id,
-                    'subject_type' => 'cash_cheque',
-                ];
+                if ($request->is_journal == 1) {
+                    $json_details = [];
+                    $json_details[] =  ['key'=> 'CHEQUE TYPE','value'=> 'CASH'];
+                    $json_details[] =  ['key'=> 'DATE','value'=> $request->cheque_date];
+                    $json_data = (object)[
+                        'source_point' => 'CASH CHEQUE REGISTER',
+                        'show_json_data' => 1,
+                        'details' => $json_details,
+                        'subject_id' => $register->id,
+                        'subject_type' => 'cash_cheque',
+                        'unit_id' => $bank_account->unit_id
+                    ];
 
-                $item_data = [];
-                $default_coa = accountDefaultSettings();
-                array_push($item_data, [
-                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                    'chart_of_account_id' => $cash_accounts[$bank_account->unit_id],
-                    'debit' => $request->amount,
-                    'credit' => 0,
-                    'narration' => $request->remarks,
-                    'type' => 'cash_cheque',
-                    'source' => $register->id
-                ]);
-                array_push($item_data, [
-                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                    'chart_of_account_id' =>  $bank_account->chart_of_account_id,
-                    'debit' => 0,
-                    'credit' => $request->amount,
-                    'narration' => $request->remarks,
-                    'type' => 'cash_cheque',
-                    'source' => $register->id,
-                ]);
+                    $item_data = [];
+                    // $default_coa = accountDefaultSettings();
+                    array_push($item_data, [
+                        'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                        'chart_of_account_id' => $cash_accounts[$bank_account->unit_id],
+                        'debit' => $request->amount,
+                        'credit' => 0,
+                        'narration' => $request->remarks,
+                        'type' => 'cash_cheque',
+                        'source' => $register->id
+                    ]);
+                    array_push($item_data, [
+                        'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                        'chart_of_account_id' =>  $bank_account->chart_of_account_id,
+                        'debit' => 0,
+                        'credit' => $request->amount,
+                        'narration' => $request->remarks,
+                        'type' => 'cash_cheque',
+                        'source' => $register->id,
+                    ]);
 
-                $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Cash Cheque', $item_data,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);//LS = Loan Settlement
-                $register = ChequeRegister::with(['bankAccount','subject','cheque_book_page'])->find($register->id);
-                ChequeBookPage::find($cheque_book_page->id)->update(['entry_id'=>$journal['entry']->id]);
-                $register->update(['entry_id'=>$journal['entry']->id]);
+                    $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($request->cheque_date)), 1, '', 'Cash Cheque', $item_data,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);//LS = Loan Settlement
+
+                    $register = ChequeRegister::with(['bankAccount','subject','cheque_book_page'])->find($register->id);
+                    ChequeBookPage::find($cheque_book_page->id)->update(['entry_id'=>$journal['entry']->id]);
+                    $register->update(['entry_id'=>$journal['entry']->id]);
+                } else {
+                    $register = ChequeRegister::with(['bankAccount','subject','cheque_book_page'])->find($register->id);
+                }
+
+
                 $data['value'] = $register;
-                if($register->id)
-                {
+                if ($register->id) {
                     $data['status'] = 'success';
                     $data['message'] = 'New cash cheque registered and page number is '.$cheque_book_page->page_number;
-                }else{
+                } else {
                     $data['message'] = 'Failed to register new cash cheque!';
                 }
-            }else{
+            } else {
                 $data['message'] = 'No cheque book found';
             }
             DB::commit();
@@ -398,16 +439,26 @@ class ChequeRegisterController extends Controller
             if($result)
             {
                 $chequeRegister = ChequeRegister::find($request->id);
+                // $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
+                // ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
+                // ->where('cb.bank_account_id',$chequeRegister->bank_account_id)
+                // ->where(function($q){
+                //     $q->whereNull('cbp.entry_id')
+                //     ->where('cbp.is_damaged','<>',1);
+                // })
+                // ->select('cbp.*')
+                // ->orderBy('cbp.id','asc')
+                // ->first();
+
                 $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
-                ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
-                ->where('cb.bank_account_id',$chequeRegister->bank_account_id)
-                ->where(function($q){
-                    $q->whereNull('cbp.entry_id')
-                    ->where('cbp.is_damaged','<>',1);
-                })
-                ->select('cbp.*')
-                ->orderBy('cbp.id','asc')
-                ->first();
+                            ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
+                            ->leftJoin('pms.cheque_registers as cr','cbp.id','cr.cheque_book_page_id')
+                            ->where('cb.bank_account_id',$chequeRegister->bank_account_id)
+                            ->where('cbp.is_damaged','<>',1)
+                            ->whereNull('cr.id')
+                            ->select('cbp.*')
+                            ->orderBy('cbp.id','asc')
+                            ->first();
 
                 if($cheque_book_page)
                 {

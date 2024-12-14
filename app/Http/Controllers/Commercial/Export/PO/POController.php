@@ -97,6 +97,7 @@ class POController extends Controller
                 'a.priority_flag',
                 'a.re_cycle_flag',
                 'a.request_status',
+                'a.ship_priority_flag',
                 'b.lsa_status',
                 'g.cm',
                 'g.buyer_fob as fob',
@@ -229,6 +230,11 @@ class POController extends Controller
                 $q->file_exists = false;
                 if(DB::table('mr_po_file')->where('po_id',$q->po_id)->exists()){
                     $q->file_exists = true;
+                }
+                if($q->lsa_status == 'LSA'){
+                    $q->seller = 'APPAREL';
+                }else{
+                    $q->seller = $q->unit;
                 }
                 return $q;
             });

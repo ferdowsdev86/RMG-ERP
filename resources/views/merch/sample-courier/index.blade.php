@@ -161,6 +161,7 @@
                                         <a href="javascript:" rid="{{ $ftc->id }}" class="btn btn-success btn-sm border-0 courier-document-view">
                                             <i class="fa fa-eye"></i>
                                         </a>
+                                        <a onclick="billReceiveHistory('{{ $ftc->id }}')" class="btn btn-sm btn-warning hidden-print" title="History"><i class="ace-icon fa fa-history bigger-120"></i></a>
                                     </td>
                                 </tr>
                             @endforeach
@@ -231,6 +232,28 @@
       </div>
     </div>
   </div>
+</div>
+
+<div class="modal fade" id="common-approval-history-modal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg right-modal-width" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title right-modal-title capitalize">
+                    <i class="fa fa-history"></i> Courier Document History
+                </h5>
+                <a class="text-danger" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back"><i class="fa fa-times-circle fa-3x"></i></a>
+            </div>
+            <div class="modal-body" style="padding-top: 0;">
+                <div class="row common-approval-history-modal-content">
+                    <div class="col-md-12 py-5">
+                        <ul class="speciality-list m-0 p-0">
+                            <li><i class="fa fa-spinner fa-spin text-primary fa-3x"></i></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 @endsection
 @push('js')
@@ -397,5 +420,48 @@ function afterModalTransition(e) {
 $('#courier_document_details_view').on('hide.bs.modal', function (e) {
 	setTimeout( () => afterModalTransition(this), 200);
 });
+
+function billReceiveHistory(source_id) {
+    console.log(source_id);
+    $.ajax({
+        url: "{{ url('bill-history') }}/"+source_id+"/courier_document_approval",
+        method: "GET",
+        beforeSend: function(){
+            $('#common-approval-history-modal').modal('show');
+            $('#common-approval-history-modal .common-approval-history-modal-content ul').html('<li><i class="fa fa-spinner fa-spin text-primary fa-3x"></i></li>');
+        },
+        success: function(rsp){
+            var cont = '';
+            $(rsp).each(function(){
+                cont += '<li class="d-flex align-items-center">\
+                    <i class="fa fa-user-circle fa-3x"></i> \
+                    <div class="media-support-info ml-3">\
+                        <h6 style="text-transform:uppercase;font-size:10px;">\
+                        '+ this.stage +'<br>\
+                        <small class="float-right mt-1 text-dark" style="font-size:9px;">'+ this.send_date +'</small>\
+                        </h6>\
+                        <small><b>Notified To:</b> '+ this.notified_user +'</small>\
+                        <div class="'+ (this.status == 'Pending' ? 'd-none' : '') +'">\
+                            <h6  style="text-transform:capitalize !important;font-size:10px;"><b class="text-dark">'+ this.status +' By </b>- '+ this.approver +'\
+                                <small class="float-right mt-1 text-dark" style="font-size:9px;">'+ this.approve_date +'</small>\
+                            </h6>\
+                            <span class="mb-0">\
+                            <blockquote style="font-size:10px;"><b>Remarks:</b> '+ this.comment +'</blockquote>\
+                            </span>\
+                        </div>\
+                        <div class="'+ (this.status != 'Pending' ? 'd-none' : '') +'">\
+                            <h6  style="text-transform:capitalize !important;font-size:10px;"><b class="text-dark">Status: '+ this.status +'\
+                        </div>\
+                    </div>\
+                </li>';
+            });
+            
+            $('#common-approval-history-modal .common-approval-history-modal-content ul').html(cont);
+        },
+        error: function(err){
+
+        }
+    });
+}
 </script>
 @endpush

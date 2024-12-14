@@ -1,7 +1,7 @@
 <template>
     <div class="row">
         <div class="col-md-12">
-            <div class="panel panel-info">
+            <div class="panel panel-info mb-0">
                 <div class="panel-body">
                     <div class="col-md-12">
                         <div class="panel panel-info">
@@ -198,7 +198,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-md-12">
+        <div class="col-md-12 pt-0">
             <div class="panel panel-info mb-0">
                 <div class="panel-body">
                     <div class="row">
@@ -307,6 +307,8 @@
                                             <th class="cursor-pointer text-center">Unit&nbsp;Price</th>
                                             <th class="cursor-pointer text-center">Remarks</th>
                                             <th class="cursor-pointer text-center">D8 With Pack and Hold</th>
+                                            <th class="cursor-pointer text-center">Shipment Priority</th>
+                                            <th class="cursor-pointer text-center">Seller</th>
                                             <th class="cursor-pointer text-center">Pre Recycled</th>
                                             <th class="cursor-pointer text-center">Vendor&nbsp;Code</th>
                                             <th class="cursor-pointer text-center">
@@ -323,7 +325,7 @@
                                     </thead>
                                     <tbody>
                                         <tr v-show="!tableData.length">
-                                            <td class="text-center text-danger" colspan="41">No Data Found</td>
+                                            <td class="text-center text-danger" colspan="43">No Data Found</td>
                                         </tr>
                                         <tr v-show="tableData.length" v-for="(item, i) in tableData" :key="i"
                                             :class="item.request_status === '1' ? 'table-warning' : ''">
@@ -379,6 +381,13 @@
                                             <td class="text-center"
                                                 v-bind:style="[item.priority_flag == '0' ? {} : { 'background-color': 'green' }]">
                                                 <b>{{ item.priority_flag == '1'?'Yes':'No' }}</b>
+                                            </td>
+                                            <td class="text-center"
+                                                v-bind:style="[item.ship_priority_flag == '0' ? {} : { 'background-color': 'green' }]">
+                                                <b>{{ item.ship_priority_flag == '1'?'HOT':'Regular' }}</b>
+                                            </td>
+                                            <td class="text-center">
+                                                {{ item.seller }}
                                             </td>
                                             <td class="text-center"
                                                 v-bind:style="[item.re_cycle_flag == '0' ? {} : { 'background-color': 'green' }]">

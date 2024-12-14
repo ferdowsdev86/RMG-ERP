@@ -1,6 +1,7 @@
 <?php
 namespace App\Models\PmsModels;
 
+use App\Models\PmsModels\Accounts\Entry;
 use Awobaz\Compoships\Database\Eloquent\Model;
 
 class EmployeeLedger extends Model
@@ -15,5 +16,10 @@ class EmployeeLedger extends Model
 
     public function subject(){
         return $this->morphTo();
+    }
+
+    public function entry() 
+    {
+        return $this->belongsTo(Entry::class);
     }
 }

@@ -295,7 +295,7 @@
                     </div>
                     <div class="col-sm-3">
                         <div class="form-group has-float-label select-search-group capitalize">
-                            <v-select v-model="fields.report_type" :options="getType" placeholder="Choose report type..." @input="reportChange">
+                            <v-select v-model="fields.report_type" :options="getType" label="label" :reduce="(item) => item.value" placeholder="Choose report type..." @input="reportChange">
                               </v-select>
                             <label for="to_designation">Report Type </label>
                         </div>
@@ -490,7 +490,12 @@
                 availableColumn:[{'sl':1,'name':'unit'},{'sl':2,'name':'location'},{'sl':3,'name':'id'},{'sl':4,'name':'name'},{'sl':5,'name':'employee_type'},{'sl':6,'name':'gender'},{'sl':7,'name':'phone'},{'sl':8,'name':'designation'},{'sl':9,'name':'department'},{'sl':10,'name':'section'},{'sl':11,'name':'sub_section'},{'sl':12,'name':'doj'},{'sl':13,'name':'ot_nonot'},{'sl':14,'name':'service_length'},{'sl':15,'name':'grade_name'},{'sl':16,'name':'floor'},{'sl':17,'name':'line'},{'sl':18,'name':'salary'},{'sl':19,'name':'basic'},{'sl':20,'name':'nid'},{'sl':22,'name':'shift'},{'sl':23,'name':'last_education'},{'sl':32,'name':'rfid'},{'sl':33,'name':'as_status_date'},{'sl':34,'name':'last_increment'},{'sl':35,'name':'last_update'}],
 
                 desigCondition:[{'label':'=', 'name':'='},{'label':'<', 'name':'<'},{'label':'>', 'name':'>'},{'label':'<=', 'name':'<='},{'label':'>=', 'name':'>='},{'label':'-', 'name':'To'}],
-                getType:['skill-matrix', 'line-wise-summary', 'day-efficiency','operator-skill-summary'],
+                getType:[
+                    {'label': 'Skill Matrix', 'value': 'skill-matrix'}, 
+                    {'label': 'Line Wise Summary', 'value': 'line-wise-summary'}, 
+                    {'label': 'Day Efficiency By Date Range', 'value': 'day-efficiency'}, 
+                    {'label': 'Operator Skill Summary', 'value': 'operator-skill-summary'}
+                ],
                 floors:[]
             }
         },

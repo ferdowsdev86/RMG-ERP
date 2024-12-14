@@ -10,6 +10,7 @@
                                 <h5 style="font-weight:bold;">{{ entryUnits($entry) }}</h5>
                                 <p style="font-weight:bold;">{{isset($entry->items[0]->costCentre->unit->hr_unit_address) ? $entry->items[0]->costCentre->unit->hr_unit_address : ''}}</p>
                                 <span style="border: 2px solid black;border-radius:5px;padding:5px 10px;font-weight:bold;font-size:14pt;">{{ $entry->entryType->name }} Voucher</span>
+
                             </td>
                         </tr>
                     </tbody>
@@ -29,6 +30,9 @@
                         </tr>
                     </tbody>
                 </table>
+                @if(auth()->user()->can('Voucher Edit'))
+                <a style="position: absolute; right: 40px;" href='{{ url("accounting/entries/$entry->id/edit?type=manual") }}' class="btn btn-sm btn-outline-primary"><i class="fa fa-edit"></i></a>
+                @endif
                 <table class="table mb-0 hidden-print" style="width: 100%;">
                     <tbody>
                         <tr>
@@ -39,7 +43,8 @@
                             <td style="width: 10%;border-top: none !important">Date:</td>
                             <td style="width: 15%;border-top: none !important">Unit:</td>
                             <td style="width: 30%;border-top: none !important">Fiscal Year:</td>
-                            <td style="width: 20%;border-top: none !important">Status:</td>
+                            <td style="width: 20%;border-top: none !important">Status: 
+                            </td>
                         </tr>
                         <tr>
                             <td style="width: 15%;border-top: none !important">

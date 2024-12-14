@@ -1,49 +1,74 @@
 <?php
 namespace App\Http\Controllers\Myaccounting;
 
-use App\Http\Controllers\BaseController;
-use DB, File, Cache, Validator, Excel, ZipArchive;
-
 use App\User;
+use Exception;
 use App\Models\Hr\Unit;
+
 use Illuminate\Http\Request;
 use App\Models\PmsModels\IOU;
+use App\Models\Merch\Supplier;
+use Illuminate\Support\Facades\DB;
+use App\Models\PmsModels\Suppliers;
 use App\Http\Controllers\Controller;
-use App\Models\Merch\MrCommonApproval;
+use App\Models\Transport\TrSupplier;
 use App\Models\Merch\MrSampleCourier;
+use App\Models\Merch\MrCommonApproval;
+use App\Models\PmsModels\HrDepartment;
+use App\Services\Common\CommonService;
+use App\Http\Controllers\BaseController;
 use App\Models\BillTracking\AccountHead;
 use App\Models\BillTracking\BillReceive;
+use App\Models\PmsModels\Accounts\Entry;
+use App\Models\Commercial\Setup\CnfAgent;
+use App\Models\Merch\SubContractSupplier;
 use App\Models\BillTracking\accountJournal;
 use App\Models\BillTracking\Setup\BillType;
+
+use App\Exceptions\UserDisplayableException;
 use App\Models\Commercial\BTBChildInsurance;
+use App\Models\Commercial\CFExportBillMaster;
+use App\Models\Commercial\CFImportBillMaster;
+use App\Models\Commercial\ImportBillCategory;
+use File, Cache, Validator, Excel, ZipArchive;
+
 use App\Models\BillTracking\BillReceiveHistory;
 use App\Models\BillTracking\Setup\TransportName;
-use App\Services\BillTracking\BillTrackingService;
-use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-use App\Models\PmsModels\Accounts\Entry;
-use App\Models\PmsModels\HrDepartment;
-use App\Notifications\BillReceive\BillSubmissionNotification;
-
-use App\Services\Common\CommonService;
-use App\Models\Commercial\CFImportBillMaster;
-use App\Models\Commercial\ImportBillCategoryType;
-use App\Models\Commercial\ImportBillCategory;
-use App\Models\Commercial\CFExportBillMaster;
-use App\Models\PmsModels\Suppliers;
-
+use App\Models\Commercial\Setup\ExportForwarder;
+use App\Models\Commercial\Setup\ShippingCompany;
 use App\Services\Finance\SupplierPaymentService;
+use App\Models\Commercial\ImportBillCategoryType;
+use App\Services\BillTracking\BillTrackingService;
+use App\Models\Commercial\Setup\InsuranceCompanyName;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Notifications\BillReceive\BillSubmissionNotification;
+use App\Services\Finance\FinanceService;
+use App\Models\PmsModels\Accounts\BankAccount;
 
 class ServiceBillingAdjustmentController extends BaseController{
 
     protected $billTrackingService;
     protected $supplier_payment;
-    public function __construct(BillTrackingService $billTrackingService, SupplierPaymentService $supplier_payment)
+    protected $financeService;
+    public function __construct(BillTrackingService $billTrackingService, SupplierPaymentService $supplier_payment, FinanceService $financeService)
     {
         $this->supplier_payment = $supplier_payment;
         $this->billTrackingService = $billTrackingService;
+        $this->financeService = $financeService;
         ini_set('zlib.output_compression', 1);
         ini_set('max_execution_time', 5000);
     }
+
+    protected const SUPPLIER_TYPE = [
+        1 => 'App\Models\Merch\Supplier',
+        2 => 'App\Models\Transport\TrSupplier',
+        3 => 'App\Models\Commercial\Setup\ShippingCompany',
+        4 => 'App\Models\Commercial\Setup\ExportForwarder',
+        5 => 'App\Models\Commercial\Setup\InsuranceCompanyName',
+        6 => 'App\Models\PmsModels\Suppliers',
+        7 => 'App\Models\Commercial\Setup\CnfAgent',
+        10 => 'App\Models\Merch\SubContractSupplier'
+    ];
 
     public function index()
     {
@@ -62,15 +87,26 @@ class ServiceBillingAdjustmentController extends BaseController{
                 ->get();
         $data['cash_ledgers'] = get_cash_ledgers();
         $data['cheque_types'] = ['A/C Payee','Cash'];
-        $data['suppliers'] = Suppliers::where('status', 'Active')->has('relPayments')->selectRaw("id,CONCAT(name,' | ',code) as name")->get();
+        $merchant_supplier = Supplier::select("sup_id as id","sup_name as name","payable_account_id",DB::raw("'1' as st"),DB::raw("CONCAT_WS('_',sup_id,1) as sup_group"))->addSelect(DB::raw("'App\\\\Models\\\\Merch\\\\Supplier' as subject_type"))->where('status',1)->get()->toArray();
+        $transport_suppliers = TrSupplier::where('status',1)->selectRaw("id,name,payable_account_id,'App\\\\Models\\\\Transport\\\\TrSupplier' as subject_type,'2' as st,CONCAT_WS('_',id,2) as sup_group")->get()->toArray();
+        $shipping_supplier = ShippingCompany::select('id', 'ship_company_name as name','payable_account_id',DB::raw("'3' as st"),DB::raw("CONCAT_WS('_',id,3) as sup_group"))->addSelect(DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\ShippingCompany' as subject_type"))->get()->toArray();
+        $export_forwarder = ExportForwarder::select('id', 'name','payable_account_id',DB::raw("'4' as st"),DB::raw("CONCAT_WS('_',id,4) as sup_group"), DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\ExportForwarder' as subject_type"))->get()->toArray();
+        $insurance_companies = InsuranceCompanyName::select('id', 'company_name as name','payable_account_id',DB::raw("'5' as st"),DB::raw("CONCAT_WS('_',id,5) as sup_group"), DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\InsuranceCompanyName' as subject_type"))->get()->toArray();
+        $pms_supplier = Suppliers::select('id', 'name','payable_account_id',DB::raw("'6' as st"),DB::raw("CONCAT_WS('_',id,6) as sup_group"), DB::raw("'App\\\\Models\\\\PmsModels\\\\Suppliers' as subject_type"))->get()->toArray();
+        $cnf_agents = CnfAgent::select('id','agent_name as name','payable_account_id',DB::raw("'7' as st"),DB::raw("CONCAT_WS('_',id,7) as sup_group"),DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\CnfAgent' as subject_type"))->get()->toArray();
+        $SubContractSuppliers = SubContractSupplier::select('id', 'sup_name as name','payable_account_id', DB::raw("'10' as st"),
+        DB::raw("CONCAT_WS('_',id,10) as sup_group"), DB::raw("'App\\\\Models\\\\Merch\\\\SubContractSupplier' as subject_type"))->get()->toArray();
+        $suppliers = array_merge($merchant_supplier,$shipping_supplier,$export_forwarder,$transport_suppliers,$insurance_companies,$pms_supplier,$cnf_agents,$SubContractSuppliers);
+
+        $data['suppliers'] = $suppliers;
         return view('accounting.backend.pages.service-bill-adjustment.index', compact('data'));
     }
 
     public function dataTable(Request $request)
     {
         $query = MrCommonApproval::with(['subject','approver','creator'])
-        ->whereIn('approval_name',['cf_bill','bill_approval'])
-        ->whereIn('permission',['Cost and Freight Bill Finance Reviewer','Bill Approval Finance Reviewer','Cost and Freight Bill Finance','Bill Approval Finance','Cost and Freight Bill Settlement','Bill Approval Settlement','Courier Document Finance Settlement'])
+        ->whereIn('approval_name',['cf_bill','bill_approval','sub_contract_bill_approval'])
+        ->whereIn('permission',['Cost and Freight Bill Finance Reviewer','Bill Approval Finance Reviewer','Cost and Freight Bill Finance','Bill Approval Finance','Cost and Freight Bill Settlement','Bill Approval Settlement','Courier Document Finance Settlement','Sub Contract Bill Finance Head'])
         ->whereHasMorph('subject', '*')
         ->when(!auth()->user()->hasRole('Super Admin'),function($q){
             $q->where('status',0)->where('notified_id','LIKE',"%".auth()->user()->id."%");
@@ -95,7 +131,11 @@ class ServiceBillingAdjustmentController extends BaseController{
             });
         })
         ->when(isset($request->from_date) && !empty($request->from_date) && isset($request->to_date) && !empty($request->to_date),function($q) use ($request){
-                $q->whereBetween('created_at',[$request->from_date.' 00:00:01',$request->to_date.' 23:59:59']);
+                // $q->whereBetween('created_at',[$request->from_date.' 00:00:01',$request->to_date.' 23:59:59']);
+                $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
+                    // dd($request->from_date,$request->to_date);
+                    $u->whereBetween('bill_of_date',[$request->from_date,$request->to_date]);
+                });
         })
         ->when(isset($request->bill_type_id) && !empty($request->bill_type_id),function($q) use ($request){
             $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
@@ -107,9 +147,17 @@ class ServiceBillingAdjustmentController extends BaseController{
                 $u->where('unit_id',$request->unit_id);
             });
         })
+        ->when(isset($request->expense) && $request->expense == 'true',function($q) use ($request){
+            $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
+                $u->where(function($s){
+                    $s->whereNull('supplier_id')->orWhere('supplier_id',0);
+                });
+            });
+        })
         ->when(isset($request->supplier_id) && !empty($request->supplier_id),function($q) use ($request){
             $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
-                $u->where('supplier_id',$request->supplier_id);
+                $supplier_explode = explode('_',$request->supplier_id);
+                $u->where([['supplier_id',$supplier_explode[0]],['supplier_type',self::SUPPLIER_TYPE[$supplier_explode[1]]]]);
             });
         })
         ->when(isset($request->department_id) && !empty($request->department_id),function($q) use ($request){
@@ -259,17 +307,13 @@ class ServiceBillingAdjustmentController extends BaseController{
     public function billRecieve(Request $request, $id)
     {
         $data['type'] = 'error';
-        // if(empty($request->payment_method))
-        // {
-        //     $data['message'] = "Payment method is required";
-        //     return response()->json($data);
-        // }
         DB::beginTransaction();
         try {
             $approval = MrCommonApproval::with('process_details')->findOrFail($id);
             if($approval->status == 0)
             {
                 $billReceive = BillReceive::with(['truck_no','invoice','tr_bill_type','bill','subject','author'])->findOrFail($approval->subject_id);
+                // dd($billReceive);
                 $approval->update([
                     'comment' => $request->comment ?? '',
                     'status' => in_array($request->status,[9,14]) || auth()->user()->canany(['Cost and Freight Bill Settlement','Bill Approval Settlement','TT RTGS Settlement','Courier Document Finance Settlement']) ? 1 : 2,
@@ -279,7 +323,7 @@ class ServiceBillingAdjustmentController extends BaseController{
                 if($billReceive->bill->approval_process_id == 11){
                     $getProcess = BillReceive::getCFBillProcess();
                     $approvalProcess = collect($getProcess->active_process)->keyBy('permission');
-                }elseif($billReceive->bill->approval_process_id == 15){                    
+                }elseif($billReceive->bill->approval_process_id == 15){
                     $getProcess = MrSampleCourier::getCourierDocumentProcess();
                     $approvalProcess = collect($getProcess->active_process)->keyBy('permission');
                 }else{
@@ -328,6 +372,7 @@ class ServiceBillingAdjustmentController extends BaseController{
                             $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for settlement. Bill Invoice No. $billReceive->invoice_no";
                             $comment = 'Fiance Approved And Sent For Settlement';
                         }elseif (auth()->user()->canany(['Cost and Freight Bill Settlement','Bill Approval Settlement','TT RTGS Settlement','Courier Document Finance Settlement'])){
+
                             $billReceive->status = 16;
                             $billReceive->bank_id = $request->bank_id;
                             $billReceive->payment_method = $request->payment_method;
@@ -342,7 +387,7 @@ class ServiceBillingAdjustmentController extends BaseController{
                             $billReceive->receivable_amount = $request->receivable_amount > 0 ? $request->receivable_amount : 0;
                             $billReceive->total_iou_amount = $request->total_iou_amount > 0 ? $request->total_iou_amount : 0;
                             $billReceive->total_paid = $billReceive->total_paid + $request->payable_amount + $request->cheque_amount + $request->receivable_amount + ($request->payment_method == 3 ? $billReceive->amount : 0);
-                            $comment = 'Fiance Settlement Done';
+                            $comment = 'Finance Settlement Done';
                             $nextProcess = null;
                         }
                         $billReceive->update();
@@ -448,10 +493,24 @@ class ServiceBillingAdjustmentController extends BaseController{
                             MrSampleCourier::where('invoice_number', $billReceive->invoice_no)->update([
                                 'status' => 9,
                                 'payment_status' => 1
-                            ]);    
+                            ]);
                         }
 
-                        $journal = $this->billTrackingService->journal($billReceive, $approval, $request->cash_ledger, $request->cheque_type);
+                        if (intval($billReceive->bill_receive_type) == 22) {
+                            // dd($request->cnf_bank_id);
+                            $journal = $this->billTrackingService->cnfSettlement($billReceive, [
+                                'amount' => $request->amount,
+                                'amount_paid' => $request->amount_paid,
+                                'payment_method' => $request->payment_method,
+                                'cash_ledger' => $request->cash_ledger,
+                                'cnf_bank_id' => $request->cnf_bank_id,
+                                'cnf_amount_paid' => $request->cnf_amount_paid,
+                                'cnf_charges' => $request->cnf_charges]);
+                        }
+
+                        if (intval($billReceive->bill_receive_type) != 22) {
+                            $journal = $this->billTrackingService->journal($billReceive, $approval, $request->cash_ledger, $request->cheque_type);
+                        }
 
                         if($journal['status'] == false)
                         {
@@ -460,7 +519,9 @@ class ServiceBillingAdjustmentController extends BaseController{
                             $data['message'] = $journal['message'];
                             return response()->json($data);
                         }else{
-                            $data['entry'] = $journal['entry'];
+                            if (intval($billReceive->bill_receive_type) != 22) {
+                                $data['entry'] = $journal['entry'];
+                            }
                             $data['vat_tax_entry'] = $journal['vat_tax_entry'] ?? null;
                         }
                     }elseif (in_array($billReceive->status,[8,15])) {
@@ -479,6 +540,7 @@ class ServiceBillingAdjustmentController extends BaseController{
                 $causer = User::find($approval->causer_id);
                 $data['message'] = 'Bill already '.($approval->status == 1 ? 'approved by' : 'rejected by').' '.$causer->name.'. Please click refresh button.';
             }
+            // DB::rollBack();
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
@@ -707,5 +769,32 @@ class ServiceBillingAdjustmentController extends BaseController{
 
     public function paymentJournal(int $id){
         return response()->json($this->supplier_payment->paymentJournal($id));
+    }
+
+    public function getBillInfo(Request $request)
+    {
+        try {
+            if (!$request->has('bill_master_id')) {
+                throw new UserDisplayableException("Invalid request without bill information");
+            }
+
+            // DB::enableQueryLog();
+            $data = DB::table("mbmcomm.cf_import_bill_child")->select(
+                DB::raw("CASE WHEN calculation = 1 THEN 'bill_amount' WHEN calculation = 2 THEN 'charges' END as bill_type"),
+                DB::raw("SUM(amount) as amount")
+            )->where('bill_master_id', $request->bill_master_id)->groupBy('calculation')->get();
+
+            // dd(DB::getQueryLog());
+            return response()->json(['message' => 'Bill information retrive successful!', 'status' => 'success', 'data' => $data], 200);
+        } catch (Exception $exception) {
+            return response()->json(['message' => $exception->getMessage(), 'status' => 'success'], 200);
+        }
+
+    }
+
+
+    public function settleMultipleBill(Request $request)
+    {
+        return response()->json($this->billTrackingService->multipleBillSettlement($request));
     }
 }

@@ -386,7 +386,7 @@
                                         </div>
 
                                         <div class="col-md-2 col-sm-3">
-                                            <div class="form-group has-float-label">
+                                            <div class="form-group has-float-label has-required">
                                                 <label for="due_date">Due Date</label>
                                                 <input type="date" id="due_date" class="form-control"
                                                     v-model="fields.due_date" autocomplete="off" />
@@ -396,7 +396,7 @@
                                             </div>
                                         </div>
                                         <div class="col-md-2 col-sm-3">
-                                            <div class="form-group has-float-label">
+                                            <div class="form-group has-float-label has-required">
                                                 <label for="supplier_due_date">Supplier Due Date</label>
                                                 <input type="date" id="supplier_due_date" class="form-control" v-model="
                                                         fields.supplier_due_date
@@ -421,6 +421,7 @@
                                                     }}</small>
                                             </div>
                                         </div>
+
                                         <div class="col-md-2 col-sm-3">
                                             <div class="form-group has-float-label">
                                                 <label for="bank_bill_no">Bank Bill</label>
@@ -436,16 +437,31 @@
 
                                         <div class="col-md-2 col-sm-3">
                                             <div class="form-group has-float-label">
-                                                <label for="acceptance_comm">Acceptance
-                                                    Commission</label>
+                                                <label for="acceptance_comm">Acpt
+                                                    Commission (BDT)</label>
                                                 <input type="text" id="acceptance_comm" class="form-control" v-model="
                                                         fields.acceptance_comm
-                                                    " autocomplete="off" />
+                                                    " @input="RemoveComma" autocomplete="off" />
                                                 <small v-if="
                                                         errors.acceptance_comm
                                                     " class="text-danger">{{
                                                         errors
                                                             .acceptance_comm[0]
+                                                    }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2 col-sm-3">
+                                            <div class="form-group has-float-label">
+                                                <label for="acceptance_comm_date">Acpt
+                                                    Commission Date</label>
+                                                <input type="date" id="acceptance_comm_date" class="form-control" v-model="
+                                                        fields.acceptance_comm_date
+                                                    " autocomplete="off" />
+                                                <small v-if="
+                                                        errors.acceptance_comm_date
+                                                    " class="text-danger">{{
+                                                        errors
+                                                            .acceptance_comm_date[0]
                                                     }}</small>
                                             </div>
                                         </div>
@@ -538,11 +554,10 @@
                                     @click="bankAcceptanceModal = false">
                                     <i class="las la-times"></i> Close
                                 </button>
-                                <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
-                                    @click="
-                                        modalType === 'Add' ? save() : update()
-                                    ">
-                                    <i class="las la-check"></i>
+                                <button type="button" id="splTrackDone" :disabled="btnDisable" class="btn btn-primary btn-sm text-white"
+                                    @click="modalType === 'Add' ? save() : update()">
+                                    <i class="fa fa-spinner fa-spin" v-if="btnLoader"></i>
+                                    <i class="las la-check" v-else></i>
                                     {{
                                         modalType === "Add" ? "Save" : "Update"
                                     }}
@@ -901,6 +916,8 @@ export default {
             viewModal: false,
             editModal: false,
             disabled: true,
+            btnDisable:false,
+            btnLoader:false,
             fields: {},
             yes_no: ["Yes", "No"],
             bank_calculate: ["Bank", "Calculate"],
@@ -1103,6 +1120,10 @@ export default {
     },
 
     methods: {
+        RemoveComma()
+        {
+            this.fields.acceptance_comm = parseFloat(String(this.fields.acceptance_comm).replace(/,/g, ""));
+        },
         findBestCombination() {
             // Call the function when the button is clicked
             const bestIds = this.target && this.invoiceList.length > 0 ? this.findBestSumWithIds(this.target.replace(/,/g, ''), this.invoiceList) : [];
@@ -1171,6 +1192,7 @@ export default {
                 due_date: "",
                 exchange_rate: "",
                 acceptance_comm: "",
+                acceptance_comm_date: "",
                 due_provided_by: "",
                 supplier_due_date: "",
                 bank_frd_receive: "",
@@ -1185,22 +1207,29 @@ export default {
         },
 
         save() {
+            if(this.btnDisable)
+            {
+                return;
+            }
             if (this.fields.invoice_list.length > 0) {
+                this.btnDisable = this.btnLoader = true;
                 axios
                     .post(
                         "/commercial/import/bank-acceptance-entry",
                         this.fields
                     )
                     .then((res) => {
+                        this.btnDisable = this.btnLoader = false;
+                        $.notify(
+                                res.data.message,
+                                res.data.status === true ? "success" : "error"
+                            );
                         if (res.data.status === true) {
                             Object.values(res.data.value).forEach((item) => {
                                 this.filteredData.unshift(item);
                             });
 
-                            $.notify(
-                                res.data.message,
-                                res.data.status === true ? "success" : "error"
-                            );
+
                             this.bankAcceptanceModal = false;
                         } else {
                             this.errors = res.data.errors;

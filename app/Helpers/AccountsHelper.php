@@ -1,21 +1,22 @@
 <?php
+use App\Models\Hr\Unit;
+use Illuminate\Support\Facades\DB;
+use App\Models\PmsModels\Accounts\Entry;
+use \App\Models\PmsModels\QuotationsItems;
 use \App\Models\PmsModels\Accounts\Company;
+use \App\Models\PmsModels\Accounts\EntryItem;
+use \App\Models\FixedAssets\AssetCostingEntry;
 use \App\Models\PmsModels\Accounts\CostCentre;
 use \App\Models\PmsModels\Accounts\AccountGroup;
-use \App\Models\PmsModels\Accounts\ChartOfAccount;
-use \App\Models\PmsModels\Accounts\EntryItem;
-use \App\Models\PmsModels\Accounts\AccountDefaultSettings;
-use \App\Models\PmsModels\Accounts\ChequeRegister;
-use \App\Models\PmsModels\Purchase\PurchaseOrderEntry;
 use \App\Models\PmsModels\Accounts\ExchangeRate;
-use \App\Models\PmsModels\Purchase\PurchaseOrderItem;
-use \App\Models\PmsModels\QuotationsItems;
-use \App\Models\FixedAssets\AssetCostingEntry;
-use App\Models\FixedAssets\FixedAssetBatchItemUser;
-use App\Models\Hr\Unit;
 use App\Models\PmsModels\Accounts\ChequeBookPage;
+use \App\Models\PmsModels\Accounts\ChartOfAccount;
+use \App\Models\PmsModels\Accounts\ChequeRegister;
+use App\Models\FixedAssets\FixedAssetBatchItemUser;
+use \App\Models\PmsModels\Purchase\PurchaseOrderItem;
+use \App\Models\PmsModels\Purchase\PurchaseOrderEntry;
+use \App\Models\PmsModels\Accounts\AccountDefaultSettings;
 use App\Models\PmsModels\Accounts\UnrealizedCurrencyEventSetting;
-use Illuminate\Support\Facades\DB;
 
 function get_cash_ledgers(){
     $groups = AccountGroup::whereIn('id', [221,222])->get();
@@ -98,9 +99,10 @@ function getUnitCostCentres($ledger = false, $unit_id = 0,$with_common='no'){
         'cost_centers'
     ])
     ->when($unit_id > 0, function($query) use($unit_id){
-        return $query->where('hr_unit_id', $unit_id);
+        $query->where('hr_unit_id', $unit_id);
     })
     ->get();
+
     $costCentres = ($unit_id > 0 ? '' : '<option selected value="" data-company-id="">Choose Cost Center</option>');
     if(!$units->isEmpty()){
         foreach($units as $key => $unit){
@@ -124,9 +126,47 @@ function getUnitCostCentres($ledger = false, $unit_id = 0,$with_common='no'){
             }
 
             $costCentres .= '</optgroup>';
+            //$costCentres .= getMDSirCostCentres();
         }
 
     }
+
+    return $costCentres;
+}
+
+function getMDSirCostCentres($ledger = false, $unit_id = 0,$with_common='no'){
+    $units = Unit::has('cost_centers')
+    ->with([
+        'cost_centers' => function ($query) {
+            $query->whereIn('id', Entry::$md_sir_cost_centre);
+        }
+    ])
+    ->get();
+
+    $costCentres = ($unit_id > 0 ? '' : '<optgroup label="MD Sir Cost Centers">');
+    if(!$units->isEmpty()){
+        foreach($units as $key => $unit){
+            foreach($unit->cost_centers as $key => $costCentre){
+                if($with_common == 'no')
+                {
+                    if($costCentre->account_group_id)
+                    {
+                        $show = ($ledger ? (isset($costCentre->chartOfAccount->id) ? true : false) : true);
+                        if($show){
+                            $costCentres .= '<option value="'.$costCentre->id.'" data-account_group_id="'.$costCentre->account_group_id.'"  data-company-id="'.$costCentre->company_id.'">&nbsp;&nbsp;['.$costCentre->code.'] '.$costCentre->name.'</option>';
+                        }
+                    }
+                }else{
+                    $show = ($ledger ? (isset($costCentre->chartOfAccount->id) ? true : false) : true);
+                    if($show){
+                        $costCentres .= '<option value="'.$costCentre->id.'" data-account_group_id="'.$costCentre->account_group_id.'"  data-company-id="'.$costCentre->company_id.'">&nbsp;&nbsp;['.$costCentre->code.'] '.$costCentre->name.'</option>';
+                    }
+                }
+            }
+        }
+    }
+
+    $costCentres .= '</optgroup>';
 
     return $costCentres;
 }
@@ -376,10 +416,12 @@ function chartOfAccountsOptions($groups, $chosen = 0, $step = 0, $all = [], $uni
     return $data;
 }
 
-function getAllGroupAndLedgers($terms = null){
+function getAllGroupAndLedgers($terms = null,$group_ids = []){
     $qry = ChartOfAccount::with([
         'exchangeRate.currency','hr_unit'
-    ]);
+    ])->when(count($group_ids) > 0,function($q) use ($group_ids){
+        $q->whereIn('account_group_id',$group_ids);
+    });
 
     if($terms){
         $qry = $qry->select('id', 'code', 'name', 'account_group_id')
@@ -389,7 +431,9 @@ function getAllGroupAndLedgers($terms = null){
 
     $qry = $qry->get();
     return [
-        'groups' => AccountGroup::with(['parent', 'accountClass', 'chartOfAccounts'])->get(),
+        'groups' => AccountGroup::with(['parent', 'accountClass', 'chartOfAccounts'])->when(count($group_ids) > 0,function($q) use ($group_ids){
+            $q->whereIn('id',$group_ids);
+        })->get(),
         'accounts' => $qry, //ChartOfAccount::with(['exchangeRate.currency','hr_unit'])->get()
     ];
 }
@@ -589,7 +633,7 @@ function chartOfAccountsWithGroup($groups, $step = 0, $all = [], $data)
             $accounts = $all['accounts']->where('account_group_id', $group->id);
             if ($accounts->count() > 0) {
                 foreach ($accounts as $key => $account) {
-                    $data[] = ['id' => $account->id, 'selectable' => true, 'value' => spaces2($step + 2) . '[' . $account->code . '] ' . $account->name.($account->unit_id ? ' ('.$account->hr_unit->hr_unit_short_name.')' : '')];
+                    $data[] = ['id' => $account->id, 'selectable' => true, 'value' => spaces2($step + 2) . '[' . $account->code . '] ' . $account->name.($account->unit_id ? ' ('.$account->hr_unit->hr_unit_short_name.')' : ''),'account_group_id' => $account->account_group_id];
                     // $data[] = ['id' => $account->id, 'selectable' => true, 'value' =>  '[' . $account->code . '] ' . $account->name, 'selected' => $chosen == $account->id ? true : false];
                 }
             }
@@ -757,7 +801,7 @@ function unit_opening_balance($unit_id, $cost_center = null, $date_up_to, $chart
     $ob = DB::table('pms.chart_of_accounts')->find($chart_of_account_id);
 
     return [
-        'opening_balance' => $ob->opening_balance + $qry->op_balance
+        'opening_balance' => ($ob ? $ob->opening_balance : 0) + $qry->op_balance
     ];
 
     // $opening_balance = 0;
@@ -1134,7 +1178,7 @@ function trialbalanceOnlyClosingBalanceLedger($account, $start, $end, $currency_
 }
 
 function reviewStatus($object, $user = false){
-    $prepared_by = (isset($object->prepared_by) && !empty($object->prepared_by) ? $object->prepared_by : auth()->user()->id);
+    $prepared_by = auth()->user()->id; //(isset($object->prepared_by) && !empty($object->prepared_by) ? $object->prepared_by : auth()->user()->id);
 
     $is_reviewed = (!empty($object->is_reviewed) ? $object->is_reviewed : 'pending');
     $reviewed_by = (isset($object->reviewed_by) && !empty($object->reviewed_by) ? $object->reviewed_by : 0);
@@ -1197,8 +1241,7 @@ function getActiveFiscalYear($company_id = 0){
     ->orderBy('id', 'desc')->first();
 }
 
-function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, $items, $exchange_rate_id = 3, $is_advance = 0, $advance_category_id = 0,
- $is_manual = 0, $company_id = 0,$optional_data = null){
+function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, $items, $exchange_rate_id = 3, $is_advance = 0, $advance_category_id = 0, $is_manual = 0, $company_id = 0,$optional_data = null){
 
     if($company_id == 0){
         $company_id = auth()->user()->costCentre ? auth()->user()->costCentre->company_id : 0;
@@ -1213,6 +1256,11 @@ function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, 
             })
             ->first();
             $code = entryUniqueCode(strlen($entryType->prefix)+12, $entryType->prefix.'-'.date('ymd', strtotime($datetime)).'-', 'pms.entries', 'code');
+
+            if(DB::table('pms.entries')->where('code',$code )->exists())
+            {
+                $code = entryUniqueCode(strlen($entryType->prefix)+12, $entryType->prefix.'-'.date('ymd', strtotime($datetime)).'-', 'pms.entries', 'code');
+            }
 
             $entry = \App\Models\PmsModels\Accounts\Entry::create([
                 'code' => $code,
@@ -1234,10 +1282,16 @@ function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, 
                 'subject_id' => isset($optional_data->subject_id) ? $optional_data->subject_id : '',
                 'show_json_data' => isset($optional_data->show_json_data) ? $optional_data->show_json_data : '',
                 'json_details' => isset($optional_data->details) ? $optional_data->details : '',
+                'prepared_by' => auth()->user()->id
             ]);
-            reviewStatus($entry, true);
+            //reviewStatus($entry, true);
 
+            $unit_id = isset($optional_data->unit_id) ? $optional_data->unit_id : NULL;
             foreach($items as $key => $item){
+                if($unit_id == NULL && isset($item['cost_centre_id'])){
+                    $unit_id = CostCentre::find($item['cost_centre_id'])->hr_unit_id;
+                }
+
                 if($item['debit'] > 0 || $item['credit'] > 0){
                     \App\Models\PmsModels\Accounts\EntryItem::create([
                         'entry_id' => $entry->id,
@@ -1249,9 +1303,14 @@ function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, 
                         'narration' => isset($item['narration']) ? $item['narration'] : '',
                         'type' => isset($item['type']) ? $item['type'] : '',
                         'source' => isset($item['source']) ? $item['source'] : '',
+                        'unit_id' => $unit_id
                     ]);
                 }
             }
+
+            Entry::where('id', $entry->id)->update([
+                'unit_id' => $unit_id
+            ]);
 
             if($entry->is_reviewed == 'pending'){
                 $reviewer = \App\User::role('Accounts-Reviewer')->first();
@@ -1430,7 +1489,9 @@ function getExchangeRates($currency_id, $date = false, $time = false, $id = fals
                 if(isset($this_currency->id)){
                     $rates[$this_currency_id] = [
                         'currency' => $this_currency,
-                        'rate' => $this_rate['rate'],
+                        'rate' => isset($this_rate['rate']) ? $this_rate['rate'] : (isset($this_rate['buying_rate']) ? $this_rate['buying_rate'] : 0),
+                        'buying_rate' => isset($this_rate['buying_rate']) ? $this_rate['buying_rate'] : (isset($this_rate['rate']) ? $this_rate['rate'] : 0),
+                        'selling_rate' => isset($this_rate['selling_rate']) ? $this_rate['selling_rate'] : (isset($this_rate['rate']) ? $this_rate['rate'] : 0),
                         'description' => $this_rate['description']
                     ];
                 }else{
@@ -1471,7 +1532,10 @@ function getDailyExchangeRates($currency_id, $date = false, $time = false, $id =
                 if(isset($this_currency->id)){
                     $rates[$this_currency->code] = [
                         'currency' => $this_currency,
-                        'rate' => $this_rate['rate'],
+                        // 'rate' => $this_rate['rate'],
+                        'rate' => isset($this_rate['rate']) ? $this_rate['rate'] : (isset($this_rate['buying_rate']) ? $this_rate['buying_rate'] : 0),
+                        'buying_rate' => isset($this_rate['buying_rate']) ? $this_rate['buying_rate'] : (isset($this_rate['rate']) ? $this_rate['rate'] : 0),
+                        'selling_rate' => isset($this_rate['selling_rate']) ? $this_rate['selling_rate'] : (isset($this_rate['rate']) ? $this_rate['rate'] : 0),
                         'description' => $this_rate['description']
                     ];
                 }
@@ -1552,13 +1616,22 @@ function saveCheque($bank_account_id, $entry_id, $supplier_ledger_id = 0, $datet
     // dd('bank_account_id = '.$bank_account_id, 'entry_id = '.$entry_id, 'supplier_ledger_id = '.$supplier_ledger_id, $datetime, $source, $type, $cheque_number, $debit_credit, $amount, $narration);
     $data['status'] = 'error';
     try {
+        // $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
+        // ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
+        // ->where('cb.bank_account_id',$bank_account_id)
+        // ->whereNull('cbp.entry_id')
+        // ->select('cbp.id')
+        // ->orderBy('cbp.id','asc')
+        // ->first();
         $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
-        ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
-        ->where('cb.bank_account_id',$bank_account_id)
-        ->whereNull('cbp.entry_id')
-        ->select('cbp.id')
-        ->orderBy('cbp.id','asc')
-        ->first();
+                            ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
+                            ->leftJoin('pms.cheque_registers as cr','cbp.id','cr.cheque_book_page_id')
+                            ->where('cb.bank_account_id',$bank_account_id)
+                            ->where('cbp.is_damaged','<>',1)
+                            ->whereNull('cr.id')
+                            ->select('cbp.*')
+                            ->orderBy('cbp.id','asc')
+                            ->first();
         if($cheque_book_page)
         {
             $register = ChequeRegister::create([
@@ -1636,11 +1709,6 @@ function transactionSource($item){
                 $data['model'] = $model;
                 $source = view('accounting.backend.pages.transanctionSources.'.$item->type, $data)->render();
             }
-
-
-
-
-
         }
     } catch (\Throwable $th) {
         $source = false;

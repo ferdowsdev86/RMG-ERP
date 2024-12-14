@@ -1279,7 +1279,7 @@ class PurchaseController extends BaseController
             $amends = PurchaseOrderAmend::whereIn('id',$request->ids)->get();
 
             foreach ($amends as $amend) {
-                $history = $amend->history;
+                $history = $amend->history ? $amend->history : [];
                 if(auth()->user()->can('PO Amend Management Approve'))
                 {
                     $approval_status = $request->approval_status == 1 ? 5 : 6;
@@ -1291,7 +1291,7 @@ class PurchaseController extends BaseController
                         'notified' => '',
                         'date' => date('d-M-Y h:i:s A')
                     ];
-                    $updateArray = ['approval_status' => $approval_status,'mngmt_approved_by'=>auth()->user()->id,'mngmt_approved_date'=> date('d-M-Y h:i:s'),'history'=>$history];
+                    $updateArray = ['approval_status' => $approval_status,'mngmt_approved_by'=>auth()->user()->id,'mngmt_approved_date'=> date('d-M-Y h:i:s'),'history'=>json_encode($history)];
 
                 }elseif(!auth()->user()->hasRole('Super Admin') && auth()->user()->can('PO Amend HOD Approve'))
                 {
@@ -1314,7 +1314,7 @@ class PurchaseController extends BaseController
                             'date' => date('d-M-Y h:i:s A')
                         ];
                     }
-                    $updateArray = ['approval_status' => $approval_status,'hod_approved_by'=>auth()->user()->id,'hod_approved_date'=> date('d-M-Y h:i:s'),'history'=>json_encode($history),'gate_in_status' => 2];
+                    $updateArray = ['approval_status' => $approval_status,'hod_approved_by'=>auth()->user()->id,'hod_approved_date'=> date('d-M-Y h:i:s'),'history'=>json_encode($history)];
                 }
 
                 $updated = PurchaseOrderAmend::find($amend->id)->update($updateArray);

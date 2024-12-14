@@ -19,7 +19,7 @@
 @section('main-content')
 <div class="main-content">
     <div class="main-content-inner">
-        <div class="breadcrumbs ace-save-state" id="breadcrumbs">
+        <div class="breadcrumbs ace-save-state no-print" id="breadcrumbs">
             <ul class="breadcrumb">
                 <li>
                     <i class="ace-icon fa fa-home home-icon"></i>
@@ -31,13 +31,20 @@
             </ul>
         </div>
         
-        <div class="card radius-10">
+        <div class="card radius-10 no-print">
             <div class="card-body">
                 <form action="{{ url('accounting/cash-point-employee-ledger') }}" method="get" accept-charset="utf-8" id="report-form">
                     <input type="hidden" name="report_type" id="report_type" value="report">
                     <div class="row">
                         <div class="col-md-3">
-                            <select name="coa_id[]" class="form-control rounded select2" id="cash_point_ledger" data-placeholder="Select Cash Point" multiple>
+                            <select name="coa_id[]" class="form-control rounded select2" id="cash_point_ledger" data-placeholder="Select Unit" multiple>
+                                <option value="">Select Please</option>
+                                <option value="all">All</option>
+                                @foreach($all_units as $all_unit)
+                                    <option value="{{ $all_unit->hr_unit_id }}">{{ $all_unit->hr_unit_short_name }}</option>
+                                @endforeach
+                            </select>
+                            {{-- <select name="coa_id[]" class="form-control rounded select2" id="cash_point_ledger" data-placeholder="Select Cash Point" multiple>
                                 <option value="">Select Please</option>
                                 <option value="all">All</option>
                                 @foreach($units as $cash_ledger)
@@ -48,7 +55,7 @@
                                     @endforeach
                                 </optgroup>
                                 @endforeach
-                            </select>
+                            </select> --}}
                             <label for="cash_point_ledger" class="custom-input-label"><strong>Unit Name</strong></label>
                         </div>
 
@@ -83,8 +90,14 @@
                                 <i class="la la-search"></i>&nbsp;Search
                             </button>
                             <a class="btn btn-sm btn-danger py-2" href="{{ url('accounting/cash-point-employee-ledger') }}"><i class="la la-times"></i>&nbsp;Clear</a>
+                            <a class="btn btn-sm btn-success py-2" href="#" onclick="print();">
+                                <i class="fa fa-print"></i>&nbsp;Print
+                            </a>
                             <a class="btn btn-sm btn-success py-2 pdf_link" target="_blank" href="#"><i class="fa fa-file-pdf-o"></i>&nbsp;PDF</a>
                             <button class="btn btn-sm btn-primary py-2" type="button" onclick="exportReportToExcel('{{ $title }}')"><i class="lar la-file-excel"></i>&nbsp;Excel</button>
+                            @if(auth()->user()->canany(['Cash Point Ledger', 'Cash Point Employee Ledger']) || auth()->user()->hasRole('Central Cashier'))
+                            <a href="#" class="btn btn-sm btn-info py-2 summary_link" target="_blank"><i class="fa fa-file-pdf-o"></i>&nbsp;Employee Summary Report</a>
+                            @endif
                         </div>                            
                     </div>
                 </form>
@@ -109,6 +122,12 @@
 .bg-aliceblue{
     background: aliceblue;
 }
+@media print{
+    .iq-sidebar, .no-print, footer{
+        display: none !important;
+    }
+    a{text-decoration: none !important; color: #000 !important;}
+}
 </style>
 <script type="text/javascript" src="https://unpkg.com/xlsx@0.15.1/dist/xlsx.full.min.js"></script>
 <script type="text/javascript">
@@ -129,6 +148,13 @@ $(document).ready(function(){
 
         loadReport(form, button)
     });
+});
+
+$(document).on("click", ".summary_link", function(){
+    var fromDate = $("#from").val() ?? "{{ date('Y-m-d') }}";
+    var toDate = $("#to").val() ?? "{{ date('Y-m-d') }}";
+    var openUrl = "{{ url('accounting/cash-point-employee-ledger?report_type=emp_summary') }}&fdt="+fromDate+"&tdt="+toDate;
+    window.open(openUrl, '_blank').focus();
 });
 
 //$("#ledger_report_pdf").attr("href", "<?=$pdf_link;?>");
@@ -182,6 +208,7 @@ function loadReport(form, button){
         button.prop('disabled', false).html('<i class="la la-search"></i>&nbsp;Search');
         $('.report-view').html(response);
         $('.pdf_link').attr('href', $("#pdfLink").text());
+        $('.summary_ink').attr('href', $("#summary_ink").text());
     })
     .fail(function(response) {
         console.log(response);

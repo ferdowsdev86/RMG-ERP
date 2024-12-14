@@ -36,6 +36,7 @@ class BankAcceptanceEntryRequest extends CustomFormRequest
             'due_date' => 'nullable',
             'exchange_rate' => 'nullable',
             'acceptance_comm' => 'nullable',
+            'acceptance_comm_date' => 'nullable',
             'due_provided_by' => 'nullable',
             'supplier_due_date' => 'nullable',
             'bank_frd_receive' => 'nullable',

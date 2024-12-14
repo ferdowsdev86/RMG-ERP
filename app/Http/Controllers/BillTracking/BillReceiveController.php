@@ -128,11 +128,16 @@ class BillReceiveController extends Controller
 
     public function list(Request $request)
     {
-        // dd($request->all());
+        // dd($request->bill_type_id == 1);
         $query = BillReceive::with(['subject','truck_no','supplier']);
         // ->where('bill_receive_type','<>',94);//94 = Sub Contract Expense (Sewing)
         $userId = auth()->user()->id;
-        if (!auth()->user()->hasRole('Super Admin') && !auth()->user()->canany(['Bill Approval Settlement','Bill Approval Finance Reviewer'])) {
+
+        if (($request->has('bill_type_id') && $request->bill_type_id == 1) && in_array(auth()->user()->id, BillReceive::$grp_user)) {
+            $query->where(function($q) use ($userId){
+                $q->whereIn('author_id', BillReceive::$grp_user)->orWhere('created_by', BillReceive::$grp_user);
+            });
+        } else if (!auth()->user()->hasRole('Super Admin') && !auth()->user()->canany(['Bill Approval Settlement','Bill Approval Finance Reviewer'])) {
             if(auth()->user()->canany(['Bill Draft']))
             {
                 $query->where(function($q) use ($userId){
@@ -498,6 +503,7 @@ class BillReceiveController extends Controller
         }
 
         DB::beginTransaction();
+       // dd($input);
         try {
 
             $departmentId = $input->department_id ? $input->department_id : auth()->user()->employee->as_department_id;
@@ -518,7 +524,8 @@ class BillReceiveController extends Controller
                 'amount' => $input->amount,
                 'remarks' => $input->remarks,
                 'currency' => $input->currency,
-                'cost_center' => $cost_center ? $cost_center->id : null,
+                'cost_center' => isset($input->cost_center_id) ? $input->cost_center_id : ($cost_center ? $cost_center->id : null),
+                'sub_cost_center_id' => isset($input->sub_cost_center_id) ? $input->sub_cost_center_id : NULL,
                 'unit_id' => $input->unit_id,
                 'supplier_id' => $input->supplier_id,
                 'supplier_name' => $input->supplier_name,
@@ -1650,11 +1657,18 @@ class BillReceiveController extends Controller
         return response()->json($data);
     }
 
-    public function bill_history(int $id)
+    public function bill_history(int $id, $get_approval_name = null)
     {
-        $bill_history = MrCommonApproval::with(['creator','approver'])->where('subject_id',$id)->where(function($q){
-            $q->whereIn('approval_name',['bill_approval','cf_bill','tt_rtgs_bill']);
-        })->orderBy('id','asc')->get();
+        $bill_history = MrCommonApproval::with(['creator','approver'])->where('subject_id',$id)->where(function($q) use($get_approval_name){
+            if($get_approval_name){
+                $approval_name = [$get_approval_name];
+            } else {
+                $approval_name = ['bill_approval','cf_bill','tt_rtgs_bill','sub_contract_bill_approval','courier_document_approval'];
+            }
+
+            return $q->whereIn('approval_name', $approval_name);
+        })
+        ->orderBy('id','asc')->get();
         $history = [];
         if(!$bill_history->isEmpty())
         {
@@ -1684,6 +1698,11 @@ class BillReceiveController extends Controller
                 'Cost and Freight Bill Finance' => 'Sent To Finance HOD Approve',
                 'Bill Approval Settlement' => 'Sent To Finance Settlement',
                 'Cost and Freight Bill Settlement' => 'Sent To Finance Settlement',
+                'Sub Contract Bill Bill Settle' => 'Bill Sent to Settlement',
+                'Sub Contract Bill Finance Head' => 'Bill Sent to Finance Head',
+                'Sub Contract Bill DMD' => 'Bill Sent to DMD',
+                'Sub Contract Bill CEO' => 'Bill Sent to CEO',
+                'Courier Document HOD' => 'HOD Approval'
             ];
 
             foreach ($bill_history as $value) {

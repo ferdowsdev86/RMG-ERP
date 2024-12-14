@@ -127,6 +127,7 @@ input::placeholder {
                                     <td>
                                         <table class='table table-bordered mb-0'>
                                         @foreach($ftc->items as $item)
+                                        @if($item->inventory_account_id)
                                         <tr>
                                             <td width="500">{{ $item->item_name }}</td>
                                             <td width="300">
@@ -134,11 +135,14 @@ input::placeholder {
                                             </td>
                                             <!-- <td width="70" class="text-right">{{ $item->price }}</td> -->
                                         </tr>
+                                        @endif
                                         @endforeach    
                                         </table>                                    
                                     </td>
                                     <td width="200">{{ $ftc->dept }}</td>
-                                    <td width="300">{{ $ftc->supplier }}</td>
+                                    <td width="300">
+                                        <strong>{{ $ftc->supplier }}</strong><br><small>{{ $ftc->grn_ref }}</small>
+                                    </td>
                                     <td class="text-center">
                                         <label class="btn btn-sm bg-success" data-toggle="modal" data-target="#grn_issue_modal_{{$kk}}"><i class="fa fa-send"></i></label>
 
@@ -194,26 +198,32 @@ input::placeholder {
                                                                             <td>Debit</td>
                                                                             <td>Credit</td>
                                                                         </tr>
+                                                                        @php $gross_price = 0; @endphp
                                                                         @foreach($ftc->items as $ldgr)
+                                                                        @if($ldgr->inventory_account_id)
+                                                                        @php $gross_price += $ldgr->price; @endphp
                                                                         <tr class="get-sub-cost-center">
                                                                             <td rowspan="2">
                                                                                 <select name="cost_centre[]" class="form-control cost_center_id" required>
                                                                                     <option value="">Select</option>
                                                                                 @foreach($ftc->cost_centers as $cost_center)
-                                                                                    <option value="{{ $cost_center }}">{{ $cost_center }}</option>
+                                                                                    <option value="{{ $cost_center->id }}">{{ $cost_center->name }}</option>
                                                                                 @endforeach
-                                                                                    <option value="COMMON">COMMON</option>
                                                                                 </select>
                                                                             </td>
                                                                             <td rowspan="2">
                                                                                 <select name="sub_cost_center_id[]" class="form-control sub_cost_center_id d-none">
                                                                                     <option value="">Select</option>
                                                                                 @foreach($ftc->cost_centers as $sub_cost_center)
-                                                                                    <option value="{{ $sub_cost_center }}">{{ $sub_cost_center }}</option>
+                                                                                    @if($sub_cost_center->name != 'COMMON')
+                                                                                    <option value="{{ $sub_cost_center->id }}">{{ $sub_cost_center->name }}</option>
+                                                                                    @endif
                                                                                 @endforeach
                                                                                 </select>
                                                                             </td>
-                                                                            <td rowspan="2" class="text-left">{{ $ldgr->item_name }}</td> 
+                                                                            <td rowspan="2" class="text-left">
+                                                                                {{ $ldgr->item_name }}
+                                                                            </td> 
                                                                             <td>
                                                                                 <select name="dr_coa_id[]" class="form-control" required>
                                                                                 <option value="">Select</option>
@@ -221,7 +231,7 @@ input::placeholder {
                                                                                     @if(count($choa['coacc']) > 0)
                                                                                     <optgroup label="[{{ $choa['code'] }}] {{ $choa['name'] }}">
                                                                                     @foreach($choa['coacc'] as $coac)
-                                                                                    <option value="{{ $coac['id'] }}">
+                                                                                    <option value="{{ $coac['id'] }}" @if($ldgr->expense_head_id == $coac['id']) selected @endif>
                                                                                         &nbsp;&nbsp;&nbsp;[{{ $coac['code'] }}] {{ $coac['name'] }}
                                                                                     </option>
                                                                                     @endforeach
@@ -236,16 +246,14 @@ input::placeholder {
                                                                         <tr>
                                                                             <td class="text-right font-weight-bold">
                                                                                 {{ $ldgr->coa ? '['.$ldgr->coa_code.'] '. $ldgr->coa : '-' }}
-                                                                                <input type="hidden" name="cr_coa_name[]" value="{{ $ldgr->coa }}">
                                                                                 <input type="hidden" name="cr_coa_id[]" value="{{ $ldgr->coa_id }}">
                                                                                 <input type="hidden" name="amount[]" value="{{ $ldgr->price }}">
-                                                                                <input type="hidden" name="item_name[]" value="{{ $ldgr->item_name }}">
-                                                                                <input type="hidden" name="item_id[]" value="{{ $ldgr->item_id }}">
-                                                                                <input type="hidden" name="good_rcv_item_id[]" value="{{ $ldgr->good_rcv_item_id }}">
+                                                                                <input type="hidden" name="stock_in_id[]" value="{{ $ldgr->stock_in_id }}">
                                                                             </td>
                                                                             <td class="text-right"></td>
                                                                             <td class="text-right">{{ $ldgr->price }}</td>
                                                                         </tr>
+                                                                        @endif
                                                                         @endforeach
                                                                         <tr class="bg-lightblue">
                                                                             <td></td>
@@ -253,10 +261,10 @@ input::placeholder {
                                                                             <td></td>
                                                                             <td class="font-weight-bold">Total</td>
                                                                             <td class="text-right font-weight-bold">
-                                                                                {{ $ftc->gross_price }}
+                                                                                {{ $gross_price }}
                                                                             </td>
                                                                             <td class="text-right font-weight-bold">
-                                                                                {{ $ftc->gross_price }}
+                                                                                {{ $gross_price }}
                                                                             </td>
                                                                         </tr>
                                                                     </table>
@@ -459,6 +467,7 @@ $("form").on("submit", function(e){
                         $(this).text(++i);
                     });
 
+                    ts.find(".submit-btn").prop("disabled", false).html(btn_txt);
                 }, 2500);
             } else {
                 $(".form-error").html("<div class='text-danger'><i class='fa fa-warning'></i> "+ rsp.message +"</div>");

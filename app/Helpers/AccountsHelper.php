@@ -1709,11 +1709,6 @@ function transactionSource($item){
                 $data['model'] = $model;
                 $source = view('accounting.backend.pages.transanctionSources.'.$item->type, $data)->render();
             }
-
-
-
-
-
         }
     } catch (\Throwable $th) {
         $source = false;

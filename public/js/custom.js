@@ -191,6 +191,7 @@ $(function() {
             processResults: function (data) { 
                 return {
                     results:  $.map(data, function (item) {
+                        console.log(item);
                         return {
                             text: item.stl_no+' - '+item.se_name+'-'+item.stl_year,
                             id: item.stl_id

@@ -343,6 +343,14 @@ export default {
                         textAlign:'right'
                     },
                     {
+                        title: "Entry Date",
+                        type: "text",
+                        key: "entry_date",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'right'
+                    },
+                    {
                         title: "Debit Ledger",
                         type: "debit",
                         key: "actions",
@@ -630,12 +638,13 @@ export default {
 
 <style scoped>
     .table-fixed-custom{
-        height: calc(100vh - 180px);
+        height: calc(100vh - 320px);
         overflow: auto;
     }
     .table-sm thead tr th{
         position: sticky;
         top: -1px;
         background: #fff;
+        z-index: 2;
     }
 </style>

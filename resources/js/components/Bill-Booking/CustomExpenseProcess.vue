@@ -3,21 +3,21 @@
         <div class="panel panel-info">
             <div class="panel-body">
                 <div class="row">
-                    <div class="col-md-3 pb-0">
+                    <div class="col-md-2 pb-0">
                         <div class="form-group has-float-label" style="margin-bottom: 0px;">
                             <v-select v-model="options.filter.bill_type_id" :options="attributes.billType"
                                 label="bill_type" :reduce="bill=>bill.id" :id="'bill_type_id'"></v-select>
                             <label :for="'bill_type_id'">Bill Type</label>
                         </div>
                     </div>
-                    <div class="col-md-3 pb-0">
+                    <div class="col-md-2 pb-0">
                         <div class="form-group has-float-label" style="margin-bottom: 0px;">
                             <v-select v-model="options.filter.unit_id" :options="attributes.units"
                                 label="hr_unit_name" :reduce="unit=>unit.hr_unit_id" :id="'unit_id'"></v-select>
                             <label :for="'unit_id'">Unit</label>
                         </div>
                     </div>
-                    <div class="col-md-3 pb-0">
+                    <div class="col-md-2 pb-0">
                         <div class="form-group has-float-label" style="margin-bottom: 0px;">
                             <v-select v-model="options.filter.department_id" :options="attributes.departments"
                                 label="hr_department_name" :reduce="department=>department.hr_department_id"
@@ -25,11 +25,23 @@
                             <label :for="'department_id'">Department</label>
                         </div>
                     </div>
-                    <div class="col-md-3 pb-0 mb-0">
+                    <div class="col-md-2 pb-0 mb-0">
                         <div class="form-group m-0 has-float-label select-search-group" style="margin-bottom: 0px;">
                             <input class="form-control" id="invoice_no" type="text"
                                 v-model.lazy="options.filter.invoice_no" />
                             <label for="invoice_no">Invoice No.</label>
+                        </div>
+                    </div>
+                    <div class="col-md-2 pb-0 mb-0">
+                        <div class="form-group m-0 has-float-label select-search-group" style="margin-bottom: 0px;">
+                            <input class="form-control" type="date" v-model.lazy="options.filter.bill_of_date_from">
+                            <label>Bill Date From</label>
+                        </div>
+                    </div>
+                    <div class="col-md-2 pb-0 mb-0">
+                        <div class="form-group m-0 has-float-label select-search-group" style="margin-bottom: 0px;">
+                            <input class="form-control" type="date" v-model.lazy="options.filter.bill_of_date_to" />
+                            <label>Bill Date To</label>
                         </div>
                     </div>
                 </div>
@@ -58,7 +70,7 @@
                 <template> 
                     <div class="row mt-3">
                         <div class="col-lg-12 col-md-12 col-sm-12">
-                            <div class="table-container">
+                            <div class="table-container table-fixed-custom">
                                 <table class="table table-bordered table-sm" id="app-table">
                                     <thead>
                                         <tr>
@@ -96,10 +108,9 @@
                                                 </template>
 
                                                 <template v-if="column.type === 'debit'">
-                                                    <input type="hidden" v-model="row.id">
                                                     <v-select v-model="row.bill_receive_dr" :options="attributes.coas"
                                                         label="name" :reduce="coa=>coa.id"
-                                                        :id="'coa_id'"></v-select>
+                                                        :id="'coa_id'" :disabled="!row.checked"></v-select>
                                                      
                                                     <!-- {{ row.items.length > 0 ? row.items[0].chart_of_account_id : '-' }} -->
                                                 </template>
@@ -108,6 +119,10 @@
                                                     <!-- <v-select v-model="row.bill_receive_cr" :options="attributes.liablities_coas"
                                                         label="name" :reduce="coa2=>coa2.id"
                                                         :id="'coa_id_cr'"></v-select> -->
+                                                </template>
+
+                                                <template v-if="column.type === 'checkbox'">
+                                                    <input type="checkbox" v-model="row.checked">
                                                 </template>
 
                                                 <template v-else-if="column.type === 'text'">
@@ -172,8 +187,12 @@
                             </div>
                         </div>
                     </div>
-                    <div class="row mt-3">
-                        <div class="col-lg-12 col-md-12 col-sm-12 text-right">
+                    <div class="row mt-3 text-right">
+                        <div class="col-lg-9"></div>
+                        <div class="col-lg-2">
+                            <input class="form-control" type="date" v-model="fields.journal_date">
+                        </div>
+                        <div class="col-lg-1 col-md-12 col-sm-12 text-right">
                             <button  type="button" class="btn btn-primary"
                                 @click="saveData" :disabled="btnDisable">
                                 <i v-if="btnLoader" class="fa fa-spinner fa-spin"></i>
@@ -209,6 +228,7 @@ export default {
                 id: [],
                 bill_receive_dr: [],
                 bill_receive_cr: [],
+                journal_date: null
             },
             options: {
                 loader: false,
@@ -270,6 +290,14 @@ export default {
                         textAlign:'right'
                     },
                     {
+                        title: "Bill Date",
+                        type: "text",
+                        key: "bill_of_date",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'right'
+                    },
+                    {
                         title: "Debit Ledger",
                         type: "debit",
                         key: "actions",
@@ -284,6 +312,14 @@ export default {
                         isVisible: true,
                         orderable: false,
                         textAlign:'left'
+                    },
+                    {
+                        title: "Action",
+                        type: "checkbox",
+                        key: "checkbox",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'center'
                     },
                 ],
                 meta: {},
@@ -318,15 +354,15 @@ export default {
                     tr_supplier_id:'',
                     other_supplier_id:'',
                     supplier_index:'',
-                    from_audit_date:'',
-                    to_audit_date:'',
+                    bill_of_date_from:'',
+                    bill_of_date_to:'',
                 },
             },
         }
     },
     props: ["attributes"],
     created() {
-
+        this.fields.journal_date = this.currentDate();
     },
     mounted() {
         this.getListData();
@@ -395,21 +431,21 @@ export default {
             }
             this.getListData();
         },
-        "options.filter.from_date": function () {
-            if (this.options.filter.from_date && this.options.filter.to_date) {
-                if (Date.parse(this.options.filter.from_date) > Date.parse(this.options.filter.to_date)) {
+        "options.filter.bill_of_date_from": function () {
+            if (this.options.filter.bill_of_date_from && this.options.filter.bill_of_date_to) {
+                if (Date.parse(this.options.filter.bill_of_date_from) > Date.parse(this.options.filter.bill_of_date_to)) {
                     $.notify("The to date must be greater than or equal from date", "error");
-                    this.options.filter.to_date = this.options.filter.from_date;
+                    this.options.filter.bill_of_date_to = this.options.filter.bill_of_date_from;
                 } else {
                     this.getListData();
                 }
             }
         },
-        "options.filter.to_date": function () {
-            if (this.options.filter.from_date && this.options.filter.to_date) {
-                if (Date.parse(this.options.filter.from_date) > Date.parse(this.options.filter.to_date)) {
+        "options.filter.bill_of_date_to": function () {
+            if (this.options.filter.bill_of_date_from && this.options.filter.bill_of_date_to) {
+                if (Date.parse(this.options.filter.bill_of_date_from) > Date.parse(this.options.filter.bill_of_date_to)) {
                     $.notify("The to date must be greater than or equal from date", "error");
-                    this.options.filter.to_date = this.options.filter.from_date;
+                    this.options.filter.bill_of_date_to = this.options.filter.bill_of_date_from;
                 } else {
                     this.getListData();
                 }
@@ -461,12 +497,16 @@ export default {
             }
             this.btnDisable = true;
             this.btnLoader =true;
-            axios.post("/accounting/custom-expense-process", this.options.responseData).then((response) => {
+            let data = {
+                data: this.options.responseData,
+                journal_date: this.fields.journal_date
+            }
+            axios.post("/accounting/custom-expense-process", data).then((response) => {
                 console.log(response);
                 this.btnDisable = false;
                 this.btnLoader  = false;
-                $.notify('Success', 'success');
-                if(response.data == 1) {
+                $.notify(response.data.msg, response.data.type);
+                if(response.data.type == 'success') {
                     this.getListData();
                 }
             });
@@ -531,7 +571,26 @@ export default {
         },
         dateFormat(date){
             return date ? moment(date).format('DD-MMM-YY') : null;
-        }
+        },
+        currentDate() {
+            const currentD = new Date();
+            const day = String(currentD.getDate()).padStart(2, '0');
+            const month = String(currentD.getMonth() + 1).padStart(2, '0');
+            const year = currentD.getFullYear();
+            return `${year}-${month}-${day}`;
+        },
     }    
 }
 </script>
+
+<style scoped>
+    .table-fixed-custom{
+        height: calc(100vh - 180px);
+        overflow: auto;
+    }
+    .table-sm thead tr th{
+        position: sticky;
+        top: -1px;
+        background: #fff;
+    }
+</style>

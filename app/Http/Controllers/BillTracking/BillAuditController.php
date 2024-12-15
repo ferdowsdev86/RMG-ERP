@@ -92,8 +92,26 @@ class BillAuditController extends Controller
     public function customExpenseProcess(Request $request){
         $input = $request->all();
         $bill = [];  
-        //$ab = [];      
-        foreach($input as $inp){
+        //$ab = [];
+        
+        $journalDate = $request->journal_date;
+        $journalData = collect($request->data)->where('checked', true)->whereNotNull('bill_receive_dr')->all();
+        if(count($journalData) == 0){
+            return response()->json([
+                'type' => 'error', 
+                'msg' => 'No record selected'
+            ]);
+        }
+
+        if(empty($journalDate)){
+            return response()->json([
+                'type' => 'error', 
+                'msg' => 'Please select Journal Date'
+            ]);
+        }
+
+        //dd($journalData);
+        foreach($journalData as $inp){
             if(isset($inp['bill_receive_dr'])){
 
                 $qry = BillReceive::find($inp['id']);
@@ -190,13 +208,16 @@ class BillAuditController extends Controller
             }
         }
 
-        return 1;
+        return response()->json([
+            'type' => 'success', 
+            'msg' => 'Successfully saved data'
+        ]);
     }
 
     public function customExpenseListDataTable(Request $request){
-        $request['bill_type_id'] = $request->bill_type_id ? $request->bill_type_id : 58;
+        $request['bill_type_id'] = $request->bill_type_id ? $request->bill_type_id : 1;
         $status = $request->status ? $request->status : 9;        
-        $qry = BillReceive::with('items')->whereStatus($status)
+        $qry = BillReceive::with(['items', 'supplier'])->whereStatus($status)
         ->when(isset($request->bill_type_id) && !empty($request->bill_type_id),function($q) use ($request){
             $q->where('bill_receive_type',$request->bill_type_id);
         })
@@ -208,6 +229,9 @@ class BillAuditController extends Controller
         })
         ->when(isset($request->invoice_no) && !empty($request->invoice_no),function($q) use ($request){
             $q->where('invoice_no','LIKE',"%".$request->invoice_no."%");
+        })
+        ->when(isset($request->bill_of_date_from) && isset($request->bill_of_date_to) && !empty($request->bill_of_date_from) && !empty($request->bill_of_date_to),function($q) use ($request){
+            $q->whereBetween('bill_of_date', [$request->bill_of_date_from, $request->bill_of_date_to]);
         });
 
         if ($request->per_page == 'All' && $qry->count() > 0) {
@@ -222,6 +246,7 @@ class BillAuditController extends Controller
         $qry->getCollection()->transform(function ($q){
             $q->bill_receive_dr = collect($q->items)->pluck('chart_of_account_id')->first()??null;
             $q->bill_receive_dr = (int)$q->bill_receive_dr > 0?(int)$q->bill_receive_dr:null;
+            $q->checked = false;
             return $q;
         });
         return new QueryBuilderBaseDataTableCollection($qry);

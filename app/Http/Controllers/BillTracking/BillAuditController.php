@@ -95,7 +95,7 @@ class BillAuditController extends Controller
         //$ab = [];
         
         $journalDate = $request->journal_date;
-        $journalData = collect($request->data)->where('checked', true)->all();
+        $journalData = collect($request->data)->where('checked', true)->whereNotNull('bill_receive_dr')->all();
         if(count($journalData) == 0){
             return response()->json([
                 'type' => 'error', 
@@ -110,7 +110,7 @@ class BillAuditController extends Controller
             ]);
         }
 
-        dd($journalData);
+        //dd($journalData);
         foreach($journalData as $inp){
             if(isset($inp['bill_receive_dr'])){
 

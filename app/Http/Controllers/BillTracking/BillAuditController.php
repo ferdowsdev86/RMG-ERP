@@ -172,7 +172,7 @@ class BillAuditController extends Controller
                         'source' => $inp['id']
                     ]);
                     
-                    $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Payable', $item_data,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
+                    $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s', strtotime($journalDate.' H:i:s')), 1, '', 'Bill Payable', $item_data,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
                     
                     $supplier_type = '';
                     if($qry->supplier_type == 'App\Models\Transport\TrVehicle'){

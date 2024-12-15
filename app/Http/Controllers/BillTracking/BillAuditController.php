@@ -589,7 +589,8 @@ class BillAuditController extends Controller
                                         }
                                     }else{
                                         $not_payable_bill_types = [1,58];
-                                        if(!in_array($billReceive->bill_receive_type, $not_payable_bill_types)){
+                                        $entry_cq = Entry::where('subject_id', $billReceive->id)->where('subject_type', 'Bill Payable');
+                                        if(!$entry_cq->exists() && !in_array($billReceive->bill_receive_type, $not_payable_bill_types)){
                                             $journal = $this->billTrackingService->payable_create_journal($billReceive);
                                             if($journal['status'] == false)
                                             {
@@ -644,7 +645,8 @@ class BillAuditController extends Controller
                                             $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'COURIER BILL', $item_data, 135, 0, 0, 0, '', $json_data);
                                         } else {
                                             $not_payable_bill_types = [1,58,94];
-                                            if(!in_array($billReceive->bill_receive_type, $not_payable_bill_types)){
+                                            $entry_cq = Entry::where('subject_id', $billReceive->id)->where('subject_type', 'Bill Payable');
+                                            if(!$entry_cq->exists() && !in_array($billReceive->bill_receive_type, $not_payable_bill_types)){
                                                 $journal = $this->billTrackingService->payable_create_journal($billReceive);
                                                 //dd($journal);
                                                 if($journal['status'] == false)

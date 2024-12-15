@@ -2312,6 +2312,7 @@ class BillTrackingService
                     if($approval_updated)
                     {
                         BillAdjustment::create([
+                            'code' => date('ymdHis').rand(11,99),
                             'total_bill_amount' => $request->total_bill_amount,
                             'sub_total_amount' => $request->total_paid_amount,
                             'total_vat_amount' => $request->total_vat_amount,

@@ -296,6 +296,7 @@ class SupplierController extends Controller
         ->where('e.source_point', 'SERVICE & SUPPORT BILL')
         ->orderBy('br.bill_of_date', 'desc')
         ->get();
+        return $qry;
 
         $d = [];
         foreach ($qry as $att) {

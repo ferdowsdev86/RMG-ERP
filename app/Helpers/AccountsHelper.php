@@ -395,6 +395,11 @@ function chartOfAccountsOptions($groups, $chosen = 0, $step = 0, $all = [], $uni
                 foreach($accounts as $key => $account){
                     //get unit wise bank accounts in custom journal entry module
                     if($unit_id){
+                        $combine_units = [8, 17];
+                        if(in_array($unit_id, $combine_units)){
+                            $unit_id = 2;
+                        }
+                        
                         if(in_array($account->account_group_id, [157,211]) && $account->unit_id == $unit_id){
                             $data .=    '<option data-closing-balance="0" value="'.$account->id.'" '.($chosen == $account->id ? 'selected' : '').'>'.spaces($step+2).'['.$account->code.' - U'.$account->unit_id.' - G'.$account->account_group_id.'] '.$account->name.'</option>';
                         } else if(!in_array($group->id, [157,211])) {

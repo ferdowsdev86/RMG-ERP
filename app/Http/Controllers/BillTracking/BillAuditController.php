@@ -220,7 +220,8 @@ class BillAuditController extends Controller
 
         $qry = $qry->where('supplier_id', '>', 0)->whereNull('entry_id')->paginate($per_page);
         $qry->getCollection()->transform(function ($q){
-            $q->bill_receive_dr = (int)(collect($q->items)->pluck('chart_of_account_id')->first())??null;
+            $q->bill_receive_dr = collect($q->items)->pluck('chart_of_account_id')->first()??null;
+            $q->bill_receive_dr = (int)$q->bill_receive_dr > 0?(int)$q->bill_receive_dr:null;
             return $q;
         });
         return new QueryBuilderBaseDataTableCollection($qry);

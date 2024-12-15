@@ -1196,7 +1196,7 @@ class RequestProposalController extends Controller
                     $requestProposalDetails[]=[
                         'request_proposal_id' => $requestProposal->id,
                         'product_id' => $product_id,
-                        'request_qty' => $request_qty[$product_id],
+                        'request_qty' => $request_qty[$product_id] ?? $qty[$product_id],
                         'qty' => $qty[$product_id],
                         'created_by' => \Auth::user()->id,
                         'created_at' => date('Y-m-d h:i'),

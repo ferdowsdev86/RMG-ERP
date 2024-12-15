@@ -914,5 +914,9 @@ $(document).on('click','#printBtn',function(){
 
     print.render(document.getElementById("printArea"));
 });
+
+$(document).ready(function(){
+    $('body').addClass('sidebar-main');
+});
 </script>
 @endsection

@@ -247,6 +247,7 @@ class BillAuditController extends Controller
         $qry->getCollection()->transform(function ($q){
             $q->bill_receive_dr = collect($q->items)->pluck('chart_of_account_id')->first()??null;
             $q->bill_receive_dr = (int)$q->bill_receive_dr > 0?(int)$q->bill_receive_dr:null;
+            $q->entry_date = date('Y-m-d', strtotime($q->created_at));
             $q->checked = false;
             return $q;
         });

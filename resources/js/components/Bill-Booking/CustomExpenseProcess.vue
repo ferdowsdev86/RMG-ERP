@@ -187,6 +187,51 @@
                             </div>
                         </div>
                     </div>
+
+                    <div class="row row-pagination pt-3" v-if="options.loader === false">
+                        <div class="col-sm-12 col-md-12 d-flex justify-content-center">
+                            <nav aria-label="Page navigation example">
+                                <ul class="pagination justify-content-end">
+                                    <li class="page-item"
+                                        :class="options.meta.current_page === 1 ? 'disabled' : ''">
+                                        <a class="page-link" @click.prevent="getListData(options.links.first)"> <i
+                                                class="las la-angle-double-left"></i> First </a>
+                                    </li>
+                                    <li class="page-item"
+                                        :class="options.meta.current_page === 1 ? 'disabled' : ''">
+                                        <a class="page-link" @click.prevent="getListData(options.links.prev)"
+                                            title="Previous">
+                                            <i class="las la-angle-left"></i>
+                                        </a>
+                                    </li>
+
+                                    <template
+                                        v-for="(pagination, pagination_index) in options.links.pagination_links">
+                                        <li class="page-item"
+                                            :class="[pagination.active === true ? 'active' : (pagination.url === null ? 'disabled' : '')]">
+                                            <a class="page-link" @click.prevent="getListData(pagination.url)">
+                                                {{ pagination.label }}
+                                            </a>
+                                        </li>
+                                    </template>
+
+                                    <li class="page-item"
+                                        :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
+                                        <a class="page-link" title="Next"
+                                            @click.prevent="getListData(options.links.next)">
+                                            <i class="las la-angle-right"></i>
+                                        </a>
+                                    </li>
+                                    <li class="page-item"
+                                        :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
+                                        <a class="page-link" @click.prevent="getListData(options.links.last)"> Last
+                                            <i class="las la-angle-double-right"></i> </a>
+                                    </li>
+                                </ul>
+                            </nav>
+                        </div>
+                    </div>
+
                     <div class="row mt-3 text-right">
                         <div class="col-lg-9"></div>
                         <div class="col-lg-2">

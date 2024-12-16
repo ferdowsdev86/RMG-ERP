@@ -217,7 +217,7 @@
         $.each($("input.element_first:checked"), function (key, value) {
             items.push(value.value);
         });
-        console.log(items);
+        // console.log(items);
 
         $.ajax({
             url: "{{ url('pms/rfp/request-proposal-separate-info') }}",

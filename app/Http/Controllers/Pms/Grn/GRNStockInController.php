@@ -685,18 +685,20 @@ class GRNStockInController extends Controller
         foreach($arr as $ftc){
             $items = [];
             foreach($ftc->relGoodsReceivedItems as $item){
-                $items[] = (object) [
-                    'good_rcv_item_id'  => $item->id,
-                    'item_id'           => $item->product_id,
-                    'item_name'         => $item->relProduct->name,
-                    'price'             => $item->total_amount, 
-                    'coa'               => isset($item->itemStockIn) ? $item->itemStockIn->entry_item->chartOfAccount->name : '',
-                    'coa_code'          => isset($item->itemStockIn) ? $item->itemStockIn->entry_item->chartOfAccount->code : '',
-                    'coa_id'            => isset($item->itemStockIn) ? $item->itemStockIn->entry_item->chartOfAccount->id : '',
-                    'stock_in_id'       => isset($item->itemStockIn) ? $item->itemStockIn->id : '',
-                    'inventory_account_id'   => $item->relProduct->inventory_account_id,
-                    'expense_head_id'   => $item->relProduct->expense_account_id
-                ];
+                if(isset($item->itemStockIn) && isset($item->itemStockIn->entry_item)){
+                    $items[] = (object) [
+                        'good_rcv_item_id'  => $item->id,
+                        'item_id'           => $item->product_id,
+                        'item_name'         => $item->relProduct->name,
+                        'price'             => $item->total_amount, 
+                        'coa'               => $item->itemStockIn->entry_item->chartOfAccount->name,
+                        'coa_code'          => $item->itemStockIn->entry_item->chartOfAccount->code,
+                        'coa_id'            => $item->itemStockIn->entry_item->chartOfAccount->id,
+                        'stock_in_id'       => $item->itemStockIn->id,
+                        'inventory_account_id'   => $item->relProduct->inventory_account_id,
+                        'expense_head_id'   => $item->relProduct->expense_account_id
+                    ];    
+                }
             }
             
             $cost_centers = CostCentre::where('hr_unit_id', $ftc->relPurchaseOrder->hr_unit_id)->orderBy('name', 'asc')->get(['id', 'name']);

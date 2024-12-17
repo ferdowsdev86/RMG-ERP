@@ -70,7 +70,7 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        // return $this->aqlBillCheck();
+        return $this->incrementEntryManual();
         // $input['from_date'] = date('Y-m-d', strtotime('-1 days'));
         // $input['to_date'] = $input['from_date'];
         // $d = $this->storeService->sendMailReceiveReport($input);
@@ -4258,7 +4258,7 @@ class TestXYZController extends Controller
     public function buyerAttProcessWithSalary($value='')
     {
         // 
-        $buyerId = 5; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
+        $buyerId = 7; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
 
         $start_date = '2024-11-01';
         // $end_date = '2023-09-30';
@@ -4335,7 +4335,7 @@ class TestXYZController extends Controller
                     $out_time = null;
                 }
                 if($value['hr_shift_code'] == ''){
-                    $value['hr_shift_code'] = $shift_code??'D';  // 2=C1, 3=THREEDA, 8=D
+                    $value['hr_shift_code'] = $shift_code??'THREEDA';  // 2=C1, 3=THREEDA, 8=D
                 }
                 $shift_code = $value['hr_shift_code'];
                 if(strtolower($value['remarks']) == 'ot' && $otStatus == 1){
@@ -5306,6 +5306,17 @@ class TestXYZController extends Controller
     {
         $data = [];
         $insert = [];
+
+        foreach ($data as $key => $value) {
+            $insert[] = [
+                'associate_id' => $value,
+                'month' => 'Dec',
+                'remarks' => 'G',
+                'created_by' => 41,
+            ];
+        }
+        DB::table('hr_increment_month')->insertOrIgnore(collect($insert)->toArray());
+        dd($insert);
         $designation = collect(designation_by_id())->pluck('hr_designation_id', 'hr_designation_name');
         foreach ($data as $key => $value) {
             $promotion = null;

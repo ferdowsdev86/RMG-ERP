@@ -141,7 +141,9 @@ class LedgerStatementController extends Controller
                 if($employee_id){
                     $entries = $entries->where('created_by', $employee_id);
                 } else {
-                    if(auth()->user()->hasRole('Cashier')){
+                    $cashier = auth()->user()->hasRole('Cashier');
+                    $central_cashier = auth()->user()->hasRole('Central Cashier');
+                    if($cashier && !$central_cashier){
                         $entries = $entries->where('created_by', Auth::id());
                     }
                 }

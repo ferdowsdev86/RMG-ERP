@@ -332,6 +332,7 @@ Route::group(['prefix' => 'merch/search', 'namespace' => 'Merch\Search'], functi
     Route::get('po-no', 'AjaxSearchController@poNo');
     Route::get('group-po-no', 'AjaxSearchController@groupPoNo');
     Route::get('bulk-style-no', 'AjaxSearchController@bulkStyleNo');
+    Route::get('sample-courier-style', 'AjaxSearchController@sampleCourierStyles');
     Route::get('ajax-country-port-search', 'AjaxSearchController@port');
     Route::get('ajax-style-search', 'AjaxSearchController@styleSearch');
     Route::get('ajax-style-search-with-buyer-brand', 'AjaxSearchController@stlSearchWithR');

@@ -244,13 +244,11 @@ class SummaryReportController extends Controller
                 // $totalValue = numberToTimeClockFormat($totalOtHour);
 
             }else if($input['report_type'] == 'ot_levis'){
-
                 $attData->leftjoin(DB::raw('(' . $extraOtData_sql. ') AS sp'), function($join) use ($extraOtData) {
                     $join->on('a.as_id', '=', 'sp.as_id')
                     ->on('a.in_date', 'sp.in_date')
                     ->addBinding($extraOtData->getBindings());
                 });
-                
                 $attData->select('emp.as_id', 'emp.as_gender', 'emp.as_unit_id', 'emp.as_shift_id', 'emp.as_oracle_code', 'emp.associate_id', 'emp.as_line_id', 'emp.as_designation_id', 'emp.as_department_id', 'emp.as_floor_id', 'emp.as_pic', 'emp.as_name', 'emp.as_contact', 'emp.as_section_id','emp.as_subsection_id', 
                     // DB::raw('sum(a.ot_hour) as ot_hour'), 
                     DB::raw('SUM(
@@ -296,7 +294,7 @@ class SummaryReportController extends Controller
                 ->groupBy('emp.as_id');
 
                 $data = $attData->get();
-                dd($data);
+                
                 if(isset($request['filter']) && $request['filter'] != null){
                     $data = $data->filter(function ($item) use ($request) {
                         return $item->r == $request['filter'];

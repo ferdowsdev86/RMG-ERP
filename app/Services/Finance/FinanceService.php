@@ -55,6 +55,7 @@ class FinanceService
                     'json_details' => $json_data->details,
                     'unit_id' => isset($json_data->unit_id) ? $json_data->unit_id : null,
                     'meta' => $meta,
+                    'prepared_by' => auth()->user()->id
                 ]);
 
                 // if($scheduler == ''){
@@ -70,6 +71,7 @@ class FinanceService
                         EntryItem::create([
                             'entry_id' => $entry->id,
                             'cost_centre_id' => isset($item['cost_centre_id']) ? $item['cost_centre_id'] : 0,
+                            'sub_cost_center_id' => isset($item['sub_cost_center_id']) ? $item['sub_cost_center_id'] : 0,
                             'chart_of_account_id' => $item['chart_of_account_id'],
                             'amount' => ($item['debit'] > 0 ? $item['debit'] : $item['credit']),
                             'debit_credit' => ($item['debit'] > 0 ? 'D' : 'C'),

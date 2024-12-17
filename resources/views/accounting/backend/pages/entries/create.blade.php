@@ -318,6 +318,18 @@ tr td{
         employees_data += "<option value='"+this.id+"'>"+this.name+' ['+ this.associate_id +"]</option>";
     });
 
+    var OfficeFactoryRentSuppliers = <?=$OfficeFactoryRentSuppliers;?>;
+    var office_factory_rent_suppliers_data = "<option value=''>Select</option>";
+    $(OfficeFactoryRentSuppliers).each(function(){
+        office_factory_rent_suppliers_data += "<option value='"+this.id+"'>"+this.name+"</option>";
+    });
+
+    var subContractSuppliers = <?=$subContractSuppliers;?>;
+    var subContractSuppliersData = "<option value=''>Select</option>";
+    $(subContractSuppliers).each(function(){
+        subContractSuppliersData += "<option value='"+this.id+"'>"+this.name+"</option>";
+    });
+
     var general_suppliers = <?=json_encode($general_suppliers);?>;
     var general_suppliers_data = "<option value=''>Select</option>";
     $(general_suppliers).each(function(){
@@ -341,7 +353,7 @@ tr td{
     function add() {
         let index = $(".cost_centre_id").length;
         $('.entries').append(
-            `<tr>
+            `<tr class="calcTr">
                 <td id="cost_centre_${index}">
                     <select name="cost_centre_id[]" class="form-control cost_centre_id select2">{!! $costCentres !!} {!! $mdSirCostCentres !!}</select>
                 </td>
@@ -372,6 +384,14 @@ tr td{
                         <select name="fcl_customer_id[]" class="form-control select2">`+fcl_customer_data+`</select>
                         <label class='p-abs t--10 l-12 bg-white'>FCL Customers</label>
                     </div>
+                    <div class='office-factory-rent-supplier-data d-none p-rel all-data-hide'>
+                        <select name="office_factory_rent_supplier_id[]" class="form-control select2">`+office_factory_rent_suppliers_data+`</select>
+                        <label class='p-abs t--10 l-12 bg-white'>Office & Factory Rent</label>
+                    </div>
+                    <div class='sub-contract-supplier-data d-none p-rel all-data-hide'>
+                        <select name="sub_contract_supplier_id[]" class="form-control select2">`+subContractSuppliersData+`</select>
+                        <label class='p-abs t--10 l-12 bg-white'>Sub Contract Suppliers</label>
+                    </div>
                     <div class='general-supplier-data d-none p-rel all-data-hide'>
                         <select name="general_supplier_id[]" class="form-control select2 supplier_type_detection">`+general_suppliers_data+`</select>
                         <input type="hidden" value="" name="supplier_type[]" class="get_supplier_type">
@@ -381,6 +401,38 @@ tr td{
                     <div class='employee-data d-none p-rel all-data-hide'>
                         <select name="employee_id[]" class="form-control select2">`+employees_data+`</select>
                         <label class='p-abs t--10 l-12 bg-white'>Employee</label>
+                    </div>
+
+                    <div class='general-supplier-data ocl-ref d-none all-data-hide'>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <td width="100" class='py-0'>Invoice No</td>
+                                    <td width="100" class='py-0'>Amount</td>
+                                    <td class='py-0'></td>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class='ocl-ref-tr'>
+                                    <td width="100" class='py-0'><input name='ocl_ref_inv_no[]' placeholder='Invoice No'></td>
+                                    <td width="100" class='py-0'><input name='ocl_ref_inv_val[]' class="text-right" placeholder='Amount'></td>
+                                    <td class='py-0'>
+                                        <a href='javascript:' class='text-danger remove-ocl-inv-ref'>
+                                            <i class='fa fa-times-circle fa-2x'></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td width="100" class='py-0' colspan='3'>
+                                        <a href='javascript:' class='add-more-ocl-ref-inv'>
+                                            <i class='fa fa-plus-circle'></i> Add More
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
                     </div>
                 </td>
                 <td>
@@ -430,16 +482,38 @@ tr td{
         calculation();
     }
 
+    $(document).on('click', '.add-more-ocl-ref-inv', function(){
+        var idn = $(this).parents('.ocl-ref').find('tbody');
+        var cont = '<tr class="ocl-ref-tr">\
+            <td width="100" class="py-0"><input name="ocl_ref_inv_no[]" placeholder="Invoice No"></td>\
+            <td width="100" class="py-0"><input name="ocl_ref_inv_val[]" class="text-right" placeholder="Amount"></td>\
+            <td class="py-0">\
+                <a href="javascript:" class="text-danger remove-ocl-inv-ref">\
+                    <i class="fa fa-times-circle fa-2x"></i>\
+                </a>\
+            </td>\
+        </tr>';
+        idn.append(cont);
+    });
+
+    $(document).on('click', '.remove-ocl-inv-ref', function(){
+        console.log(2);
+        $(this).parents('.ocl-ref-tr').remove();
+    });
+
     $(document).on("change", ".chart_of_account_id", function(){
         //var vids = [362, 363, 364, 449, 494];
-        var gas_meters = [467];
-        var electric_meters = [460];
-        var wasa_meters = [465];
-        var trade_receivable_local = [931];
+        var gas_meters      = [394, 467];
+        var electric_meters = [396, 460];
+        var wasa_meters     = [395, 465];
+        var trade_receivable_local = [931];        
         var trade_payable_local = [181, 182, 584, 585, 586];//trade payable local, trade payable project, account payable
+        var ofc_fct_rent_coa = [584, 224];
         var vids = [328,329,330,354,362,363,364,382,383,390,418,439,444,459,486,498];
         var req_f = [354,444];
-        var employee_coa = [229];
+        var employee_coa = [229, 946];
+        var sub_contract_suppliers_coa = [933]; //Advance Against Subcontract
+
         var val = parseFloat($("option:selected", this).val());
         var idn = $(this).parents('tr').find('.vehicles');
         var idn2 = $(this).parents('tr').find('.vehicle-data');
@@ -450,6 +524,8 @@ tr td{
         var electric_cls = $(this).parents('tr').find('.electric-meter-data');
         var global_idn = $(this).parents('tr').find('.all-data-hide'); 
         var employee_idn = $(this).parents('tr').find('.employee-data');
+        var ofc_fct_rent_spl = $(this).parents('tr').find('.office-factory-rent-supplier-data');
+        var sub_contract_suppliers_idn = $(this).parents('tr').find('.sub-contract-supplier-data');
 
         global_idn.find('select').val("").change();
 
@@ -468,6 +544,16 @@ tr td{
             global_idn.addClass('d-none');
             idn3.removeClass('d-none');
         } 
+
+        else if(ofc_fct_rent_coa.includes(val)){
+            global_idn.addClass('d-none');
+            ofc_fct_rent_spl.removeClass('d-none');
+        }
+
+        else if(sub_contract_suppliers_coa.includes(val)){
+            global_idn.addClass('d-none');
+            sub_contract_suppliers_idn.removeClass('d-none');
+        }
         
         else if(trade_payable_local.includes(val)){
             global_idn.addClass('d-none');
@@ -540,7 +626,7 @@ tr td{
     function debitChanged(element) {
         var debit = (element.val() != ""  ? parseFloat(element.val()) : parseFloat(0));
         if(debit > 0){
-            element.parent().parent().find('.credit').val("");
+            element.parents('.calcTr').find('.credit').val("");
         }
         calculation();
     }
@@ -548,7 +634,7 @@ tr td{
     function creditChanged(element) {
         var credit = (element.val() != ""  ? parseFloat(element.val()) : parseFloat(0));
         if(credit > 0){
-            element.parent().parent().find('.debit').val("");
+            element.parents('.calcTr').find('.debit').val("");
         }
         calculation();
     }
@@ -827,6 +913,10 @@ $(document).on('click','#printBtn',function(){
     });
 
     print.render(document.getElementById("printArea"));
+});
+
+$(document).ready(function(){
+    $('body').addClass('sidebar-main');
 });
 </script>
 @endsection

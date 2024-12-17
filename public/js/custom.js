@@ -176,6 +176,32 @@ $(function() {
             cache: true
         }
     });
+    $('select.sample-courier-styles').select2({
+        placeholder: 'Select Style No',
+        ajax: {
+            url: baseurl+'merch/search/sample-courier-style',
+            dataType: 'json',
+            delay: 250,
+            data: function (params) {
+                console.log(params);
+                return { 
+                    keyword: params.term
+                }; 
+            },
+            processResults: function (data) { 
+                return {
+                    results:  $.map(data, function (item) {
+                        console.log(item);
+                        return {
+                            text: item.stl_no+' - '+item.se_name+'-'+item.stl_year,
+                            id: item.stl_id
+                        }
+                    }) 
+                };
+            },
+            cache: true
+        }
+    });
     $('select.users').select2({
         ajax: {
             url: baseurl+'hr/adminstrator/user/search',

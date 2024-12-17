@@ -67,7 +67,7 @@ class ProductionDashboardController extends Controller
 
     public function lineByUnit(Request $request){
         // return $request->all();
-        $query = DB::table('cuttingedgedb.hr_att_line_device as m')
+        $query = DB::table('hr_att_line_device as m')
         ->select('m.line_id', 'l.hr_line_name')
         ->leftJoin('hr_as_basic_info AS b', 'b.as_id', 'm.as_id')
         ->leftJoin('hr_line AS l', 'l.hr_line_id', '=', 'm.line_id')
@@ -86,7 +86,7 @@ class ProductionDashboardController extends Controller
     
     public function lineByFloor(Request $request){
         // return $request->all();
-        $query = DB::table('cuttingedgedb.hr_att_line_device as m')
+        $query = DB::table('hr_att_line_device as m')
         ->select('b.as_line_id', 'l.hr_line_name','b.as_floor_id')
         ->leftJoin('hr_as_basic_info AS b', 'b.as_id', 'm.as_id')
         ->leftJoin('hr_line AS l', 'l.hr_line_id', '=', 'b.as_line_id')

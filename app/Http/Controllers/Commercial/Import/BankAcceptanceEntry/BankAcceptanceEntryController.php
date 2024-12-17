@@ -52,7 +52,6 @@ class BankAcceptanceEntryController extends Controller
             });
 
 
-
             $data['currencyList']= Currency::get();
 
             $data['is_admin'] = auth()->user()->hasRole('Super Admin');
@@ -81,21 +80,25 @@ class BankAcceptanceEntryController extends Controller
 
             if($bank_acceptance)
             {
-                $ledger = $this->ledger_data($bank_acceptance,$request);
-                if($ledger != true)
+                if(!empty($request->acceptance_date) && $bank_acceptance->exchange_rate > 0)
                 {
-                    DB::rollBack();
-                    $data['message'] = 'Failed to create journal';
-                    return response()->json($data);
-                }
-                $loan_ledger = $this->loan_ledger_data($bank_acceptance,$request);
+                    $ledger = $this->ledger_data($bank_acceptance,$request);
+                    if($ledger['status'] != true)
+                    {
+                        DB::rollBack();
+                        $data['message'] = $ledger['message'];
+                        return response()->json($data);
+                    }
+                    $loan_ledger = $this->loan_ledger_data($bank_acceptance,$request);
 
-                if($loan_ledger != true)
-                {
-                    DB::rollBack();
-                    $data['message'] = 'Failed to create loan journal';
-                    return response()->json($data);
+                    if($loan_ledger['status'] != true)
+                    {
+                        DB::rollBack();
+                        $data['message'] = $loan_ledger['message'];
+                        return response()->json($data);
+                    }
                 }
+
                 $imports = collect(DB::table('mbmcomm.import_master as im')
                 ->leftJoin('mbmcomm.btb_master as btb','im.btb_master_id','btb.id')
                 ->leftJoin('cm_file as f','btb.file_id','f.id')
@@ -140,9 +143,30 @@ class BankAcceptanceEntryController extends Controller
         $data['status'] = false;
         DB::beginTransaction();
         try {
+
             $bank_acceptance = CmBankAcceptanceImp::findOrFail($request->id);
             if($bank_acceptance){
                 $bank_acceptance->update(collect($request->validated())->merge(['updated_by'=>auth()->user()->id])->all());
+
+                if(!empty($request->acceptance_date) && $bank_acceptance->exchange_rate > 0)
+                {
+                    $ledger = $this->ledger_data($bank_acceptance,$request);
+
+                    if($ledger['status'] != true)
+                    {
+                        DB::rollBack();
+                        $data['message'] = $ledger['message'];
+                        return response()->json($data);
+                    }
+                    $loan_ledger = $this->loan_ledger_data($bank_acceptance,$request);
+
+                    if($loan_ledger['status'] != 'true')
+                    {
+                        DB::rollBack();
+                        $data['message'] = $loan_ledger['message'];
+                        return response()->json($data);
+                    }
+                }
                 // $result = $this->ledger_data($bank_acceptance);
                 // if($result){
                     $data['value'] = $bank_acceptance;
@@ -155,6 +179,7 @@ class BankAcceptanceEntryController extends Controller
             }else{
                 $data['message'] = 'Failed To Update Data';
             }
+
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
@@ -242,20 +267,23 @@ class BankAcceptanceEntryController extends Controller
         try{
             // dd($request->all());
             $cm_bank_acpt = DB::table('mbmcomm.cm_bank_acceptance_imp as acc')
-            ->select('acc.*','f.file_no','b.bank_name','btb.file_id','btb.bank_id','s.sup_id',
-            's.sup_name','s.sup_code','s.advance_account_id','btb.lc_number','l.lc_type_name','s.payable_account_id',
+            ->select('acc.*','f.file_no','u.hr_unit_short_name','u.hr_unit_id','b.bank_name','btb.file_id','btb.bank_id','s.sup_id',
+            's.sup_name','s.sup_code','s.advance_account_id','btb.lc_number','btb.lc_status','l.lc_type_name','s.payable_account_id','c.currency_name',
             'btb.lc_type_id',DB::raw("(REPLACE(FORMAT(IFNULL(acc.value,0), 2), ',', '')) AS value"))
             ->join('mbmcomm.btb_master as btb','acc.btb_master_id','=','btb.id')
             ->leftJoin('mbmcomm.setup_lc_type as l','btb.lc_type_id','=','l.id')
             ->join('bank as b','btb.bank_id','=','b.id')
             ->join('cm_file as f','btb.file_id','=','f.id')
+            ->join('hr_unit as u','f.hr_unit','=','u.hr_unit_id')
             ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
+            ->leftJoin('currencies as c','btb.lc_currency','=','c.id')
             ->where('acc.id', $request->id)->first();
+
 
             $import_master = implode(', ',DB::table('mbmcomm.import_master')->where('cm_bank_acpt_id',$request->id)->pluck('transp_doc_no1')->toArray());
 
-            $file_info = $this->financeService->file_info($cm_bank_acpt->file_id);
-            $cost_center = $this->financeService->cost_center_by_unit_dept($file_info->hr_unit,56);//56=Commercial Department
+
+            $cost_center = $this->financeService->cost_center_by_unit_dept($cm_bank_acpt->hr_unit_id,56);//56=Commercial Department
 
             DB::table('mbmcomm.cm_dad')
             ->updateOrInsert( ['bank_acceptance_id' => $request->id],
@@ -287,70 +315,14 @@ class BankAcceptanceEntryController extends Controller
                 'dad_time' => date('Y-m-d H:i:s'),
                 'dad_user_id' =>  auth()->user()->id
             ]);
-            $exchange_rate = $this->financeService->current_exchange_rate('USD',$request->date);
-            $bank_coa =  $this->financeService->bank_coa($cm_bank_acpt->bank_id,$file_info->hr_unit);
+            $exchange_rate = $this->financeService->current_exchange_rate($cm_bank_acpt->currency_name,$request->date);
+            $bank_coa =  $this->financeService->bank_coa($cm_bank_acpt->bank_id,$cm_bank_acpt->hr_unit_id);
             $upas_interest_account_id = $bank_coa ? $bank_coa->upas_int_acc_id : null;//UPAS ACCOUNT
             $upas_interest_payable_account_id = $bank_coa ? $bank_coa->upas_int_payable_acc_id : null;;//UPAS INTEREST ACCOUNT
-            // if(!in_array($cm_bank_acpt->lc_type_id,[1,7,9]) && (date('Y-m-d') != date("Y-m-t", strtotime(date('Y-m-01')))))
-            // {
-            //     if($upas_interest_account_id && $upas_interest_payable_account_id)
-            //     {
-            //         $bank_interest = DB::table('bank_interest')->where([['bank_id',$cm_bank_acpt->bank_id],['int_month',date('M')],['int_year',date('Y')]])->first();
 
-            //         $startDate = date('Y-m-01');
-            //         $endDate = $request->date;
-            //         $endDate = date('Y-m-d',strtotime($endDate.' +1 day'));
-            //         $date1 = new DateTime($startDate);
-            //         $date2 = new DateTime($endDate);
-            //         $days  = $date2->diff($date1)->format('%a');
-
-            //         $per_day_interest = number_format((($cm_bank_acpt->value * ($bank_interest ? (($bank_interest->so_for ?? 0) + ($bank_interest->fixed_amount ?? 0)) : 0))/360)/100,4,'.','');
-            //         $interest_amount_dollar = number_format($per_day_interest * $days,2,'.','');
-            //         $total_amount = number_format($interest_amount_dollar * $exchange_rate->buying_rate,2,'.','');
-
-            //         $json_data = (object)[
-            //             'source_point' => 'INTEREST CHARGING',
-            //             'show_json_data' => 1,
-            //             'details' => [
-            //                 ['key'=> 'ILC NO.','value'=> $cm_bank_acpt->lc_number],
-            //                 ['key'=> 'TYPE','value'=> $cm_bank_acpt->lc_type_name],
-            //                 ['key'=> 'B/L NO.','value'=> $import_master],
-            //                 ['key'=> 'AMOUNT','value'=> number_format($cm_bank_acpt->value * $exchange_rate->buying_rate,2,'.','')],
-            //                 ['key'=> 'PER DAY INTEREST','value'=> number_format($per_day_interest * $exchange_rate->buying_rate,2,'.','')],
-            //                 ['key'=> 'INTEREST AMOUNT','value'=> $total_amount],
-            //                 ['key'=> 'START DATE','value'=> date('d-M-Y',strtotime($startDate))],
-            //                 ['key'=> 'END DATE','value'=> date('d-M-Y',strtotime($endDate))],
-            //                 ['key'=> 'TOTAL DAYS','value'=> $days],
-            //             ],
-            //             'subject_id' => $cm_bank_acpt->id,
-            //             'subject_type' => 'interest_charging',
-            //         ];
-
-            //         $item_data = [];
-            //         array_push($item_data, [
-            //             'cost_centre_id' => $cost_center ? $cost_center->id : null,
-            //             'chart_of_account_id' => $upas_interest_account_id,
-            //             'debit' => $total_amount,
-            //             'credit' => 0,
-            //             'narration' => "UPAS Interest :: [ILC NO:: $cm_bank_acpt->lc_number and B/L NO.:: $import_master]",
-            //             'type' => 'interest_charging',
-            //             'source' => $cm_bank_acpt->id
-            //         ]);
-            //         array_push($item_data, [
-            //             'cost_centre_id' => $cost_center ? $cost_center->id : null,
-            //             'chart_of_account_id' => $upas_interest_payable_account_id,
-            //             'debit' => 0,
-            //             'credit' => $total_amount,
-            //             'narration' => "UPAS :: [ILC NO:: $cm_bank_acpt->lc_number and B/L NO.:: $import_master]",
-            //             'type' => 'interest_charging',
-            //             'source' => $cm_bank_acpt->id,
-            //         ]);
-            //         $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($request->date)), 1, '', 'UPASS INTEREST', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
-            //     }
-            // }
             $bank_accounts =  $this->financeService->bank_accounts($cm_bank_acpt->bank_id);
             //1	= CD, 2=ERQ, 3=DAD,4=FCY,5=FDR,6=CD-NONDEG,6=NONE
-            $bank_accounts = !$bank_accounts->isEmpty() ? collect($bank_accounts)->where('unit_id',$file_info->hr_unit)->sortBy('bat_id')->groupBy('bat_id')->map(function($q){
+            $bank_accounts = !$bank_accounts->isEmpty() ? collect($bank_accounts)->where('unit_id',$cm_bank_acpt->hr_unit_id)->sortBy('bat_id')->groupBy('bat_id')->map(function($q){
                 return collect($q)->first();
             }) : [];
             $bank_coa_account = isset($bank_accounts[$request->dad_erq]) ? $bank_accounts[$request->dad_erq]->chart_of_account_id : null;//HSBC
@@ -374,15 +346,22 @@ class BankAcceptanceEntryController extends Controller
                     'source_point' => 'LOAN SETTLEMENT',
                     'show_json_data' => 1,
                     'details' => [
+                        ['key'=> 'UNIT','value'=> $cm_bank_acpt->hr_unit_short_name],
+                        ['key'=> 'BANK','value'=> $cm_bank_acpt->bank_name],
+                        ['key'=> 'FILE NO.','value'=> $cm_bank_acpt->file_no],
                         ['key'=> 'L/C NO.','value'=> $cm_bank_acpt->lc_number],
+                        ['key'=> 'FOREIGN/LOCAL','value'=> $cm_bank_acpt->lc_status],
                         ['key'=> 'TYPE','value'=> $cm_bank_acpt->lc_type_name],
                         ['key'=> 'B/L NO.','value'=> $import_master],
-                        ['key'=> 'BANK','value'=> $cm_bank_acpt->bank_name],
-                        ['key'=> 'AMOUNT','value' => $acceptance_value]
+                        ['key'=> 'DOCUMENT VALUE','value'=> $cm_bank_acpt->currency_name.' '.$cm_bank_acpt->value],
+                        ['key'=> 'INTEREST RATE (%)','value'=> $request->interest_rate],
+                        ['key'=> 'INTEREST VALUE','value'=> $cm_bank_acpt->currency_name.' '.$request->interest_amount],
+                        ['key'=>  ($request->dad_erq == 2 ? 'ERQ' : 'DAD').' VALUE','value'=> $cm_bank_acpt->currency_name.' '.$request->dad_amount],
+
                     ],
                     'subject_id' => $cm_bank_acpt->id,
                     'subject_type' => 'loan_settlement',
-                    'unit_id'=>$file_info->hr_unit
+                    'unit_id'=>$cm_bank_acpt->hr_unit_id
                 ];
 
                 $item_data = [];
@@ -416,7 +395,6 @@ class BankAcceptanceEntryController extends Controller
                         'source' => $cm_bank_acpt->id
                     ]);
                     $totalSum += $interest_amount > $provision_interest_amount ? number_format($interest_amount - $provision_interest_amount,2,'.','') : 0;
-                    $json_data->details[] = ['key'=> 'INTEREST AMOUNT','value'=> $interest_amount];
                 }else{
                     if ($provision_interest_amount > 0) {
                         array_push($item_data, [
@@ -424,17 +402,23 @@ class BankAcceptanceEntryController extends Controller
                             'chart_of_account_id' => $upas_interest_account_id,
                             'debit' => 0,
                             'credit' => $provision_interest_amount,
-                            'narration' => "Interest on upas loanInterest on upas loan  :: ILC No. $cm_bank_acpt->lc_number ($cm_bank_acpt->lc_type_name) and B/L NO.:: $import_master",
+                            'narration' => "Interest on upas loan :: ILC No. $cm_bank_acpt->lc_number ($cm_bank_acpt->lc_type_name) and B/L NO.:: $import_master",
                             'type' => 'loan_settlement',
                             'source' => $cm_bank_acpt->id
                         ]);
                     }
                 }
+
                 $supplier_paid_amount = 0;
+                $supplier_payable_amount = collect($journal_entries)->where('subject_type','git_bank_acceptane_imp')->sum('credit');
+                $payableRate = number_format($supplier_payable_amount/$cm_bank_acpt->value,2,'.','');
+                $loanRate = 0;
+
                 if(in_array($cm_bank_acpt->lc_type_id,[2,3,6]))
                 {
                     if($upas_coa_account && $supplier_payment_loan_amount > 0)
                     {
+                        $loanRate = number_format($supplier_payment_loan_amount/$cm_bank_acpt->value,2,'.','');
                         array_push($item_data, [
                             'cost_centre_id' => $cost_center ? $cost_center->id : null,
                             'chart_of_account_id' => $upas_coa_account,
@@ -447,7 +431,6 @@ class BankAcceptanceEntryController extends Controller
                         $totalSum += $supplier_payment_loan_amount;
                         $supplier_paid_amount = $supplier_payment_loan_amount;
                     }else{
-                        $supplier_payable_amount = collect($journal_entries)->where('subject_type','git_bank_acceptane_imp')->sum('credit');
                         if($supplier_payable_amount <= 0)
                         {
                             $data['message'] = 'Acceptance payable journal missing';
@@ -466,7 +449,6 @@ class BankAcceptanceEntryController extends Controller
                         $supplier_paid_amount = $supplier_payable_amount;
                     }
                 }else{
-                    $supplier_payable_amount = collect($journal_entries)->where('subject_type','git_bank_acceptane_imp')->sum('credit');
                     if($supplier_payable_amount <= 0)
                     {
                         $data['message'] = 'Acceptance payable journal missing';
@@ -514,8 +496,6 @@ class BankAcceptanceEntryController extends Controller
                     }
                 }
 
-
-
                 if($default_coa['currency_gain_loss_account'] && ($gain > 0 || $loss > 0))
                 {
                     array_push($item_data, [
@@ -529,8 +509,12 @@ class BankAcceptanceEntryController extends Controller
                     ]);
                 }
 
-                $json_data->details[] = ['key'=> ($request->dad_erq == 2 ? 'ERQ' : 'DAD').' AMOUNT','value'=> $total_amount];
-                $json_data->details[] = ['key'=> 'EXCHANGE RATE','value'=> $buyingRate];
+                $json_data->details[] = ['key'=> 'PAYABLE CREATION EXCHANGE RATE','value'=> 'BDT '.$payableRate ];
+                if($loanRate > 0)
+                {
+                    $json_data->details[] = ['key'=> 'LOAN CREATION EXCHANGE RATE','value'=> 'BDT '.$loanRate ];
+                }
+                $json_data->details[] = ['key'=> 'SETTLEMENT EXCHANGE RATE','value'=> 'BDT '.number_format($buyingRate,2,'.','')];
                 $json_data->details[] = ['key'=> 'DATE','value'=> date('d-M-y',strtotime($request->date))];
 
                 if((float) number_format(collect($item_data)->sum('debit'),2,'.','') == (float) number_format(collect($item_data)->sum('credit'),2,'.',''))
@@ -581,10 +565,13 @@ class BankAcceptanceEntryController extends Controller
 
     protected function ledger_data($bank_acceptance,$data)
     {
+        DB::beginTransaction();
         try {
 
+            $accpt_jnl_flag = false;
+            $accpt_comm_jnl_flag = false;
+            $supplier_ledger_flag = false;
             $default_coa = accountDefaultSettings();
-
             // $git_coa_account = coa_info(102010101);//102010101= GIT-Material value
             $git_coa_account = $default_coa['git_material_acc_id'];
 
@@ -599,14 +586,15 @@ class BankAcceptanceEntryController extends Controller
 
             $exchange_rate = $this->financeService->current_exchange_rate($btb_master->currency_name,$bank_acceptance->acceptance_date);
 
-            if($git_coa_account && $btb_master->payable_account_id)
-            {
-                $file_info = $this->financeService->file_info($btb_master->file_id);
-                $cost_center = $this->financeService->cost_center_by_unit_dept($file_info->hr_unit,56);//56=Commercial Department
-                $bank_coa = BankCoa::where([['bank_id',$btb_master->bank_id],['unit_id',$file_info->hr_unit]])->first();
-                $import_master = implode(', ',DB::table('mbmcomm.import_master')->where('cm_bank_acpt_id',$bank_acceptance->id)->pluck('transp_doc_no1')->toArray());
+            $file_info = $this->financeService->file_info($btb_master->file_id);
+            $cost_center = $this->financeService->cost_center_by_unit_dept($file_info->hr_unit,56);//56=Commercial Department
+            $bank_coa = BankCoa::where([['bank_id',$btb_master->bank_id],['unit_id',$file_info->hr_unit]])->first();
+            $import_master = implode(', ',DB::table('mbmcomm.import_master')->where('cm_bank_acpt_id',$bank_acceptance->id)->pluck('transp_doc_no1')->toArray());
 
-                $total_amount = number_format($bank_acceptance->value * ($data->exchange_rate ?? $exchange_rate->buying_rate),2,'.','');
+            $total_amount = number_format($bank_acceptance->value * ($data->exchange_rate ?? $exchange_rate->buying_rate),2,'.','');
+
+            if(isset($data->invoice_list))
+            {
                 $invoices = collect($data->invoice_list)->map(function($q) use ($data,$exchange_rate){
                     $q['value'] = number_format($q['value'] * ($data->exchange_rate ?? $exchange_rate->buying_rate),2,'.','');
                     return $q;
@@ -617,6 +605,22 @@ class BankAcceptanceEntryController extends Controller
                         'acceptance_rate'   => ($data->exchange_rate ?? $exchange_rate->buying_rate)
                     ]);
                 }
+            }else{
+                $invoices = collect($data->imports)->map(function($q) use ($data,$exchange_rate){
+                    $q['value'] = number_format($q['value'] * ($data->exchange_rate ?? $exchange_rate->buying_rate),2,'.','');
+                    return $q;
+                })->pluck('value','id')->all();
+                foreach ($data->imports as $key => $value) {
+                    ImportMaster::find($value['id'])->update([
+                        'acceptance_amount' => number_format($value['value'] * ($data->exchange_rate ?? $exchange_rate->buying_rate),2,'.',''),
+                        'acceptance_rate'   => ($data->exchange_rate ?? $exchange_rate->buying_rate)
+                    ]);
+                }
+            }
+
+
+            if(!Entry::where(['subject_id' => $bank_acceptance->id,'subject_type' => 'git_bank_acceptane_imp'])->exists())
+            {
                 $json_data = (object)[
                     'source_point' => 'GIT Bank Acceptance',
                     'show_json_data' => 1,
@@ -661,87 +665,135 @@ class BankAcceptanceEntryController extends Controller
 
                     $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($bank_acceptance->acceptance_date)), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data,json_encode($invoices));
 
-                    $supplier_ledger = (object)[
-                        'supplier_id' => $btb_master->sup_id,
-                        'date' => $bank_acceptance->acceptance_date,
-                        'debit' => 0,
-                        'credit' => $total_amount,
-                        'payment_type' => 'bank-transfer',
-                        'payment_details' => 'GIT Supplier Trade Payable',
-                        'notes' => "GIT :: ILC No. $btb_master->lc_number ($btb_master->lc_type_name) and B/L NO.: $import_master Material Value",
-                        'bank_account_id' => 0,
-                        'supplier_payment_id' => 0,
-                        'exchange_rate_id' =>  $exchange_rate->id,
-                        'supplier_type' => 1,
-                        'entry_id' => $journal['entry']->id
-                    ];
-                    $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger,1);
-                    //LC Commission
-                    $lc_charge = $bank_acceptance->acceptance_comm;
-                    $lc_charge = $lc_charge >= $bank_coa->min_charge ? $lc_charge : $bank_coa->min_charge;
-                    if($lc_charge > 0  && $bank_coa->lc_charge_acc_id && !empty($default_coa['lc_com_cha_acc_id']))
+                    if($journal['success'] == true)
                     {
-                        $lc_commission_json_data = (object)[
-                            'source_point' => 'GIT Acceptance Commission',
-                            'show_json_data' => 1,
-                            'details' => [
-                                ['key'=> 'L/C NO.','value'=> $btb_master->lc_number],
-                                ['key'=> 'FOREIGN/LOCAL','value'=> strtoupper($btb_master->lc_status)],
-                                ['key'=> 'L/C TYPE','value'=> $btb_master->lc_type_name],
-                                ['key'=> 'BANK','value'=> $data->bank],
-                                ['key'=> 'B/L NO.','value'=> $import_master],
-                                ['key'=> 'ACCEPTANCE AMOUNT','value'=> 'BDT '.$total_amount],
-                                ['key'=> 'ACCEPTANCE DATE','value'=> date('d-M-Y',strtotime($bank_acceptance->acceptance_date))],
-                                ['key'=> 'ACCEPTANCE COMMISSION','value'=> 'BDT '.$lc_charge],
-                                ['key'=> 'ACCEPTANCE COMMISSION DATE','value'=> date('d-M-Y',strtotime($bank_acceptance->acceptance_comm_date))],
-                                ['key'=> 'EXCHANGE RATE','value'=> ($data->exchange_rate ?? $exchange_rate->buying_rate)],
-                                ['key'=> 'L/C CURRENCY','value'=> $btb_master->currency_name]
-                            ],
-                            'subject_id' => $bank_acceptance->id,
-                            'subject_type' => 'acceptance_commission',
-                            'unit_id'=>$file_info->hr_unit
+                        $accpt_jnl_flag = true;
+                        $supplier_ledger = (object)[
+                            'supplier_id' => $btb_master->sup_id,
+                            'date' => $bank_acceptance->acceptance_date,
+                            'debit' => 0,
+                            'credit' => $total_amount,
+                            'payment_type' => 'bank-transfer',
+                            'payment_details' => 'GIT Supplier Trade Payable',
+                            'notes' => "GIT :: ILC No. $btb_master->lc_number ($btb_master->lc_type_name) and B/L NO.: $import_master Material Value",
+                            'bank_account_id' => 0,
+                            'supplier_payment_id' => 0,
+                            'exchange_rate_id' =>  $exchange_rate->id,
+                            'supplier_type' => 1,
+                            'entry_id' => $journal['entry']->id
                         ];
-
-                        $lc_item_data = [];
-                        if($default_coa['lc_com_cha_acc_id'] && $bank_coa->lc_charge_acc_id)
+                        $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger,1);
+                        if($supplier_ledger_data)
                         {
-                            array_push($lc_item_data, [
-                                'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                                'chart_of_account_id' => $default_coa['lc_com_cha_acc_id'],
-                                'debit' => $lc_charge,
-                                'credit' => 0,
-                                'narration' => "GIT acceptance commission :: ILC No. $btb_master->lc_number ($btb_master->lc_type_name) and B/L NO.: $import_master",
-                                'type' => 'acceptance_commission',
-                                'source' => $bank_acceptance->id,
-                            ]);
-                            array_push($lc_item_data, [
-                                'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                                'chart_of_account_id' => $bank_coa->lc_charge_acc_id,
-                                'debit' => 0,
-                                'credit' => $lc_charge,
-                                'narration' => "GIT acceptance commission:: ILC No. $btb_master->lc_number ($btb_master->lc_type_name) and B/L NO.: $import_master",
-                                'type' => 'acceptance_commission',
-                                'source' => $bank_acceptance->id
-                            ]);
-                            $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($bank_acceptance->acceptance_comm_date)), 1, '', 'GIT', $lc_item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $lc_commission_json_data,[]);
+                            $supplier_ledger_flag = true;
                         }
-
                     }
-                    return $supplier_ledger_data ? true : false;
-                }else{
-                    return false;
                 }
             }else{
-                return false;
+                $accpt_jnl_flag = true;
             }
+
+            //Acceptance Commission Charge Journal
+            $lc_charge = $bank_acceptance->acceptance_comm;
+            // $lc_charge = $lc_charge >= $bank_coa->min_charge ? $lc_charge : $bank_coa->min_charge;
+
+            if($lc_charge > 0  && $bank_coa->lc_charge_acc_id && !empty($default_coa['lc_com_cha_acc_id']))
+            {
+                $commissiom_entry = Entry::where(['subject_id' => $bank_acceptance->id,'subject_type' => 'acceptance_commission'])->first();
+                $jnl_flag = false;
+                if($commissiom_entry)
+                {
+                    if($commissiom_entry->debit != $lc_charge)
+                    {
+                        if($commissiom_entry->delete())
+                        {
+                            $jnl_flag = true;
+                        }
+                    }
+                }else{
+                    $jnl_flag = true;
+                }
+                if($jnl_flag == true)
+                {
+                    $lc_commission_json_data = (object)[
+                        'source_point' => 'GIT Acceptance Commission',
+                        'show_json_data' => 1,
+                        'details' => [
+                            ['key'=> 'L/C NO.','value'=> $btb_master->lc_number],
+                            ['key'=> 'FOREIGN/LOCAL','value'=> strtoupper($btb_master->lc_status)],
+                            ['key'=> 'L/C TYPE','value'=> $btb_master->lc_type_name],
+                            ['key'=> 'BANK','value'=> $data->bank],
+                            ['key'=> 'B/L NO.','value'=> $import_master],
+                            ['key'=> 'ACCEPTANCE AMOUNT','value'=> 'BDT '.$total_amount],
+                            ['key'=> 'ACCEPTANCE DATE','value'=> date('d-M-Y',strtotime($bank_acceptance->acceptance_date))],
+                            ['key'=> 'ACCEPTANCE COMMISSION','value'=> 'BDT '.$lc_charge],
+                            ['key'=> 'ACCEPTANCE COMMISSION DATE','value'=> date('d-M-Y',strtotime($bank_acceptance->acceptance_comm_date))],
+                            ['key'=> 'EXCHANGE RATE','value'=> ($data->exchange_rate ?? $exchange_rate->buying_rate)],
+                            ['key'=> 'L/C CURRENCY','value'=> $btb_master->currency_name]
+                        ],
+                        'subject_id' => $bank_acceptance->id,
+                        'subject_type' => 'acceptance_commission',
+                        'unit_id'=>$file_info->hr_unit
+                    ];
+
+                    $lc_item_data = [];
+                    if($default_coa['lc_com_cha_acc_id'] && $bank_coa->lc_charge_acc_id)
+                    {
+                        array_push($lc_item_data, [
+                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                            'chart_of_account_id' => $default_coa['lc_com_cha_acc_id'],
+                            'debit' => $lc_charge,
+                            'credit' => 0,
+                            'narration' => "GIT acceptance commission :: ILC No. $btb_master->lc_number ($btb_master->lc_type_name) and B/L NO.: $import_master",
+                            'type' => 'acceptance_commission',
+                            'source' => $bank_acceptance->id,
+                        ]);
+                        array_push($lc_item_data, [
+                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                            'chart_of_account_id' => $bank_coa->lc_charge_acc_id,
+                            'debit' => 0,
+                            'credit' => $lc_charge,
+                            'narration' => "GIT acceptance commission:: ILC No. $btb_master->lc_number ($btb_master->lc_type_name) and B/L NO.: $import_master",
+                            'type' => 'acceptance_commission',
+                            'source' => $bank_acceptance->id
+                        ]);
+                        $commission_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($bank_acceptance->acceptance_comm_date)), 1, '', 'GIT', $lc_item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $lc_commission_json_data,[]);
+                        if($commission_journal['success'] == true)
+                        {
+                            $accpt_comm_jnl_flag = true;
+                        }
+                    }
+                }else{
+                    $accpt_comm_jnl_flag = true;
+                }
+            }
+
+            if($accpt_jnl_flag == true && $accpt_comm_jnl_flag == true && $supplier_ledger_flag == true)
+            {
+                DB::commit();
+                return ['status' => true,'message' => 'success'];
+            }else{
+                DB::rollBack();
+                if($accpt_jnl_flag != true)
+                {
+                    return ['status' => false,'message' => 'Acceptance journal creation failed'];
+                }elseif ($accpt_comm_jnl_flag != true) {
+                    return ['status' => false,'message' => 'Acceptance commission journal creation failed'];
+                }elseif ($supplier_ledger_flag != true) {
+                    return ['status' => false,'message' => 'Supplier ledger creation failed'];
+                }
+            }
+
         } catch (\Throwable $th) {
-            return $th->getMessage();
+            DB::rollBack();
+            return ['status' => false,'message' =>  $th->getMessage()];
         }
 
     }
 
     protected function loan_ledger_data($bank_acceptance,$data)
     {
+        $data['status'] = true;
         $loan = DB::table('mbmcomm.cm_bank_acceptance_imp as acc')
         ->select('acc.*','s.sup_id',
         's.sup_name','s.sup_code','s.payable_account_id','btb.lc_number','btb.lc_type_id','btb.company_id','btb.bank_id','btb.file_id',
@@ -756,85 +808,104 @@ class BankAcceptanceEntryController extends Controller
         $import_master = implode(', ',DB::table('mbmcomm.import_master')->where('cm_bank_acpt_id',$bank_acceptance->id)->pluck('transp_doc_no1')->toArray());
         if($loan->lc_type_id == 2)
         {
+            DB::beginTransaction();
             try {
-                $exchange_rate = $this->financeService->current_exchange_rate($loan->currency_name,$bank_acceptance->acceptance_date);
-                $file_info = $this->financeService->file_info($loan->file_id);
-                $cost_center = $this->financeService->cost_center_by_unit_dept($file_info->hr_unit,56);//56=Commercial Department
-                $bank_accounts =  $this->financeService->bank_coa($loan->bank_id,$file_info->hr_unit);
-                $bank_coa_account = $bank_accounts ? $bank_accounts->upas_acc_id : null;//Bank UPAS
-
-                if($bank_coa_account && $loan->payable_account_id)
+                if(!Entry::where(['subject_id' => $bank_acceptance->id,'subject_type' => 'supplier_payment_loan_creation'])->exists())
                 {
-                    DB::table('mbmcomm.cm_bank_acceptance_imp')->where('id',$loan->id)->update(['loan_journal_status'=>1]);
-                    $total_amount = number_format($loan->value * ($bank_acceptance->exchange_rate ?? $exchange_rate->buying_rate),2,'.','');
-                    $json_data = (object)[
-                        'source_point' => 'SUPPLIER PAYMENT & LOAN CREATION',
-                        'show_json_data' => 1,
-                        'details' => [
-                            ['key'=> 'L/C NO.','value'=> $loan->lc_number],
-                            ['key'=> 'FOREIGN/LOCAL','value'=> strtoupper($loan->lc_status)],
-                            ['key'=> 'L/C TYPE','value'=> $loan->lc_type_name],
-                            ['key'=> 'BANK','value'=> $data->bank],
-                            ['key'=> 'B/L NO.','value'=> $import_master],
-                            ['key'=> 'SUPPLIER','value'=> $loan->sup_name.' ['.$loan->sup_code.']'],
-                            ['key'=> 'AMOUNT','value'=> $total_amount],
-                            ['key'=> 'DATE','value'=> date('d-M-y',strtotime($bank_acceptance->acceptance_date))],
-                            ['key'=> 'EXCHANGE RATE','value'=> ($bank_acceptance->exchange_rate ?? $exchange_rate->buying_rate)],
-                            ['key'=> 'L/C CURRENCY','value'=> $loan->currency_name],
-                        ],
-                        'subject_id' => $bank_acceptance->id,
-                        'subject_type' => 'supplier_payment_loan_creation',
-                        'unit_id'=>$file_info->hr_unit
-                    ];
+                    $exchange_rate = $this->financeService->current_exchange_rate($loan->currency_name,$bank_acceptance->acceptance_date);
+                    $file_info = $this->financeService->file_info($loan->file_id);
+                    $cost_center = $this->financeService->cost_center_by_unit_dept($file_info->hr_unit,56);//56=Commercial Department
+                    $bank_accounts =  $this->financeService->bank_coa($loan->bank_id,$file_info->hr_unit);
+                    $bank_coa_account = $bank_accounts ? $bank_accounts->upas_acc_id : null;//Bank UPAS
 
-                    $item_data = [];
-                    array_push($item_data, [
-                        'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                        'chart_of_account_id' => $loan->payable_account_id,
-                        'debit' => $total_amount,
-                        'credit' => 0,
-                        'narration' => "Suppier Payment & Loan Creation :: $loan->sup_name ($loan->sup_code) ILC No.$loan->lc_number and B/L No. $import_master",
-                        'type' => 'supplier_payment_loan_creation',
-                        'source' => $bank_acceptance->id
-                    ]);
-                    array_push($item_data, [
-                        'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                        'chart_of_account_id' => $bank_coa_account,
-                        'debit' => 0,
-                        'credit' => $total_amount,
-                        'narration' => "Suppier Payment & Loan Creation :: ILC No.$loan->lc_number and B/L No. $import_master",
-                        'type' => 'supplier_payment_loan_creation',
-                        'source' => $bank_acceptance->id,
-                    ]);
+                    if($bank_coa_account && $loan->payable_account_id)
+                    {
+                        DB::table('mbmcomm.cm_bank_acceptance_imp')->where('id',$loan->id)->update(['loan_journal_status'=>1]);
+                        $total_amount = number_format($loan->value * ($bank_acceptance->exchange_rate ?? $exchange_rate->buying_rate),2,'.','');
+                        $json_data = (object)[
+                            'source_point' => 'SUPPLIER PAYMENT & LOAN CREATION',
+                            'show_json_data' => 1,
+                            'details' => [
+                                ['key'=> 'L/C NO.','value'=> $loan->lc_number],
+                                ['key'=> 'FOREIGN/LOCAL','value'=> strtoupper($loan->lc_status)],
+                                ['key'=> 'L/C TYPE','value'=> $loan->lc_type_name],
+                                ['key'=> 'BANK','value'=> $data->bank],
+                                ['key'=> 'B/L NO.','value'=> $import_master],
+                                ['key'=> 'SUPPLIER','value'=> $loan->sup_name.' ['.$loan->sup_code.']'],
+                                ['key'=> 'AMOUNT','value'=> $total_amount],
+                                ['key'=> 'DATE','value'=> date('d-M-y',strtotime($bank_acceptance->acceptance_date))],
+                                ['key'=> 'EXCHANGE RATE','value'=> ($bank_acceptance->exchange_rate ?? $exchange_rate->buying_rate)],
+                                ['key'=> 'L/C CURRENCY','value'=> $loan->currency_name],
+                            ],
+                            'subject_id' => $bank_acceptance->id,
+                            'subject_type' => 'supplier_payment_loan_creation',
+                            'unit_id'=>$file_info->hr_unit
+                        ];
 
-                    $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($bank_acceptance->acceptance_date)), 1, '', 'SPLC', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
+                        $item_data = [];
+                        array_push($item_data, [
+                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                            'chart_of_account_id' => $loan->payable_account_id,
+                            'debit' => $total_amount,
+                            'credit' => 0,
+                            'narration' => "Suppier Payment & Loan Creation :: $loan->sup_name ($loan->sup_code) ILC No.$loan->lc_number and B/L No. $import_master",
+                            'type' => 'supplier_payment_loan_creation',
+                            'source' => $bank_acceptance->id
+                        ]);
+                        array_push($item_data, [
+                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                            'chart_of_account_id' => $bank_coa_account,
+                            'debit' => 0,
+                            'credit' => $total_amount,
+                            'narration' => "Suppier Payment & Loan Creation :: ILC No.$loan->lc_number and B/L No. $import_master",
+                            'type' => 'supplier_payment_loan_creation',
+                            'source' => $bank_acceptance->id,
+                        ]);
 
-                    $supplier_ledger = (object)[
-                        'supplier_id' => $loan->sup_id,
-                        'date' => $bank_acceptance->acceptance_date,
-                        'debit' => $total_amount,
-                        'credit' => 0,
-                        'payment_type' => 'bank-transfer',
-                        'payment_details' => 'Supplier Payment & Loan Creation',
-                        'notes' =>  'Supplier Payment & Loan Creation L/C NO.::'.$loan->lc_number.' B/L NO :: '. $import_master,
-                        'bank_account_id' => $bank_coa_account,
-                        'supplier_payment_id' => 0,
-                        'exchange_rate_id' =>  $exchange_rate->id,
-                        'supplier_type' => 1,
-                        'entry_id' => $journal['entry']->id
-                    ];
-                    $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger,1);
-                    return $supplier_ledger_data ? true : false;
+                        $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($bank_acceptance->acceptance_date)), 1, '', 'SPLC', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
+                        if($journal['success'] == true)
+                        {
+                            $supplier_ledger = (object)[
+                                'supplier_id' => $loan->sup_id,
+                                'date' => $bank_acceptance->acceptance_date,
+                                'debit' => $total_amount,
+                                'credit' => 0,
+                                'payment_type' => 'bank-transfer',
+                                'payment_details' => 'Supplier Payment & Loan Creation',
+                                'notes' =>  'Supplier Payment & Loan Creation L/C NO.::'.$loan->lc_number.' B/L NO :: '. $import_master,
+                                'bank_account_id' => $bank_coa_account,
+                                'supplier_payment_id' => 0,
+                                'exchange_rate_id' =>  $exchange_rate->id,
+                                'supplier_type' => 1,
+                                'entry_id' => $journal['entry']->id
+                            ];
+                            $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger,1);
+                            if(!$supplier_ledger_data)
+                            {
+                                DB::rollBack();
+                                $data['status'] = false;
+                                $data['message'] = 'Supplier ledger creation failed';
+                            }
+                        }else{
+                            DB::rollBack();
+                            $data['status'] = false;
+                            $data['message'] = 'Payment journal creation failed';
+                        }
+                    }else{
+                        $data['status'] = false;
+                        $data['message'] = 'Ledger head missing';
+                    }
                 }else{
-                    return false;
+                    $data['status'] = true;
                 }
+                DB::commit();
             } catch (\Throwable $th) {
                 DB::rollBack();
+                $data['status'] = false;
+                $data['message'] = $th->getMessage();
             }
-        }else{
-            return true;
         }
-
+        return $data;
 
     }
 

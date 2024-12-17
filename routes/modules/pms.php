@@ -30,8 +30,9 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
     // employee search
     Route::get('iou-employee-search', 'IOUController@employeeSearch');
 
+    Route::get('supplier/excel-download', 'SupplierController@excelDownload');
     Route::resource('/supplier', 'SupplierController')
-    ->middleware('permission:supplier-list|supplier-create|supplier-edit|supplier-delete');
+    ->middleware('permission:supplier-list|supplier-create|supplier-edit|supplier-delete');    
 
     Route::post('/supplier/{id}/toggle', 'SupplierController@toggle');
     Route::post('/supplier/{id}/toggle-approved', 'SupplierController@toggleForApproval');

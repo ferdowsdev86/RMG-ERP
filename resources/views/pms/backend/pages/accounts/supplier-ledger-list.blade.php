@@ -154,7 +154,7 @@ if(isset($selected_supplier->name)){
 												<th>Note</th>
 												<th>Debit</th>
 												<th>Credit</th>
-												<!-- <th>Balance</th> -->
+												<th>Balance</th>
 											</tr>
 											<tr>
 												<th></th>
@@ -163,25 +163,23 @@ if(isset($selected_supplier->name)){
 												<th></th>
 												<th></th>
 												<th class="text-right">Opening Balance</th>
-												<th class="text-right">{{ $supplier_ob < 0 ? $supplier_ob : 0}}</th>
-												<th class="text-right">{{ $supplier_ob > 0 ? $supplier_ob : 0}}</th>
-												<!-- <th class="text-right">{{ $supplier_ob }}</th> -->
+												<th class="text-right">{{ $supplier_ob > 0 ? $supplier_ob : 0 }}</th>
+												<th class="text-right">{{ $supplier_ob < 0 ? -$supplier_ob : 0 }}</th>
+												<th class="text-right">{{ $supplier_ob < 0 ? -$supplier_ob : $supplier_ob }}</th>
 											</tr>
 										</thead>
 										<tbody>
 											@php
 											$sl = 1;
-											$ob = $supplier_ob;
 											$total_debit = $total_credit = 0;
-
+											$cl = 0;
 											@endphp
 											@foreach($ledgers as $key => $ledger)
-											@php
-											$cl = 0;
+											@php											
 											if($key == 0){
-												$cl = $ob + $ledger->credit - $ledger->debit;
+												$cl = $supplier_ob + $ledger->debit - $ledger->credit;
 											} else {
-												$cl += $ledger->credit - $ledger->debit;
+												$cl += $ledger->debit - $ledger->credit;
 											}
 											@endphp
 											<tr>
@@ -223,13 +221,16 @@ if(isset($selected_supplier->name)){
                                                     @endif
                                                 </td>
 												<td class="text-left">{{ $ledger->notes }}</td>
-												<td class="text-right">{{ $ledger->debit }}</td>
-												<td class="text-right">{{ $ledger->credit }}</td>
+												<td class="text-right">{{ number_format($ledger->debit,2) }}</td>
+												<td class="text-right">{{ number_format($ledger->credit,2) }}</td>
+												<td class="text-right">
+													{{ $cl > 0 ? number_format($cl,2) : number_format(-$cl,2) }}
+												</td>
 											</tr>
 											@endforeach
 										</tbody>
 										@php
-										$cl_balance = $supplier_ob + $ledgers->sum('credit') - $ledgers->sum('debit');
+										$cl_balance = $supplier_ob + $ledgers->sum('debit') - $ledgers->sum('credit');
 										@endphp
 										<tfoot>
 											<tr>
@@ -239,9 +240,9 @@ if(isset($selected_supplier->name)){
 												<th></th>
 												<th></th>
 												<th class="text-right">Total</th>
-												<th class="text-right">{{ $ledgers->sum('debit') }}</th>
-												<th class="text-right">{{ $ledgers->sum('credit') }}</th>
-												<!-- <th class="text-right">{{ $supplier_ob + $ledgers->sum('credit') - $ledgers->sum('debit') }}</th> -->
+												<th class="text-right">{{ number_format($ledgers->sum('debit'),2) }}</th>
+												<th class="text-right">{{ number_format($ledgers->sum('credit'),2) }}</th>
+												<th class="text-right">{{ number_format($cl_balance > 0 ? $cl_balance : -$cl_balance,2) }}</th>
 											</tr>
 											<tr>
 												<th></th>
@@ -250,9 +251,9 @@ if(isset($selected_supplier->name)){
 												<th></th>
 												<th></th>
 												<th class="text-right">Closing Balance</th>
-												<th class="text-right">{{ $cl_balance < 0 ? $cl_balance : 0 }}</th>
-												<th class="text-right">{{ $cl_balance > 0 ? $cl_balance : 0 }}</th>
-												<!-- <th class="text-right">{{ $supplier_ob + $ledgers->sum('credit') - $ledgers->sum('debit') }}</th> -->
+												<th class="text-right">{{ $cl_balance > 0 ? number_format($cl_balance,2) : 0 }}</th>
+												<th class="text-right">{{ $cl_balance < 0 ? number_format(-$cl_balance,2) : 0 }}</th>
+												<th class="text-right"></th>
 											</tr>
 										</tfoot>
 									</table>

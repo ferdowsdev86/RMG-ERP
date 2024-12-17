@@ -21,6 +21,11 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('supplier-grn-ledger','Myaccounting\GrnController@unbilled');
     Route::get('grn-date-update', 'Pms\Grn\GRNStockInController@getGrnExpenseDate');
 
+    //custom expense process
+    Route::get('custom-expense-process', 'BillTracking\BillAuditController@customExpenseList');
+    Route::get('get-custom-expense-datatable', 'BillTracking\BillAuditController@customExpenseListDataTable');
+    Route::post('custom-expense-process','BillTracking\BillAuditController@customExpenseProcess');
+
     Route::resource('/','Myaccounting\DashboardController');
     Route::get('get-cheque-number/{bank_account_id}', 'Myaccounting\DashboardController@getChequeNumber');
     Route::post('approval','Myaccounting\DashboardController@approval');
@@ -95,6 +100,17 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
 
     Route::get('trial-balance','Myaccounting\TrialBalanceController@index')->middleware('permission:trial-balance');
     Route::post('trial-balance-data','Myaccounting\TrialBalanceController@report_data')->middleware('permission:trial-balance');
+
+    Route::get('trial-balance-with-cost-center','Myaccounting\TrialBalanceDetailsController@index');
+    Route::post('trial-balance-with-cost-center-data','Myaccounting\TrialBalanceDetailsController@report_data');
+
+    Route::get('ledger-report','Myaccounting\AccountGroupWiseLedgerController@index');
+    Route::post('ledger-report-data','Myaccounting\AccountGroupWiseLedgerController@report_data');
+    Route::get('ledger-report-unit-list','Myaccounting\AccountGroupWiseLedgerController@unit_list');
+    Route::get('ledger-report-cost-center-list/{unit_id}','Myaccounting\AccountGroupWiseLedgerController@cost_center_list');
+    Route::get('ledger-report-account-group-list','Myaccounting\AccountGroupWiseLedgerController@account_group_list');
+    Route::get('ledger-report-account-group-wise-coa-list/{id}','Myaccounting\AccountGroupWiseLedgerController@account_group_wise_coa_list');
+    Route::get('ledger-report-coa-list','Myaccounting\AccountGroupWiseLedgerController@coa_list');
     //Monthly Budget Report
     Route::get('monthly-budget','Myaccounting\MonthlyBudgetController@index');
     Route::post('monthly-budget-data','Myaccounting\MonthlyBudgetController@report_data');
@@ -273,6 +289,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::patch('bill-finance/statusChange/{id}', 'Myaccounting\ServiceBillingAdjustmentController@billRecieve');
     Route::get('employee-iou-list/{id}', 'Myaccounting\ServiceBillingAdjustmentController@employee_iou_list');
     Route::get('bill-finance-journals/{id}', 'Myaccounting\ServiceBillingAdjustmentController@bill_journals');
+    Route::post('bill-finance-multiple-adjustment', 'Myaccounting\ServiceBillingAdjustmentController@settleMultipleBill');
 
     Route::get('cf_import_bill_show/{id}', 'Myaccounting\ServiceBillingAdjustmentController@cf_import_bill_show');
     Route::get('cf_export_bill_show/{id}', 'Myaccounting\ServiceBillingAdjustmentController@cf_export_bill_show');

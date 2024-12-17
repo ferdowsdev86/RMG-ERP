@@ -448,6 +448,23 @@ class AjaxSearchController extends Controller
         return response()->json($data);
     }
 
+    public function sampleCourierStyles(Request $request)
+    {
+        $data = [];
+        if ($request->has('keyword')) {
+            $search = $request->keyword;
+            $data = DB::table('mr_style as s')
+                ->leftJoin('mr_season as se', 's.mr_season_se_id', 'se.se_id')
+                ->select("s.stl_id", 's.stl_no', 's.stl_year', 'se.se_name')
+                ->whereIn('s.mr_buyer_b_id', auth()->user()->buyer_permissions())
+                ->where("s.stl_no", "LIKE", "%{$search}%")
+                ->take(30)
+                ->get();
+        }
+
+        return response()->json($data);
+    }
+
     public function bulkStyleNo(Request $request)
     {
         $data = [];

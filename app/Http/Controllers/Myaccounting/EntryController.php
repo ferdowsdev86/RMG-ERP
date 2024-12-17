@@ -41,6 +41,9 @@ use App\Models\PmsModels\Grn\GoodsReceivedNote;
 use App\Models\Commercial\Setup\ShippingCompany;
 use App\Models\Commercial\InsuranceCompany;
 use App\Models\Transport\TrSupplier;
+use App\Models\BillTracking\BillReceive;
+use App\Models\PmsModels\OfficeFactoryRentSupplier;
+use App\Models\Merch\SubContractSupplier;
 
 class EntryController extends Controller
 {
@@ -374,6 +377,8 @@ class EntryController extends Controller
             $insurance_company = InsuranceCompany::select('id', 'company_name as name', DB::raw("null as code"))->selectRaw("'6' AS supplier_type")->get()->toArray();
             $transport_supplier = TrSupplier::where('status', 1)->select('id', 'name', 'code')->selectRaw("'3' AS supplier_type")->get()->toArray();
             $general_suppliers = array_merge($pms_suppliers, $shipping_supplier, $insurance_company, $transport_supplier);
+            $OfficeFactoryRentSupplier = OfficeFactoryRentSupplier::select('id', 'name', DB::raw("null as code"))->selectRaw("'13' AS supplier_type")->get();
+            $subContractSuppliers = SubContractSupplier::select('id', 'sup_name as name', DB::raw("null as code"))->selectRaw("'10' AS supplier_type")->orderBy('sup_name', 'asc')->get();
             $fcl_customers = FCLCustomer::all();
             $utilities = Utilities::all();
 
@@ -430,7 +435,9 @@ class EntryController extends Controller
                 'suppliers' => Suppliers::whereHas('relQuotations.relPurchaseOrder', function($query) use($purchaseOrders){
                     return $query->whereIn('id', isset($purchaseOrders[0]) ? $purchaseOrders->pluck('id')->toArray() : []);
                 })->get(),
-                'advanceCategories' => AdvanceCategory::all()
+                'advanceCategories' => AdvanceCategory::all(),
+                'OfficeFactoryRentSuppliers' => $OfficeFactoryRentSupplier,
+                'subContractSuppliers' => $subContractSuppliers
             ];
             
             return view('accounting.backend.pages.entries.create', $data);
@@ -692,9 +699,67 @@ class EntryController extends Controller
                     }
                 }
 
+                if(count($request->office_factory_rent_supplier_id) > 0){
+                    for($ofrs = 0; $ofrs < count($request->office_factory_rent_supplier_id); $ofrs++) {
+                        if($request->office_factory_rent_supplier_id[$ofrs]){
+                            $opening_balance = supplierOpeningBalance((int) $request->office_factory_rent_supplier_id[$ofrs], 13);
+                            $v_debit = $request->debit[$ofrs] ?? 0;
+                            $v_credit = $request->credit[$ofrs] ?? 0;
+                            $closing_balance = ((($v_debit*-1)+$v_credit))+$opening_balance['balance'];
+
+                            $qry = new SupplierLedgers;
+                            $qry->supplier_id = (int) $request->office_factory_rent_supplier_id[$ofrs];
+                            $qry->supplier_payment_id = 0;
+                            $qry->date = date('Y-m-d', strtotime($request->datetime));
+                            $qry->exchange_rate_id = 3;
+                            $qry->payment_type = 'cash';
+                            $qry->payment_details = '';
+                            $qry->bank_account_id = 0;
+                            $qry->supplier_type = 13;
+                            $qry->entry_id = $entry['entry']->id;
+                            $qry->opening_balance = $opening_balance['balance'];
+                            $qry->debit = $v_debit;
+                            $qry->credit = $v_credit;
+                            $qry->closing_balance = $closing_balance;
+                            $qry->notes = $request->notes;
+                            $qry->save();    
+                        }
+                    }
+                }
+
+                if(count($request->sub_contract_supplier_id) > 0){
+                    for($scs = 0; $scs < count($request->sub_contract_supplier_id); $scs++) {
+                        if($request->sub_contract_supplier_id[$scs]){
+                            $opening_balance = supplierOpeningBalance((int) $request->sub_contract_supplier_id[$scs], 10);
+                            $v_debit = $request->debit[$scs] ?? 0;
+                            $v_credit = $request->credit[$scs] ?? 0;
+                            $closing_balance = ((($v_debit*-1)+$v_credit))+$opening_balance['balance'];
+
+                            $qry = new SupplierLedgers;
+                            $qry->supplier_id = (int) $request->sub_contract_supplier_id[$scs];
+                            $qry->supplier_payment_id = 0;
+                            $qry->date = date('Y-m-d', strtotime($request->datetime));
+                            $qry->exchange_rate_id = 3;
+                            $qry->payment_type = 'cash';
+                            $qry->payment_details = '';
+                            $qry->bank_account_id = 0;
+                            $qry->supplier_type = 10;
+                            $qry->entry_id = $entry['entry']->id;
+                            $qry->opening_balance = $opening_balance['balance'];
+                            $qry->debit = $v_debit;
+                            $qry->credit = $v_credit;
+                            $qry->closing_balance = $closing_balance;
+                            $qry->notes = $request->notes;
+                            $qry->save();    
+                        }
+                    }
+                }
+
+                //dd($request->general_supplier_id, $request->ocl_ref_inv_no, $request->ocl_ref_inv_val);
+
                 if(count($request->general_supplier_id) > 0){                    
                     for($gsi = 0; $gsi < count($request->general_supplier_id); $gsi++) {
-                        if($request->general_supplier_id[$gsi]){                            
+                        if($request->general_supplier_id[$gsi]){
                             $opening_balance = supplierOpeningBalance((int) $request->general_supplier_id[$gsi], $request->supplier_type[$gsi]);                            
                             $v_debit = $request->debit[$gsi] ?? 0;                            
                             $v_credit = $request->credit[$gsi] ?? 0;
@@ -715,7 +780,45 @@ class EntryController extends Controller
                             $qry->credit = $v_credit;
                             $qry->closing_balance = $closing_balance;
                             $qry->notes = $request->notes;
-                            $qry->save();    
+                            $qry->save();
+
+                            //ocl ref inv
+                            $ocl_ref_inv_no = $request->ocl_ref_inv_no;
+                            $ocl_ref_inv_val = $request->ocl_ref_inv_val;
+                            
+                            $ocl_invs = "";
+                            if(count($ocl_ref_inv_no) > 0){
+                                for($ocl_i = 0; $ocl_i < count($ocl_ref_inv_no); $ocl_i++){
+                                    if($ocl_ref_inv_no[$ocl_i]){
+                                        $ocl_invs .= $ocl_ref_inv_no[$ocl_i].', ';
+                                        $billData = [
+                                            'code'              => 'BL'.date('ymdHis'),
+                                            'invoice_no'        => $ocl_ref_inv_no[$ocl_i],
+                                            'bill_receive_type' => 129,
+                                            'department_id'     => auth()->user()->employee->as_department_id,
+                                            'amount'            => $ocl_ref_inv_val[$ocl_i],
+                                            'status'            => 9,
+                                            'remarks'           => 'Oracle Ref',
+                                            'currency'          => '',
+                                            'cost_center'       => $request->cost_centre_id[$gsi],
+                                            'unit_id'           => $request->unit_id,
+                                            'supplier_id'       => $qry->supplier_id,
+                                            'supplier_type'     => '',
+                                            'bill_of_date'      => date('Y-m-d'),
+                                            'created_by'        => auth()->user()->id,
+                                            'author_id'         => auth()->user()->id,
+                                            'subject_type'      => '',
+                                            'json_data'         => ''
+                                        ];
+                                        BillReceive::create($billData);
+                                    }
+                                }
+
+                                $ocl_invs = rtrim($ocl_invs, ', ');
+                                SupplierLedgers::where('id', $qry->id)->update([
+                                    'notes' => $qry->notes ? 'Inv No: '.$ocl_invs.', '.$qry->notes : $ocl_invs
+                                ]);    
+                            }
                         }
                     }
                 }
@@ -1048,7 +1151,7 @@ class EntryController extends Controller
             $entry->notes = $request->notes;
             $entry->updated_by = auth()->user()->id;
             $entry->save();
-            reviewStatus($entry, true);
+            //reviewStatus($entry, true);
 
             if(isset($request->chart_of_account_id[0])){
                 EntryItem::where('entry_id', $id)->delete();

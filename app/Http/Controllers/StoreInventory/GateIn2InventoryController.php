@@ -10,12 +10,14 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use App\Models\Inventory\MrCatItem;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Gate;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Models\StoreInventory\StStocks;
 use App\Packages\QueryExtra\QueryExtra;
 use App\Models\StoreInventory\Setup\Bin;
 use App\Models\StoreInventory\StInventory;
 use App\Exceptions\UserDisplayableException;
+use App\Models\StoreInventory\FabricColorRoll;
 use Illuminate\Pagination\LengthAwarePaginator;
 use App\Models\StoreInventory\StoreInventoryStocks;
 use App\Exports\StoreInventory\ErpStore\ErpStockReport;
@@ -41,7 +43,6 @@ class GateIn2InventoryController extends Controller
                     'value' => $unit['hr_unit_id'],
                 ];
             }
-            
         });
 
         $data = [
@@ -75,7 +76,6 @@ class GateIn2InventoryController extends Controller
                         'value' => $unit['hr_unit_id'],
                     ];
                 }
-                
             });
 
             $data = [
@@ -105,438 +105,459 @@ class GateIn2InventoryController extends Controller
     {
         // try {
 
-            $searchParams = [];
-            if ($request->has('search')) {
-                $searchParams = !is_array($request->search) ? json_decode($request->search) : $request->search;
-            }
+        $searchParams = [];
+        if ($request->has('search')) {
+            $searchParams = !is_array($request->search) ? json_decode($request->search) : $request->search;
+        }
 
-            $buyers = buyer_by_id()->toArray();
-            $units = unit_by_id();
-            
-            if ($searchParams instanceof \stdClass) {
-                $searchParams = collect($searchParams)->toArray();
-            }
-// 
-            // dd($searchParams);
-            if (isset($searchParams['buyer']) && strlen($searchParams['buyer'])) {
-                $searchParams['buyer'];
-            }
+        $buyers = buyer_by_id()->toArray();
+        $units = unit_by_id();
 
-            $supplier = supplier_by_id();
+        if ($searchParams instanceof \stdClass) {
+            $searchParams = collect($searchParams)->toArray();
+        }
+        // 
+        // dd($searchParams);
+        if (isset($searchParams['buyer']) && strlen($searchParams['buyer'])) {
+            $searchParams['buyer'];
+        }
 
-            if ($request->category == 1) {
-                $now = Carbon::now()->format('Y-m-d');
-                
-                DB::enableQueryLog();
-                $data = DB::table("mbm_store_inventory.fabric_color_rolls as f")
-                            ->select(
-                                "f.unit_id as roll_unit_id",
-                                "gi.package",
-                                "f.gi_child_id",
-                                'gi.mr_supplier_id as sup_id',
-                                DB::raw("CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END as act_yds"),
-                                "gi.mr_buyer_b_id", 
-                                DB::raw("CASE WHEN gi.id = NULL THEN 'N/A' ELSE 'Yes' END as gate_in"), 
-                                "gi.id as gi_id", "gi.gate_in_code", "gi.challan_no", "f.aw_clr_id", "pi.id as pi_id", "pi.pi_no", 
-                                DB::raw("CASE WHEN pid.id = NULL THEN 'N/A' ELSE 'Yes' END as pi"), 
-                                DB::raw("COALESCE(f.order_id, f.gi_order_id) as order_id"),
-                                "f.id", "a.id as art_id", "a.art_name", "a.composition", "a.construction", 
-                                "i.id as item_id", 
-                                DB::raw("COALESCE(i.item_name, 'Shell') AS item_name"),
-                                "s.stl_no", "f.roll_no", "inv.qty as bin_qty",
-                                "f.created_at"
-                            )
-                            ->leftJoin("mbm_store_inventory.gate_in as gi", "gi.id", "f.gi_id")
-                            ->leftJoin('mbm_store_inventory.gate_in_details as gid', "gid.id", "f.gi_child_id")
-                            ->leftJoin('mr_style as s', 's.stl_id', 'f.stl_id')
-                            ->leftJoin('mr_cat_item as i', 'i.id', 'gid.mr_cat_item_id')
-                            ->leftJoin('mr_article as a', 'a.id', 'gid.art_id')
-                            ->leftJoin('cm_pi_details as pid', "pid.id", "gid.cm_pi_details_id")
-                            ->leftJoin('cm_pi_master as pi', "pi.id", "pid.pi_id")
-                            ->leftJoin('mbm_store_inventory.st_inventory as inv', "inv.roll", "f.roll_no")
-                            ->leftJoin('mr_buyer as b', 'b.b_id', 'gi.mr_buyer_b_id')
-                            ->leftJoin('mr_supplier as sup', 'sup.sup_id', 'gi.mr_supplier_id')
-                            ->where('inv.qty', NULL)
-                            ->where('f.unit_id', $request->unit);
+        $supplier = supplier_by_id();
 
-                $data = $data->orderBy('order_id')->get();
+        if ($request->category == 1) {
+            $now = Carbon::now()->format('Y-m-d');
 
-                dd(DB::getQueryLog());
-                // $orders = $this->_pluckNGetOrderInfo($data);
+            DB::enableQueryLog();
+            $data = DB::table("mbm_store_inventory.fabric_color_rolls as f")
+                ->select(
+                    "f.unit_id as roll_unit_id",
+                    "gi.package",
+                    "f.gi_child_id",
+                    'gi.mr_supplier_id as sup_id',
+                    DB::raw("CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END as act_yds"),
+                    "gi.mr_buyer_b_id",
+                    DB::raw("CASE WHEN gi.id = NULL THEN 'N/A' ELSE 'Yes' END as gate_in"),
+                    "gi.id as gi_id",
+                    "gi.gate_in_code",
+                    "gi.challan_no",
+                    "f.aw_clr_id",
+                    "pi.id as pi_id",
+                    "pi.pi_no",
+                    DB::raw("CASE WHEN pid.id = NULL THEN 'N/A' ELSE 'Yes' END as pi"),
+                    DB::raw("COALESCE(f.order_id, f.gi_order_id) as order_id"),
+                    "f.id",
+                    "a.id as art_id",
+                    "a.art_name",
+                    "a.composition",
+                    "a.construction",
+                    "i.id as item_id",
+                    DB::raw("COALESCE(i.item_name, 'Shell') AS item_name"),
+                    "s.stl_no",
+                    "f.roll_no",
+                    "inv.qty as bin_qty",
+                    "f.created_at"
+                )
+                ->leftJoin("mbm_store_inventory.gate_in as gi", "gi.id", "f.gi_id")
+                ->leftJoin('mbm_store_inventory.gate_in_details as gid', "gid.id", "f.gi_child_id")
+                ->leftJoin('mr_style as s', 's.stl_id', 'f.stl_id')
+                ->leftJoin('mr_cat_item as i', 'i.id', 'gid.mr_cat_item_id')
+                ->leftJoin('mr_article as a', 'a.id', 'gid.art_id')
+                ->leftJoin('cm_pi_details as pid', "pid.id", "gid.cm_pi_details_id")
+                ->leftJoin('cm_pi_master as pi', "pi.id", "pid.pi_id")
+                ->leftJoin('mbm_store_inventory.st_inventory as inv', "inv.roll", "f.roll_no")
+                ->leftJoin('mr_buyer as b', 'b.b_id', 'gi.mr_buyer_b_id')
+                ->leftJoin('mr_supplier as sup', 'sup.sup_id', 'gi.mr_supplier_id')
+                ->where('inv.qty', NULL)
+                ->where('f.unit_id', $request->unit);
 
-                // $data = $data->map(function ($_data) use ($orders) {
-                //     $key = $_data->order_id;
-                    
-                //     $_data->order_code = !is_null($key) && isset($orders[$key]) ? $orders[$key]->order_code : null;
-                //     $_data->unit_id = !is_null($key) && isset($orders[$key]) ? $orders[$key]->unit_id : null;
-                //     $_data->order_month = !is_null($key) && isset($orders[$key]) ? $orders[$key]->order_month : null;
-                //     $_data->order_year = !is_null($key) && isset($orders[$key]) ? $orders[$key]->order_year : null;
-                //     $_data->ex_factory_date = !is_null($key) && isset($orders[$key]) ? $orders[$key]->ex_factory_date : null;
-                //     $_data->order_qty = !is_null($key) && isset($orders[$key]) ? $orders[$key]->order_qty : null;
-                //     $_data->pcd = !is_null($key) && isset($orders[$key]) ? $orders[$key]->pcd : null;
-                //     $_data->stl_no = !is_null($key) && isset($orders[$key]) ? $orders[$key]->stl_no : $_data->stl_no;
-                //     $_data->roll_stage = 0;
-                //     $_data->roll_stage_name = 'In Process';
+            $data = $data->orderBy('order_id')->get();
 
-                //     return $_data;
-                // })->keyBy('roll_no');
+            // dd(DB::getQueryLog());
+            // $orders = $this->_pluckNGetOrderInfo($data);
+
+            // $data = $data->map(function ($_data) use ($orders) {
+            //     $key = $_data->order_id;
+
+            //     $_data->order_code = !is_null($key) && isset($orders[$key]) ? $orders[$key]->order_code : null;
+            //     $_data->unit_id = !is_null($key) && isset($orders[$key]) ? $orders[$key]->unit_id : null;
+            //     $_data->order_month = !is_null($key) && isset($orders[$key]) ? $orders[$key]->order_month : null;
+            //     $_data->order_year = !is_null($key) && isset($orders[$key]) ? $orders[$key]->order_year : null;
+            //     $_data->ex_factory_date = !is_null($key) && isset($orders[$key]) ? $orders[$key]->ex_factory_date : null;
+            //     $_data->order_qty = !is_null($key) && isset($orders[$key]) ? $orders[$key]->order_qty : null;
+            //     $_data->pcd = !is_null($key) && isset($orders[$key]) ? $orders[$key]->pcd : null;
+            //     $_data->stl_no = !is_null($key) && isset($orders[$key]) ? $orders[$key]->stl_no : $_data->stl_no;
+            //     $_data->roll_stage = 0;
+            //     $_data->roll_stage_name = 'In Process';
+
+            //     return $_data;
+            // })->keyBy('roll_no');
 
 
-                // // dd($data);
+            // // dd($data);
 
-                // if (isset($searchParams['order_code']) && !is_null($searchParams['order_code'])) {
-                //     $data = $data->filter(function ($_data) use ($searchParams) {
-                //         return !is_null($_data->order_code) && Str::contains($_data->order_code, $searchParams['order_code']);
-                //     });
-                // }
+            // if (isset($searchParams['order_code']) && !is_null($searchParams['order_code'])) {
+            //     $data = $data->filter(function ($_data) use ($searchParams) {
+            //         return !is_null($_data->order_code) && Str::contains($_data->order_code, $searchParams['order_code']);
+            //     });
+            // }
 
-                DB::enableQueryLog();
-                $inv = DB::table("mbm_store_inventory.st_inventory as i")
-                            ->select(
-                                "i.unit_id as roll_unit_id",
-                                "gi.package",
-                                "i.gate_in_details_id",
-                                'i.sup_id',
-                                'i.qty',
-                                'i.stock_qty',
-                                'i.remaining_qty',
-                                // DB::raw("CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END as act_yds"),
-                                "i.buyer_id", 
-                                DB::raw("CASE WHEN gi.id = NULL THEN 'N/A' ELSE 'Yes' END as gate_in"), 
-                                "gi.id as gi_id", "gi.gate_in_code", "gi.challan_no", "i.clr_id", "pi.id as pi_id", "pi.pi_no", 
-                                DB::raw("CASE WHEN pid.id = NULL THEN 'N/A' ELSE 'Yes' END as pi"), 
-                                "i.order_id",
-                                "i.id", "a.id as art_id", "a.art_name", "a.composition", "a.construction", 
-                                "itm.id as item_id", 
-                                DB::raw("COALESCE(itm.item_name, 'Shell') AS item_name"),
-                                "s.stl_no", "i.roll as roll_no",
-                                'i.roll_stage',
-                                "i.created_at")
-                            ->leftJoin("mbm_store_inventory.gate_in as gi", "gi.id", "i.gate_in_id")
-                            ->leftJoin('mbm_store_inventory.gate_in_details as gid', "gid.id", "i.gate_in_details_id")
-                            ->leftJoin('mr_style as s', 's.stl_id',  'i.style_id')
-                            ->leftJoin('mr_cat_item as itm', 'itm.id', 'i.item_id')
-                            ->leftJoin('mr_article as a', 'a.id', 'i.art_id')
-                            ->leftJoin('cm_pi_details as pid', "pid.id", "i.pi_details_id")
-                            ->leftJoin('cm_pi_master as pi', "pi.id", "pid.pi_id")
-                            // ->leftJoin('mbm_store_inventory.st_inventory as inv', "inv.roll", "f.roll_no")
-                            ->leftJoin('mr_buyer as b', 'b.b_id', 'i.buyer_id')
-                            ->leftJoin('mr_supplier as sup', 'sup.sup_id', 'i.sup_id')
-                            ->where('i.qty', "!=", NULL)
-                            ->where('i.roll', '!=', null)
-                            ->where('i.unit_id', $request->unit)
-                            // ->where('i.roll_stage', 2)
-                            ->where('inspection_type', 'Fabric')->orderBy('order_id')->orderBy('roll_stage')->limit(5000)->get();
-                dd(DB::getQueryLog());
+            DB::enableQueryLog();
+            $inv = DB::table("mbm_store_inventory.st_inventory as i")
+                ->select(
+                    "i.unit_id as roll_unit_id",
+                    "gi.package",
+                    "i.gate_in_details_id",
+                    'i.sup_id',
+                    'i.qty',
+                    'i.stock_qty',
+                    'i.remaining_qty',
+                    // DB::raw("CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END as act_yds"),
+                    "i.buyer_id",
+                    DB::raw("CASE WHEN gi.id = NULL THEN 'N/A' ELSE 'Yes' END as gate_in"),
+                    "gi.id as gi_id",
+                    "gi.gate_in_code",
+                    "gi.challan_no",
+                    "i.clr_id",
+                    "pi.id as pi_id",
+                    "pi.pi_no",
+                    DB::raw("CASE WHEN pid.id = NULL THEN 'N/A' ELSE 'Yes' END as pi"),
+                    "i.order_id",
+                    "i.id",
+                    "a.id as art_id",
+                    "a.art_name",
+                    "a.composition",
+                    "a.construction",
+                    "itm.id as item_id",
+                    DB::raw("COALESCE(itm.item_name, 'Shell') AS item_name"),
+                    "s.stl_no",
+                    "i.roll as roll_no",
+                    'i.roll_stage',
+                    "i.created_at"
+                )
+                ->leftJoin("mbm_store_inventory.gate_in as gi", "gi.id", "i.gate_in_id")
+                ->leftJoin('mbm_store_inventory.gate_in_details as gid', "gid.id", "i.gate_in_details_id")
+                ->leftJoin('mr_style as s', 's.stl_id',  'i.style_id')
+                ->leftJoin('mr_cat_item as itm', 'itm.id', 'i.item_id')
+                ->leftJoin('mr_article as a', 'a.id', 'i.art_id')
+                ->leftJoin('cm_pi_details as pid', "pid.id", "i.pi_details_id")
+                ->leftJoin('cm_pi_master as pi', "pi.id", "pid.pi_id")
+                // ->leftJoin('mbm_store_inventory.st_inventory as inv', "inv.roll", "f.roll_no")
+                ->leftJoin('mr_buyer as b', 'b.b_id', 'i.buyer_id')
+                ->leftJoin('mr_supplier as sup', 'sup.sup_id', 'i.sup_id')
+                ->where('i.qty', "!=", NULL)
+                ->where('i.roll', '!=', null)
+                ->where('i.unit_id', $request->unit)
+                // ->where('i.roll_stage', 2)
+                ->where('inspection_type', 'Fabric')->orderBy('order_id')->orderBy('roll_stage')->limit(5000)->get();
+            // dd(DB::getQueryLog());
 
-                // dd($inv);
-                $orders = $this->_pluckNGetOrderInfo($inv);
+            // dd($inv);
+            $orders = $this->_pluckNGetOrderInfo($inv);
 
-                $inv = $inv->map(function ($_data) use ($orders) {
-                    $key = $_data->order_id;
-                    
-                    $_data->order_code = !is_null($key) && isset($orders[$key]) ? $orders[$key]->order_code : null;
-                    $_data->unit_id = !is_null($key) && isset($orders[$key]) ? $orders[$key]->unit_id : null;
-                    $_data->order_month = !is_null($key) && isset($orders[$key]) ? $orders[$key]->order_month : null;
-                    $_data->order_year = !is_null($key) && isset($orders[$key]) ? $orders[$key]->order_year : null;
-                    $_data->ex_factory_date = !is_null($key) && isset($orders[$key]) ? $orders[$key]->ex_factory_date : null;
-                    $_data->order_qty = !is_null($key) && isset($orders[$key]) ? $orders[$key]->order_qty : null;
-                    $_data->pcd = !is_null($key) && isset($orders[$key]) ? $orders[$key]->pcd : null;
-                    $_data->stl_no = !is_null($key) && isset($orders[$key]) ? $orders[$key]->stl_no : $_data->stl_no;
-                    // $_data->roll_stage = 0;
-                    if ($_data->roll_stage == 0) {
-                        $_data->roll_stage_name = 'In Process';
-                    }
-                    if ($_data->roll_stage == 1) {
-                        $_data->roll_stage_name = 'Inventory';
-                    }
-                    if ($_data->roll_stage == 2) {
-                        $_data->roll_stage_name = 'Stock';
-                    }
-                    if ($_data->roll_stage == 3) {
-                        $_data->roll_stage_name = 'Leftover';
-                    }
+            $inv = $inv->map(function ($_data) use ($orders) {
+                $key = $_data->order_id;
 
-                    return $_data;
-                });
+                $_data->order_code = !is_null($key) && isset($orders[$key]) ? $orders[$key]->order_code : null;
+                $_data->unit_id = !is_null($key) && isset($orders[$key]) ? $orders[$key]->unit_id : null;
+                $_data->order_month = !is_null($key) && isset($orders[$key]) ? $orders[$key]->order_month : null;
+                $_data->order_year = !is_null($key) && isset($orders[$key]) ? $orders[$key]->order_year : null;
+                $_data->ex_factory_date = !is_null($key) && isset($orders[$key]) ? $orders[$key]->ex_factory_date : null;
+                $_data->order_qty = !is_null($key) && isset($orders[$key]) ? $orders[$key]->order_qty : null;
+                $_data->pcd = !is_null($key) && isset($orders[$key]) ? $orders[$key]->pcd : null;
+                $_data->stl_no = !is_null($key) && isset($orders[$key]) ? $orders[$key]->stl_no : $_data->stl_no;
+                // $_data->roll_stage = 0;
+                if ($_data->roll_stage == 0) {
+                    $_data->roll_stage_name = 'In Process';
+                }
+                if ($_data->roll_stage == 1) {
+                    $_data->roll_stage_name = 'Inventory';
+                }
+                if ($_data->roll_stage == 2) {
+                    $_data->roll_stage_name = 'Stock';
+                }
+                if ($_data->roll_stage == 3) {
+                    $_data->roll_stage_name = 'Leftover';
+                }
 
-                // dd($inv);
+                return $_data;
+            });
 
-                // $data = collect(array_merge($inv->toArray(), $data->toArray()))->orderBy('roll_stage');
-                // dd($data);
-                // $maxDate = [];
-                // $data->groupBy('gi_id')->map(function ($grp, $key) use (&$maxDate) {
-                //     $maxDate[$key]['max_date'] = Carbon::parse($grp->max('created_at'))->format('Y-m-d');
-                //     $maxDate[$key]['aging'] = Carbon::parse($maxDate[$key]['max_date'])->diffInDays(Carbon::now());
-                // });
+            // dd($inv);
 
-                // $s = DB::table("mbm_store_inventory.st_stocks as s")
-                //         ->select("s.id", "s.id as stock_id", "stl.stl_no", "o.mr_style_stl_id as style_id", "s.order_id", 'a.mr_supplier_sup_id as sup_id', "s.clr_id", "s.qty", 's.stock', "s.leftover_qty as leftover", "s.uom_id", 
-                //                 "o.unit_id", "o.mr_buyer_b_id", "o.order_code", "o.order_month", "o.order_year", "o.order_delivery_date as ex_factory_date", 
-                //                 "o.order_qty", "o.pcd", "a.art_name", 's.art_id', "a.composition", "a.construction", "i.item_name", "i.id as item_id", 
-                //                 DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, a.id, i.id) as grp_key"),
-                //                 's.roll_stage',
-                //                 's.created_at')
-                //         ->leftJoin('mr_order_entry as o', 'o.order_id', "s.order_id")
-                //         ->leftJoin('mr_style as stl', 'stl.stl_id', 'o.mr_style_stl_id')
-                //         ->leftJoin('mr_cat_item as i', 'i.id', 's.item_id')
-                //         ->leftJoin('mr_article as a', 'a.id', 's.art_id')
-                //         ->where("s.item_type", 1)
-                //         ->where('s.unit_id', $request->unit);
+            // $data = collect(array_merge($inv->toArray(), $data->toArray()))->orderBy('roll_stage');
+            // dd($data);
+            // $maxDate = [];
+            // $data->groupBy('gi_id')->map(function ($grp, $key) use (&$maxDate) {
+            //     $maxDate[$key]['max_date'] = Carbon::parse($grp->max('created_at'))->format('Y-m-d');
+            //     $maxDate[$key]['aging'] = Carbon::parse($maxDate[$key]['max_date'])->diffInDays(Carbon::now());
+            // });
 
-                // if (isset($searchParams['order_code']) && !is_null($searchParams['order_code'])) {
-                //     $s->where('o.order_code', 'LIKE', '%'.$searchParams['order_code'].'%');
-                // }
+            // $s = DB::table("mbm_store_inventory.st_stocks as s")
+            //         ->select("s.id", "s.id as stock_id", "stl.stl_no", "o.mr_style_stl_id as style_id", "s.order_id", 'a.mr_supplier_sup_id as sup_id', "s.clr_id", "s.qty", 's.stock', "s.leftover_qty as leftover", "s.uom_id", 
+            //                 "o.unit_id", "o.mr_buyer_b_id", "o.order_code", "o.order_month", "o.order_year", "o.order_delivery_date as ex_factory_date", 
+            //                 "o.order_qty", "o.pcd", "a.art_name", 's.art_id', "a.composition", "a.construction", "i.item_name", "i.id as item_id", 
+            //                 DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, a.id, i.id) as grp_key"),
+            //                 's.roll_stage',
+            //                 's.created_at')
+            //         ->leftJoin('mr_order_entry as o', 'o.order_id', "s.order_id")
+            //         ->leftJoin('mr_style as stl', 'stl.stl_id', 'o.mr_style_stl_id')
+            //         ->leftJoin('mr_cat_item as i', 'i.id', 's.item_id')
+            //         ->leftJoin('mr_article as a', 'a.id', 's.art_id')
+            //         ->where("s.item_type", 1)
+            //         ->where('s.unit_id', $request->unit);
 
-                // $s = $s->orderBy('order_id')->get();
-                // dd($s);
-                
-                // $maxDateStock = [];
-                // $s->map(function ($grp, $key) use (&$maxDateStock) {
-                //     $maxDateStock[$grp->id]['max_date'] = Carbon::parse($grp->created_at)->format('Y-m-d');
-                //     $maxDateStock[$grp->id]['aging'] = Carbon::parse($maxDateStock[$grp->id]['max_date'])->diffInDays(Carbon::now());
-                // });
+            // if (isset($searchParams['order_code']) && !is_null($searchParams['order_code'])) {
+            //     $s->where('o.order_code', 'LIKE', '%'.$searchParams['order_code'].'%');
+            // }
 
-                // $s = $s->keyBy("grp_key")
-                //         ->map(function ($a) {
-                //             $a->used = false;
-        
-                //             return $a;
-                //         });
-                        
-                $colors = material_color_by_id();
+            // $s = $s->orderBy('order_id')->get();
+            // dd($s);
 
-                $_data = [];
+            // $maxDateStock = [];
+            // $s->map(function ($grp, $key) use (&$maxDateStock) {
+            //     $maxDateStock[$grp->id]['max_date'] = Carbon::parse($grp->created_at)->format('Y-m-d');
+            //     $maxDateStock[$grp->id]['aging'] = Carbon::parse($maxDateStock[$grp->id]['max_date'])->diffInDays(Carbon::now());
+            // });
 
-                // $data = $data->map(function($item) {
+            // $s = $s->keyBy("grp_key")
+            //         ->map(function ($a) {
+            //             $a->used = false;
 
-                //     $item->clr = $item->aw_clr_id;
+            //             return $a;
+            //         });
 
-                //     $item->grp_key = $item->gi_id . '-' . $item->order_id . '-' . $item->aw_clr_id . '-' . $item->art_id . '-' . $item->item_id;
+            $colors = material_color_by_id();
 
-                //     return $item;
-                // });
-                // ->groupBy('grp_key')->map(function($grpWise) use (&$_data) {
-                //     $a = $grpWise->first();
-                //     $a->total_yds = $grpWise->sum('act_yds');
-                //     $a->total_bin_qty = $grpWise->sum('bin_qty');
+            $_data = [];
 
-                //     $_data[] = $a;
-                // });
-                    
-                // $serial = 1;
-                // $data = collect($data)->map(function($item) use ($buyers, $units, &$s, &$serial, $colors, $supplier) {
-                    
+            // $data = $data->map(function($item) {
 
-                //     // // $item->stock_id = isset($s[$item->grp_key]) ? $s[$item->grp_key]->stock_id : -1;
+            //     $item->clr = $item->aw_clr_id;
 
-                //     $item->sup_name = isset($supplier[$item->sup_id]) ? $supplier[$item->sup_id]->sup_name : '';
+            //     $item->grp_key = $item->gi_id . '-' . $item->order_id . '-' . $item->aw_clr_id . '-' . $item->art_id . '-' . $item->item_id;
 
-                //     $item->serial = $serial;
-                //     $item->buyer = isset($buyers[$item->mr_buyer_b_id]) && isset($buyers[$item->mr_buyer_b_id]->b_shortname) ? $buyers[$item->mr_buyer_b_id]->b_shortname : '';
-                //     $item->unit = isset($units[$item->unit_id]) && isset($units[$item->unit_id]['hr_unit_short_name']) ? $units[$item->unit_id]['hr_unit_short_name'] : '';
-                //     // // $item->stock = isset($s[$item->order_id]) && isset($s[$item->order_id][$item->clr]) ? 'Yes' : 'N/A';
-                    
-                //     // // $item->inventory_qty = isset($s[$item->grp_key]) ? (float)$s[$item->grp_key]->qty : 0;
-                //     // // $item->stock_qty = 0;
-                //     // // $item->incomplete_stock_qty = (float)$item->total_yds - $item->bin_qty;
+            //     return $item;
+            // });
+            // ->groupBy('grp_key')->map(function($grpWise) use (&$_data) {
+            //     $a = $grpWise->first();
+            //     $a->total_yds = $grpWise->sum('act_yds');
+            //     $a->total_bin_qty = $grpWise->sum('bin_qty');
 
-                //     // // if ($item->incomplete_stock_qty < 0) {
-                //     // //     $item->incomplete_stock_qty = 0;
-                //     // // }
+            //     $_data[] = $a;
+            // });
 
-                //     $item->order_month = Carbon::create()->month($item->order_month)->format('F');
-                //     $item->color = isset($colors[$item->aw_clr_id]) ? $colors[$item->aw_clr_id]->clr_name . (strlen($colors[$item->aw_clr_id]->clr_addt_name) > 0 ? ' ('. $colors[$item->aw_clr_id]->clr_addt_name . ')' : '') : 'N/A';
+            // $serial = 1;
+            // $data = collect($data)->map(function($item) use ($buyers, $units, &$s, &$serial, $colors, $supplier) {
 
-                //     $item->composition = isset($item->composition) ? htmlspecialchars($item->composition) : '';
-                //     $item->construction = isset($item->construction) ? htmlspecialchars($item->construction) : '';
-                //     // // $item->leftover = 0; // act as fallback
-                //     // // $item->aging = '-';//isset($item->inspection_id) && isset($maxDate[$item->inspection_id]) ? $maxDate[$item->inspection_id]['aging'] : 0;
-                //     // // $item->max_date = '-';//isset($item->inspection_id) && isset($maxDate[$item->inspection_id]) ? $maxDate[$item->inspection_id]['max_date'] : 0;
-    
-                //     $serial++;
 
-                //     return $item;
-                // })->filter();
-                // dd($data);
-                $data = [];
-                $inv->map(function($_data) use (&$data, $buyers, $units, $colors, $supplier) {
-                    $_data->sup_name = isset($supplier[$_data->sup_id]) ? $supplier[$_data->sup_id]->sup_name : '';
-                    $_data->buyer = isset($buyers[$_data->buyer_id]) && isset($buyers[$_data->buyer_id]->b_shortname) ? $buyers[$_data->buyer_id]->b_shortname : '';
+            //     // // $item->stock_id = isset($s[$item->grp_key]) ? $s[$item->grp_key]->stock_id : -1;
 
-                    $data[] = $_data;
-                });
+            //     $item->sup_name = isset($supplier[$item->sup_id]) ? $supplier[$item->sup_id]->sup_name : '';
 
-                $data = collect($data);
+            //     $item->serial = $serial;
+            //     $item->buyer = isset($buyers[$item->mr_buyer_b_id]) && isset($buyers[$item->mr_buyer_b_id]->b_shortname) ? $buyers[$item->mr_buyer_b_id]->b_shortname : '';
+            //     $item->unit = isset($units[$item->unit_id]) && isset($units[$item->unit_id]['hr_unit_short_name']) ? $units[$item->unit_id]['hr_unit_short_name'] : '';
+            //     // // $item->stock = isset($s[$item->order_id]) && isset($s[$item->order_id][$item->clr]) ? 'Yes' : 'N/A';
 
-                // dd($data);
-                
-                // $inv->map(function ($a) use (&$data, &$serial, $buyers, $units, $colors, $supplier) {
-                //     if ($a->used == false) {
-                //         $data[] = (object)[
-                //             'serial' => $serial,
-                //             // 'stock_id' => $a->id,
-                //             'buyer' => isset($buyers[$a->mr_buyer_b_id]) && isset($buyers[$a->mr_buyer_b_id]->b_shortname) ? $buyers[$a->mr_buyer_b_id]->b_shortname : '',
-                //             'unit' => isset($units[$a->unit_id]) && isset($units[$a->unit_id]['hr_unit_short_name']) ? $units[$a->unit_id]['hr_unit_short_name'] : '',
-                //             'sup_id' => $a->sup_id??null,
-                //             'sup_name' => isset($supplier[$a->sup_id]) ? $supplier[$a->sup_id]->sup_name : '',
-                //             'order_code' => $a->order_code,
-                //             'buyer_id' => $a->mr_buyer_b_id,
-                //             'unit_id' => $a->unit_id,
-                //             'style_id' => $a->style_id,
-                //             'order_id' => $a->order_id,
-                //             'order_year' => $a->order_year,
-                //             'pcd' => $a->pcd,
-                //             'ex_factory_date' => $a->ex_factory_date,
-                //             'order_qty' => $a->order_qty,
-                //             'stl_no' => $a->stl_no,
-                //             'pi_no' => '-',
-                //             'gate_code' => '-',
-                //             'challan_no' => '-',
-                //             'package' => '-',
-                //             'stock' => 'Yes',
-                //             // 'inventory_qty' => $a->qty,
-                //             // 'stock_qty' => $a->stock??0,
-                //             // 'incomplete_stock_qty' => 0,
-                //             // 'leftover' => $a->leftover,
-                //             'order_month' => Carbon::create()->month($a->order_month)->Format('F'),
-                //             'color' => isset($colors[$a->clr_id]) ? $colors[$a->clr_id]->clr_name . (strlen($colors[$a->clr_id]->clr_addt_name) > 0 ? ' (' . $colors[$a->clr_id]->clr_addt_name . ')' : '') : 'N/A',
-                //             'item_name' => $a->item_name,
-                //             'item_id' => $a->item_id,
-                //             'clr_id' => $a->clr_id,
-                //             'art_id' => $a->art_id,
-                //             'art_name' => $a->art_name,
-                //             'composition' => htmlspecialchars($a->composition) ?? '',
-                //             'construction' => htmlspecialchars($a->construction) ?? '',
-                //             // 'aging' => isset($maxDateStock[$a->id]) ? $maxDateStock[$a->id]['aging'] : 0,
-                //             // 'max_date' => isset($maxDateStock[$a->id]) ? $maxDateStock[$a->id]['max_date'] : 0
-                //         ];
+            //     // // $item->inventory_qty = isset($s[$item->grp_key]) ? (float)$s[$item->grp_key]->qty : 0;
+            //     // // $item->stock_qty = 0;
+            //     // // $item->incomplete_stock_qty = (float)$item->total_yds - $item->bin_qty;
 
-                //         $serial++;
-                //     }
-                // });
-                $finalData = [];
-                if(($request->has_leftover === 'true' && $request->has_incomplete === 'true' && $request->has_stock == 'true')) {
-                    $finalData = $data;
-                } else {
-                    if($request->has_incomplete === 'true') {
-                        $inc = $data->where('roll_stage', 0)->toArray();
-                        if(count($inc) > 0) {
-                            $finalData = count($finalData) > 0?array_merge($finalData, $inc):$inc;
-                        }
-                        
-                    }
+            //     // // if ($item->incomplete_stock_qty < 0) {
+            //     // //     $item->incomplete_stock_qty = 0;
+            //     // // }
 
-                    if($request->has_inventory === 'true') {
-                        $invst = $data->where('roll_stage', 1)->toArray();
-                        if(count($invst) > 0) {
-                            $finalData = count($finalData) > 0 ?array_merge($finalData, $invst):$invst;
-                        }
-                    }
-                    if($request->has_stock === 'true') {
-                        $sto = $data->where('roll_stage', 2)->toArray();
-                        if(count($sto) > 0) {
-                            $finalData = count($finalData) > 0 ?array_merge($finalData, $sto):$sto;
-                        }
-                    }
+            //     $item->order_month = Carbon::create()->month($item->order_month)->format('F');
+            //     $item->color = isset($colors[$item->aw_clr_id]) ? $colors[$item->aw_clr_id]->clr_name . (strlen($colors[$item->aw_clr_id]->clr_addt_name) > 0 ? ' ('. $colors[$item->aw_clr_id]->clr_addt_name . ')' : '') : 'N/A';
 
-                    if($request->has_leftover === 'true') {
-                        $lettov = $data->where('roll_state', 3)->toArray();
-                        if(count($lettov) > 0) {
-                            $finalData = count($finalData) > 0 ?array_merge($finalData, $lettov):$lettov;
-                        }
+            //     $item->composition = isset($item->composition) ? htmlspecialchars($item->composition) : '';
+            //     $item->construction = isset($item->construction) ? htmlspecialchars($item->construction) : '';
+            //     // // $item->leftover = 0; // act as fallback
+            //     // // $item->aging = '-';//isset($item->inspection_id) && isset($maxDate[$item->inspection_id]) ? $maxDate[$item->inspection_id]['aging'] : 0;
+            //     // // $item->max_date = '-';//isset($item->inspection_id) && isset($maxDate[$item->inspection_id]) ? $maxDate[$item->inspection_id]['max_date'] : 0;
+
+            //     $serial++;
+
+            //     return $item;
+            // })->filter();
+            // dd($data);
+            $data = [];
+            $inv->map(function ($_data) use (&$data, $buyers, $units, $colors, $supplier) {
+                $_data->sup_name = isset($supplier[$_data->sup_id]) ? $supplier[$_data->sup_id]->sup_name : '';
+                $_data->buyer = isset($buyers[$_data->buyer_id]) && isset($buyers[$_data->buyer_id]->b_shortname) ? $buyers[$_data->buyer_id]->b_shortname : '';
+
+                $data[] = $_data;
+            });
+
+            $data = collect($data);
+
+            // dd($data);
+
+            // $inv->map(function ($a) use (&$data, &$serial, $buyers, $units, $colors, $supplier) {
+            //     if ($a->used == false) {
+            //         $data[] = (object)[
+            //             'serial' => $serial,
+            //             // 'stock_id' => $a->id,
+            //             'buyer' => isset($buyers[$a->mr_buyer_b_id]) && isset($buyers[$a->mr_buyer_b_id]->b_shortname) ? $buyers[$a->mr_buyer_b_id]->b_shortname : '',
+            //             'unit' => isset($units[$a->unit_id]) && isset($units[$a->unit_id]['hr_unit_short_name']) ? $units[$a->unit_id]['hr_unit_short_name'] : '',
+            //             'sup_id' => $a->sup_id??null,
+            //             'sup_name' => isset($supplier[$a->sup_id]) ? $supplier[$a->sup_id]->sup_name : '',
+            //             'order_code' => $a->order_code,
+            //             'buyer_id' => $a->mr_buyer_b_id,
+            //             'unit_id' => $a->unit_id,
+            //             'style_id' => $a->style_id,
+            //             'order_id' => $a->order_id,
+            //             'order_year' => $a->order_year,
+            //             'pcd' => $a->pcd,
+            //             'ex_factory_date' => $a->ex_factory_date,
+            //             'order_qty' => $a->order_qty,
+            //             'stl_no' => $a->stl_no,
+            //             'pi_no' => '-',
+            //             'gate_code' => '-',
+            //             'challan_no' => '-',
+            //             'package' => '-',
+            //             'stock' => 'Yes',
+            //             // 'inventory_qty' => $a->qty,
+            //             // 'stock_qty' => $a->stock??0,
+            //             // 'incomplete_stock_qty' => 0,
+            //             // 'leftover' => $a->leftover,
+            //             'order_month' => Carbon::create()->month($a->order_month)->Format('F'),
+            //             'color' => isset($colors[$a->clr_id]) ? $colors[$a->clr_id]->clr_name . (strlen($colors[$a->clr_id]->clr_addt_name) > 0 ? ' (' . $colors[$a->clr_id]->clr_addt_name . ')' : '') : 'N/A',
+            //             'item_name' => $a->item_name,
+            //             'item_id' => $a->item_id,
+            //             'clr_id' => $a->clr_id,
+            //             'art_id' => $a->art_id,
+            //             'art_name' => $a->art_name,
+            //             'composition' => htmlspecialchars($a->composition) ?? '',
+            //             'construction' => htmlspecialchars($a->construction) ?? '',
+            //             // 'aging' => isset($maxDateStock[$a->id]) ? $maxDateStock[$a->id]['aging'] : 0,
+            //             // 'max_date' => isset($maxDateStock[$a->id]) ? $maxDateStock[$a->id]['max_date'] : 0
+            //         ];
+
+            //         $serial++;
+            //     }
+            // });
+            $finalData = [];
+            if (($request->has_leftover === 'true' && $request->has_incomplete === 'true' && $request->has_stock == 'true')) {
+                $finalData = $data;
+            } else {
+                if ($request->has_incomplete === 'true') {
+                    $inc = $data->where('roll_stage', 0)->toArray();
+                    if (count($inc) > 0) {
+                        $finalData = count($finalData) > 0 ? array_merge($finalData, $inc) : $inc;
                     }
                 }
 
-                if (gettype($finalData) == 'array') {
-                    $finalData = collect($finalData);
+                if ($request->has_inventory === 'true') {
+                    $invst = $data->where('roll_stage', 1)->toArray();
+                    if (count($invst) > 0) {
+                        $finalData = count($finalData) > 0 ? array_merge($finalData, $invst) : $invst;
+                    }
+                }
+                if ($request->has_stock === 'true') {
+                    $sto = $data->where('roll_stage', 2)->toArray();
+                    if (count($sto) > 0) {
+                        $finalData = count($finalData) > 0 ? array_merge($finalData, $sto) : $sto;
+                    }
                 }
 
-                // dd($finalData);
+                if ($request->has_leftover === 'true') {
+                    $lettov = $data->where('roll_state', 3)->toArray();
+                    if (count($lettov) > 0) {
+                        $finalData = count($finalData) > 0 ? array_merge($finalData, $lettov) : $lettov;
+                    }
+                }
+            }
 
-                // $finalData = $finalData->filter(function ($_data) use ($searchParams) {
-                //     // Convert values to lowercase once
-                //     $sup_name = strtolower($_data->sup_name ?? '');
-                //     $buyer = strtolower($_data->buyer ?? '');
-                //     $color = strtolower($_data->color ?? '');
-                //     $stl_no = strtolower($_data->stl_no ?? '');
-                //     $art_name = strtolower($_data->art_name ?? '');
-                //     $challan_no = strtolower($_data->challan_no ?? ''); // Added check for 'challan_no'
-                //     $pi_no = strtolower($_data->pi_no ?? '');
-                
-                // //     // Convert search parameters to lowercase
-                //     $searchMill = isset($searchParams['mill']) ? strtolower($searchParams['mill']) : '';
-                //     $searchBuyer = isset($searchParams['buyer']) ? strtolower($searchParams['buyer']) : '';
-                //     $searchColor = isset($searchParams['color']) ? strtolower($searchParams['color']) : '';
-                //     $searchStyle = isset($searchParams['style']) ? strtolower($searchParams['style']) : '';
-                //     $searchArticle = isset($searchParams['article']) ? strtolower($searchParams['article']) : '';
-                //     $searchChallan = isset($searchParams['challan_no']) ? strtolower($searchParams['challan_no']) : '';
-                //     $searchPi = isset($searchParams['pi']) ? strtolower($searchParams['pi']) : '';
-                
-                    // return (empty($searchMill) || strpos($sup_name, $searchMill) !== false) &&
-                    //        (empty($searchBuyer) || strpos($buyer, $searchBuyer) !== false) &&
-                    //        (empty($searchColor) || strpos($color, $searchColor) !== false) &&
-                    //        (empty($searchStyle) || strpos($stl_no, $searchStyle) !== false) &&
-                    //        (empty($searchArticle) || strpos($art_name, $searchArticle) !== false) &&
-                    //        (empty($searchChallan) || strpos($challan_no, $searchChallan) !== false) &&
-                    //        (empty($searchParams['package']) || intval($_data->package ?? 0) === intval($searchParams['package'])) &&
-                    //        (empty($searchParams['odr_qty']) || intval($_data->order_qty ?? 0) === intval($searchParams['odr_qty'])) &&
-                    //        (empty($searchParams['ex_fty_date']) || ($_data->ex_factory_date ?? '') === $searchParams['ex_fty_date']) &&
-                    //        (empty($searchPi) || strpos($pi_no, $searchPi) !== false);
-                // });
-                
-                // $data = collect($finalData)->keyBy('serial')->unique('serial');
+            if (gettype($finalData) == 'array') {
+                $finalData = collect($finalData);
+            }
+
+            // dd($finalData);
+
+            // $finalData = $finalData->filter(function ($_data) use ($searchParams) {
+            //     // Convert values to lowercase once
+            //     $sup_name = strtolower($_data->sup_name ?? '');
+            //     $buyer = strtolower($_data->buyer ?? '');
+            //     $color = strtolower($_data->color ?? '');
+            //     $stl_no = strtolower($_data->stl_no ?? '');
+            //     $art_name = strtolower($_data->art_name ?? '');
+            //     $challan_no = strtolower($_data->challan_no ?? ''); // Added check for 'challan_no'
+            //     $pi_no = strtolower($_data->pi_no ?? '');
+
+            // //     // Convert search parameters to lowercase
+            //     $searchMill = isset($searchParams['mill']) ? strtolower($searchParams['mill']) : '';
+            //     $searchBuyer = isset($searchParams['buyer']) ? strtolower($searchParams['buyer']) : '';
+            //     $searchColor = isset($searchParams['color']) ? strtolower($searchParams['color']) : '';
+            //     $searchStyle = isset($searchParams['style']) ? strtolower($searchParams['style']) : '';
+            //     $searchArticle = isset($searchParams['article']) ? strtolower($searchParams['article']) : '';
+            //     $searchChallan = isset($searchParams['challan_no']) ? strtolower($searchParams['challan_no']) : '';
+            //     $searchPi = isset($searchParams['pi']) ? strtolower($searchParams['pi']) : '';
+
+            // return (empty($searchMill) || strpos($sup_name, $searchMill) !== false) &&
+            //        (empty($searchBuyer) || strpos($buyer, $searchBuyer) !== false) &&
+            //        (empty($searchColor) || strpos($color, $searchColor) !== false) &&
+            //        (empty($searchStyle) || strpos($stl_no, $searchStyle) !== false) &&
+            //        (empty($searchArticle) || strpos($art_name, $searchArticle) !== false) &&
+            //        (empty($searchChallan) || strpos($challan_no, $searchChallan) !== false) &&
+            //        (empty($searchParams['package']) || intval($_data->package ?? 0) === intval($searchParams['package'])) &&
+            //        (empty($searchParams['odr_qty']) || intval($_data->order_qty ?? 0) === intval($searchParams['odr_qty'])) &&
+            //        (empty($searchParams['ex_fty_date']) || ($_data->ex_factory_date ?? '') === $searchParams['ex_fty_date']) &&
+            //        (empty($searchPi) || strpos($pi_no, $searchPi) !== false);
+            // });
+
+            // $data = collect($finalData)->keyBy('serial')->unique('serial');
+            // dd($data);
+
+            if ($request->has('action')) {
+                $data = $data->filter()->values()->toArray();
                 // dd($data);
 
-                if ($request->has('action')) {
-                    $data = $data->filter()->values()->toArray();
-                    // dd($data);
+                // array_push($data, (object)[
+                //     'serial' => -1,
+                //     'order_qty' => collect($data)->sum('order_qty'),
+                //     'incomplete_stock_qty' => collect($data)->sum('incomplete_stock_qty'),
+                //     'inventory_qty' => collect($data)->sum('inventory_qty'),
+                //     'stock_qty' => collect($data)->sum('stock_qty'),
+                //     'leftover' => collect($data)->sum('leftover'),  
+                // ]);
 
-                    // array_push($data, (object)[
-                    //     'serial' => -1,
-                    //     'order_qty' => collect($data)->sum('order_qty'),
-                    //     'incomplete_stock_qty' => collect($data)->sum('incomplete_stock_qty'),
-                    //     'inventory_qty' => collect($data)->sum('inventory_qty'),
-                    //     'stock_qty' => collect($data)->sum('stock_qty'),
-                    //     'leftover' => collect($data)->sum('leftover'),  
-                    // ]);
-
-                    return Excel::download(new OrderWiseRollInfo(
-                        $data, 
-                        [
-                            'title' => "Order Wise Roll Info",
-                            'prev_request' => $request->all(),
-                        ]
-                    ), "order-wise-roll-info.xlsx");
-                }
-
-                // // $total = (object)[
-                // //     'serial' => -1,
-                // //     'order_qty' => collect($data)->sum('order_qty'),
-                // //     'incomplete_stock_qty' => collect($data)->sum('incomplete_stock_qty'),
-                // //     'inventory_qty' => collect($data)->sum('inventory_qty'),
-                // //     'stock_qty' => collect($data)->sum('stock_qty'),
-                // //     'leftover' => collect($data)->sum('leftover'),
-                // // ];
-                
-                // $page = $request->has('page') ? $request->page : 1;
-                // $perPage = 14;
-                // if ($request->has('per_page')) $perPage = $request->per_page;
-                
-                // $offset = max(0, ($page - 1) * $perPage);
-                // $resultArray = array_slice($data->toArray(), $offset, $perPage);
-                // $paginator = new LengthAwarePaginator($resultArray, count($data->toArray()), $perPage, $page);
-                // $paginator->setPath(url()->current());
-                // $paginator->appends(['per_page' => $perPage]);
-
-                // $data = [
-                //     'data' => extract_paginated_response($paginator->toArray()),
-                //     'summary' => $total,
-                //     'prev_request' => $request->all()
-                // ];
-
-                // return response()->json($data);        
+                return Excel::download(new OrderWiseRollInfo(
+                    $data,
+                    [
+                        'title' => "Order Wise Roll Info",
+                        'prev_request' => $request->all(),
+                    ]
+                ), "order-wise-roll-info.xlsx");
             }
+
+            // // $total = (object)[
+            // //     'serial' => -1,
+            // //     'order_qty' => collect($data)->sum('order_qty'),
+            // //     'incomplete_stock_qty' => collect($data)->sum('incomplete_stock_qty'),
+            // //     'inventory_qty' => collect($data)->sum('inventory_qty'),
+            // //     'stock_qty' => collect($data)->sum('stock_qty'),
+            // //     'leftover' => collect($data)->sum('leftover'),
+            // // ];
+
+            // $page = $request->has('page') ? $request->page : 1;
+            // $perPage = 14;
+            // if ($request->has('per_page')) $perPage = $request->per_page;
+
+            // $offset = max(0, ($page - 1) * $perPage);
+            // $resultArray = array_slice($data->toArray(), $offset, $perPage);
+            // $paginator = new LengthAwarePaginator($resultArray, count($data->toArray()), $perPage, $page);
+            // $paginator->setPath(url()->current());
+            // $paginator->appends(['per_page' => $perPage]);
+
+            // $data = [
+            //     'data' => extract_paginated_response($paginator->toArray()),
+            //     'summary' => $total,
+            //     'prev_request' => $request->all()
+            // ];
+
+            // return response()->json($data);        
+        }
 
         // } catch (Exception $e) {
         //     return response()->json(['type' => 'error', 'message' => $e->getMessage()], 400);
@@ -553,12 +574,12 @@ class GateIn2InventoryController extends Controller
             if (!$request->has('category')) {
                 throw new UserDisplayableException("Please mention type.");
             }
- 
+
             if (!in_array($request->category, [1, 2])) {
                 throw new UserDisplayableException("Category must be fabric or accessories");
             }
 
-            
+
             // if ($request->has('action') && $request->action == 'order-wise-excel') {
             //     return $this->_getOrderWiseExcel($request);
             // }
@@ -570,11 +591,11 @@ class GateIn2InventoryController extends Controller
 
             $buyers = buyer_by_id()->toArray();
             $units = unit_by_id();
-            
+
             if ($searchParams instanceof \stdClass) {
                 $searchParams = collect($searchParams)->toArray();
             }
-// 
+            // 
             // dd($searchParams);
             if (isset($searchParams['buyer']) && strlen($searchParams['buyer'])) {
                 $searchParams['buyer'];
@@ -584,39 +605,52 @@ class GateIn2InventoryController extends Controller
 
             if ($request->category == 1) {
                 $now = Carbon::now()->format('Y-m-d');
-                
+
                 $data = DB::table("mbm_store_inventory.fabric_color_rolls as f")
-                            ->select(
-                                "gi.receive_date",
-                                DB::raw("DATEDIFF(CURDATE(), gi.receive_date) AS aging"),
-                                "f.unit_id as roll_unit_id",
-                                "gi.package",
-                                "f.gi_child_id",
-                                'gi.mr_supplier_id as sup_id',
-                                DB::raw("CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END as act_yds"),
-                                "gi.mr_buyer_b_id", 
-                                DB::raw("CASE WHEN gi.id = NULL THEN 'N/A' ELSE 'Yes' END as gate_in"), 
-                                "gi.id as gi_id", "gi.gate_in_code", "gi.challan_no", "f.aw_clr_id", "pi.id as pi_id", "pi.pi_no", 
-                                DB::raw("CASE WHEN pid.id = NULL THEN 'N/A' ELSE 'Yes' END as pi"), 
-                                DB::raw("COALESCE(f.order_id, f.gi_order_id) as order_id"),
-                                "f.id", "a.id as art_id", "a.art_name", "a.composition", "a.construction", 
-                                "i.id as item_id", 
-                                DB::raw("COALESCE(i.item_name, 'Shell') AS item_name"),
-                                "s.stl_no", "f.roll_no", "inv.qty as bin_qty",
-                                "f.created_at",
-                            )
-                            ->leftJoin("mbm_store_inventory.gate_in as gi", "gi.id", "f.gi_id")
-                            ->leftJoin('mbm_store_inventory.gate_in_details as gid', "gid.id", "f.gi_child_id")
-                            ->leftJoin('mr_style as s', 's.stl_id', 'f.stl_id')
-                            ->leftJoin('mr_cat_item as i', 'i.id', 'gid.mr_cat_item_id')
-                            ->leftJoin('mr_article as a', 'a.id', 'f.art_id')
-                            ->leftJoin('cm_pi_details as pid', "pid.id", "gid.cm_pi_details_id")
-                            ->leftJoin('cm_pi_master as pi', "pi.id", "pid.pi_id")
-                            ->leftJoin('mbm_store_inventory.st_inventory as inv', "inv.roll", "f.roll_no")
-                            ->leftJoin('mr_buyer as b', 'b.b_id', 'gi.mr_buyer_b_id')
-                            ->leftJoin('mr_supplier as sup', 'sup.sup_id', 'gi.mr_supplier_id')
-                            ->where('inv.qty', NULL)
-                            ->where('f.unit_id', $request->unit);
+                    ->select(
+                        "gi.receive_date",
+                        DB::raw("DATEDIFF(CURDATE(), gi.receive_date) AS aging"),
+                        "f.unit_id as roll_unit_id",
+                        "gi.package",
+                        "f.gi_child_id",
+                        'gi.mr_supplier_id as sup_id',
+                        DB::raw("CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END as act_yds"),
+                        "gi.mr_buyer_b_id",
+                        DB::raw("CASE WHEN gi.id = NULL THEN 'N/A' ELSE 'Yes' END as gate_in"),
+                        "gi.id as gi_id",
+                        "gi.gate_in_code",
+                        "gi.challan_no",
+                        "f.aw_clr_id",
+                        "pi.id as pi_id",
+                        "pi.pi_no",
+                        DB::raw("CASE WHEN pid.id = NULL THEN 'N/A' ELSE 'Yes' END as pi"),
+                        DB::raw("COALESCE(f.order_id, f.gi_order_id) as order_id"),
+                        "f.id",
+                        "a.id as art_id",
+                        "a.art_name",
+                        "a.composition",
+                        "a.construction",
+                        "i.id as item_id",
+                        DB::raw("COALESCE(i.item_name, 'Shell') AS item_name"),
+                        "s.stl_no",
+                        "f.roll_no",
+                        "inv.qty as bin_qty",
+                        "f.created_at",
+                        "f.roll_type"
+                    )
+                    ->leftJoin("mbm_store_inventory.gate_in as gi", "gi.id", "f.gi_id")
+                    ->leftJoin('mbm_store_inventory.gate_in_details as gid', "gid.id", "f.gi_child_id")
+                    ->leftJoin('mr_style as s', 's.stl_id', 'f.stl_id')
+                    ->leftJoin('mr_cat_item as i', 'i.id', 'gid.mr_cat_item_id')
+                    ->leftJoin('mr_article as a', 'a.id', 'f.art_id')
+                    ->leftJoin('cm_pi_details as pid', "pid.id", "gid.cm_pi_details_id")
+                    ->leftJoin('cm_pi_master as pi', "pi.id", "pid.pi_id")
+                    ->leftJoin('mbm_store_inventory.st_inventory as inv', "inv.roll", "f.roll_no")
+                    ->leftJoin('mr_buyer as b', 'b.b_id', 'gi.mr_buyer_b_id')
+                    ->leftJoin('mr_supplier as sup', 'sup.sup_id', 'gi.mr_supplier_id')
+                    ->where('inv.qty', NULL)
+                    ->where('f.unit_id', $request->unit);
+                // ->whereIn('f.roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_REPLACE]);
 
                 $data = $data->get();
 
@@ -626,7 +660,7 @@ class GateIn2InventoryController extends Controller
 
                 $data = $data->map(function ($_data) use ($orders) {
                     $key = $_data->order_id;
-                    
+
                     $_data->order_code = !is_null($key) && isset($orders[$key]) ? $orders[$key]->order_code : null;
                     $_data->unit_id = !is_null($key) && isset($orders[$key]) ? $orders[$key]->unit_id : null;
                     $_data->order_month = !is_null($key) && isset($orders[$key]) ? $orders[$key]->order_month : null;
@@ -656,54 +690,80 @@ class GateIn2InventoryController extends Controller
                 DB::enableQueryLog();
 
                 $s = DB::table("mbm_store_inventory.st_stocks as s")
-                        ->select("s.id", "s.id as stock_id", "stl.stl_no", "o.mr_style_stl_id as style_id", "s.order_id", 'a.mr_supplier_sup_id as sup_id', "s.clr_id", "s.qty", 's.stock', "s.leftover_qty as leftover", "s.uom_id", 
-                                "o.unit_id", "o.mr_buyer_b_id", "o.order_code", "o.order_month", "o.order_year", "o.order_delivery_date as ex_factory_date", 
-                                "o.order_qty", "o.pcd", "a.art_name", 's.art_id', "a.composition", "a.construction", "i.item_name", "i.id as item_id", 
-                                DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, a.id, i.id) as grp_key"),
-                                's.created_at')
-                        ->leftJoin('mr_order_entry as o', 'o.order_id', "s.order_id")
-                        ->leftJoin('mr_style as stl', 'stl.stl_id', 'o.mr_style_stl_id')
-                        ->leftJoin('mr_cat_item as i', 'i.id', 's.item_id')
-                        ->leftJoin('mr_article as a', 'a.id', 's.art_id')
-                        ->where("s.item_type", 1)
-                        ->where('s.unit_id', $request->unit);
+                    ->select(
+                        "s.id",
+                        "s.id as stock_id",
+                        "stl.stl_no",
+                        "o.mr_style_stl_id as style_id",
+                        "s.order_id",
+                        'a.mr_supplier_sup_id as sup_id',
+                        "s.clr_id",
+                        "s.qty",
+                        's.stock',
+                        "s.leftover_qty as leftover",
+                        "s.uom_id",
+                        "o.unit_id",
+                        "o.mr_buyer_b_id",
+                        "o.order_code",
+                        "o.order_month",
+                        "o.order_year",
+                        "o.order_delivery_date as ex_factory_date",
+                        "o.order_qty",
+                        "o.pcd",
+                        "a.art_name",
+                        's.art_id',
+                        "a.composition",
+                        "a.construction",
+                        "i.item_name",
+                        "i.id as item_id",
+                        DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, a.id, i.id) as grp_key"),
+                        's.receive_qty as receive',
+                        DB::raw('s.issued_qty + s.issued_stock as issue'),
+                        's.created_at'
+                    )
+                    ->leftJoin('mr_order_entry as o', 'o.order_id', "s.order_id")
+                    ->leftJoin('mr_style as stl', 'stl.stl_id', 'o.mr_style_stl_id')
+                    ->leftJoin('mr_cat_item as i', 'i.id', 's.item_id')
+                    ->leftJoin('mr_article as a', 'a.id', 's.art_id')
+                    ->where("s.item_type", 1)
+                    ->where('s.unit_id', $request->unit);
 
                 if (isset($searchParams['order_code']) && !is_null($searchParams['order_code'])) {
-                    $s->where('o.order_code', 'LIKE', '%'.$searchParams['order_code'].'%');
+                    $s->where('o.order_code', 'LIKE', '%' . $searchParams['order_code'] . '%');
                 }
 
                 $s = $s->get()->keyBy('grp_key');
 
                 $query = DB::table('mbm_store_inventory.st_inventory as si')
-                            ->join('mbm_store_inventory.gate_in as gi', 'si.gate_in_id', '=', 'gi.id')
-                            ->selectRaw("
+                    ->join('mbm_store_inventory.gate_in as gi', 'si.gate_in_id', '=', 'gi.id')
+                    ->selectRaw("
                                 CONCAT_WS('-', si.order_id, si.clr_id, si.art_id, si.item_id) AS grp_key,
                                 DATEDIFF(CURDATE(), MIN(gi.receive_date)) AS aging,
                                 MIN(gi.receive_date) AS receive_date
                             ")
-                            ->where('si.inspection_type', 'Fabric')
-                            ->where('si.unit_id', $request->unit)
-                            ->groupByRaw("
+                    ->where('si.inspection_type', 'Fabric')
+                    ->where('si.unit_id', $request->unit)
+                    ->groupByRaw("
                                 CONCAT_WS('-', si.order_id, si.clr_id, si.art_id, si.item_id)
                             ");
 
                 $minRcvDateOfStockItems = $query->get()->keyBy('grp_key');
 
                 $challanNPackages = DB::table('mbm_store_inventory.st_inventory as si')
-                            ->join('mbm_store_inventory.gate_in as gi', 'si.gate_in_id', '=', 'gi.id')
-                            ->selectRaw("
+                    ->join('mbm_store_inventory.gate_in as gi', 'si.gate_in_id', '=', 'gi.id')
+                    ->selectRaw("
                                 CONCAT_WS('-', si.order_id, si.clr_id, si.art_id, si.item_id) as grp_key,
                                 GROUP_CONCAT(DISTINCT gi.challan_no ORDER BY gi.challan_no SEPARATOR ', ') as challan_no,
                                 GROUP_CONCAT(DISTINCT gi.package ORDER BY gi.package SEPARATOR ', ') as packages
                             ")
-                            ->where('si.inspection_type', 'Fabric')
-                            ->where('si.unit_id', 1)
-                            ->groupByRaw("CONCAT_WS('-', si.order_id, si.clr_id, si.art_id, si.item_id)")
-                            ->get()->keyBy('grp_key');
+                    ->where('si.inspection_type', 'Fabric')
+                    ->where('si.unit_id', 1)
+                    ->groupByRaw("CONCAT_WS('-', si.order_id, si.clr_id, si.art_id, si.item_id)")
+                    ->get()->keyBy('grp_key');
                 // dd($minRcvDateOfStockItems, $challanNPackages);
 
                 // dd(DB::getQueryLog(), $minRcvDateOfStockItems);
-                
+
                 $maxDateStock = [];
                 $s->map(function ($grp, $key) use (&$maxDateStock, $minRcvDateOfStockItems, $challanNPackages) {
                     $grp->receive_date = isset($minRcvDateOfStockItems[$key]) ? $minRcvDateOfStockItems[$key]->receive_date : '-';
@@ -721,31 +781,43 @@ class GateIn2InventoryController extends Controller
                 // $s = $s->keyBy("grp_key")
                 //         ->map(function ($a) {
                 //             $a->used = false;
-        
+
                 //             return $a;
                 //         });
-                        
+
                 $colors = material_color_by_id();
 
                 $_data = [];
 
-                $data = $data->map(function($item) {
+                $data = $data->map(function ($item) {
 
                     $item->clr = $item->aw_clr_id;
 
                     $item->grp_key = $item->gi_id . '-' . $item->order_id . '-' . $item->aw_clr_id . '-' . $item->art_id . '-' . $item->item_id;
 
                     return $item;
-                })->groupBy('grp_key')->map(function($grpWise) use (&$_data) {
+                })->groupBy('grp_key')->map(function ($grpWise) use (&$_data) {
                     $a = $grpWise->first();
-                    $a->total_yds = $grpWise->sum('act_yds');
+                    $a->total_yds = $grpWise->filter(function ($item) {
+                        return in_array($item->roll_type, [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_REPLACE]);
+                    })->sum('act_yds');
+                    $a->total_claimed_yds = $grpWise->filter(function ($item) {
+                        return (int)$item->roll_type == FabricColorRoll::FABRIC_CLAIMED;
+                    })->sum('act_yds');
+                    $a->total_claimed_rolls = $grpWise->filter(function ($item) {
+                        return (int)$item->roll_type == FabricColorRoll::FABRIC_CLAIMED;
+                    })->count();
+                    $a->receive = $a->total_yds;
+                    $a->issue = 0;
                     $a->total_bin_qty = $grpWise->sum('bin_qty');
 
                     $_data[] = $a;
                 });
-                    
+
+                // dd($_data);
+
                 $serial = 1;
-                $data = collect($_data)->map(function($item) use ($buyers, $units, &$s, &$serial, $colors, $maxDate, $supplier) {
+                $data = collect($_data)->map(function ($item) use ($buyers, $units, &$s, &$serial, $colors, $maxDate, $supplier) {
                     if (isset($s[$item->grp_key])) {
                         $s[$item->grp_key]->used = true;
 
@@ -763,7 +835,7 @@ class GateIn2InventoryController extends Controller
                     $item->buyer = isset($buyers[$item->mr_buyer_b_id]) && isset($buyers[$item->mr_buyer_b_id]->b_shortname) ? $buyers[$item->mr_buyer_b_id]->b_shortname : '';
                     $item->unit = isset($units[$item->unit_id]) && isset($units[$item->unit_id]['hr_unit_short_name']) ? $units[$item->unit_id]['hr_unit_short_name'] : '';
                     $item->stock = isset($s[$item->order_id]) && isset($s[$item->order_id][$item->clr]) ? 'Yes' : 'N/A';
-                    
+
                     $item->inventory_qty = isset($s[$item->grp_key]) ? (float)$s[$item->grp_key]->qty : 0;
                     $item->stock_qty = 0;
                     $item->incomplete_stock_qty = (float)$item->total_yds - $item->bin_qty;
@@ -771,22 +843,25 @@ class GateIn2InventoryController extends Controller
                     if ($item->incomplete_stock_qty < 0) {
                         $item->incomplete_stock_qty = 0;
                     }
+                    // $item->receive = 0;
+                    // $item->issue = 0;
 
                     $item->order_month = Carbon::create()->month($item->order_month)->format('F');
-                    $item->color = isset($colors[$item->aw_clr_id]) ? $colors[$item->aw_clr_id]->clr_name . (strlen($colors[$item->aw_clr_id]->clr_addt_name) > 0 ? ' ('. $colors[$item->aw_clr_id]->clr_addt_name . ')' : '') : 'N/A';
+                    $item->color = isset($colors[$item->aw_clr_id]) ? $colors[$item->aw_clr_id]->clr_name . (strlen($colors[$item->aw_clr_id]->clr_addt_name) > 0 ? ' (' . $colors[$item->aw_clr_id]->clr_addt_name . ')' : '') : 'N/A';
 
                     $item->composition = isset($item->composition) ? htmlspecialchars($item->composition) : '';
                     $item->construction = isset($item->construction) ? htmlspecialchars($item->construction) : '';
                     $item->leftover = 0; // act as fallback
                     // $item->aging = '-';//isset($item->inspection_id) && isset($maxDate[$item->inspection_id]) ? $maxDate[$item->inspection_id]['aging'] : 0;
-                    $item->max_date = '-';//isset($item->inspection_id) && isset($maxDate[$item->inspection_id]) ? $maxDate[$item->inspection_id]['max_date'] : 0;
-    
+                    $item->max_date = '-'; //isset($item->inspection_id) && isset($maxDate[$item->inspection_id]) ? $maxDate[$item->inspection_id]['max_date'] : 0;
+                    // dd($item);
+
                     $serial++;
 
                     return $item;
                 })->filter();
                 // dd($data);
-                
+
                 $s->map(function ($a) use (&$data, &$serial, $buyers, $units, $colors, $maxDateStock, $supplier) {
                     if ($a->used == false) {
                         $data[] = (object)[
@@ -794,7 +869,7 @@ class GateIn2InventoryController extends Controller
                             'stock_id' => $a->id,
                             'buyer' => isset($buyers[$a->mr_buyer_b_id]) && isset($buyers[$a->mr_buyer_b_id]->b_shortname) ? $buyers[$a->mr_buyer_b_id]->b_shortname : '',
                             'unit' => isset($units[$a->unit_id]) && isset($units[$a->unit_id]['hr_unit_short_name']) ? $units[$a->unit_id]['hr_unit_short_name'] : '',
-                            'sup_id' => $a->sup_id??null,
+                            'sup_id' => $a->sup_id ?? null,
                             'sup_name' => isset($supplier[$a->sup_id]) ? $supplier[$a->sup_id]->sup_name : '',
                             'order_code' => $a->order_code,
                             'buyer_id' => $a->mr_buyer_b_id,
@@ -812,9 +887,11 @@ class GateIn2InventoryController extends Controller
                             // 'package' => '-',
                             'stock' => 'Yes',
                             'inventory_qty' => $a->qty,
-                            'stock_qty' => $a->stock??0,
+                            'stock_qty' => $a->stock ?? 0,
                             'incomplete_stock_qty' => 0,
                             'leftover' => $a->leftover,
+                            'receive' => $a->receive,
+                            'issue' => $a->issue,
                             'order_month' => Carbon::create()->month($a->order_month)->Format('F'),
                             'color' => isset($colors[$a->clr_id]) ? $colors[$a->clr_id]->clr_name . (strlen($colors[$a->clr_id]->clr_addt_name) > 0 ? ' (' . $colors[$a->clr_id]->clr_addt_name . ')' : '') : 'N/A',
                             'item_name' => $a->item_name,
@@ -836,34 +913,33 @@ class GateIn2InventoryController extends Controller
                     }
                 });
                 $finalData = [];
-                if(($request->has_leftover === 'true' && $request->has_incomplete === 'true' && $request->has_stock == 'true')) {
+                if (($request->has_leftover === 'true' && $request->has_incomplete === 'true' && $request->has_stock == 'true')) {
                     $finalData = $data;
                 } else {
-                    if($request->has_incomplete === 'true') {
+                    if ($request->has_incomplete === 'true') {
                         $inc = $data->where('incomplete_stock_qty', '>', 0)->toArray();
-                        if(count($inc) > 0) {
-                            $finalData = count($finalData) > 0?array_merge($finalData, $inc):$inc;
+                        if (count($inc) > 0) {
+                            $finalData = count($finalData) > 0 ? array_merge($finalData, $inc) : $inc;
                         }
-                        
                     }
 
-                    if($request->has_inventory === 'true') {
+                    if ($request->has_inventory === 'true') {
                         $invst = $data->where('inventory_qty', '>', 0)->toArray();
-                        if(count($invst) > 0) {
-                            $finalData = count($finalData) > 0 ?array_merge($finalData, $invst):$invst;
+                        if (count($invst) > 0) {
+                            $finalData = count($finalData) > 0 ? array_merge($finalData, $invst) : $invst;
                         }
                     }
-                    if($request->has_stock === 'true') {
+                    if ($request->has_stock === 'true') {
                         $sto = $data->where('stock_qty', '>', 0)->toArray();
-                        if(count($sto) > 0) {
-                            $finalData = count($finalData) > 0 ?array_merge($finalData, $sto):$sto;
+                        if (count($sto) > 0) {
+                            $finalData = count($finalData) > 0 ? array_merge($finalData, $sto) : $sto;
                         }
                     }
 
-                    if($request->has_leftover === 'true') {
+                    if ($request->has_leftover === 'true') {
                         $lettov = $data->where('leftover', '>', 0)->toArray();
-                        if(count($lettov) > 0) {
-                            $finalData = count($finalData) > 0 ?array_merge($finalData, $lettov):$lettov;
+                        if (count($lettov) > 0) {
+                            $finalData = count($finalData) > 0 ? array_merge($finalData, $lettov) : $lettov;
                         }
                     }
                 }
@@ -881,7 +957,7 @@ class GateIn2InventoryController extends Controller
                     $art_name = strtolower($_data->art_name ?? '');
                     $challan_no = strtolower($_data->challan_no ?? ''); // Added check for 'challan_no'
                     $pi_no = strtolower($_data->pi_no ?? '');
-                
+
                     // Convert search parameters to lowercase
                     $searchMill = isset($searchParams['mill']) ? strtolower($searchParams['mill']) : '';
                     $searchBuyer = isset($searchParams['buyer']) ? strtolower($searchParams['buyer']) : '';
@@ -890,19 +966,19 @@ class GateIn2InventoryController extends Controller
                     $searchArticle = isset($searchParams['article']) ? strtolower($searchParams['article']) : '';
                     $searchChallan = isset($searchParams['challan_no']) ? strtolower($searchParams['challan_no']) : '';
                     $searchPi = isset($searchParams['pi']) ? strtolower($searchParams['pi']) : '';
-                
+
                     return (empty($searchMill) || strpos($sup_name, $searchMill) !== false) &&
-                           (empty($searchBuyer) || strpos($buyer, $searchBuyer) !== false) &&
-                           (empty($searchColor) || strpos($color, $searchColor) !== false) &&
-                           (empty($searchStyle) || strpos($stl_no, $searchStyle) !== false) &&
-                           (empty($searchArticle) || strpos($art_name, $searchArticle) !== false) &&
-                           (empty($searchChallan) || strpos($challan_no, $searchChallan) !== false) &&
-                           (empty($searchParams['package']) || intval($_data->package ?? 0) === intval($searchParams['package'])) &&
-                           (empty($searchParams['odr_qty']) || intval($_data->order_qty ?? 0) === intval($searchParams['odr_qty'])) &&
-                           (empty($searchParams['ex_fty_date']) || ($_data->ex_factory_date ?? '') === $searchParams['ex_fty_date']) &&
-                           (empty($searchPi) || strpos($pi_no, $searchPi) !== false);
+                        (empty($searchBuyer) || strpos($buyer, $searchBuyer) !== false) &&
+                        (empty($searchColor) || strpos($color, $searchColor) !== false) &&
+                        (empty($searchStyle) || strpos($stl_no, $searchStyle) !== false) &&
+                        (empty($searchArticle) || strpos($art_name, $searchArticle) !== false) &&
+                        (empty($searchChallan) || strpos($challan_no, $searchChallan) !== false) &&
+                        (empty($searchParams['package']) || intval($_data->package ?? 0) === intval($searchParams['package'])) &&
+                        (empty($searchParams['odr_qty']) || intval($_data->order_qty ?? 0) === intval($searchParams['odr_qty'])) &&
+                        (empty($searchParams['ex_fty_date']) || ($_data->ex_factory_date ?? '') === $searchParams['ex_fty_date']) &&
+                        (empty($searchPi) || strpos($pi_no, $searchPi) !== false);
                 });
-                
+
                 $data = collect($finalData)->keyBy('serial')->unique('serial');
 
                 if ($request->has('action')) {
@@ -914,11 +990,15 @@ class GateIn2InventoryController extends Controller
                         'incomplete_stock_qty' => collect($data)->sum('incomplete_stock_qty'),
                         'inventory_qty' => collect($data)->sum('inventory_qty'),
                         'stock_qty' => collect($data)->sum('stock_qty'),
-                        'leftover' => collect($data)->sum('leftover'),  
+                        'leftover' => collect($data)->sum('leftover'),
+                        'receive' => collect($data)->sum('receive'),
+                        'issue' => collect($data)->sum('issue'),
+                        'claimed_yds' => collect($data)->sum('total_claimed_yds'),
+                        'claimed_roll_count' => collect($data)->sum('total_claimed_rolls'),
                     ]);
 
                     return Excel::download(new GateInToInventory(
-                        $data, 
+                        $data,
                         [
                             'title' => "Gate In To Inventory Report",
                             'prev_request' => $request->all(),
@@ -933,12 +1013,16 @@ class GateIn2InventoryController extends Controller
                     'inventory_qty' => collect($data)->sum('inventory_qty'),
                     'stock_qty' => collect($data)->sum('stock_qty'),
                     'leftover' => collect($data)->sum('leftover'),
+                    'receive' => collect($data)->sum('receive'),
+                    'issue' => collect($data)->sum('issue'),
+                    'claimed_yds' => collect($data)->sum('total_claimed_yds'),
+                    'claimed_roll_count' => collect($data)->sum('total_claimed_rolls'),
                 ];
-                
+
                 $page = $request->has('page') ? $request->page : 1;
                 $perPage = 14;
                 if ($request->has('per_page')) $perPage = $request->per_page;
-                
+
                 $offset = max(0, ($page - 1) * $perPage);
                 $resultArray = array_slice($data->toArray(), $offset, $perPage);
                 $paginator = new LengthAwarePaginator($resultArray, count($data->toArray()), $perPage, $page);
@@ -951,67 +1035,123 @@ class GateIn2InventoryController extends Controller
                     'prev_request' => $request->all()
                 ];
 
-                return response()->json($data);        
+                return response()->json($data);
             }
 
             if ($request->category == 2) {
                 $x = time();
 
-                $styles = style_by_id();    
-                $orders = order_by_id();    
-                $pos = po_by_id();  
-                $articles = article_by_id();    
-                $items = item_by_id();  
-                $pis = pi_by_id();  
-                $tapes = tape_color_by_id();    
-                $shades = thread_shade_by_id(); 
-                $texs = thread_tex_by_id(); 
-                $sizes = size_by_id();  
-                $buyers = buyer_by_id();    
-                $suppliers = supplier_by_id();  
-                $units = unit_by_id();  
-                $colors = material_color_by_id();   
-                $uoms = uom_by_id();    
-                DB::enableQueryLog();   
-                $insps = DB::table("mbm_store_inventory.st_accessories_inspection as insp") 
-                            ->select(
-                                DB::raw("CONCAT_WS('-', 'i:', d.mr_cat_item_id, 'o:', d.order_id, 'a:', d.art_id, 'sz:', d.size_id, 'szl:', d.size_length, 'tp:', d.tape_id, 'sd:', d.shade_id, 'tx:', d.tex_id) as grp_key"),
-                                // DB::raw("CONCAT_WS('-', 'i:', d.mr_cat_item_id, 'o:', d.order_id) as grp_key"),
-                                'gi.gate_in_code', 'gi.challan_no', 'insp.acc_code', 'insp_s.clr_id as insp_clr_id', 'd.clr_id', 'd.pi_uom_id', 'd.qty', 'd.size', DB::raw("SUM(insp.received_qty) as rcv_qty"), 'd.mr_cat_item_id', 'd.art_id', 'd.order_id', 'd.tape_id', 'd.shade_id', 'd.tex_id', 'd.size_length', 'd.stl_id', 'd.size_id', 'd.po_id', 'gid.pi_id', 'gi.mr_supplier_id as sup_id', 'gi.mr_buyer_b_id as buyer_id', 'gi.package', "gi.pkg_uom_id as uom_id", "inv.acc_code as xcode", DB::raw("SUM(inv.qty) as inventory_qty"))    
-                            ->leftJoin('mbm_store_inventory.gate_in_details as gid', "gid.id", "insp.gi_child_id")  
-                            ->leftJoin('mbm_store_inventory.gate_in as gi', 'gi.id', 'gid.gate_in_id')  
-                            ->leftJoin('mbm_store_inventory.st_accessories_inspection_summary as insp_s', 'insp_s.inspection_id', 'insp.inspection_id') 
-                            ->leftJoin('mbm_store_inventory.st_accessories_details as d', 'd.gate_in_details_id', 'gid.id', 'd.gate_in_details_id') 
-                            ->leftJoin('mbm_store_inventory.st_inventory as inv', 'inv.acc_code', 'insp.acc_code')  
-                            ->where('mr_cat_id', $request->category)    
-                            ->where('gi.receiver_unit_id', $request->unit)  
-                            // ->whereIn('inv.acc_code', [117240128, 135230823, 283240116, 280240129, 210240129, 308240203, 227240129, 360240129, 350240129, 123240203, 289240129, 316240203, 155240203, 306240124, 142240118, 235240128, 100240203])   
-                            ->groupBy('grp_key')    
-                            ->get()->keyBy('grp_key');  
+                $styles = style_by_id();
+                $orders = order_by_id();
+                $pos = po_by_id();
+                $articles = article_by_id();
+                $items = item_by_id();
+                $pis = pi_by_id();
+                $tapes = tape_color_by_id();
+                $shades = thread_shade_by_id();
+                $texs = thread_tex_by_id();
+                $sizes = size_by_id();
+                $buyers = buyer_by_id();
+                $suppliers = supplier_by_id();
+                $units = unit_by_id();
+                $colors = material_color_by_id();
+                $uoms = uom_by_id();
+                DB::enableQueryLog();
+                $insps = DB::table("mbm_store_inventory.st_accessories_inspection as insp")
+                    ->select(
+                        DB::raw("CONCAT_WS('-', 'i:', d.mr_cat_item_id, 'o:', d.order_id, 'a:', d.art_id, 'sz:', d.size_id, 'szl:', d.size_length, 'tp:', d.tape_id, 'sd:', d.shade_id, 'tx:', d.tex_id) as grp_key"),
+                        // DB::raw("CONCAT_WS('-', 'i:', d.mr_cat_item_id, 'o:', d.order_id) as grp_key"),
+                        'gi.gate_in_code',
+                        'gi.challan_no',
+                        'insp.acc_code',
+                        'insp_s.clr_id as insp_clr_id',
+                        'd.clr_id',
+                        'd.pi_uom_id',
+                        'd.qty',
+                        'd.size',
+                        DB::raw("SUM(insp.received_qty) as rcv_qty"),
+                        'd.mr_cat_item_id',
+                        'd.art_id',
+                        'd.order_id',
+                        'd.tape_id',
+                        'd.shade_id',
+                        'd.tex_id',
+                        'd.size_length',
+                        'd.stl_id',
+                        'd.size_id',
+                        'd.po_id',
+                        'gid.pi_id',
+                        'gi.mr_supplier_id as sup_id',
+                        'gi.mr_buyer_b_id as buyer_id',
+                        'gi.package',
+                        "gi.pkg_uom_id as uom_id",
+                        "inv.acc_code as xcode",
+                        DB::raw("SUM(inv.qty) as inventory_qty")
+                    )
+                    ->leftJoin('mbm_store_inventory.gate_in_details as gid', "gid.id", "insp.gi_child_id")
+                    ->leftJoin('mbm_store_inventory.gate_in as gi', 'gi.id', 'gid.gate_in_id')
+                    ->leftJoin('mbm_store_inventory.st_accessories_inspection_summary as insp_s', 'insp_s.inspection_id', 'insp.inspection_id')
+                    ->leftJoin('mbm_store_inventory.st_accessories_details as d', 'd.gate_in_details_id', 'gid.id', 'd.gate_in_details_id')
+                    ->leftJoin('mbm_store_inventory.st_inventory as inv', 'inv.acc_code', 'insp.acc_code')
+                    ->where('mr_cat_id', $request->category)
+                    ->where('gi.receiver_unit_id', $request->unit)
+                    // ->whereIn('inv.acc_code', [117240128, 135230823, 283240116, 280240129, 210240129, 308240203, 227240129, 360240129, 350240129, 123240203, 289240129, 316240203, 155240203, 306240124, 142240118, 235240128, 100240203])   
+                    ->groupBy('grp_key')
+                    ->get()->keyBy('grp_key');
                 // $g= time();
                 // dd($insps);
 
                 $invs = DB::table("mbm_store_inventory.st_inventory as inv")
-                            ->select(
-                                DB::raw("CONCAT_WS('-', 'i:', inv.item_id, 'o:', inv.order_id, 'a:', inv.art_id, 'sz:', inv.size_id, 'szl:', inv.size_length, 'tp:', inv.tape_id, 'sd:', inv.shade_id, 'tx:', inv.tex_id) as grp_key"), 
-                                // DB::raw("CONCAT_WS('-', 'i:', inv.item_id, 'o:', inv.order_id) as grp_key"), 
-                                'inv.sup_id', 'inv.style_id as stl_id', 'inv.order_id', 'inv.buyer_id', 'inv.challan_no', 'inv.item_id', DB::raw("SUM(inv.qty) as inventory_qty"), 'inv.tape_id', 'inv.size_length', 'inv.acc_code', 'inv.shade_id', 'inv.tex_id', 'inv.size_id', 'inv.art_id', 'pd.pi_id', 'pd.clr_id', 'inv.uom_id')
-                            ->leftJoin("mbm_store_inventory.st_warehouse as sw", 'sw.id', 'inv.ware_house_id')
-                            ->leftJoin("cm_pi_details as pd", "pd.id", 'inv.pi_details_id')
-                            ->where('inspection_type', 'Accessories')
-                            ->where('sw.unit_id', $request->unit)
-                            ->groupBy('grp_key')
-                            ->get()->keyBy('grp_key');
+                    ->select(
+                        DB::raw("CONCAT_WS('-', 'i:', inv.item_id, 'o:', inv.order_id, 'a:', inv.art_id, 'sz:', inv.size_id, 'szl:', inv.size_length, 'tp:', inv.tape_id, 'sd:', inv.shade_id, 'tx:', inv.tex_id) as grp_key"),
+                        // DB::raw("CONCAT_WS('-', 'i:', inv.item_id, 'o:', inv.order_id) as grp_key"), 
+                        'inv.sup_id',
+                        'inv.style_id as stl_id',
+                        'inv.order_id',
+                        'inv.buyer_id',
+                        'inv.challan_no',
+                        'inv.item_id',
+                        DB::raw("SUM(inv.qty) as inventory_qty"),
+                        'inv.tape_id',
+                        'inv.size_length',
+                        'inv.acc_code',
+                        'inv.shade_id',
+                        'inv.tex_id',
+                        'inv.size_id',
+                        'inv.art_id',
+                        'pd.pi_id',
+                        'pd.clr_id',
+                        'inv.uom_id'
+                    )
+                    ->leftJoin("mbm_store_inventory.st_warehouse as sw", 'sw.id', 'inv.ware_house_id')
+                    ->leftJoin("cm_pi_details as pd", "pd.id", 'inv.pi_details_id')
+                    ->where('inspection_type', 'Accessories')
+                    ->where('sw.unit_id', $request->unit)
+                    ->groupBy('grp_key')
+                    ->get()->keyBy('grp_key');
 
                 $stks = DB::table("mbm_store_inventory.st_stocks as st")
-                            ->select(
-                                DB::raw("CONCAT_WS('-', 'i:', st.item_id, 'o:', st.order_id, 'a:', st.art_id, 'sz:', st.size_id, 'szl:', st.size_length, 'tp:', st.tape_id, 'st:', st.shade_id, 'tx:', st.tex_id) as grp_key"), 
-                                // DB::raw("CONCAT_WS('-', 'i:', st.item_id, 'o:', st.order_id) as grp_key"),
-                                'st.id as stock_id',
-                                'st.order_id', 'st.item_id', 'st.clr_id', 'st.uom_id', 'st.size_length', 'st.art_id', 'st.shade_id', 'st.tex_id', 'st.tape_id', 'st.size_id', "st.qty", 'st.stock', "st.leftover_qty as leftover")
-                            ->where('st.unit_id', $request->unit)
-                            ->get()->keyBy('grp_key');
-                
+                    ->select(
+                        DB::raw("CONCAT_WS('-', 'i:', st.item_id, 'o:', st.order_id, 'a:', st.art_id, 'sz:', st.size_id, 'szl:', st.size_length, 'tp:', st.tape_id, 'st:', st.shade_id, 'tx:', st.tex_id) as grp_key"),
+                        // DB::raw("CONCAT_WS('-', 'i:', st.item_id, 'o:', st.order_id) as grp_key"),
+                        'st.id as stock_id',
+                        'st.order_id',
+                        'st.item_id',
+                        'st.clr_id',
+                        'st.uom_id',
+                        'st.size_length',
+                        'st.art_id',
+                        'st.shade_id',
+                        'st.tex_id',
+                        'st.tape_id',
+                        'st.size_id',
+                        "st.qty",
+                        'st.stock',
+                        "st.leftover_qty as leftover"
+                    )
+                    ->where('st.unit_id', $request->unit)
+                    ->get()->keyBy('grp_key');
+
                 $keys = array_unique(array_merge($insps->pluck('grp_key')->toArray(), $invs->pluck('grp_key')->toArray(), $stks->pluck('grp_key')->toArray()));
                 // dd($keys);
                 $insps = $insps->toArray();
@@ -1020,7 +1160,7 @@ class GateIn2InventoryController extends Controller
                 $data = [];
                 $serial = 1;
                 collect($keys)->map(function ($key) use (&$serial, &$data, $insps, $invs, $stks, $styles, $articles, $pis, $items, $orders, $tapes, $shades, $texs, $pos, $sizes, $buyers, $suppliers, $units, $colors, $uoms) {
-                    
+
                     $data[$key]['serial'] = $serial;
                     if (isset($insps[$key])) {
                         $data[$key]['stock_id'] = isset($stks[$key]) ? $stks[$key]->stock_id : -1;
@@ -1028,22 +1168,22 @@ class GateIn2InventoryController extends Controller
                         $data[$key]['inv_qty'] = 0;
                         $data[$key]['buyer'] = isset($buyers[$insps[$key]->buyer_id]) ? $buyers[$insps[$key]->buyer_id]->b_name : 'n/a';
                         $data[$key]['sup_name'] = isset($suppliers[$insps[$key]->sup_id]) ? $suppliers[$insps[$key]->sup_id]->sup_name : 'n/a';
-                        $data[$key]['stl_no'] = isset($styles[$insps[$key]->stl_id]) ? $styles[$insps[$key]->stl_id]['stl_no'] : 'n/a' ;
-                        $data[$key]['art_name'] = isset($articles[$insps[$key]->art_id]) ? $articles[$insps[$key]->art_id]['art_name'] : 'n/a' ;
-                        $data[$key]['construction'] = isset($articles[$insps[$key]->art_id]) ? $articles[$insps[$key]->art_id]['construction'] : 'n/a' ;
-                        $data[$key]['composition'] = isset($articles[$insps[$key]->art_id]) ? $articles[$insps[$key]->art_id]['composition'] : 'n/a' ;
+                        $data[$key]['stl_no'] = isset($styles[$insps[$key]->stl_id]) ? $styles[$insps[$key]->stl_id]['stl_no'] : 'n/a';
+                        $data[$key]['art_name'] = isset($articles[$insps[$key]->art_id]) ? $articles[$insps[$key]->art_id]['art_name'] : 'n/a';
+                        $data[$key]['construction'] = isset($articles[$insps[$key]->art_id]) ? $articles[$insps[$key]->art_id]['construction'] : 'n/a';
+                        $data[$key]['composition'] = isset($articles[$insps[$key]->art_id]) ? $articles[$insps[$key]->art_id]['composition'] : 'n/a';
                         $data[$key]['item_name'] = isset($items[$insps[$key]->mr_cat_item_id]) ? $items[$insps[$key]->mr_cat_item_id]->item_name : 'n/a';
-                        $data[$key]['order_code'] = isset($orders[$insps[$key]->order_id]) ? $orders[$insps[$key]->order_id]['order_code'] : 'n/a'; 
-                        $data[$key]['ex_factory_date'] = isset($orders[$insps[$key]->order_id]) ? $orders[$insps[$key]->order_id]['ex_factory_date'] : 'n/a'; 
-                        $data[$key]['unit'] = isset($orders[$insps[$key]->order_id]) && isset($units[$orders[$insps[$key]->order_id]['prod_unit']]) ? $units[$orders[$insps[$key]->order_id]['prod_unit']]['hr_unit_short_name'] : 'n/a'; 
-                        $data[$key]['pcd'] = isset($orders[$insps[$key]->order_id]) ? $orders[$insps[$key]->order_id]['pcd'] : 'n/a'; 
-                        $data[$key]['order_qty'] = isset($orders[$insps[$key]->order_id]) ? $orders[$insps[$key]->order_id]['order_qty'] : 'n/a'; 
+                        $data[$key]['order_code'] = isset($orders[$insps[$key]->order_id]) ? $orders[$insps[$key]->order_id]['order_code'] : 'n/a';
+                        $data[$key]['ex_factory_date'] = isset($orders[$insps[$key]->order_id]) ? $orders[$insps[$key]->order_id]['ex_factory_date'] : 'n/a';
+                        $data[$key]['unit'] = isset($orders[$insps[$key]->order_id]) && isset($units[$orders[$insps[$key]->order_id]['prod_unit']]) ? $units[$orders[$insps[$key]->order_id]['prod_unit']]['hr_unit_short_name'] : 'n/a';
+                        $data[$key]['pcd'] = isset($orders[$insps[$key]->order_id]) ? $orders[$insps[$key]->order_id]['pcd'] : 'n/a';
+                        $data[$key]['order_qty'] = isset($orders[$insps[$key]->order_id]) ? $orders[$insps[$key]->order_id]['order_qty'] : 'n/a';
                         $data[$key]['tape'] = !is_null($insps[$key]->tape_id) && strlen($insps[$key]->tape_id) && isset($tapes[$insps[$key]->tape_id]) ? $tapes[$insps[$key]->tape_id]->tape_color : 'n/a';
                         $data[$key]['shade'] = !is_null($insps[$key]->shade_id) && strlen($insps[$key]->shade_id) && isset($shades[$insps[$key]->shade_id]) ? $shades[$insps[$key]->shade_id]->shade_name : 'n/a';
                         $data[$key]['tex'] = !is_null($insps[$key]->tex_id) && strlen($insps[$key]->tex_id) && isset($texs[$insps[$key]->tex_id]) ? $texs[$insps[$key]->tex_id]->tex_name : 'n/a';
                         $data[$key]['size_name'] = is_null($insps[$key]->size_length) && !is_null($insps[$key]->size_id) && isset($sizes[$insps[$key]->size_id]) ? $sizes[$insps[$key]->size_id]->mr_product_pallete_name : 'n/a';
                         $data[$key]['pi_no'] = intval($insps[$key]->pi_id) > 0 && isset($pis[$insps[$key]->pi_id]) ? $pis[$insps[$key]->pi_id]['pi_no'] : 'n/a';
-                        
+
                         $data[$key]['color'] = intval($insps[$key]->clr_id) > 0 && isset($colors[$insps[$key]->clr_id]) ? $colors[$insps[$key]->clr_id]->clr_name . '(' . $colors[$insps[$key]->clr_id]->clr_code . ')' : 'n/a';
                         $data[$key]['uom'] = intval($insps[$key]->uom_id) > 0 && isset($uoms[$insps[$key]->uom_id]) ? $uoms[$insps[$key]->uom_id]->measurement_short_name : 'n/a';
                         $data[$key]['inventory_qty'] = isset($invs[$key]) ? $insps[$key]->rcv_qty : 0;
@@ -1076,7 +1216,7 @@ class GateIn2InventoryController extends Controller
                     if (!(isset($data[$key]['sup_name'])) && isset($data[$key]['sup_id']) && isset($suppliers[$data[$key]['sup_id']])) {
                         $data[$key]['sup_name'] = $suppliers[$data[$key]['sup_id']]->sup_name;
                     }
-                    
+
                     // style no for inventory accessories
                     if (!(isset($data[$key]['stl_no'])) && isset($data[$key]['stl_id']) && isset($styles[$data[$key]['stl_id']])) {
                         $data[$key]['stl_no'] = $styles[$data[$key]['stl_id']]['stl_no'];
@@ -1111,12 +1251,12 @@ class GateIn2InventoryController extends Controller
                     if (!(isset($data[$key]['item_name'])) && isset($data[$key]['item_id']) && isset($items[$data[$key]['item_id']])) {
                         $data[$key]['item_name'] = $items[$data[$key]['item_id']]->item_name;
                     }
-                    
+
                     // order code for inventory accessories
                     if (!(isset($data[$key]['order_code'])) && isset($data[$key]['order_id']) && isset($orders[$data[$key]['order_id']])) {
                         $data[$key]['order_code'] = $orders[$data[$key]['order_id']]['order_code'];
                     }
-                    
+
                     // order ex factory date for inventory accessories
                     if (!(isset($data[$key]['ex_factory_date'])) && isset($data[$key]['order_id']) && isset($orders[$data[$key]['order_id']])) {
                         $data[$key]['ex_factory_date'] = $orders[$data[$key]['order_id']]['ex_factory_date'];
@@ -1195,7 +1335,7 @@ class GateIn2InventoryController extends Controller
                     }
 
                     if (!isset($data[$key]['order_qty'])) {
-                        $data[$key]['order_qty'] = 0;                        
+                        $data[$key]['order_qty'] = 0;
                     }
 
                     if (!(isset($data[$key]['stock_qty'])) && isset($stks[$key])) {
@@ -1203,8 +1343,8 @@ class GateIn2InventoryController extends Controller
                     }
                     if (!(isset($data[$key]['leftover'])) && isset($stks[$key])) {
                         $data[$key]['leftover'] = isset($stks[$key]) && isset($stks[$key]->leftover_qty)
-                                                    ? $stks[$key]->leftover_qty 
-                                                    : 0;
+                            ? $stks[$key]->leftover_qty
+                            : 0;
                     }
                     $serial++;
                 });
@@ -1222,7 +1362,7 @@ class GateIn2InventoryController extends Controller
                 $total = (object)[
                     'serial' => -1,
                     'order_qty' => collect($data)->sum(function ($x) {
-                        return intval($x??0);
+                        return intval($x ?? 0);
                     }),
                     'incomplete_stock_qty' => collect($data)->sum('incomplete_stock_qty'),
                     'inventory_qty' => collect($data)->sum('inventory_qty'),
@@ -1233,7 +1373,7 @@ class GateIn2InventoryController extends Controller
                 // $page = $request->has('page') ? $request->page : 1;
                 // $perPage = 1000;
                 // if ($request->has('per_page')) $perPage = $request->per_page;
-                
+
                 // $offset = max(0, ($page - 1) * $perPage);
                 // $resultArray = array_slice($data, $offset, $perPage);
                 // $paginator = new LengthAwarePaginator($resultArray, count($data), $perPage, $page);
@@ -1244,13 +1384,13 @@ class GateIn2InventoryController extends Controller
                 //     'summary' => count($data),
                 //     'prev_request' => $request->all()
                 // ];
-                
+
                 // return response()->json($data);
 
                 $page = $request->has('page') ? $request->page : 1;
                 $perPage = 14;
                 if ($request->has('per_page')) $perPage = $request->per_page;
-                
+
                 $offset = max(0, ($page - 1) * $perPage);
                 $resultArray = array_slice($data, $offset, $perPage);
                 $paginator = new LengthAwarePaginator($resultArray, count($data), $perPage, $page);
@@ -1263,8 +1403,7 @@ class GateIn2InventoryController extends Controller
                     'prev_request' => $request->all()
                 ];
 
-                return response()->json($data);  
-
+                return response()->json($data);
             }
         } catch (Exception $e) {
             return response()->json(['type' => 'error', 'message' => $e->getMessage()], 400);
@@ -1283,10 +1422,10 @@ class GateIn2InventoryController extends Controller
         $orders = [];
         if (count($orderIds) > 0) {
             $orders = DB::table("mr_order_entry as o")
-                        ->select('o.order_id', 'o.order_code', 'o.unit_id', 'o.order_month', 'o.order_year', DB::raw("DATE_FORMAT(o.order_delivery_date, '%d-%m-%y') as ex_factory_date"), 'o.order_qty', DB::raw("DATE_FORMAT(o.pcd, '%d-%m-%y') as pcd"), 's.stl_no')
-                        ->leftJoin('mr_style as s', 's.stl_id', 'o.mr_style_stl_id')
-                        ->whereIn('o.order_id', $orderIds)
-                        ->get()->keyBy('order_id')->toArray();
+                ->select('o.order_id', 'o.order_code', 'o.unit_id', 'o.order_month', 'o.order_year', DB::raw("DATE_FORMAT(o.order_delivery_date, '%d-%m-%y') as ex_factory_date"), 'o.order_qty', DB::raw("DATE_FORMAT(o.pcd, '%d-%m-%y') as pcd"), 's.stl_no')
+                ->leftJoin('mr_style as s', 's.stl_id', 'o.mr_style_stl_id')
+                ->whereIn('o.order_id', $orderIds)
+                ->get()->keyBy('order_id')->toArray();
         }
 
         return $orders;
@@ -1309,14 +1448,14 @@ class GateIn2InventoryController extends Controller
             }
 
             $invQuery = DB::table("mbm_store_inventory.st_inventory as i")
-                            ->select('i.sup_id', 'p.id as pi_id', 'f.sup_roll_no', 'i.roll', 'i.order_id', 'i.clr_id', 'i.art_id', 'o.order_code', 'f.aw_clr_name', 'f.aw_clr_addt_name', 'a.art_name', 'i.qty', 'i.remaining_qty', DB::raw("CONCAT_WS('-', i.order_id, i.clr_id, i.art_id) as grp_key"))
-                            ->leftJoin('mr_order_entry as o', 'o.order_id', 'i.order_id')
-                            ->leftJoin('mr_article as a', 'a.id', 'i.art_id')
-                            ->leftJoin('mbm_store_inventory.fabric_color_rolls as f', 'f.roll_no', 'i.roll')
-                            ->leftJoin('cm_pi_details as pd', 'pd.id', 'i.pi_details_id')
-                            ->leftJoin('cm_pi_master as p', 'p.id', 'pd.pi_id')
-                            ->where('o.order_code', 'LIKE', '%'.$orderCode.'%')
-                            ->where('i.unit_id', $request->unit);
+                ->select('i.sup_id', 'p.id as pi_id', 'f.sup_roll_no', 'i.roll', 'i.order_id', 'i.clr_id', 'i.art_id', 'o.order_code', 'f.aw_clr_name', 'f.aw_clr_addt_name', 'a.art_name', 'i.qty', 'i.remaining_qty', DB::raw("CONCAT_WS('-', i.order_id, i.clr_id, i.art_id) as grp_key"))
+                ->leftJoin('mr_order_entry as o', 'o.order_id', 'i.order_id')
+                ->leftJoin('mr_article as a', 'a.id', 'i.art_id')
+                ->leftJoin('mbm_store_inventory.fabric_color_rolls as f', 'f.roll_no', 'i.roll')
+                ->leftJoin('cm_pi_details as pd', 'pd.id', 'i.pi_details_id')
+                ->leftJoin('cm_pi_master as p', 'p.id', 'pd.pi_id')
+                ->where('o.order_code', 'LIKE', '%' . $orderCode . '%')
+                ->where('i.unit_id', $request->unit);
 
             $inventoryFound = $invQuery->exists();
 
@@ -1333,10 +1472,10 @@ class GateIn2InventoryController extends Controller
                 $invSuppliers = $inv->pluck('sup_id')->unique()->toArray();
 
                 $piOrders = DB::table('cm_pi_details as d')
-                                ->select('o.order_id as value', 'o.order_code as label')
-                                ->leftJoin('cm_pi_master as m', 'm.id', 'd.pi_id')
-                                ->leftJoin('mr_order_entry as o', 'o.order_id', 'd.order_id')
-                                ->whereIn('m.id', $invPis)->get();
+                    ->select('o.order_id as value', 'o.order_code as label')
+                    ->leftJoin('cm_pi_master as m', 'm.id', 'd.pi_id')
+                    ->leftJoin('mr_order_entry as o', 'o.order_id', 'd.order_id')
+                    ->whereIn('m.id', $invPis)->get();
 
                 $orderIds = $piOrders->pluck('value')->unique()->toArray();
 
@@ -1347,9 +1486,9 @@ class GateIn2InventoryController extends Controller
                     ->get();
 
                 $invArticles = DB::table('mr_article')
-                                    ->select('id as value', 'art_name as label')
-                                    ->whereIn('mr_supplier_sup_id', $invSuppliers)
-                                    ->get();
+                    ->select('id as value', 'art_name as label')
+                    ->whereIn('mr_supplier_sup_id', $invSuppliers)
+                    ->get();
 
                 $invGrps = $inv->groupBy('grp_key');
                 $stock = [
@@ -1366,22 +1505,22 @@ class GateIn2InventoryController extends Controller
 
                     if (!is_null($order) && !is_null($color) && !is_null($article)) {
                         $stock[$invRow->grp_key] = DB::table('mbm_store_inventory.st_stocks')
-                                                            ->select('qty')
-                                                            ->where('order_id', $order)
-                                                            ->where('clr_id', $color)
-                                                            ->where('art_id', $article)
-                                                            ->get()->first()->qty;
+                            ->select('qty')
+                            ->where('order_id', $order)
+                            ->where('clr_id', $color)
+                            ->where('art_id', $article)
+                            ->get()->first()->qty;
                     } else {
                         $stock[$invRow->grp_key] = 'n/a';
                     }
                 });
-                
+
                 return response()->json([
-                    'status' => 'success', 
-                    'message' => 'Roll information found!', 
+                    'status' => 'success',
+                    'message' => 'Roll information found!',
                     'data' => [
                         'inv_raw' => $inv,
-                        'inv' => $invGrps->toArray(), 
+                        'inv' => $invGrps->toArray(),
                         'stock' => $stock,
                         'pi_orders' => $piOrders,
                         'supplier_articles' => $invArticles,
@@ -1394,7 +1533,6 @@ class GateIn2InventoryController extends Controller
         } catch (Exception $exception) {
             return response()->json(['status' => 'error', 'message' => $exception->getMessage()], 400);
         }
-        
     }
 
     public function postFixNow(Request $request)
@@ -1413,7 +1551,7 @@ class GateIn2InventoryController extends Controller
                 throw new UserDisplayableException("Color required!");
             }
 
-            $checkedRolls = collect($request->data['rolls'])->filter(function($roll) {
+            $checkedRolls = collect($request->data['rolls'])->filter(function ($roll) {
                 return $roll['checked'];
             })->pluck('roll')->unique()->toArray();
 
@@ -1429,7 +1567,7 @@ class GateIn2InventoryController extends Controller
                 'order_id' => $request->data['assignable']['order_id'],
                 'clr_id' => $request->data['assignable']['clr_id'],
                 'art_id' => $request->data['assignable']['art_id']
-            ]); 
+            ]);
 
             DB::commit();
 
@@ -1439,30 +1577,37 @@ class GateIn2InventoryController extends Controller
 
             return response()->json(['status' => 'error', 'message' => $exception->getMessage()], 400);
         }
-        
     }
 
-    private function _getClrName($clrId) {
+    private function _getClrName($clrId)
+    {
         return DB::table('mr_material_color')->select('clr_name')->where('clr_id', $clrId)->first()->clr_name;
     }
 
-    private function _getClrAddtName($clrId) {
+    private function _getClrAddtName($clrId)
+    {
         return DB::table('mr_material_color')->select('clr_addt_name')->where('clr_id', $clrId)->first()->clr_addt_name;
     }
 
     public function openTimeLine(Request $request)
     {
         $data = DB::table("mbm_store_inventory.fabric_color_rolls as f")
-                    ->select(
-                        "f.shrinkage_group", "f.avg_point", "i.qty", "i.bin_id", 
-                    DB::raw("CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END as act_yds"), 
-                    "f.fp_status", "f.fp_date", "f.created_at")
-                    // ->leftJoin("mbm_store_inventory.st_inspection_master as m", "m.id", "f.inspection_id")
-                    ->leftJoin("mbm_store_inventory.gate_in as gi", "gi.id", "f.gi_id")
-                    ->leftJoin('mbm_store_inventory.gate_in_details as gid', "gid.id", "f.gi_details_id")
-                    ->leftJoin("mbm_store_inventory.st_inventory as i", "i.roll", "f.roll_no")
-                    ->leftJoin('mr_cat_item as im', 'im.id', 'gid.mr_cat_item_id')
-                    ->leftJoin('mr_article as a', 'a.id', 'gid.art_id');
+            ->select(
+                "f.shrinkage_group",
+                "f.avg_point",
+                "i.qty",
+                "i.bin_id",
+                DB::raw("CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END as act_yds"),
+                "f.fp_status",
+                "f.fp_date",
+                "f.created_at"
+            )
+            // ->leftJoin("mbm_store_inventory.st_inspection_master as m", "m.id", "f.inspection_id")
+            ->leftJoin("mbm_store_inventory.gate_in as gi", "gi.id", "f.gi_id")
+            ->leftJoin('mbm_store_inventory.gate_in_details as gid', "gid.id", "f.gi_details_id")
+            ->leftJoin("mbm_store_inventory.st_inventory as i", "i.roll", "f.roll_no")
+            ->leftJoin('mr_cat_item as im', 'im.id', 'gid.mr_cat_item_id')
+            ->leftJoin('mr_article as a', 'a.id', 'gid.art_id');
 
         if ($request->has('clr_id') && strlen($request->clr_id) > 0) {
             $data = $data->where('f.aw_clr_id', $request->clr_id);
@@ -1479,25 +1624,26 @@ class GateIn2InventoryController extends Controller
         if ($request->has('gi_id') && strlen($request->gi_id) > 0) {
             $data = $data->where('gi.id', $request->gi_id);
         }
-                    // ->where("f.inspection_id", $request->inspection_id)
-                    // ->where('f.gi_child_id', $request->gi_child_id)
-                    // ->where('f.after_clr_group_id', $request->after_clr_group_id)
-                    // ->where('f.order_id', $request->order_id)
-                    // ->where('a.id', $request->art_id)
-                    // ->where('im.id', $request->item_id)
-        $data = $data->get();
+        // ->where("f.inspection_id", $request->inspection_id)
+        // ->where('f.gi_child_id', $request->gi_child_id)
+        // ->where('f.after_clr_group_id', $request->after_clr_group_id)
+        // ->where('f.order_id', $request->order_id)
+        // ->where('a.id', $request->art_id)
+        // ->where('im.id', $request->item_id)
+        $data = $data->whereIn('roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_REPLACE])->get();
+
         if ($data->count() == 0) {
             throw new UserDisplayableException('No result found!');
         }
 
         $fp_date = $data->where("fp_date", '!=', null)->min('fp_date') ?? Carbon::parse($data->min('created_at'))->format('Y-m-d');
-        
+
         $gateIn = DB::table("mbm_store_inventory.gate_in as gi")
-                    ->select("gi.total_roll_qty", "gi.receive_date")
-                    ->leftJoin("mbm_store_inventory.gate_in_details as gid", "gid.gate_in_id", "gi.id")
-                    // ->leftJoin("mbm_store_inventory.st_inspection_fabrics as f", "f.gi_child_id", "gid.id")
-                    ->where("gid.id", $request->gi_child_id)
-                    ->get()->first();
+            ->select("gi.total_roll_qty", "gi.receive_date")
+            ->leftJoin("mbm_store_inventory.gate_in_details as gid", "gid.gate_in_id", "gi.id")
+            // ->leftJoin("mbm_store_inventory.st_inspection_fabrics as f", "f.gi_child_id", "gid.id")
+            ->where("gid.id", $request->gi_child_id)
+            ->get()->first();
 
         $shrinkageCount = 0;
         $fourPointCount = 0;
@@ -1526,7 +1672,7 @@ class GateIn2InventoryController extends Controller
                 $inspectionEntryStatus++;
             }
         });
-     
+
         $response = [];
 
         $response['gate_in_date'] = $gateIn->receive_date ?? 0;
@@ -1534,7 +1680,7 @@ class GateIn2InventoryController extends Controller
         $response['gate_in_status'] = isset($request->gi_child_id) ? 'Yes' : 'No';
 
         $response['gate_in_qty'] = $numberOfRoll ?? 0;
-        
+
         $response['gate_in_yds'] = $totalActYds;
 
         $response['inspection_date'] = $fp_date;
@@ -1546,7 +1692,7 @@ class GateIn2InventoryController extends Controller
         $response['shade_shrinkage_count'] = $inspectionEntryStatus;
 
         $response['four_point_status'] = $inspectionStatus > 0 ? 'Yes' : 'No';
-        
+
         $response['four_point_percent'] = $inspectionStatus / $numberOfRoll * 100;
 
         $response['four_point_count'] = $inspectionStatus;
@@ -1565,36 +1711,36 @@ class GateIn2InventoryController extends Controller
         // dd($request->all());
         DB::enableQueryLog();
         $tableData = DB::table('mbm_store_inventory.fabric_color_rolls AS f')
-                        ->select(
-                            'f.*',
-                            DB::raw("CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END as act_yds"),
-                            'im.imp_code',
-                            'im.inv_no',
-                            's.sup_name',
-                            'b.b_name',
-                            'b.b_id',
-                            'g.package',
-                            'st.stl_no',
-                            'g.challan_no',
-                            'g.id as gate_id',
-                            'g.shrinkage_sheet',
-                            'f.gi_id',
-                            DB::raw("CONCAT(CONCAT(g.id,'_',CONCAT(f.aw_clr_id,'_',CONCAT(REPLACE(f.aw_clr_name,' ','_'),'_',f.aw_clr_code))),'_',f.stl_id) as ref_code"),
-                            'clr.clr_name',
-                            'f.art_id',
-                            'art.art_name',
-                            'f.aw_clr_name as ref_clr_name',
-                        )
-                        // ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'f.gi_child_id', 'gid.id')
-                        ->leftJoin('mbm_store_inventory.gate_in AS g', 'f.gi_id', 'g.id')
-                        ->leftJoin('mbmcomm.import_master AS im', 'g.import_master_id', 'im.id')
-                        ->leftJoin('mr_supplier AS s', 'g.mr_supplier_id', 's.sup_id')
-                        ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
-                        ->leftJoin('mr_style AS st', 'f.stl_id', 'st.stl_id')
-                        ->leftJoin('mr_material_color AS clr', 'f.aw_clr_id', 'clr.clr_id')
-                        ->leftJoin('mr_article AS art', 'f.art_id', 'art.id');
-                        // ->whereNotNull('f.gi_details_id');
-                        // ->where("f.inspection_id", $request->inspection_id)
+            ->select(
+                'f.*',
+                DB::raw("CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END as act_yds"),
+                'im.imp_code',
+                'im.inv_no',
+                's.sup_name',
+                'b.b_name',
+                'b.b_id',
+                'g.package',
+                'st.stl_no',
+                'g.challan_no',
+                'g.id as gate_id',
+                'g.shrinkage_sheet',
+                'f.gi_id',
+                DB::raw("CONCAT(CONCAT(g.id,'_',CONCAT(f.aw_clr_id,'_',CONCAT(REPLACE(f.aw_clr_name,' ','_'),'_',f.aw_clr_code))),'_',f.stl_id) as ref_code"),
+                'clr.clr_name',
+                'f.art_id',
+                'art.art_name',
+                'f.aw_clr_name as ref_clr_name',
+            )
+            // ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'f.gi_child_id', 'gid.id')
+            ->leftJoin('mbm_store_inventory.gate_in AS g', 'f.gi_id', 'g.id')
+            ->leftJoin('mbmcomm.import_master AS im', 'g.import_master_id', 'im.id')
+            ->leftJoin('mr_supplier AS s', 'g.mr_supplier_id', 's.sup_id')
+            ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
+            ->leftJoin('mr_style AS st', 'f.stl_id', 'st.stl_id')
+            ->leftJoin('mr_material_color AS clr', 'f.aw_clr_id', 'clr.clr_id')
+            ->leftJoin('mr_article AS art', 'f.art_id', 'art.id');
+        // ->whereNotNull('f.gi_details_id');
+        // ->where("f.inspection_id", $request->inspection_id)
         if ($request->has('order_id') && strlen($request->order_id) > 0) {
             $tableData = $tableData->where('f.order_id', $request->order_id)->orWhere('f.gi_order_id', $request->order_id);
         }
@@ -1611,23 +1757,23 @@ class GateIn2InventoryController extends Controller
             $tableData = $tableData->where('f.unit_id', $request->roll_unit_id);
         }
         $tableData = $tableData->orderBy('f.id', 'asc')
-                        ->get();
+            ->get();
 
         if ($tableData->count() == 0) {
             throw new UserDisplayableException('No roll information found!');
         }
 
         // dd(DB::getQueryLog(), $tableData);
-            
-        $data['tableData'] = collect($tableData)->groupBy('ref_code')->map(function ($q) {
-                                                    $data = (object)[];
-                                                    $data = collect($q)->first();
-                                                    $data->total_roll = collect($q)->count();
-                                                    $data->total_inv_yds = number_format(collect($q)->sum('inv_yds'), 2, '.', ',');
-                                                    $data->checked = false;
 
-                                                    return $data;
-                                                })->values()->all();
+        $data['tableData'] = collect($tableData)->groupBy('ref_code')->map(function ($q) {
+            $data = (object)[];
+            $data = collect($q)->first();
+            $data->total_roll = collect($q)->count();
+            $data->total_inv_yds = number_format(collect($q)->sum('inv_yds'), 2, '.', ',');
+            $data->checked = false;
+
+            return $data;
+        })->values()->all();
 
         return response()->json($data);
     }
@@ -1639,63 +1785,64 @@ class GateIn2InventoryController extends Controller
             // $roll_po = DB::table('mbm_store_inventory.po_roll')->where('gate_in_id', $request->gi_id)->pluck('po_id', 'st_inspection_fabric_id')->toArray();
             // dd($roll_po);
             // $data['po_list'] = collect($roll_po)->count() > 0 ? DB::table('mr_purchase_order as po')->leftJoin('mr_material_color as m', 'po.clr_id', '=', 'm.clr_id')->whereIn('po.po_id', array_values(array_unique($roll_po)))->selectRaw("po.po_id,CONCAT(po.po_no,' | ',m.clr_name) as po_no")->get() : [];
-            
+
             $data['inspection_data'] = DB::table('mbm_store_inventory.fabric_color_rolls AS f')
-                                            ->select(
-                                                "f.id",
-                                                // "f.inspection_id",
-                                                "f.gi_details_id",
-                                                "f.sup_roll_no",
-                                                "f.fp_status",
-                                                "f.shrinkage_group",
-                                                "f.shade",
-                                                "f.roll_no",
-                                                "f.inv_width",
-                                                "f.act_width",
-                                                "f.inv_yds",
-                                                "f.inv_mtr",
-                                                "f.remarks",
-                                                // "f.clr_id",
-                                                "f.po_id",
-                                                "f.aw_clr_id",
-                                                // "f.cutable_witdh",
-                                                "f.avg_shrinkage_length",
-                                                "f.avg_shrinkage_width",
-                                                "f.stl_id",
-                                                "f.order_id",
-                                                // DB::raw('IFNULL(f.before_wash_length, 50) AS before_wash_length'),
-                                                // DB::raw('IFNULL(f.before_wash_width, 50) AS before_wash_width'),
-                                                // 'im.imp_code',
-                                                // 'im.inv_no',
-                                                // 's.sup_name',
-                                                // 'b.b_name',
-                                                'g.mr_buyer_b_id as b_id',
-                                                'g.package',
-                                                // DB::raw("COALESCE(st.stl_no,gst.stl_no) as stl_no"),
-                                                'g.challan_no',
-                                                'f.unit_id',
-                                                'g.inv_no',
-                                                'g.mr_supplier_id',
-                                                DB::raw("DATE_FORMAT(g.created_at, '%M-%Y') monthyear"),
-                                                // 'clr.clr_name',
-                                                'f.aw_clr_name as ref_clr_name',
-                                                'f.gi_id as gate_in_id',
-                                                // 'pr.po_id'
-                                                "inv.qty as bin_qty",
-                                                DB::raw("CASE WHEN `f`.`fp_status` = 0 THEN 'No' ELSE 'Yes' END as four_point_status"),
-                                                DB::raw("CASE WHEN `f`.`shrinkage_group` = NULL THEN 'No' ELSE 'Yes' END as shade_shrinkage_status")
-                                            )
-                                            // ->leftJoin('mbm_store_inventory.st_inspection_master AS im', 'f.inspection_id', 'im.id')
-                                            ->leftJoin('mbm_store_inventory.gate_in AS g', 'f.gi_id', 'g.id')
-                                            // ->leftJoin('mbmcomm.import_master AS im', 'gid.import_master_id', 'im.id')
-                                            // ->leftJoin('mr_supplier AS s', 'g.mr_supplier_id', 's.sup_id')
-                                            // ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
-                                            // ->leftJoin('mr_style AS st', 'f.stl_id', 'st.stl_id')
-                                            // ->leftJoin('mr_style AS gst', 'gid.stl_id', 'gst.stl_id')
-                                            // ->leftJoin('mr_material_color AS clr', 'f.clr_id', 'clr.clr_id')
-                                            // ->leftJoin('mbm_store_inventory.po_roll as pr', 'f.id', 'pr.st_inspection_fabric_id')
-                                            ->leftJoin('mbm_store_inventory.st_inventory as inv', "inv.roll", "f.roll_no")
-                                            ->where('inv.qty', NULL);
+                ->select(
+                    "f.id",
+                    // "f.inspection_id",
+                    "f.gi_details_id",
+                    "f.sup_roll_no",
+                    "f.fp_status",
+                    "f.shrinkage_group",
+                    "f.shade",
+                    "f.roll_no",
+                    "f.inv_width",
+                    "f.act_width",
+                    "f.inv_yds",
+                    "f.inv_mtr",
+                    "f.remarks",
+                    // "f.clr_id",
+                    "f.po_id",
+                    "f.aw_clr_id",
+                    // "f.cutable_witdh",
+                    "f.avg_shrinkage_length",
+                    "f.avg_shrinkage_width",
+                    "f.stl_id",
+                    "f.order_id",
+                    // DB::raw('IFNULL(f.before_wash_length, 50) AS before_wash_length'),
+                    // DB::raw('IFNULL(f.before_wash_width, 50) AS before_wash_width'),
+                    // 'im.imp_code',
+                    // 'im.inv_no',
+                    // 's.sup_name',
+                    // 'b.b_name',
+                    'g.mr_buyer_b_id as b_id',
+                    'g.package',
+                    // DB::raw("COALESCE(st.stl_no,gst.stl_no) as stl_no"),
+                    'g.challan_no',
+                    'f.unit_id',
+                    'g.inv_no',
+                    'g.mr_supplier_id',
+                    DB::raw("DATE_FORMAT(g.created_at, '%M-%Y') monthyear"),
+                    // 'clr.clr_name',
+                    'f.aw_clr_name as ref_clr_name',
+                    'f.gi_id as gate_in_id',
+                    // 'pr.po_id'
+                    "inv.qty as bin_qty",
+                    DB::raw("CASE WHEN `f`.`fp_status` = 0 THEN 'No' ELSE 'Yes' END as four_point_status"),
+                    DB::raw("CASE WHEN `f`.`shrinkage_group` = NULL THEN 'No' ELSE 'Yes' END as shade_shrinkage_status")
+                )
+                // ->leftJoin('mbm_store_inventory.st_inspection_master AS im', 'f.inspection_id', 'im.id')
+                ->leftJoin('mbm_store_inventory.gate_in AS g', 'f.gi_id', 'g.id')
+                // ->leftJoin('mbmcomm.import_master AS im', 'gid.import_master_id', 'im.id')
+                // ->leftJoin('mr_supplier AS s', 'g.mr_supplier_id', 's.sup_id')
+                // ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
+                // ->leftJoin('mr_style AS st', 'f.stl_id', 'st.stl_id')
+                // ->leftJoin('mr_style AS gst', 'gid.stl_id', 'gst.stl_id')
+                // ->leftJoin('mr_material_color AS clr', 'f.clr_id', 'clr.clr_id')
+                // ->leftJoin('mbm_store_inventory.po_roll as pr', 'f.id', 'pr.st_inspection_fabric_id')
+                ->leftJoin('mbm_store_inventory.st_inventory as inv', "inv.roll", "f.roll_no")
+                ->where('inv.qty', NULL)
+                ->whereIn('roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_REPLACE]);
 
             if ($request->has('gi_id') && strlen($request->gi_id) > 0) {
                 $data['inspection_data'] = $data['inspection_data']->where('f.gi_id', $request->gi_id);
@@ -1734,30 +1881,34 @@ class GateIn2InventoryController extends Controller
             $orders = [];
             if (count($orderIds) > 0) {
                 $orders = DB::table('mr_order_entry as o')->select('o.order_id', 'o.order_code', 's.stl_no')
-                            ->leftJoin('mr_style as s', 's.stl_id', 'o.mr_style_stl_id')
-                            ->whereIn('order_id', $orderIds)->get()->keyBy('order_id')->toArray();
+                    ->leftJoin('mr_style as s', 's.stl_id', 'o.mr_style_stl_id')
+                    ->whereIn('order_id', $orderIds)->get()->keyBy('order_id')->toArray();
             }
 
             // dd($data['inspection_data']);
 
             $fabric_wash_shrinkages = DB::table('mbm_store_inventory.fabric_wash_shrinkages')
-                                            ->whereIn('fcr_id', $data['inspection_data']->pluck('id'))->get();
+                ->whereIn('fcr_id', $data['inspection_data']->pluck('id'))->get();
 
             $data['gate_id_details'] = DB::table('mbm_store_inventory.gate_in_details as gid')
-                                            ->join('cm_pi_details as cpd', 'gid.cm_pi_details_id', 'cpd.id')
-                                            ->join('cm_pi_master as cpm', 'cpd.pi_id', 'cpm.id')
-                                            ->join('mr_order_entry as o', 'gid.order_id', 'o.order_id')
-                                            ->join('mr_style AS gst', 'gid.stl_id', 'gst.stl_id')
-                                            ->leftJoin('mr_article as art', 'gid.art_id', 'art.id')
-                                            ->where('gid.gate_in_id', $request->gate_in_id)
-                                            ->select(
-                                                'gid.id',
-                                                'cpm.pi_no',
-                                                'gid.order_id',
-                                                DB::raw("CONCAT(gst.stl_no,' | ',o.order_code) as style_order"),
-                                                'art.art_name', 'o.order_code', 'o.order_qty', 'art.composition', 'gst.stl_no'
-                                            )
-                                            ->get();
+                ->join('cm_pi_details as cpd', 'gid.cm_pi_details_id', 'cpd.id')
+                ->join('cm_pi_master as cpm', 'cpd.pi_id', 'cpm.id')
+                ->join('mr_order_entry as o', 'gid.order_id', 'o.order_id')
+                ->join('mr_style AS gst', 'gid.stl_id', 'gst.stl_id')
+                ->leftJoin('mr_article as art', 'gid.art_id', 'art.id')
+                ->where('gid.gate_in_id', $request->gate_in_id)
+                ->select(
+                    'gid.id',
+                    'cpm.pi_no',
+                    'gid.order_id',
+                    DB::raw("CONCAT(gst.stl_no,' | ',o.order_code) as style_order"),
+                    'art.art_name',
+                    'o.order_code',
+                    'o.order_qty',
+                    'art.composition',
+                    'gst.stl_no'
+                )
+                ->get();
             $ordWiseInfo = collect($data['gate_id_details'])->keyBy('order_id');
             $buyers = buyer_by_id();
             collect($data['inspection_data'])->map(function ($q) use ($fabric_wash_shrinkages, $ordWiseInfo, $buyers, $pos, $orders) {
@@ -1785,13 +1936,13 @@ class GateIn2InventoryController extends Controller
                     $q->wash_data = $child->values();
                 }
                 // $q->po_id = isset($roll_po[$q->id]) ? $roll_po[$q->id] : '';
-                $q->order_code = $ordWiseInfo[$q->order_id]->order_code??'';
-                $q->order_qty = $ordWiseInfo[$q->order_id]->order_qty??0;
-                $q->article = $ordWiseInfo[$q->order_id]->art_name??0;
-                $q->composition = $ordWiseInfo[$q->order_id]->composition??0;
-                $q->stl_no = $ordWiseInfo[$q->order_id]->stl_no??0;
+                $q->order_code = $ordWiseInfo[$q->order_id]->order_code ?? '';
+                $q->order_qty = $ordWiseInfo[$q->order_id]->order_qty ?? 0;
+                $q->article = $ordWiseInfo[$q->order_id]->art_name ?? 0;
+                $q->composition = $ordWiseInfo[$q->order_id]->composition ?? 0;
+                $q->stl_no = $ordWiseInfo[$q->order_id]->stl_no ?? 0;
                 // $q->po_id = isset($roll_po[$q->id]) ? $roll_po[$q->id] : '';
-                $q->buyer_name = $buyers[$q->b_id]->b_shortname??'';
+                $q->buyer_name = $buyers[$q->b_id]->b_shortname ?? '';
                 $q->po = !is_null($q->po_id) && isset($pos[$q->po_id]) ? $pos[$q->po_id]->po_no : null;
                 $q->order = !is_null($q->order_id) && isset($orders[$q->order_id]) ? $orders[$q->order_id]->order_code : null;
                 $q->style = !is_null($q->stl_id) && isset($orders[$q->order_id]) ? $orders[$q->order_id]->stl_no : null;
@@ -1822,22 +1973,22 @@ class GateIn2InventoryController extends Controller
             }
 
             $units = DB::table('hr_unit')->select('hr_unit_id', 'hr_unit_short_name', 'hr_unit_logo')->whereIn('hr_unit_id', $allowedUnits)->get();
-            
+
             $data['units'] = $units->map(function ($unit) use ($allowedUnits) {
                 // if (in_array($unit->hr_unit_id, $allowedUnits)) {
-                    return [
-                        'value' => $unit->hr_unit_id,
-                        'label' => $unit->hr_unit_short_name,
-                        'logo' => $unit->hr_unit_logo
-                    ];
+                return [
+                    'value' => $unit->hr_unit_id,
+                    'label' => $unit->hr_unit_short_name,
+                    'logo' => $unit->hr_unit_logo
+                ];
                 // }
             })->filter()->values();
             // $data['units'];
-            
-            if(isset($data['inspection_data'][0])){
+
+            if (isset($data['inspection_data'][0])) {
                 $data['gate_in_data'] = collect($data['inspection_data'][0])->only(['inv_no', 'challan_no', 'package', 'monthyear']);
-                $data['gate_in_data']['hr_unit_short_name'] = unit_by_id()[$data['inspection_data'][0]->unit_id]['hr_unit_short_name']??'';
-                $data['gate_in_data']['sup_name'] = supplier_by_id()[$data['inspection_data'][0]->mr_supplier_id]->sup_name??'';
+                $data['gate_in_data']['hr_unit_short_name'] = unit_by_id()[$data['inspection_data'][0]->unit_id]['hr_unit_short_name'] ?? '';
+                $data['gate_in_data']['sup_name'] = supplier_by_id()[$data['inspection_data'][0]->mr_supplier_id]->sup_name ?? '';
             } else {
                 $data['gate_in_data'] = [];
             }
@@ -1850,27 +2001,142 @@ class GateIn2InventoryController extends Controller
             return $data;
         } catch (Exception $e) {
             $data['message'] = $e->getMessage();
+
+            if ($request->wantsJson()) {
+                return response()->json($data, 400);
+            }
+
             return $data;
         }
     }
 
-    public function transferFromGateInToInventory(Request $request) {
+    public function claimRolls(Request $request)
+    {
+        if (Gate::denies('Claim Roll')) {
+            return response()->json(['message' => 'You are not authorized to mark as climed these rolls.'], 403);
+        }
+
         DB::beginTransaction();
         try {
             if (!$request->has('unit')) {
                 throw new UserDisplayableException("Unit Required!");
             }
-    
+
             if (!$request->has('rolls')) {
                 throw new UserDisplayableException("Rolls Required!");
             }
-    
+
             if (count($request->rolls) == 0) {
                 throw new UserDisplayableException("Rolls Required!");
             }
-    
+
             $rolls = collect($request->rolls)->pluck('roll_no')->unique()->toArray();
-    
+
+            $this->_checkAlreadyBeenClaimed($rolls);
+
+            // check is there any on st_inventory
+            $inventoryRolls = DB::table('mbm_store_inventory.st_inventory')->select('order_id', 'clr_id', 'art_id', 'remaining_qty', 'qty')->whereIn('roll', $rolls)->get();
+
+            if ($inventoryRolls->count() > 0) {
+                $inventoryRolls->map(function ($roll) {
+                    if ($roll->remaining_qty != $roll->qty) {
+                        throw new UserDisplayableException("The roll $roll->roll is already in used");
+                    }
+
+                    switch ($roll->role_stage) {
+                        case 1:
+                            $column = 'qty';
+                            break;
+                        case 2:
+                            $column = 'stock';
+                            break;
+                        case 3:
+                            $column = 'leftover_qty';
+                            break;
+                    }
+
+                    DB::table("mbm_store_inventory.st_stocks")
+                        ->where('order_id', $roll->order_id)
+                        ->where('clr_id', $roll->clr_id)
+                        ->where('art_id', $roll->art_id)
+                        ->where('item_type', 1)
+                        ->update([
+                            'receive_qty' => DB::raw("receive_qty - $roll->remaining_qty"),
+                            $column => DB::raw("$column - $roll->remaining_qty"),
+                        ]);
+                });
+
+                $inventoryRolls = DB::table('mbm_store_inventory.st_inventory')->whereIn('roll', $rolls)->delete();
+            }
+
+            // Update the roll type as claimed
+            DB::table("mbm_store_inventory.fabric_color_rolls")->whereIn('roll_no', $rolls)->update([
+                'roll_type' => 2
+            ]);
+
+            $rolls = DB::table("mbm_store_inventory.fabric_color_rolls")->select('id', 'gi_id')->whereIn('roll_no', $rolls)->get();
+
+            $rolls->map(function ($roll) {
+                DB::table('mbm_store_inventory.fabric_roll_claims')->insert([
+                    'fcr_id' => $roll->id,
+                    'gi_id' => $roll->gi_id,
+                    'action_at' => Carbon::now(),
+                    'action_by' => auth()->user()->id,
+                ]);
+            });
+
+            DB::commit();
+
+            return response()->json(['message' => 'Roll claim successful!', 'status' => 'success'], 200);
+        } catch (Exception $exception) {
+            DB::rollBack();
+
+            return response()->json(['message' => $exception->getMessage(), 'status' => 'error'], 400);
+        }
+    }
+
+    /**
+     * Throwing exception if already been CLAIMED
+     * 
+     * @param array $rolls
+     * @throws \App\Exceptions\UserDisplayableException
+     * @return void
+     */
+    private function _checkAlreadyBeenClaimed(array $rolls)
+    {
+        $existingRolls = DB::table('mbm_store_inventory.fabric_color_rolls')
+            ->whereIn('roll_no', $rolls)
+            ->where('roll_type', FabricColorRoll::FABRIC_CLAIMED)
+            ->pluck('roll_no');
+
+        // Check if any rolls already have roll_type = FabricColorRoll::FABRIC_CLAIMED
+        if ($existingRolls->isNotEmpty()) {
+            $rollNumbers = implode(', ', $existingRolls->toArray());
+
+            throw new UserDisplayableException("The following rolls already marked as : $rollNumbers");
+        }
+    }
+
+    public function transferFromGateInToInventory(Request $request)
+    {
+        DB::beginTransaction();
+        try {
+            if (!$request->has('unit')) {
+                throw new UserDisplayableException("Unit Required!");
+            }
+
+            if (!$request->has('rolls')) {
+                throw new UserDisplayableException("Rolls Required!");
+            }
+
+            if (count($request->rolls) == 0) {
+                throw new UserDisplayableException("Rolls Required!");
+            }
+
+            $rolls = collect($request->rolls)->pluck('roll_no')->unique()->toArray();
+
+            $this->_checkAlreadyBeenClaimed($rolls);
+
             // Update the unit
             DB::table("mbm_store_inventory.fabric_color_rolls")->whereIn('roll_no', $rolls)->update([
                 'unit_id' => $request->unit
@@ -1880,21 +2146,21 @@ class GateIn2InventoryController extends Controller
             collect($request->rolls)->map(function ($roll) use (&$inserts) {
                 // creating an array to store history
                 $inserts[] = [
-                    'log_name' => 'transfer', 
-                    'description' => 'transfer from gate in to inventory', 
-                    'subject_type' => 'App\\Models\\StoreInventory\\FabricColorRoll', 
-                    'subject_id' => $roll['id'], 
-                    'causer_type' => 'App\\User', 
-                    'causer_id' => auth()->user()->id, 
-                    'properties' => json_encode($roll, true), 
-                    'created_at' => Carbon::now(), 
+                    'log_name' => 'transfer',
+                    'description' => 'transfer from gate in to inventory',
+                    'subject_type' => 'App\\Models\\StoreInventory\\FabricColorRoll',
+                    'subject_id' => $roll['id'],
+                    'causer_type' => 'App\\User',
+                    'causer_id' => auth()->user()->id,
+                    'properties' => json_encode($roll, true),
+                    'created_at' => Carbon::now(),
                     'updated_at' => Carbon::now()
                 ];
             });
             // dd($inserts);
 
             DB::table('activity_log')->insert($inserts); // storing the activity
-            
+
             DB::commit();
 
             return response()->json(['message' => 'Roll transfer successful!', 'status' => 'success'], 200);
@@ -1925,13 +2191,19 @@ class GateIn2InventoryController extends Controller
             $warehouseId = DB::table("mbm_store_inventory.st_bin as b")->select("b.warehouse_id")->where("b.id", $binId)->get()->first()->warehouse_id;
 
             $data = DB::table("mbm_store_inventory.fabric_color_rolls as f")
-                        ->select("f.id", "f.inspection_result_id", "f.roll_no", "g.id as gi_id", "f.gi_details_id", "gid.cm_pi_details_id", "f.aw_clr_id", "f.stl_id", "o.mr_buyer_b_id", "g.challan_no", "o.order_id", "gid.mr_cat_item_id", "gid.pi_uom_id", DB::raw("CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END as act_yds"), "pid.mr_supplier_sup_id", "f.art_id")
-                        ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'f.gi_details_id', 'gid.id')
-                        ->leftJoin('mbm_store_inventory.gate_in AS g', 'f.gi_id', 'g.id')
-                        ->leftJoin("cm_pi_details as pid", "pid.id", "gid.cm_pi_details_id")
-                        ->leftJoin('mr_order_entry as o', 'o.order_id', "f.order_id")
-                        ->whereIn("f.id", $request->ids)
-                        ->get();
+                ->select("f.id", "f.inspection_result_id", "f.roll_no", "g.id as gi_id", "f.gi_details_id", "gid.cm_pi_details_id", "f.aw_clr_id", "f.stl_id", "o.mr_buyer_b_id", "g.challan_no", "o.order_id", "gid.mr_cat_item_id", "gid.pi_uom_id", DB::raw("CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END as act_yds"), "pid.mr_supplier_sup_id", "f.art_id", "roll_type")
+                ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'f.gi_details_id', 'gid.id')
+                ->leftJoin('mbm_store_inventory.gate_in AS g', 'f.gi_id', 'g.id')
+                ->leftJoin("cm_pi_details as pid", "pid.id", "gid.cm_pi_details_id")
+                ->leftJoin('mr_order_entry as o', 'o.order_id', "f.order_id")
+                ->whereIn("f.id", $request->ids)
+                ->get();
+
+            if ($data->pluck('roll_type')->contains('2')) {
+                $rollNumbers = implode(', ', $data->pluck('roll_no')->toArray());
+
+                throw new UserDisplayableException("The following rolls already marked as : $rollNumbers");
+            }
 
             $inserts = [];
             $data->map(function ($d) use ($warehouseId, $binId, $request, &$inserts) {
@@ -1966,17 +2238,16 @@ class GateIn2InventoryController extends Controller
                 $storeData = StInventory::create($data);
 
                 $inserts[] = [
-                    'log_name' => 'store', 
-                    'description' => 'clear from in process', 
-                    'subject_type' => 'App\\Models\\StoreInventory\\FabricColorRoll', 
-                    'subject_id' => $d->id, 
-                    'causer_type' => 'App\\User', 
-                    'causer_id' => auth()->user()->id, 
-                    'properties' => json_encode($data, true), 
-                    'created_at' => Carbon::now(), 
+                    'log_name' => 'store',
+                    'description' => 'clear from in process',
+                    'subject_type' => 'App\\Models\\StoreInventory\\FabricColorRoll',
+                    'subject_id' => $d->id,
+                    'causer_type' => 'App\\User',
+                    'causer_id' => auth()->user()->id,
+                    'properties' => json_encode($data, true),
+                    'created_at' => Carbon::now(),
                     'updated_at' => Carbon::now()
                 ];
-                
             });
 
             DB::table('activity_log')->insert($inserts); // storing the activity
@@ -2002,14 +2273,14 @@ class GateIn2InventoryController extends Controller
                 // ->where('inv.roll_stage', $request->roll_stage)
                 ->where('inv.order_id', $request->order_id)
                 ->where('inv.item_id', $request->item_id);
-            if($request->clr_id > 0){
+            if ($request->clr_id > 0) {
                 $inventoryQuery->where('inv.clr_id', $request->clr_id);
-            }else{
+            } else {
                 $inventoryQuery->whereNull('inv.clr_id');
             }
-            if($request->art_id > 0){
+            if ($request->art_id > 0) {
                 $inventoryQuery->where('fab.art_id', $request->art_id);
-            }else{
+            } else {
                 $inventoryQuery->whereNull('inv.art_id');
             }
             $inventoryQuery->where('fab.unit_id', $request->unit_id);
@@ -2018,47 +2289,46 @@ class GateIn2InventoryController extends Controller
             $packages = null_clean_array($getInventory->pluck('package')->unique()->toArray());
             $data['packages'] = implode(', ', $packages);
 
-            if(count($getInventory) > 0){
+            if (count($getInventory) > 0) {
                 $items = item_by_id();
                 $colors = material_color_by_id();
                 $articles = article_by_id();
-                $getInventory = collect($getInventory)->map(function($q)use($items, $colors, $articles){
+                $getInventory = collect($getInventory)->map(function ($q) use ($items, $colors, $articles) {
                     $clr_name = '';
-                    if($q->clr_id != null && $q->clr_id != ''){
-                        $clr = $colors[$q->clr_id]->clr_name??'';
-                        $clrAdd = ' | '.$colors[$q->clr_id]->clr_addt_name??'';
-                        $clr_name =  rtrim($clr.$clrAdd, ' | ');
+                    if ($q->clr_id != null && $q->clr_id != '') {
+                        $clr = $colors[$q->clr_id]->clr_name ?? '';
+                        $clrAdd = ' | ' . $colors[$q->clr_id]->clr_addt_name ?? '';
+                        $clr_name =  rtrim($clr . $clrAdd, ' | ');
                     }
                     $q->clr_name = $clr_name;
-                    $q->art_name = $q->art_id !=null?$articles[$q->art_id]->art_name:'';
+                    $q->art_name = $q->art_id != null ? $articles[$q->art_id]->art_name : '';
                     $q->item_name = $items[$q->item_id]->item_name;
-                    if($q->roll_stage == 1){
+                    if ($q->roll_stage == 1) {
                         $q->stage_name = 'inventory';
-                    }elseif($q->roll_stage == 2){
+                    } elseif ($q->roll_stage == 2) {
                         $q->stage_name = 'stock';
-                    }else{
+                    } else {
                         $q->stage_name = 'leftover';
                     }
                     return $q;
                 })->groupBy('stage_name', true)->all();
-                
             }
-            if(!isset($getInventory['inventory'])){
+            if (!isset($getInventory['inventory'])) {
                 $getInventory['inventory'] = [];
             }
-            if(!isset($getInventory['stock'])){
+            if (!isset($getInventory['stock'])) {
                 $getInventory['stock'] = [];
             }
-            if(!isset($getInventory['leftover'])){
+            if (!isset($getInventory['leftover'])) {
                 $getInventory['leftover'] = [];
             }
-            $getSummary = collect($getInventory)->map(function($q){
+            $getSummary = collect($getInventory)->map(function ($q) {
                 return [
-                    'total_qty' => collect($q)->sum('qty')??0,
-                    'total_remaining_qty' => collect($q)->sum('remaining_qty')??0,
+                    'total_qty' => collect($q)->sum('qty') ?? 0,
+                    'total_remaining_qty' => collect($q)->sum('remaining_qty') ?? 0,
                 ];
             });
-            
+
             $data['values'] = $getInventory;
             $data['summary'] = $getSummary;
             // $data['fields'] = $request->all();
@@ -2080,7 +2350,7 @@ class GateIn2InventoryController extends Controller
             if (is_null($color)) {
                 throw new UserDisplayableException("Color not found!");
             }
-            
+
             $newRolls = [];
 
             foreach ($stData as $key => $value) {
@@ -2098,22 +2368,22 @@ class GateIn2InventoryController extends Controller
                 //     }
                 // }
                 $nwRoll = collect($value)->whereNull('id')->pluck('roll')->unique()->toArray();
-                if(count($nwRoll) > 0){
+                if (count($nwRoll) > 0) {
                     $newRolls = array_filter(array_merge($newRolls, $nwRoll));
                 }
             }
-   
-            if(count($newRolls) > 0){
+
+            if (count($newRolls) > 0) {
                 $checkRollExsist = DB::table('mbm_store_inventory.fabric_color_rolls')
                     ->whereIn('roll_no', $newRolls)
                     ->pluck('roll_no')
                     ->toArray();
-                if(count($checkRollExsist) > 0){
-                    $data['message'] = 'These roll are already exists, '.implode(', ',$checkRollExsist);
+                if (count($checkRollExsist) > 0) {
+                    $data['message'] = 'These roll are already exists, ' . implode(', ', $checkRollExsist);
                     return response()->json($data);
                 }
             }
-            
+
             $getFabIns = [];
             $getInvs = [];
             $fabIds = [];
@@ -2122,22 +2392,22 @@ class GateIn2InventoryController extends Controller
                 $fabIds = array_merge($fabIds, array_filter(array_column($value, 'fab_id')));
                 $invIds = array_merge($invIds, array_filter(array_column($value, 'id')));
             }
-            
-            if(count($fabIds) > 0){
+
+            if (count($fabIds) > 0) {
                 $getFabIns = DB::table('mbm_store_inventory.fabric_color_rolls')
-                ->select('id', 'shrinkage_group', 'shade', 'act_width')
-                ->whereIn('id', $fabIds)
-                ->get()
-                ->keyBy('id');
+                    ->select('id', 'shrinkage_group', 'shade', 'act_width')
+                    ->whereIn('id', $fabIds)
+                    ->get()
+                    ->keyBy('id');
             }
-            if(count($invIds) > 0){
+            if (count($invIds) > 0) {
                 $getInvs = DB::table('mbm_store_inventory.st_inventory')
-                ->select('id', 'remaining_qty', 'qty', 'roll_stage')
-                ->whereIn('id', $invIds)
-                ->get()
-                ->keyBy('id');
+                    ->select('id', 'remaining_qty', 'qty', 'roll_stage')
+                    ->whereIn('id', $invIds)
+                    ->get()
+                    ->keyBy('id');
             }
-            
+
             $invInsert = [];
             $fabInsert = [];
             $invUpdate = [];
@@ -2164,22 +2434,22 @@ class GateIn2InventoryController extends Controller
                             ->where('art_id', $fields['art_id'])
                             ->where('unit_id', $fields['unit_id'])
                             ->first();
-                            
+
                         if ($alreadySimilarRoll) {
                             $giId = $alreadySimilarRoll->gi_id;
                             $fcId = $alreadySimilarRoll->fc_id;
                             $inspectionResultId = $alreadySimilarRoll->inspection_result_id;
                         } else {
                             // insert gate in
-                            $invoice = 'manual-'.substr(number_format(time() * rand(), 0, '', ''), 0, 3);
-                            $giId =DB::table('mbm_store_inventory.gate_in')->insertGetId([
+                            $invoice = 'manual-' . substr(number_format(time() * rand(), 0, '', ''), 0, 3);
+                            $giId = DB::table('mbm_store_inventory.gate_in')->insertGetId([
                                 'import_master_id' => null,
                                 'gate_in_code' => date('ymdHis') . substr(number_format(time() * rand(), 0, '', ''), 0, 3),
                                 'challan_no' => $invoice,
-                                'mr_cat_id' => 1, 
+                                'mr_cat_id' => 1,
                                 'mr_supplier_id' => $fields['sup_id'],
                                 'mr_buyer_b_id' => $fields['buyer_id'],
-                                'mr_style_stl_id' => $fields['style_id'], 
+                                'mr_style_stl_id' => $fields['style_id'],
                                 'unit_id' => $fields['unit_id'],
                                 'pi_id' => null,
                                 'package' => 1,
@@ -2233,7 +2503,7 @@ class GateIn2InventoryController extends Controller
                                 'fp_passed' => false,
                                 'weight_passed' => NULL,
                                 'subsidiary_passed' => NULL,
-                                'binable' => 1, 
+                                'binable' => 1,
                                 'created_by' => auth()->user()->id,
                                 'created_at' => Carbon::now(),
                                 'updated_at' => NULL,
@@ -2242,7 +2512,7 @@ class GateIn2InventoryController extends Controller
                                 'fp_passed_date' => NULL,
                             ]);
                         }
-                        
+
                         $fabInsert[] = [
                             'gi_id' => $giId,
                             'fc_id' => $fcId,
@@ -2341,7 +2611,7 @@ class GateIn2InventoryController extends Controller
             }
 
             // insert inspection
-            if(count($fabInsert) > 0){
+            if (count($fabInsert) > 0) {
                 $chunkFabInsert = collect($fabInsert)->chunk(70);
                 foreach ($chunkFabInsert as $key => $n) {
                     // dd($n);
@@ -2349,17 +2619,17 @@ class GateIn2InventoryController extends Controller
                 }
             }
             // update inspection
-            if(count($fabUpdate) > 0){
+            if (count($fabUpdate) > 0) {
                 $chunkedFabUpdate = array_chunk($fabUpdate, 100);
                 foreach ($chunkedFabUpdate as $key => $update) {
                     (new QueryExtra)
-                    ->table('mbm_store_inventory.fabric_color_rolls')
-                    ->whereKey('id')
-                    ->bulkup($update);
+                        ->table('mbm_store_inventory.fabric_color_rolls')
+                        ->whereKey('id')
+                        ->bulkup($update);
                 }
             }
             // insert inventory
-            if(count($invInsert) > 0){
+            if (count($invInsert) > 0) {
                 $chunkInvInsert = collect($invInsert)->chunk(70);
                 foreach ($chunkInvInsert as $key => $n) {
                     // dd($n);
@@ -2367,13 +2637,13 @@ class GateIn2InventoryController extends Controller
                 }
             }
             // update inventory
-            if(count($invUpdate) > 0){
+            if (count($invUpdate) > 0) {
                 $chunkedInvUpdate = array_chunk($invUpdate, 100);
                 foreach ($chunkedInvUpdate as $key => $update) {
                     (new QueryExtra)
-                    ->table('mbm_store_inventory.st_inventory')
-                    ->whereKey('id')
-                    ->bulkup($update);
+                        ->table('mbm_store_inventory.st_inventory')
+                        ->whereKey('id')
+                        ->bulkup($update);
                 }
             }
             DB::commit();
@@ -2475,7 +2745,7 @@ class GateIn2InventoryController extends Controller
                     throw new UserDisplayableException("Nothing to update.");
                 }
             }
-            
+
             if (count($data) == 0) {
                 throw new UserDisplayableException('Wrong stock type.');
             }

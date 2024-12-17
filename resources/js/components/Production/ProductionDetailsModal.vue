@@ -9,7 +9,7 @@
                                 data-placement="top" title="" data-original-title="Back to List">
                                 <i class="las la-chevron-left"></i>
                             </a>
-                            <h5 class="ml-3 font-weight-bold">{{ type == 1 ? 'Based On Production Month Details' : 'Based On Shipment Details' }} {{ !$parent.productionDetailsModalLoader ? '('+production_data.operation+')' : '' }}</h5>
+                            <h5 class="ml-3 font-weight-bold modal-head-mobile">{{ type == 1 ? 'Based On Production Month Details' : 'Based On Shipment Details' }} {{ !$parent.productionDetailsModalLoader ? '('+production_data.operation+')' : '' }}</h5>
                         </div>
                         <div class="col text-right">
                             <button type="button" class="btn btn-sm btn-warning hidden-print"
@@ -495,10 +495,10 @@ export default {
 
 <style scoped>
 .modal-header {
-  position: sticky;
-  top: 0;
-  background-color: inherit;
-  z-index: 1055;
+    position: sticky;
+    top: 0;
+    background-color: inherit;
+    z-index: 1055;
 }
 .sticky-head{
     position: sticky;
@@ -522,11 +522,33 @@ export default {
     overflow: auto;
 }
 .custom-input-div {
-        border: 1px solid #d7dbda;
-        border-radius: 5px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 5px;
+    border: 1px solid #d7dbda;
+    border-radius: 5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px;
+}
+
+@media (max-width: 768px) {
+    .sticky-header2{
+        position: sticky;
+        z-index: 999;
+        background: white;
+        top:auto;
+    }   
+    .modal-header{
+        position: relative!important; 
     }
+    .table-responsive {
+        max-height: 70%;
+    }
+    .sticky-head {
+        position: sticky;
+        top:auto;
+    }
+    .modal-head-mobile{
+        font-size: small;
+    }
+}
 </style>

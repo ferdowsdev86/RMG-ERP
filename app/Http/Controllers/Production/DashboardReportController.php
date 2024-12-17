@@ -729,7 +729,7 @@ class DashboardReportController extends Controller
 
 
         $monthYear = Carbon::parse($production_date)->format('Y-m');
-        $plan = DB::table('cuttingedgedb.line_loading_plan as llp')
+        $plan = DB::table('line_loading_plan as llp')
         ->select("llt.plan_target", "llt.plan_date", "llp.plan_eff")
         ->join('line_loading_target as llt', 'llp.id', 'llt.line_loading_id')
         ->where('llp.unit_id', $unit_id)
@@ -935,7 +935,7 @@ class DashboardReportController extends Controller
         $endOfTheMonth = Carbon::parse($production_date)->endOfMonth()->format('Y-m-d');
         $monthYear = Carbon::parse($production_date)->format('Y-m');
 
-        return DB::table('cuttingedgedb.line_loading_plan as llp')
+        return DB::table('line_loading_plan as llp')
                     ->select(DB::raw("AVG(llp.plan_eff) as avg"), "llt.plan_date", "llt.plan_target")
                     ->join('line_loading_target as llt', 'llp.id', 'llt.line_loading_id')
                     ->where('llp.unit_id', $unit_id)

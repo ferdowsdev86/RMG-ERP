@@ -63,17 +63,18 @@
                                 <div class="form-group">
                                     <div class="form-line">
                                         <br>
-                                        <a href="{{url('pms/rfp/request-proposal/create')}}" class="btn btn-block btn-sm btn-success text-white" data-toggle="tooltip" title="Crate Combine RFP">
+                                        <!-- <a href="{{url('pms/rfp/request-proposal/create')}}" class="btn btn-block btn-sm btn-success text-white" data-toggle="tooltip" title="Crate Combine RFP">
                                             <i class="las la-object-group"></i>Crate Combine RFP
-                                        </a>
+                                        </a> -->
+                                        <button data-placement="top" data-content="click save changes button for send rfp" type="submit" class="btn-block btn btn-success rounded font-10 mt-1 submit-button"><i class="la la-check"></i>&nbsp;Send to supplier</button>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="table-responsive style-scroll">
+                        <div class="table-responsive style-scroll" style="max-height: calc(100vh - 180px)">
                             <table class="table table-striped table-bordered miw-500 dac_table" cellspacing="0" width="100%" id="dataTable">
-                                <thead>
+                                <thead style="position: sticky; top: -1px; background-color: #fff;">
                                     <tr class="text-center">
                                         <th width="5%">{{__('SL')}}</th>
                                         <th>{{__('Requisition No')}}</th>
@@ -112,6 +113,7 @@
                                     <tr>
                                         @if($rsl == 1)
                                         <td class="text-center" rowspan="{{ $requisition->requisitionItems->where('is_send','no')->count()}}">
+                                            <input type="checkbox" class="select-all" data-requisition-id="{{ $key }}" onclick="toggleRequisitionItems(this)">
                                             {{$key + 1}}
                                         </td>
                                         <td rowspan="{{ $requisition->requisitionItems->where('is_send','no')->count()}}">
@@ -136,9 +138,12 @@
                                         <td>
                                             {{isset($values->product->productUnit->unit_name)?$values->product->productUnit->unit_name:''}}
                                         </td>
-                                        <td class="text-center">
+                                        <!-- <td class="text-center">
                                             <input type="checkbox" name="requisition_item_id[]"
                                             class="element_first" value="{{$values->id}}" onclick="getRequestProposalCombineInfo()">
+                                        </td> -->
+                                        <td class="text-center">
+                                            <input type="checkbox" name="requisition_item_id[]" class="element_first requisition-{{ $key }}" value="{{ $values->id }}" onclick="updateSelectAllState(this)">
                                         </td>
                                     </tr>
                                     @endforeach
@@ -168,7 +173,11 @@
                                 </label>
                             </div>
                             <div class="col-md-3">
-                                <button data-placement="top" data-content="click save changes button for send rfp" type="submit" class="btn-block btn btn-success rounded font-10 mt-10 submit-button"><i class="la la-check"></i>&nbsp;Send to supplier</button>
+                                <!-- <br> -->
+                                <!-- <button data-placement="top" data-content="click save changes button for send rfp" type="submit" class="btn-block btn btn-success rounded font-10 mt-10 submit-button"><i class="la la-check"></i>&nbsp;Send to supplier</button> -->
+                                <a href="{{url('pms/rfp/request-proposal/create')}}" class="btn btn-block btn-sm btn-success text-white mt-10" data-toggle="tooltip" title="Crate Combine RFP">
+                                            <i class="las la-object-group"></i>Crate Combine RFP
+                                        </a>
                             </div>
                         </div>
 
@@ -208,6 +217,7 @@
         $.each($("input.element_first:checked"), function (key, value) {
             items.push(value.value);
         });
+        // console.log(items);
 
         $.ajax({
             url: "{{ url('pms/rfp/request-proposal-separate-info') }}",
@@ -227,6 +237,33 @@
             $('#reference_no').val('');
             $('#supplier_id').html('');
         });
+    }
+
+    function toggleRequisitionItems(selectAllCheckbox) {
+        const requisitionId = selectAllCheckbox.dataset.requisitionId;
+        const checkboxes = document.querySelectorAll(`.requisition-${requisitionId}`);
+
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = selectAllCheckbox.checked;
+        });
+
+        // Trigger the getRequestProposalCombineInfo function for the newly selected checkboxes
+        getRequestProposalCombineInfo();
+    }
+
+    function updateSelectAllState(individualCheckbox) {
+        const requisitionId = individualCheckbox.classList[1].split('-')[1]; // Extract requisition ID
+        const selectAllCheckbox = document.querySelector(`.select-all[data-requisition-id="${requisitionId}"]`);
+        const checkboxes = document.querySelectorAll(`.requisition-${requisitionId}`);
+
+        // Check if all individual checkboxes are selected
+        const allChecked = Array.from(checkboxes).every(checkbox => checkbox.checked);
+
+        // Update the state of the "Select All" checkbox
+        selectAllCheckbox.checked = allChecked;
+
+        // Trigger the request proposal combine info update
+        getRequestProposalCombineInfo();
     }
 
     function CheckAll() {

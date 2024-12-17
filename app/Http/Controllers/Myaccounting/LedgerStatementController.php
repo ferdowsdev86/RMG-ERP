@@ -51,6 +51,39 @@ class LedgerStatementController extends Controller
         $g_entries = [];
         $coass = $pdf_link = "";
         $getCashPoints = [];
+
+        if($report_type == 'emp_summary'){
+            $acps = [];
+            foreach(get_cash_ledgers() as $unit){
+                $cps = $unit->coas;
+                foreach($cps as $coa){
+                    $acps[] = $coa->id;
+                }
+            }
+
+            $data['date'] = 'From '. date('M d, Y', strtotime($from)).' to '.date('M d, Y', strtotime($to));
+            $data['from'] = $from;
+            $data['to'] = $to;
+            $data['qry'] = DB::table('pms.entries as e')
+            ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
+            ->join('pms.chart_of_accounts as coa', 'coa.id', 'ei.chart_of_account_id')
+            ->select(
+                'coa.name as coa',
+                DB::raw("sum(case when ei.debit_credit = 'D' then amount else 0 end) as dr"),
+                DB::raw("sum(case when ei.debit_credit = 'C' then amount else 0 end) as cr")
+            )
+            ->whereBetween('e.date', [$from, $to])
+            ->whereIn('ei.chart_of_account_id', $acps)
+            ->groupBy('ei.chart_of_account_id')
+            ->get();
+
+            if(request()->has('pdf')){
+                return viewMPDF('accounting.backend.pages.reports.ledgerStatements.unit-summary-pdf', $data, $data['date'], $data['date'], 'a4', 'P');
+            }
+
+            return view('accounting.backend.pages.reports.ledgerStatements.unit-summary', $data);
+        }
+
         if($coa_id || $coa_ids){
             $get_all_units = $coa_id;            
             if($coa_id == ['all']){
@@ -108,7 +141,9 @@ class LedgerStatementController extends Controller
                 if($employee_id){
                     $entries = $entries->where('created_by', $employee_id);
                 } else {
-                    if(auth()->user()->hasRole('Cashier')){
+                    $cashier = auth()->user()->hasRole('Cashier');
+                    $central_cashier = auth()->user()->hasRole('Central Cashier');
+                    if($cashier && !$central_cashier){
                         $entries = $entries->where('created_by', Auth::id());
                     }
                 }
@@ -189,7 +224,7 @@ class LedgerStatementController extends Controller
         $account = ChartOfAccount::find($chart_of_account_id);
         $exchangeRates = $entryItems = $unit_ids = '';
         $opBalances = 0;
-
+        $grand_closing_balance = 0;
         $entries = [];
         if(request()->has('chart_of_account_id')){
             $cost_centres = [];
@@ -285,7 +320,7 @@ class LedgerStatementController extends Controller
                             'id' => $entry->id,
                             'date' => $entry->date,
                             'number' => $entry->number,
-                            'code' => $entry->code.' > '.$sl,
+                            'code' => $entry->code,
                             'notes' => $entry->notes,
                             'entry_type' => $entry->entryType->name,
                             'cost_center' => @$entry->costCentre->name,
@@ -301,6 +336,8 @@ class LedgerStatementController extends Controller
                     }                    
                 }
 
+                $grand_closing_balance += $unit_closing_balance;
+
                 $sl = 0;
 
                 if(count($unit_entries) > 0){
@@ -314,6 +351,15 @@ class LedgerStatementController extends Controller
                 }                
             }
             //return $entries;
+            if($account->type == 'D' && $grand_closing_balance > 0){
+                $grand_closing_balance += $account->opening_balance;
+            } else if($account->type == 'D' && $grand_closing_balance < 0){
+                $grand_closing_balance += $account->opening_balance;
+            } else if($account->type == 'C' && $grand_closing_balance > 0){
+                $grand_closing_balance -= $account->opening_balance;
+            } else if($account->type == 'C' && $grand_closing_balance < 0){
+                $grand_closing_balance -= $account->opening_balance;
+            }
         }
 
         try {
@@ -332,6 +378,7 @@ class LedgerStatementController extends Controller
                 'currency_id' => $currency_id,
                 'cost_center_id' => $cost_center,
                 'openingBalances' => $opBalances,
+                'grand_closing_balance' => $grand_closing_balance,
                 'units' => Unit::select('hr_unit_name', 'hr_unit_id')->where('hr_unit_id','<>',5)->get(),
                 'pdf_link' => url('accounting/ledger-statement?report_type=pdf&cost_centre='.$cost_center.'&sub_cost_center_id='.$sub_cost_center_id.'&currency_id='.$currency_id.'&chart_of_account_id='.$chart_of_account_id.'&from='.$from.'&to='.$to.'&hr_unit_id='. rtrim($unit_ids, ','))
             ];

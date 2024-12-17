@@ -141,7 +141,7 @@
                                             <td :style="cd.no_of_data > 1 ? 'vertical-align: top;' : ''" style="white-space: nowrap;" :rowspan="cd.no_of_data"> {{ cd.lock_no }} </td>
                                             <td :style="cd.no_of_data > 1 ? 'vertical-align: top;' : ''" style="" :rowspan="cd.no_of_data"> {{ cd.b_shortname }} </td>
                                             <td :style="cd.no_of_data > 1 ? 'vertical-align: top;' : ''" style="" :rowspan="cd.no_of_data"> {{ cd.unit_name }} </td>
-                                            <td :style="cd.no_of_data > 1 ? 'vertical-align: top;' : ''" style="" :rowspan="cd.no_of_data">{{ cd.destination }}</td>
+                                            <td :style="cd.no_of_data > 1 ? 'vertical-align: top;' : ''" style="" :rowspan="cd.no_of_data"> {{ cd.destination }} </td>
                                             <td :style="cd.no_of_data > 1 ? 'vertical-align: top;' : ''" style="white-space: nowrap;" :rowspan="cd.no_of_data"> {{ cd.shipping_mode_name }} </td>
 
                                             <td style="white-space: nowrap;"> {{ ch_d.invoice }} </td>

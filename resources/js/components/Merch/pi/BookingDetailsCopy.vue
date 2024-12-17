@@ -196,30 +196,30 @@
                                         <tr>
                                             <template v-if="details.depends_on !== '0' && details.depends_on !== '' && details.item_name === 'Carton' && details.depends_on === '4'">
                                                 <td :colspan="12" class="text-right">
-                                                    <span><b>Required Value: </b>{{ details.precost_value }}</span>
-                                                    <span class="mx-3"><b>Prev. Booking Value: </b>{{ details.previous_value }}</span>
-                                                    <span><b>Remaining Booking Value: </b>{{ details.remaining_value }}</span>
+                                                    <span><b>Required Value: </b>{{ parseFloat(details.precost_value).toFixed(2) }}</span>
+                                                    <span class="mx-3"><b>Prev. Booking Value: </b>{{ parseFloat(details.previous_value).toFixed(2) }}</span>
+                                                    <span><b>Remaining Booking Value: </b>{{ parseFloat(details.remaining_value).toFixed(2) }}</span>
                                                 </td>
                                             </template>
                                             <template v-else-if="details.depends_on === '0' && details.depends_on === '' && details.item_name === 'Carton' && details.depends_on === '4'">
                                                 <td :colspan="13" class="text-right">
-                                                    <span><b>Required Value: </b>{{ details.precost_value }}</span>
-                                                    <span class="mx-3"><b>Prev. Booking Value: </b>{{ details.previous_value }}</span>
-                                                    <span><b>Remaining Booking Value: </b>{{ details.remaining_value }}</span>
+                                                    <span><b>Required Value: </b>{{ parseFloat(details.precost_value).toFixed(2) }}</span>
+                                                    <span class="mx-3"><b>Prev. Booking Value: </b>{{ parseFloat(details.previous_value).toFixed(2) }}</span>
+                                                    <span><b>Remaining Booking Value: </b>{{ parseFloat(details.remaining_value).toFixed(2) }}</span>
                                                 </td>
                                             </template>
                                             <template v-else-if="details.depends_on !== '0' && details.depends_on !== '' && details.item_name !== 'Carton' && details.depends_on !== '4'">
                                                 <td :colspan="11" class="text-right">
-                                                    <span><b>Required Value: </b>{{ details.precost_value }}</span>
-                                                    <span class="mx-3"><b>Prev. Booking Value: </b>{{ details.previous_value }}</span>
-                                                    <span><b>Remaining Booking Value: </b>{{ details.remaining_value }}</span>
+                                                    <span><b>Required Value: </b>{{ parseFloat(details.precost_value).toFixed(2) }}</span>
+                                                    <span class="mx-3"><b>Prev. Booking Value: </b>{{ parseFloat(details.previous_value).toFixed(2) }}</span>
+                                                    <span><b>Remaining Booking Value: </b>{{ parseFloat(details.remaining_value).toFixed(2) }}</span>
                                                 </td>
                                             </template>
                                             <template v-else-if="details.depends_on === '0' && details.item_name !== 'Carton' && details.depends_on !== '4'">
                                                 <td :colspan="12" class="text-right">
-                                                    <span><b>Required Value: </b>{{ details.precost_value }}</span>
-                                                    <span class="mx-3"><b>Prev. Booking Value: </b>{{ details.previous_value }}</span>
-                                                    <span><b>Remaining Booking Value: </b>{{ details.remaining_value }}</span>
+                                                    <span><b>Required Value: </b>{{ parseFloat(details.precost_value).toFixed(2) }}</span>
+                                                    <span class="mx-3"><b>Prev. Booking Value: </b>{{ parseFloat(details.previous_value).toFixed(2) }}</span>
+                                                    <span><b>Remaining Booking Value: </b>{{ parseFloat(details.remaining_value).toFixed(2) }}</span>
                                                 </td>
                                             </template>
                                         </tr>
@@ -902,8 +902,11 @@
                     {
                         if(parseFloat(details.pi_value) > parseFloat(details.remaining_value))
                         {
-                            over_booking_value++;
-                            $.notify(`The order ${details.order_code} pi value ${parseFloat(details.pi_value)} can't be greater then required value ${parseFloat(details.remaining_value)}!`, 'error');
+                            // console.log(this.pi.remarks.trim())
+                            if(this.pi.remarks.trim() == ""){
+                                over_booking_value++;
+                                $.notify(`The order ${details.order_code} pi value ${parseFloat(details.pi_value)} can't be greater then required value ${parseFloat(details.remaining_value)}! You can write and submit comments for valid reasons.`, 'error');
+                            }
                         }
                         Object.values(details.po_size_details).forEach(item => {
                             if(!item.art_id)
@@ -920,8 +923,11 @@
                     }else if (parseInt(details.mr_cat_item_mcat_id) === 1 && (details.depends_on === '' || parseInt(details.depends_on) === 0)){
                         if(parseFloat(details.pi_value) > parseFloat(details.remaining_value))
                         {
-                            over_booking_value++;
-                            $.notify(`The order ${details.order_code} pi value ${parseFloat(details.pi_value)} can't be greater then required value ${parseFloat(details.remaining_value)}!`, 'error');
+                            if(this.pi.remarks.trim() == null){
+                                over_booking_value++;
+                                $.notify(`The order ${details.order_code} pi value ${parseFloat(details.pi_value)} can't be greater then required value ${parseFloat(details.remaining_value)}! You can write and submit comments for valid reasons.`, 'error');
+                            }
+                            
                         }
                         if(!details.art_id)
                         {

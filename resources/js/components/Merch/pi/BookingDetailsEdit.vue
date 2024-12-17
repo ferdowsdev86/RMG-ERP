@@ -89,8 +89,8 @@
                         </div>
                         <div class="col-xs-12 col-sm-2">
                             <div  class="form-group has-float-label has-required">
-                                <v-select v-if="sales_contract_id == '' || sales_contract_id == null" id="sales_contract" class="select-data" v-model="getdata.contract_id" :options="sales_contract" label="lc_contract_no" :reduce="(contract) => contract.id" placeholder="Choose Sales Contract..." ></v-select>
-                                <v-select v-else id="sales_contract" class="select-data" :value="getdata.contract_id" :options="sales_contract" label="lc_contract_no" :reduce="(contract) => contract.id" placeholder="Choose Sales Contract..." disabled></v-select>
+                                <v-select id="sales_contract" class="select-data" v-model="getdata.contract_id" :options="sales_contract" label="lc_contract_no" :reduce="(contract) => contract.id" placeholder="Choose Sales Contract..." ></v-select>
+                                <!-- <v-select v-else id="sales_contract" class="select-data" :value="getdata.contract_id" :options="sales_contract" label="lc_contract_no" :reduce="(contract) => contract.id" placeholder="Choose Sales Contract..." disabled></v-select> -->
                                 <label for="sales_contract"> Sales Contract </label>
                             </div>
                         </div>
@@ -971,8 +971,10 @@
                     {
                         if(parseFloat(details.pi_value) > parseFloat(details.bk_value))
                         {
-                            over_booking_value++;
-                            $.notify(`The order ${details.order_code} pi value ${parseFloat(details.pi_value)} can't be greater then required value ${parseFloat(details.bk_value)}!`, 'error');
+                            if(this.getdata.remarks.trim() == ""){
+                                over_booking_value++;
+                                $.notify(`The order ${details.order_code} pi value ${parseFloat(details.pi_value)} can't be greater then required value ${parseFloat(details.bk_value)}! You can write and submit comments for valid reasons.`, 'error');
+                            }
                         }
                         Object.values(details.po_size_details).forEach(item => {
                             if(!item.art_id)

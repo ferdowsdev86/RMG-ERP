@@ -19,6 +19,7 @@ use App\Models\PmsModels\Accounts\CostCentre;
 use App\Models\BillTracking\Setup\TransportName;
 use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\Models\PmsModels\Accounts\Entry;
+use App\Models\PmsModels\Accounts\EntryItem;
 use App\Models\Merch\SubContractInvoice;
 
 class BillReceive extends Model
@@ -135,6 +136,11 @@ class BillReceive extends Model
     public function entries()
     {
         return $this->hasMany(Entry::class,'subject_id','id')->whereIn('subject_type',['Bill Provision','Bill Payable','Bill Settlement']);
+    }
+
+    public function items()
+    {
+        return $this->hasMany(EntryItem::class,'source','id')->whereIn('type', ['Bill Provision','Bill Payable','Bill Settlement'])->where('debit_credit', 'D');
     }
 
     public static function getCFBillProcess()

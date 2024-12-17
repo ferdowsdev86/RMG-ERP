@@ -17,6 +17,7 @@ use App\Models\PmsModels\Accounts\ChequeRegister;
 use App\Models\PmsModels\Accounts\EntryItem;
 use App\Models\Commercial\Setup\ShippingCompany;
 use App\Models\Merch\SubContractSupplier;
+use App\Models\PmsModels\OfficeFactoryRentSupplier;
 use App\Models\Hr\Unit;
 class SupplierPaymentService
 {
@@ -25,8 +26,9 @@ class SupplierPaymentService
         $suppliers = Suppliers::where('status', 'Active')->has('relPayments')->selectRaw("id,CONCAT(name,' | ',code) as name")->get()->toArray();
         $data['shipping_companies'] = ShippingCompany::select('id', 'ship_company_name as name')->get()->toArray();
         $data['sub_contract_suppliers'] = SubContractSupplier::select('id', 'sup_name as name')->get()->toArray();
+        $data['OfficeFactoryRentSupplier'] = OfficeFactoryRentSupplier::all();
         $data['suppliers'] = $suppliers; //array_merge($suppliers, $shipping_supplier, $SubContractSuppliers);
-        $data['bill_types'] = ['PO Advance','PO Bill','Sub Contract','Oracle Reference'];
+        $data['bill_types'] = ['PO Advance','PO Bill','Sub Contract','Oracle Reference'];//,'Office & Factory Rent'];
         $data['cheque_types'] = ['A/C Payee','Cash'];
         $data['payments_types'] = ['Cash','Cheque','Cash & Cheque'];
         $data['units'] = Unit::where('hr_unit_id', '<>', 5)->get();
@@ -37,15 +39,15 @@ class SupplierPaymentService
         ->whereHas('chequeBooks.pages')
         ->orderBy('id','desc')
         ->get())->map(function($q){
-            $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
-            ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
-            ->leftJoin('pms.cheque_registers as cr','cbp.id','cr.cheque_book_page_id')
-            ->where('cb.bank_account_id',$q->id)
-            ->where('cbp.is_damaged','<>',1)
-            ->whereNull('cr.id')
-            ->select('cbp.*')
-            ->orderBy('cbp.id','asc')
-            ->first();
+            // $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
+            // ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
+            // ->leftJoin('pms.cheque_registers as cr','cbp.id','cr.cheque_book_page_id')
+            // ->where('cb.bank_account_id',$q->id)
+            // ->where('cbp.is_damaged','<>',1)
+            // ->whereNull('cr.id')
+            // ->select('cbp.*')
+            // ->orderBy('cbp.id','asc')
+            // ->first();
 
             // $cheque_book_pages = collect($q->chequeBooks)->map(function($c){
             //     return collect($c->pages)->whereNull('entry_id')->count();
@@ -154,7 +156,7 @@ class SupplierPaymentService
                     'subContractInv.sc_order.sub_contract',
                 ])
                 ->where('bill_receive_type', 94)
-                ->where('status', 16)
+                ->where('status', 9)
                 ->where('supplier_id', $request->supplier_id);
 
             if(count($request->invoice_no) > 0){
@@ -277,12 +279,14 @@ class SupplierPaymentService
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
+            $combine_ceil_ids = [2,8,17];//CEIL, CEIL-W1, CEIL-W2
+            //dd(collect($request->bills)->pluck('unit')->unique());
             $rate = getExchangeRates(1, date('Y-m-d'), date('H:i:s'));
             $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
-            if(collect($request->bills)->pluck('unit')->unique()->count() > 1)
-            {
-                $data['message'] = 'Bill Unit can\'t be different!';
-            }else{
+            // if(collect($request->bills)->pluck('unit')->unique()->count() > 1)
+            // {
+            //     $data['message'] = 'Bill Unit can\'t be different!';
+            // }else{
                 $cash_ledgers = get_cash_ledgers();
                 $cash_ledger = $request->cash_ledger;
                 if($cash_ledger == ''){
@@ -783,7 +787,7 @@ class SupplierPaymentService
                     return $data;
                 }
 
-            }
+            //}
 
 
         } catch (\Throwable $th) {

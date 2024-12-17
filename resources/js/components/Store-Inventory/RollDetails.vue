@@ -54,7 +54,7 @@
                                                     <td>{{ d.act_width ?? d.inv_width }}</td>
                                                     <td><span style="cursor: pointer;" @click="copyContent('style', d)">{{ d.style }}</span> <br /> <code>{{ d.article }}</code></td>
                                                     <td><span style="cursor: pointer;" @click="copyContent('order', d)">{{ d.order }}</span></td>
-                                                    <td><span style="cursor: pointer;" @click="copyContent('color', d)">{{ d.color ?? '-' }}</span></td>
+                                                    <td><span style="cursor: pointer;" @click="copyContent('after_color_grp', d)">{{ d.after_color_grp ?? '-' }}</span></td>
                                                     <td>{{ d.inv_qty }}</td>
                                                     <td>{{ d.inv_remaining_qty }}</td>
                                                     <td>{{ d.laysheet_remaining_qty ?? '-' }}</td>

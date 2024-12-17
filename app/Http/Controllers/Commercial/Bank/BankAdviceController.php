@@ -540,11 +540,11 @@ class BankAdviceController extends Controller
         ->leftjoin('mbmcomm.cm_export_payment_planning_master as pm','pc.cm_export_payment_planning_master_id','=','pm.id')
         ->leftjoin('mbmcomm.export_master as em','pc.export_master_id','=','em.id')
         ->leftjoin('cm_sales_contract as s', 'em.cm_sales_contract_id', '=', 's.id')
-        ->leftJoin('cm_file as f','pm.file_id','=','f.id')
+        ->leftJoin('cm_file as f','em.file_id','=','f.id')
         ->leftJoin('bank as b','pm.bank_id','=','b.id')
         ->select('pc.id','pc.export_master_id as invoice_id','f.file_no','em.invoice_no','em.total_invoice_value','pc.realize_amount','pc.fcc_amount', 'pm.fc_percantage',
          'pm.cd_percantage', 'pm.tax_at_source', 'pm.rmg_fund','em.bank_sub_date','pc.created_at','pm.currency_id','pm.bank_id','pm.id as planning_master_id',
-         'pm.file_id','b.bank_name','b.short_code','em.buyer_id')
+         'em.file_id','b.bank_name','b.short_code','em.buyer_id')
         ->where([['em.bank_bill_no',$bl_no],['pc.dad_status',2]])
         ->orderBy('em.bank_sub_date','asc')
         ->get();
@@ -875,7 +875,7 @@ class BankAdviceController extends Controller
                 'source_point' => $journalInfo['des'],
                 'show_json_data' => 1,
                 'details' => $json_details,
-                'subject_id' => $mId,
+                'subject_id' => $journalInfo['details_id'],
                 'subject_type' => 'mbmcomm.cm_bank_advice_master',
                 'unit_id'=>$unit_id
             ];
@@ -967,7 +967,7 @@ class BankAdviceController extends Controller
                         'source_point' => 'Bank Advice RMG & Tax',
                         'show_json_data' => 1,
                         'details' => $json_details,
-                        'subject_id' => $mId,
+                        'subject_id' => $journalInfo['details_id'],
                         'subject_type' => 'mbmcomm.cm_bank_advice_master',
                         'unit_id'=>$unit_id
                     ];

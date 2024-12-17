@@ -18,3 +18,5 @@ Vue.component('cwip-to-asset-list', require('./../components/Finance/CWIPToAsset
 Vue.component('asset-list', require('./../components/Finance/Asset/Index.vue').default);
 Vue.component('cwip-grn-list', require('./../components/Finance/GRN/Index.vue').default);
 Vue.component('cash-requisition', require('./../components/Finance/CashRequisition/Index.vue').default);
+Vue.component('group-ledger', require('./../components/Finance/Ledger/Index.vue').default);
+Vue.component('trial-balance-details', require('./../components/Finance/TrialBalance/Details.vue').default);

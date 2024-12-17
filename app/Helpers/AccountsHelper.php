@@ -395,6 +395,11 @@ function chartOfAccountsOptions($groups, $chosen = 0, $step = 0, $all = [], $uni
                 foreach($accounts as $key => $account){
                     //get unit wise bank accounts in custom journal entry module
                     if($unit_id){
+                        $combine_units = [8, 17];
+                        if(in_array($unit_id, $combine_units)){
+                            $unit_id = 2;
+                        }
+                        
                         if(in_array($account->account_group_id, [157,211]) && $account->unit_id == $unit_id){
                             $data .=    '<option data-closing-balance="0" value="'.$account->id.'" '.($chosen == $account->id ? 'selected' : '').'>'.spaces($step+2).'['.$account->code.' - U'.$account->unit_id.' - G'.$account->account_group_id.'] '.$account->name.'</option>';
                         } else if(!in_array($group->id, [157,211])) {
@@ -416,10 +421,12 @@ function chartOfAccountsOptions($groups, $chosen = 0, $step = 0, $all = [], $uni
     return $data;
 }
 
-function getAllGroupAndLedgers($terms = null){
+function getAllGroupAndLedgers($terms = null,$group_ids = []){
     $qry = ChartOfAccount::with([
         'exchangeRate.currency','hr_unit'
-    ]);
+    ])->when(count($group_ids) > 0,function($q) use ($group_ids){
+        $q->whereIn('account_group_id',$group_ids);
+    });
 
     if($terms){
         $qry = $qry->select('id', 'code', 'name', 'account_group_id')
@@ -429,7 +436,9 @@ function getAllGroupAndLedgers($terms = null){
 
     $qry = $qry->get();
     return [
-        'groups' => AccountGroup::with(['parent', 'accountClass', 'chartOfAccounts'])->get(),
+        'groups' => AccountGroup::with(['parent', 'accountClass', 'chartOfAccounts'])->when(count($group_ids) > 0,function($q) use ($group_ids){
+            $q->whereIn('id',$group_ids);
+        })->get(),
         'accounts' => $qry, //ChartOfAccount::with(['exchangeRate.currency','hr_unit'])->get()
     ];
 }
@@ -629,7 +638,7 @@ function chartOfAccountsWithGroup($groups, $step = 0, $all = [], $data)
             $accounts = $all['accounts']->where('account_group_id', $group->id);
             if ($accounts->count() > 0) {
                 foreach ($accounts as $key => $account) {
-                    $data[] = ['id' => $account->id, 'selectable' => true, 'value' => spaces2($step + 2) . '[' . $account->code . '] ' . $account->name.($account->unit_id ? ' ('.$account->hr_unit->hr_unit_short_name.')' : '')];
+                    $data[] = ['id' => $account->id, 'selectable' => true, 'value' => spaces2($step + 2) . '[' . $account->code . '] ' . $account->name.($account->unit_id ? ' ('.$account->hr_unit->hr_unit_short_name.')' : ''),'account_group_id' => $account->account_group_id];
                     // $data[] = ['id' => $account->id, 'selectable' => true, 'value' =>  '[' . $account->code . '] ' . $account->name, 'selected' => $chosen == $account->id ? true : false];
                 }
             }
@@ -1174,7 +1183,7 @@ function trialbalanceOnlyClosingBalanceLedger($account, $start, $end, $currency_
 }
 
 function reviewStatus($object, $user = false){
-    $prepared_by = (isset($object->prepared_by) && !empty($object->prepared_by) ? $object->prepared_by : auth()->user()->id);
+    $prepared_by = auth()->user()->id; //(isset($object->prepared_by) && !empty($object->prepared_by) ? $object->prepared_by : auth()->user()->id);
 
     $is_reviewed = (!empty($object->is_reviewed) ? $object->is_reviewed : 'pending');
     $reviewed_by = (isset($object->reviewed_by) && !empty($object->reviewed_by) ? $object->reviewed_by : 0);
@@ -1278,8 +1287,9 @@ function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, 
                 'subject_id' => isset($optional_data->subject_id) ? $optional_data->subject_id : '',
                 'show_json_data' => isset($optional_data->show_json_data) ? $optional_data->show_json_data : '',
                 'json_details' => isset($optional_data->details) ? $optional_data->details : '',
+                'prepared_by' => auth()->user()->id
             ]);
-            reviewStatus($entry, true);
+            //reviewStatus($entry, true);
 
             $unit_id = isset($optional_data->unit_id) ? $optional_data->unit_id : NULL;
             foreach($items as $key => $item){
@@ -1704,11 +1714,6 @@ function transactionSource($item){
                 $data['model'] = $model;
                 $source = view('accounting.backend.pages.transanctionSources.'.$item->type, $data)->render();
             }
-
-
-
-
-
         }
     } catch (\Throwable $th) {
         $source = false;

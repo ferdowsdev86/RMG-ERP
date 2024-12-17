@@ -51,6 +51,10 @@ class SummaryExport implements FromView, WithHeadingRow
         $employeeData = DB::table('hr_as_basic_info');
         $employeeData_sql = $employeeData->toSql();
 
+        // extra OT sql binding
+            $extraOtData = DB::table('hr_att_special');
+            $extraOtData_sql = $extraOtData->toSql();
+
         // unit
         if($input['unit'] == 145){
             $units = [1,4,5];
@@ -176,18 +180,48 @@ class SummaryExport implements FromView, WithHeadingRow
             }
                 
         }else if($input['report_type'] == 'ot_levis'){
+            $attData->leftjoin(DB::raw('(' . $extraOtData_sql. ') AS sp'), function($join) use ($extraOtData) {
+                $join->on('a.as_id', '=', 'sp.as_id')
+                ->on('a.in_date', 'sp.in_date')
+                ->addBinding($extraOtData->getBindings());
+            });
             $attData->select('emp.as_id', 'emp.as_gender', 'emp.as_unit_id', 'emp.as_shift_id', 'emp.as_oracle_code', 'emp.associate_id', 'emp.as_line_id', 'emp.as_designation_id', 'emp.as_department_id', 'emp.as_floor_id', 'emp.as_pic', 'emp.as_name', 'emp.as_contact', 'emp.as_section_id','emp.as_subsection_id', 
-                DB::raw('sum(a.ot_hour) as ot_hour'), 
+                DB::raw('SUM(
+                    CASE WHEN sp.ot_hour IS NOT NULL AND sp.ot_hour > 0 THEN sp.ot_hour ELSE 0 END 
+                    + a.ot_hour
+                ) AS ot_hour'),
                 DB::raw('count(  a.in_date) as days'),
                 DB::raw('
-                    (CASE 
-                        WHEN sum(a.ot_hour) > 100 THEN "100" 
-                        WHEN sum(a.ot_hour) >= 91 THEN "91-100" 
-                        WHEN sum(a.ot_hour) >= 81 THEN "81-90" 
-                        WHEN sum(a.ot_hour) >= 71 THEN "71-80" 
-                        WHEN sum(a.ot_hour) >= 53 THEN "53-60" 
-                        WHEN sum(a.ot_hour) >= 0 THEN "0-52" 
-                    END) AS r'
+                    CASE
+                        WHEN SUM(
+                            CASE WHEN sp.ot_hour IS NOT NULL AND sp.ot_hour > 0 THEN sp.ot_hour ELSE 0 END 
+                            + a.ot_hour
+                        ) > 100 THEN "100"
+                        WHEN SUM(
+                            CASE WHEN sp.ot_hour IS NOT NULL AND sp.ot_hour > 0 THEN sp.ot_hour ELSE 0 END 
+                            + a.ot_hour
+                        ) >= 91 THEN "91-100"
+                        WHEN SUM(
+                            CASE WHEN sp.ot_hour IS NOT NULL AND sp.ot_hour > 0 THEN sp.ot_hour ELSE 0 END 
+                            + a.ot_hour
+                        ) >= 81 THEN "81-90"
+                        WHEN SUM(
+                            CASE WHEN sp.ot_hour IS NOT NULL AND sp.ot_hour > 0 THEN sp.ot_hour ELSE 0 END 
+                            + a.ot_hour
+                        ) >= 71 THEN "71-80"
+                        WHEN SUM(
+                            CASE WHEN sp.ot_hour IS NOT NULL AND sp.ot_hour > 0 THEN sp.ot_hour ELSE 0 END 
+                            + a.ot_hour
+                        ) >= 61 THEN "61-70"
+                        WHEN SUM(
+                            CASE WHEN sp.ot_hour IS NOT NULL AND sp.ot_hour > 0 THEN sp.ot_hour ELSE 0 END 
+                            + a.ot_hour
+                        ) >= 53 THEN "53-60"
+                        WHEN SUM(
+                            CASE WHEN sp.ot_hour IS NOT NULL AND sp.ot_hour > 0 THEN sp.ot_hour ELSE 0 END 
+                            + a.ot_hour
+                        ) >= 0 THEN "0-52"
+                    END AS r'
                 )
             )->orderBy('a.ot_hour','desc')
             ->where('emp.as_ot',1)

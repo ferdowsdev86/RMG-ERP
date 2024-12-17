@@ -94,7 +94,7 @@
                                 <i class="fa fa-print"></i>&nbsp;Print
                             </a>
                             <a class="btn btn-sm btn-success py-2 pdf_link" target="_blank" href="#"><i class="fa fa-file-pdf-o"></i>&nbsp;PDF</a>
-                            <button class="btn btn-sm btn-primary py-2" type="button" onclick="exportReportToExcel('{{ $title }}')"><i class="lar la-file-excel"></i>&nbsp;Excel</button>
+                            <button class="btn btn-sm btn-primary py-2" type="button" id="html2excel"><i class="lar la-file-excel"></i>&nbsp;Excel</button>
                             @if(auth()->user()->canany(['Cash Point Ledger', 'Cash Point Employee Ledger']) || auth()->user()->hasRole('Central Cashier'))
                             <a href="#" class="btn btn-sm btn-info py-2 summary_link" target="_blank"><i class="fa fa-file-pdf-o"></i>&nbsp;Employee Summary Report</a>
                             @endif
@@ -129,6 +129,7 @@
     a{text-decoration: none !important; color: #000 !important;}
 }
 </style>
+<meta http-equiv="content-type" content="text/plain; charset=UTF-8"/>
 <script type="text/javascript" src="https://unpkg.com/xlsx@0.15.1/dist/xlsx.full.min.js"></script>
 <script type="text/javascript">
 $(document).ready(function(){
@@ -223,15 +224,17 @@ function getDates() {
     $('#to').val($('#fiscal_year_id').find(':selected').attr('data-end')).attr('min', $('#fiscal_year_id').find(':selected').attr('data-start')).attr('max', $('#fiscal_year_id').find(':selected').attr('data-end'));
 }
 
-// $(document).on("click", "#ledger_report_pdf", function(){
-//     window.location = $(this).attr('url');
-// });
-
-function exportReportToExcel(type){
+function html_table_to_excel(type){
     var data = document.getElementById('dataTable');
     var file = XLSX.utils.table_to_book(data, {sheet: "sheet1"});
     XLSX.write(file, { bookType: type, bookSST: true, type: 'base64' });
     XLSX.writeFile(file, 'file.' + type);
 }
+
+const export_button = document.getElementById('html2excel');
+
+export_button.addEventListener('click', () =>  {
+    html_table_to_excel('xlsx');
+});
 </script>
 @endpush

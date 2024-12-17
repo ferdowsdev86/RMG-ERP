@@ -30,6 +30,13 @@ http.interceptors.response.use(
                 $.notify('Something went wrong! Please contact with ERP Team.', 'error');
             }
         }
+        if (error.response && error.response.status == 403) {
+            if (error.response.data.message != undefined) {
+                $.notify(error.response.data.message, 'error');
+            } else {
+                $.notify('Unauthorized Action!', 'error');
+            }
+        }
         if (error.response && error.response.status === 401) {
             $.notify("Your session has expired! Redirecting to login in 3 sec.", "error");
             setTimeout(function () {

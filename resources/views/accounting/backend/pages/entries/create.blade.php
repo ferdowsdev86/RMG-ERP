@@ -353,7 +353,7 @@ tr td{
     function add() {
         let index = $(".cost_centre_id").length;
         $('.entries').append(
-            `<tr>
+            `<tr class="calcTr">
                 <td id="cost_centre_${index}">
                     <select name="cost_centre_id[]" class="form-control cost_centre_id select2">{!! $costCentres !!} {!! $mdSirCostCentres !!}</select>
                 </td>
@@ -626,7 +626,7 @@ tr td{
     function debitChanged(element) {
         var debit = (element.val() != ""  ? parseFloat(element.val()) : parseFloat(0));
         if(debit > 0){
-            element.parent().parent().find('.credit').val("");
+            element.parents('.calcTr').find('.credit').val("");
         }
         calculation();
     }
@@ -634,7 +634,7 @@ tr td{
     function creditChanged(element) {
         var credit = (element.val() != ""  ? parseFloat(element.val()) : parseFloat(0));
         if(credit > 0){
-            element.parent().parent().find('.debit').val("");
+            element.parents('.calcTr').find('.debit').val("");
         }
         calculation();
     }

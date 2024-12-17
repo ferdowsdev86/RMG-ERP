@@ -203,6 +203,7 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
     Route::get('style-order-list/{stl_id}','CutPlanController@style_order_list');
     Route::post('order-wise-po-color-list','CutPlanController@po_color_list');
     Route::post('order-wise-po-size-list','CutPlanController@po_size_list');
+    Route::post('order-wise-po-size-list-filter','CutPlanController@poFilter');
     Route::post('order-fabric-supplier','CutPlanController@fabric_supplier');
     Route::get('cut-plan-shades','CutPlanController@shades');
     Route::get('cut-plan-shrinkages','CutPlanController@shrinkages');

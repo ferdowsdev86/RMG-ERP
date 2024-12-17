@@ -199,7 +199,7 @@
                                                 <small v-if="errors.b_id" class="text-danger">{{errors.b_id[0]}}</small>
                                             </div>
                                         </div>
-                                        <div class="col-md-2 pr-0 pt-0">
+                                        <div class="col-md-2 pr-0 pt-0 pl-1">
 
                                             <div class="form-group has-float-label has-required">
                                                 <v-select v-model="fields.order_id" multiple :filterable="true" @input="getOrderList();getColorList();getOrderFabricSupplier();" :options="order_list" label="order_code"
@@ -212,7 +212,7 @@
                                                 <small v-if="errors.order_id" class="text-danger">{{errors.order_id[0]}}</small>
                                             </div>
                                         </div>
-                                        <div class="col-md-3 pr-0 pt-0">
+                                        <div class="col-md-3 pr-0 pt-0 pl-1">
                                             <div class="form-group has-float-label has-required">
                                                 <v-select v-model="fields.stl_id"  :options="style_list" label="stl_no"
                                                     :reduce="(stl) =>stl.stl_id" id="stl_id" placeholder="Search Style No. ...">
@@ -224,7 +224,7 @@
                                                 <small v-if="errors.stl_id" class="text-danger">{{errors.stl_id[0]}}</small>
                                             </div>
                                         </div>
-                                        <div class="col-md-3 pr-0 pt-0">
+                                        <div class="col-md-3 pr-0 pt-0 pl-1">
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                 <input type="text" class="form-control" id="stl_description" v-model="fields.stl_description"  autocomplete="off" />
                                                 <label for="stl_description">Description</label>
@@ -243,11 +243,18 @@
                                                 <small v-if="errors.order_id" class="text-danger">{{errors.order_id[0]}}</small>
                                             </div>
                                         </div> -->
-                                        <div class="col-md-2 pr-0 pt-0">
+                                        <div class="col-md-1 pr-0 pt-0 pl-1">
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                 <input type="text" class="form-control" id="order_qty" v-model="fields.order_qty" readonly autocomplete="off" />
                                                 <label for="order_qty">G. Qty</label>
                                                 <small v-if="errors.order_qty" class="text-danger">{{ errors.order_qty[0] }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-1 pr-0 pt-0 pl-1">
+                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                <input type="text" class="form-control" id="se_name" readonly v-model="fields.se_name" autocomplete="off" />
+                                                <label for="se_name">Season</label>
+                                                <small v-if="errors.se_name" class="text-danger">{{ errors.se_name[0] }}</small>
                                             </div>
                                         </div>
                                         <div class="col-md-3 pr-0 pt-0">
@@ -262,21 +269,15 @@
                                                 <small v-if="errors.clr_id" class="text-danger">{{errors.clr_id[0]}}</small>
                                             </div>
                                         </div>
-                                        <div class="col-md-1 pr-0 pt-0">
+                                        <div class="col-md-1 pr-0 pt-0 pl-1">
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                 <input type="text" class="form-control" id="clr_qty" v-model="fields.clr_qty" autocomplete="off" />
                                                 <label for="clr_qty">Color Qty</label>
                                                 <small v-if="errors.clr_qty" class="text-danger">{{ errors.clr_qty[0] }}</small>
                                             </div>
                                         </div>
-                                        <div class="col-md-1 pr-0 pt-0">
-                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                                <input type="text" class="form-control" id="se_name" readonly v-model="fields.se_name" autocomplete="off" />
-                                                <label for="se_name">Season</label>
-                                                <small v-if="errors.se_name" class="text-danger">{{ errors.se_name[0] }}</small>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-2 pr-0 pt-0">
+                                        
+                                        <div class="col-md-2 pr-0 pt-0 pl-1">
                                             <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                                 <input type="text" class="form-control" id="sup_name" readonly v-model="fields.sup_name" autocomplete="off" />
                                                 <label for="sup_name">Fabric Supplier</label>
@@ -284,27 +285,39 @@
                                             </div>
                                         </div>
 
-                                        <div class="col-md-1 pr-0 pt-0">
+                                        <div class="col-md-1 pr-0 pt-0 pl-1">
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                 <input type="text" class="form-control" id="excess_cut_prctg" v-model="fields.excess_cut_prctg" @input="calculateAllData" autocomplete="off" />
                                                 <label for="excess_cut_prctg">Excess Cut %</label>
                                                 <small v-if="errors.excess_cut_prctg" class="text-danger">{{ errors.excess_cut_prctg[0] }}</small>
                                             </div>
                                         </div>
-                                        <div class="pt-0 pr-0">
-                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                                <input type="text" class="form-control" id="order_consumption" readonly :value="order_consumption" autocomplete="off" />
-                                                <label for="order_consumption">Actual Consumption</label>
+                                        <div class="col-md-2 pt-0 pr-0 pl-1">
+                                            <div v-if="parseFloat(fields.excess_cut_prctg) > 0">
+                                                <label class="switch mr-1">
+                                                    <input type="checkbox" v-model="fields.percentage_category" @click="togglePercentCategory">
+                                                    <div class="slider round"></div>
+                                                </label>
+                                                <b class="mr-0" style="position: absolute; top: 4px;">% 
+                                                    <span v-if="fields.percentage_category === true || fields.percentage_category === '1'">Group Sizes</span>
+                                                    <span v-else>Every PO Sizes</span>
+                                                </b> 
                                             </div>
                                         </div>
-                                        <div class="col-md-1 pr-0 pt-0">
+                                        <div class="col-md-1 pt-0 pr-0 pl-1">
+                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                <input type="text" class="form-control" id="order_consumption" readonly :value="order_consumption" autocomplete="off" />
+                                                <label for="order_consumption">Act Cons.</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-1 pr-0 pt-0 pl-1">
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                 <input type="text" class="form-control" id="order_consumption" v-model="fields.order_consumption" @input="tableMaxPcs" autocomplete="off" />
                                                 <label for="order_consumption">Consumption</label>
                                             </div>
                                         </div>
 
-                                        <div class="pt-0">
+                                        <div class="col-md-1 pt-0 pl-0 pr-0">
 
                                             <div class="form-group has-float-label has-required">
                                                 <v-select v-model="fields.cp_table_id" @input="getTableWidth" :options="cutting_tables" label="type"
@@ -383,7 +396,9 @@
                                                         <th class="text-center sticky-head" colspan="4"><b>ALL</b></th>
                                                     </tr>
                                                     <tr>
-                                                        <th colspan="3" class="text-right sticky-head1"><b>Size</b></th>
+                                                        <th colspan="3" class="text-right sticky-head1">
+                                                            <i v-if="modalType == 'Add'" @click="toggleFilterModal('po', fields.po_lists, $event)" class="las la-filter f-16"></i> &nbsp;<b>Size</b>
+                                                        </th>
                                                         <th v-for="(size,i) in fields.sizes" :key="i" class="text-center sticky-head1">{{ size.size_no }}</th>
                                                         <th class="text-center sticky-head1"><b>Total</b></th>
                                                         <th style="white-space: nowrap;" class="text-center sticky-head1"><b>Delivery Dt</b></th>
@@ -560,7 +575,8 @@
                                                                     <td class="text-center" style="background:#ffeedb;">{{ item.total_cut_qty }}</td>
                                                                     <td class="text-center" style="background:#ffeedb;">{{ item.max_cut_qty }}</td>
                                                                     <td class="text-center" style="background:#ffeedb;">
-                                                                        {{ item.total_plies }}
+                                                                        <!-- {{ item.total_plies }} -->
+                                                                        <input type="number" v-model="item.total_plies" class="text-center custom-input" @input="callMarkerEachRow(item,i)">
                                                                     </td>
                                                                     <td colspan="12" style="background:#ffeedb;"></td>
                                                                 </tr>
@@ -952,6 +968,46 @@
             </div>
         </div>
 
+        <!-- Filter Modal -->
+        <div v-if="showFilterModal" class="filter-modal" :style="{ top: modalPosition.top + 'px', left: modalPosition.left + 'px' }">
+            <div v-if="filter_modal.loader">
+                Loading ...
+            </div>
+            <div v-else class="filter-modal-content">
+                <b class="text-center text-capitalize"> {{ filter_modal.column == 'widths'?'Actual Width':filter_modal.column }} </b>
+
+                <!-- Search Bar -->
+                <div class="search-container">
+                  <input
+                    type="text"
+                    v-model="filter_modal.search"
+                    placeholder="Search"
+                    class="search-input"
+                  />
+                </div>
+
+                <!-- Select All Option -->
+                <div class="custom-control custom-checkbox filter-option select-all">
+                    <input type="checkbox" class="custom-control-input" id="filterCheckAll" v-model="filter_modal.select_all" @change="toggleSelectAll($event, 'all')">
+                    <label class="custom-control-label" for="filterCheckAll">Select All</label>
+                </div>
+
+                <!-- Filter Options -->
+                <div class="filter-options" style="height: 170px; overflow: auto;">
+                    <div v-for="(option, index) in filteredOptions" :key="index" class="custom-control custom-checkbox filter-option">
+                        <input type="checkbox" class="custom-control-input" :id="'filterCheck'+index" v-model="option.checked" :value="option" @change="toggleSelectAll($event, 'single', option.item)">
+                        <label class="custom-control-label" :for="'filterCheck'+index">{{ option.item }}</label>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="filter-action-buttons">
+                  <button class="btn btn-sm btn-outline-success ok-btn" @click="applyFilter">&nbsp;<i class="fa fa-check" aria-hidden="true"></i> OK &nbsp;</button>
+                  <button class="btn btn-sm btn-outline-danger cancel-btn" @click="toggleFilterModal"><i class="fa fa-times" aria-hidden="true"></i> Cancel</button>
+                </div>
+            </div>
+        </div>
+
         <ViewModal  v-if="viewModal" :item="viewData"
         @hideModal="viewModal = false" />
         <AchieveConsumptionModal  v-if="achieveConsumptionDataModal" :item="consumptionData"
@@ -1185,7 +1241,21 @@ export default {
                 st_marker_no:'',
                 st_total_plies:''
             },
-            marker_no:['', 'A','B','C','D','E','F','G','H','I','J','K','L','M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W','X', 'Y', 'Z']
+            marker_no:['', 'A','B','C','D','E','F','G','H','I','J','K','L','M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W','X', 'Y', 'Z'],
+            filter_modal:{
+                loader: false,
+                column: '',
+                search: '',
+                select_all: false,
+                items: [],
+                selected: [],
+            },
+            search: {
+                po: null,
+            },
+            modalPosition: { top: 0, left: 0 }, // Modal position
+            showFilterModal: false, // Show/Hide Filter Modal
+            order_po_data: [],
         };
     },
     created(){
@@ -1194,7 +1264,13 @@ export default {
     mounted() {
         this.getListData();
     },
-
+    computed: {
+        filteredOptions() {
+          let options = [];
+          const searchQuery = this.filter_modal.search.toLowerCase();
+          return this.filter_modal.items.filter(option => option.item.toString().toLowerCase().includes(searchQuery));
+        },
+    },
     watch: {
         "options.request.per_page": function () {
             this.getListData();
@@ -1501,6 +1577,7 @@ export default {
                             .then(res => {
                                 this.fields.inseams = res.data.inseams;
                                 this.fields.sizes = res.data.sizes;
+                                this.fields.sizes_group_index = res.data.sizes_group_index;
                                 this.fields.po_sizes = res.data.po_sizes;
                                 this.fields.markers = res.data.markers;
                                 this.marker_status = res.data.markerStatus;
@@ -1625,6 +1702,7 @@ export default {
                 se_name:"",
                 sup_name:"",
                 excess_cut_prctg:"",
+                percentage_category:false,
                 total_order_size_qty:"",
                 total_exc_cut_qty:"",
                 total_plan_cut_qty:"",
@@ -1657,7 +1735,6 @@ export default {
             this.modalTitle = `Cut Plan`;
             this.editIndex = '';
         },
-
         async editItem(data){
 
             this.fields = {
@@ -1672,6 +1749,11 @@ export default {
             delete this.fields.order_id;
             delete this.fields.clr_id;
             this.sendToCadBtnDisable = this.sendToCadBtnLoader = false;
+            if(typeof this.fields.percentage_category !== 'undefined' && (this.fields.percentage_category == '1' || this.fields.percentage_category == true)){
+                this.fields.percentage_category = true;
+            }else{
+                this.fields.percentage_category = false;
+            }
             this.dialog = true;
             this.loading = true;
             this.po_expand = false;
@@ -1711,6 +1793,7 @@ export default {
                     this.fields.inseams = res.data.inseams;
                     this.fields.sizes = res.data.sizes;
                     this.fields.po_sizes = res.data.po_sizes;
+                    this.fields.sizes_group_index = res.data.sizes_group_index;
                     this.fields.markers = res.data.markers;
                     this.marker_status = res.data.markerStatus;
                     this.fields.size_category = res.data.size_category;
@@ -1972,7 +2055,7 @@ export default {
                     let order = this.order_list.filter((order) => {
                                     return this.fields.order_id.includes(order.order_id);
                                 });
-                    console.log(order);
+                    // console.log(order);
                     this.fields.stl_id = order[0].stl_id;
                     this.fields.order_qty = order.reduce((total,item) => parseInt(total) + parseInt(item.order_qty||0),0);
                     this.cutting_tables = Object.values(this.data.tables).length > 0 ? this.data.tables[parseInt(order[0].unit_id)] : [];
@@ -2116,7 +2199,10 @@ export default {
                 this.fields.inseams = [];
                 this.fields.sizes = [];
                 this.fields.po_sizes = [];
+                this.fields.po_lists = [];
+                this.fields.sizes_group_index = [];
                 this.fields.markers = [];
+                this.order_po_data = [];
                 this.loading = true;
                 await axios
                     .post(`/production/order-wise-po-size-list`,{
@@ -2127,6 +2213,9 @@ export default {
                         this.fields.inseams = response.data.inseams;
                         this.fields.sizes = response.data.sizes;
                         this.fields.po_sizes = response.data.po_sizes;
+                        this.order_po_data = JSON.parse(JSON.stringify(response.data.po_sizes));
+                        this.fields.po_lists = response.data.po_lists;
+                        this.fields.sizes_group_index = response.data.sizes_group_index;
                         this.fields.size_category = response.data.size_category;
                         this.fields.size_colspan = response.data.size_colspan;
                         this.fields.markers = [];
@@ -2218,13 +2307,57 @@ export default {
         calculateSummedSizes() {
             // console.log(this.fields.po_sizes);
             return new Promise(resolve => {
+                // sizes group index
+                let sizeGroupData = {};  // Initialize as an object instead of an array
+                Object.entries(this.fields.sizes_group_index).forEach(([skey, sizes]) => {
+                    let t_qty = parseInt(sizes.t_qty, 10);
+                    let excessCutPercentage = parseFloat(this.fields.excess_cut_prctg);
+                    let totalExtraLimit = Math.round(t_qty * (excessCutPercentage > 0 ? excessCutPercentage / 100 : 0));
+
+                    // Ensure totalExtraLimit is at least 1
+                    if (totalExtraLimit < 1) {
+                        totalExtraLimit = 1;
+                    }
+
+                    Object.values(sizes.sizes).forEach(size => {
+                        if (totalExtraLimit > 0) {
+                            // Calculate extra size based on the quantity
+                            let extraSize = (parseInt(size.size_qty, 10) > 0 && excessCutPercentage > 0)
+                                ? this.getQtyBasedOnRange(excessCutPercentage, size.size_qty) : 0;
+
+                            // Make sure that extraSize doesn't exceed the remaining totalExtraLimit
+                            if (extraSize > totalExtraLimit) {
+                                extraSize = totalExtraLimit;
+                            }
+
+                            // Calculate size_extra_qty
+                            size.size_extra_qty = parseInt(size.size_qty, 10) + extraSize;
+
+                            // Decrease the totalExtraLimit
+                            totalExtraLimit -= extraSize;
+                        }else{
+                            size.size_extra_qty = parseInt(size.size_qty, 10);
+                        }
+
+                        // Save to sizeGroupData with a unique key
+                        sizeGroupData[`${size.size_po_key}`] = size.size_extra_qty;
+                    });
+                });
+                
                 Object.values(this.fields.po_sizes).forEach(po => {
                     let total_extra_qty = 0;
                     Object.values(po.sizes).forEach(size => {
                         // const size_extra_qty = parseInt(size.size_qty) * ((parseFloat(this.fields.excess_cut_prctg) > 0 ? parseFloat(this.fields.excess_cut_prctg) : 0)/100);
-
-                        size.size_extra_qty = parseInt(size.size_qty,10) + (parseInt(size.size_qty) > 0 && parseInt(this.fields.excess_cut_prctg) > 0 ? this.getQtyBasedOnRange(this.fields.excess_cut_prctg,size.size_qty) : 0);
-                        // console.log(size.size_extra_qty);
+                        if(typeof this.fields.percentage_category !== 'undefined' && this.fields.percentage_category == true){
+                            const indexKey = `${size.size_index}-${po.po_id}`;
+                            if (typeof sizeGroupData[indexKey] !== 'undefined') {
+                                size.size_extra_qty = sizeGroupData[indexKey];
+                            } else {
+                                size.size_extra_qty = parseInt(size.size_qty, 10);  // Fallback to original size_qty
+                            }
+                        }else{
+                            size.size_extra_qty = parseInt(size.size_qty,10) + (parseInt(size.size_qty) > 0 && parseInt(this.fields.excess_cut_prctg) > 0 ? this.getQtyBasedOnRange(this.fields.excess_cut_prctg,size.size_qty) : 0);
+                        }
                         total_extra_qty += parseInt(size.size_extra_qty);
                     });
                     po.total_extra_qty = total_extra_qty;
@@ -2374,7 +2507,6 @@ export default {
                                                     cut_qty: parseInt(cut_no)
                                                 });
                                                 this.$set(item, 'size_balance_qty', parseInt(item.size_balance_qty) - parseInt(cut_qty));
-
                                             }else{
 
                                                 this.$set(marker.sizes, size_index, {
@@ -2843,6 +2975,7 @@ export default {
                 .then(res => {
                     this.fields.inseams = res.data.inseams;
                     this.fields.sizes = res.data.sizes;
+                    this.fields.sizes_group_index = res.data.sizes_group_index;
                     this.fields.po_sizes = res.data.po_sizes;
                     this.fields.markers = res.data.markers;
                     this.marker_status = res.data.markerStatus;
@@ -2997,8 +3130,150 @@ export default {
                     .catch(err => console.log(err));
             }
 
-        }
+        },
+        togglePercentCategory(){
+            this.fields.percentage_category = !this.fields.percentage_category;
+            this.calculateAllData();
+        },
+        toggleFilterModal(column = "", itemData = [], event = null) {
+            this.showFilterModal = !this.showFilterModal;
 
+            if (this.showFilterModal) {
+                // Prepare filter modal and set initial loader state
+                this.filter_modal = {
+                    ...this.filter_modal,
+                    loader: true,
+                    column: column,
+                };
+
+                // Default to empty array if the column is not found in search
+                const search_column = Array.isArray(this.search[column]) ? this.search[column] : [];
+
+                // Check if itemData is a valid array, map values accordingly
+                const itemList = Array.isArray(itemData) 
+                    ? itemData.map(val => ({
+                        item: val,
+                        checked: search_column.includes(val),
+                    }))
+                    : [];
+
+                // Set selected items and items list in the modal
+                this.filter_modal = {
+                    ...this.filter_modal,
+                    selected: search_column,
+                    items: itemList,
+                };
+
+                // Adjust modal position based on the filter icon's position if event is passed
+                if (event) {
+                    const rect = event.target.getBoundingClientRect();
+                    const modalOffsetX = 10; // Adjust horizontal position
+                    const modalOffsetY = 20; // Adjust vertical position
+                    const modalWidth = 250;
+                    // let left = rect.left + window.scrollX;
+                    // left = left - 170;
+                    let left = rect.left + window.scrollX;
+                    
+                    if ((rect.left + modalWidth + modalOffsetX) > window.innerWidth) {
+                        left = left - modalWidth - modalOffsetX - 30; // Align modal to the right edge
+                    }else{
+                        left = left - 170;
+                    }
+                    if (left < 0) {
+                        left = modalOffsetX; // Push modal away from the left edge
+                    }
+                    
+                    this.modalPosition = {
+                        top: rect.bottom + modalOffsetY + window.scrollY - 10,  // Accurate Y position
+                        // left: rect.left + modalOffsetX + window.scrollX - 180,  // Accurate X position
+                        left: left,  // Accurate X position
+                    };
+                }
+            } else {
+                // Reset modal state when closing
+                this.resetFilterModal();
+            }
+
+            // Ensure loader is turned off after the modal has loaded
+            this.filter_modal.loader = false;
+        },
+
+        toggleSelectAll(event, category, value = null) {
+            if(category == 'single'){
+                if (event.target.checked) {
+                    this.filter_modal.selected.push(value);
+                }else{
+                    const index = this.filter_modal.selected.indexOf(value);
+                    if (index !== -1) {
+                        this.filter_modal.selected.splice(index, 1); // Remove unchecked item from this.rolls
+                    }
+                }
+            }else{
+                if (event.target.checked) {
+                    // User is checking all items
+                    this.filter_modal.select_all = true;
+                    this.filteredOptions.forEach((item) => {
+                        if (!item.checked) {
+                            item.checked = true;
+                            if (!this.filter_modal.selected.includes(item.item)) {
+                                this.filter_modal.selected.push(item.item);
+                            }
+                        }
+                    });
+                } else {
+                    // User is unchecking all items
+                    this.filter_modal.select_all = false;
+                    this.filteredOptions.forEach((item) => {
+                        if (item.checked) {
+                            item.checked = false;
+                            const index = this.filter_modal.selected.indexOf(item.item);
+                            if (index !== -1) {
+                                this.filter_modal.selected.splice(index, 1); // Remove unchecked item from this.rolls
+                            }
+                        }
+                    });
+                }
+            }
+        },
+        applyFilter() {
+            let selectedItem = Array.isArray(this.filter_modal.selected) ? this.filter_modal.selected : [];
+            let column = this.filter_modal.column;
+            this.search[column] = selectedItem;
+            this.onChangeSearch();
+            this.showFilterModal = false;
+            // this.resetFilterModal();
+        },
+        resetFilterModal(){
+            this.filter_modal = {
+                loader: false,
+                column: '',
+                search: '',
+                select_all: false,
+                items: [],
+                selected: [],
+            };
+        },
+        async onChangeSearch(){
+            $('.app-loader').show();
+            let data = {
+                search: this.search,
+                po_data: this.order_po_data,
+            };
+            await axios.post(this.base_url+'/production/order-wise-po-size-list-filter', data)
+            .then(response => {
+                // console.log(response.data)
+                if(response.data.type === 'success'){
+                    this.fields.po_sizes = Object.values(response.data.values);
+                    this.calculateAllData();
+                }else{
+                    $.notify(response.data.message, response.data.type);
+                }
+                $('.app-loader').hide();
+            })
+            .finally(error => {
+                $('.app-loader').hide();
+            })
+        }
     }
 }
 </script>
@@ -3427,5 +3702,122 @@ table.c-table thead th span{
 .no-drag {
   cursor: not-allowed !important;
   background-color: #f5f5f5;
+}
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 50px;
+  height: 25px;
+  margin-bottom:0px;
+}
+
+.switch input {
+  display: none;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color:  #101010;
+  -webkit-transition: 0.4s;
+  transition: 0.4s;
+}
+
+.slider:before {
+  position: absolute;
+    content: "";
+    height: 20px;
+    width: 20px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: 0.4s;
+}
+
+input:checked + .slider {
+  background-color: #089bab;
+}
+
+input:focus + .slider {
+  box-shadow: 0 0 1px #101010;
+}
+
+input:checked + .slider:before {
+  -webkit-transform: translateX(24px);
+  -ms-transform: translateX(24px);
+  transform: translateX(24px);
+}
+
+.slider.round {
+  border-radius: 34px;
+}
+
+.slider.round:before {
+  border-radius: 50%;
+}
+/* General modal styling */
+.filter-modal {
+  position: absolute;
+  background-color: white;
+  border: 1px solid #ccc;
+  padding: 20px;
+  width: 250px;
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+  z-index: 9999;
+  border-radius: 4px;
+}
+
+.filter-modal-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.search-container {
+  margin-bottom: 10px;
+}
+
+.search-input {
+  width: 100%;
+  padding: 6px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.filter-option {
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+}
+
+.filter-option input {
+  margin-right: 10px;
+}
+
+.select-all {
+  margin-bottom: 10px;
+}
+
+.filter-action-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 15px;
+}
+
+.filter-option label{
+    margin-bottom: 0px;
+}
+.color-success{
+    background:#c7eed8;
+    color: #fff;
+    border-color: #98dfb6;
+}
+.color-warning{
+    background:#ffed4a;
+    color: #fff;
+    border-color: #ffed4a;
 }
 </style>

@@ -137,7 +137,8 @@
                                         <th class="text-center">Cutting No</th>
                                         <th class="text-center" style="width:100px;">Shrinkage</th>
                                         <th class="text-center">Shade</th>
-                                        <th class="text-center">Initial Flag</th>
+                                        <th nowrap class="text-center">Initial Flag</th>
+                                        <th nowrap class="text-center">Initial Countries</th>
                                         <th class="text-center">Remarks</th>
                                         <th class="text-center">Qty</th>
                                         <th class="text-center">Marker Plies</th>
@@ -182,7 +183,7 @@
                                                         <input type="text" :id="`marker_shrinkage_${i}_${j}`"  v-model="marker.shrinkage" class="text-center form-control bg-white" style="width:100px;">
                                                     </div>
                                                 </td>
-                                                <td style="width:200px;" class="va-top">
+                                                <td style="width:100px;" class="va-top">
                                                     <div class="d-flex" >
                                                             <button v-if="k===0"  @click="add_shades(marker)" :disabled="marker.lock_status === 1" :id="`shade_add_btn_${i}_${j}_${k}`" title="Add More Marker Shade" type="button" class="mr-3 btn btn-sm c-btn btn-success">
                                                                 <i class="fa fa-plus-square"></i>
@@ -197,7 +198,7 @@
                                                             </v-select>
                                                     </div>
                                                 </td>
-                                                <td style="width:200px;" class="va-top">
+                                                <td style="width:100px;" class="va-top">
                                                     <div class="form-check form-check-inline">
                                                         <input type="checkbox" :id="`inital${i}_${j}_${k}`" class="form-check-input" v-model="shade.initial_status" :disabled="marker.lock_status === 1" :value="shade.inital_status"> 
                                                         <label :for="`inital${i}_${j}_${k}`" class="form-check-label"> initial </label>
@@ -209,6 +210,13 @@
                                                         </template>
                                                     </v-select>
                                                     
+                                                </td>
+                                                <td>
+                                                    <v-select v-model="shade.countries" multiple :filterable="true" :options="countries" placeholder="Search country ...">
+                                                        <template slot="no-options">
+                                                            Select country. ...
+                                                        </template>
+                                                    </v-select>
                                                 </td>
                                                 <td style="width:100px;" class="va-top">
                                                     <input type="qty" min="0" :id="`shade_remarks_${i}_${j}_${k}`" :disabled="marker.lock_status === 1" v-model="shade.shade_remarks" class="text-center form-control bg-white" style="width:100%;">
@@ -266,7 +274,7 @@
                 btnLoader:false,
                 loading:false,
                 po_expand:false,
-                // shades:[],
+                countries:[],
                 shades:['A','B','C','D','E','F','G','H','I','J','K','L','M', 'N', 'O', 'P', 'Q','R','S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z'],
                 marker_statements:{},
                 marker_no:['A','B','C','D','E','F','G','H','I','J','K','L','M', 'N', 'O', 'P', 'Q','R','S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z'],
@@ -350,6 +358,11 @@
                 this.item.sizes = res.data.sizes;
                 this.item.cut_sizes = res.data.cut_sizes;
                 this.item.po_sizes = res.data.po_sizes;
+                let country = [];
+                Object.values(this.item.po_sizes).forEach(po => {
+                    country.push(po.country);
+                });
+                this.countries = [...new Set(country)];
                 this.item.markers = res.data.markers;
                 this.item.size_category = res.data.size_category;
                 this.item.size_colspan = res.data.size_colspan;

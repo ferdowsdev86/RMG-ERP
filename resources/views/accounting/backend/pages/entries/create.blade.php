@@ -306,10 +306,10 @@ tr td{
         
     });
 
-    var fcl_customers = <?=$fcl_customers;?>;
-    var fcl_customer_data = "<option value=''>Select</option>";
-    $(fcl_customers).each(function(){
-        fcl_customer_data += "<option value='"+this.id+"'>"+this.name+"</option>";
+    var combine_suppliers = <?=$combine_suppliers;?>;
+    var combine_suppliers_data = "<option value=''>Select</option>";
+    $(combine_suppliers).each(function(){
+        combine_suppliers_data += "<option value='"+this.id+"' supplier_type='"+this.supplier_type+"'>"+this.name+"</option>";
     });
 
     var employees = <?=$employees;?>;
@@ -381,8 +381,10 @@ tr td{
                         <label class='p-abs t--10 l-12 bg-white'>Gas Meters</label>
                     </div>
                     <div class='fcl-customer-data d-none p-rel all-data-hide'>
-                        <select name="fcl_customer_id[]" class="form-control select2">`+fcl_customer_data+`</select>
-                        <label class='p-abs t--10 l-12 bg-white'>FCL Customers</label>
+                        <select name="combine_supplier_id[]" class="form-control select2">`+combine_suppliers_data+`</select>
+                        <input type="hidden" value="" name="combine_supplier_type[]" class="combine_supplier_type">
+                        <input type="hidden" value="" name="combine_supplier_name[]" class="combine_supplier_name">
+                        <label class='p-abs t--10 l-12 bg-white'>Suppliers/Customers</label>
                     </div>
                     <div class='office-factory-rent-supplier-data d-none p-rel all-data-hide'>
                         <select name="office_factory_rent_supplier_id[]" class="form-control select2">`+office_factory_rent_suppliers_data+`</select>

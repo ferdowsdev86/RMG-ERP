@@ -865,7 +865,7 @@ class BillTrackingService
                                         'cheque_book_page_id' => $cheque_book_page->id,
                                         'subject_type' => self::SUPPLIER_TYPE[$supplier['supplier_type']],
                                         'subject_id' => $billReceive->supplier_id,
-                                        'beneficiary' => $billReceive->supplier_name
+                                        'beneficiary' => $cheque_type == 'cash' ? 'CASH' : $billReceive->supplier_name
                                     ]);
                                     ChequeBookPage::find($cheque_book_page->id)->update(['entry_id'=>$journal['entry']->id]);
                                     BillReceive::find($billReceive->id)->update(['cheque_register_id'=>$register->id]);

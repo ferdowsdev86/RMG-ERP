@@ -40,7 +40,8 @@ class Entry extends Model
         'subject_id',
         'subject_type',
         'meta',
-        'unit_id'
+        'unit_id',
+        'random_code'
     ];
 
     const MD_SIR_COA = 925;

@@ -42,6 +42,7 @@
                                                     <th>Iss. No.</th>
                                                     <th>Iss. Date</th>
                                                     <th>Iss. By</th>
+                                                    <th>Roll Type</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -65,6 +66,7 @@
                                                     <td><span style="cursor: pointer;" @click="copyContent('issue_no', d)">{{ d.issue_no }}</span></td>
                                                     <td>{{ d.issue_date }}</td>
                                                     <td>{{ d.issue_by }}</td>
+                                                    <td>{{ d.roll_type_name }}</td>
                                                 </tr>
                                             </tbody>
                                             

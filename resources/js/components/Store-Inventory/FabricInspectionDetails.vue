@@ -362,7 +362,7 @@ export default {
     },
     methods: {
         async claim () {
-            let checkedRolls = this.inspection_data.filter(data => data.checked);
+            let checkedRolls = this.inspection_data.filter(data => data.checked).map(d => d.roll_no);
 
             if (checkedRolls == 0) {
                 $.notify("Please select at least one roll", 'error');
@@ -431,6 +431,7 @@ export default {
             }, 50);
         },
         getFabricRollData() {
+            console.log(this.item);
             this.color = [],
             this.order_list = [],
             this.po_list = [],

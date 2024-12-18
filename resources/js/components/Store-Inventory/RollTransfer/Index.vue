@@ -60,6 +60,7 @@
                             <th class="bg-primary sticky-head text-center">Four Point</th>
                             <th class="bg-primary sticky-head text-center">Fabric Inspection</th>
                             <th class="bg-primary sticky-head text-center">BIN</th>
+                            <th class="bg-primary sticky-head text-center">Roll Type</th>
                         </tr>
                         <tr class="sticky-head2">
                             <td class="sticky-head2 text-center"><input type="checkbox" :checked="checkAll"
@@ -148,6 +149,8 @@
                                             {{ parseInt(roll.wash_shrinkage_status) === 1 ? 'Yes' : 'No' }}</td>
                                         <td class="text-center" :class="roll.bin_id ? 'bg-success' : 'bg-danger'">
                                             {{ roll.bin_id ? 'Yes' : 'No' }}</td>
+                                        <td class="text-center">
+                                            {{ roll.roll_type_name }}</td>
                                     </tr>
                                 </template>
                             </template>

@@ -17,6 +17,9 @@ class StStocks extends Model
         'created_at', 'updated_at'
     ];
 
+    const ITEM_TYPE_FABRIC = 1;
+    const ITEM_TYPE_ACCESSORIES = 2;
+
     public function shade()
     {
         return $this->belongsTo(MrSupplierShade::class, 'shade_id', 'id')->select(['shade_name', 'id']);

@@ -13,6 +13,7 @@ use Maatwebsite\Excel\Facades\Excel;
 use App\Packages\Pagination\Paginator;
 use Illuminate\Support\Facades\Storage;
 use App\Exceptions\UserDisplayableException;
+use App\Models\StoreInventory\FabricColorRoll;
 use Illuminate\Http\Resources\Json\JsonResource;
 use App\Models\StoreInventory\FabricWashShrinkage;
 use App\Exports\StoreInventory\ExportFabricInspectionNew;
@@ -449,7 +450,8 @@ class ShadeShrinkageController extends Controller
             // ->leftJoin('mbm_store_inventory.fabric_colors AS fc', 'fcr.fc_id', 'fc.id')
             ->leftJoin('mbm_store_inventory.gate_in AS g', 'fcr.gi_id', 'g.id')
             ->where('fcr.unit_id', $unitId)
-            ->whereIn('fcr.gi_id', $_gateIns);
+            ->whereIn('fcr.gi_id', $_gateIns)
+            ->whereIn('fcr.roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_REPLACE]);
 
         if (!isset($request->rolls) && (!is_null($referenceClrIds) && count($referenceClrIds) > 0)) {
             $query = $query->whereIn('fcr.aw_clr_id', $referenceClrIds);
@@ -913,7 +915,8 @@ class ShadeShrinkageController extends Controller
                 ->leftJoin('mr_article AS art', 'fcr.art_id', 'art.id')
                 ->leftJoin('mr_order_entry as o', 'o.order_id', 'fcr.order_id')
                 ->leftJoin('mr_style AS st', 'o.mr_style_stl_id', 'st.stl_id')
-                ->where('fcr.unit_id', $request->unit_id);
+                ->where('fcr.unit_id', $request->unit_id)
+                ->whereIn('fcr.roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_REPLACE]);
 
             // if (count($checkedRolls) > 0) {
             //     $query = $query->whereIn('fcr.roll_no', $checkedRolls);

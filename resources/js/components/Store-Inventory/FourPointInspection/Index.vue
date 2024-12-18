@@ -21,6 +21,7 @@
                                     id="challan_no"
                                     :filterable="false"
                                     @search="onSearchInvoice"
+                                    @keyup.enter="getData()"
                                     :options="challans"
                                     label="label"
                                     :reduce="(challan) => challan.value"
@@ -32,7 +33,8 @@
                         <div class="col-sm-4 col-md-2 px-1">
                             <div class="form-group m-0 has-float-label select-search-group">
                                  <input class="form-control float-right" type="text"
-                                v-model="query.roll_no" />
+                                v-model="query.roll_no" 
+                                @keyup.enter="getData()" />
                                 <label for="buyer">Roll No.</label>
                             </div>
                         </div>
@@ -628,6 +630,8 @@
 </template>
 <script>
 import Pagination from '../../Pagination.vue';
+import { http } from "@/http";
+
 export default {
     name: "FourPointInspectionList",
     components:{
@@ -824,7 +828,7 @@ export default {
 
             if(flag) {
                 this.btnDisable = this.btnLoader =true;
-                axios
+                http
                 .post(`/store_inventory/inspection/four-point-inspection/store`, this.fabricInputs)
                 .then(res => {
                     this.btnDisable = this.btnLoader =false;
@@ -841,13 +845,16 @@ export default {
                 })
                 .catch(e => {
                     console.log(e);
+                })
+                .finally(() => {
+                    this.btnDisable = this.btnLoader =false;
                 });
             }
         },
         showInspectionDetails(fabric)
         {
             this.viewData = {};
-            axios
+            http
                 .get(`/store_inventory/inspection/four-point-inspection/fabric-roll/${fabric.roll_no}`)
                 .then((response) => {
                     this.viewData = response.data.inspection_fabrics;

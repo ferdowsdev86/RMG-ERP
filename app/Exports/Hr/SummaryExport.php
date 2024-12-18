@@ -249,13 +249,12 @@ class SummaryExport implements FromView, WithHeadingRow
             // $attData->whereNotNull('a.out_time');
             if($input['report_format'] == 1 && $input['report_group'] != null){
                 
-                
-                $attData->select($groupBy, DB::raw('count( distinct emp.as_id) as total'), DB::raw('sum((TIMESTAMPDIFF(minute, in_time, out_time) - s.hr_shift_break_time)) as groupHourDuration'))->groupBy($groupBy);
+                $attData->select($groupBy, DB::raw('count( distinct emp.as_id) as total'), DB::raw('sum((TIMESTAMPDIFF(minute, in_time, out_time) - break_minute)) as groupHourDuration'))->groupBy($groupBy);
                 
                 $totalValue = array_sum(array_column($attData->get()->toArray(),'groupHourDuration'))/60;
             }else{
-                $attData->select('emp.as_id', 'emp.as_gender','emp.as_unit_id', 'emp.as_shift_id', 'emp.as_oracle_code', 'emp.associate_id', 'emp.as_line_id', 'emp.as_designation_id', 'emp.as_department_id', 'emp.as_floor_id', 'emp.as_pic', 'emp.as_name', 'emp.as_contact', 'emp.as_section_id','emp.as_subsection_id', 's.hr_shift_break_time', DB::raw('sum(a.ot_hour) as ot_hour'),DB::raw('count(  a.in_date) as days'))->groupBy('a.as_id');
-                $attData->addSelect(DB::raw('sum(TIMESTAMPDIFF(minute, in_time, out_time) - s.hr_shift_break_time) as hourDuration'));
+                $attData->select('emp.as_id', 'emp.as_gender','emp.as_unit_id', 'emp.as_shift_id', 'emp.as_oracle_code', 'emp.associate_id', 'emp.as_line_id', 'emp.as_designation_id', 'emp.as_department_id', 'emp.as_floor_id', 'emp.as_pic', 'emp.as_name', 'emp.as_contact', 'emp.as_section_id','emp.as_subsection_id', 'break_minute', DB::raw('sum(a.ot_hour) as ot_hour'),DB::raw('count(  a.in_date) as days'))->groupBy('a.as_id');
+                $attData->addSelect(DB::raw('sum(TIMESTAMPDIFF(minute, in_time, out_time) - break_minute) as hourDuration'));
                 
                 $totalValue = array_sum(array_column($attData->get()->toArray(),'hourDuration'))/60;
             }
@@ -301,7 +300,6 @@ class SummaryExport implements FromView, WithHeadingRow
             $attData->orderBy('emp.as_section_id', 'asc');
         } 
         $getEmployee = $attData->get();
-
 
         if($input['report_format'] == 1 && $input['report_group'] != null){
             $totalEmployees = array_sum(array_column($getEmployee->toArray(),'total'));

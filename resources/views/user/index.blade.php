@@ -58,7 +58,10 @@
                         @if($user->employee)
                         <p class="mb-0">
                            {{ $user->employee->designation['hr_designation_name']??''}}</p>
-                        <p class="mb-0">Joined {{ $user->employee['as_doj']->diffForHumans() }}</p>
+                        <p class="mb-0">Joined 
+                            <!-- {{ $user->employee['as_doj']->diffForHumans() }} -->
+                            {{ $user->employee['as_doj']->diffForHumans(['parts' => 3,'join' => ', ']) }}
+                        </p>
                         @else
                            <p class="mb-0">Joined in ERP {{ $user->created_at->diffForHumans() }}</p>
                         @endif

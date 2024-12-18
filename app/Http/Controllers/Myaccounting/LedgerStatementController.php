@@ -72,6 +72,7 @@ class LedgerStatementController extends Controller
                 DB::raw("sum(case when ei.debit_credit = 'D' then amount else 0 end) as dr"),
                 DB::raw("sum(case when ei.debit_credit = 'C' then amount else 0 end) as cr")
             )
+            ->where('ei.amount', '>', 0)
             ->whereBetween('e.date', [$from, $to])
             ->whereIn('ei.chart_of_account_id', $acps)
             ->groupBy('ei.chart_of_account_id')
@@ -129,7 +130,9 @@ class LedgerStatementController extends Controller
                 ])
                 ->whereBetween('date', [$from, $to])
                 ->whereHas('items', function($query) use($getCashPoints, $cost_centres, $get_all_units){
-                    $query->whereIn('chart_of_account_id', $getCashPoints)->whereIn('unit_id', $get_all_units);
+                    $query->where('amount', '>', 0)
+                    ->whereIn('chart_of_account_id', $getCashPoints)
+                    ->whereIn('unit_id', $get_all_units);
                     if($cost_centres){
                         $query->whereIn('cost_centre_id', $cost_centres)
                         ->orWhereIn('sub_cost_center_id', $cost_centres);
@@ -239,27 +242,6 @@ class LedgerStatementController extends Controller
             }
 
             $hr_unit_id = $hr_unit_id == ['all'] ? Unit::where('hr_unit_id', '<>', 5)->pluck('hr_unit_id') : $hr_unit_id;
-
-            //return $entries;
-            // $entries2 = Unit::with([
-            //     'entry',
-            //     'entry.items',
-            //     'entry.entryType'
-            // ])
-            // ->whereHas('entry', function($q) use($hr_unit_id, $from, $to){
-            //     $q->whereBetween('date', [$from, $to])
-            //     ->whereIn('unit_id', $hr_unit_id);
-            // })
-            // ->whereHas('entry.items', function($q) use($chart_of_account_id, $cost_centres){
-            //     $q->where('chart_of_account_id', $chart_of_account_id);
-            //     if($cost_centres){
-            //         $q->whereIn('cost_centre_id', $cost_centres)
-            //         ->orWhereIn('sub_cost_center_id', $cost_centres);
-            //     }
-            // })
-            // ->get();
-            // return $entries2;
-
             $opBalances = DB::table('hr_unit as u')
             ->join('pms.entries as e','e.unit_id', 'u.hr_unit_id')
             ->join('pms.entry_items as ei','ei.entry_id', 'e.id')
@@ -269,7 +251,19 @@ class LedgerStatementController extends Controller
             ->whereIn('e.unit_id', $hr_unit_id)
             ->groupBy('e.unit_id')
             ->get();
-
+            $opBalanceUnitIds = collect($opBalances)->pluck('unit_id', 'unit_id')->unique();
+            // dd($opBalanceUnitIds);
+            $unitList = DB::table('hr_unit')->whereIn('hr_unit_id', $hr_unit_id)->pluck('hr_unit_short_name', 'hr_unit_id')??[];
+            foreach ($hr_unit_id as $u) {
+                if(!isset($opBalanceUnitIds[$u])){
+                    $opBalances[] = (object)[
+                        'unit' => $unitList[$u]??null,
+                        'unit_id' => $u,
+                        'opening_balance' => 0,
+                    ];
+                }
+            }
+            // dd($opBalances);
             $entries1 = Entry::with([
                 'entryType',
                 'items.chartOfAccount.accountGroup.accountClass',
@@ -278,7 +272,7 @@ class LedgerStatementController extends Controller
             ])
             ->whereBetween('date', [$from, $to])
             ->whereHas('items', function($query) use($chart_of_account_id, $cost_centres){
-                $query->where('chart_of_account_id', $chart_of_account_id);
+                $query->where('amount', '>', 0)->where('chart_of_account_id', $chart_of_account_id);
                 if($cost_centres){
                     $query->whereIn('cost_centre_id', $cost_centres)
                     ->orWhereIn('sub_cost_center_id', $cost_centres);

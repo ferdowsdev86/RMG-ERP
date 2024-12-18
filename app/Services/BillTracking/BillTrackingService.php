@@ -2160,20 +2160,24 @@ class BillTrackingService
 
                             if($cheque_book_page)
                             {
+                                $cheque_type = $request->cheque_type;
+                                if($cheque_type === 'Cash'){
+                                    $cheque_type = 'cash';
+                                }
                                 $register = ChequeRegister::create([
                                     'bank_account_id' => $request->bank_id,
                                     'entry_id' => $journal['entry']->id,
                                     'supplier_ledger_id' => $supplier_ledger_data['id'],
                                     'cheque_date' => date('Y-m-d'),
                                     'source' => 'bank-payment',
-                                    'type' => $request->cheque_type,
+                                    'type' => $cheque_type ? $cheque_type : 'cheque',
                                     'debit_credit' => 'C',
                                     'amount' => $request->total_bank_amount > 0 ? number_format($request->total_bank_amount * $exchange_rate,2,'.','') : $total_paid_amount,
                                     'narration' => $request->remarks,
                                     'cheque_book_page_id' => $cheque_book_page->id,
                                     'subject_type' => $supplier_types[$supplier_explode[1]],
                                     'subject_id' => $request->supplier_id,
-                                    'beneficiary' => $request->supplier_name
+                                    'beneficiary' => $cheque_type == 'cash' ? 'CASH' : $request->supplier_name
                                 ]);
                                 if($register)
                                 {

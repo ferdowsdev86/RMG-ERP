@@ -2124,9 +2124,11 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                         this.btnDisable = false;
                         $.notify(response.data.message,response.data.type);
                         if (response.data.type === 'success') {
-                            this.journal_data = response.data.entry;
-                            this.vat_tax_journal_data = response.data.vat_tax_entry;
+                            console.log(response);
+                            this.journal_data = response.entry;
+                            this.vat_tax_journal_data = response.vat_tax_entry;
                             this.paymentJournalModal = true;
+                            console.log(this.paymentJournalModal);
                             this.getListData();
                             this.commentBox = false;
                             this.confirmButton = false;

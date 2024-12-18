@@ -442,27 +442,27 @@ class GateIn2InventoryController extends Controller
                 $finalData = $data;
             } else {
                 if ($request->has_incomplete === 'true') {
-                    $inc = $data->where('roll_stage', 0)->toArray();
+                    $inc = $data->where('roll_stage', StInventory::ROLL_STAGE_INPROCESS)->toArray();
                     if (count($inc) > 0) {
                         $finalData = count($finalData) > 0 ? array_merge($finalData, $inc) : $inc;
                     }
                 }
 
                 if ($request->has_inventory === 'true') {
-                    $invst = $data->where('roll_stage', 1)->toArray();
+                    $invst = $data->where('roll_stage', StInventory::ROLL_STAGE_INVENTORY)->toArray();
                     if (count($invst) > 0) {
                         $finalData = count($finalData) > 0 ? array_merge($finalData, $invst) : $invst;
                     }
                 }
                 if ($request->has_stock === 'true') {
-                    $sto = $data->where('roll_stage', 2)->toArray();
+                    $sto = $data->where('roll_stage', StInventory::ROLL_STAGE_STOCK)->toArray();
                     if (count($sto) > 0) {
                         $finalData = count($finalData) > 0 ? array_merge($finalData, $sto) : $sto;
                     }
                 }
 
                 if ($request->has_leftover === 'true') {
-                    $lettov = $data->where('roll_state', 3)->toArray();
+                    $lettov = $data->where('roll_state', StInventory::ROLL_STAGE_LEFTOVER)->toArray();
                     if (count($lettov) > 0) {
                         $finalData = count($finalData) > 0 ? array_merge($finalData, $lettov) : $lettov;
                     }
@@ -730,7 +730,7 @@ class GateIn2InventoryController extends Controller
                     ->leftJoin('mr_style as stl', 'stl.stl_id', 'o.mr_style_stl_id')
                     ->leftJoin('mr_cat_item as i', 'i.id', 's.item_id')
                     ->leftJoin('mr_article as a', 'a.id', 's.art_id')
-                    ->where("s.item_type", 1)
+                    ->where("s.item_type", StStocks::ITEM_TYPE_FABRIC)
                     ->where('s.unit_id', $request->unit);
 
                 // $s = $s->where('s.order_id', 13236)
@@ -769,7 +769,7 @@ class GateIn2InventoryController extends Controller
                                 GROUP_CONCAT(DISTINCT gi.package ORDER BY gi.package SEPARATOR ', ') as packages
                             ")
                     ->where('si.inspection_type', 'Fabric')
-                    ->where('si.unit_id', 1)
+                    ->where('si.unit_id', $request->unit)
                     // ->where('si.order_id', 13236)
                     // ->where('si.clr_id', 4070)
                     // ->where('si.art_id', 4278)
@@ -2175,13 +2175,13 @@ class GateIn2InventoryController extends Controller
                     }
 
                     switch ($roll->roll_stage) {
-                        case 1:
+                        case StInventory::ROLL_STAGE_INVENTORY:
                             $column = 'qty';
                             break;
-                        case 2:
+                        case StInventory::ROLL_STAGE_STOCK:
                             $column = 'stock';
                             break;
-                        case 3:
+                        case StInventory::ROLL_STAGE_LEFTOVER:
                             $column = 'leftover_qty';
                             break;
                     }
@@ -2190,7 +2190,7 @@ class GateIn2InventoryController extends Controller
                         ->where('order_id', $roll->order_id)
                         ->where('clr_id', $roll->clr_id)
                         ->where('art_id', $roll->art_id)
-                        ->where('item_type', 1)
+                        ->where('item_type', StStocks::ITEM_TYPE_FABRIC)
                         ->update([
                             'receive_qty' => DB::raw("receive_qty - $roll->remaining_qty"),
                             $column => DB::raw("$column - $roll->remaining_qty"),
@@ -2202,7 +2202,7 @@ class GateIn2InventoryController extends Controller
 
             // Update the roll type as claimed
             DB::table("mbm_store_inventory.fabric_color_rolls")->whereIn('roll_no', $rolls)->update([
-                'roll_type' => 2
+                'roll_type' => FabricColorRoll::FABRIC_CLAIMED
             ]);
 
             $fabrics = DB::table("mbm_store_inventory.fabric_color_rolls")->select('id', 'gi_id', 'roll_no')->whereIn('roll_no', $rolls)->get();

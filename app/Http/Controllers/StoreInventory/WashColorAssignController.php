@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
-use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
 use App\Packages\QueryExtra\QueryExtra;
-use DB;
+use App\Models\StoreInventory\FabricColorRoll;
 
 class WashColorAssignController extends Controller
 {
@@ -46,7 +47,7 @@ class WashColorAssignController extends Controller
             }
 
             $buyers = collect($challanList)->pluck('b_id')->unique();
-            if(count($buyers) > 1){
+            if (count($buyers) > 1) {
                 $data['message'] = 'There is multiple buyer exists';
                 return $data;
             }
@@ -91,24 +92,24 @@ class WashColorAssignController extends Controller
                 ->whereIn('master_order_id', $ordIds)
                 ->where('qty', '<', 0)
                 ->get();
-            $orderRefWiseQty = collect($orderRef)->groupBy('order_id', true)->map(function($q, $oid){
-                return $q->sum('qty')??0;
+            $orderRefWiseQty = collect($orderRef)->groupBy('order_id', true)->map(function ($q, $oid) {
+                return $q->sum('qty') ?? 0;
             });
             // dd($orderRefWiseQty);
             $orderKeyList = collect($orderInfo)->keyBy('order_id', true);
             $refOrd = [];
             foreach ($orderRef as $key => $refOrder) {
                 $metaData = (array)json_decode($refOrder->meta_data);
-                $getOrd = $orderKeyList[$refOrder->order_id]??'';
+                $getOrd = $orderKeyList[$refOrder->order_id] ?? '';
 
                 foreach ($metaData as &$item) {
-                    $item->cm_pi_details_id = $getOrd->cm_pi_details_id??'';
-                    $item->consumption = $getOrd->consumption??0;
-                    $item->item_id = $getOrd->item_id??0;
+                    $item->cm_pi_details_id = $getOrd->cm_pi_details_id ?? '';
+                    $item->consumption = $getOrd->consumption ?? 0;
+                    $item->item_id = $getOrd->item_id ?? 0;
                 }
                 $refOrd = array_merge($refOrd, $metaData);
             }
-            if(count($refOrd) > 0){
+            if (count($refOrd) > 0) {
                 $orderInfo = array_merge($orderInfo, $refOrd);
                 $ordIds = collect($orderInfo)->pluck('order_id')->values();
                 $orderKeyList = collect($orderInfo)->keyBy('order_id', true);
@@ -142,12 +143,12 @@ class WashColorAssignController extends Controller
                 ->get()
                 ->keyBy('order_id');
 
-            $piInfo = collect($pi)->map(function($q)use($getColor, $getOrder){
-                $q->order_no = $getOrder[$q->order_id]->order_code??null;
-                $q->delivery_date = $getOrder[$q->order_id]->delivery_date??null;
-                $q->stl_no = $getOrder[$q->order_id]->stl_no??null;
-                $q->clr_name = $getColor[$q->clr_id]->clr_name??null;
-                $q->addt_clr_name = $getColor[$q->clr_id]->clr_addt_name??null;
+            $piInfo = collect($pi)->map(function ($q) use ($getColor, $getOrder) {
+                $q->order_no = $getOrder[$q->order_id]->order_code ?? null;
+                $q->delivery_date = $getOrder[$q->order_id]->delivery_date ?? null;
+                $q->stl_no = $getOrder[$q->order_id]->stl_no ?? null;
+                $q->clr_name = $getColor[$q->clr_id]->clr_name ?? null;
+                $q->addt_clr_name = $getColor[$q->clr_id]->clr_addt_name ?? null;
                 return $q;
             });
 
@@ -170,25 +171,25 @@ class WashColorAssignController extends Controller
             $orderGroupList = collect($orderKeyList)->groupBy('order_id', true);
             // dd($getPO, $orderGroupList, $orderInfo, $getOrder);
             foreach ($getOrder as $key => $ord) {
-                $po = $getPO[$ord->order_id]??'';
-                if($po == ''){
-                    $po = $orderGroupList[$ord->order_id]??[];
+                $po = $getPO[$ord->order_id] ?? '';
+                if ($po == '') {
+                    $po = $orderGroupList[$ord->order_id] ?? [];
                 }
 
                 foreach ($po as $item) {
-                    $pi = $orderKeyList[$ord->order_id]->pi_id??null;
+                    $pi = $orderKeyList[$ord->order_id]->pi_id ?? null;
                     $poColorData[] = [
                         'order_code' => $ord->order_code,
                         'order_id' => $ord->order_id,
                         'order_qty' => $ord->order_qty,
-                        'po_no' => $item->po_no??'',
+                        'po_no' => $item->po_no ?? '',
                         'clr_id' => $item->clr_id,
-                        'delivery_date' => $item->delivery_date??null,
-                        'qty' => $item->clr_qty??$item->qty,
-                        'consumption' => $orderKeyList[$ord->order_id]->consumption??0,
-                        'clr_name' => $getColor[$item->clr_id]->clr_name??null,
-                        'addt_clr_name' => $getColor[$item->clr_id]->clr_addt_name??null,
-                        'po_id' => $pi != null?$piKeyBy[$pi]:null,
+                        'delivery_date' => $item->delivery_date ?? null,
+                        'qty' => $item->clr_qty ?? $item->qty,
+                        'consumption' => $orderKeyList[$ord->order_id]->consumption ?? 0,
+                        'clr_name' => $getColor[$item->clr_id]->clr_name ?? null,
+                        'addt_clr_name' => $getColor[$item->clr_id]->clr_addt_name ?? null,
+                        'po_id' => $pi != null ? $piKeyBy[$pi] : null,
                     ];
                 }
             }
@@ -196,13 +197,34 @@ class WashColorAssignController extends Controller
             // Remove trailing commas from $giInIds and retrieve rolls
 
             $rolls = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
-                ->select('fcr.id as fab_id', 'fcr.unit_id', 'fcr.gi_id as gate_in_id', 'fcr.gi_details_id', 'fcr.inspection_result_id as inspection_id',
-                 'fcr.sup_roll_no', 'fcr.roll_no', 'fcr.remarks', 'fcr.aw_clr_id', 'fcr.aw_clr_name', 'fcr.aw_clr_addt_name', 'fcr.inv_yds',
-                 'fcr.inv_width', 'fcr.cutable_width', 'fcr.act_width', 'fcr.stl_id', 'fcr.order_id', 'fcr.po_id', 'fcr.art_id', 'fcr.lot_no', 'fcr.group_name',
-                    DB::raw("CONCAT(aw_clr_name, '-', IFNULL (aw_clr_addt_name, '')) as color_name"),'fcr.wash_challan_id'
+                ->select(
+                    'fcr.id as fab_id',
+                    'fcr.unit_id',
+                    'fcr.gi_id as gate_in_id',
+                    'fcr.gi_details_id',
+                    'fcr.inspection_result_id as inspection_id',
+                    'fcr.sup_roll_no',
+                    'fcr.roll_no',
+                    'fcr.remarks',
+                    'fcr.aw_clr_id',
+                    'fcr.aw_clr_name',
+                    'fcr.aw_clr_addt_name',
+                    'fcr.inv_yds',
+                    'fcr.inv_width',
+                    'fcr.cutable_width',
+                    'fcr.act_width',
+                    'fcr.stl_id',
+                    'fcr.order_id',
+                    'fcr.po_id',
+                    'fcr.art_id',
+                    'fcr.lot_no',
+                    'fcr.group_name',
+                    DB::raw("CONCAT(aw_clr_name, '-', IFNULL (aw_clr_addt_name, '')) as color_name"),
+                    'fcr.wash_challan_id'
                 )
                 ->whereIn('fcr.gi_id', $giInIds)
                 ->where('fcr.unit_id', $request->unit_id)
+                ->whereIn('fcr.roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_REPLACE])
                 ->groupBy('fcr.roll_no')
                 ->orderBy('fcr.roll_no', 'ASC')
                 ->get();
@@ -212,11 +234,11 @@ class WashColorAssignController extends Controller
             $getArticle = article_by_id();
             // dd($poColorData);
             // Map rolls with additional data
-            $poColorDataKey = collect($poColorData)->groupBy('order_id', true)->map(function($q){
+            $poColorDataKey = collect($poColorData)->groupBy('order_id', true)->map(function ($q) {
                 $p = (object)[];
                 $p->total = $q->sum('qty');
                 $p->order_qty = $q->first()['order_qty'];
-                $p->color = $q->groupBy('clr_name', true)->map(function($c){
+                $p->color = $q->groupBy('clr_name', true)->map(function ($c) {
                     return $c->sum('qty');
                 })->all();
                 return $p;
@@ -224,17 +246,17 @@ class WashColorAssignController extends Controller
             // dd($rolls);
             $rolls = $rolls->map(function ($roll) use ($getOrder, $getArticle, $b_id, $poColorDataKey, $gate_info) {
 
-                $roll->sup_id = $gate_info[$roll->gate_in_id]?$gate_info[$roll->gate_in_id]['sup_id']:null;
+                $roll->sup_id = $gate_info[$roll->gate_in_id] ? $gate_info[$roll->gate_in_id]['sup_id'] : null;
                 $roll->b_id = $b_id;
-                $roll->challan_no = $gate_info[$roll->gate_in_id]?$gate_info[$roll->gate_in_id]['challan_no']:null;;
+                $roll->challan_no = $gate_info[$roll->gate_in_id] ? $gate_info[$roll->gate_in_id]['challan_no'] : null;;
                 $roll->art_name = $getArticle[$roll->art_id]->art_name ?? '';
                 $roll->art_name_filter = $getArticle[$roll->art_id]->art_name ?? '(Blank)';
-                if(isset($getOrder[$roll->order_id])){
-                    $roll->stl_id = $getOrder[$roll->order_id]->stl_id??null;
-                    $roll->stl_no = $getOrder[$roll->order_id]->stl_no??null;
-                    $roll->order_no = $getOrder[$roll->order_id]->order_code??null;
-                    $roll->order_filter = $getOrder[$roll->order_id]->order_code??'(Blank)';
-                }else{
+                if (isset($getOrder[$roll->order_id])) {
+                    $roll->stl_id = $getOrder[$roll->order_id]->stl_id ?? null;
+                    $roll->stl_no = $getOrder[$roll->order_id]->stl_no ?? null;
+                    $roll->order_no = $getOrder[$roll->order_id]->order_code ?? null;
+                    $roll->order_filter = $getOrder[$roll->order_id]->order_code ?? '(Blank)';
+                } else {
                     $roll->stl_id = '';
                     $roll->stl_no = '';
                     $roll->order_no = '';
@@ -245,7 +267,7 @@ class WashColorAssignController extends Controller
                 $roll->inv_width_filter = $roll->inv_width ?? '(Blank)';
                 $roll->cutable_width_filter = $roll->cutable_width ?? '(Blank)';
 
-                $order = $poColorDataKey[$roll->order_id]??'';
+                $order = $poColorDataKey[$roll->order_id] ?? '';
 
                 $roll->clr_code = $roll->aw_clr_name;
                 $roll->garment_qty = $order->order_qty ?? 0;
@@ -261,14 +283,14 @@ class WashColorAssignController extends Controller
             });
 
             // dd(collect($rolls)->groupBy('aw_clr_id'));
-            $rollSummary = collect($rolls)->groupBy('aw_clr_id')->map(function($q,$clr_id){
+            $rollSummary = collect($rolls)->groupBy('aw_clr_id')->map(function ($q, $clr_id) {
                 $p = (object)[];
                 $p->clr_id = $clr_id;
                 $p->clr_name = collect($q)->first()->color_name;
                 $p->clr_qty = collect($q)->first()->garment_qty;
-                $p->clr_code = collect($q)->first()->aw_clr_name.(collect($q)->first()->aw_clr_addt_name ? ' ('.collect($q)->first()->aw_clr_addt_name.')' : '');
-                $p->total_yds = number_format($q->sum('inv_yds'),2,'.','')??0;
-                $p->total_roll = $q->count()??0;
+                $p->clr_code = collect($q)->first()->aw_clr_name . (collect($q)->first()->aw_clr_addt_name ? ' (' . collect($q)->first()->aw_clr_addt_name . ')' : '');
+                $p->total_yds = number_format($q->sum('inv_yds'), 2, '.', '') ?? 0;
+                $p->total_roll = $q->count() ?? 0;
                 $p->roll_ids = $q->pluck('fab_id')->all();
                 $p->wash_challan_status = $q->whereNotNull('wash_challan_id')->count() > 0 ? 1 : 2;
                 return $p;
@@ -289,11 +311,11 @@ class WashColorAssignController extends Controller
             $data['type'] = 'success';
             $data['values'] = $result;
 
-            $data['po_color_allocation'] = collect($poColorData)->groupBy('clr_name', true)->map(function($q){
+            $data['po_color_allocation'] = collect($poColorData)->groupBy('clr_name', true)->map(function ($q) {
                 $p = (object)[];
-                $addtClr = $q->first()['addt_clr_name'] != null?' ('.$q->first()['addt_clr_name'].')':null;
-                $p->qty = $q->sum('qty')??0;
-                $p->clr_name = $q->first()['clr_name'].$addtClr;
+                $addtClr = $q->first()['addt_clr_name'] != null ? ' (' . $q->first()['addt_clr_name'] . ')' : null;
+                $p->qty = $q->sum('qty') ?? 0;
+                $p->clr_name = $q->first()['clr_name'] . $addtClr;
                 $p->order_code = implode(', ', $q->pluck('order_code')->unique()->toArray());
                 $p->order_qty = $q->first()['order_qty'];
                 $p->consumption = $q->first()['consumption'];
@@ -318,45 +340,45 @@ class WashColorAssignController extends Controller
             $flag = 0;
             $rolls = collect($request->rolls);
 
-            if(isset($filter['colors']) && $filter['colors'] != null && count($filter['colors']) > 0){
+            if (isset($filter['colors']) && $filter['colors'] != null && count($filter['colors']) > 0) {
                 $rolls = collect($rolls)->whereIn('color_filter', $filter['colors']);
             }
 
-            $result['roll_summary'] = collect($rolls)->groupBy('aw_clr_id')->map(function($q){
+            $result['roll_summary'] = collect($rolls)->groupBy('aw_clr_id')->map(function ($q) {
                 $p = (object)[];
                 $p->clr_name = collect($q)->first()['color_name'];
                 $p->clr_qty = collect($q)->first()['garment_qty'];
                 $p->clr_code = collect($q)->first()['clr_code'];
-                $p->total_yds = $q->sum('inv_yds')??0;
-                $p->total_roll = $q->count()??0;
+                $p->total_yds = $q->sum('inv_yds') ?? 0;
+                $p->total_roll = $q->count() ?? 0;
                 return $p;
             })->values();
 
-            if(isset($filter['rolls']) && $filter['rolls'] != null && count($filter['rolls']) > 0){
+            if (isset($filter['rolls']) && $filter['rolls'] != null && count($filter['rolls']) > 0) {
                 $rolls = collect($rolls)->whereIn('roll_no', $filter['rolls']);
                 $flag = 1;
             }
-            if(isset($filter['sup_rolls']) && $filter['sup_rolls'] != null && count($filter['sup_rolls']) > 0){
+            if (isset($filter['sup_rolls']) && $filter['sup_rolls'] != null && count($filter['sup_rolls']) > 0) {
                 $rolls = collect($rolls)->whereIn('sup_roll_no', $filter['sup_rolls']);
                 $flag = 1;
             }
-            if(isset($filter['act_widths']) && $filter['act_widths'] != null && count($filter['act_widths']) > 0){
+            if (isset($filter['act_widths']) && $filter['act_widths'] != null && count($filter['act_widths']) > 0) {
                 $rolls = collect($rolls)->whereIn('act_width_filter', $filter['act_widths']);
                 $flag = 1;
             }
-            if(isset($filter['inv_widths']) && $filter['inv_widths'] != null && count($filter['inv_widths']) > 0){
+            if (isset($filter['inv_widths']) && $filter['inv_widths'] != null && count($filter['inv_widths']) > 0) {
                 $rolls = collect($rolls)->whereIn('inv_width_filter', $filter['inv_widths']);
                 $flag = 1;
             }
-            if(isset($filter['cutable_widths']) && $filter['cutable_widths'] != null && count($filter['cutable_widths']) > 0){
+            if (isset($filter['cutable_widths']) && $filter['cutable_widths'] != null && count($filter['cutable_widths']) > 0) {
                 $rolls = collect($rolls)->whereIn('cutable_width_filter', $filter['cutable_widths']);
                 $flag = 1;
             }
 
-            $rolls = collect($rolls)->map(function($q)use($selectedRolls){
-                if(in_array($q['roll_no'], $selectedRolls)){
+            $rolls = collect($rolls)->map(function ($q) use ($selectedRolls) {
+                if (in_array($q['roll_no'], $selectedRolls)) {
                     $q['checked'] = true;
-                }else{
+                } else {
                     $q['checked'] = false;
                 }
                 return $q;
@@ -388,7 +410,7 @@ class WashColorAssignController extends Controller
         try {
             $requestRolls = collect($request->rolls)->whereIn('roll_no', $request->selected_roll_ids);
             $getRolls = collect($requestRolls)->pluck('roll_no')->unique()->values();
-            if(count($getRolls) == 0){
+            if (count($getRolls) == 0) {
                 $data['message'] = 'No roll select!';
                 return response()->json($data);
             }
@@ -400,21 +422,21 @@ class WashColorAssignController extends Controller
             // dd($getInv, $getFab);
             $updateFab = [];
             $getColor = material_color_by_id();
-            $clr = $getColor[$input['clr_id']]??'';
+            $clr = $getColor[$input['clr_id']] ?? '';
 
-            if($clr == ''){
+            if ($clr == '') {
                 $data['message'] = 'Selected color not found!, please contract with IT/Data entry';
                 return response()->json($data);
             }
-            if($input['clr_id'] != null && $input['clr_id'] != ''){
+            if ($input['clr_id'] != null && $input['clr_id'] != '') {
                 foreach ($requestRolls as $key => $roll) {
                     $p = [];
                     $p['aw_clr_id'] = $input['clr_id'];
                     $p['aw_clr_name'] = $clr->clr_name;
-                    $p['aw_clr_addt_name'] = $clr->clr_addt_name??null;
-                    $fabId = $getFab[$roll['roll_no']]??'';
+                    $p['aw_clr_addt_name'] = $clr->clr_addt_name ?? null;
+                    $fabId = $getFab[$roll['roll_no']] ?? '';
                     // update/create fabric
-                    if($fabId != ''){
+                    if ($fabId != '') {
                         $updateFab[] = [
                             'data' => $p,
                             'keyval' => $fabId,
@@ -426,11 +448,11 @@ class WashColorAssignController extends Controller
             // update inspection fabric
             $chunkedFab = array_chunk($updateFab, 50);
             foreach ($chunkedFab as $key => $update) {
-                if(count($update) > 0){
+                if (count($update) > 0) {
                     (new QueryExtra)
-                    ->table('mbm_store_inventory.fabric_color_rolls')
-                    ->whereKey('id')
-                    ->bulkup($update);
+                        ->table('mbm_store_inventory.fabric_color_rolls')
+                        ->whereKey('id')
+                        ->bulkup($update);
                 }
             }
 

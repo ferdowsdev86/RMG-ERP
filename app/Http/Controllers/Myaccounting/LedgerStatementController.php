@@ -248,7 +248,19 @@ class LedgerStatementController extends Controller
             ->whereIn('e.unit_id', $hr_unit_id)
             ->groupBy('e.unit_id')
             ->get();
-
+            $opBalanceUnitIds = collect($opBalances)->pluck('unit_id', 'unit_id')->unique();
+            // dd($opBalanceUnitIds);
+            $unitList = DB::table('hr_unit')->whereIn('hr_unit_id', $hr_unit_id)->pluck('hr_unit_short_name', 'hr_unit_id')??[];
+            foreach ($hr_unit_id as $u) {
+                if(!isset($opBalanceUnitIds[$u])){
+                    $opBalances[] = (object)[
+                        'unit' => $unitList[$u]??null,
+                        'unit_id' => $u,
+                        'opening_balance' => 0,
+                    ];
+                }
+            }
+            // dd($opBalances);
             $entries1 = Entry::with([
                 'entryType',
                 'items.chartOfAccount.accountGroup.accountClass',

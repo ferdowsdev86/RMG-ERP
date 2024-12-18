@@ -18,6 +18,11 @@ class StInventory extends Model
     protected static $logName = 'st_inventory';
     protected static $logOnlyDirty = true;
 
+    const ROLL_STAGE_INPROCESS = 0;
+    const ROLL_STAGE_INVENTORY = 1;
+    const ROLL_STAGE_STOCK = 2;
+    const ROLL_STAGE_LEFTOVER = 3;
+
     protected static function boot() {
         parent::boot();
         static::creating(function ($model) {

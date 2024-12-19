@@ -16,6 +16,7 @@ use \App\Models\PmsModels\Accounts\EntryItem;
 use App\Models\PmsModels\IOUAdjustment;
 use App\Models\Transport\TrVehicle;
 use \App\Models\PmsModels\Suppliers;
+use \App\Models\PmsModels\LicenseRenewalSupplier;
 use \App\Models\PmsModels\Purchase\PurchaseOrder;
 use \App\Models\PmsModels\Grn\GoodsReceivedItemStockIn;
 use \App\Models\PmsModels\SupplierPayment;
@@ -440,7 +441,9 @@ class EntryController extends Controller
             }
 
             $accountDefaultSettings = accountDefaultSettings();
-            $vehicles = TrVehicle::select('id','vehicle_no')->get();            
+            $vehicles = TrVehicle::select('id','vehicle_no as name', DB::raw("'7' as supplier_type"))->get()->toArray();
+            $LicenseRenewalSupplier = LicenseRenewalSupplier::select('id','name', DB::raw("'15' as supplier_type"))->get()->toArray(); 
+            $combine_suppliers2 = array_merge($vehicles, $LicenseRenewalSupplier);           
             $employees = User::orderBy('name', 'asc')->get(['id', 'name', 'associate_id']);
 
             $cc = CostCentre::where('hr_unit_id', $unit->hr_unit_id)->whereNotNull('account_group_id')->get(['id', 'name', 'code']);
@@ -456,7 +459,7 @@ class EntryController extends Controller
                 'unit' => $unit,
                 'company' => $company,
                 'entryType' => $entryType,
-                'vehicles' => $vehicles,
+                'vehicles' => $vehicles,                
                 //'fcl_customers' => $fcl_customers,
                 'general_suppliers' => $general_suppliers,
                 'utilities' => $utilities,
@@ -476,7 +479,8 @@ class EntryController extends Controller
                 'advanceCategories' => AdvanceCategory::all(),
                 'OfficeFactoryRentSuppliers' => $OfficeFactoryRentSupplier,
                 'subContractSuppliers' => $subContractSuppliers,
-                'combine_suppliers' => $combine_suppliers
+                'combine_suppliers' => $combine_suppliers,
+                'combine_suppliers2' => $combine_suppliers2
             ];
             
             return view('accounting.backend.pages.entries.create', $data);
@@ -956,8 +960,8 @@ class EntryController extends Controller
                 if(count($request->vehicle_id) > 0){
                     for($vi = 0; $vi < count($request->vehicle_id); $vi++) {
                         if($request->vehicle_id[$vi]){
-                            //dd((int) $request->vehicle_id[$vi]);
-                            $opening_balance = supplierOpeningBalance((int) $request->vehicle_id[$vi]);
+                            $combine_supplier_type2 = $request->combine_supplier_type2[$vi];
+                            $opening_balance = supplierOpeningBalance((int) $request->vehicle_id[$vi], $combine_supplier_type2);
                             $v_debit = $request->debit[$vi] ?? 0;
                             $v_credit = $request->credit[$vi] ?? 0;
                             $closing_balance = ((($v_debit*-1)+$v_credit))+$opening_balance['balance'];
@@ -970,7 +974,7 @@ class EntryController extends Controller
                             $qry->payment_type = 'cash';
                             $qry->payment_details = '';
                             $qry->bank_account_id = 0;
-                            $qry->supplier_type = 7;
+                            $qry->supplier_type = $combine_supplier_type2;
                             $qry->entry_id = $entry['entry']->id;
                             $qry->opening_balance = $opening_balance['balance'];
                             $qry->debit = $v_debit;

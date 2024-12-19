@@ -197,8 +197,8 @@
             $credit = 0;
 
             foreach($entry->items->where('chart_of_account_id', $g_entry->ci_coaid) as $key => $item){//unit_id
-              $debit += ($item->debit_credit == "D" && in_array($item->chart_of_account_id, $getCashPoints) ? $item->amount : 0);
-              $credit += ($item->debit_credit == "C" && in_array($item->chart_of_account_id, $getCashPoints) ? $item->amount : 0);
+                $debit += ($item->debit_credit == "D" && in_array($item->chart_of_account_id, $getCashPoints) ? $item->amount : 0);
+                $credit += ($item->debit_credit == "C" && in_array($item->chart_of_account_id, $getCashPoints) ? $item->amount : 0);
             }
 
             $total_debit += ($debit > 0 ? $debit : 0);
@@ -271,7 +271,7 @@
             <td class="text-right"><strong>{{ $global_balance < 0 ? systemMoneyFormat(-$global_balance) : '' }}</strong></td>
             <td></td>
         </tr> -->
-      </table>
+    </table>
     </div>
   </body>
 </html>

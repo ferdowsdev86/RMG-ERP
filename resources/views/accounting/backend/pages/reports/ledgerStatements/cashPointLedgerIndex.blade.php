@@ -37,14 +37,14 @@
                     <input type="hidden" name="report_type" id="report_type" value="report">
                     <div class="row">
                         <div class="col-md-3">
-                            <select name="coa_id[]" class="form-control rounded select2" id="cash_point_ledger" data-placeholder="Select Unit" multiple>
+                            {{-- <select name="coa_id[]" class="form-control rounded select2" id="cash_point_ledger" data-placeholder="Select Unit" multiple>
                                 <option value="">Select Please</option>
                                 <option value="all">All</option>
                                 @foreach($all_units as $all_unit)
                                     <option value="{{ $all_unit->hr_unit_id }}">{{ $all_unit->hr_unit_short_name }}</option>
                                 @endforeach
-                            </select>
-                            {{-- <select name="coa_id[]" class="form-control rounded select2" id="cash_point_ledger" data-placeholder="Select Cash Point" multiple>
+                            </select> --}}
+                            <select name="coa_id[]" class="form-control rounded select2" id="cash_point_ledger" data-placeholder="Select Cash Point" multiple>
                                 <option value="">Select Please</option>
                                 <option value="all">All</option>
                                 @foreach($units as $cash_ledger)
@@ -55,7 +55,7 @@
                                     @endforeach
                                 </optgroup>
                                 @endforeach
-                            </select> --}}
+                            </select>
                             <label for="cash_point_ledger" class="custom-input-label"><strong>Unit Name</strong></label>
                         </div>
 

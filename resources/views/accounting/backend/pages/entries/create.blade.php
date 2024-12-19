@@ -337,10 +337,10 @@ tr td{
         general_suppliers_data += "<option value='"+this.id+"' supplier_type='"+this.supplier_type+"'>"+this.name+"</option>";
     });
 
-    var vehicles = <?=$vehicles;?>;
+    var vehicles = <?=json_encode($combine_suppliers2);?>;
     var vehicleData = "<option value=''>Select</option>";
     $(vehicles).each(function(){
-        vehicleData += "<option value='"+this.id+"'>"+this.vehicle_no+"</option>";
+        vehicleData += "<option value='"+this.id+"' supplier_type='"+this.supplier_type+"'>"+this.name+"</option>";
     });
 
     var ccs = <?=$subCostCentres;?>;
@@ -366,7 +366,8 @@ tr td{
                 </td>
                 <td width="200">
                     <div class='vehicle-data d-none p-rel all-data-hide'>
-                        <select name="vehicle_id[]" class="form-control vehicles select2">`+vehicleData+`</select>
+                        <select name="vehicle_id[]" class="form-control vehicles select2 supplier_type_detection">`+vehicleData+`</select>
+                        <input type="hidden" value="" name="combine_supplier_type2[]" class="get_supplier_type">
                         <label class='p-abs t--10 l-12 bg-white'>Vehicle No <span class='text-red'>*</span></label>
                     </div>
                     <div class='electric-meter-data d-none p-rel all-data-hide'>
@@ -383,7 +384,7 @@ tr td{
                     </div>
                     <div class='fcl-customer-data d-none p-rel all-data-hide'>
                         <select name="combine_supplier_id[]" class="form-control select2">`+combine_suppliers_data+`</select>
-                        <input type="hidden" value="" name="combine_supplier_type[]" class="combine_supplier_type">
+                        <input type="hidden" value="" name="combine_supplier_type[]" class="get_supplier_type">
                         <input type="hidden" value="" name="combine_supplier_name[]" class="combine_supplier_name">
                         <label class='p-abs t--10 l-12 bg-white'>Suppliers/Customers</label>
                     </div>
@@ -516,6 +517,7 @@ tr td{
         var req_f = [354,444];
         var employee_coa = [229, 946];
         var sub_contract_suppliers_coa = [933]; //Advance Against Subcontract
+        var license_renewal_fees_coa = [354, 444];
 
         var val = parseFloat($("option:selected", this).val());
         var idn = $(this).parents('tr').find('.vehicles');
@@ -713,7 +715,7 @@ tr td{
                                 $('.debit').val(0);
                                 $('.credit').val(0);
 
-                                formReset.reset();
+                                //formReset.reset();
                                 $("#random_code").val("{{ auth()->user()->id . '-'. date('ymdHis') . '-'. rand(1000, 9999) . '-'. uniqid() }}");
 
                                 $.dialog({

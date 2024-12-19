@@ -184,6 +184,8 @@ class LedgerStatementController extends Controller
 
             if(request()->has('report_type')){
                 if(request()->report_type == 'pdf'){
+                    $data['getCashPoints'] = $coa_id;
+                    //return $data['getCashPoints'];
                     return viewMPDF('accounting.backend.pages.reports.ledgerStatements.cashPointPdf', $data, $title, $title, 'a4', 'P');
                 }
 
@@ -277,6 +279,7 @@ class LedgerStatementController extends Controller
             });
 
             $entries1 = $entries1->orderBy('date','asc')->get();
+            //return $entries1;
 
             $entries = [];            
             foreach($opBalances as $k => $opBalance){

@@ -100,12 +100,13 @@ class LedgerStatementController extends Controller
                 $coa_id = $css;
                 $get_all_units = $all_units->pluck("hr_unit_id");
             } else {
-                foreach(get_cash_ledgers() as $unit){
-                    $coas = $unit->coas;
-                    foreach($coas as $coa){
-                        $getCashPoints[] = $coa->id;
-                    }
-                }
+                $getCashPoints[] = $coa_id;
+                // foreach(get_cash_ledgers() as $unit){
+                //     $coas = $unit->coas;
+                //     foreach($coas as $coa){
+                //         $getCashPoints[] = $coa->id;
+                //     }
+                // }
             }
 
             //dd($coa_id);
@@ -137,7 +138,7 @@ class LedgerStatementController extends Controller
                         $query->whereIn('cost_centre_id', $cost_centres)
                         ->orWhereIn('sub_cost_center_id', $cost_centres);
                     }
-                });                
+                });
 
                 if($employee_id){
                     $entries = $entries->where('created_by', $employee_id);

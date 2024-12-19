@@ -206,7 +206,7 @@ class BillTrackingService
             if ($billReceive->bill_receive_type == 13) {
 
                 $supplier = $this->supplier_info($billReceive);
-                $debit_acc_id = $supplier['debit_account_id'];
+                $debit_acc_id = $supplier['credit_account_id'];
                 $credit_acc_id =  $bill_rcv_credit_acc_id;
                 $btb_insurance = DB::table('mbmcomm.btb_child_insurance as bci')
                 ->join('mbmcomm.btb_master as b','bci.btb_master_id','b.id')
@@ -901,7 +901,7 @@ class BillTrackingService
                         $data['message'] = 'Failed!';
                     }
                 }else{
-                    $data['message'] = 'Failed! No Ledger Account Found';
+                    $data['message'] = 'Failed! No Ledger Account Found [904]';
                 }
             }
 
@@ -994,7 +994,7 @@ class BillTrackingService
                     $data['message'] = 'Failed!';
                 }
             }else{
-                $data['message'] = 'Failed! No Ledger Account Found';
+                $data['message'] = 'Failed! No Ledger Account Found [997]';
             }
             DB::commit();
         } catch (\Throwable $th) {
@@ -1179,7 +1179,7 @@ class BillTrackingService
                     $data['message'] = 'Failed!';
                 }
             }else{
-                $data['message'] = 'Failed! No Ledger Account Found';
+                $data['message'] = 'Failed! No Ledger Account Found [1182]';
             }
 
             DB::commit();
@@ -1986,6 +1986,8 @@ class BillTrackingService
             }
         } else if($billReceive->bill_receive_type == 1 && $billReceive->transport_bill_type == 1) {
             $credit_account_id = 183;
+        } else {
+            $credit_account_id = $billType->coa_id;
         }
 
         return [

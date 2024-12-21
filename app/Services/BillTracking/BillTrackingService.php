@@ -865,7 +865,9 @@ class BillTrackingService
                                         'cheque_book_page_id' => $cheque_book_page->id,
                                         'subject_type' => self::SUPPLIER_TYPE[$supplier['supplier_type']],
                                         'subject_id' => $billReceive->supplier_id,
-                                        'beneficiary' => $cheque_type == 'cash' ? 'CASH' : $billReceive->supplier_name
+                                        'beneficiary' => $cheque_type == 'cash' ? 'CASH' : $billReceive->supplier_name,
+                                        'tax' => $tax_amount,
+                                        'vat' => $vat_amount
                                     ]);
                                     ChequeBookPage::find($cheque_book_page->id)->update(['entry_id'=>$journal['entry']->id]);
                                     BillReceive::find($billReceive->id)->update(['cheque_register_id'=>$register->id]);
@@ -2055,6 +2057,8 @@ class BillTrackingService
             $cost_center_id = $request->bills[0]['cost_center_id'];
             $sub_cost_center_id = $request->bills[0]['sub_cost_center_id'];
             $costCenter = CostCentre::findOrFail($cost_center_id);
+            $vat_amount = number_format($request->total_vat_amount * $exchange_rate,2,'.','');
+            $tax_amount = number_format($request->total_tax_amount * $exchange_rate,2,'.','');
             // foreach ($request->bills as $key => $bill) {
                 $item_data[] = [
                     'cost_centre_id' => $cost_center_id,
@@ -2179,7 +2183,9 @@ class BillTrackingService
                                     'cheque_book_page_id' => $cheque_book_page->id,
                                     'subject_type' => $supplier_types[$supplier_explode[1]],
                                     'subject_id' => $request->supplier_id,
-                                    'beneficiary' => $cheque_type == 'cash' ? 'CASH' : $request->supplier_name
+                                    'beneficiary' => $cheque_type == 'cash' ? 'CASH' : $request->supplier_name,
+                                    'tax' => $tax_amount,
+                                    'vat' => $vat_amount
                                 ]);
                                 if($register)
                                 {
@@ -2196,10 +2202,8 @@ class BillTrackingService
                                 return $data;
                             }
                         }
-
                     }
-                    $vat_amount = number_format($request->total_vat_amount * $exchange_rate,2,'.','');
-                    $tax_amount = number_format($request->total_tax_amount * $exchange_rate,2,'.','');
+
                     $vat_tax_amount = $vat_amount + $tax_amount;
                     if($vat_tax_amount > 0)
                     {

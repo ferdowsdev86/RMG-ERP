@@ -42,6 +42,7 @@
                                                     <th>Iss. No.</th>
                                                     <th>Iss. Date</th>
                                                     <th>Iss. By</th>
+                                                    <th>Roll Type</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -53,7 +54,7 @@
                                                     <td>{{ d.act_width ?? d.inv_width }}</td>
                                                     <td><span style="cursor: pointer;" @click="copyContent('style', d)">{{ d.style }}</span> <br /> <code>{{ d.article }}</code></td>
                                                     <td><span style="cursor: pointer;" @click="copyContent('order', d)">{{ d.order }}</span></td>
-                                                    <td><span style="cursor: pointer;" @click="copyContent('color', d)">{{ d.color ?? '-' }}</span></td>
+                                                    <td><span style="cursor: pointer;" @click="copyContent('after_color_grp', d)">{{ d.after_color_grp ?? '-' }}</span></td>
                                                     <td>{{ d.inv_qty }}</td>
                                                     <td>{{ d.inv_remaining_qty }}</td>
                                                     <td>{{ d.laysheet_remaining_qty ?? '-' }}</td>
@@ -65,6 +66,7 @@
                                                     <td><span style="cursor: pointer;" @click="copyContent('issue_no', d)">{{ d.issue_no }}</span></td>
                                                     <td>{{ d.issue_date }}</td>
                                                     <td>{{ d.issue_by }}</td>
+                                                    <td>{{ d.roll_type_name }}</td>
                                                 </tr>
                                             </tbody>
                                             

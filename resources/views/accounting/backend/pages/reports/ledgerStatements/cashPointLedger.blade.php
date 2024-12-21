@@ -32,7 +32,7 @@ $global_balance = 0;
     </div>
 </div>
 
-<table class="table table-bordered" id="export_data_excel">
+<table class="table table-bordered" id="dataTable">
     <tr class="text-center">
         <td style="width: 5%"><strong>Date</strong></td>
         <td style="width: 8%"><strong>Cost Center</strong></td>
@@ -42,12 +42,6 @@ $global_balance = 0;
         <td style="width: 9%" class="text-right"><strong>Credit</strong></td>
         <td style="width: 14%" class="text-right"><strong>Closing Balance</strong></td>
     </tr>
-    <tr>
-        <td style="width: 8%" colspan="4" class="text-right"><strong>Opening Balance</strong></td>
-        <td style="width: 9%" class="text-right"><strong> {{ $global_balance > 0 ? $global_balance : '' }}</strong></td>
-        <td style="width: 9%" class="text-right"><strong> {{ $global_balance < 0 ? -$global_balance : '' }}</strong></td>
-        <td style="width: 14%" class="text-right"><strong></strong></td>
-    </tr>
     @php $grand_debit = $grand_credit = 0; @endphp
     @foreach($g_entries as $g_entry)
     @if($g_entry->entry_count > 0)
@@ -56,7 +50,7 @@ $global_balance = 0;
     @php
         $debit2 = 0;
         $credit2 = 0;
-        foreach($entry2->items->where('unit_id', $g_entry->ci_coaid) as $item2){//chart_of_account_id
+        foreach($entry2->items->where('chart_of_account_id', $g_entry->ci_coaid) as $item2){//unit_id
             $debit2 += ($item2->debit_credit == "D" ? $item2->amount : 0);
             $credit2 += ($item2->debit_credit == "C" ? $item2->amount : 0);
         }
@@ -64,7 +58,7 @@ $global_balance = 0;
         $credit1 += $credit2;
     @endphp
     @endforeach
-    @if($debit1 > 0 && $credit1)
+    @if($debit1 > 0 || $credit1 > 0)
     <tr class="bg-aliceblue">
         <td colspan="4">
             <h4 class="py-2 font-weight-bold">
@@ -83,7 +77,7 @@ $global_balance = 0;
         $debit = 0;
         $credit = 0;
 
-        foreach($entry->items->where('unit_id', $g_entry->ci_coaid) as $key => $item){//chart_of_account_id
+        foreach($entry->items->where('chart_of_account_id', $g_entry->ci_coaid) as $key => $item){//unit_id
             $debit += ($item->debit_credit == "D" && in_array($item->chart_of_account_id, $getCashPoints) ? $item->amount : 0);
             $credit += ($item->debit_credit == "C" && in_array($item->chart_of_account_id, $getCashPoints) ? $item->amount : 0);
         }
@@ -122,21 +116,21 @@ $global_balance = 0;
     $grand_credit += $total_credit > 0 ? $total_credit : 0;
     @endphp
 
-    @php $debit4 = 0; $debit4 = 0; @endphp
+    @php $debit4 = 0; $credit4 = 0; @endphp
     @foreach($g_entry->entries as $entry3)
     @php
         $debit44 = 0;
         $credit44 = 0;
-        foreach($entry3->items->where('unit_id', $g_entry->ci_coaid) as $item22){//chart_of_account_id
+        foreach($entry3->items->where('chart_of_account_id', $g_entry->ci_coaid) as $item22){//unit_id
             $debit44 += ($item22->debit_credit == "D" ? $item22->amount : 0);
             $credit44 += ($item22->debit_credit == "C" ? $item22->amount : 0);
         }
         $debit4 += $debit44;
-        $debit4 += $credit44;
+        $credit4 += $credit44;
     @endphp
     @endforeach
 
-    @if($debit4 > 0 && $debit4)
+    @if($debit4 > 0 || $credit4 > 0)
     <tr>
         <td colspan="4" class="text-right"><strong>Total: </strong></td>
         <td class="text-right"><strong>{{ $total_debit > 0 ? systemMoneyFormat($total_debit) : '' }}</strong></td>
@@ -153,9 +147,9 @@ $global_balance = 0;
         <td></td>
     </tr>
     <!-- <tr>
-        <td colspan="5" class="text-right"><strong>Closing Balance</strong></td>
-        <td class="text-right"><strong>{{ $global_balance > 0 ? $global_balance : '' }}</strong></td>
-        <td class="text-right"><strong>{{ $global_balance < 0 ? -$global_balance : '' }}</strong></td>
+        <td colspan="4" class="text-right"><strong>Closing Balance</strong></td>
+        <td class="text-right"><strong>{{ $global_balance > 0 ? systemMoneyFormat($global_balance) : '' }}</strong></td>
+        <td class="text-right"><strong>{{ $global_balance < 0 ? systemMoneyFormat(-$global_balance) : '' }}</strong></td>
         <td></td>
     </tr> -->
 </table>

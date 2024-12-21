@@ -70,8 +70,9 @@ class LedgerStatementController extends Controller
             ->select(
                 'coa.name as coa',
                 DB::raw("sum(case when ei.debit_credit = 'D' then amount else 0 end) as dr"),
-                DB::raw("sum(case when ei.debit_credit = 'C' then amount else 0 end) as cr"),
+                DB::raw("sum(case when ei.debit_credit = 'C' then amount else 0 end) as cr")
             )
+            ->where('ei.amount', '>', 0)
             ->whereBetween('e.date', [$from, $to])
             ->whereIn('ei.chart_of_account_id', $acps)
             ->groupBy('ei.chart_of_account_id')
@@ -97,15 +98,9 @@ class LedgerStatementController extends Controller
                 }
 
                 $coa_id = $css;
-
-                $get_all_units = $coa_id = $all_units->pluck("hr_unit_id");
+                $get_all_units = $all_units->pluck("hr_unit_id");
             } else {
-                foreach(get_cash_ledgers() as $unit){
-                    $coas = $unit->coas;
-                    foreach($coas as $coa){
-                        $getCashPoints[] = $coa->id;
-                    }
-                }
+                $getCashPoints = $coa_id;
             }
 
             //dd($coa_id);
@@ -114,13 +109,13 @@ class LedgerStatementController extends Controller
             }
 
             $cost_centres = [];
-            //return $get_all_units;
-            for($ci = 0; $ci < count($coa_id); $ci++){
-                
+            //dd($coa_id);
+            //dd($getCashPoints);
+            for($ci = 0; $ci < count($coa_id); $ci++){                
                 $coass .= $coa_id[$ci].',';
                 $ci_coaid = $coa_id[$ci];
-                $cash_ledger_name = Unit::find($coa_id[$ci]);// ChartOfAccount::find($coa_id[$ci]);
-
+                $cash_ledger_name = ChartOfAccount::find($coa_id[$ci]); //Unit::find($coa_id[$ci]);
+                $unit_wise_op_balance = unit_opening_balance($cash_ledger_name->unit_id, '', date('Y-m-d', strtotime($from.' -1 days')), $ci_coaid)['opening_balance'];
                 $entries = Entry::with([
                     'entryType',
                     'items.chartOfAccount.accountGroup.accountClass',
@@ -128,29 +123,30 @@ class LedgerStatementController extends Controller
                     'exchangeRate.currency'
                 ])
                 ->whereBetween('date', [$from, $to])
-                ->whereHas('items', function($query) use($getCashPoints, $cost_centres, $get_all_units){
-                    $query->whereIn('chart_of_account_id', $getCashPoints)->whereIn('unit_id', $get_all_units);
+                ->whereHas('items', function($query) use($coa_id, $cost_centres, $get_all_units){
+                    $query->where('amount', '>', 0)
+                    ->whereIn('chart_of_account_id', $coa_id);
+                    //->whereIn('unit_id', $get_all_units);
                     if($cost_centres){
                         $query->whereIn('cost_centre_id', $cost_centres)
                         ->orWhereIn('sub_cost_center_id', $cost_centres);
                     }
-
-                    return $query;
-                });                
+                });
 
                 if($employee_id){
                     $entries = $entries->where('created_by', $employee_id);
                 } else {
-                    if(auth()->user()->hasRole('Cashier')){
+                    $cashier = auth()->user()->hasRole('Cashier');
+                    $central_cashier = auth()->user()->hasRole('Central Cashier');
+                    if($cashier && !$central_cashier){
                         $entries = $entries->where('created_by', Auth::id());
                     }
                 }
 
                 $entries = $entries->orderBy('date','asc')->get();
-
-                $unit_wise_op_balance = unit_opening_balance($coa_id[$ci], '', date('Y-m-d', strtotime($from.' -1 days')), $ci_coaid)['opening_balance'];
+                //return $entries;
                 $g_entries[] = (object) [
-                    'cash_ledger' => $cash_ledger_name->hr_unit_name,
+                    'cash_ledger' => $cash_ledger_name->name, //->hr_unit_name,
                     'op_balance' => $unit_wise_op_balance,
                     'entries' => $entries,
                     'entry_count' => count($entries),
@@ -158,15 +154,17 @@ class LedgerStatementController extends Controller
                 ];
             }
 
-            //return 3;
+           // return $g_entries;
 
             if($coass){
                 $coass = rtrim($coass,',');
             }
-
+            
             $pdf_link = url('accounting/cash-point-employee-ledger?report_type=pdf&employee_id='.$employee_id.'&coa_ids='.$coass.'&from='.$from.'&to='.$to);
+            //dd($pdf_link);
         }
 
+        //return $getCashPoints;
         try {
             $data = [
                 'title' => $title,
@@ -186,6 +184,8 @@ class LedgerStatementController extends Controller
 
             if(request()->has('report_type')){
                 if(request()->report_type == 'pdf'){
+                    $data['getCashPoints'] = $coa_id;
+                    //return $data['getCashPoints'];
                     return viewMPDF('accounting.backend.pages.reports.ledgerStatements.cashPointPdf', $data, $title, $title, 'a4', 'P');
                 }
 
@@ -237,27 +237,6 @@ class LedgerStatementController extends Controller
             }
 
             $hr_unit_id = $hr_unit_id == ['all'] ? Unit::where('hr_unit_id', '<>', 5)->pluck('hr_unit_id') : $hr_unit_id;
-
-            //return $entries;
-            // $entries2 = Unit::with([
-            //     'entry',
-            //     'entry.items',
-            //     'entry.entryType'
-            // ])
-            // ->whereHas('entry', function($q) use($hr_unit_id, $from, $to){
-            //     $q->whereBetween('date', [$from, $to])
-            //     ->whereIn('unit_id', $hr_unit_id);
-            // })
-            // ->whereHas('entry.items', function($q) use($chart_of_account_id, $cost_centres){
-            //     $q->where('chart_of_account_id', $chart_of_account_id);
-            //     if($cost_centres){
-            //         $q->whereIn('cost_centre_id', $cost_centres)
-            //         ->orWhereIn('sub_cost_center_id', $cost_centres);
-            //     }
-            // })
-            // ->get();
-            // return $entries2;
-
             $opBalances = DB::table('hr_unit as u')
             ->join('pms.entries as e','e.unit_id', 'u.hr_unit_id')
             ->join('pms.entry_items as ei','ei.entry_id', 'e.id')
@@ -267,7 +246,19 @@ class LedgerStatementController extends Controller
             ->whereIn('e.unit_id', $hr_unit_id)
             ->groupBy('e.unit_id')
             ->get();
-
+            $opBalanceUnitIds = collect($opBalances)->pluck('unit_id', 'unit_id')->unique();
+            // dd($opBalanceUnitIds);
+            $unitList = DB::table('hr_unit')->whereIn('hr_unit_id', $hr_unit_id)->pluck('hr_unit_short_name', 'hr_unit_id')??[];
+            foreach ($hr_unit_id as $u) {
+                if(!isset($opBalanceUnitIds[$u])){
+                    $opBalances[] = (object)[
+                        'unit' => $unitList[$u]??null,
+                        'unit_id' => $u,
+                        'opening_balance' => 0,
+                    ];
+                }
+            }
+            // dd($opBalances);
             $entries1 = Entry::with([
                 'entryType',
                 'items.chartOfAccount.accountGroup.accountClass',
@@ -276,7 +267,7 @@ class LedgerStatementController extends Controller
             ])
             ->whereBetween('date', [$from, $to])
             ->whereHas('items', function($query) use($chart_of_account_id, $cost_centres){
-                $query->where('chart_of_account_id', $chart_of_account_id);
+                $query->where('amount', '>', 0)->where('chart_of_account_id', $chart_of_account_id);
                 if($cost_centres){
                     $query->whereIn('cost_centre_id', $cost_centres)
                     ->orWhereIn('sub_cost_center_id', $cost_centres);
@@ -288,6 +279,7 @@ class LedgerStatementController extends Controller
             });
 
             $entries1 = $entries1->orderBy('date','asc')->get();
+            //return $entries1;
 
             $entries = [];            
             foreach($opBalances as $k => $opBalance){

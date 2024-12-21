@@ -114,7 +114,7 @@
         <tbody>
           <tr>
             <td colspan="2" style="text-align: center;border: none !important"><br><br>
-                {{ $title }} Printed by <strong>{{ auth()->user()->name  }}</strong>
+                {{ $title }} Printed by <strong>{{ auth()->user()->name  }} at {{ date('Y-m-d H:i') }}</strong>
             </td>
           </tr>
           <tr style="border: none !important">

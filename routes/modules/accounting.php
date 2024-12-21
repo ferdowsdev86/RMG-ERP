@@ -21,6 +21,11 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('supplier-grn-ledger','Myaccounting\GrnController@unbilled');
     Route::get('grn-date-update', 'Pms\Grn\GRNStockInController@getGrnExpenseDate');
 
+    //custom expense process
+    Route::get('custom-expense-process', 'BillTracking\BillAuditController@customExpenseList');
+    Route::get('get-custom-expense-datatable', 'BillTracking\BillAuditController@customExpenseListDataTable');
+    Route::post('custom-expense-process','BillTracking\BillAuditController@customExpenseProcess');
+
     Route::resource('/','Myaccounting\DashboardController');
     Route::get('get-cheque-number/{bank_account_id}', 'Myaccounting\DashboardController@getChequeNumber');
     Route::post('approval','Myaccounting\DashboardController@approval');

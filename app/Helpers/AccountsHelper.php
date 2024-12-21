@@ -380,7 +380,7 @@ function accountGroupOptions($groups, $chosen = 0, $step = 0, $all = []){
     return $data;
 }
 
-function chartOfAccountsOptions($groups, $chosen = 0, $step = 0, $all = [], $unit_id = null){
+function chartOfAccountsOptions($groups, $chosen = 0, $step = 0, $all = [], $unit_id = null, $nospace = null){
     if($step == 0){
         $groups = $all['groups']->where('parent_id', 0)->sortBy('code');
     }
@@ -395,20 +395,25 @@ function chartOfAccountsOptions($groups, $chosen = 0, $step = 0, $all = [], $uni
                 foreach($accounts as $key => $account){
                     //get unit wise bank accounts in custom journal entry module
                     if($unit_id){
+                        $combine_units = [8, 17];
+                        if(in_array($unit_id, $combine_units)){
+                            $unit_id = 2;
+                        }
+                        
                         if(in_array($account->account_group_id, [157,211]) && $account->unit_id == $unit_id){
-                            $data .=    '<option data-closing-balance="0" value="'.$account->id.'" '.($chosen == $account->id ? 'selected' : '').'>'.spaces($step+2).'['.$account->code.' - U'.$account->unit_id.' - G'.$account->account_group_id.'] '.$account->name.'</option>';
+                            $data .=    '<option data-closing-balance="0" value="'.$account->id.'" '.($chosen == $account->id ? 'selected' : '').'>'. ($nospace ? '' : spaces($step+2)) .'['.$account->code.' - U'.$account->unit_id.' - G'.$account->account_group_id.'] '.$account->name.'</option>';
                         } else if(!in_array($group->id, [157,211])) {
-                            $data .=    '<option data-closing-balance="0" value="'.$account->id.'" '.($chosen == $account->id ? 'selected' : '').'>'.spaces($step+2).'['.$account->code.'] '.$account->name.'</option>';
+                            $data .=    '<option data-closing-balance="0" value="'.$account->id.'" '.($chosen == $account->id ? 'selected' : '').'>'. ($nospace ? '' : spaces($step+2)) .'['.$account->code.'] '.$account->name.'</option>';
                         }
                     } else {
-                        $data .=    '<option data-closing-balance="0" value="'.$account->id.'" '.($chosen == $account->id ? 'selected' : '').'>'.spaces($step+2).'['.$account->code.'] '.$account->name.'</option>';
+                        $data .=    '<option data-closing-balance="0" value="'.$account->id.'" '.($chosen == $account->id ? 'selected' : '').'>'. ($nospace ? '' : spaces($step+2)) .'['.$account->code.'] '.$account->name.'</option>';
                     }
                 }
             }
 
             $childrenGroups = $all['groups']->where('parent_id', $group->id);
             if($childrenGroups->count() > 0){
-                $data .= chartOfAccountsOptions($childrenGroups, $chosen, $step+1, $all, $unit_id);
+                $data .= chartOfAccountsOptions($childrenGroups, $chosen, $step+1, $all, $unit_id, $nospace);
             }
         }
     }
@@ -1262,70 +1267,85 @@ function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, 
                 $code = entryUniqueCode(strlen($entryType->prefix)+12, $entryType->prefix.'-'.date('ymd', strtotime($datetime)).'-', 'pms.entries', 'code');
             }
 
-            $entry = \App\Models\PmsModels\Accounts\Entry::create([
-                'code' => $code,
-                'fiscal_year_id' => $fiscalYear->id,
-                'entry_type_id' => $entryType->id,
-                'tag_id' => $tag_id,
-                'number' => (empty($number) ? $code : $number),
-                'date' => date('Y-m-d', strtotime($datetime)),
-                'time' => date('H:i:s', strtotime($datetime)),
-                'exchange_rate_id' => $exchange_rate_id,
-                'debit' => collect($items)->sum('debit'),
-                'credit' => collect($items)->sum('credit'),
-                'is_advance' => $is_advance,
-                'advance_category_id' => $advance_category_id,
-                'notes' => (empty($notes) ? $code : $notes),
-                'is_manual' => $is_manual,
-                'subject_type' => isset($optional_data->subject_type) ? $optional_data->subject_type : '',
-                'source_point' => isset($optional_data->source_point) ? $optional_data->source_point : '',
-                'subject_id' => isset($optional_data->subject_id) ? $optional_data->subject_id : '',
-                'show_json_data' => isset($optional_data->show_json_data) ? $optional_data->show_json_data : '',
-                'json_details' => isset($optional_data->details) ? $optional_data->details : '',
-                'prepared_by' => auth()->user()->id
-            ]);
-            //reviewStatus($entry, true);
-
-            $unit_id = isset($optional_data->unit_id) ? $optional_data->unit_id : NULL;
-            foreach($items as $key => $item){
-                if($unit_id == NULL && isset($item['cost_centre_id'])){
-                    $unit_id = CostCentre::find($item['cost_centre_id'])->hr_unit_id;
-                }
-
-                if($item['debit'] > 0 || $item['credit'] > 0){
-                    \App\Models\PmsModels\Accounts\EntryItem::create([
-                        'entry_id' => $entry->id,
-                        'cost_centre_id' => isset($item['cost_centre_id']) ? $item['cost_centre_id'] : 0,
-                        'sub_cost_center_id' => isset($item['sub_cost_center_id']) ? $item['sub_cost_center_id'] : 0,
-                        'chart_of_account_id' => $item['chart_of_account_id'],
-                        'amount' => ($item['debit'] > 0 ? $item['debit'] : $item['credit']),
-                        'debit_credit' => ($item['debit'] > 0 ? 'D' : 'C'),
-                        'narration' => isset($item['narration']) ? $item['narration'] : '',
-                        'type' => isset($item['type']) ? $item['type'] : '',
-                        'source' => isset($item['source']) ? $item['source'] : '',
-                        'unit_id' => $unit_id
-                    ]);
-                }
+            $entry_check = false;
+            $random_code = isset($optional_data->random_code) ? $optional_data->random_code : NULL;
+            if(isset($optional_data->random_code)){
+                $entry_check = Entry::whereRandomCode($optional_data->random_code)->exists();
             }
 
-            Entry::where('id', $entry->id)->update([
-                'unit_id' => $unit_id
-            ]);
+            if(!$entry_check){
+                $entry = \App\Models\PmsModels\Accounts\Entry::create([
+                    'code' => $code,
+                    'fiscal_year_id' => $fiscalYear->id,
+                    'entry_type_id' => $entryType->id,
+                    'tag_id' => $tag_id,
+                    'number' => (empty($number) ? $code : $number),
+                    'date' => date('Y-m-d', strtotime($datetime)),
+                    'time' => date('H:i:s', strtotime($datetime)),
+                    'exchange_rate_id' => $exchange_rate_id,
+                    'debit' => collect($items)->sum('debit'),
+                    'credit' => collect($items)->sum('credit'),
+                    'is_advance' => $is_advance,
+                    'advance_category_id' => $advance_category_id,
+                    'notes' => (empty($notes) ? $code : $notes),
+                    'is_manual' => $is_manual,
+                    'subject_type' => isset($optional_data->subject_type) ? $optional_data->subject_type : '',
+                    'source_point' => isset($optional_data->source_point) ? $optional_data->source_point : '',
+                    'subject_id' => isset($optional_data->subject_id) ? $optional_data->subject_id : '',
+                    'show_json_data' => isset($optional_data->show_json_data) ? $optional_data->show_json_data : '',
+                    'json_details' => isset($optional_data->details) ? $optional_data->details : '',
+                    'prepared_by' => auth()->user()->id,
+                    'reviewed_by' => auth()->user()->id,
+                    'assessed_by' => auth()->user()->id,
+                    'approved_by' => auth()->user()->id,
+                    'is_reviewed' => 'approved',
+                    'is_assessed' => 'approved',
+                    'is_approved' => 'approved',
+                    'random_code' => $random_code
+                ]);
+                //reviewStatus($entry, true);
 
-            if($entry->is_reviewed == 'pending'){
-                $reviewer = \App\User::role('Accounts-Reviewer')->first();
-                if(isset($reviewer->id)){
-                    $message = '<span class="notification-links" data-title="Waiting for Review">A New '.$entryType->name.' Entry with code #'.$entry->code.' has been submitted and waiting for review</span>';
-                    CreateOrUpdateNotification('', $reviewer->id, $message, 'unread', 'accounting-review');
+                $unit_id = isset($optional_data->unit_id) ? $optional_data->unit_id : NULL;
+                foreach($items as $key => $item){
+                    if($unit_id == NULL && isset($item['cost_centre_id'])){
+                        $unit_id = CostCentre::find($item['cost_centre_id'])->hr_unit_id;
+                    }
+
+                    if($item['debit'] > 0 || $item['credit'] > 0){
+                        \App\Models\PmsModels\Accounts\EntryItem::create([
+                            'entry_id' => $entry->id,
+                            'cost_centre_id' => isset($item['cost_centre_id']) ? $item['cost_centre_id'] : 0,
+                            'sub_cost_center_id' => isset($item['sub_cost_center_id']) ? $item['sub_cost_center_id'] : 0,
+                            'chart_of_account_id' => $item['chart_of_account_id'],
+                            'amount' => ($item['debit'] > 0 ? $item['debit'] : $item['credit']),
+                            'debit_credit' => ($item['debit'] > 0 ? 'D' : 'C'),
+                            'narration' => isset($item['narration']) ? $item['narration'] : '',
+                            'type' => isset($item['type']) ? $item['type'] : '',
+                            'source' => isset($item['source']) ? $item['source'] : '',
+                            'unit_id' => $unit_id
+                        ]);
+                    }
                 }
-            }
 
-            DB::commit();
-            return [
-                'success' => true,
-                'message' => "Entry Has been saved successfully.",
-                'entry' => $entry
-            ];
+                Entry::where('id', $entry->id)->update([
+                    'unit_id' => $unit_id
+                ]);
+
+                if($entry->is_reviewed == 'pending'){
+                    $reviewer = \App\User::role('Accounts-Reviewer')->first();
+                    if(isset($reviewer->id)){
+                        $message = '<span class="notification-links" data-title="Waiting for Review">A New '.$entryType->name.' Entry with code #'.$entry->code.' has been submitted and waiting for review</span>';
+                        CreateOrUpdateNotification('', $reviewer->id, $message, 'unread', 'accounting-review');
+                    }
+                }
+
+                DB::commit();
+                return [
+                    'success' => true,
+                    'message' => "Entry Has been saved successfully.",
+                    'entry' => $entry
+                ];    
+            }            
         }catch (\Throwable $th){
             \DB::rollback();
             return [
@@ -1709,11 +1729,6 @@ function transactionSource($item){
                 $data['model'] = $model;
                 $source = view('accounting.backend.pages.transanctionSources.'.$item->type, $data)->render();
             }
-
-
-
-
-
         }
     } catch (\Throwable $th) {
         $source = false;

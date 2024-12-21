@@ -129,6 +129,7 @@ class BillReceiveController extends Controller
     public function list(Request $request)
     {
         // dd($request->bill_type_id == 1);
+        // dd($request->all());
         $query = BillReceive::with(['subject','truck_no','supplier']);
         // ->where('bill_receive_type','<>',94);//94 = Sub Contract Expense (Sewing)
         $userId = auth()->user()->id;
@@ -173,7 +174,9 @@ class BillReceiveController extends Controller
         })
         ->when(isset($request->other_supplier_id) && !empty($request->other_supplier_id),function($q) use ($request){
             $supplier_explode = explode('_',$request->other_supplier_id);
-            $q->where([['supplier_id',$supplier_explode[0]],['supplier_type',self::SUPPLIER_TYPE[$supplier_explode[1]]]]);
+            if(isset($supplier_explode[1])){
+                $q->where([['supplier_id',$supplier_explode[0]],['supplier_type',self::SUPPLIER_TYPE[$supplier_explode[1]]]]);
+            }
         })
         ->when(isset($request->unit_id) && !empty($request->unit_id),function($q) use ($request){
             $q->where('unit_id',$request->unit_id);
@@ -1702,7 +1705,8 @@ class BillReceiveController extends Controller
                 'Sub Contract Bill Finance Head' => 'Bill Sent to Finance Head',
                 'Sub Contract Bill DMD' => 'Bill Sent to DMD',
                 'Sub Contract Bill CEO' => 'Bill Sent to CEO',
-                'Courier Document HOD' => 'HOD Approval'
+                'Courier Document HOD' => 'HOD Approval',
+                'Courier Document Audit' => 'Document on Audit'
             ];
 
             foreach ($bill_history as $value) {

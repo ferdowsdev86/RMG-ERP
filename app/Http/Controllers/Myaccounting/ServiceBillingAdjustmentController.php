@@ -181,6 +181,16 @@ class ServiceBillingAdjustmentController extends BaseController{
         })
         ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
             $q->orderByDesc('id');
+        })
+        ->when(true, function ($q) {
+            $q->where(function ($innerQuery) {
+                $innerQuery->whereHasMorph('subject', [BillReceive::class], function ($u) {
+                    $u->whereIn('bill_receive_type', [1, 58])->where('entry_id', '>', 0);
+                })
+                ->orWhereHasMorph('subject', [BillReceive::class], function ($u) {
+                    $u->whereNotIn('bill_receive_type', [1, 58]);
+                });
+            });
         });
 
         if ($request->per_page == 'All' && $query->count() > 0) {
@@ -190,8 +200,17 @@ class ServiceBillingAdjustmentController extends BaseController{
         } else {
             $per_page = $request->per_page;
         }
-        // dd($query->get());
+        // $query->map(function($q){//entry_id
+        //     if(in_array([1,58], $q->bill_receive_type)){
+        //         if($q->entry_id > 0){
+        //             return $q;
+        //         }
+        //     }else{
+        //         return $q;
+        //     }
+        // });
         $query = $query->paginate($per_page);
+
         return new QueryBuilderBaseDataTableCollection($query);
     }
 
@@ -467,6 +486,8 @@ class ServiceBillingAdjustmentController extends BaseController{
                 {
                     $data['type'] = 'success';
                     $data['message'] = 'Status updated';
+                    $data['test'] = 2;
+                    $data['bstatus'] = $billReceive->status;
                     if($billReceive->status == 16)
                     {
                         if($billReceive->bill_receive_type == 13)
@@ -522,8 +543,14 @@ class ServiceBillingAdjustmentController extends BaseController{
                             if (intval($billReceive->bill_receive_type) != 22) {
                                 $data['entry'] = $journal['entry'];
                             }
+                            
                             $data['vat_tax_entry'] = $journal['vat_tax_entry'] ?? null;
+                            $data['entry'] = $journal['entry'];
                         }
+
+                        $data['entry'] = isset($journal) ? $journal['entry'] : '';
+                        $data['test2'] = 1;
+                        $data['bstatus2'] = $billReceive->status;
                     }elseif (in_array($billReceive->status,[8,15])) {
                         $remove_journal = $this->billTrackingService->remove_previous_journal($billReceive);
                         if($remove_journal['status'] == 'error')
@@ -533,6 +560,8 @@ class ServiceBillingAdjustmentController extends BaseController{
                             return response()->json($data);
                         }
                     }
+
+                    $data['bstatus3'] = $billReceive->status;
                 }else{
                     $data['message'] = 'Failed to update!';
                 }

@@ -339,15 +339,325 @@ class GRNStockInController extends Controller
             'coa.code', 
             'coa.name',
         )
-        ->where('e.notes', 'GRN Expense')
-        ->whereDate('e.created_at', '>', '2024-10-31')
-        ->orderBy('e.created_at', 'desc')
+        ->where('e.notes', 'GRN Expense');
+        //->whereDate('e.created_at', '>', '2024-10-31')
+        
+        if(request()->has('po') && request()->po){
+            $qry = $qry->where('po.reference_no', request()->po);
+        }
+
+        if(request()->has('grn') && request()->grn){
+            $qry = $qry->where('grn.grn_reference_no', request()->grn);
+        }
+
+        if(request()->has('grn_date') && request()->grn_date){
+            $qry = $qry->where('grn.grn_date', request()->grn_date);
+        }
+        
+        $qry = $qry->orderBy('e.created_at', 'desc')
         ->orderBy('ei.id', 'desc')
-        ->paginate(100);
+        ->paginate(25);
         return view('pms.backend.pages.grn.check', compact('qry'));
     }
 
     public function grn_expense_process(){
+
+        if(request()->has('nk')){
+            $data = [
+                7549,
+                7990,
+                8107,
+                8108,
+                8215,
+                8267,
+                8268,
+                8269,
+                8270,
+                8271,
+                9123,
+                9140,
+                9365,
+                9642,
+                11679,
+                11861,
+                11862,
+                11863,
+                11864,
+                11865,
+                11866,
+                12218,
+                12240,
+                12254,
+                12255,
+                12256,
+                12270,
+                12366,
+                12367,
+                12368,
+                12465,
+                12489,
+                12608,
+                12609,
+                12610,
+                12611,
+                12612,
+                12613,
+                12614,
+                12615,
+                12616,
+                12617,
+                12618,
+                12619,
+                12620,
+                12621,
+                12665,
+                12668,
+                12669,
+                12670,
+                12671,
+                12672,
+                12673,
+                12674,
+                12675,
+                12676,
+                12677,
+                12678,
+                12679,
+                12680,
+                12681,
+                12682,
+                12683,
+                12703,
+                12763,
+                12764,
+                12765,
+                12766,
+                12767,
+                12768,
+                12769,
+                12770,
+                12771,
+                12772,
+                13063,
+                13064,
+                13065,
+                13066,
+                13067,
+                13068,
+                13069,
+                13070,
+                13071,
+                13072,
+                13073,
+                13074,
+                13075,
+                13076,
+                13077,
+                13078,
+                13079,
+                13080,
+                13081,
+                13082,
+                13083,
+                13104,
+                13105,
+                13106,
+                13107,
+                13163,
+                13164,
+                13165,
+                13166,
+                13167,
+                13302,
+                13341,
+                13398,
+                13400,
+                13401,
+                13402,
+                13403,
+                13404,
+                13405,
+                13406,
+                13407,
+                13408,
+                13409,
+                13410,
+                13411,
+                13413,
+                13414,
+                13415,
+                13416,
+                13417,
+                13418,
+                13419,
+                13420,
+                13421,
+                13422,
+                13423,
+                13424,
+                13425,
+                13426,
+                13427,
+                13428,
+                13429,
+                13430,
+                13431,
+                13432,
+                13433,
+                13451,
+                13469,
+                13471,
+                13482,
+                13483,
+                13834,
+                13937,
+                13958,
+                13970,
+                13971,
+                13972,
+                13973,
+                13976,
+                13977,
+                14002,
+                14081,
+                14082,
+                14083,
+                14090,
+                14091,
+                14099,
+                14264,
+                14265,
+                14272,
+                14273,
+                14274,
+                14304,
+                14450,
+                14607,
+                14718,
+                14719,
+                14816,
+                14869,
+                14870,
+                15074,
+                15075,
+                15076,
+                15077,
+                15078,
+                15079,
+                15080,
+                15081,
+                15082,
+                15083,
+                15084,
+                15085,
+                15086,
+                15087,
+                15088,
+                15089,
+                15090,
+                15091,
+                15092,
+                15093,
+                15094,
+                15273
+            ];
+            $sssl = $no = 0;
+            foreach ($data as $key => $value) {
+                $stockIns = GoodsReceivedItemStockIn::where('id', $value)->where('is_grn_complete', 'yes')->get();
+                $griIds = collect($stockIns)->pluck('goods_received_item_id')->unique();
+                $goodReceiveData = DB::table('pms.goods_received_items as gri')
+                    ->whereIn('gri.id', $griIds)
+                    ->select('gri.goods_received_note_id', 'gri.id')
+                    ->first();
+                $grn = GoodsReceivedNote::findOrFail($goodReceiveData->goods_received_note_id);
+                // dd($stockIns, $goodReceiveData, $grn);
+                $items = [];
+                $amount_n = 0;
+                if(isset($stockIns[0])){
+                    foreach($stockIns as $key => $item){
+                        $cost_centre_id = $item->relGoodsReceivedItems->relGoodsReceivedNote->relPurchaseOrder->cost_centre_id;
+    
+                        $debit_account = accountDefaultSettings()['inventory_account'];
+                        if(isset($item->relGoodsReceivedItems->relProduct->id)){
+                            if($item->relGoodsReceivedItems->relProduct->is_service == 1){
+                                $debit_account = accountDefaultSettings()['cogs_account'];
+                                if($item->relGoodsReceivedItems->relProduct->cogs_account_id > 0){
+                                    $debit_account = $item->relGoodsReceivedItems->relProduct->cogs_account_id;
+                                }
+                            }else{
+                                // dd($item,$item->relGoodsReceivedItems);
+                                $po_item = PurchaseOrderItem::where(['po_id' => $item->purchase_order_id,
+                                'product_id' => $item->relGoodsReceivedItems->product_id])->first();
+                                if($po_item->coa_type == 1)
+                                {
+                                    $debit_account = $po_item->inventory_account_id;
+                                }else {
+                                    $debit_account = $po_item->cwip_asset_account_id;
+                                }
+                                if(!$debit_account)
+                                {
+                                    if($item->relGoodsReceivedItems->relProduct->inventory_account_id > 0){
+                                        $debit_account = $item->relGoodsReceivedItems->relProduct->inventory_account_id;
+                                    }
+                                }
+                            }
+                        }
+                        $checkEntryItem = DB::table('pms.entry_items')->where('type', 'grn')->where('source', $item->id)->exists();
+                        if(!$checkEntryItem){
+                            array_push($items, [
+                                'cost_centre_id' => $cost_centre_id,
+                                'chart_of_account_id' => $debit_account,
+                                'debit' => $item->total_amount,
+                                'credit' => 0,
+                                'narration' => 'GRN :: Inventory Debit',
+                                'type' => 'grn',
+                                'source' => $item->id
+                            ]);
+        
+                            array_push($items, [
+                                'cost_centre_id' => $cost_centre_id,
+                                'chart_of_account_id' => accountDefaultSettings()['grir_account'],
+                                'debit' => 0,
+                                'credit' => $item->total_amount,
+                                'narration' => 'GRN :: GR/IR Credit',
+                                'type' => 'grn',
+                                'source' => $item->id
+                            ]);
+        
+                            $amount_n += $item->total_amount;
+                        }
+                        
+    
+                    }
+                    if(count($items) > 0){
+                        $json_data = (object)[
+                            'subject_id' => $grn->id,
+                            'subject_type' => 'pms_grn',
+                            'source_point' => 'pms_grn',
+                        ];
+                        //dd($items, $json_data);
+                        $qry = Entry::where('subject_type', 'pms_grn')->where('subject_id', $grn->id);
+                        if(!$qry->exists()){
+                            saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'GRN', $items, $grn->relPurchaseOrder->relQuotation->exchange_rate_id, 0, 0, 0, getCostCentreCompany($grn->relPurchaseOrder->cost_centre_id),$json_data);
+                            $debit_amount = $qry->first()->debit;
+                            $credit_amount = $qry->first()->credit;
+                            $qry->update([
+                                'debit' => $debit_amount + $amount_n,
+                                'credit' => $credit_amount + $amount_n
+                            ]);
+                            ++$sssl;
+                        } else {
+                             ++$no;
+                        }  
+                    }
+                      
+                }        
+                
+                //return 'v:'.$value.',y: '.$sssl.', no: '.$no;
+            }
+            return $sssl.', no: '.$no;
+        }
+
         // $qry = DB::select("SELECT g.id as grn_id,x.id as grisi_id,i.product_id,x.total_amount,p.name,p.sku,
         // ei.id as grn_entry_item_id,ei.chart_of_account_id as credit_account_id,CONCAT_WS(' | ',coa.name,coa.code) as inv_coa_head,
         // ei.amount,p.expense_account_id as debit_account_id
@@ -362,12 +672,15 @@ class GRNStockInController extends Controller
         // AND x.is_grn_complete = 'yes' AND g.grn_expense_entry IS NULL AND ag.code NOT LIKE '5%'");
         // return $qry;
 
+        
         $date = date('Y-m-d', (strtotime('-1 day', strtotime(date('Y-m-d')))));
-        //$fdt = request()->has('fdt') && request()->fdt != '' ? request()->fdt : $date;
         $fdt = isset($_GET['fdt']) ? $_GET['fdt'] : $date;
         $tdt = isset($_GET['tdt']) ? $_GET['tdt'] : $date;
+        $get_grn = request()->has('grn') ? request()->grn : '';
+        $get_po = request()->has('po') ? request()->po : '';
         $unit_id = isset($_GET['unit_id']) ? $_GET['unit_id'] : '';
         $arr = GoodsReceivedNote::with([
+            'relPurchaseOrder',
             'relPurchaseOrder.Unit',
             'relPurchaseOrder.relPurchaseOrderItems',
             'relPurchaseOrder.costCentre',
@@ -387,7 +700,12 @@ class GRNStockInController extends Controller
         ->whereHas('relGoodsReceivedItems.relProduct', function($q){
             return $q->whereNotNull('inventory_account_id')->where('inventory_account_id', '>', 0);
         })
-        ->whereHas('relPurchaseOrder', function($q) use($unit_id){
+        ->whereHas('relPurchaseOrder', function($q) use($unit_id, $get_po){
+
+            if($get_po){
+                $q->where('reference_no', $get_po);
+            }
+
             if($unit_id){
                 return $q->where('hr_unit_id', $unit_id);
             }
@@ -395,31 +713,39 @@ class GRNStockInController extends Controller
         // ->whereHas('relPurchaseOrder.relPurchaseOrderItems', function($q){
         //     return $q->where('inventory_account_id', '>', 0);
         // })
-        ->whereNull('grn_expense_entry')
-        ->whereBetween('grn_date', [$fdt.' 00:00:01', $tdt.' 23:59:59'])
-        ->paginate(25);
+        ->whereNull('grn_expense_entry');
+
+        if($get_grn){
+            $arr = $arr->where('grn_reference_no', $get_grn);
+        }
+
+        if($fdt && $tdt){
+            $arr = $arr->whereBetween('grn_date', [$fdt.' 00:00:01', $tdt.' 23:59:59']);
+        }
+
+        $arr = $arr->paginate(25);
 
         $qry = [];
         foreach($arr as $ftc){
             $items = [];
             foreach($ftc->relGoodsReceivedItems as $item){
-                $items[] = (object) [
-                    'good_rcv_item_id'  => $item->id,
-                    'item_id'           => $item->product_id,
-                    'item_name'         => $item->relProduct->name,
-                    'price'             => $item->total_amount,
-                    'coa'               => $item->itemStockIn->entry_item->chartOfAccount->name,
-                    'coa_code'          => $item->itemStockIn->entry_item->chartOfAccount->code,
-                    'coa_id'            => $item->itemStockIn->entry_item->chartOfAccount->id,
-                    'stock_in_id'       => $item->itemStockIn->id,
-                    'inventory_account_id'   => $item->relProduct->inventory_account_id,
-                    'expense_head_id'   => $item->relProduct->expense_account_id
-                ];
+                if(isset($item->itemStockIn) && isset($item->itemStockIn->entry_item)){
+                    $items[] = (object) [
+                        'good_rcv_item_id'  => $item->id,
+                        'item_id'           => $item->product_id,
+                        'item_name'         => $item->relProduct->name,
+                        'price'             => $item->total_amount, 
+                        'coa'               => $item->itemStockIn->entry_item->chartOfAccount->name,
+                        'coa_code'          => $item->itemStockIn->entry_item->chartOfAccount->code,
+                        'coa_id'            => $item->itemStockIn->entry_item->chartOfAccount->id,
+                        'stock_in_id'       => $item->itemStockIn->id,
+                        'inventory_account_id'   => $item->relProduct->inventory_account_id,
+                        'expense_head_id'   => $item->relProduct->expense_account_id
+                    ];    
+                }
             }
-
-            $supplier = $ftc->relPurchaseOrder->relQuotation->relSuppliers->name;
+            
             $cost_centers = CostCentre::where('hr_unit_id', $ftc->relPurchaseOrder->hr_unit_id)->orderBy('name', 'asc')->get(['id', 'name']);
-
             $qry[] = (object) [
                 'grn_ref'           => $ftc->grn_reference_no,
                 'grn_id'            => $ftc->id,

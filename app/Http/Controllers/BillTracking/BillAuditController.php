@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\BillTracking;
 
-use DB;
+use DB, Auth;
 use App\User;
 use Carbon\Carbon;
 use App\Models\Hr\Unit;
@@ -22,6 +22,7 @@ use App\Models\Merch\MrCommonApproval;
 use App\Models\PmsModels\HrDepartment;
 use App\Models\BillTracking\BillReceive;
 use App\Models\PmsModels\Accounts\Entry;
+use App\Models\PmsModels\Accounts\EntryItem;
 use App\Services\Finance\FinanceService;
 use App\Models\Commercial\Setup\CnfAgent;
 use App\Models\BillTracking\GRIRPassModel;
@@ -35,6 +36,7 @@ use App\Models\Commercial\Setup\ShippingCompany;
 use App\Services\BillTracking\BillTrackingService;
 use App\Models\Commercial\Setup\InsuranceCompanyName;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\Notifications\BillReceive\BillSubmissionNotification;
 
 class BillAuditController extends Controller
@@ -85,6 +87,189 @@ class BillAuditController extends Controller
         $data['insurance_companies'] = InsuranceCompanyName::select('id','company_name')->get();
         $data['vehicles'] = TrVehicle::select('id','vehicle_no')->get();
         return view('bill-tracking.bill_audit',compact('data'));
+    }
+
+    public function customExpenseProcess(Request $request){
+        $input = $request->all();
+        $bill = [];  
+        //$ab = [];
+        
+        $journalDate = $request->journal_date;
+        $journalData = collect($request->data)->where('checked', true)->whereNotNull('bill_receive_dr')->all();
+        if(count($journalData) == 0){
+            return response()->json([
+                'type' => 'error', 
+                'msg' => 'No record selected'
+            ]);
+        }
+
+        if(empty($journalDate)){
+            return response()->json([
+                'type' => 'error', 
+                'msg' => 'Please select Journal Date'
+            ]);
+        }
+
+        //dd($journalData);
+        foreach($journalData as $inp){
+            if(isset($inp['bill_receive_dr'])){
+
+                $qry = BillReceive::find($inp['id']);
+
+                $cq_entry_item = EntryItem::where('source', $inp['id'])->where('type', 'Bill Payable')->where('debit_credit', 'D');
+                if($cq_entry_item->exists()){
+                    $entryId = $cq_entry_item->first()->entry_id;
+                    $cq_entry_item->update([
+                        'chart_of_account_id' => $inp['bill_receive_dr'],
+                        'updated_by' => Auth::id()
+                    ]);
+
+                    $qry->entry_id = $entryId;
+                    $qry->save();
+                } else {
+                    $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
+                    $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
+                    $exchangeRate = $qry->currencyData->pms_currency->code != 'BDT' ? $rate['rates'][$qry->currencyData->pms_currency->id]['rate'] : 0;
+
+                    $json_details = [];
+                    $json_details[] =  ['key'=> 'Invoice No.','value'=> $qry->invoice_no];
+                    $json_details[] =  ['key'=> 'AMOUNT','value'=> $qry->amount];
+                    if($exchangeRate > 0)
+                        {
+                            $json_details[] =  ['key'=> 'CURRENCY','value'=> $qry->currencyData->pms_currency->code];
+                            $json_details[] =  ['key'=> 'EXCHANGE RATE','value'=> $exchangeRate];
+                        }
+                    // $json_details[] =  ['key'=> 'DATE','value'=> date('d-M-y',strtotime($billReceive->bill_of_date))];
+                    $json_details[] =  ['key'=> 'DATE','value'=> date('d-M-y')];
+                    $json_data = (object)[
+                        'source_point' => strtoupper($qry->bill->bill_type).' BILL',
+                        'show_json_data' => 1,
+                        'details' => $json_details,
+                        'subject_id' => $qry->id,
+                        'subject_type' => 'Bill Payable',
+                        'unit_id' => $qry->unit_id
+                    ];
+
+                    $item_data = [];
+                    $cost_center = $this->financeService->cost_center_by_unit_dept($qry->unit_id,$qry->department_id);
+                    array_push($item_data, [
+                        'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                        'chart_of_account_id' => $inp['bill_receive_dr'],
+                        'debit' => $qry->amount,
+                        'credit' => 0,
+                        'narration' => $qry->bill->bill_type." bill payable:: [Bill No. $qry->invoice_no]",
+                        'type' => 'Bill Payable',
+                        'source' => $inp['id']
+                    ]);
+
+                    array_push($item_data, [
+                        'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                        'chart_of_account_id' => 181, //$inp['bill_receive_cr'],
+                        'debit' => 0,
+                        'credit' => $qry->amount,
+                        'narration' => $qry->bill->bill_type." bill payable :: [Bill No. $qry->invoice_no]",
+                        'type' => 'Bill Payable',
+                        'source' => $inp['id']
+                    ]);
+                    $currentHour = date('H:i:s');
+                    $journalDateTime = date('Y-m-d H:i:s', strtotime($journalDate.' '.$currentHour));
+                    $journal = $this->financeService->saveLedgerEntries(5, $journalDateTime, 1, '', 'Bill Payable', $item_data,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
+                    
+                    $supplier_type = '';
+                    if($qry->supplier_type == 'App\Models\Transport\TrVehicle'){
+                        $supplier_type = 7;
+                    } else if($qry->supplier_type == 'App\Models\PmsModels\Suppliers'){
+                        $supplier_type = 2; 
+                    }
+
+                    //store in supplier ledger
+                    if($qry->supplier_id){
+                        $supplier_ledger = (object)[
+                            'supplier_id' => $qry->supplier_id,
+                            'date' => $journalDate,
+                            'debit' => 0,
+                            'credit' => $qry->amount,
+                            'payment_type' => '',
+                            'payment_details' => $qry->bill->bill_type.' Bill Settlement',
+                            'notes' => $qry->bill->bill_type." Bill Settlement :: [Bill NO:: ".$qry->invoice_no."]",
+                            'bank_account_id' => 0,
+                            'supplier_payment_id' => 0,
+                            'exchange_rate_id' =>  $exchangeRateId,
+                            'supplier_type'=> $supplier_type,
+                            'entry_id' => @$journal['entry']->id
+                        ];
+                        $this->financeService->saveSupplierLedger($supplier_ledger, $supplier_type);
+                    }
+
+                    if($journal['success'] == true){
+                        $qry->entry_id = $journal['entry']->id;
+                        $qry->save();
+                    }    
+                }
+            }
+        }
+
+        return response()->json([
+            'type' => 'success', 
+            'msg' => 'Successfully saved data'
+        ]);
+    }
+
+    public function customExpenseListDataTable(Request $request){
+        $request['bill_type_id'] = $request->bill_type_id ? $request->bill_type_id : 1;
+        $status = $request->status ? $request->status : 9;        
+        $qry = BillReceive::with(['items', 'supplier'])->whereStatus($status)
+        ->when(isset($request->bill_type_id) && !empty($request->bill_type_id),function($q) use ($request){
+            $q->where('bill_receive_type',$request->bill_type_id);
+        })
+        ->when(isset($request->unit_id) && !empty($request->unit_id),function($q) use ($request){
+            $q->where('unit_id',$request->unit_id);
+        })
+        ->when(isset($request->department_id) && !empty($request->department_id),function($q) use ($request){
+            $q->where('department_id',$request->department_id);
+        })
+        ->when(isset($request->invoice_no) && !empty($request->invoice_no),function($q) use ($request){
+            $q->where('invoice_no','LIKE',"%".$request->invoice_no."%");
+        })
+        ->when(isset($request->bill_of_date_from) && isset($request->bill_of_date_to) && !empty($request->bill_of_date_from) && !empty($request->bill_of_date_to),function($q) use ($request){
+            $q->whereBetween('bill_of_date', [$request->bill_of_date_from, $request->bill_of_date_to]);
+        });
+
+        if ($request->per_page == 'All' && $qry->count() > 0) {
+            $per_page = $qry->count();
+        } else if ($request->per_page == 'All' && $qry->count() == 0) {
+            $per_page = 1;
+        } else {
+            $per_page = $request->per_page;
+        }
+
+        $qry = $qry->where('supplier_id', '>', 0)->whereNull('entry_id')->paginate($per_page);
+        $qry->getCollection()->transform(function ($q){
+            $q->bill_receive_dr = collect($q->items)->pluck('chart_of_account_id')->first()??null;
+            $q->bill_receive_dr = (int)$q->bill_receive_dr > 0?(int)$q->bill_receive_dr:null;
+            $q->entry_date = date('Y-m-d', strtotime($q->created_at));
+            $q->checked = false;
+            return $q;
+        });
+        return new QueryBuilderBaseDataTableCollection($qry);
+    }
+
+    public function customExpenseList(){
+        $data['billType'] = BillType::with([
+            'acc_head', 'acc_head.accountGroup'
+        ])->select('id', 'bill_type', 'supplier_type', 'coa_id', 'section_type')
+        ->whereIn('id', [1, 58])->get();
+        //return $data['billType'];
+        $data['units'] = Unit::get();
+        $data['coas'] = ChartOfAccount::with(['accountGroup'])->selectRaw("id,CONCAT('[',code,'] ',name) as name")->where('code', 'like', '50%')->orderBy('code', 'asc')->get();
+        $data['liablities_coas'] = ChartOfAccount::with(['accountGroup'])->selectRaw("id,CONCAT('[',code,'] ',name) as name")->where('code', 'like', '30%')->orderBy('code', 'asc')->get();
+        $data['departments'] = HrDepartment::get();
+        $data['transport_bill_types'] = TrBillType::select('id','name','ledger_type')->get();
+
+        return view('pms.backend.pages.accounts.custom-expense-process', [
+            'title' => "Custom Expense Process List",
+            'data' => $data
+        ]);
     }
 
     public function dataTable(Request $request)
@@ -430,13 +615,17 @@ class BillAuditController extends Controller
                                             return response()->json($data);
                                         }
                                     }else{
-                                        $journal = $this->billTrackingService->payable_create_journal($billReceive);
-                                        if($journal['status'] == false)
-                                        {
-                                            $data['type'] = 'error';
-                                            $data['message'] = $journal['message'];
-                                            DB::rollback();
-                                            return response()->json($data);
+                                        $not_payable_bill_types = [1,58];
+                                        $entry_cq = Entry::where('subject_id', $billReceive->id)->where('subject_type', 'Bill Payable');
+                                        if(!$entry_cq->exists() && !in_array($billReceive->bill_receive_type, $not_payable_bill_types)){
+                                            $journal = $this->billTrackingService->payable_create_journal($billReceive);
+                                            if($journal['status'] == false)
+                                            {
+                                                $data['type'] = 'error';
+                                                $data['message'] = $journal['message'];
+                                                DB::rollback();
+                                                return response()->json($data);
+                                            }
                                         }
                                     }
                                 } else {
@@ -482,7 +671,9 @@ class BillAuditController extends Controller
 
                                             $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'COURIER BILL', $item_data, 135, 0, 0, 0, '', $json_data);
                                         } else {
-                                            if($billReceive->bill_receive_type != 94){
+                                            $not_payable_bill_types = [1,58,94];
+                                            $entry_cq = Entry::where('subject_id', $billReceive->id)->where('subject_type', 'Bill Payable');
+                                            if(!$entry_cq->exists() && !in_array($billReceive->bill_receive_type, $not_payable_bill_types)){
                                                 $journal = $this->billTrackingService->payable_create_journal($billReceive);
                                                 //dd($journal);
                                                 if($journal['status'] == false)
@@ -497,8 +688,6 @@ class BillAuditController extends Controller
                                     }
                                 }
                             }
-
-
 
                             Cache::forget('typewise_approval_count');
                         }

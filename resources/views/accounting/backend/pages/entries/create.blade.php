@@ -74,8 +74,9 @@ tr td{
                         </div>
                     </div> --}}
 
-                    <form action="{{ route('accounting.entries.store') }}?type={{ request()->get('type') }}&unit={{ request()->get('unit') }}&company={{ request()->get('company') }}" method="post" accept-charset="utf-8" class="entry-form">
+                    <form action="{{ route('accounting.entries.store') }}?type={{ request()->get('type') }}&unit={{ request()->get('unit') }}&company={{ request()->get('company') }}" method="post" accept-charset="utf-8" id="entry-form" class="entry-form">
                     @csrf
+                    <input type="hidden" name="random_code" id="random_code" value="{{ auth()->user()->id . '-'. date('ymdHis') . '-'. rand(1000, 9999) . '-'. uniqid() }}">
                     <input type="hidden" name="unit_id" value="{{ $unit->hr_unit_id }}">
                     @if(request()->get('type') == "payment")
                         <div class="row pr-3">
@@ -306,10 +307,10 @@ tr td{
         
     });
 
-    var fcl_customers = <?=$fcl_customers;?>;
-    var fcl_customer_data = "<option value=''>Select</option>";
-    $(fcl_customers).each(function(){
-        fcl_customer_data += "<option value='"+this.id+"'>"+this.name+"</option>";
+    var combine_suppliers = <?=$combine_suppliers;?>;
+    var combine_suppliers_data = "<option value=''>Select</option>";
+    $(combine_suppliers).each(function(){
+        combine_suppliers_data += "<option value='"+this.id+"' supplier_type='"+this.supplier_type+"'>"+this.name+"</option>";
     });
 
     var employees = <?=$employees;?>;
@@ -336,10 +337,10 @@ tr td{
         general_suppliers_data += "<option value='"+this.id+"' supplier_type='"+this.supplier_type+"'>"+this.name+"</option>";
     });
 
-    var vehicles = <?=$vehicles;?>;
+    var vehicles = <?=json_encode($combine_suppliers2);?>;
     var vehicleData = "<option value=''>Select</option>";
     $(vehicles).each(function(){
-        vehicleData += "<option value='"+this.id+"'>"+this.vehicle_no+"</option>";
+        vehicleData += "<option value='"+this.id+"' supplier_type='"+this.supplier_type+"'>"+this.name+"</option>";
     });
 
     var ccs = <?=$subCostCentres;?>;
@@ -353,19 +354,20 @@ tr td{
     function add() {
         let index = $(".cost_centre_id").length;
         $('.entries').append(
-            `<tr>
-                <td id="cost_centre_${index}">
+            `<tr class="calcTr">
+                <td width="125" id="cost_centre_${index}">
                     <select name="cost_centre_id[]" class="form-control cost_centre_id select2">{!! $costCentres !!} {!! $mdSirCostCentres !!}</select>
                 </td>
-                <td>
+                <td width="125">
                     <select name="sub_cost_center_id[]" class="form-control sub_cost_center_id"></select>
                 </td>
-                <td>
+                <td width="250">
                     <select name="chart_of_account_id[]" class="form-control chart_of_account_id select2" onchange="Entries()" data-target-cost-centre-index="${index}">{!! $chartOfAccountsOptions !!}</select>
                 </td>
-                <td>
+                <td width="200">
                     <div class='vehicle-data d-none p-rel all-data-hide'>
-                        <select name="vehicle_id[]" class="form-control vehicles select2">`+vehicleData+`</select>
+                        <select name="vehicle_id[]" class="form-control vehicles select2 supplier_type_detection">`+vehicleData+`</select>
+                        <input type="hidden" value="" name="combine_supplier_type2[]" class="get_supplier_type">
                         <label class='p-abs t--10 l-12 bg-white'>Vehicle No <span class='text-red'>*</span></label>
                     </div>
                     <div class='electric-meter-data d-none p-rel all-data-hide'>
@@ -381,8 +383,10 @@ tr td{
                         <label class='p-abs t--10 l-12 bg-white'>Gas Meters</label>
                     </div>
                     <div class='fcl-customer-data d-none p-rel all-data-hide'>
-                        <select name="fcl_customer_id[]" class="form-control select2">`+fcl_customer_data+`</select>
-                        <label class='p-abs t--10 l-12 bg-white'>FCL Customers</label>
+                        <select name="combine_supplier_id[]" class="form-control select2">`+combine_suppliers_data+`</select>
+                        <input type="hidden" value="" name="combine_supplier_type[]" class="get_supplier_type">
+                        <input type="hidden" value="" name="combine_supplier_name[]" class="combine_supplier_name">
+                        <label class='p-abs t--10 l-12 bg-white'>Suppliers/Customers</label>
                     </div>
                     <div class='office-factory-rent-supplier-data d-none p-rel all-data-hide'>
                         <select name="office_factory_rent_supplier_id[]" class="form-control select2">`+office_factory_rent_suppliers_data+`</select>
@@ -513,6 +517,7 @@ tr td{
         var req_f = [354,444];
         var employee_coa = [229, 946];
         var sub_contract_suppliers_coa = [933]; //Advance Against Subcontract
+        var license_renewal_fees_coa = [354, 444];
 
         var val = parseFloat($("option:selected", this).val());
         var idn = $(this).parents('tr').find('.vehicles');
@@ -626,7 +631,7 @@ tr td{
     function debitChanged(element) {
         var debit = (element.val() != ""  ? parseFloat(element.val()) : parseFloat(0));
         if(debit > 0){
-            element.parent().parent().find('.credit').val("");
+            element.parents('.calcTr').find('.credit').val("");
         }
         calculation();
     }
@@ -634,7 +639,7 @@ tr td{
     function creditChanged(element) {
         var credit = (element.val() != ""  ? parseFloat(element.val()) : parseFloat(0));
         if(credit > 0){
-            element.parent().parent().find('.debit').val("");
+            element.parents('.calcTr').find('.debit').val("");
         }
         calculation();
     }
@@ -675,6 +680,7 @@ tr td{
 
     $(document).ready(function() {
         var form = $('.entry-form');
+        const formReset = document.getElementById('entry-form');
         var button = $('.entry-button');
         content = button.html();
         form.on('submit', function(e){
@@ -708,6 +714,9 @@ tr td{
                                 $('#number').val('');
                                 $('.debit').val(0);
                                 $('.credit').val(0);
+
+                                //formReset.reset();
+                                $("#random_code").val("{{ auth()->user()->id . '-'. date('ymdHis') . '-'. rand(1000, 9999) . '-'. uniqid() }}");
 
                                 $.dialog({
                                     title: response.entry_type+" Voucher #"+response.code,
@@ -913,6 +922,10 @@ $(document).on('click','#printBtn',function(){
     });
 
     print.render(document.getElementById("printArea"));
+});
+
+$(document).ready(function(){
+    $('body').addClass('sidebar-main');
 });
 </script>
 @endsection

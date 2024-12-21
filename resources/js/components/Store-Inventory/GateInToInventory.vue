@@ -88,43 +88,43 @@
                                             </div>
 
                                             <div class="col-md-1">
-                                                <div class="custom-control custom-checkbox custom-checkbox-color-check text-center">
+                                                <div class="custom-control custom-checkbox custom-checkbox-color-check text-center" style="position: relative; margin-top: -8px;">
                                                     <input type="checkbox" id="has_incomplete" class="custom-control-input bg-primary unit" v-model="fields.has_incomplete" @change="incompleteToggle()" value="1">
-                                                    <label for="has_incomplete" class="custom-control-label">In&nbsp;process</label>
+                                                    <label for="has_incomplete" class="custom-control-label"><span style="position: absolute; top: 0.30rem;">In&nbsp;process</span></label>
                                                 </div>
                                             </div>
                                             <div class="col-md-1">
-                                                <div class="custom-control custom-checkbox custom-checkbox-color-check text-center">
+                                                <div class="custom-control custom-checkbox custom-checkbox-color-check text-center" style="position: relative; margin-top: -8px;">
                                                     <input type="checkbox" id="has_inventory" class="custom-control-input bg-primary unit" v-model="fields.has_inventory" @change="inventoryToggle()" value="1">
-                                                    <label for="has_inventory" class="custom-control-label">Inventory</label>
+                                                    <label for="has_inventory" class="custom-control-label"><span style="position: absolute; top: 0.30rem;">Inventory</span></label>
                                                 </div>
                                             </div>
 
                                             <div class="col-md-1">
-                                                <div class="custom-control custom-checkbox custom-checkbox-color-check text-center">
+                                                <div class="custom-control custom-checkbox custom-checkbox-color-check text-center" style="position: relative; margin-top: -8px;">
                                                     <input type="checkbox" id="has_stock" class="custom-control-input bg-primary unit" v-model="fields.has_stock" @change="stockToggle()" value="1">
-                                                    <label for="has_stock" class="custom-control-label">Stock</label>
+                                                    <label for="has_stock" class="custom-control-label"><span style="position: absolute; top: 0.30rem;">Stock</span></label>
                                                 </div>
                                             </div>
 
                                             <div class="col-md-1">
-                                                <div class="custom-control custom-checkbox custom-checkbox-color-check text-center">
+                                                <div class="custom-control custom-checkbox custom-checkbox-color-check text-center" style="position: relative; margin-top: -8px;">
                                                     <input type="checkbox" id="has_leftover" class="custom-control-input bg-primary unit" v-model="fields.has_leftover" @change="leftoverToggle()" value="1">
-                                                    <label for="has_leftover" class="custom-control-label">Leftover</label>
+                                                    <label for="has_leftover" class="custom-control-label"><span style="position: absolute; top: 0.30rem;">Leftover</span></label>
                                                 </div>
                                             </div>
 
                                             <div class="col-md-1">
-                                                <div class="custom-control custom-checkbox custom-checkbox-color-check text-center">
+                                                <div class="custom-control custom-checkbox custom-checkbox-color-check text-center" style="position: relative; margin-top: -8px;">
                                                     <input type="checkbox" id="has_receive" class="custom-control-input bg-primary unit" v-model="fields.has_receive" @change="receiveToggle()" value="1">
-                                                    <label for="has_receive" class="custom-control-label">Receive</label>
+                                                    <label for="has_receive" class="custom-control-label"><span style="position: absolute; top: 0.30rem;">Receive</span></label>
                                                 </div>
                                             </div>
 
                                             <div class="col-md-1">
-                                                <div class="custom-control custom-checkbox custom-checkbox-color-check text-center">
+                                                <div class="custom-control custom-checkbox custom-checkbox-color-check text-center" style="position: relative; margin-top: -8px;">
                                                     <input type="checkbox" id="has_issue" class="custom-control-input bg-primary unit" v-model="fields.has_issue" @change="issueToggle()" value="1">
-                                                    <label for="has_issue" class="custom-control-label">Issue</label>
+                                                    <label for="has_issue" class="custom-control-label"><span style="position: absolute; top: 0.30rem;">Issue</span></label>
                                                 </div>
                                             </div>
 
@@ -135,7 +135,7 @@
 
                                             <div class="col-md-2 pb-0">
                                                 <div class="form-group text-center pull-right">
-                                                    <button type="button" class="btn btn-sm btn-success" @click="getReport('web', 1, true);"><i class="fa fa-cogs" aria-hidden="true"></i>Generate</button>
+                                                    <button type="button" class="btn btn-sm btn-success" @click="getReport('web', 1, true);" ref="generate"><i class="fa fa-cogs" aria-hidden="true"></i>Generate</button>
                                                     &nbsp;&nbsp; &nbsp;&nbsp; 
                                                     <button   @click="getReport('excel')" target="_blank" class="btn btn-sm btn-primary hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
                                                         <i class="fa fa-file-excel-o" style="font-size: larger;"></i>
@@ -354,31 +354,31 @@
                                                                         </p>
                                                                     </td>
                                                                     <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Receive')).isVisible">
-                                                                        <a v-if="data.receive.length > 0" class="hover-text-primary">
+                                                                        <!-- <a v-if="data.receive.length > 0" class="hover-text-primary">
                                                                             {{ numberFormat(data.receive, 2, '.', ',') }}
                                                                         </a>
-                                                                        <p v-else>
+                                                                        <p v-else> -->
                                                                             {{ numberFormat(data.receive, 2, '.', ',') }}
-                                                                        </p>
+                                                                        <!-- </p> -->
                                                                     </td>
                                                                     <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Issue')).isVisible">
-                                                                        <a v-if="data.issue.length > 0" class="hover-text-primary">
+                                                                        <!-- <a v-if="data.issue.length > 0" class="hover-text-primary">
                                                                             {{ numberFormat(data.issue, 2, '.', ',') }}
                                                                         </a>
-                                                                        <p v-else>
+                                                                        <p v-else> -->
                                                                             {{ numberFormat(data.issue, 2, '.', ',') }}
-                                                                        </p>
+                                                                        <!-- </p> -->
                                                                     </td>
                                                                     <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Receive Date')).isVisible">{{ data.receive_date }}</td>
                                                                     <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Claimed Yds.')).isVisible">
-                                                                        <a class="hover-text-primary">
+                                                                        <!-- <a class="hover-text-primary"> -->
                                                                             {{ numberFormat(data.total_claimed_yds ?? 0, 2, '.', ',') }}
-                                                                        </a>
+                                                                        <!-- </a> -->
                                                                     </td>
                                                                     <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Claimed Roll Count')).isVisible">
-                                                                        <a class="hover-text-primary">
+                                                                        <!-- <a class="hover-text-primary"> -->
                                                                             {{ numberFormat(data.total_claimed_rolls ?? 0, 2, '.', ',') }}
-                                                                        </a>
+                                                                        <!-- </a> -->
                                                                     </td>
                                                                 </tr>
                                                             </template>
@@ -622,22 +622,22 @@
                                                         </thead>
                                                         
                                                         <tbody>
-                                                            <tr class="type-active sub_cost_area">
+                                                            <tr class="type-active sub_cost_area" style="height: 37.49px;">
                                                                 <td colspan="2"> 
                                                                     <h4 class="capitalize">{{ tab_active }}</h4> 
                                                                 </td>
                                                                 <td colspan="6">
                                                                     <div v-if="viewType == 'edit'">
                                                                         <div class="add_item_new">
-                                                                            <button class="btn btn-xs btn-outline-success" @click="addNewRoll"><i class="ace-icon fa fa-plus f-16"></i> Add New</button>
+                                                                            <button class="btn btn-xs btn-outline-success btn-action" @click="addNewRoll"><i class="ace-icon fa fa-plus f-16"></i> Add New</button>
                                                                         </div>
 
                                                                         <div  class="check_section_item" v-if="typeof area_check[tab_active] != 'undefined' && area_check[tab_active].data.length > 0">
-                                                                            <button v-if="canAny(['Claim Roll'])" class="btn btn-xs btn-info" @click="(async ()=>{ await claim() })"><i class="las la-undo-alt f-16"></i> Claim Rolls</button>
-                                                                            <button class="btn btn-xs btn-info" @click="(async ()=>{ await moveToInProcess() })"><i class="las la-arrows-alt f-16"></i> Move to In Process</button>
-                                                                            <button v-if="tab_active !== 'inventory'" class="btn btn-xs btn-outline-success" @click="(async ()=>{ await onClickMoveRoll('inventory', '1') })"><i class="las la-arrows-alt f-16"></i> Move to Inventory</button>
-                                                                            <button v-if="tab_active !== 'stock'" class="btn btn-xs btn-outline-primary" @click="(async ()=>{ await onClickMoveRoll('stock', '2') })"><i class="las la-arrows-alt f-16"></i> Move to Stock</button>
-                                                                            <button v-if="tab_active !== 'leftover'" class="btn btn-xs btn-outline-danger" @click="(async ()=>{ await onClickMoveRoll('leftover', '3') })"><i class="las la-arrows-alt f-16"></i> Move to LeftOver</button>
+                                                                            <button v-if="canAny(['Claim Roll'])" class="btn btn-xs btn-warning btn-action" @click="(async ()=>{ await claim() })"><i class="las la-undo-alt f-16"></i> Claim Rolls</button>
+                                                                            <button class="btn btn-xs btn-info btn-action" @click="(async ()=>{ await moveToInProcess() })"><i class="las la-arrows-alt f-16"></i> Move to In Process</button>
+                                                                            <button v-if="tab_active !== 'inventory'" class="btn btn-xs btn-outline-success btn-action" @click="(async ()=>{ await onClickMoveRoll('inventory', '1') })"><i class="las la-arrows-alt f-16"></i> Move to Inventory</button>
+                                                                            <button v-if="tab_active !== 'stock'" class="btn btn-xs btn-outline-primary btn-action" @click="(async ()=>{ await onClickMoveRoll('stock', '2') })"><i class="las la-arrows-alt f-16"></i> Move to Stock</button>
+                                                                            <button v-if="tab_active !== 'leftover'" class="btn btn-xs btn-outline-danger btn-action" @click="(async ()=>{ await onClickMoveRoll('leftover', '3') })"><i class="las la-arrows-alt f-16"></i> Move to LeftOver</button>
                                                                         </div>
                                                                     </div>
                                                                 </td>
@@ -650,9 +650,9 @@
                                                                     <button v-if="syncable" class="btn btn-sm btn-success" @click="syncTotal(tab_active)"><i class="las la-sync"></i> Sync</button>
                                                                 </td>
                                                             </tr>
-                                                            <tr v-for="(roll, k) in roll_info.data[tab_active]">
+                                                            <tr v-for="(roll, k) in roll_info.data[tab_active]" style="height: 41.62px;">
                                                                 <td class="text-center">
-                                                                    <div v-if="roll.id != null && viewType == 'edit'" class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                                    <div v-if="roll.id != null && viewType == 'edit'" class="custom-control custom-checkbox custom-control-inline move-checkbox" style="margin-top: -22px;">
                                                                       <input type="checkbox" class="custom-control-input" :id="tab_active+'-'+roll.id+'-'+k" v-model="area_check[tab_active].data" :value="roll">
                                                                       <label class="custom-control-label" :for="tab_active+'-'+roll.id+'-'+k"></label>
                                                                    </div>
@@ -736,7 +736,7 @@
                         <button class=" btn btn-sm btn-outline-success confirm-disbursed" id="modal_data" type="submit" tabindex="0" @click="updateRollInfo">
                          <i class="las la-check"></i> Done
                         </button>
-                        <a class=" prev_btn btn btn-outline-danger btn-sm" data-toggle="tooltip" data-dismiss="modal"><i class="las la-times"></i> Cancel </a>
+                        <a class=" prev_btn btn btn-outline-danger btn-sm" data-toggle="tooltip" data-dismiss="modal" ref="rightModalClose"><i class="las la-times"></i> Cancel </a>
 
                       </div>
                     </div>
@@ -1025,19 +1025,29 @@
         methods: {
             async claim () {
 
-                
+                let checkedRolls = [];
+                if (this.area_check.inventory.data.length > 0) {
+                    _.merge(checkedRolls, Object.assign({}, this.area_check.inventory.data.map(d => d.roll)));
+                }
+                if (this.area_check.stock.data.length > 0) {
+                    _.merge(checkedRolls, Object.assign({}, this.area_check.stock.data.map(d => d.roll)));
+                }
+                if (this.area_check.leftover.data.length > 0) {
+                    _.merge(checkedRolls, Object.assign({}, this.area_check.leftover.data.map(d => d.roll)));
+                }
+
+                // console.log(checkedRolls, checkedRolls.length);
 
 
+                // let checkedRolls = this.inspection_data.filter(data => data.checked);
 
-                let checkedRolls = this.inspection_data.filter(data => data.checked);
-
-                if (checkedRolls == 0) {
+                if (checkedRolls.length == 0) {
                     $.notify("Please select at least one roll", 'error');
                 } else {
-                    let concent = confirm("Are you sure you want to claimed the checked rolls?");
+                    // let concent = confirm("Are you sure you want to claimed the checked rolls?");
 
-                    if (concent) {
-                        await axios.post("/store_inventory/claim-rolls", {
+                    if (confirm("Are you sure you want to claimed the checked rolls?")) {
+                        await http.post("/store_inventory/claim-rolls", {
                             rolls: checkedRolls,
                             unit: this.fields.unit
                         })
@@ -1045,7 +1055,53 @@
                             if (res.status == 200) {
                                 $.notify(res.data.message, res.data.status);
 
+                                // _.forEach(checkedRolls, function (val, key) {
+                                //     console.log(val)
+                                //     let index = this.roll_info.data.inventory.findIndex(x => {
+                                //          console.log(x.roll);
+                                //         return x.roll == val
+                                //     });
+
+                                //         console.log("index inv" + index);
+                                //     if (index !== -1) {
+                                //         // Remove from inventory
+                                //         this.roll_info.data.inventory.splice(index, 1);
+                                //         return; // Exit the loop for this value
+                                //     }
+
+                                //     index = this.roll_info.data.stock.findIndex(x => x.roll == val);
+
+                                //     if (index !== -1) {
+                                //         // Remove from stock
+                                //         this.roll_info.data.stock.splice(index, 1);
+                                //         return; // Exit the loop for this value
+                                //     }
+
+                                //     index = this.roll_info.data.leftover.findIndex(x => x.roll == val);
+
+                                //     if (index !== -1) {
+                                //         // Remove from leftover
+                                //         this.roll_info.data.leftover.splice(index, 1);
+                                //         return; // Exit the loop for this value
+                                //     }
+
+                                //     // If not found in any of the arrays, do nothing (implicit).
+                                // });
+
+                                // if (this.area_check.inventory.data.length > 0) {
+                                //     this.area_check.inventory.data = [];
+                                // }
+                                // if (this.area_check.stock.data.length > 0) {
+                                //     this.area_check.stock.data = [];
+                                // }
+                                // if (this.area_check.leftover.data.length > 0) {
+                                //     this.area_check.leftover.data = [];
+                                // }
+
                                 setTimeout(() => {
+                                    this.$refs.generate.click();
+                                    this.$refs.rightModalClose.click();
+                                    // this.$refs.generate.click();
                                     this.$emit('hideModal');
                                 }, 500);
                             }
@@ -1271,6 +1327,7 @@
             },
 
             async openTimeLine(data) {
+                console.log(data);
                 if (data.incomplete_stock_qty) {
                     this.dialogOpenFor = data;
 
@@ -1762,5 +1819,43 @@
         -webkit-line-clamp: 1;
         -webkit-box-orient: vertical;  
         overflow: hidden;
+    }
+
+    .custom-checkbox {
+        display: flex; /* Flexbox for alignment */
+        align-items: center; /* Center checkbox and label vertically */
+        justify-content: center; /* Center them horizontally if needed */
+        text-align: center; /* Center the text within the div */
+    }
+
+    .custom-control-input {
+        width: 20px; /* Define a consistent width for the checkbox */
+        height: 20px; /* Define a consistent height for the checkbox */
+        margin: 0; /* Remove any default margins */
+        vertical-align: middle; /* Align checkbox with text */
+    }
+
+    .custom-control-label {
+        margin: 0; /* Remove any unnecessary margins */
+        font-size: 14px; /* Adjust the font size */
+        line-height: 1.2; /* Make sure text aligns well with the checkbox */
+        display: inline-block; /* Ensures label stays inline with the checkbox */
+        white-space: nowrap; /* Prevent the label text from wrapping */
+    }
+
+    .col-md-1 {
+        text-align: center; /* Center the entire content in the grid column */
+    }
+
+    button.btn-action {
+        display: inline-flex; /* Use flexbox for easy centering */
+        align-items: center; /* Center vertically */
+        justify-content: center; /* Center horizontally */
+        height: 30px; /* Adjust as needed */
+        width: 160px; /* Adjust as needed */
+        border-radius: 8px; /* Rounded corners */
+        font-size: 16px; /* Adjust font size */
+        font-weight: bold;
+        cursor: pointer;
     }
 </style>

@@ -16,6 +16,7 @@ use \App\Models\PmsModels\Accounts\EntryItem;
 use App\Models\PmsModels\IOUAdjustment;
 use App\Models\Transport\TrVehicle;
 use \App\Models\PmsModels\Suppliers;
+use \App\Models\PmsModels\LicenseRenewalSupplier;
 use \App\Models\PmsModels\Purchase\PurchaseOrder;
 use \App\Models\PmsModels\Grn\GoodsReceivedItemStockIn;
 use \App\Models\PmsModels\SupplierPayment;
@@ -36,6 +37,7 @@ use App\Imports\Accounting\BankStatementImport;
 use App\Models\PmsModels\IOU;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Models\PmsModels\FCLCustomer;
+use App\Models\PmsModels\ReceivableLocalSupplier;
 use App\Models\PmsModels\Utilities;
 use App\Models\PmsModels\Grn\GoodsReceivedNote;
 use App\Models\Commercial\Setup\ShippingCompany;
@@ -101,6 +103,9 @@ class EntryController extends Controller
                 'entryType',
                 'items.costCentre.company'
             ])
+            ->whereHas('items', function($query){
+                $query->where('amount', '>', 0);
+            })
             ->when(!datatableOrdering(), function($query){
                 return $query->orderBy('date', 'desc');
             });
@@ -371,15 +376,49 @@ class EntryController extends Controller
 
     public function create()
     {
+        //344
+        // $ledger = ['JNL-240924-0822','JNL-240924-0823','JNL-240924-0824','JNL-240924-0825','JNL-240924-0826','JNL-240924-0827','JNL-240924-0828','JNL-240924-0829','JNL-240924-0830','JNL-240924-0831','JNL-240924-0832','JNL-240924-0833','JNL-240924-0834','JNL-240924-0835','JNL-240924-0836','JNL-240924-0837','JNL-240924-0838','JNL-240924-0839','JNL-240924-0840','JNL-240924-0841','JNL-240924-0842','JNL-240924-0843','JNL-240924-0844','JNL-240924-0845','JNL-240924-0846','JNL-240924-0847','JNL-240924-0848','JNL-240924-0849','JNL-240924-0850','JNL-240924-0851','JNL-240924-0852','JNL-240924-0853','JNL-241001-0304','JNL-241001-0305','JNL-241001-0306','JNL-241001-0308','JNL-241001-0309','JNL-241001-0310','JNL-241001-0311','JNL-241001-0312','JNL-241001-0313','JNL-241001-0314','JNL-241001-0315','JNL-241001-0316','JNL-241001-0317','JNL-241001-0318','JNL-241001-0319','JNL-241001-0320','JNL-241001-0321','JNL-241017-0248','JNL-241017-0249','JNL-241017-0250','JNL-241017-0251','JNL-241017-0252','JNL-241017-0253','JNL-241017-0254','JNL-241017-0255','JNL-241017-0256','JNL-241017-0257','JNL-241017-0258','JNL-241017-0264','JNL-241017-0259','JNL-241017-0265','JNL-241017-0260','JNL-241017-0266','JNL-241017-0261','JNL-241017-0267','JNL-241017-0268','JNL-241017-0269','JNL-241017-0270','JNL-241017-0271','JNL-241017-0272','JNL-241017-0273','JNL-241017-0274','JNL-241017-0275','JNL-241017-0276','JNL-241017-0277','JNL-241017-0278','JNL-241017-0279','JNL-241017-0280','JNL-241017-0262','JNL-241017-0281','JNL-241017-0282','JNL-241017-0283'];
+        // return count($ledger);
+        // $s = 0;
+        // for($i = 0; $i < count($ledger); $i++){
+        //     $entryId = Entry::where('code', $ledger[$i])->first()->id;
+        //     EntryItem::where('entry_id', $entryId)->where('debit_credit', 'D')->update([
+        //         'chart_of_account_id' => 344
+        //     ]);
+        //     Entry::where('code', $ledger[$i])->update([
+        //         'date' => '2024-11-01'
+        //     ]);
+        //     $s++;
+        // }  
+        // return $s;
+
+        // $suppliers = [];
+        // $s = 0;
+        // for($i = 0; $i < count($suppliers); $i++){
+        //     $qry = FCLCustomer::whereName($suppliers[$i]);
+        //     if(!$qry->exists()){
+        //         FCLCustomer::insert([
+        //             'name' => $suppliers[$i]
+        //         ]);
+        //         $s++;
+        //     }
+        // }        
+        // return $s;
+
+        //return 2;
+
         try{
             $pms_suppliers = Suppliers::where('status', 'Active')->select('id', 'name', 'code')->selectRaw("'2' AS supplier_type")->get()->toArray();
             $shipping_supplier = ShippingCompany::select('id', 'short_name as name', DB::raw("null as code"))->selectRaw("'4' AS supplier_type")->get()->toArray();
             $insurance_company = InsuranceCompany::select('id', 'company_name as name', DB::raw("null as code"))->selectRaw("'6' AS supplier_type")->get()->toArray();
             $transport_supplier = TrSupplier::where('status', 1)->select('id', 'name', 'code')->selectRaw("'3' AS supplier_type")->get()->toArray();
+
             $general_suppliers = array_merge($pms_suppliers, $shipping_supplier, $insurance_company, $transport_supplier);
             $OfficeFactoryRentSupplier = OfficeFactoryRentSupplier::select('id', 'name', DB::raw("null as code"))->selectRaw("'13' AS supplier_type")->get();
             $subContractSuppliers = SubContractSupplier::select('id', 'sup_name as name', DB::raw("null as code"))->selectRaw("'10' AS supplier_type")->orderBy('sup_name', 'asc')->get();
-            $fcl_customers = FCLCustomer::all();
+            $combine_suppliers = FCLCustomer::select('id', 'name')->selectRaw("'11' AS supplier_type")->orderBy('name', 'asc')->get();
+            //$rcv_lcl_sups = ReceivableLocalSupplier::select('id', 'name', 'code')->selectRaw("'14' AS supplier_type")->orderBy('name', 'asc')->get()->toArray();
+            //$combine_suppliers = array_merge($fcl_customers, $rcv_lcl_sups);
             $utilities = Utilities::all();
 
             $unit = Unit::where('hr_unit_id', request()->get('unit'))->first();
@@ -402,7 +441,9 @@ class EntryController extends Controller
             }
 
             $accountDefaultSettings = accountDefaultSettings();
-            $vehicles = TrVehicle::select('id','vehicle_no')->get();            
+            $vehicles = TrVehicle::select('id','vehicle_no as name', DB::raw("'7' as supplier_type"))->get()->toArray();
+            $LicenseRenewalSupplier = LicenseRenewalSupplier::select('id','name', DB::raw("'15' as supplier_type"))->get()->toArray(); 
+            $combine_suppliers2 = array_merge($vehicles, $LicenseRenewalSupplier);           
             $employees = User::orderBy('name', 'asc')->get(['id', 'name', 'associate_id']);
 
             $cc = CostCentre::where('hr_unit_id', $unit->hr_unit_id)->whereNotNull('account_group_id')->get(['id', 'name', 'code']);
@@ -418,8 +459,8 @@ class EntryController extends Controller
                 'unit' => $unit,
                 'company' => $company,
                 'entryType' => $entryType,
-                'vehicles' => $vehicles,
-                'fcl_customers' => $fcl_customers,
+                'vehicles' => $vehicles,                
+                //'fcl_customers' => $fcl_customers,
                 'general_suppliers' => $general_suppliers,
                 'utilities' => $utilities,
                 'employees' => $employees,
@@ -430,14 +471,16 @@ class EntryController extends Controller
                 'mdSirCostCentres' => getMDSirCostCentres(),
                 'mdSirCoa' => Entry::MD_SIR_COA,
                 'subCostCentres' => $cc,
-                'chartOfAccountsOptions' => chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers(), request()->get('unit')),
+                'chartOfAccountsOptions' => chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers(), request()->get('unit'), 'nospace'),
                 'purchaseOrders' => $purchaseOrders,
                 'suppliers' => Suppliers::whereHas('relQuotations.relPurchaseOrder', function($query) use($purchaseOrders){
                     return $query->whereIn('id', isset($purchaseOrders[0]) ? $purchaseOrders->pluck('id')->toArray() : []);
                 })->get(),
                 'advanceCategories' => AdvanceCategory::all(),
                 'OfficeFactoryRentSuppliers' => $OfficeFactoryRentSupplier,
-                'subContractSuppliers' => $subContractSuppliers
+                'subContractSuppliers' => $subContractSuppliers,
+                'combine_suppliers' => $combine_suppliers,
+                'combine_suppliers2' => $combine_suppliers2
             ];
             
             return view('accounting.backend.pages.entries.create', $data);
@@ -520,10 +563,15 @@ class EntryController extends Controller
             if(isset($request->chart_of_account_id[0])){
                 foreach($request->chart_of_account_id as $key => $chart_of_account_id){
                     $uInfo = "";
-                    if(count($request->fcl_customer_id) > 0){
-                        for($fcc = 0; $fcc < count($request->fcl_customer_id); $fcc++) {
-                            if($request->fcl_customer_id[$fcc]){
-                                $uInfo = FCLCustomer::find($request->fcl_customer_id[$fcc]);
+                    if(count($request->combine_supplier_id) > 0){
+                        for($fcc = 0; $fcc < count($request->combine_supplier_id); $fcc++) {
+                            if($request->combine_supplier_id[$fcc]){
+                                //$combine_supplier_type = $request->combine_supplier_type[$fcc];
+                                //if($combine_supplier_type == 11){
+                                    $uInfo = FCLCustomer::find($request->combine_supplier_id[$fcc]);
+                                // } else if($combine_supplier_type == 14){
+                                //     $uInfo = ReceivableLocalSupplier::find($request->combine_supplier_id[$fcc]);
+                                // }
                             }
                         }
                     }
@@ -560,9 +608,10 @@ class EntryController extends Controller
                 'details' => [],
                 'subject_id' => null,
                 'subject_type' => null,
-                'unit_id' => $request->unit_id
+                'unit_id' => $request->unit_id,
+                'random_code' => $request->random_code
             ];
-
+            
             $entry = saveLedgerEntries($entryType->id, $request->datetime, 1, $request->number, $request->notes, $items, getExchangeRates($request->currency_id, date('Y-m-d', strtotime($request->datetime)), date('H:i:s', strtotime($request->datetime)))['rate']->id, 1, $request->advance_category_id, $is_manual, $company->id,$optional_data);
 
             if(isset($entry['success']) && $entry['success']){
@@ -671,23 +720,24 @@ class EntryController extends Controller
                     }
                 }
                 
-                if(count($request->fcl_customer_id) > 0){
-                    for($fccc = 0; $fccc < count($request->fcl_customer_id); $fccc++) {
-                        if($request->fcl_customer_id[$fccc]){
-                            $opening_balance = supplierOpeningBalance((int) $request->fcl_customer_id[$fccc], 11);
+                if(count($request->combine_supplier_id) > 0){
+                    for($fccc = 0; $fccc < count($request->combine_supplier_id); $fccc++) {
+                        if($request->combine_supplier_id[$fccc]){
+                            $combine_supplier_type = $request->combine_supplier_type[$fccc];
+                            $opening_balance = supplierOpeningBalance((int) $request->combine_supplier_id[$fccc], $combine_supplier_type);
                             $v_debit = $request->debit[$fccc] ?? 0;
                             $v_credit = $request->credit[$fccc] ?? 0;
                             $closing_balance = ((($v_debit*-1)+$v_credit))+$opening_balance['balance'];
 
                             $qry = new SupplierLedgers;
-                            $qry->supplier_id = (int) $request->fcl_customer_id[$fccc];
+                            $qry->supplier_id = (int) $request->combine_supplier_id[$fccc];
                             $qry->supplier_payment_id = 0;
                             $qry->date = date('Y-m-d', strtotime($request->datetime));
                             $qry->exchange_rate_id = 3;
                             $qry->payment_type = 'cash';
                             $qry->payment_details = '';
                             $qry->bank_account_id = 0;
-                            $qry->supplier_type = 11;
+                            $qry->supplier_type = $combine_supplier_type;
                             $qry->entry_id = $entry['entry']->id;
                             $qry->opening_balance = $opening_balance['balance'];
                             $qry->debit = $v_debit;
@@ -910,8 +960,8 @@ class EntryController extends Controller
                 if(count($request->vehicle_id) > 0){
                     for($vi = 0; $vi < count($request->vehicle_id); $vi++) {
                         if($request->vehicle_id[$vi]){
-                            //dd((int) $request->vehicle_id[$vi]);
-                            $opening_balance = supplierOpeningBalance((int) $request->vehicle_id[$vi]);
+                            $combine_supplier_type2 = $request->combine_supplier_type2[$vi];
+                            $opening_balance = supplierOpeningBalance((int) $request->vehicle_id[$vi], $combine_supplier_type2);
                             $v_debit = $request->debit[$vi] ?? 0;
                             $v_credit = $request->credit[$vi] ?? 0;
                             $closing_balance = ((($v_debit*-1)+$v_credit))+$opening_balance['balance'];
@@ -924,7 +974,7 @@ class EntryController extends Controller
                             $qry->payment_type = 'cash';
                             $qry->payment_details = '';
                             $qry->bank_account_id = 0;
-                            $qry->supplier_type = 7;
+                            $qry->supplier_type = $combine_supplier_type2;
                             $qry->entry_id = $entry['entry']->id;
                             $qry->opening_balance = $opening_balance['balance'];
                             $qry->debit = $v_debit;
@@ -1023,7 +1073,9 @@ class EntryController extends Controller
             'items.chartOfAccount.accountGroup',
             'items.costCentre.company',
             'items.subCostCenter.company',
-        ])->findOrFail($id);
+        ])->whereHas('items', function($query){
+            $query->where('amount', '>', 0);
+        })->findOrFail($id);
 
         //return $entry->items[0]->costCentre->unit;
 
@@ -1143,12 +1195,13 @@ class EntryController extends Controller
         DB::beginTransaction();
         try{
             $entry = Entry::find($id);
+            $notes = $entry->notes ? $entry->notes.', '.$request->notes : $request->notes;
             $entry->tag_id = 1;
             $entry->number = $request->number;
             $entry->date = $request->date;
             $entry->debit = $this->amount($request)['debit'];
             $entry->credit = $this->amount($request)['credit'];
-            $entry->notes = $request->notes;
+            $entry->notes = @rtrim($notes, ', ');
             $entry->updated_by = auth()->user()->id;
             $entry->save();
             //reviewStatus($entry, true);
@@ -1165,6 +1218,7 @@ class EntryController extends Controller
                         'chart_of_account_id' => $request->chart_of_account_id[$key],
                         'amount' => ($request->debit[$key] > 0 ? $request->debit[$key] : $request->credit[$key]),
                         'debit_credit' => ($request->debit[$key] > 0 ? 'D' : 'C'),
+                        'narration' => @rtrim($notes, ', ')
                         // 'narration' => $request->narration[$key],
                     ]);
                 }

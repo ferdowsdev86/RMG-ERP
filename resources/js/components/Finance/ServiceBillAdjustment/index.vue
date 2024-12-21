@@ -15,7 +15,7 @@
                         <div class="col-md-2 pb-0">
                             <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                 <v-select v-model="options.filter.unit_id" :options="attributes.units"
-                                            label="hr_unit_name" :reduce="unit=>unit.hr_unit_id"
+                                            label="hr_unit_short_name" :reduce="unit=>unit.hr_unit_id"
                                             :id="'unit_id'"></v-select>
                                 <label :for="'unit_id'">Unit</label>
                             </div>
@@ -1582,6 +1582,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                 }));
                 this.calculateAllBillSum();
                 this.dialog = true;
+                this.cheque_number = "";
 
             },
             setBankLedger()
@@ -1700,7 +1701,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                         $.notify(response.data.message,response.data.status);
                         if (response.data.status === 'success') {
                             this.journal_data = response.data.entry;
-                            this.vat_tax_journal_data = response.data.vat_tax_entry;
+                            this.vat_tax_journal_data = response.data.vat_tax_entry ?? 0;
                             this.paymentJournalModal = true;
                             this.getListData();
                             this.dialog = false;
@@ -1809,6 +1810,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     .get(url ?? this.dataUrl, { params: Object.assign(this.options.request, this.options.filter) })
                     .then((res) => {
                         this.options.responseData = res.data.data;
+                        console.log(this.options.responseData);
                         this.options.links = res.data.links;
                         this.options.meta = res.data.meta;
                         this.options.loader = false;
@@ -2120,13 +2122,17 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     this.btnDisable = true;
                     this.btnLoader = true;
                     axios.patch("/accounting/bill-finance/statusChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then((response) => {
+                        //console.log(response);
                         this.btnLoader = false;
                         this.btnDisable = false;
                         $.notify(response.data.message,response.data.type);
-                        if (response.data.type === 'success') {
+                        if (response.data.type == 'success') {
+                            //console.log(response);
                             this.journal_data = response.data.entry;
-                            this.vat_tax_journal_data = response.data.vat_tax_entry;
+                            //console.log(this.journal_data);
+                            this.vat_tax_journal_data = response.data.vat_tax_entry ?? 0;
                             this.paymentJournalModal = true;
+                            //console.log(this.paymentJournalModal);
                             this.getListData();
                             this.commentBox = false;
                             this.confirmButton = false;

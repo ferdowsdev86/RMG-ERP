@@ -106,10 +106,9 @@ class SummaryReportController extends Controller
             $employeeData = DB::table('hr_as_basic_info');
             $employeeData_sql = $employeeData->toSql();
 
-            //extra OT sql binding
+            // extra OT sql binding
             $extraOtData = DB::table('hr_att_special');
             $extraOtData_sql = $extraOtData->toSql();
-
 
             // unit
             if($input['unit'] == 145){
@@ -250,10 +249,13 @@ class SummaryReportController extends Controller
                     ->on('a.in_date', 'sp.in_date')
                     ->addBinding($extraOtData->getBindings());
                 });
-
                 $attData->select('emp.as_id', 'emp.as_gender', 'emp.as_unit_id', 'emp.as_shift_id', 'emp.as_oracle_code', 'emp.associate_id', 'emp.as_line_id', 'emp.as_designation_id', 'emp.as_department_id', 'emp.as_floor_id', 'emp.as_pic', 'emp.as_name', 'emp.as_contact', 'emp.as_section_id','emp.as_subsection_id', 
-                    DB::raw('sum(a.ot_hour) as ot_hour'), 
-                    DB::raw('count(  a.in_date) as days'),
+                    // DB::raw('sum(a.ot_hour) as ot_hour'), 
+                    DB::raw('SUM(
+                        CASE WHEN sp.ot_hour IS NOT NULL AND sp.ot_hour > 0 THEN sp.ot_hour ELSE 0 END 
+                        + a.ot_hour
+                    ) AS ot_hour'),
+                    DB::raw('count(a.in_date) as days'),
                     DB::raw('
                         CASE
                             WHEN SUM(
@@ -288,10 +290,11 @@ class SummaryReportController extends Controller
                     )
                 )->orderBy('a.ot_hour','desc')
                 ->where('emp.as_ot',1)
+                ->where('emp.associate_id', '24E126114N')
                 ->groupBy('emp.as_id');
 
                 $data = $attData->get();
-
+                
                 if(isset($request['filter']) && $request['filter'] != null){
                     $data = $data->filter(function ($item) use ($request) {
                         return $item->r == $request['filter'];
@@ -311,12 +314,12 @@ class SummaryReportController extends Controller
                 // $attData->whereNotNull('a.out_time');
                 if($input['report_format'] == 1 && $input['report_group'] != null){
                     
-                    $attData->select($groupBy, DB::raw('count( distinct emp.as_id) as total'), DB::raw('sum((TIMESTAMPDIFF(minute, in_time, out_time))) as groupHourDuration'))->groupBy($groupBy);
+                    $attData->select($groupBy, DB::raw('count( distinct emp.as_id) as total'), DB::raw('sum((TIMESTAMPDIFF(minute, in_time, out_time) - break_minute)) as groupHourDuration'))->groupBy($groupBy);
                     
                     $totalWorkingMinute =  array_sum(array_column($attData->get()->toArray(),'groupHourDuration'));
                 }else{
                     $attData->select('emp.as_id', 'emp.as_gender', 'emp.as_shift_id', 'emp.as_oracle_code', 'emp.associate_id', 'emp.as_line_id', 'emp.as_unit_id','emp.as_designation_id', 'emp.as_department_id', 'emp.as_floor_id', 'emp.as_pic', 'emp.as_name', 'emp.as_contact', 'emp.as_section_id','emp.as_subsection_id', DB::raw('sum(a.ot_hour) as ot_hour'),DB::raw('count(  a.in_date) as days'))->groupBy('a.as_id');
-                    $attData->addSelect(DB::raw('sum(TIMESTAMPDIFF(minute, in_time, out_time)) as hourDuration'));
+                    $attData->addSelect(DB::raw('sum((TIMESTAMPDIFF(minute, in_time, out_time) - break_minute)) as hourDuration'));
                     $totalWorkingMinute =  array_sum(array_column($attData->get()->toArray(),'hourDuration'));
                     
                 }

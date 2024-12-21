@@ -335,6 +335,10 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::resource('owrni-rolls', RollReqIssController::class)->only(['index', 'show']);
     });
 
+    Route::group(['middleware' => ['can:Claim Roll View']], function () {
+        Route::resource('claimed-rolls', FabricClaimedRollController::class)->only(['index']);
+    });
+
     Route::group(['middleware' => ['can:Roll back From Manual Issue']], function () {
         Route::resource('rollback-from-manual-issue', RollbackFromManualIssueController::class)->only(['index', 'store']);
     });

@@ -512,9 +512,32 @@ class RollUpdateController extends Controller
                 ->get()->keyBy('roll_no');
 
             $rollNos = array_unique($rolls->pluck('roll_no')->toArray());
-
+            
             if ($rolls->count() == 0) {
                 throw new UserDisplayableException('No roll found');
+            }
+
+            $layInfos = null;
+            if (count($rollNos) > 0) {
+                $query = DB::table('mbm_production.laysheet_rolls as lr')
+                    ->select(
+                        'lr.roll_no',
+                        'ls.laysheet_date',
+                        'cpm.marker_no',
+                        'cpm.cut_no',
+                        'lr.lay',
+                        'lr.used_qty'
+                    )
+                    ->join('mbm_production.laysheet as ls', 'lr.ls_id', '=', 'ls.id')
+                    ->join('mbm_production.cut_plan_marker as cpm', 'ls.cp_marker_id', '=', 'cpm.id')
+                    ->whereIn('lr.roll_no', $rollNos);
+
+                $layInfos = $query->orderBy('lr.roll_no')
+                    ->orderBy('ls.laysheet_date')
+                    ->orderBy('cpm.marker_no')
+                    ->orderBy('cpm.cut_no')
+                    ->get()
+                    ->groupBy('roll_no');
             }
 
             $colors = material_color_by_id();
@@ -554,7 +577,7 @@ class RollUpdateController extends Controller
             // dd($issue);
 
             $data = [];
-            $rolls->map(function ($roll) use (&$data, $rollOnInventories, $requisition, $issue, $styles, $orders, $articles, $colors) {
+            $rolls->map(function ($roll) use (&$data, $rollOnInventories, $requisition, $issue, $styles, $orders, $articles, $colors, $layInfos) {
 
                 $data[$roll->roll_no] = collect($roll)->toArray();
 
@@ -578,8 +601,11 @@ class RollUpdateController extends Controller
                 $data[$roll->roll_no]['issue_date'] = isset($issue) && isset($issue->issue_date) ? $issue->issue_date : '-';
                 $data[$roll->roll_no]['i_issue_qty'] = isset($issue) && isset($issue->issue_qty) ? $issue->issue_qty : 0;
                 $data[$roll->roll_no]['issue_by'] = isset($issue) && isset($issue->issue_by) ? $issue->issue_by : '-';
+                $data[$roll->roll_no]['lay_infos'] = !is_null($layInfos) && isset($layInfos[$roll->roll_no]) ? $layInfos[$roll->roll_no] : [];
             });
+            // dd($data);
             unset($rolls);
+            unset($layInfos);
 
             $page = $request->has('page') ? $request->page : 1;
             $perPage = 14;

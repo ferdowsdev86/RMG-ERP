@@ -295,6 +295,16 @@ if(isset($selected_supplier->name)){
 		return XLSX.writeFile(wb, null || fileName + "." + (fileType || "xlsx"));
 	});
 
+	$(document).on('click','#printBtn',function()
+    {
+        var base_url = window.location.origin;
+        var print = new SimplePrint({
+            styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/finance/journal.css"],
+        });
+
+        print.render(document.getElementById("printArea"));
+    });
+
 	function getShortDetails(element) {
 		$.dialog({
 			title: (element.attr('data-entry-type'))+" Voucher #"+(element.attr('data-code')),

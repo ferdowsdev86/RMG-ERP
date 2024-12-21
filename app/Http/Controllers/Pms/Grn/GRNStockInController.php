@@ -339,11 +339,24 @@ class GRNStockInController extends Controller
             'coa.code', 
             'coa.name',
         )
-        ->where('e.notes', 'GRN Expense')
-        ->whereDate('e.created_at', '>', '2024-10-31')
-        ->orderBy('e.created_at', 'desc')
+        ->where('e.notes', 'GRN Expense');
+        //->whereDate('e.created_at', '>', '2024-10-31')
+        
+        if(request()->has('po') && request()->po){
+            $qry = $qry->where('po.reference_no', request()->po);
+        }
+
+        if(request()->has('grn') && request()->grn){
+            $qry = $qry->where('grn.grn_reference_no', request()->grn);
+        }
+
+        if(request()->has('grn_date') && request()->grn_date){
+            $qry = $qry->where('grn.grn_date', request()->grn_date);
+        }
+        
+        $qry = $qry->orderBy('e.created_at', 'desc')
         ->orderBy('ei.id', 'desc')
-        ->paginate(100);
+        ->paginate(25);
         return view('pms.backend.pages.grn.check', compact('qry'));
     }
 
@@ -624,7 +637,7 @@ class GRNStockInController extends Controller
                         ];
                         //dd($items, $json_data);
                         $qry = Entry::where('subject_type', 'pms_grn')->where('subject_id', $grn->id);
-                        //if(!$qry->exists()){
+                        if(!$qry->exists()){
                             saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'GRN', $items, $grn->relPurchaseOrder->relQuotation->exchange_rate_id, 0, 0, 0, getCostCentreCompany($grn->relPurchaseOrder->cost_centre_id),$json_data);
                             $debit_amount = $qry->first()->debit;
                             $credit_amount = $qry->first()->credit;
@@ -633,9 +646,9 @@ class GRNStockInController extends Controller
                                 'credit' => $credit_amount + $amount_n
                             ]);
                             ++$sssl;
-                        ///} else {
+                        } else {
                              ++$no;
-                        //}  
+                        }  
                     }
                       
                 }        
@@ -663,8 +676,11 @@ class GRNStockInController extends Controller
         $date = date('Y-m-d', (strtotime('-1 day', strtotime(date('Y-m-d')))));
         $fdt = isset($_GET['fdt']) ? $_GET['fdt'] : $date;
         $tdt = isset($_GET['tdt']) ? $_GET['tdt'] : $date;
+        $get_grn = request()->has('grn') ? request()->grn : '';
+        $get_po = request()->has('po') ? request()->po : '';
         $unit_id = isset($_GET['unit_id']) ? $_GET['unit_id'] : '';
         $arr = GoodsReceivedNote::with([
+            'relPurchaseOrder',
             'relPurchaseOrder.Unit',
             'relPurchaseOrder.relPurchaseOrderItems',
             'relPurchaseOrder.costCentre',
@@ -684,7 +700,12 @@ class GRNStockInController extends Controller
         ->whereHas('relGoodsReceivedItems.relProduct', function($q){
             return $q->whereNotNull('inventory_account_id')->where('inventory_account_id', '>', 0);
         })
-        ->whereHas('relPurchaseOrder', function($q) use($unit_id){
+        ->whereHas('relPurchaseOrder', function($q) use($unit_id, $get_po){
+
+            if($get_po){
+                $q->where('reference_no', $get_po);
+            }
+
             if($unit_id){
                 return $q->where('hr_unit_id', $unit_id);
             }
@@ -692,9 +713,17 @@ class GRNStockInController extends Controller
         // ->whereHas('relPurchaseOrder.relPurchaseOrderItems', function($q){
         //     return $q->where('inventory_account_id', '>', 0);
         // })
-        ->whereNull('grn_expense_entry')
-        ->whereBetween('grn_date', [$fdt.' 00:00:01', $tdt.' 23:59:59'])
-        ->paginate(25);
+        ->whereNull('grn_expense_entry');
+
+        if($get_grn){
+            $arr = $arr->where('grn_reference_no', $get_grn);
+        }
+
+        if($fdt && $tdt){
+            $arr = $arr->whereBetween('grn_date', [$fdt.' 00:00:01', $tdt.' 23:59:59']);
+        }
+
+        $arr = $arr->paginate(25);
 
         $qry = [];
         foreach($arr as $ftc){

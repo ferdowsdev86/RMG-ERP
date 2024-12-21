@@ -77,14 +77,21 @@ input::placeholder {
                     <div class="bg-aliceblue p-5 mt-1 mb-4">
                         <form method="get">
                             <div class="form-group row align-items-center mb-0">
-                                <div class="col-lg-1">Date Filter</div>
-                                <div class="col-lg-2">
-                                    <input class="form-control" type="date" name="fdt" value="{{ $fdt ?? date('Y-m-d') }}" max="{{ date('Y-m-d') }}">
+                                <div class="col-lg-2">                                    
+                                    <input class="form-control" type="date" name="fdt" value="{{ $fdt ?? '' }}" max="{{ date('Y-m-d') }}">
                                     <label class="custom-input-label">From Date</label>
                                 </div>
                                 <div class="col-lg-2">
-                                    <input class="form-control" type="date" name="tdt" value="{{ $tdt ?? date('Y-m-d') }}" max="{{ date('Y-m-d') }}">
+                                    <input class="form-control" type="date" name="tdt" value="{{ $tdt ?? '' }}" max="{{ date('Y-m-d') }}">
                                     <label class="custom-input-label">To Date</label>
+                                </div>
+                                <div class="col-lg-2">
+                                    <label class="custom-input-label">GRN Number</label>
+                                    <input class="form-control" type="text" name="grn" value="{{ request()->has('grn') ? request()->grn : '' }}">
+                                </div>
+                                <div class="col-lg-2">
+                                    <label class="custom-input-label">PO Number</label>
+                                    <input class="form-control" type="text" name="po" value="{{ request()->has('po') ? request()->po : '' }}">
                                 </div>
                                 <div class="col-lg-2">
                                     <select name="unit_id" id="unit_id" class="form-control">

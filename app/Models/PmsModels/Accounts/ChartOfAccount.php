@@ -30,7 +30,8 @@ class ChartOfAccount extends Model
         'unit_id',
         'opening_balance_time',
         'opening_balance_date',
-        'depreciation_rate'
+        'depreciation_rate',
+        'expense_group_id'
     ];
 
     protected $dates = [

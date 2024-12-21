@@ -338,5 +338,9 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('cash-requisition-send-to-approve/{id}','Myaccounting\CashRequisitionController@sendToApprove');
     Route::post('cash-requisition-store','Myaccounting\CashRequisitionController@store');
     Route::post('cash-requisition-withdraw','Myaccounting\CashRequisitionController@cashWithdraw');
+
+    //Profit Loss Report
+    Route::get('profit-loss-report','Myaccounting\ProfitLossReportController@index');
+    Route::post('profit-loss-report-data','Myaccounting\ProfitLossReportController@report_data');
 });
 Route::get('all-supplier-list', 'Myaccounting\VatTaxPaymentController@supplierList');

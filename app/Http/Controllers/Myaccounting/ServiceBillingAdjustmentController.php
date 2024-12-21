@@ -181,6 +181,16 @@ class ServiceBillingAdjustmentController extends BaseController{
         })
         ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
             $q->orderByDesc('id');
+        })
+        ->when(true, function ($q) {
+            $q->where(function ($innerQuery) {
+                $innerQuery->whereHasMorph('subject', [BillReceive::class], function ($u) {
+                    $u->whereIn('bill_receive_type', [1, 58])->where('entry_id', '>', 0);
+                })
+                ->orWhereHasMorph('subject', [BillReceive::class], function ($u) {
+                    $u->whereNotIn('bill_receive_type', [1, 58]);
+                });
+            });
         });
 
         if ($request->per_page == 'All' && $query->count() > 0) {
@@ -190,8 +200,17 @@ class ServiceBillingAdjustmentController extends BaseController{
         } else {
             $per_page = $request->per_page;
         }
-        // dd($query->get());
+        // $query->map(function($q){//entry_id
+        //     if(in_array([1,58], $q->bill_receive_type)){
+        //         if($q->entry_id > 0){
+        //             return $q;
+        //         }
+        //     }else{
+        //         return $q;
+        //     }
+        // });
         $query = $query->paginate($per_page);
+
         return new QueryBuilderBaseDataTableCollection($query);
     }
 

@@ -647,7 +647,7 @@ class FabricInitialInventoryController extends Controller
                         $orderData = collect($pi_wise_order_color)->groupBy('order_color')->map(function ($q) use ($order_store_received, &$piId) {
                             $oc = collect($q)->first();
                             $ord_clr = (object)[];
-                            // $piId = 
+                            // $piId =
                             $ord_clr->pi_id = $oc->pi_id;
                             $ord_clr->order_id = $oc->order_id;
                             $ord_clr->clr_id = $oc->clr_id;
@@ -715,7 +715,7 @@ class FabricInitialInventoryController extends Controller
                                 if ($request->type == 1) {
                                     // dd($lastIndex >= $currentIndex, (float)$orderData[$currentIndex]['remaining_qty'] < (float)$rollInfo['inv_yds']);
                                     // dump($currentIndex);
-                                    // if ($currentIndex - 1 <= count($orderData)) 
+                                    // if ($currentIndex - 1 <= count($orderData))
                                     if (isset($orderData[$currentIndex])) {
                                         if ($lastIndex >= $currentIndex && (float)$orderData[$currentIndex]['remaining_qty'] < (float)$rollInfo['inv_yds']) {
                                             $currentIndex++;
@@ -967,6 +967,41 @@ class FabricInitialInventoryController extends Controller
         } catch (Exception $e) {
             DB::rollBack();
             $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function fabric_grn(int $id)
+    {
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            $gateIn = DB::table('mbm_store_inventory.gate_in as g')
+            ->join('mbmcomm.import_master as m','g.import_master_id','m.id')
+            ->join('mbmcomm.btb_master as b','m.btb_master_id','b.id')
+            ->join('mr_supplier as s','b.mr_supplier_id','s.sup_id')
+            ->selectRaw("g.id,g.challan_no,g.unit_id,g.import_master_id,g.receive_date,g.package,g.pkg_uom_id,m.transp_doc_no1 as bl_no,b.lc_number,
+            s.sup_name,m.provision_data,m.delivery,m.transp_doc_date as bl_date,m.acceptance_amount")
+            ->where('g.id',$id)
+            ->first();
+
+            $provision_cnf_charges = $gateIn->provision_data ? json_decode($gateIn->provision_data) : [];
+            $document_amount = $gateIn->acceptance_amount;
+
+            $gateInRolls = DB::table('mbm_store_inventory.fabric_color_rolls')->where('gi_id',$id)->selectRaw("inv_yds,gi_order_id,gi_clr_id,gi_pi_id,CONCAT_WS('_',gi_order_id,gi_clr_id,gi_pi_id) as group_key")->get();
+            $groupKeys = $gateInRolls->pluck('group_key')->unique()->all();
+            $groupKeyWiseRolls = $gateInRolls->groupBy('group_key')->all();
+
+            // $importPiDetails = DB::table('mbmcomm.import_child as ic')
+            // ->join('mbmcomm.import_child_pi as icp','ic.id','icp.import_child_id')
+            // ->selectRaw("")
+            // ->get();
+
+
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            $data['message'] = $th->getMessage();
         }
         return response()->json($data);
     }

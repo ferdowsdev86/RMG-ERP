@@ -422,6 +422,10 @@
                                                                                                         class="text-center vam">
                                                                                                         Lot No.
                                                                                                     </th>
+                                                                                                    <th scope="col"
+                                                                                                        class="text-center vam">
+                                                                                                        Roll Type
+                                                                                                    </th>
                                                                                                     <!-- <th scope="col"
                                                                                                         class="text-center vam">
                                                                                                         Barcode
@@ -433,113 +437,119 @@
                                                                                                 </tr>
                                                                                             </thead>
                                                                                             <tbody>
-                                                                                                <tr v-for="(roll, i) in get_roll_item"
-                                                                                                    :key="color.clr_name + '_' + i">
-                                                                                                    <td class="text-center">
-                                                                                                        {{ i + 1 }}
-                                                                                                    </td>
-                                                                                                    <!-- <td class="text-center">
-                                                                                                        {{ roll.roll_no ?? '' }}
-                                                                                                    </td> -->
-                                                                                                    <td
-                                                                                                        :class="roll.cutable_width ? '' : 'table-danger'">
-                                                                                                        <input type="text" :disabled="parseInt(fields.packing_status) !== 2 ? false : true"
-                                                                                                            :id="`cut-width_${parseInt((k+1)+'000')+i}`"
-                                                                                                            :name="`cutWidth${color.clr_id}_${parseInt((k+1)+'000')+i}`"
-                                                                                                            class="form-control text-center bg-white"
-                                                                                                            v-model.trim="roll.cutable_width"
-                                                                                                            @keydown.enter="focusNext($event, roll, 1)"
-                                                                                                            @keydown.down="focusNext($event, roll, 1)"
-                                                                                                            @keydown.up="focusPrevious($event, roll, 1)"
-                                                                                                            @keydown.right="focusRight($event, roll, 1)"
-                                                                                                            @keydown.left="focusLeft($event, roll, 1)">
-                                                                                                    </td>
-                                                                                                    <td
-                                                                                                        :class="roll.inv_width ? '' : 'table-danger'">
-                                                                                                        <input type="text" :disabled="parseInt(fields.packing_status) !== 2 ? false : true"
-                                                                                                            :id="`inv-width_${parseInt((k+1)+'000')+i}`"
-                                                                                                            :name="`invWidth${color.clr_id}_${parseInt((k+1)+'000')+i}`"
-                                                                                                            class="form-control text-center bg-white"
-                                                                                                            v-model.trim="roll.inv_width"
-                                                                                                            @keydown.enter="focusNext($event, roll, 2)"
-                                                                                                            @keydown.down="focusNext($event, roll, 2)"
-                                                                                                            @keydown.up="focusPrevious($event, roll, 2)"
-                                                                                                            @keydown.right="focusRight($event, roll, 2)"
-                                                                                                            @keydown.left="focusLeft($event, roll, 2)">
-                                                                                                    </td>
+                                                                                                <template v-for="(roll, i) in get_roll_item">
+                                                                                                    <tr v-if="roll.roll_type != 2"
+                                                                                                        :key="color.clr_name + '_' + i">
+                                                                                                        <td class="text-center" :class="roll.roll_type == 2 ? 'bg-danger' : ''">
+                                                                                                            {{ i + 1 }}
+                                                                                                        </td>
+                                                                                                        <!-- <td class="text-center">
+                                                                                                            {{ roll.roll_no ?? '' }}
+                                                                                                        </td> -->
+                                                                                                        <td
+                                                                                                            :class="roll.cutable_width ? '' : 'table-danger'">
+                                                                                                            <input type="text" :disabled="parseInt(fields.packing_status) !== 2 ? false : true"
+                                                                                                                :id="`cut-width_${parseInt((k+1)+'000')+i}`"
+                                                                                                                :name="`cutWidth${color.clr_id}_${parseInt((k+1)+'000')+i}`"
+                                                                                                                class="form-control text-center bg-white"
+                                                                                                                v-model.trim="roll.cutable_width"
+                                                                                                                @keydown.enter="focusNext($event, roll, 1)"
+                                                                                                                @keydown.down="focusNext($event, roll, 1)"
+                                                                                                                @keydown.up="focusPrevious($event, roll, 1)"
+                                                                                                                @keydown.right="focusRight($event, roll, 1)"
+                                                                                                                @keydown.left="focusLeft($event, roll, 1)">
+                                                                                                        </td>
+                                                                                                        <td
+                                                                                                            :class="roll.inv_width ? '' : 'table-danger'">
+                                                                                                            <input type="text" :disabled="parseInt(fields.packing_status) !== 2 ? false : true"
+                                                                                                                :id="`inv-width_${parseInt((k+1)+'000')+i}`"
+                                                                                                                :name="`invWidth${color.clr_id}_${parseInt((k+1)+'000')+i}`"
+                                                                                                                class="form-control text-center bg-white"
+                                                                                                                v-model.trim="roll.inv_width"
+                                                                                                                @keydown.enter="focusNext($event, roll, 2)"
+                                                                                                                @keydown.down="focusNext($event, roll, 2)"
+                                                                                                                @keydown.up="focusPrevious($event, roll, 2)"
+                                                                                                                @keydown.right="focusRight($event, roll, 2)"
+                                                                                                                @keydown.left="focusLeft($event, roll, 2)">
+                                                                                                        </td>
 
-                                                                                                    <td
-                                                                                                        :class="roll.sup_roll_no ? '' : 'table-danger'">
-                                                                                                        <input type="text" :disabled="parseInt(fields.packing_status) !== 2 ? false : true"
-                                                                                                            :id="`sup-roll_${parseInt((k+1)+'000')+i}`"
-                                                                                                            :name="`supRoll${color.clr_id}_${parseInt((k+1)+'000')+i}`"
-                                                                                                            class="form-control text-center bg-white"
-                                                                                                            v-model.trim="roll.sup_roll_no"
-                                                                                                            @keydown.enter="focusNext($event, roll, 3)"
-                                                                                                            @keydown.down="focusNext($event, roll, 3)"
-                                                                                                            @keydown.up="focusPrevious($event, roll, 3)"
-                                                                                                            @keydown.right="focusRight($event, roll, 3)"
-                                                                                                            @keydown.left="focusLeft($event, roll, 3)">
-                                                                                                    </td>
-                                                                                                    <td
-                                                                                                        :class="roll.inv_yds ? '' : 'table-danger'">
-                                                                                                        <input type="text" :disabled="parseInt(fields.packing_status) !== 2 ? false : true"
-                                                                                                            :id="`inv-yds_${parseInt((k+1)+'000')+i}`"
-                                                                                                            :name="`invYds${color.clr_id}_${parseInt((k+1)+'000')+i}`"
-                                                                                                            class="form-control text-center bg-white"
-                                                                                                            v-model.trim="roll.inv_yds"
-                                                                                                            @input="convertYdsToMtr(roll)"
-                                                                                                            @keydown.enter="focusNext($event, roll, 4)"
-                                                                                                            @keydown.down="focusNext($event, roll, 4)"
-                                                                                                            @keydown.up="focusPrevious($event, roll, 4)"
-                                                                                                            @keydown.right="focusRight($event, roll, 4)"
-                                                                                                            @keydown.left="focusLeft($event, roll, 4)">
-                                                                                                    </td>
-                                                                                                    <td
-                                                                                                        :class="roll.inv_mtr ? '' : 'table-danger'">
-                                                                                                        <input type="text" :disabled="parseInt(fields.packing_status) !== 2 ? false : true"
-                                                                                                            :id="`inv-mtr_${parseInt((k+1)+'000')+i}`"
-                                                                                                            :name="`invMtr${color.clr_id}_${parseInt((k+1)+'000')+i}`"
-                                                                                                            class="form-control text-center bg-white"
-                                                                                                            v-model.trim="roll.inv_mtr"
-                                                                                                            @input="convertMtrToYds(roll)"
-                                                                                                            @keydown.enter="focusNext($event, roll, 5)"
-                                                                                                            @keydown.down="focusNext($event, roll, 5)"
-                                                                                                            @keydown.up="focusPrevious($event, roll, 5)"
-                                                                                                            @keydown.right="focusRight($event, roll, 5)"
-                                                                                                            @keydown.left="focusLeft($event, roll, 5)">
-                                                                                                    </td>
-                                                                                                    <td
-                                                                                                        :class="roll.lot_no ? '' : 'table-danger'">
-                                                                                                        <input type="text" :disabled="parseInt(fields.packing_status) !== 2 ? false : true"
-                                                                                                            :id="`lot-no_${parseInt((k+1)+'000')+i}`"
-                                                                                                            :name="`lotNo${color.clr_id}_${parseInt((k+1)+'000')+i}`"
-                                                                                                            class="form-control text-center bg-white"
-                                                                                                            v-model.trim="roll.lot_no"
-                                                                                                            @keydown.enter="focusNext($event, roll, 6)"
-                                                                                                            @keydown.down="focusNext($event, roll, 6)"
-                                                                                                            @keydown.up="focusPrevious($event, roll, 6)"
-                                                                                                            @keydown.right="focusRight($event, roll, 6)"
-                                                                                                            @keydown.left="focusLeft($event, roll, 6)">
-                                                                                                    </td>
-                                                                                                    <!-- <td v-if="roll.roll_no"
-                                                                                                        @click="printSlip(roll.roll_no)"
-                                                                                                        class="text-center">
-                                                                                                        <barcode :value="roll.roll_no" tag="svg"
-                                                                                                            :options="{ height: 25, width: 0.8, displayValue: false, }">
-                                                                                                        </barcode>
-                                                                                                    </td>
-                                                                                                    <td v-else></td> -->
+                                                                                                        <td
+                                                                                                            :class="roll.sup_roll_no ? '' : 'table-danger'">
+                                                                                                            <input type="text" :disabled="parseInt(fields.packing_status) !== 2 ? false : true"
+                                                                                                                :id="`sup-roll_${parseInt((k+1)+'000')+i}`"
+                                                                                                                :name="`supRoll${color.clr_id}_${parseInt((k+1)+'000')+i}`"
+                                                                                                                class="form-control text-center bg-white"
+                                                                                                                v-model.trim="roll.sup_roll_no"
+                                                                                                                @keydown.enter="focusNext($event, roll, 3)"
+                                                                                                                @keydown.down="focusNext($event, roll, 3)"
+                                                                                                                @keydown.up="focusPrevious($event, roll, 3)"
+                                                                                                                @keydown.right="focusRight($event, roll, 3)"
+                                                                                                                @keydown.left="focusLeft($event, roll, 3)">
+                                                                                                        </td>
+                                                                                                        <td
+                                                                                                            :class="roll.inv_yds ? '' : 'table-danger'">
+                                                                                                            <input type="text" :disabled="parseInt(fields.packing_status) !== 2 ? false : true"
+                                                                                                                :id="`inv-yds_${parseInt((k+1)+'000')+i}`"
+                                                                                                                :name="`invYds${color.clr_id}_${parseInt((k+1)+'000')+i}`"
+                                                                                                                class="form-control text-center bg-white"
+                                                                                                                v-model.trim="roll.inv_yds"
+                                                                                                                @input="convertYdsToMtr(roll)"
+                                                                                                                @keydown.enter="focusNext($event, roll, 4)"
+                                                                                                                @keydown.down="focusNext($event, roll, 4)"
+                                                                                                                @keydown.up="focusPrevious($event, roll, 4)"
+                                                                                                                @keydown.right="focusRight($event, roll, 4)"
+                                                                                                                @keydown.left="focusLeft($event, roll, 4)">
+                                                                                                        </td>
+                                                                                                        <td
+                                                                                                            :class="roll.inv_mtr ? '' : 'table-danger'">
+                                                                                                            <input type="text" :disabled="parseInt(fields.packing_status) !== 2 ? false : true"
+                                                                                                                :id="`inv-mtr_${parseInt((k+1)+'000')+i}`"
+                                                                                                                :name="`invMtr${color.clr_id}_${parseInt((k+1)+'000')+i}`"
+                                                                                                                class="form-control text-center bg-white"
+                                                                                                                v-model.trim="roll.inv_mtr"
+                                                                                                                @input="convertMtrToYds(roll)"
+                                                                                                                @keydown.enter="focusNext($event, roll, 5)"
+                                                                                                                @keydown.down="focusNext($event, roll, 5)"
+                                                                                                                @keydown.up="focusPrevious($event, roll, 5)"
+                                                                                                                @keydown.right="focusRight($event, roll, 5)"
+                                                                                                                @keydown.left="focusLeft($event, roll, 5)">
+                                                                                                        </td>
+                                                                                                        <td
+                                                                                                            :class="roll.lot_no ? '' : 'table-danger'">
+                                                                                                            <input type="text" :disabled="parseInt(fields.packing_status) !== 2 ? false : true"
+                                                                                                                :id="`lot-no_${parseInt((k+1)+'000')+i}`"
+                                                                                                                :name="`lotNo${color.clr_id}_${parseInt((k+1)+'000')+i}`"
+                                                                                                                class="form-control text-center bg-white"
+                                                                                                                v-model.trim="roll.lot_no"
+                                                                                                                @keydown.enter="focusNext($event, roll, 6)"
+                                                                                                                @keydown.down="focusNext($event, roll, 6)"
+                                                                                                                @keydown.up="focusPrevious($event, roll, 6)"
+                                                                                                                @keydown.right="focusRight($event, roll, 6)"
+                                                                                                                @keydown.left="focusLeft($event, roll, 6)">
+                                                                                                        </td>
+                                                                                                        <td style="text-align: center;">
+                                                                                                            <span class="badge badge-sm" :class="roll.roll_type_badge_color">{{ roll.roll_type_name }}</span>
+                                                                                                        </td>
+                                                                                                        <!-- <td v-if="roll.roll_no"
+                                                                                                            @click="printSlip(roll.roll_no)"
+                                                                                                            class="text-center">
+                                                                                                            <barcode :value="roll.roll_no" tag="svg"
+                                                                                                                :options="{ height: 25, width: 0.8, displayValue: false, }">
+                                                                                                            </barcode>
+                                                                                                        </td>
+                                                                                                        <td v-else></td> -->
 
-                                                                                                    <td style="text-align: center;" v-if="parseInt(fields.packing_status) !== 2">
-                                                                                                        <a v-if="!roll.order_id && !roll.shrinkage_group && !roll.shade" type="button"
-                                                                                                            class="btn btn-xs btn-outline-danger"
-                                                                                                            @click="removeRoll(i)">
-                                                                                                            <i class="ace-icon fa fa-trash">
-                                                                                                            </i>
-                                                                                                        </a>
-                                                                                                    </td>
-                                                                                                </tr>
+                                                                                                        <td style="text-align: center;" v-if="parseInt(fields.packing_status) !== 2">
+                                                                                                            <a v-if="!roll.order_id && !roll.shrinkage_group && !roll.shade" type="button"
+                                                                                                                class="btn btn-xs btn-outline-danger"
+                                                                                                                @click="removeRoll(i)">
+                                                                                                                <i class="ace-icon fa fa-trash">
+                                                                                                                </i>
+                                                                                                            </a>
+                                                                                                        </td>
+                                                                                                    </tr>
+                                                                                                </template>
+                                                                                                
                                                                                             </tbody>
                                                                                         </table>
                                                                                     </div>
@@ -622,12 +632,13 @@
                                                                                                         <input v-model="filter_supplier_length_mtr[k]" type="text" name="filter" id="filter_supplier_length_mtr" placeholder="Supplier Length Mtr" class="form-control bg-white" autocomplete="off" />
                                                                                                     </th>
                                                                                                     <th scope="col" class="text-center vam">Lot No.</th>
+                                                                                                    <th scope="col" class="text-center vam">Role Type</th>
                                                                                                 </tr>
                                                                                             </thead>
                                                                                             <tbody>
                                                                                                 <tr v-for="(roll, i) in get_roll_item" :key="color.clr_name + '_' + i">
-                                                                                                    <td class="text-center">{{ i + 1 }}</td>
-                                                                                                    <td class="text-center" style="white-space: nowrap;">{{ roll.roll_no ?? '' }}</td>
+                                                                                                    <td class="text-center" :class="roll.roll_type == 2 ? 'bg-danger' : ''">{{ i + 1 }}</td>
+                                                                                                    <td class="text-center" style="white-space: nowrap;" :style="roll.roll_type == 2 ? 'text-decoration: line-through' : ''">{{ roll.roll_no ?? '' }}</td>
                                                                                                     <td class="text-center" style="white-space: nowrap;">{{ roll.art_id && parseInt(roll.art_id) !== 0 ? Object.values(articles).find((art) => parseInt(art.id) === parseInt(roll.art_id))?.art_name : null  }}</td>
                                                                                                     <td
                                                                                                         :class="roll.cutable_width ? 'table-warning' : 'table-danger'">
@@ -665,7 +676,7 @@
                                                                                                             :name="`actWidth${color.clr_id}_${parseInt((k+1)+'000')+i}`"
                                                                                                             class="form-control text-center bg-white"
                                                                                                             v-model.trim="roll.act_width"
-                                                                                                            :disabled="(roll.shrinkage_group && roll.shade) ? true : false"
+                                                                                                            :disabled="((roll.shrinkage_group && roll.shade) || roll.roll_type == 2) ? true : false"
                                                                                                             @keydown.enter="focusNext($event, roll, 3)"
                                                                                                             @keydown.down="focusNext($event, roll, 3)"
                                                                                                             @keydown.up="focusPrevious($event, roll, 3)"
@@ -721,7 +732,7 @@
                                                                                                         <input type="text"
                                                                                                             :id="`lot-no_${parseInt((k+1)+'000')+i}`"
                                                                                                             :name="`lotNo${color.clr_id}_${parseInt((k+1)+'000')+i}`"
-                                                                                                            :disabled="(roll.shrinkage_group && roll.shade) ? true : false"
+                                                                                                            :disabled="((roll.shrinkage_group && roll.shade) || roll.roll_type == 2) ? true : false"
                                                                                                             class="form-control text-center bg-white"
                                                                                                             v-model.trim="roll.lot_no"
                                                                                                             @keydown.enter="focusNext($event, roll, 7)"
@@ -731,7 +742,9 @@
                                                                                                             @keydown.left="focusLeft($event, roll, 7)">
                                                                                                     </td>
 
-
+                                                                                                    <td style="text-align: center;">
+                                                                                                        <span class="badge badge-sm" :class="roll.roll_type_badge_color">{{ roll.roll_type_name }}</span>
+                                                                                                    </td>
                                                                                                 </tr>
                                                                                             </tbody>
                                                                                         </table>

@@ -203,11 +203,14 @@ class FabricInitialInventoryController extends Controller
     public function package_roll_list(int $id)
     {
         $rolls = DB::table('mbm_store_inventory.fabric_color_rolls')
-            ->selectRaw("id, gi_id, fc_id,roll_no, sup_roll_no, cutable_width, inv_width,act_width, inv_yds, inv_mtr, lot_no,art_id,order_id,shrinkage_group,shade")
+            ->selectRaw("id, gi_id, fc_id,roll_no, sup_roll_no, cutable_width, inv_width,act_width, inv_yds, inv_mtr, lot_no,art_id,order_id,shrinkage_group,shade, CASE WHEN roll_type = 1 THEN 'Regular' WHEN roll_type = 2 THEN 'Claimed' WHEN roll_type = 3 THEN 'Replace' END as roll_type_name, CASE WHEN roll_type = 1 THEN 'badge-success' WHEN roll_type = 2 THEN 'badge-danger' WHEN roll_type = 3 THEN 'badge-info' END as roll_type_badge_color, roll_type")
             ->where('gi_id', $id)
             ->whereIn('unit_id', auth()->user()->unit_permissions())
+            ->whereIn('roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_REPLACE])
+            ->orderBy('roll_type', 'asc')
             ->orderBy('id', 'asc')
             ->get()->groupBy('fc_id');
+
         $colors = collect(DB::table('mbm_store_inventory.fabric_colors')
             ->selectRaw("id,pm_clr_id as clr_id,pm_clr_name as clr_name,pm_clr_addt_name as clr_addt_name,
         CONCAT_WS(' | ',pm_clr_name,pm_clr_addt_name) as clr_combine_name,art_id,null as width,total_roll,order_color")
@@ -224,6 +227,7 @@ class FabricInitialInventoryController extends Controller
             unset($q->order_color);
             return $q;
         })->values()->all();
+
         return response()->json($colors);
     }
 

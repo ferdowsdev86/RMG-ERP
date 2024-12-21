@@ -169,6 +169,9 @@
                                                         <template v-else-if="column.key === 'prepared_by'">
                                                            {{ row.creator.name }}
                                                         </template>
+                                                        <template v-else-if="column.key === 'is_journal'">
+                                                            <a class="text-primary" @click="journalView(row.entry)" v-if="row.is_journal == 1">{{ row.entry ? row.entry.code : '' }}</a>
+                                                        </template>
                                                         <template v-else-if="column.key === 'created_at'">
                                                            {{ dateFormat(row.created_at) }}
                                                         </template>
@@ -591,13 +594,17 @@
             </div>
         </div>
         <!-- End :: All Approval/Reject Modal -->
+
+        <PaymentJournal v-if="paymentJournalModal" :item="journal_data" :vat_tax="vat_tax_journal_data" @hideModal="paymentJournalModal = false" />
     </div>
 </template>
 
 <script>
 import moment from 'moment';
+import PaymentJournal from "./../../Bill-Booking/PaymentJournal.vue";
 export default {
     name:'ChequeRegister',
+    components:{PaymentJournal},
     data() {
         return {
             btnLoader:false,
@@ -611,6 +618,11 @@ export default {
             cashChequeModal: false,
             cashChequeBtn:1,
             newChequeBookPageNo:'',
+
+            paymentJournalModal:false,
+            journal_data:{},
+            vat_tax_journal_data:{},
+
             damage_reason:'',
             modalType:'Print',
             modalTitle:'',
@@ -764,6 +776,14 @@ export default {
                         orderable: true,
                         textAlign:'center'
                     },
+                    {
+                        title: "Journal",
+                        type: "text",
+                        key: "is_journal",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'center'
+                    },
 
                     {
                         title: "Action",
@@ -887,6 +907,12 @@ export default {
     },
 
     methods: {
+        journalView(data){
+            this.journal_data = data;
+            this.vat_tax_journal_data = 0;
+            this.paymentJournalModal = true;
+            console.log(this.journal_data+', '+this.vat_tax_journal_data+', '+this.paymentJournalModal);
+        },
         getChequeNumber(){
             this.cheque_number = "<i class='fa fa-spin fa-spinner'></i>";
             axios.get('/accounting/get-cheque-number/'+this.fields.bank_account_id)
@@ -952,6 +978,8 @@ export default {
             await axios
                 .get(url ?? this.dataUrl, { params: Object.assign(this.options.request, this.options.filter) })
                 .then((res) => {
+                    console.log(res);
+                    console.log(res.data.entry);
                     this.options.responseData = res.data.data;
                     this.options.links = res.data.links;
                     this.options.meta = res.data.meta;

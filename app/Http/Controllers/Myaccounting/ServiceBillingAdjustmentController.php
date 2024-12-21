@@ -102,6 +102,58 @@ class ServiceBillingAdjustmentController extends BaseController{
         return view('accounting.backend.pages.service-bill-adjustment.index', compact('data'));
     }
 
+    public function monitoring(){
+        $data['billType'] = BillType::select('id', 'bill_type', 'supplier_type','coa_id','section_type')->get();
+        $data['units'] = Unit::get();
+        $unit = request()->has('unit') && !empty(request()->unit) ? request()->unit : '';
+        $bill_type = request()->has('bill_type') && !empty(request()->bill_type) ? request()->bill_type : '';
+        $invoice_no = request()->has('invoice') && !empty(request()->invoice) ? request()->invoice : '';
+        $bill_date_from = request()->has('bill_date_from') && !empty(request()->bill_date_from) ? request()->bill_date_from : '';
+        $bill_date_to = request()->has('bill_date_to') && !empty(request()->bill_date_to) ? request()->bill_date_to : '';
+        $bill_entry_from = request()->has('bill_entry_from') && !empty(request()->bill_entry_from) ? request()->bill_entry_from : '';
+        $bill_entry_to = request()->has('bill_entry_to') && !empty(request()->bill_entry_to) ? request()->bill_entry_to : '';
+        $status = request()->has('status') && !empty(request()->status) ? [request()->status] : [9, 16];
+        $qry = BillReceive::with([
+            'bill',
+            'bill.acc_head',
+            'submitted_by', 
+            'author', 
+            'entries', 
+            'entries.items', 
+            'entries.items.chartOfAccount', 
+            'tr_bill_type', 
+            'transport_name', 
+            'department', 
+            'costcenter'
+        ]);
+        
+        if($unit){
+            $qry = $qry->where('unit_id', $unit);
+        }
+
+        if($bill_type){
+            $qry = $qry->where('bill_receive_type', $bill_type);
+        }
+
+        if($invoice_no){
+            $qry = $qry->where('invoice_no', 'like', '%'.$invoice_no.'%');
+        }
+
+        if($bill_date_from && $bill_date_to){
+            $qry = $qry->whereBetween('bill_of_date', [$bill_date_from, $bill_date_to]);
+        }
+
+        if($bill_entry_from && $bill_entry_to){
+            $qry = $qry->whereBetween('created_at', [$bill_entry_from.' 00:00:01', $bill_entry_to.' 23:59:59']);
+        } else {
+            $qry = $qry->whereDate('created_at', '>', '2024-11-30');
+        }
+
+        $qry = $qry->whereIn('status', $status)->latest()->paginate(100);
+        $data['qry'] = $qry;
+        return view('bill-tracking.bill-monitoring', $data);
+    }
+
     public function dataTable(Request $request)
     {
         $query = MrCommonApproval::with(['subject','approver','creator'])

@@ -281,7 +281,7 @@ class LedgerStatementController extends Controller
             $entries1 = $entries1->orderBy('date','asc')->get();
             //return $entries1;
 
-            $entries = [];            
+            $entries = [];
             foreach($opBalances as $k => $opBalance){
                 $unit_entries = [];
                 $unit_closing_balance = 0;
@@ -290,8 +290,11 @@ class LedgerStatementController extends Controller
                 foreach($entries1 as $kk => $entry){
                     if($entry->items[0]->costCentre->hr_unit_id == $opBalance->unit_id) {
                         $debit = $credit = 0;
-                        if($entry->items->where('chart_of_account_id', $chart_of_account_id)->count() > 0){
+                        $cost_center = $cost_center_code = "";
+                        if($entry->items->where('chart_of_account_id', $chart_of_account_id)->count() > 0){                            
                             foreach($entry->items->where('chart_of_account_id', $chart_of_account_id) as $key => $item){
+                                $cost_center = $item->costCentre->name;
+                                $cost_center_code = $item->costCentre->code;
                                 $debit += ($item->debit_credit == "D" ? $item->amount : 0);
                                 $credit += ($item->debit_credit == "C" ? $item->amount : 0);
                             }
@@ -313,8 +316,8 @@ class LedgerStatementController extends Controller
                             'code' => $entry->code,
                             'notes' => $entry->notes,
                             'entry_type' => $entry->entryType->name,
-                            'cost_center' => @$entry->costCentre->name,
-                            'cost_center_code' => @$entry->costCentre->code,
+                            'cost_center' => $cost_center,
+                            'cost_center_code' => $cost_center_code,
                             'supplier_info' => getEntryVendor($entry),
                             'debit' => $debit,
                             'credit' => $credit,
@@ -327,7 +330,7 @@ class LedgerStatementController extends Controller
                 }
 
                 $grand_closing_balance += $unit_closing_balance;
-
+                //return $unit_entries;
                 $sl = 0;
 
                 if(count($unit_entries) > 0){

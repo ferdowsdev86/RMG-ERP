@@ -426,6 +426,7 @@
                                                                 <th nowrap class="capitalize cursor-pointer text-center" width="50">
                                                                     <input type="checkbox" id="check_all" v-model="isCheckAll" style="width:20px; height: 20px;" @click="checkAll($event)">
                                                                 </th>
+                                                                
                                                                 <th nowrap class="vertical-align" width="120">
                                                                     <b :class="search.rolls != null && search.rolls.length > 0?'text-success':'text-default'">
                                                                         Roll
@@ -438,6 +439,12 @@
                                                                 
                                                                 <th nowrap class="vertical-align" width="50">Yds</th>
                                                                 <th nowrap class="vertical-align" width="80">B/Width</th>
+                                                                <th nowrap class="vertical-align" width="80">
+                                                                    Order&nbsp;No
+                                                                </th>
+                                                                <th nowrap class="vertical-align" width="120">
+                                                                    Color
+                                                                </th>
                                                                 <th nowrap class="vertical-align" width="80">Status</th>
                                                             </tr>
                                                             
@@ -452,6 +459,8 @@
                                                                     <td class="text-center">{{ roll.sup_roll_no }}</td>
                                                                     <td class="text-center">{{ roll.qty }}</td>
                                                                     <td class="text-center">{{ roll.inv_width }}</td>
+                                                                    <td class="text-center">{{ roll.order_code }}</td>
+                                                                    <td class="text-center">{{ roll.clr_name }}</td>
                                                                     <td class="text-center">
                                                                         <span v-if="roll.status == 2">Already Issued</span>
                                                                         <span v-else-if="roll.inv_id !== null">Ready For Regular Requisition</span>
@@ -461,7 +470,7 @@
                                                             </template>
                                                             <template v-else>
                                                                 <tr>
-                                                                    <td colspan="6" class="text-center">No data found!</td>
+                                                                    <td colspan="8" class="text-center">No data found!</td>
                                                                 </tr>
                                                             </template>
                                                         </tbody>

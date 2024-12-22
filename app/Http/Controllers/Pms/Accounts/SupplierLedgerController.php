@@ -25,6 +25,7 @@ use App\Models\Merch\SubContractSupplier;
 use App\Models\PmsModels\FCLCustomer;
 use App\Models\PmsModels\Utilities;
 use App\Models\PmsModels\OfficeFactoryRentSupplier;
+use App\Models\PmsModels\LicenseRenewalSupplier;
 
 class SupplierLedgerController extends Controller
 {
@@ -71,23 +72,9 @@ class SupplierLedgerController extends Controller
 
             if ($supplier_type == "1") {
                 $selected_supplier = MrSupplier::select('sup_id as id', 'sup_code as code', 'sup_name as name', 'email', 'phone', 'mobile as mobile_no', 'tin', 'trade', 'bin', 'vat', 'website', 'owner_name', 'owner_nid', 'owner_photo', 'owner_contact as owner_contact_no', 'payable_account_id', 'advance_account_id', 'created_at', 'updated_at', 'terms_conditions as term_condition', 'status', 'created_by', 'updated_by')
-                    // ->selectRaw("null AS owner_email")
-                    // ->selectRaw("null AS auth_person_letter")
-                    // ->selectRaw("null AS payable_purchase_id")
-                    // ->selectRaw("null AS payable_discount_id")
-                    // ->selectRaw("null AS deletable")
-                    // ->selectRaw("null AS approved_by")
-                    // ->selectRaw("null AS deleted_at")
                     ->find($supplier_id);
             } elseif ($supplier_type == "3") {
                 $selected_supplier = TrSupplier::select('id', 'code', 'name', 'email', 'phone', 'mobile as mobile_no', 'tin_no as tin', 'trade_no as trade', 'owner_name', 'owner_nid', 'owner_mobile as owner_contact_no', 'payable_account_id', 'status')
-                    // ->selectRaw("null AS owner_email")
-                    // ->selectRaw("null AS auth_person_letter")
-                    // ->selectRaw("null AS payable_purchase_id")
-                    // ->selectRaw("null AS payable_discount_id")
-                    // ->selectRaw("null AS deletable")
-                    // ->selectRaw("null AS approved_by")
-                    // ->selectRaw("null AS deleted_at")
                     ->find($supplier_id);
             } elseif ($supplier_type == "4") {
                 $selected_supplier = ShippingCompany::select('id', DB::raw("null as code"), 'short_name as name','payable_account_id')
@@ -200,6 +187,18 @@ class SupplierLedgerController extends Controller
                 ->selectRaw("null AS owner_nid")
                 ->selectRaw("null AS owner_contact_no")
                     ->where('id', $supplier_id)->first();
+            } elseif ($supplier_type == "15") {
+                $selected_supplier = LicenseRenewalSupplier::select('id', 'name')
+                ->selectRaw("null AS code")
+                ->selectRaw("null AS email")
+                ->selectRaw("null AS phone")
+                ->selectRaw("null AS mobile_no")
+                ->selectRaw("null AS tin")
+                ->selectRaw("null AS trade")
+                ->selectRaw("null AS owner_name")
+                ->selectRaw("null AS owner_nid")
+                ->selectRaw("null AS owner_contact_no")
+                    ->where('id', $supplier_id)->first();
             } else {
                 $selected_supplier = Suppliers::find($supplier_id);
             }
@@ -217,8 +216,9 @@ class SupplierLedgerController extends Controller
             $fcl_customers = FCLCustomer::whereHas('supplierLedgers')->select('id', 'name', DB::raw("null as code"))->selectRaw("'11' AS supplier_type")->get()->toArray();
             $utlity_bills = Utilities::whereHas('supplierLedgers')->select('id', 'name', DB::raw("meter_no as code"))->selectRaw("'12' AS supplier_type")->get()->toArray();
             $office_factory_rent_suppliers = OfficeFactoryRentSupplier::whereHas('supplierLedgers')->select('id', 'name', DB::raw("null as code"))->selectRaw("'13' AS supplier_type")->get()->toArray();
+            $LicenseRenewalSupplier = LicenseRenewalSupplier::whereHas('supplierLedgers')->select('id', 'name', DB::raw("null as code"))->selectRaw("'15' AS supplier_type")->get()->toArray();
             //return $utlity_bills;
-            $suppliers = array_merge($pms_suppliers, $merch_supplier, $transport_supplier,$insurance_company,$shipping_supplier,$export_forwarder,$vehicles,$cnf_agents+$buyers, $sub_contract_suppliers, $fcl_customers, $utlity_bills, $office_factory_rent_suppliers);
+            $suppliers = array_merge($pms_suppliers, $merch_supplier, $transport_supplier,$insurance_company,$shipping_supplier,$export_forwarder,$vehicles,$cnf_agents+$buyers, $sub_contract_suppliers, $fcl_customers, $utlity_bills, $office_factory_rent_suppliers, $LicenseRenewalSupplier);
 
             $ledgers = SupplierLedgers::with(['entry.entryType'])
             ->where('supplier_id', $supplier_id)->where('supplier_type', $supplier_type)
@@ -228,55 +228,6 @@ class SupplierLedgerController extends Controller
 
             $ledger_balance = SupplierLedgers::where('supplier_id', $supplier_id)->where('supplier_type', $supplier_type)->whereDate('date', '<', $from_date);
             $supplier_ob = $ledger_balance->sum('debit') - $ledger_balance->sum('credit');
-            //return 'total Credit: '. (int) $ledger_balance->sum('credit').' - total Debit: '. (int) $ledger_balance->sum('debit') . ' = '. (int) $suplier_ob;
-
-            // if (request()->ajax()) {
-            //     return Datatables::of($ledgers)
-            //         ->addIndexColumn()
-            //         ->addColumn('supplier', function ($values) use($selected_supplier){
-            //             return $selected_supplier->name .($selected_supplier->code ? ' (' . $selected_supplier->code . ')' : '');
-            //             // return $values->supplier->name . ' (' . $values->supplier->code . ')';
-            //         })
-            //         // ->filterColumn('supplier', function ($query, $keyword) {
-            //         //     return $query->whereHas('supplier', function ($query) use ($keyword) {
-            //         //         $query->where('name', 'LIKE', '%' . $keyword . '%')
-            //         //             ->orWhere('code', 'LIKE', '%' . $keyword . '%');
-            //         //     });
-            //         // })
-            //         // ->orderColumn('supplier', function ($query, $order) {
-            //         //     return pleaseSortMe(
-            //         //         $query,
-            //         //         $order,
-            //         //         Suppliers::select('suppliers.name')
-            //         //             ->whereColumn('suppliers.id', 'supplier_ledgers.supplier_id')
-            //         //             ->take(1)
-            //         //     );
-            //         // })
-            //         ->editColumn('date', function ($values) {
-            //             return date('Y-m-d', strtotime($values->date));
-            //         })
-            //         ->addColumn('type', function ($values) {
-            //             return isset(paymentTypes()[$values->payment_type]) ? paymentTypes()[$values->payment_type]['name'] : '';
-            //         })
-            //         ->filterColumn('type', function ($query, $keyword) {
-            //             return $query->where('payment_type', 'LIKE', '%' . $keyword . '%');
-            //         })
-            //         ->editColumn('opening_balance', function ($values) use($suplier_ob) {
-            //             return systemMoneyFormat($suplier_ob); //systemMoneyFormat($values->opening_balance);
-            //         })
-            //         ->editColumn('debit', function ($values) {
-            //             return systemMoneyFormat($values->debit);
-            //         })
-            //         ->editColumn('credit', function ($values) {
-            //             return systemMoneyFormat($values->credit);
-            //         })
-            //         ->editColumn('closing_balance', function ($values) {
-            //             return systemMoneyFormat($values->closing_balance);
-            //         })
-            //         ->rawColumns(['date', 'opening_balance', 'debit', 'credit', 'closing_balance'])
-            //         ->make(true);
-            // }
-
             $data = [
                 'title' => 'Supplier Ledger',
                 'from_date' => $from_date,

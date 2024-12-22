@@ -210,7 +210,7 @@
             <li v-if="canAny(['Store Inventory Dashboard'])" :class="{ active: isActive('gate-in-to-inventory') }">
                 <router-link :to="{ name: 'gateInToInventory' }" class="iq-waves-effect"><i class="las la-list-ol"></i><span>Gate In to Inventory</span></router-link>
             </li>
-            <li v-if="canAny(['Store Wash Challan', 'Order Wise Req. Iss Rolls'])" class="menu-level" :class="{ active: isActive(['wash-challan', 'owrni-rolls', 'inventory-transaction']) }">
+            <li v-if="canAny(['Store Wash Challan', 'Order Wise Req. Iss Rolls', 'Claim Roll View'])" class="menu-level" :class="{ active: isActive(['wash-challan', 'owrni-rolls', 'inventory-transaction', 'claimed-rolls']) }">
                 <a href="#store_reports"
                     @click.prevent="toggleCollapse('store_reports')" 
                     :class="['iq-waves-effect', { collapsed: !isSubMenuVisible('store_reports') }]" 
@@ -234,6 +234,12 @@
                     <li :class="{ active: isActive('inventory-transaction') }">
                         <a class="iq-waves-effect" :href="`${url}/store_inventory/inventory-transaction`">
                             <i class="las la-list-ol"></i> Inventory Transaction
+                        </a>
+                    </li>
+
+                    <li v-if="canAny(['Claim Roll View'])" :class="{ active: isActive('claimed-rolls') }">
+                        <a :href="`${url}/store_inventory/claimed-rolls`" class="iq-waves-effect">
+                            <i class="las la-list-ol"></i> Claimed Rolls
                         </a>
                     </li>
 

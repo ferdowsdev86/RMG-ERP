@@ -102,6 +102,58 @@ class ServiceBillingAdjustmentController extends BaseController{
         return view('accounting.backend.pages.service-bill-adjustment.index', compact('data'));
     }
 
+    public function monitoring(){
+        $data['billType'] = BillType::select('id', 'bill_type', 'supplier_type','coa_id','section_type')->get();
+        $data['units'] = Unit::get();
+        $unit = request()->has('unit') && !empty(request()->unit) ? request()->unit : '';
+        $bill_type = request()->has('bill_type') && !empty(request()->bill_type) ? request()->bill_type : '';
+        $invoice_no = request()->has('invoice') && !empty(request()->invoice) ? request()->invoice : '';
+        $bill_date_from = request()->has('bill_date_from') && !empty(request()->bill_date_from) ? request()->bill_date_from : '';
+        $bill_date_to = request()->has('bill_date_to') && !empty(request()->bill_date_to) ? request()->bill_date_to : '';
+        $bill_entry_from = request()->has('bill_entry_from') && !empty(request()->bill_entry_from) ? request()->bill_entry_from : '';
+        $bill_entry_to = request()->has('bill_entry_to') && !empty(request()->bill_entry_to) ? request()->bill_entry_to : '';
+        $status = request()->has('status') && !empty(request()->status) ? [request()->status] : [9, 16];
+        $qry = BillReceive::with([
+            'bill',
+            'bill.acc_head',
+            'submitted_by', 
+            'author', 
+            'entries', 
+            'entries.items', 
+            'entries.items.chartOfAccount', 
+            'tr_bill_type', 
+            'transport_name', 
+            'department', 
+            'costcenter'
+        ]);
+        
+        if($unit){
+            $qry = $qry->where('unit_id', $unit);
+        }
+
+        if($bill_type){
+            $qry = $qry->where('bill_receive_type', $bill_type);
+        }
+
+        if($invoice_no){
+            $qry = $qry->where('invoice_no', 'like', '%'.$invoice_no.'%');
+        }
+
+        if($bill_date_from && $bill_date_to){
+            $qry = $qry->whereBetween('bill_of_date', [$bill_date_from, $bill_date_to]);
+        }
+
+        if($bill_entry_from && $bill_entry_to){
+            $qry = $qry->whereBetween('created_at', [$bill_entry_from.' 00:00:01', $bill_entry_to.' 23:59:59']);
+        } else {
+            $qry = $qry->whereDate('created_at', '>', '2024-11-30');
+        }
+
+        $qry = $qry->whereIn('status', $status)->latest()->paginate(100);
+        $data['qry'] = $qry;
+        return view('bill-tracking.bill-monitoring', $data);
+    }
+
     public function dataTable(Request $request)
     {
         $query = MrCommonApproval::with(['subject','approver','creator'])
@@ -181,6 +233,16 @@ class ServiceBillingAdjustmentController extends BaseController{
         })
         ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
             $q->orderByDesc('id');
+        })
+        ->when(true, function ($q) {
+            $q->where(function ($innerQuery) {
+                $innerQuery->whereHasMorph('subject', [BillReceive::class], function ($u) {
+                    $u->whereIn('bill_receive_type', [1, 58])->where('entry_id', '>', 0);
+                })
+                ->orWhereHasMorph('subject', [BillReceive::class], function ($u) {
+                    $u->whereNotIn('bill_receive_type', [1, 58]);
+                });
+            });
         });
 
         if ($request->per_page == 'All' && $query->count() > 0) {
@@ -190,8 +252,17 @@ class ServiceBillingAdjustmentController extends BaseController{
         } else {
             $per_page = $request->per_page;
         }
-        // dd($query->get());
+        // $query->map(function($q){//entry_id
+        //     if(in_array([1,58], $q->bill_receive_type)){
+        //         if($q->entry_id > 0){
+        //             return $q;
+        //         }
+        //     }else{
+        //         return $q;
+        //     }
+        // });
         $query = $query->paginate($per_page);
+
         return new QueryBuilderBaseDataTableCollection($query);
     }
 
@@ -467,6 +538,8 @@ class ServiceBillingAdjustmentController extends BaseController{
                 {
                     $data['type'] = 'success';
                     $data['message'] = 'Status updated';
+                    $data['test'] = 2;
+                    $data['bstatus'] = $billReceive->status;
                     if($billReceive->status == 16)
                     {
                         if($billReceive->bill_receive_type == 13)
@@ -522,8 +595,14 @@ class ServiceBillingAdjustmentController extends BaseController{
                             if (intval($billReceive->bill_receive_type) != 22) {
                                 $data['entry'] = $journal['entry'];
                             }
+                            
                             $data['vat_tax_entry'] = $journal['vat_tax_entry'] ?? null;
+                            $data['entry'] = $journal['entry'];
                         }
+
+                        $data['entry'] = isset($journal) ? $journal['entry'] : '';
+                        $data['test2'] = 1;
+                        $data['bstatus2'] = $billReceive->status;
                     }elseif (in_array($billReceive->status,[8,15])) {
                         $remove_journal = $this->billTrackingService->remove_previous_journal($billReceive);
                         if($remove_journal['status'] == 'error')
@@ -533,6 +612,8 @@ class ServiceBillingAdjustmentController extends BaseController{
                             return response()->json($data);
                         }
                     }
+
+                    $data['bstatus3'] = $billReceive->status;
                 }else{
                     $data['message'] = 'Failed to update!';
                 }

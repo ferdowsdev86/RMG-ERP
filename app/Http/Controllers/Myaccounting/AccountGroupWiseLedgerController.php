@@ -45,25 +45,19 @@ class AccountGroupWiseLedgerController extends Controller
             $request->account_group_id, $request->coa_id, $request->from_date,
             $request->to_date, []
         ];
-
-        // Initialize data with default values
         $data = array_fill_keys([
             'account_group_name', 'account_group_opening',
             'account_group_debit', 'account_group_credit',
             'account_group_closing'
         ], 0);
         $data['account_group_name'] = '';
-
         if ($account_group_id) {
             $relatedGroupIds = DB::table('pms.chart_of_accounts')
                 ->where('account_group_id', $account_group_id)
                 ->exists() ? [$account_group_id] : $this->getRelatedGroups($account_group_id, DB::table('pms.account_groups')->get());
-
             $ag_group = AccountGroup::findOrFail($account_group_id);
             $data['account_group_name'] = "{$ag_group->name} [{$ag_group->code}]";
         }
-
-        // Fetch ledger heads
         $ledger_heads = DB::table('pms.chart_of_accounts as coa')
             ->leftJoin('pms.account_groups as accg', 'accg.id', 'coa.account_group_id')
             ->select(
@@ -82,10 +76,7 @@ class AccountGroupWiseLedgerController extends Controller
             ->orderBy('coa.code')
             ->orderBy('coa.account_group_id')
             ->get();
-
         $ledgerIds = $ledger_heads->pluck('id')->all();
-
-        // Fetch opening balances
         $opening_balance = DB::table('pms.entry_items as ei')
             ->selectRaw('ei.chart_of_account_id, cc.hr_unit_id,
                 COALESCE(SUM(IF(ei.debit_credit = "D", ei.amount, -ei.amount)), 0) as opening_balance')
@@ -113,158 +104,89 @@ class AccountGroupWiseLedgerController extends Controller
             ->keyBy('chart_of_account_id');
         }
 
-
-        // Fetch entries and entry items
-        $entry_items = DB::table('pms.entry_items as ei')
-            ->selectRaw('ei.chart_of_account_id, cc.hr_unit_id, ei.amount, ei.debit_credit, e.code,
-                e.date, ei.narration, e.entry_type_id, cc.id as cost_center_id, ei.sub_cost_center_id, ei.entry_id')
+        $entry_items_with_related = DB::table('pms.entry_items as ei')
+            ->selectRaw("ei.chart_of_account_id,cc.hr_unit_id,ei.amount,
+                ei.debit_credit,e.code,e.date,ei.narration,e.entry_type_id,
+                cc.id as cost_center_id,ei.sub_cost_center_id,ei.entry_id,
+                GROUP_CONCAT(CONCAT(
+                        CASE WHEN ei_related.debit_credit = 'D' THEN 'Debit: ' ELSE 'Credit: ' END,
+                        coa.name, ' [', coa.code, ']'
+                    ) SEPARATOR ', ') AS entry_coa
+            ")
             ->leftJoin('pms.entries as e', 'ei.entry_id', '=', 'e.id')
             ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
+            ->leftJoin('pms.entry_items as ei_related', 'ei.entry_id', '=', 'ei_related.entry_id')
+            ->leftJoin('pms.chart_of_accounts as coa', 'ei_related.chart_of_account_id', '=', 'coa.id')
             ->whereBetween('e.date', [$from_date, $to_date])
             ->when(!empty($ledgerIds), fn($q) => $q->whereIn('ei.chart_of_account_id', $ledgerIds))
             ->when(!empty($unit_id) && $unit_id != -1, fn($q) => $q->where('cc.hr_unit_id', $unit_id))
-            ->when($cost_center_id, fn($q) => $q->where(fn($subQ) =>
+            ->when($cost_center_id, fn($q) => $q->where(function ($subQ) use ($cost_center_id) {
                 $subQ->where('ei.cost_centre_id', $cost_center_id)
-                    ->orWhere('ei.sub_cost_center_id', $cost_center_id)
-            ))
-            ->when($sub_cost_center_id, fn($q) => $q->where('ei.sub_cost_center_id', $sub_cost_center_id))
-            ->orderBy('e.date')
-            ->get();
-        if(!empty($unit_id) && $unit_id != -1)
-        {
-            $entry_items = $entry_items->groupBy('hr_unit_id')
-            ->map(fn($items) => $items->groupBy('chart_of_account_id'))->all();
-        }else{
-            $entry_items = $entry_items->groupBy('chart_of_account_id')->all();
-        }
-
-        $related_entries = DB::table('pms.entry_items as ei_main')
-            ->join('pms.entry_items as ei_related', 'ei_main.entry_id', '=', 'ei_related.entry_id')
-            ->join('pms.chart_of_accounts as coa', 'ei_related.chart_of_account_id', '=', 'coa.id')
-            ->join('pms.entries as e', 'ei_related.entry_id', '=', 'e.id')
-            ->leftJoin('pms.cost_centres as cc', 'ei_related.cost_centre_id', '=', 'cc.id')
-            ->selectRaw("
-                ei_related.entry_id,
-                GROUP_CONCAT(
-                    CONCAT(
-                        CASE WHEN ei_related.debit_credit = 'D' THEN 'Debit: ' ELSE 'Credit: ' END,
-                        coa.name, ' [', coa.code, ']'
-                    ) SEPARATOR ', '
-                ) AS entry_coa
-            ")
-            ->whereBetween('e.date', [$from_date, $to_date])
-            ->when(!empty($ledgerIds), fn($query) => $query->whereIn('ei_main.chart_of_account_id', $ledgerIds))
-            ->when(!empty($unit_id) && $unit_id != -1, fn($query) => $query->where('cc.hr_unit_id', $unit_id))
-            ->when(!empty($cost_center_id), fn($query) => $query->where(function ($q) use ($cost_center_id) {
-                $q->where('ei_main.cost_centre_id', $cost_center_id)
-                  ->orWhere('ei_main.sub_cost_center_id', $cost_center_id);
+                    ->orWhere('ei.sub_cost_center_id', $cost_center_id);
             }))
-            ->when(!empty($sub_cost_center_id), fn($query) => $query->where('ei_main.sub_cost_center_id', $sub_cost_center_id))
-            ->groupBy('ei_related.entry_id')
-            ->orderBy('ei_related.entry_id', 'asc')
-            ->get()
-            ->keyBy('entry_id');
-
-
-        // Prepare ledger report data
-
+            ->when($sub_cost_center_id, fn($q) => $q->where('ei.sub_cost_center_id', $sub_cost_center_id))
+            ->groupBy([
+                'ei.chart_of_account_id',
+                'cc.hr_unit_id',
+                'ei.amount',
+                'ei.debit_credit',
+                'e.code',
+                'e.date',
+                'ei.narration',
+                'e.entry_type_id',
+                'cc.id',
+                'ei.sub_cost_center_id',
+                'ei.entry_id'
+            ])
+            ->orderBy('e.date', 'asc')
+            ->get();
+            if (!empty($unit_id) && $unit_id != -1) {
+                $entry_items = $entry_items_with_related->groupBy('hr_unit_id')
+                    ->map(fn($items) => $items->groupBy('chart_of_account_id'))->all();
+            } else {
+                $entry_items = $entry_items_with_related->groupBy('chart_of_account_id')->all();
+            }
         $ledger_report_data = [];
-
         if (!empty($unit_id) && $unit_id != -1) {
             $unit = Unit::findOrFail($unit_id);
             $data['unit_name'] = $unit->hr_unit_name;
-
-            $total_opening = $total_debit = $total_credit = 0;
-
-            foreach ($ledger_heads as $ledger) {
-                $ledger_id = $ledger->id;
-                $entries = $entry_items[$unit_id][$ledger_id] ?? [];
-
-                $opening = $opening_balance[$unit_id][$ledger_id]->opening_balance ?? 0;
-                $debit = 0;
-                $credit = 0;
-
-                foreach ($entries as $entry) {
-                    if ($entry->debit_credit === 'D') {
-                        $debit += $entry->amount;
-                    } elseif ($entry->debit_credit === 'C') {
-                        $credit += $entry->amount;
-                    }
-                }
-
-                $closing = $opening + $debit - $credit;
-
-                $ledger_report_data[$ledger_id] = [
-                    'id' => $ledger_id,
-                    'ledger_name' => "{$ledger->name} [{$ledger->code}]",
-                    'ledger_group_name' => "{$ledger->group_name} [{$ledger->group_code}]",
-                    'opening' => $opening,
-                    'debit' => $debit,
-                    'credit' => $credit,
-                    'closing' => $closing,
-                    'entries' => $entries, // Add only when needed
-                ];
-
-                // Accumulate totals
-                $total_opening += $opening;
-                $total_debit += $debit;
-                $total_credit += $credit;
-            }
-
-            if ($account_group_id) {
-                $data['account_group_opening'] = $total_opening;
-                $data['account_group_debit'] = $total_debit;
-                $data['account_group_credit'] = $total_credit;
-                $data['account_group_closing'] = $total_opening + $total_debit - $total_credit;
-            }
-        } else {
-            $total_opening = $total_debit = $total_credit = 0;
-
-            foreach ($ledger_heads as $ledger) {
-                $ledger_id = $ledger->id;
-                $entries = $entry_items[$ledger_id] ?? [];
-
-                $opening = $opening_balance[$ledger_id]->opening_balance ?? 0;
-                $debit = 0;
-                $credit = 0;
-
-                foreach ($entries as $entry) {
-                    if ($entry->debit_credit === 'D') {
-                        $debit += $entry->amount;
-                    } elseif ($entry->debit_credit === 'C') {
-                        $credit += $entry->amount;
-                    }
-                }
-
-                $closing = $opening + $debit - $credit;
-
-                $ledger_report_data[$ledger_id] = [
-                    'id' => $ledger_id,
-                    'ledger_name' => "{$ledger->name} [{$ledger->code}]",
-                    'ledger_group_name' => "{$ledger->group_name} [{$ledger->group_code}]",
-                    'opening' => $opening,
-                    'debit' => $debit,
-                    'credit' => $credit,
-                    'closing' => $closing,
-                    'entries' => $entries, // Add only when needed
-                ];
-
-                // Accumulate totals
-                $total_opening += $opening;
-                $total_debit += $debit;
-                $total_credit += $credit;
-            }
-
-            if ($account_group_id) {
-                $data['account_group_opening'] = $total_opening;
-                $data['account_group_debit'] = $total_debit;
-                $data['account_group_credit'] = $total_credit;
-                $data['account_group_closing'] = $total_opening + $total_debit - $total_credit;
-            }
         }
-
+        $total_opening = $total_debit = $total_credit = 0;
+        foreach ($ledger_heads as $ledger) {
+            $ledger_id = $ledger->id;
+            $entries = !empty($unit_id) && $unit_id != -1 ? ($entry_items[$unit_id][$ledger_id] ?? []) : $entry_items[$ledger_id] ?? [];
+            $opening = !empty($unit_id) && $unit_id != -1 ? ($opening_balance[$unit_id][$ledger_id]->opening_balance ?? 0) : $opening_balance[$ledger_id]->opening_balance ?? 0;
+            $debit = 0;
+            $credit = 0;
+            foreach ($entries as $entry) {
+                if ($entry->debit_credit === 'D') {
+                    $debit += $entry->amount;
+                } elseif ($entry->debit_credit === 'C') {
+                    $credit += $entry->amount;
+                }
+            }
+            $closing = $opening + $debit - $credit;
+            $ledger_report_data[$ledger_id] = [
+                'id' => $ledger_id,
+                'ledger_name' => "{$ledger->name} [{$ledger->code}]",
+                'ledger_group_name' => "{$ledger->group_name} [{$ledger->group_code}]",
+                'opening' => $opening,
+                'debit' => $debit,
+                'credit' => $credit,
+                'closing' => $closing,
+                'entries' => $entries,
+            ];
+            $total_opening += $opening;
+            $total_debit += $debit;
+            $total_credit += $credit;
+        }
+        if ($account_group_id) {
+            $data['account_group_opening'] = $total_opening;
+            $data['account_group_debit'] = $total_debit;
+            $data['account_group_credit'] = $total_credit;
+            $data['account_group_closing'] = $total_opening + $total_debit - $total_credit;
+        }
         $data['ledgers']                = array_values($ledger_report_data);
-        $data['related_entries']        = $related_entries;
         $data['cost_center_id_wise']    = DB::table('pms.cost_centres')->pluck('name','id')->toArray();
         $data['start_date']             = $from_date;
         $data['end_date']               = $to_date;

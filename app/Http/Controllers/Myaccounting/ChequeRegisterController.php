@@ -72,7 +72,7 @@ class ChequeRegisterController extends Controller
         $from_create_date = isset($request->from_create_date) && !empty($request->from_create_date) ?  $request->from_create_date.' 00:00:01' : '';
         $to_create_date = isset($request->to_create_date) && !empty($request->to_create_date) ?  $request->to_create_date.' 23:59:59' : '';
         $query = ChequeRegister::with([
-            'bankAccount.unit','subject','cheque_book_page','creator'
+            'bankAccount.unit','subject','cheque_book_page','creator','entry'
         ])
         ->when(auth()->user()->canany(['Cheque Approve']) && !auth()->user()->hasRole('Super Admin'),function($q){
             $q->where('approval_status',0);

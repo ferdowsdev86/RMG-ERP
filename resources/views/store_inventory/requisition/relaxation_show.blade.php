@@ -82,7 +82,12 @@
                                                         <th class="text-center" style="width: 5% !important;">
                                                             SL&nbsp;No
                                                         </th>
-                                                        
+                                                        <th class="text-center" style="width: 7% !important;">
+                                                            Order No
+                                                        </th>
+                                                        <th class="text-center" style="width: 7% !important;">
+                                                            Color Name
+                                                        </th>
                                                         <th class="text-center" style="width: 15% !important;">
                                                            Roll&nbsp;No
                                                         </th>
@@ -93,6 +98,7 @@
                                                         <th class="text-center" style="width: 7% !important;">
                                                             Yds
                                                         </th>
+
                                                         <th class="text-center" style="width: 7% !important;">
                                                             B/Width
                                                         </th>
@@ -109,6 +115,8 @@
                                                     @foreach($relaxation->rolls as $roll)
                                                     <tr>
                                                         <td> {{ ++$i }}</td>
+                                                        <td> {{ $roll->order_code }}</td>
+                                                        <td> {{ $roll->clr_name }}</td>
                                                         <td> {{ $roll->roll_no }}</td>
                                                         <td> {{ $roll->sup_roll_no }}</td>
                                                         <td> {{ $roll->qty }}</td>

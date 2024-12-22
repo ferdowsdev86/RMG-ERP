@@ -44,6 +44,7 @@ class BillApprovalController extends Controller
         $data['units'] = Unit::get();
         $data['departments'] = HrDepartment::get();
         $data['users'] = User::selectRaw("id,CONCAT(name,' | ',associate_id) as name")->get();
+        $data['buyers'] = DB::table('mr_buyer')->selectRaw("b_id,b_name")->get()->keyBy('b_id');
         return view('bill-tracking.bill_approval',compact('data'));
     }
 
@@ -141,7 +142,7 @@ class BillApprovalController extends Controller
                         $comment = $request->comment ? $request->comment : ($request->status == 5 ? 'Approved' : 'Rejected');
                     }
 
-                }elseif($billReceive->bill->approval_process_id == 15){                    
+                }elseif($billReceive->bill->approval_process_id == 15){
                     $getProcess = MrSampleCourier::getCourierDocumentProcess();
                     $approvalProcess = collect($getProcess->active_process)->keyBy('permission');
                     $approval_status = $request->status == 5 ? 1 : 2;
@@ -429,7 +430,7 @@ class BillApprovalController extends Controller
 
             return response()->json(['message' => 'Bills has been approved and sent for audit approval.', 'status' => 'success'], 200);
         } catch(Exception $exception) {
-            return response()->json(['message' => $exception->getMessage(), 'status' => 'error'], 400);   
+            return response()->json(['message' => $exception->getMessage(), 'status' => 'error'], 400);
         }
     }
 
@@ -461,7 +462,7 @@ class BillApprovalController extends Controller
                         $bill_status = $status == 5 ? 5 : 2;
                         $comment = $status == 5 ? 'Approved' : 'Rejected';
                     }
-                } elseif($billReceive->bill->approval_process_id == 15) {                    
+                } elseif($billReceive->bill->approval_process_id == 15) {
                     $getProcess = MrSampleCourier::getCourierDocumentProcess();
                     $approvalProcess = collect($getProcess->active_process)->keyBy('permission');
                     $approval_status = $status == 5 ? 1 : 2;
@@ -591,7 +592,7 @@ class BillApprovalController extends Controller
                                     $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for approval. Bill Invoice No. $billReceive->invoice_no";
                                 } elseif (in_array($billReceive->status,[17,19,21,22])) {
                                     if(!empty($approval['process_details']['max_amount'])) {
-                                        if($billReceive->amount >= $approval['process_details']['max_amount'] && $billReceive->currency == 1) { //1=USD 
+                                        if($billReceive->amount >= $approval['process_details']['max_amount'] && $billReceive->currency == 1) { //1=USD
                                             $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys) + 1];
                                             $nextProcess = $approvalProcess[$nextPermission];
                                         } else {

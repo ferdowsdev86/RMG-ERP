@@ -14,6 +14,7 @@
                                         <label :for="'bill_type_id'">Bill Type</label>
                                     </div>
                                 </div>
+
                                 <div class="col-md-2 pb-0" v-if="parseInt(options.filter.bill_type_id) === 1">
                                     <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                         <v-select v-model="options.filter.transport_bill_type" id="transport_bill_type" :options="attributes.transport_bill_types"
@@ -349,7 +350,7 @@
 
         <!--Start ::  bill Receive Edit Modal -->
         <div id="right_modal_item" v-if="supplierInvoice" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background: rgba(0,0,0,0.5);">
-            <div class="modal-dialog modal-lg right-modal-width" role="document">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:95% !important;">
                 <div class="modal-content">
                     <div class="modal-header">
                         <a class="view prev_btn-job" @click="supplierInvoice = false" data-toggle="tooltip" data-dismiss="modal"
@@ -410,11 +411,25 @@
                                     <label :for="'unit'">Unit</label>
                                 </div>
                             </div>
+                            <div class="col-2 pb-0" v-if="[9,10].includes(parseInt(fields.bill_receive_type))">
+                                <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                    <v-select v-model="fields.buyer_id" :options="Object.values(attributes.buyers)"
+                                                label="b_name" :reduce="buyer=>buyer.b_id"
+                                                :id="'buyer_id'"></v-select>
+                                    <label :for="'buyer_id'">Buyer</label>
+                                </div>
+                            </div>
+                            <div class="col-2 pb-0" v-if="[10].includes(parseInt(fields.bill_receive_type))">
+                                <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                    <input type="text" readonly v-model="fields.import_supplier" class="form-control" id="import_supplier" />
+                                    <label for="import_supplier">Supplier</label>
+                                </div>
+                            </div>
                             <div class="col-2 pb-0" v-if="costCenterToggle">
                                 <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                    <v-select v-model="fields.cost_center_id" 
+                                    <v-select v-model="fields.cost_center_id"
                                         :options="cost_center_list" @change="getSubCostCenter" @input="getSubCostCenter"
-                                        label="name" 
+                                        label="name"
                                         :reduce="cost_centers=>cost_centers.id"
                                         placeholder="Select Cost Center"
                                         :id="'cost_center_id'">
@@ -424,9 +439,9 @@
                             </div>
                             <div class="col-2 pb-0" v-if="subCostCenterToggle">
                                 <div class="form-group has-float-label" style="margin-bottom: 0px;">
-                                    <v-select v-model="fields.sub_cost_center_id" 
-                                        :options="sub_cost_center_list" 
-                                        label="name" 
+                                    <v-select v-model="fields.sub_cost_center_id"
+                                        :options="sub_cost_center_list"
+                                        label="name"
                                         placeholder="Select Sub Cost Center"
                                         :reduce="sub_cost_centers=>sub_cost_centers.id"
                                         :id="'sub_cost_center_id'">
@@ -502,7 +517,7 @@
                                                     <v-select v-model="fields.supplier_id" :options="billWiseSupplierList" id="supplier_id"
                                                             label="name" :reduce="(sup) => parseInt(sup.id)"
                                                             placeholder="Select Please..."></v-select>
-                                                    <label for="supplier_id">Supplier</label>
+                                                    <label for="supplier_id">{{[9,10].includes(parseInt(fields.bill_receive_type)) ? 'Shipping Company' : 'Supplier'}}</label>
                                                 </div>
                                                 <a @click="custom_supplier = true;fields.supplier_id = null;" class="text-success" style="position:absolute;right:20px;top:-7px;">Others</a>
                                             </div>
@@ -648,6 +663,13 @@
                                             <template v-if="parseInt(billTypeList.find(item => parseInt(item.id) === parseInt(fields.bill_receive_type)).section_type) === 1">
                                                 <th class="text-center">Bill No</th>
                                             </template>
+                                            <template v-if="parseInt(fields.bill_receive_type) === 10">
+                                                <th class="text-center">Amount (BDT)</th>
+                                                <th class="text-center">
+                                                    <input type="text" class="form-control" v-model="fields.rate" @input="setRate" placeholder="Rate">
+                                                </th>
+                                                <th class="text-center">Amount (USD)</th>
+                                            </template>
 
                                             <th class="text-center"><i class="fa fa-trash"></i></th>
                                         </tr>
@@ -674,8 +696,33 @@
                                                     <input type="text" :id="`bill_no${i}`" v-model="inv.bill_no" class="form-control" />
                                                 </td>
                                             </template>
-                                            <td class="text-center"><button class="btn btn-sm btn-danger" @click="fields.commercial_invoice.splice(i,1)"><i class="fa fa-trash"></i></button></td>
+                                            <template v-if="parseInt(fields.bill_receive_type) === 10">
+                                                <td>
+                                                    <input type="number" min="1" class="form-control text-right" :id="'amount-'+i"
+                                                                v-model="inv.amount" @input="calculateDollarAmount(inv)"
+                                                                autocomplete="off" required/>
+                                                </td>
+                                                <td>
+                                                    <input type="number" min="1" class="form-control text-right" :id="'amount-'+i"
+                                                                v-model="inv.rate" @input="calculateDollarAmount(inv)"
+                                                                autocomplete="off"/>
+                                                </td>
+                                                <td>
+                                                    <input type="number" min="1" class="form-control text-right" :id="'dollar_amount-'+i"
+                                                                v-model="inv.dollar_amount" @input="calculateBDTAmount(inv)"
+                                                                autocomplete="off" readonly>
+                                                </td>
+                                            </template>
+                                            <td class="text-center"><button class="btn btn-sm btn-danger" @click="fields.commercial_invoice.splice(i,1);sumTotal();"><i class="fa fa-trash"></i></button></td>
                                         </tr>
+                                        <template v-if="parseInt(fields.bill_receive_type) === 10">
+                                            <tr>
+                                                <td colspan="6" class="text-right"><b>Total</b></td>
+                                                <td class="text-right"><b>{{ fields.amount }}</b></td>
+                                                <td></td>
+                                                <td class="text-right"><b>{{ fields.dollar_amount }}</b></td>
+                                            </tr>
+                                        </template>
                                     </tbody>
                                 </table>
                             </div>
@@ -737,7 +784,7 @@
                                                     </td>
                                                     <td>
                                                         <input type="number" min="0" class="form-control text-right" :id="'amount-'+i"
-                                                                v-model="invoice_information.amount" @input="calculateTotalAmount"
+                                                                v-model="invoice_information.amount"
                                                                 autocomplete="off" required/>
                                                     </td>
                                                     <td>
@@ -771,7 +818,7 @@
                             @click="supplierInvoice = false"><i class="las la-times"></i> Close
                         </button>
                         <button type="button" class="btn btn-primary btn-sm text-white"
-                            @click="modalType === 'Add' ? save() : update()">
+                            @click="modalType === 'Add' ? save() : update()" :disabled="btnDisable">
                             <i v-if="btnLoader" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-save"></i>
                            {{ modalType === 'Add' ? 'Save' : 'Update' }}
                         </button>
@@ -1119,7 +1166,7 @@
                                             <td>{{ dateFormat(viewData.bill_of_date) }}</td>
                                         </tr>
                                         <tr>
-                                            <td><b>{{ (viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Transport-TrVehicle' ? 'Vehicle No' : 'Supplier' }}</b></td>
+                                            <td><b>{{ (viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Transport-TrVehicle' ? 'Vehicle No' : (parseInt(viewData.bill_receive_type) === 10 ? 'Shipping Company' : 'Supplier') }}</b></td>
                                             <td>
                                                 <span v-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Merch-Supplier'">{{ viewData.supplier?.sup_name }}</span>
                                                 <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Transport-TrSupplier'">{{ viewData.supplier?.name  }}</span>
@@ -1131,17 +1178,23 @@
                                                 <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-PmsModels-Suppliers'">{{ viewData.supplier?.name }}</span>
                                                 <span v-else>{{ viewData.supplier_name }}</span>
                                             </td>
-                                            <td><b>Amount</b></td>
-                                            <td>{{ viewData.currency_data.currency_name }} {{ new Intl.NumberFormat('en-IN').format(viewData.amount) }}</td>
+
                                             <td><b>Unit</b></td>
                                             <td>{{ attributes.unitList.find(item => parseInt(item.hr_unit_id) === parseInt(viewData.unit_id)).hr_unit_short_name }}</td>
+                                            <td><b>Amount</b></td>
+                                            <td>{{ viewData.currency_data.currency_name }} {{ new Intl.NumberFormat('en-IN').format(viewData.amount) }}</td>
                                         </tr>
                                         <tr>
                                             <td><b>Bill Submitted By</b></td>
                                             <td>{{ viewData.submitted_by.name }}</td>
                                             <td><b>Submission Date</b></td>
                                             <td>{{ dateFormat(viewData.created_at) }}</td>
-                                            <td colspan="2"></td>
+                                            <td><b>Buyer</b></td>
+                                            <td>{{ viewData.buyer_id ? attributes.buyers[viewData.buyer_id]?.b_name : null }}</td>
+                                        </tr>
+                                        <tr v-if="parseInt(viewData.bill_receive_type) === 10">
+                                            <td><b>Supplier</b></td>
+                                            <td colspan="5">{{ viewData.import_supplier }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -1153,11 +1206,23 @@
                                                 <th class="text-center">Commercial Invoice</th>
                                                 <th class="text-center" v-if="viewData.com_invoice.filter(item => item.bill_no !== null).length > 0">Bill No</th>
                                                 <th class="text-center">Date</th>
+                                                <th class="text-center">Amount (BDT)</th>
+                                                <th class="text-center">Rate</th>
+                                                <th class="text-center">Amount (USD)</th>
                                             </tr>
                                             <tr v-for="(invoiceInformation,i) in viewData.com_invoice" :key="i">
                                                 <td class="text-center">{{invoiceInformation.invoice_no}}</td>
                                                 <td class="text-center" v-if="viewData.com_invoice.filter(item => item.bill_no !== null).length > 0">{{invoiceInformation.bill_no}}</td>
                                                 <td class="text-center">{{invoiceInformation.invoice_date}}</td>
+                                                <td class="text-right">{{invoiceInformation.amount}}</td>
+                                                <td class="text-right">{{invoiceInformation.rate}}</td>
+                                                <td class="text-right">{{invoiceInformation.dollar_amount}}</td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="3" class="text-right"><b>Total</b></td>
+                                                <td class="text-right"><b>{{ viewData.amount }}</b></td>
+                                                <td></td>
+                                                <td class="text-right"><b>{{ viewData.dollar_amount }}</b></td>
                                             </tr>
                                         </template>
                                         <template v-if="viewData.invoice.length > 0">
@@ -1356,6 +1421,7 @@ export default {
                 invoice_information: [{invoice: "", invoice_date: "",description:"",amount:""}],
                 bill_of_date:'',
             },
+            import_supplier:null,
             fieldsConfirm: {
                 id: "",
                 receive_status: "",
@@ -1704,16 +1770,16 @@ export default {
                 });
             } else {
                 this.costCenterToggle = false;
-                this.subCostCenterToggle = false;    
+                this.subCostCenterToggle = false;
             }
         },
         getSubCostCenter(event){
             var key = event;
-            console.log(key);  
+            console.log(key);
             if(this.fields.cost_center_id){
-                this.subCostCenterToggle = true; 
+                this.subCostCenterToggle = true;
             } else {
-                this.subCostCenterToggle = false; 
+                this.subCostCenterToggle = false;
             }
         },
         getDataLoad(url) {
@@ -1838,6 +1904,7 @@ export default {
                 invoice_no: "",
                 bill_of_date: this.attributes.current_date,
                 amount: "",
+                dollar_amount:"",
                 remarks: "",
                 exchange_rate:"",
                 commercial_invoice: [],
@@ -1852,7 +1919,11 @@ export default {
                 is_draft:2,
                 invoice_information: [{invoice: "", invoice_date: "",description:"",amount:""}],
                 insurance_list:[],
+                buyer_id:'',
+                rate:null,
+                import_supplier:''
             };
+            this.rate = "";
             this.truck_no = [];
             this.commercial_invoice = [];
 
@@ -1948,6 +2019,7 @@ export default {
             this.fields.unit_id = parseInt(data.unit_id);
             // this.fields.coa_id = parseInt(data.coa_id);
             this.fields.amount = data.amount;
+            this.fields.dollar_amount = data.dollar_amount;
             this.fields.invoice_information = [];
             this.fields.insurance_list = [];
             this.fields.invoice_information = data.invoice.length > 0 ? data.invoice : [{invoice: "", invoice_date: "",description:"",amount:""}];
@@ -1964,6 +2036,9 @@ export default {
             this.fields.bill_receive_file = data.bill_receive_file;
             this.fields.tt_rtgs = parseInt(data.tt_rtgs);
             this.fields.is_draft = parseInt(data.is_draft);
+            this.fields.buyer_id= data.buyer_id ? data.buyer_id : null;
+            this.fields.rate=data.rate;
+            this.fields.import_supplier = data.import_supplier;
             this.fields.index = k;
 
             this.custom_supplier = this.fields.supplier_name ? true : false;
@@ -2022,6 +2097,10 @@ export default {
         },
 
         update() {
+            if(this.btnDisable)
+            {
+                return;
+            }
             this.fields.truck_no = this.truck_no;
             // this.fields.commercial_invoice = this.commercial_invoice;
             try {
@@ -2044,9 +2123,9 @@ export default {
                 formData.append("fields", JSON.stringify(this.fields));
                 formData.append("_method", "PATCH");
                 formData.append("fields", JSON.stringify(this.fields));
-                this.btnLoader = true;
+                this.btnDisable = this.btnLoader = true;
                 axios.post("/bill-receive/" + this.fields.id, formData, config).then((response) => {
-                    this.btnLoader = false;
+                    this.btnDisable = this.btnLoader = false;
                     if (response.data.status === true) {
                         this.getDataLoad();
                         this.billReceiveDialog = false;
@@ -2059,7 +2138,10 @@ export default {
             }
         },
         save() {
-
+            if(this.btnDisable)
+            {
+                return;
+            }
             this.fields.truck_no = this.truck_no;
             const config = {
                 headers: {
@@ -2078,9 +2160,9 @@ export default {
 
 
             formData.append("fields", JSON.stringify(this.fields));
-            this.btnLoader = true;
+            this.btnDisable = this.btnLoader = true;
             axios.post("bill-receive", formData, config).then((response) => {
-                this.btnLoader = false;
+                this.btnDisable = this.btnLoader = false;
                 if (response.data.status === 'success') {
                     this.truck_no = [];
                     this.commercial_invoice = [];
@@ -2136,7 +2218,36 @@ export default {
                 this.fields.commercial_invoice.push(invoice);
                 this.source_id = '';
             }
-            this.fields.unit_id = this.fields.commercial_invoice.length > 0 ? parseInt(this.fields.commercial_invoice[0].unit_id) : '';
+            if(parseInt(this.fields.bill_receive_type) === 10)
+            {
+                this.fields.import_supplier = !this.fields.import_supplier && this.fields.commercial_invoice.length > 0 ? this.fields.commercial_invoice[0]?.sup_name : this.fields.import_supplier;
+                this.fields.supplier_id = !this.fields.supplier_id && this.fields.commercial_invoice.length > 0 ? parseInt(this.fields.commercial_invoice[0]?.ship_company_id) : this.fields.supplier_id;
+            }
+            this.fields.buyer_id = !this.fields.buyer_id && this.fields.commercial_invoice.length > 0 ? this.fields.commercial_invoice[0]?.buyer_id : this.fields.buyer_id;
+            this.fields.unit_id = !this.fields.unit_id && this.fields.commercial_invoice.length > 0 ? parseInt(this.fields.commercial_invoice[0].unit_id) : this.fields.unit_id;
+        },
+        calculateDollarAmount(inv)
+        {
+            inv.dollar_amount = parseFloat(inv.amount) > 0 && parseFloat(inv.rate) > 0 ? (parseFloat(inv.amount)/parseFloat(inv.rate)).toFixed(2) : 0;
+            this.sumTotal();
+        },
+        calculateBDTAmount(inv)
+        {
+            inv.amount = (parseFloat(inv.rate||0) * parseFloat(inv.dollar_amount||0)).toFixed(2);
+            this.sumTotal();
+        },
+        setRate()
+        {
+            this.fields.commercial_invoice.forEach(inv => {
+                inv.rate = parseFloat(this.fields.rate) > 0 ? this.fields.rate : 0;
+                inv.dollar_amount = (parseFloat(inv.amount||0) * parseFloat(inv.rate||0)).toFixed(2);
+            });
+            this.sumTotal();
+        },
+        sumTotal()
+        {
+            this.fields.amount = this.fields.commercial_invoice.reduce((total,{amount}) => parseFloat(total) + parseFloat(amount||0),0);
+            this.fields.dollar_amount = this.fields.commercial_invoice.reduce((total,{dollar_amount}) => parseFloat(total) + parseFloat(dollar_amount||0),0);
         },
         // for Data Table
         onSearchLC(search, loading) {

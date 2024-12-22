@@ -1705,6 +1705,7 @@ class BillReceiveController extends Controller
                 $data = DB::table('mbmcomm.export_master as e')
                 ->join('cm_file as f','e.file_id','f.id')
                 ->select('e.id as source_id','e.invoice_no','e.invoice_date','f.hr_unit as unit_id','e.bl_no','e.bl_date','e.buyer_id')
+                ->selectRaw("null as amount,null as rate,null as dollar_amount")
                 ->addSelect(DB::raw("'App\\\\Models\\\\Commercial\\\\ExportMaster' as source_type"))
                 ->where("invoice_no","LIKE","%{$search_text}%")
                 ->get()->toArray();

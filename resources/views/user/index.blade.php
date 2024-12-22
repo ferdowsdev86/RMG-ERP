@@ -37,6 +37,11 @@
     .col-sm-25{
       min-width: 110px;
     }
+    @media (max-width: 767px){
+      .h5, h5 {
+        font-size: 1.1rem;
+      }
+    }
   </style>
 @endpush
    @php $user = auth()->user(); @endphp
@@ -745,7 +750,7 @@
                                                 <i class="las la-sitemap"></i>
                                               </div>
                                               <div class="feature-icon">
-                                                  <h5 style="font-size:13px;">Journal Monitoring</h5>
+                                                  <h5>Journal Monitoring</h5>
                                                   <p>Report</p>
                                               </div>
                                           </div>
@@ -1472,6 +1477,39 @@
                   parentWithMyClass_card.classList.replace("m-0", "m-4");
 
                 });
+
+                const colElements = document.querySelectorAll('.col-sm-25');
+                
+                colElements.forEach(item => {
+                  
+                  item.classList.remove('ml-4');
+                  item.classList.remove('mr-0');
+                  item.classList.add("m-1");
+                  item.classList.add("text-center");
+
+                  const rowElement = item.closest(".row");
+                  const parentWidth = rowElement.offsetWidth;
+                  const ItemDimension = (parentWidth-30)/2;
+
+                  item.style.minWidth = `${ItemDimension}px`;
+                  item.style.maxWidth = `${ItemDimension}px`;
+
+                  // item.style.minHeight = `${ItemDimension}px`;
+                  // item.style.maxHeight = `${ItemDimension}px`;
+
+                  item.style.flex = '0 0 50%';
+                  rowElement.style.justifyContent = 'space-evenly';
+                })
+
+                // const iconElement1 = document.querySelectorAll('.feature-i-small');
+                // iconElement1.forEach(item => {
+                //   item.classList.replace('feature-i-small', 'feature-i');
+                // })
+                
+                // const iconElement2 = document.querySelectorAll('.feature-icon-small');
+                // iconElement2.forEach(item => {
+                //   item.classList.replace('feature-icon-small', 'feature-i');
+                // })
                 
                 const profile_details = document.querySelectorAll(".user-details-block")
                 profile_details.forEach(item => {

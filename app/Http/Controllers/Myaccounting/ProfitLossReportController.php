@@ -19,7 +19,7 @@ class ProfitLossReportController extends Controller
     public function index()
     {
         if(auth()->user()->canany(['Profit And Loss Details Report'])) {
-            $data['title'] = 'Profit And Loss Details Report';
+            $data['title'] = 'Actual Profit And Loss Details Report';
             $units = DB::table('hr_unit')->where('hr_unit_id','<>',5)->select('hr_unit_id','hr_unit_name','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get()->toArray();
             array_unshift($units, (object) ["hr_unit_id" => -1, "hr_unit_name" => "All", "hr_unit_short_name" => "All"]);
             $data['units']     = $units;

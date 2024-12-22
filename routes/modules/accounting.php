@@ -340,3 +340,10 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::post('cash-requisition-withdraw','Myaccounting\CashRequisitionController@cashWithdraw');
 });
 Route::get('all-supplier-list', 'Myaccounting\VatTaxPaymentController@supplierList');
+
+// supports
+Route::group(['prefix' => 'accounting/supports', 'namespace' => 'Myaccounting\Support'], function () {
+    Route::get('po_ijo_check', 'PoIjoCheckController@index');
+    Route::get('po_ijo_check_report', 'PoIjoCheckController@reports');
+    Route::post('po_ijo_check_report_filter', 'PoIjoCheckController@filterPoIjos');
+});

@@ -20,3 +20,6 @@ Vue.component('cwip-grn-list', require('./../components/Finance/GRN/Index.vue').
 Vue.component('cash-requisition', require('./../components/Finance/CashRequisition/Index.vue').default);
 Vue.component('group-ledger', require('./../components/Finance/Ledger/Index.vue').default);
 Vue.component('trial-balance-details', require('./../components/Finance/TrialBalance/Details.vue').default);
+
+// support
+Vue.component('po-ijo-support', require('./../components/Finance/Support/PoIjo.vue').default);

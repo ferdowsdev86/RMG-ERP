@@ -270,8 +270,20 @@ class BillReceiveController extends Controller
 
         if(isset($request->excel) && $request->excel == 'download')
         {
+            
             $data = $query->get();
-            return $this->excelDownload($data);
+            $cNfBillMasterIds = $data->where('bill_receive_type', 22)->pluck('subject_id')->unique()->filter(function ($value) {
+                return $value !== null;
+            });
+            $cNfBillMaster = [];
+            if ($cNfBillMasterIds->isNotEmpty()) {
+                $cNfBillMaster = DB::table('mbmcomm.cf_import_bill_master as bm')
+                    ->whereIn('bm.id', $cNfBillMasterIds)
+                    ->leftJoin('cm_sales_contract as s', 'bm.file_id', '=', 's.file_no_id')
+                    ->leftJoin('mr_buyer as b', 's.mr_buyer_b_id', '=', 'b.b_id')
+                    ->pluck('s.mr_buyer_b_id', 'bm.id');
+            }
+            return $this->excelDownload($data, $cNfBillMaster);
         }
 
         if ($request->per_page == 'All' && $query->count() > 0) {
@@ -283,15 +295,39 @@ class BillReceiveController extends Controller
         }
 
         $query = $query->paginate($per_page);
+        
+        $cNfBillMasterIds = $query->where('bill_receive_type', 22)->pluck('subject_id')->unique()->filter(function ($value) {
+            return $value !== null;
+        });
+
+        if ($cNfBillMasterIds->isNotEmpty()) {
+            $cNfBillMaster = DB::table('mbmcomm.cf_import_bill_master as bm')
+                ->whereIn('bm.id', $cNfBillMasterIds)
+                ->leftJoin('cm_sales_contract as s', 'bm.file_id', '=', 's.file_no_id')
+                ->leftJoin('mr_buyer as b', 's.mr_buyer_b_id', '=', 'b.b_id')
+                ->pluck('b.b_shortname', 'bm.id');
+
+            $query->getCollection()->transform(function ($q) use ($cNfBillMaster) {
+                $q->buyer_name = $cNfBillMaster[$q->subject_id] ?? null;
+                return $q;
+            });
+        }
+        
         return new QueryBuilderBaseDataTableCollection($query);
     }
 
-    private function excelDownload($data)
+    private function excelDownload($data, $cNfBillMaster = [])
     {
         $filename = storage_path('bill-list.xlsx');
-       (new FastExcel($data))->export($filename, function($q){
+        $buyerInfo = buyer_by_id();
+       (new FastExcel($data))->export($filename, function($q)use($cNfBillMaster, $buyerInfo){
+            $buyer = null;
+            if($q->bill_receive_type == 22 && !empty($cNfBillMaster) && isset($cNfBillMaster[$q->subject_id])){
+                $buyer = $buyerInfo[$cNfBillMaster[$q->subject_id]]->b_shortname??null;
+            }
             return [
                 'Unit' => optional($q->unit)->hr_unit_short_name,
+                'Buyer' => $buyer,
                 'Bill Type' => optional($q->bill)->bill_type.(isset($q->tr_bill_type) ? ' ('.$q->tr_bill_type->name.')' : ''),
                 'Beneficiary' => !empty($q->supplier_name) ? $q->supplier_name : $this->subject_data($q),
                 'Invoice No' => $q->invoice_no,

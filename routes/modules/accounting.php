@@ -347,3 +347,10 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::post('profit-loss-report-data','Myaccounting\ProfitLossReportController@report_data');
 });
 Route::get('all-supplier-list', 'Myaccounting\VatTaxPaymentController@supplierList');
+
+// supports
+Route::group(['prefix' => 'accounting/supports', 'namespace' => 'Myaccounting\Support'], function () {
+    Route::get('po_ijo_check', 'PoIjoCheckController@index');
+    Route::get('po_ijo_check_report', 'PoIjoCheckController@reports');
+    Route::post('po_ijo_check_report_filter', 'PoIjoCheckController@filterPoIjos');
+});

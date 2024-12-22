@@ -1401,6 +1401,14 @@ export default {
                         orderable: true,
                     },
                     {
+                        title: 'Buyer',
+                        type: 'text',
+                        key: 'buyer_name',
+                        // modifier: (item) => item?.buyer_name,
+                        isVisible: true,
+                        orderable: true,
+                    },
+                    {
                         title: 'Bill Type',
                         type: 'text',
                         key: 'bill_type',

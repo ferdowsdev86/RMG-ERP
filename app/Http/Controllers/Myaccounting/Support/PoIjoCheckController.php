@@ -127,7 +127,7 @@ class PoIjoCheckController extends Controller
                     $q->grn_journal_filter = array_unique(explode(',', $q->grn_journal_code));
                 }
 
-                $q->grn_journal_status = (int)$q->grn_price > 0 && $q->grn_price == $q->grn_journal_amount?'Ok':'Not Ok';
+                $q->grn_journal_status = (int)$q->grn_price > 0 && round($q->grn_price) == round($q->grn_journal_amount)?'Ok':'Not Ok';
 
                 // bill
                 $q->bill_status = '';
@@ -151,7 +151,7 @@ class PoIjoCheckController extends Controller
                 }else{
                     $q->bill_journal_filter = array_unique(explode(',', $q->bill_journal_code));
                 }
-                $q->bill_journal_status = (int)$q->bill_amount > 0 && $q->bill_amount == $q->bill_journal_amount?'Ok':'Not Ok';
+                $q->bill_journal_status = (int)$q->bill_amount > 0 && round($q->bill_amount) == round($q->bill_journal_amount)?'Ok':'Not Ok';
                 $q->po_price = round($q->po_price, 2);
                 return $q;
             });

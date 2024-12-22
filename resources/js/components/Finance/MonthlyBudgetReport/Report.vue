@@ -394,7 +394,7 @@ export default {
             var a = document.createElement("a");
             document.body.appendChild(a);
             a.href = url;
-            a.download = (this.report_data.unit_id ? this.units.find(item => item.hr_unit_id == this.report_data.unit_id).hr_unit_short_name.replace(/\s+/g, '-') : '')+"-Profit-And-Loss-Details-Report-("+this.fields.month+").xls";
+            a.download = (this.report_data.unit_id ? this.units.find(item => item.hr_unit_id == this.report_data.unit_id).hr_unit_short_name.replace(/\s+/g, '-') : '')+"-Profit-And-Loss-Details-Report-"+this.report_data.month+".xls";
             a.click();
             setTimeout(function() {window.URL.revokeObjectURL(url);},0);
         },

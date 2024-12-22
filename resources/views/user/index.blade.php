@@ -164,7 +164,7 @@
       </div>
       <div class="col-lg-8 pl-0">
 
-         <div class="iq-card iq-card-block iq-card-stretch iq-card-height mbm-erp right-align-div">
+         <div class="iq-card iq-card-block iq-card-stretch iq-card-height right-align-div">
             <div class="iq-card-body pb-0">
                <div class="row">
                     <div class="col-sm-12">
@@ -602,7 +602,7 @@
                                         <div class="col-md-4 pr-0">
                                           <a href="{{ url('hr/employee-search') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
-                                                <div class="feature-i iq-bg-success">
+                                                <div class="feature-i iq-bg-success custom-menu-item-mobile">
                                                   <i class="las la-users"></i>
                                                 </div>
                                                 <div class="feature-icon">
@@ -620,7 +620,7 @@
                                         <div class="col-md-4 pr-0">
                                           <a href="{{ url('merch/reports/builder') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
-                                                <div class="feature-i iq-bg-info">
+                                                <div class="feature-i iq-bg-info custom-menu-item-mobile">
                                                   <i class="las la-tshirt"></i>
                                                 </div>
                                                 <div class="feature-icon">
@@ -637,7 +637,7 @@
                                         <div class="col-md-4 pr-0">
                                           <a href="{{ url('commercial/reports/builder') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
-                                                <div class="feature-i iq-bg-warning">
+                                                <div class="feature-i iq-bg-warning custom-menu-item-mobile">
                                                   <i class="las la-ship"></i>
                                                 </div>
                                                 <div class="feature-icon">
@@ -654,7 +654,7 @@
                                         <div class="col-md-4 pr-0">
                                           <a href="{{ url('store_inventory/reports/builder') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
-                                                <div class="feature-i iq-bg-primary">
+                                                <div class="feature-i iq-bg-primary custom-menu-item-mobile">
                                                   <i class="las la-truck"></i>
                                                 </div>
                                                 <div class="feature-icon">
@@ -671,7 +671,7 @@
                                         <div class="col-md-4 pr-0">
                                           <a href="{{ url('/production/reports/builder') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
-                                                <div class="feature-i iq-bg-danger">
+                                                <div class="feature-i iq-bg-danger custom-menu-item-mobile">
                                                   <i class="las la-industry"></i>
                                                 </div>
                                                 <div class="feature-icon">
@@ -690,7 +690,7 @@
                                         <div class="col-md-4 pr-0">
                                           <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Document Management System" href="{{ url('/compliance/details-report') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
-                                                <div class="feature-i iq-bg-success">
+                                                <div class="feature-i iq-bg-success custom-menu-item-mobile">
                                                   <i class="las la-folder-open"></i>
                                                 </div>
                                                 <div class="feature-icon">
@@ -708,7 +708,7 @@
                                         <div class="col-md-4 pr-0">
                                           <a href="{{ url('bill_tracking/reports/builder') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
-                                                <div class="feature-i iq-bg-warning">
+                                                <div class="feature-i iq-bg-warning custom-menu-item-mobile">
                                                   <i class="las la-recycle"></i>
                                                 </div>
                                                 <div class="feature-icon">
@@ -725,7 +725,7 @@
                                         <div class="col-md-4 pr-0">
                                           <a href="{{ url('ie/reports/builder') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
-                                                <div class="feature-i iq-bg-success">
+                                                <div class="feature-i iq-bg-success custom-menu-item-mobile">
                                                   <i class="las la-sitemap"></i>
                                                 </div>
                                                 <div class="feature-icon">
@@ -741,7 +741,7 @@
                                       <div class="col-md-4 pr-0">
                                         <a href="{{ url('journal-monitoring-report') }}">
                                           <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
-                                              <div class="feature-i iq-bg-success">
+                                              <div class="feature-i iq-bg-success custom-menu-item-mobile">
                                                 <i class="las la-sitemap"></i>
                                               </div>
                                               <div class="feature-icon">
@@ -774,7 +774,7 @@
                               <section id="features">
                                 <div class="container-fluid p-0 text-center">
                                     <div class="row">
-                                      @canany(['Increment Approval', 'Increment Process 2', 'Increment Process 1'])
+                                        @canany(['Increment Approval', 'Increment Process 2', 'Increment Process 1'])
                                         <div class="col-sm-25 ml-4 mr-0">
                                           <a href="{{ url('hr/payroll/increment-approval') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
@@ -788,7 +788,7 @@
                                           </a>
                                         </div>
                                         @endcan
-                                      @if($user->can('Job Card'))
+                                        @if($user->can('Job Card'))
                                         <div class="col-sm-25 ml-4 mr-0">
                                           <a href="{{ url('hr/operation/job_card') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
@@ -1449,6 +1449,41 @@
                     overflow: "auto"
                 })
             }
+
+            // Additional functions for making mobile responsive
+            if (window.innerWidth <= 768)
+            {
+                console.log(window.innerWidth)
+                console.log('Mobile');
+                
+                const menu_items = document.querySelectorAll(".custom-menu-item-mobile")
+                menu_items.forEach(item => {
+              
+                  item.classList.add('d-block');
+                  item.classList.add('mauto');
+                  item.classList.add('text-center');
+
+                  const parentWithMyClass = item.closest(".col-md-4");
+                  parentWithMyClass.classList.replace("col-md-4", "col-sm-25")
+                  parentWithMyClass.classList.add("m-1")
+                  parentWithMyClass.classList.add("text-center")
+
+                  const parentWithMyClass_card = item.closest(".iq-card");
+                  parentWithMyClass_card.classList.replace("m-0", "m-4");
+
+                });
+                
+                const profile_details = document.querySelectorAll(".user-details-block")
+                profile_details.forEach(item => {
+                  item.classList.remove('user-details-block');
+                })
+
+                const profile_details_card = document.querySelectorAll(".iq-user-profile-block")
+                profile_details_card.forEach(item => {
+                  item.classList.remove('iq-user-profile-block');
+                })
+            }
+
         });
     </script>
 @endpush

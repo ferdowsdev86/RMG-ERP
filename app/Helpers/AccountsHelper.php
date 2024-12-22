@@ -1253,6 +1253,7 @@ function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, 
     }
 
     if(isset($items[0]) && collect($items)->sum('debit')+collect($items)->sum('credit') > 0){
+        //dd(collect($items)->sum('debit')+collect($items)->sum('credit'));
         \DB::beginTransaction();
         try{
             $entryType = \App\Models\PmsModels\Accounts\EntryType::findOrFail($entry_type_id);
@@ -1261,7 +1262,6 @@ function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, 
             })
             ->first();
             $code = entryUniqueCode(strlen($entryType->prefix)+12, $entryType->prefix.'-'.date('ymd', strtotime($datetime)).'-', 'pms.entries', 'code');
-
             if(DB::table('pms.entries')->where('code',$code )->exists())
             {
                 $code = entryUniqueCode(strlen($entryType->prefix)+12, $entryType->prefix.'-'.date('ymd', strtotime($datetime)).'-', 'pms.entries', 'code');
@@ -1272,6 +1272,8 @@ function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, 
             if(isset($optional_data->random_code)){
                 $entry_check = Entry::whereRandomCode($optional_data->random_code)->exists();
             }
+
+            //dd($entry_check);
 
             if(!$entry_check){
                 $entry = \App\Models\PmsModels\Accounts\Entry::create([
@@ -1331,19 +1333,20 @@ function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, 
                     'unit_id' => $unit_id
                 ]);
 
-                if($entry->is_reviewed == 'pending'){
-                    $reviewer = \App\User::role('Accounts-Reviewer')->first();
-                    if(isset($reviewer->id)){
-                        $message = '<span class="notification-links" data-title="Waiting for Review">A New '.$entryType->name.' Entry with code #'.$entry->code.' has been submitted and waiting for review</span>';
-                        CreateOrUpdateNotification('', $reviewer->id, $message, 'unread', 'accounting-review');
-                    }
-                }
+                // if($entry->is_reviewed == 'pending'){
+                //     $reviewer = \App\User::role('Accounts-Reviewer')->first();
+                //     if(isset($reviewer->id)){
+                //         $message = '<span class="notification-links" data-title="Waiting for Review">A New '.$entryType->name.' Entry with code #'.$entry->code.' has been submitted and waiting for review</span>';
+                //         CreateOrUpdateNotification('', $reviewer->id, $message, 'unread', 'accounting-review');
+                //     }
+                // }
 
                 DB::commit();
                 return [
                     'success' => true,
                     'message' => "Entry Has been saved successfully.",
-                    'entry' => $entry
+                    'entry' => $entry,
+                    'random_code' => auth()->user()->id . '-'. date('ymdHis') . '-'. rand(1000, 9999) . '-'. uniqid()
                 ];    
             }            
         }catch (\Throwable $th){

@@ -2,9 +2,9 @@
 @section('title', 'Bill Recieve')
 @push('css')
 <style type="text/css">
-    .form-card-details {
-            max-height: calc(100vh - 30px); overflow-y: auto;
-        }
+.form-card-details {
+    max-height: calc(100vh - 30px); overflow-y: auto;
+}
 </style>
 <link href="{{ asset('css/vuetify.min.css') }}" rel="stylesheet">
 @endpush

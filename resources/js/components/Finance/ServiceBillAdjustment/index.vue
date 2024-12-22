@@ -558,9 +558,10 @@
                                         <div class="col-12 pb-0" v-if="parseFloat(fieldsConfirm.payment_method) == 2 || parseFloat(fieldsConfirm.payment_method) == 4 || parseFloat(fieldsConfirm.payment_method) == 5 || parseFloat(fieldsConfirm.payment_method) == 6">
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                 <v-select @input="calculateTotalBill" v-model="fieldsConfirm.bank_id"
-                                                            :options="attributes.banks.filter(item => parseInt(item.unit_id) === parseInt(fieldsConfirm.unit_id))" label="bank" id="bank_id" :reduce="(bank) => bank.id"
-                                                            placeholder="Select Please..."/>
+                                                    :options="attributes.banks" label="bank" id="bank_id" :reduce="(bank) => bank.id"
+                                                    placeholder="Select Please..."/>
                                                 <label for="bank_id">Bank</label>
+                                                <!-- .filter(item => parseInt(item.unit_id) === parseInt(fieldsConfirm.unit_id)) -->
                                             </div>
                                             <label class="font-weight-bold mb-0" v-html="cheque_number"></label>
                                         </div>

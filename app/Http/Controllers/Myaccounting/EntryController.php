@@ -560,6 +560,7 @@ class EntryController extends Controller
         DB::beginTransaction();
         try{
             $items = [];
+            $json_data =  (object) [];
             if(isset($request->chart_of_account_id[0])){
                 foreach($request->chart_of_account_id as $key => $chart_of_account_id){
                     $uInfo = "";
@@ -572,6 +573,9 @@ class EntryController extends Controller
                                 // } else if($combine_supplier_type == 14){
                                 //     $uInfo = ReceivableLocalSupplier::find($request->combine_supplier_id[$fcc]);
                                 // }
+                                $json_data[] = (object) [
+                                    'Customer Name' => $uInfo ? $uInfo->name : ''
+                                ];
                             }
                         }
                     }
@@ -580,6 +584,9 @@ class EntryController extends Controller
                         for($emp = 0; $emp < count($request->employee_id); $emp++) {
                             if($request->employee_id[$emp]){
                                 $uInfo = User::find($request->employee_id[$emp]);
+                                $json_data[] = (object) [
+                                    'Employee Name' => $uInfo ? $uInfo->name : ''
+                                ];
                             }
                         }
                     }
@@ -598,6 +605,8 @@ class EntryController extends Controller
                     ]);
                 }
             }
+
+            //dd($items);
             
             $entryType = EntryType::where('label', request()->get('type'))->first();
             $unit = Unit::where('hr_unit_id', request()->get('unit'))->first();
@@ -605,7 +614,7 @@ class EntryController extends Controller
             $optional_data = (object)[
                 'source_point' => null,
                 'show_json_data' => 1,
-                'details' => [],
+                'details' => $json_data,
                 'subject_id' => null,
                 'subject_type' => null,
                 'unit_id' => $request->unit_id,
@@ -993,6 +1002,7 @@ class EntryController extends Controller
                     'id' => $entry['entry']->id,
                     'code' => $entry['entry']->code,
                     'entry_type' => $entry['entry']->entryType->name,
+                    'random_code' => $entry['random_code']
                 ]);
             }else{
                 DB::rollback();

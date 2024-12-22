@@ -127,6 +127,9 @@
                                                 GRN Date
                                             </th>
                                             <th nowrap class="vertical-align" width="80">
+                                                GRN No
+                                            </th>
+                                            <th nowrap class="vertical-align" width="80">
                                                 GRN Amount
                                             </th>
                                             <th nowrap class="vertical-align" width="120">
@@ -159,6 +162,15 @@
                                             <th nowrap class="vertical-align" width="80">
                                                 Bill Jouranl Amount
                                             </th>
+                                            <th nowrap class="vertical-align" width="110">
+                                                <b :class="search.bill_journal_code != null && search.bill_journal_code.length > 0?'text-success':'text-default'">
+                                                    Payment Status
+                                                    <i @click="toggleFilterModal('bill_payment_status', result.billPaymentStatusList, $event)" class="las la-filter f-16"></i>
+                                                </b>
+                                            </th>
+                                            <th nowrap class="vertical-align" width="80">
+                                                Bill No
+                                            </th>
                                         </tr>
                                         
                                     </thead>
@@ -169,7 +181,8 @@
                                                 <td nowrap class="text-center">{{ po.po_date }}</td>
                                                 <td class="text-center">{{ po.po_price }}</td>
                                                 <td class="text-center">{{ po.grn_status }}</td>
-                                                <td class="text-center">{{ po.grn_date }}</td>
+                                                <td class="text-center">{{ renderData(po.grn_date) }}</td>
+                                                <td class="text-left">{{ po.grn_no }}</td>
                                                 <td class="text-center">{{ po.grn_price }}</td>
                                                 <td class="text-center">{{ po.grn_journal_status }}</td>
                                                 <td class="text-left">{{ po.grn_journal_code }}</td>
@@ -177,6 +190,8 @@
                                                 <td class="text-center">{{ po.bill_journal_status }}</td>
                                                 <td class="text-left">{{ po.bill_journal_code }}</td>
                                                 <td class="text-center">{{ po.bill_journal_amount }}</td>
+                                                <td class="text-left">{{ po.bill_payment_status }}</td>
+                                                <td class="text-left">{{ po.bill_no }}</td>
                                                 
                                             </tr>
                                         </template>
@@ -284,6 +299,7 @@
                     grn_journal_code: [],
                     bill_journal_status: [],
                     bill_journal_code: [],
+                    bill_payment_status: [],
                 },
                 
                 base_result:[],
@@ -306,6 +322,44 @@
             },
         },
         methods: {
+            renderData(datesData) {
+                if (!datesData || typeof datesData !== 'string') {
+                    return ''; 
+                }
+                const dates = datesData.split(',');
+
+                // Initialize an array to store the grouped dates
+                let groupedDates = [];
+                let currentGroup = [];
+                let currentMonthYear = ''; // To store the current year-month (YYYY-MM)
+
+                // Loop through each date and group consecutive dates
+                for (let i = 0; i < dates.length; i++) {
+                    const currentDate = dates[i];
+                    const currentMonth = currentDate.slice(0, 7); // Extract YYYY-MM part
+                    const currentDay = currentDate.slice(-2); // Extract day part (DD)
+
+                    // If the currentMonth is the same as the last one, group the days
+                    if (currentMonth === currentMonthYear) {
+                      currentGroup.push(currentDay); // Add day to the current group
+                    } else {
+                      // If the month is different, push the previous group with its month and reset the group
+                      if (currentGroup.length > 0) {
+                        groupedDates.push(`${currentMonthYear}-${currentGroup.join(',')}`);
+                      }
+                      currentMonthYear = currentMonth; // Update currentMonthYear to the new month
+                      currentGroup = [currentDay]; // Start a new group with the current day
+                    }
+
+                    // If it's the last date, add the current group
+                    if (i === dates.length - 1) {
+                      groupedDates.push(`${currentMonthYear}-${currentGroup.join(',')}`);
+                    }
+                }
+
+                // Join the grouped dates with commas and return the final formatted string
+                return groupedDates.join(',');
+            },
             async getReports() {
                 let flag = 0;
                 if(this.fields.unit_ids.length > 0){
@@ -383,6 +437,9 @@
                             }
                             if(this.search.bill_journal_code == null || this.search.bill_journal_code.length == 0){
                                 this.result.billJournalList = response.data.values.billJournalList
+                            }
+                            if(this.search.bill_payment_status == null || this.search.bill_payment_status.length == 0){
+                                this.result.billPaymentStatusList = response.data.values.billPaymentStatusList
                             }
                         }else{
                             $.notify(response.data.message, response.data.type);

@@ -82,6 +82,11 @@ class PoIjoCheckController extends Controller
                 $getBill = DB::table('pms.billing_master as bm')
                     ->select('id as bill_id', 'po_id', 'bill_no', 'bill_amount', 'bill_date', 'finance_status')
                     ->select('bm.po_id', 
+                        DB::raw('GROUP_CONCAT(CASE 
+                            WHEN bm.payment_status = 2 THEN "Paid" 
+                            WHEN bm.payment_status = 1 THEN "Partial" 
+                            ELSE "No" 
+                        END) as payment_status'),
                         DB::raw('GROUP_CONCAT(bm.bill_no) as bill_no'), 
                         DB::raw('SUM(bm.bill_amount) as bill_amount'), 
                         DB::raw('GROUP_CONCAT(bill_date) as bill_date'), 
@@ -101,7 +106,6 @@ class PoIjoCheckController extends Controller
                 $getGRN = [];   
                 $getBill = [];   
             }
-
             collect($getPo)->map(function($q)use($getGRN, $getBill){
                 // grn
                 $q->grn_status = '';
@@ -118,6 +122,7 @@ class PoIjoCheckController extends Controller
                 }
                 $q->grn_status_filter = $q->grn_status == ''?'(Blank)':$q->grn_status;
                 $q->grn_date = $getGRN[$q->po_id]->grn_date??null;
+                $q->grn_no = $getGRN[$q->po_id]->grn_no??null;
                 $q->grn_price = round($getGRN[$q->po_id]->grn_price??0, 2);
                 $q->grn_journal_amount = isset($getGRN[$q->po_id]->journal_amount) && (int)$getGRN[$q->po_id]->journal_amount > 0?$getGRN[$q->po_id]->journal_amount:0;
                 $q->grn_journal_code = $getGRN[$q->po_id]->journal_code??null;
@@ -142,6 +147,7 @@ class PoIjoCheckController extends Controller
                     }
                 }
                 $q->bill_status_filter = $q->bill_status == ''?'(Blank)':$q->bill_status;
+                $q->bill_no = $getBill[$q->po_id]->bill_no??null;
                 $q->bill_date = $getBill[$q->po_id]->bill_date??null;
                 $q->bill_amount = round($getBill[$q->po_id]->bill_amount??0, 2);
                 $q->bill_journal_amount = isset($getBill[$q->po_id]->journal_amount) && (int)$getBill[$q->po_id]->journal_amount > 0?$getBill[$q->po_id]->journal_amount:0;
@@ -151,10 +157,17 @@ class PoIjoCheckController extends Controller
                 }else{
                     $q->bill_journal_filter = array_unique(explode(',', $q->bill_journal_code));
                 }
+                $q->bill_payment_status = $getBill[$q->po_id]->payment_status??null;
+                if($q->bill_payment_status == null || $q->bill_payment_status == ''){
+                    $q->bill_payment_filter = ['(Blank)'];
+                }else{
+                    $q->bill_payment_filter = array_unique(explode(',', $q->bill_payment_status));
+                }
                 $q->bill_journal_status = (int)$q->bill_amount > 0 && round($q->bill_amount) == round($q->bill_journal_amount)?'Ok':'Not Ok';
                 $q->po_price = round($q->po_price, 2);
                 return $q;
             });
+            
             $result = $this->getPoResultData($getPo);
             $result['poList'] = $getPo->values();
 
@@ -191,6 +204,12 @@ class PoIjoCheckController extends Controller
                 });
             }
 
+            if(isset($filter['bill_payment_status']) && $filter['bill_payment_status'] != null && count($filter['bill_payment_status']) > 0){
+                $getPo = $getPo->filter(function ($roll) use($filter){
+                    return array_intersect($roll['bill_payment_filter'], $filter['bill_payment_status']);
+                });
+            }
+
             if(isset($filter['bill_journal_code']) && $filter['bill_journal_code'] != null && count($filter['bill_journal_code']) > 0){
                 $getPo = $getPo->filter(function ($roll) use($filter){
                     return array_intersect($roll['bill_journal_filter'], $filter['bill_journal_code']);
@@ -223,6 +242,8 @@ class PoIjoCheckController extends Controller
         $result['billStatusList'] = collect($getPo)->pluck('bill_status_filter')->unique()->values()->toArray();
         $billJournalData = $getPo->pluck('bill_journal_filter');
         $result['billJournalList'] = $billJournalData->flatten()->unique()->values()->toArray();
+        $billPaymentStatus = $getPo->pluck('bill_payment_filter');
+        $result['billPaymentStatusList'] = $billPaymentStatus->flatten()->unique()->values()->toArray();
         $result['billJournalStatusList'] = collect($getPo)->pluck('bill_journal_status')->unique()->values()->toArray();
         return $result;
     }

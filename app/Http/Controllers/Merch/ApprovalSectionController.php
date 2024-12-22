@@ -20,6 +20,7 @@ class ApprovalSectionController extends Controller
             ->whereIn('approval_name', ['pi_tt_payment', 'bill_approval', 'order_costing', 'courier_document_approval', 'sub_contract_audit', 'sub_contract_bill_approval'])
             ->where('status', 0)
             ->get();
+            
         if(!auth()->user()->hasRole('Super Admin')){
             $getData = collect($getData)->map(function($q){
                 $notiEx = explode(',', $q->notified_id);
@@ -140,8 +141,7 @@ class ApprovalSectionController extends Controller
                 $queryData  = MrCommonApproval::with(['subject','creator'])
                     ->where('status',0)
                     ->where('approval_name','bill_approval')
-                    ->whereIn('permission',['Cost and Freight Bill Approver','Bill Approval Approver',
-        'Cost and Freight Bill Reviewer','TT RTGS Level One','TT RTGS Level Two','TT RTGS Level Three','TT RTGS Level Four'])
+                    ->whereIn('permission',['Cost and Freight Bill Approver','Bill Approval Approver', 'Cost and Freight Bill Reviewer','TT RTGS Level One','TT RTGS Level Two','TT RTGS Level Three','TT RTGS Level Four'])
                     ->where('notified_id','LIKE',"%".auth()->user()->id."%")
                     ->orderByDesc('id')
                     ->get();

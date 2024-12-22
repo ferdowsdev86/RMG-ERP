@@ -29,7 +29,7 @@ table.table-head th{
     border-color: #53595f;
     background: #6c757d;
 }
-.iq-accordion-block{: ;
+.iq-accordion-block{
     padding: 10px 0;
 }
 .eligible-data .disburse-button{
@@ -37,6 +37,18 @@ table.table-head th{
 }
 .notifyjs-wrapper {
     z-index: 10000!important;
+}
+
+@media (max-width: 767px) {
+    .hide-mobile
+    {
+        display: none;
+    }
+    .breadcrumbs a{
+        margin: 10px;
+        padding: 10px;
+    }
+    
 }
 </style>
 @endpush
@@ -56,16 +68,38 @@ table.table-head th{
 
                 <li class="top-nav-btn">
                     <div id="unit-summery" class="inline"></div>
-                    <button type="button" class="btn btn-sm btn-primary hidden-print print-hidden eligible-print" onclick="printDiv('print-section')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report" style="display:none"><i class="las la-print"></i> </button>
-                    <a class="btn view no-padding clear-filter" href="{{ url('merch/proforma-invoice/tt-payment-approval-list') }}" data-toggle="tooltip" data-placement="top" title="" data-original-title="Clear Filter">
+                    <button 
+                        type="button" 
+                        class="btn btn-sm btn-primary hidden-print print-hidden eligible-print" 
+                        onclick="printDiv('print-section')" 
+                        data-toggle="tooltip" 
+                        data-placement="top" 
+                        title="" 
+                        data-original-title="Print Report" 
+                        style="display:none">
+                        <i class="las la-print"></i> 
+                    </button>
+                    <a 
+                        class="btn view no-padding clear-filter" 
+                        href="{{ url('merch/proforma-invoice/tt-payment-approval-list') }}" 
+                        data-toggle="tooltip" 
+                        data-placement="top" 
+                        title="" 
+                        data-original-title="Clear Filter">
                         <i class="las la-redo-alt" style="color: #f64b4b; border-color:#be7979"></i>
                     </a>
 
-                    <a class="btn view no-padding filter" data-toggle="tooltip" data-placement="top" title="" data-original-title="Advanced Filter" onclick="$('#right_modal_navbar').modal('show')">
+                    <a 
+                        class="btn view no-padding filter" 
+                        data-toggle="tooltip" 
+                        data-placement="top" 
+                        title="" 
+                        data-original-title="Advanced Filter" 
+                        onclick="$('#right_modal_navbar').modal('show')">
                         <i class="fa fa-filter"></i>
                     </a>
                 </li>
-            </ul><!-- /.breadcrumb -->
+            </ul>
         </div>
 
 
@@ -131,17 +165,80 @@ table.table-head th{
 @push('js')
 <script src="{{ asset('assets/js/moment.min.js')}}"></script>
 <script type="text/javascript">
-$('body').addClass('sidebar-main');
+$('body').addClass('sidebar-main-menu');
 advFilter();
+
 function advFilter()
-{
+{   
     var data = $("#filterForm").serialize() + '&' + $("#formReport").serialize();
     $.ajax({
         url: "{{ url('merch/proforma-invoice/tt-payment-approval-process-data') }}",
         type: "POST",
         data: data,
         success: function(response){
-            $("#result-data").empty().html(response);
+            // For mobile responsiveneness
+            if (window.innerWidth <= 768)
+            {
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(response, 'text/html');
+                const tables = doc.querySelectorAll('table');
+                const cardContainer = doc.createElement('div');
+                cardContainer.className = 'card-container';
+                tables.forEach(table => {
+                    table.classList.add('table-responsive');
+                    const rows = table.querySelectorAll('tr');
+                    const headers = rows[0].querySelectorAll('th');
+                    const tableBody = table.querySelector('tbody');
+                    const headings = Array.from(headers).map(th => th.textContent.trim());
+                    rows[0].style.display = 'none';
+                    
+                    rows.forEach(row => {
+                        console.log(row);
+                        if (row.style.display !== 'none')
+                        {
+                            const cells = row.querySelectorAll('td');
+                            const card = doc.createElement('div');
+                            card.className = 'card mb-3';
+                            
+                            const cardBody = doc.createElement('div');
+                            cardBody.className = 'card-body';
+
+                            // Map each cell to a heading
+                            cells.forEach((cell, index) => {
+                                const headingText = headings[index];
+                                const cellText = cell.innerHTML.trim(); // Use innerHTML for links and badges
+                                console.log(cell.classList)
+                                if (!cell.classList.contains('hide-mobile'))
+                                {
+                                    // Create a paragraph or div for each field
+                                    const fieldDiv = doc.createElement('div');
+                                    fieldDiv.className = 'field';
+                                    if (cell.textContent.includes('Total Receivable Amount:'))
+                                    {
+                                        fieldDiv.innerHTML = `${cellText}`;
+                                    }
+                                    else
+                                    {
+                                        fieldDiv.innerHTML = `<strong>${headingText}:</strong> ${cellText}`;
+                                    }
+                                    cardBody.appendChild(fieldDiv);
+                                }
+                                
+                            });
+
+                            card.appendChild(cardBody);
+                            cardContainer.appendChild(card);
+                        }
+                    })
+                });
+
+                $("#result-data").empty().html(cardContainer.innerHTML);
+                // $("#result-data").empty().html(doc.body.innerHTML);
+            }
+            else
+            {
+                $("#result-data").empty().html(response);
+            }
             $('#right_modal_navbar').modal('hide');
         }
     });
@@ -325,7 +422,12 @@ $(document).mouseup(function(e)
         cancleAuditPopover.hide();
     }
 });
+
+$(document).ready(function(){
+    console.log('ready');
+});
 </script>
+
 @endpush
 
 @endsection

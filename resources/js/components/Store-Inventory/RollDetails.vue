@@ -2,7 +2,7 @@
     <div>
         <button type="button" class="btn btn-sm btn-primary" @click="modalVisible = true">Roll Details</button>
         <div id="roll-details-modal" v-if="modalVisible" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
-            <div role="document" class="modal-dialog modal-xl" style="max-width: 1440px">
+            <div role="document" class="modal-dialog modal-xl" style="max-width: 1600px">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h4 class="modal-title text-primary">Roll Details</h4>
@@ -16,7 +16,7 @@
                                     <table class="table table-bordered">
                                         <thead>
                                             <tr>
-                                                <td colspan="18">
+                                                <td colspan="19">
                                                     <input style="border-radius: 4px;" type="text" class="form-control my-2 text-center" placeholder="Roll No" @keyup.enter="searchRollDetails" v-model="roll_no">
                                                 </td>
                                             </tr>
@@ -42,6 +42,8 @@
                                                     <th>Iss. No.</th>
                                                     <th>Iss. Date</th>
                                                     <th>Iss. By</th>
+                                                    <th>Roll Type</th>
+                                                    <th>Laysheet</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -65,6 +67,10 @@
                                                     <td><span style="cursor: pointer;" @click="copyContent('issue_no', d)">{{ d.issue_no }}</span></td>
                                                     <td>{{ d.issue_date }}</td>
                                                     <td>{{ d.issue_by }}</td>
+                                                    <td>{{ d.roll_type_name }}</td>
+                                                    <td>
+                                                        <button v-if="d.lay_infos.length > 0" class="btn btn-info btn-sm" @click="layInfoDialog = true; layInfos = d.lay_infos">Details</button>
+                                                    </td>
                                                 </tr>
                                             </tbody>
                                             
@@ -98,6 +104,57 @@
                 </div>
             </div>
         </div>
+        <!-- <v-dialog v-model="layInfoDialog" width="auto">
+            <v-card
+                max-width="400"
+                prepend-icon="mdi-update"
+                text="Your application will relaunch automatically after the update is complete."
+                title="Update in progress">
+                {{ layInfo }}
+                <template v-slot:actions>
+                <v-btn
+                    class="ms-auto"
+                    text="Ok"
+                    @click="layInfo = null"
+                ></v-btn>
+                </template>
+            </v-card>
+        </v-dialog> -->
+
+        <div id="roll-lay-info" v-if="layInfoDialog" role="dialog" aria-labelledby="roll-lay-info" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
+            <div role="document" class="modal-dialog modal-xl" style="max-width: 1600px">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title text-primary">Lay Info</h4>
+                        <button type="button" @click="layInfo = []; layInfoDialog = false" class="btn btn-danger btn-sm pull-right" style="position: absolute; top: 15px; right: 28px;">Close</button>
+                    </div>
+                    <div class="modal-body" style="padding: 0px 15px;">
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Roll No</th>
+                                    <th>Lay Date</th>
+                                    <th>Marker#</th>
+                                    <th>Cut#</th>
+                                    <th>Lay</th>
+                                    <th>Used</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="(x, k) in layInfos">
+                                    <td>{{ x.roll_no }}</td>
+                                    <td>{{ x.laysheet_date }}</td>
+                                    <td>{{ x.marker_no }}</td>
+                                    <td>{{ x.cut_no }}</td>
+                                    <td>{{ x.lay }}</td>
+                                    <td>{{ x.used_qty }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
@@ -122,6 +179,13 @@
                 page: 1,
                 per_page: 10,
                 loading: false,
+                layInfos: [],
+                layInfoDialog: false,
+            }
+        },
+        watch: {
+            'roll_no': function (p, n) {
+                this.page = 1;
             }
         },
         methods: {

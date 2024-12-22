@@ -23,7 +23,29 @@
                 <div class="card-header py-2">
                     <h3 class="card-title mb-0 font-weight-bold">GRN Expense Processed List</h3>
                 </div>
-                <div class="card-body">
+                <!-- JNL-241019-0158 -->
+                <div class="card-body">                    
+                    <form method="get" action="{{ url('accounting/check-grn-expense-process') }}">
+                        <div class="form-group row">
+                            <div class="col-lg-2">
+                                <label>GRN Number</label>
+                                <input type="text" class="form-control" name="grn" value="{{ request()->has('grn') ? request()->grn : '' }}">
+                            </div>
+                            <div class="col-lg-2">
+                                <label>PO Number</label>
+                                <input type="text" class="form-control" name="po" value="{{ request()->has('po') ? request()->po : '' }}">
+                            </div>
+                            <div class="col-lg-2">
+                                <label>Grn Date</label>
+                                <input type="date" class="form-control" name="grn_date" value="{{ request()->has('grn_date') ? request()->grn_date : '' }}">
+                            </div>
+                            <div class="col-lg-1">
+                                <label>.</label>
+                                <button class="btn btn-primary btn-sm">Search</button>
+                            </div>
+                        </div>
+                    </form>
+                            
                     <!-- "jcode": "JNL-241116-0195",
                     "created_at": "2024-11-28 13:15:20",
                     "date": "2024-11-16",

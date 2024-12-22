@@ -683,6 +683,7 @@ class BankAcceptanceEntryController extends Controller
                             'entry_id' => $journal['entry']->id
                         ];
                         $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger,1);
+
                         if($supplier_ledger_data)
                         {
                             $supplier_ledger_flag = true;
@@ -691,6 +692,7 @@ class BankAcceptanceEntryController extends Controller
                 }
             }else{
                 $accpt_jnl_flag = true;
+                $supplier_ledger_flag = true;
             }
 
             //Acceptance Commission Charge Journal

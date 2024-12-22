@@ -123,6 +123,7 @@ Vue.component("wash-color",require("../components/Store-Inventory/InitialInvento
 Vue.component("roll-update",require("../components/Store-Inventory/StoreUpdate/RollUpdate.vue").default);
 Vue.component("roll-unbin",require("../components/Store-Inventory/StoreUpdate/RollUnbin.vue").default);
 Vue.component("owrni-rolls",require("../components/Store-Inventory/reports/OwrniRolls.vue").default);
+Vue.component("claimed-rolls",require("../components/Store-Inventory/reports/ClaimedRolls.vue").default);
 Vue.component("fabric-initial-inventory",require("../components/Store-Inventory/InitialInventory/Fabric/Index.vue").default);
 Vue.component("store-wash-challan",require("../components/Store-Inventory/Wash-Challan/Index.vue").default);
 Vue.component("internal-roll-transfer",require("../components/Store-Inventory/RollTransfer/Index.vue").default);

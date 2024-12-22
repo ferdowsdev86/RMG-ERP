@@ -19,7 +19,7 @@ class DirectGateInController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function index()
-    {   
+    {
         try {
 
             // return view('store_inventory.directGateIn.index');
@@ -103,13 +103,13 @@ class DirectGateInController extends Controller
             $per_page = $request->per_page;
         }
 
-        if($request->excel == true || $request->csv == true){
-            if($request->excel == 'true'){
+        if ($request->excel == true || $request->csv == true) {
+            if ($request->excel == 'true') {
                 $filename = 'direct-gate-in-report.xlsx';
-            }else if($request->csv == 'true'){
+            } else if ($request->csv == 'true') {
                 $filename = 'direct-gate-in-report.csv';
             }
-            $exportedFilePath = (new FastExcel($data->get()))->export($filename, function($row) {
+            $exportedFilePath = (new FastExcel($data->get()))->export($filename, function ($row) {
                 return [
                     'Challan No.' => $row->challan_no,
                     'Get In No.' => $row->gate_in_code,
@@ -122,7 +122,7 @@ class DirectGateInController extends Controller
             });
             $explodedPath = explode('/', $exportedFilePath);
             $fileName = $explodedPath[count($explodedPath) - 1];
-            return response()->json(['download' => config('app.url').'/'.$fileName]);
+            return response()->json(['download' => config('app.url') . '/' . $fileName]);
         }
 
         $data = $data->paginate($per_page);
@@ -151,12 +151,11 @@ class DirectGateInController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function store(Request $request)
-    {   
+    {
         $data['type'] = 'error';
-        if(DB::table('mbm_store_inventory.direct_gate_in_master')->where('challan_no',$request->challan_no)->exists())
-        {
+        if (DB::table('mbm_store_inventory.direct_gate_in_master')->where('challan_no', $request->challan_no)->exists()) {
             $data['message'] = 'This challan number already exists!';
-        }else{
+        } else {
             DB::beginTransaction();
             try {
                 $gate_in_code = date('ymdHis') . substr(number_format(time() * rand(), 0, '', ''), 0, 3);
@@ -168,7 +167,7 @@ class DirectGateInController extends Controller
                     'mr_supplier_id' => $request->supplier_id ?? null,
                     'mr_buyer_b_id' => collect($request->pi)->where('check', true)->first()['mr_buyer_b_id'] ?? null,
                     'unit_id' => collect($request->pi)->where('check', true)->first()['unit_id'] ?? null,
-                    'receiver_unit_id' => auth()->user()->unit_permissions()[0]??1,
+                    'receiver_unit_id' => auth()->user()->unit_permissions()[0] ?? 1,
                     'created_by' => auth()->user()->id,
                 ]);
 
@@ -180,7 +179,7 @@ class DirectGateInController extends Controller
                     'mr_supplier_id' => $request->supplier_id ?? null,
                     'mr_buyer_b_id' => collect($request->pi)->where('check', true)->first()['mr_buyer_b_id'] ?? null,
                     'unit_id' => collect($request->pi)->where('check', true)->first()['unit_id'] ?? null,
-                    'receiver_unit_id' => auth()->user()->unit_permissions()[0]??1,
+                    'receiver_unit_id' => auth()->user()->unit_permissions()[0] ?? 1,
                     'receive_date' => $request->receive_date,
                     'status' => 1,
                     'direct_status' => 1,
@@ -295,7 +294,7 @@ class DirectGateInController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function update(Request $request, $id)
-    {   
+    {
         $validator = Validator::make($request->all(), [
             'challan_no' => 'required',
         ]);
@@ -306,7 +305,7 @@ class DirectGateInController extends Controller
             $data['type'] = 'error';
             return $data;
         }
-    
+
         DB::beginTransaction();
         try {
             DB::table('mbm_store_inventory.direct_gate_in_master')
@@ -322,25 +321,25 @@ class DirectGateInController extends Controller
                     'updated_by' => auth()->user()->id,
                 ]);
 
-    
+
             $gate_in = DB::table('mbm_store_inventory.gate_in')->where('d_gate_in_master_id', $id)->first();
 
 
-            if (!empty($gate_in) && !empty($request->images)){
+            if (!empty($gate_in) && !empty($request->images)) {
                 DB::table('mbm_store_inventory.gate_in')
-                ->where('id', $gate_in->id)
-                ->update([
-                    'challan_no' => $request->challan_no,
-                    'gate_in_code' => $request->gate_in_code,
-                    'mr_cat_id' => $request->item,
-                    'mr_supplier_id' => $request->supplier_id ?? null,
-                    'mr_buyer_b_id' => collect($request->pi)->where('check', true)->first()['mr_buyer_b_id'] ?? null,
-                    'unit_id' => collect($request->pi)->where('check', true)->first()['unit_id'] ?? null,
-                    'receive_date' => $request->receive_date,
-                    'status' => 1,
-                    'direct_status' => 1,
-                    'received_by' => auth()->user()->id,
-                ]);
+                    ->where('id', $gate_in->id)
+                    ->update([
+                        'challan_no' => $request->challan_no,
+                        'gate_in_code' => $request->gate_in_code,
+                        'mr_cat_id' => $request->item,
+                        'mr_supplier_id' => $request->supplier_id ?? null,
+                        'mr_buyer_b_id' => collect($request->pi)->where('check', true)->first()['mr_buyer_b_id'] ?? null,
+                        'unit_id' => collect($request->pi)->where('check', true)->first()['unit_id'] ?? null,
+                        'receive_date' => $request->receive_date,
+                        'status' => 1,
+                        'direct_status' => 1,
+                        'received_by' => auth()->user()->id,
+                    ]);
 
                 //update image by gate in id
 
@@ -386,7 +385,7 @@ class DirectGateInController extends Controller
                     'ship_mode_id' => $pi['ship_mode'] ?? null,
                 ]);
             }
-            
+
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Direct Gate in Has Been Updated Successfully';

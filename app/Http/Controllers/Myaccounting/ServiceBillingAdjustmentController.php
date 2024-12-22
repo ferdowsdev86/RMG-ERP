@@ -241,6 +241,9 @@ class ServiceBillingAdjustmentController extends BaseController{
                 })
                 ->orWhereHasMorph('subject', [BillReceive::class], function ($u) {
                     $u->whereNotIn('bill_receive_type', [1, 58]);
+                })
+                ->orWhereHasMorph('subject', [BillReceive::class], function ($u) {
+                    $u->whereIn('bill_receive_type', [1, 58])->whereNotIn('status', [9, 16]);
                 });
             });
         });

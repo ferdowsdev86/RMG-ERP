@@ -171,14 +171,34 @@ class FabricRelaxationController extends Controller
         $relaxation->challans = json_decode($relaxation->challans);
         
         $rollQuery = DB::table('mbm_store_inventory.relaxation_roll as rr')
-            ->select('rr.id', 'rr.roll_no', 'rr.status', 'rr.qty', 'fcr.sup_roll_no', 'fcr.inv_width')
+            ->select('rr.id', 'rr.roll_no', 'rr.status', 'rr.qty', 'fcr.sup_roll_no', 'fcr.inv_width',
+                DB::raw('COALESCE(fcr.gi_order_id, fcr.order_id) as order_id'),
+                DB::raw('COALESCE(fcr.gi_clr_id, fcr.aw_clr_id) as clr_id')
+            )
             ->join('mbm_store_inventory.fabric_color_rolls as fcr', 'rr.roll_no', 'fcr.roll_no');
         if($request->category == 'issue'){
             $rollQuery->where('rr.issue_relax_id', $id);
         }else{
             $rollQuery->where('rr.req_relax_id', $id);
         }
-        $relaxation->rolls = $rollQuery->get();
+        $rollData = $rollQuery->get();
+        $getOrdIds = collect($rollData)->pluck('order_id')->unique();
+        if(count($getOrdIds) > 0){
+            $getOrder = DB::table('mr_order_entry')
+                ->whereIn('order_id', $getOrdIds)
+                ->pluck('order_code', 'order_id');
+        }else{
+            $getOrder = [];
+        }
+        $getColor = material_color_by_id();
+        $rollData = collect($rollData)->map(function($q)use($getOrder, $getColor){
+            $q->order_code = $getOrder[$q->order_id]??null;
+            $clrName = $getColor[$q->clr_id]->clr_name??null;
+            $clrAddtName = '-'.$getColor[$q->clr_id]->clr_addt_name??null;
+            $q->clr_name = $clrName.$clrAddtName;
+            return $q;
+        });
+        $relaxation->rolls = $rollData;
         $unit = unit_by_id();
         $relaxation->unit_name = $unit[$relaxation->unit_id]['hr_unit_name']??'';
         $relaxation->unit_logo = $unit[$relaxation->unit_id]['hr_unit_logo']??'';
@@ -204,12 +224,33 @@ class FabricRelaxationController extends Controller
                 ->where('id', $id)
                 ->first();
             $relaxation->challans = json_decode($relaxation->challans);
-            $relaxation->rolls = DB::table('mbm_store_inventory.relaxation_roll as rr')
-                ->select('rr.id', 'rr.roll_no', 'rr.status', 'rr.qty', 'fcr.sup_roll_no', 'fcr.inv_width', 'fcr.act_width', 'inv.id as inv_id', 'fcr.id as fab_id')
+            $rollData = DB::table('mbm_store_inventory.relaxation_roll as rr')
+                ->select('rr.id', 'rr.roll_no', 'rr.status', 'rr.qty', 'fcr.sup_roll_no', 'fcr.inv_width', 'fcr.act_width', 'inv.id as inv_id', 'fcr.id as fab_id',
+                    DB::raw('COALESCE(fcr.gi_order_id, fcr.order_id) as order_id'),
+                    DB::raw('COALESCE(fcr.gi_clr_id, fcr.aw_clr_id) as clr_id')
+                )
                 ->leftJoin('mbm_store_inventory.fabric_color_rolls as fcr', 'rr.roll_no', 'fcr.roll_no')
                 ->leftJoin('mbm_store_inventory.st_inventory as inv', 'fcr.roll_no', 'inv.roll')
                 ->where('rr.req_relax_id', $id)
                 ->get();
+                
+            $getOrdIds = collect($rollData)->pluck('order_id')->unique();
+            if(count($getOrdIds) > 0){
+                $getOrder = DB::table('mr_order_entry')
+                    ->whereIn('order_id', $getOrdIds)
+                    ->pluck('order_code', 'order_id');
+            }else{
+                $getOrder = [];
+            }
+            $getColor = material_color_by_id();
+            $rollData = collect($rollData)->map(function($q)use($getOrder, $getColor){
+                $q->order_code = $getOrder[$q->order_id]??null;
+                $clrName = $getColor[$q->clr_id]->clr_name??null;
+                $clrAddtName = '-'.$getColor[$q->clr_id]->clr_addt_name??null;
+                $q->clr_name = $clrName.$clrAddtName;
+                return $q;
+            });
+            $relaxation->rolls = $rollData;
             $data['type'] = 'success';
             $data['values'] = $relaxation;
         } catch (\Exception $e) {

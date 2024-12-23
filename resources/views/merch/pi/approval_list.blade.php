@@ -47,8 +47,7 @@ table.table-head th{
     .breadcrumbs a{
         margin: 10px;
         padding: 10px;
-    }
-    
+    } 
 }
 </style>
 @endpush
@@ -166,6 +165,117 @@ table.table-head th{
 <script src="{{ asset('assets/js/moment.min.js')}}"></script>
 <script type="text/javascript">
 $('body').addClass('sidebar-main-menu');
+
+// Function to make card like elements from the table
+function customMobileTable(response) {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(response, 'text/html');
+    const tables = doc.querySelectorAll('table');
+    const tableContainer = doc.createElement('div');
+    tableContainer.className = 'table-container';
+
+    tables.forEach(table => {
+        table.classList.add('table-responsive');
+        const rows = table.querySelectorAll('tr');
+        const headers = rows[0].querySelectorAll('th');
+        const headings = Array.from(headers).map(th => th.textContent.trim());
+        rows[0].style.display = 'none'; // Hide the header row from the original table
+
+        rows.forEach(row => {
+            if (row.style.display !== 'none' && !row.classList.contains('hide-mobile')) {
+                const cells = row.querySelectorAll('td');
+                
+                const layoutContainer = doc.createElement('div');
+                layoutContainer.className = 'row-container iq-card iq-card-body mb-3';
+                
+                // Row 0: PI Date
+                const rowDate = doc.createElement('div');
+                rowDate.className = 'row';
+                const piDateDiv = createCellDiv('PI Date', cells[7]?.innerHTML.trim(), 'left');
+                rowDate.appendChild(piDateDiv);
+
+                // Row 1: PI No and Unit
+                const row1 = doc.createElement('div');
+                row1.className = 'row';
+                const piNoDiv = createCellDiv('PI No', cells[1]?.innerHTML.trim(), 'left');
+                const unitDiv = createCellDiv('Unit', cells[2]?.innerHTML.trim(), 'right');
+                row1.appendChild(piNoDiv);
+                row1.appendChild(unitDiv);
+
+                // Row 2: Supplier and Buyer
+                const row2 = doc.createElement('div');
+                row2.className = 'row';
+                const supplierDiv = createCellDiv('Supplier', cells[4]?.innerHTML.trim(), 'left');
+                const buyerDiv = createCellDiv('Buyer', cells[3]?.innerHTML.trim(), 'right');
+                row2.appendChild(supplierDiv);
+                row2.appendChild(buyerDiv);
+
+                // Row 3: PI Quantity, PI Value, and PI Date
+                const row3 = doc.createElement('div');
+                row3.className = 'row';
+                const piQtyDiv = createCellDiv('PI Quantity', cells[5]?.innerHTML.trim(), 'left');
+                const piValueDiv = createCellDiv('PI Value', cells[6]?.innerHTML.trim(), 'right');
+                row3.appendChild(piQtyDiv);
+                row3.appendChild(piValueDiv);
+                
+                // Row 4: Action Buttons
+                const row4 = doc.createElement('div');
+                row4.className = 'd-flex justify-content-evenly';
+                const actionButtons = cells[11]?.innerHTML.trim();
+                const actionDiv = createFullWidthDiv(actionButtons);
+                row4.appendChild(actionDiv);
+
+                // Change the class of buttons with 'custom-mobile-btn'
+                const buttons = row4.querySelectorAll('button');
+                buttons.forEach(button => {
+                    button.classList.replace('btn-sm', 'btn-lg');
+                    button.classList.replace('btn-xs', 'btn-lg');
+                    button.classList.remove('mr-3');
+                    button.classList.add('m-1');
+                    // button.classList.add('btn-block');
+                    button.style.margin = '0px';
+                    button.style.padding = '10px';
+                    button.style.width = 'calc(90% / 3)';
+                });
+
+                const popovers = row4.querySelectorAll('.popover-right');
+                popovers.forEach(item => {
+                    item.classList.replace('popover-right', 'popover');
+                });
+
+                const actionSection = row4.querySelectorAll('.action-section');
+                actionSection.forEach(item => {
+                    item.style.width = '100%';
+                });
+
+                layoutContainer.appendChild(rowDate);
+                layoutContainer.appendChild(row1);
+                layoutContainer.appendChild(row2);
+                layoutContainer.appendChild(row3);
+                layoutContainer.appendChild(row4);
+
+                tableContainer.appendChild(layoutContainer);
+            }
+        });
+    });
+
+    return tableContainer;
+
+    function createCellDiv(label, value, align) {
+        const div = doc.createElement('div');
+        div.className = `col text-${align}`;
+        div.innerHTML = `<strong>${label}:</strong> ${value || ''}`;
+        return div;
+    }
+
+    function createFullWidthDiv(content) {
+        const div = doc.createElement('div');
+        div.className = 'col-12';
+        div.innerHTML = content || '';
+        return div;
+    }
+}
+
 advFilter();
 
 function advFilter()
@@ -179,61 +289,19 @@ function advFilter()
             // For mobile responsiveneness
             if (window.innerWidth <= 768)
             {
-                const parser = new DOMParser();
-                const doc = parser.parseFromString(response, 'text/html');
-                const tables = doc.querySelectorAll('table');
-                const cardContainer = doc.createElement('div');
-                cardContainer.className = 'card-container';
-                tables.forEach(table => {
-                    table.classList.add('table-responsive');
-                    const rows = table.querySelectorAll('tr');
-                    const headers = rows[0].querySelectorAll('th');
-                    const tableBody = table.querySelector('tbody');
-                    const headings = Array.from(headers).map(th => th.textContent.trim());
-                    rows[0].style.display = 'none';
-                    
-                    rows.forEach(row => {
-                        console.log(row);
-                        if (row.style.display !== 'none')
-                        {
-                            const cells = row.querySelectorAll('td');
-                            const card = doc.createElement('div');
-                            card.className = 'card mb-3';
-                            
-                            const cardBody = doc.createElement('div');
-                            cardBody.className = 'card-body';
 
-                            // Map each cell to a heading
-                            cells.forEach((cell, index) => {
-                                const headingText = headings[index];
-                                const cellText = cell.innerHTML.trim(); // Use innerHTML for links and badges
-                                console.log(cell.classList)
-                                if (!cell.classList.contains('hide-mobile'))
-                                {
-                                    // Create a paragraph or div for each field
-                                    const fieldDiv = doc.createElement('div');
-                                    fieldDiv.className = 'field';
-                                    if (cell.textContent.includes('Total Receivable Amount:'))
-                                    {
-                                        fieldDiv.innerHTML = `${cellText}`;
-                                    }
-                                    else
-                                    {
-                                        fieldDiv.innerHTML = `<strong>${headingText}:</strong> ${cellText}`;
-                                    }
-                                    cardBody.appendChild(fieldDiv);
-                                }
-                                
-                            });
+                const iqCardBody = document.querySelectorAll(".iq-card-body")
+                iqCardBody.forEach(item => {
+                  item.classList.remove('iq-card-body');
+                })
+                
+                const iqCard = document.querySelectorAll(".iq-card")
+                iqCard.forEach(item => {
+                  item.classList.remove('iq-card');
+                })
 
-                            card.appendChild(cardBody);
-                            cardContainer.appendChild(card);
-                        }
-                    })
-                });
-
+                const cardContainer = customMobileTable(response);
                 $("#result-data").empty().html(cardContainer.innerHTML);
-                // $("#result-data").empty().html(doc.body.innerHTML);
             }
             else
             {
@@ -424,7 +492,22 @@ $(document).mouseup(function(e)
 });
 
 $(document).ready(function(){
-    console.log('ready');
+    // Custom functions for mobile
+    if (window.innerWidth <= 768)
+    {
+        console.log('ready-mobile');
+        // Add a loading text
+        $("#result-data").empty().html("<h4 class='text-center'>Loading...</h4>");
+
+        // Make modal width large and close button larger
+        const actionSection = document.querySelectorAll('.right-modal-width');
+        actionSection.forEach(item => {
+            item.classList.remove('right-modal-width');
+            item.style.width = '90%';
+            item.querySelector('span').style.fontSize = '30px';
+            console.log(item.querySelector('span'));
+        });
+    }
 });
 </script>
 

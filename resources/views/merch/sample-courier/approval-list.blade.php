@@ -61,9 +61,9 @@ input::placeholder {
                 </div>
             </div>
             <div class="card-body py-4">
-                
-                <div class="form-group row mb-4">
-                    <div class="col-lg-2">
+                <div id="filter-button-div"></div>
+                <div id="filter-form-custom" class="form-group row mb-4">
+                    <div class="col-lg-2 custom-mobile-filter-item">
                         <select class="form-control" name="spid" id="spid">
                             <option value="">Select</option>
                             @foreach($units as $unit)
@@ -72,7 +72,7 @@ input::placeholder {
                         </select>
                         <label class="custom-input-label">Shipper</label>
                     </div>
-                    <div class="col-lg-2">
+                    <div class="col-lg-2 custom-mobile-filter-item">
                         <select class="form-control" name="rcid" id="rcid">
                             <option value="">Select</option>
                             @foreach($buyers as $buyer)
@@ -81,7 +81,7 @@ input::placeholder {
                         </select>
                         <label class="custom-input-label">Buyer</label>
                     </div>
-                    <div class="col-lg-2">
+                    <div class="col-lg-2 custom-mobile-filter-item">
                         <select class="form-control" name="ccid" id="ccid">
                             <option value="">Select</option>
                             @foreach($couriers as $courier)
@@ -92,11 +92,11 @@ input::placeholder {
                         </select>
                         <label class="custom-input-label">Courier Company</label>
                     </div>
-                    <div class="col-lg-2">
+                    <div class="col-lg-2 custom-mobile-filter-item">
                         <input type="text" class="form-control" placeholder="Way Bill Number" name="wbno" value="{{ $wbno }}" id="wbno">
                         <label class="custom-input-label">Way Bill Number</label>
                     </div>
-                    <div class="col-lg-2">
+                    <div class="col-lg-2 custom-mobile-filter-item">
                         <button class="btn btn-primary border-0 search-terms"><i class="fa fa-search"></i></button>
                         @if($reset)
                         <a href="{{ url('accounting/courier-document-approval') }}" class="btn btn-danger border-0">
@@ -442,5 +442,59 @@ function afterModalTransition(e) {
 $('#courier_document_details_view').on('hide.bs.modal', function (e) {
 	setTimeout( () => afterModalTransition(this), 200);
 });
+
+$(document).ready(function(){
+    // Custom functions for mobile
+    if (window.innerWidth <= 768){
+        console.log('ready-mobile');
+
+        // Make card title smaller
+        const cardTitle = document.querySelectorAll('.card-title');
+        cardTitle.forEach(item => {
+            item.style.fontSize = '16px';
+        });
+
+        // Create a button for filtering menu
+        const filterButton = document.createElement('button');
+        filterButton.type = 'button';
+        filterButton.className = 'btn btn-primary ml-0 mb-2';
+        filterButton.innerHTML = '<i class="fa fa-filter"></i> Filter';
+        filterButton.setAttribute('data-toggle', 'modal');
+        filterButton.setAttribute('data-target', '#filter-modal');
+
+        const buttonDiv = document.getElementById('filter-button-div');
+        buttonDiv.appendChild(filterButton);
+
+        // Create a modal for the filtering items
+        const filterItems = document.getElementById('filter-form-custom');
+        filterItems.classList.add('m-3', 'p-1');
+        filterItems.querySelectorAll('.custom-mobile-filter-item').forEach(item => {
+            item.classList.add('mb-4');
+        })
+        const modal = document.createElement('div');
+        modal.className = 'modal fade';
+        modal.id = 'filter-modal';
+        modal.innerHTML = `
+          <div class="modal-dialog modal-dialog-centered modal-lg navbar-modal" style="max-width: 95vw;">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title">Filter</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                  <span aria-hidden="true" style="font-size: 20px;">x</span>
+                </button>
+              </div>
+              <div class="modal-body">
+                ${filterItems.outerHTML}
+              </div>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(modal);
+        filterItems.style.display = 'none';
+
+        
+    }
+});
+
 </script>
 @endpush

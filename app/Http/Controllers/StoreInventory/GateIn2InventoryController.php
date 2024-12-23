@@ -669,11 +669,11 @@ class GateIn2InventoryController extends Controller
                     $_data->unit_id = !is_null($key) && isset($orders[$key]) ? $orders[$key]->unit_id : null;
                     $_data->order_month = !is_null($key) && isset($orders[$key]) ? $orders[$key]->order_month : null;
                     $_data->order_year = !is_null($key) && isset($orders[$key]) ? $orders[$key]->order_year : null;
-                    $_data->ex_factory_date = !is_null($key) && isset($orders[$key]) ? $orders[$key]->ex_factory_date : null;
+                    $_data->ex_factory_date = !is_null($key) && isset($orders[$key]) ? Carbon::parse($orders[$key]->ex_factory_date)->format('F j, Y') : null;
                     $_data->order_qty = !is_null($key) && isset($orders[$key]) ? $orders[$key]->order_qty : null;
-                    $_data->pcd = !is_null($key) && isset($orders[$key]) ? $orders[$key]->pcd : null;
+                    $_data->pcd = !is_null($key) && isset($orders[$key]) ? Carbon::parse($orders[$key]->pcd)->format('F j, Y') : null;
                     $_data->stl_no = !is_null($key) && isset($orders[$key]) ? $orders[$key]->stl_no : $_data->stl_no;
-                    // $_data->aging = Carbon::parse($_data->receive_date)->diffInDays(Carbon::now());
+                    $_data->receive_date = Carbon::parse($_data->receive_date)->format('F j, Y');
 
                     // dd($_data->aging);
                     return $_data;
@@ -781,7 +781,7 @@ class GateIn2InventoryController extends Controller
 
                 $maxDateStock = [];
                 $s->map(function ($grp, $key) use (&$maxDateStock, $minRcvDateOfStockItems, $challanNPackages) {
-                    $grp->receive_date = isset($minRcvDateOfStockItems[$key]) ? $minRcvDateOfStockItems[$key]->receive_date : '-';
+                    $grp->receive_date = isset($minRcvDateOfStockItems[$key]) ? Carbon::parse($minRcvDateOfStockItems[$key]->receive_date)->format('F j, Y') : null;
                     $grp->aging = isset($minRcvDateOfStockItems[$key]) ? $minRcvDateOfStockItems[$key]->aging : '-';
                     $grp->used = false;
                     $grp->challan_no = isset($challanNPackages[$key]) ? $challanNPackages[$key]->challan_no : '-';
@@ -904,8 +904,8 @@ class GateIn2InventoryController extends Controller
                             'style_id' => $a->style_id,
                             'order_id' => $a->order_id,
                             'order_year' => $a->order_year,
-                            'pcd' => $a->pcd,
-                            'ex_factory_date' => $a->ex_factory_date,
+                            'pcd' => Carbon::parse($a->pcd)->format('F j, Y'),
+                            'ex_factory_date' => Carbon::parse($a->ex_factory_date)->format('F j, Y'),
                             'order_qty' => $a->order_qty,
                             'stl_no' => $a->stl_no,
                             'pi_no' => '-',
@@ -930,7 +930,7 @@ class GateIn2InventoryController extends Controller
                             'construction' => htmlspecialchars($a->construction) ?? '',
                             'challan_no' => $a->challan_no,
                             'package' => $a->package,
-                            'receive_date' => $a->receive_date,
+                            'receive_date' => !is_null($a->receive_date) ? Carbon::parse($a->receive_date)->format('F j, Y') : null,
                             'aging' => $a->aging,
                             // 'aging' => isset($maxDateStock[$a->id]) ? $maxDateStock[$a->id]['aging'] : 0,
                             'max_date' => isset($maxDateStock[$a->id]) ? $maxDateStock[$a->id]['max_date'] : 0
@@ -1464,7 +1464,7 @@ class GateIn2InventoryController extends Controller
         $orders = [];
         if (count($orderIds) > 0) {
             $orders = DB::table("mr_order_entry as o")
-                ->select('o.order_id', 'o.order_code', 'o.unit_id', 'o.order_month', 'o.order_year', DB::raw("DATE_FORMAT(o.order_delivery_date, '%d-%m-%y') as ex_factory_date"), 'o.order_qty', DB::raw("DATE_FORMAT(o.pcd, '%d-%m-%y') as pcd"), 's.stl_no')
+                ->select('o.order_id', 'o.order_code', 'o.unit_id', 'o.order_month', 'o.order_year', 'o.order_delivery_date as ex_factory_date', 'o.order_qty', 'o.pcd as pcd', 's.stl_no')
                 ->leftJoin('mr_style as s', 's.stl_id', 'o.mr_style_stl_id')
                 ->whereIn('o.order_id', $orderIds)
                 ->get()->keyBy('order_id')->toArray();

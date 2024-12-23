@@ -574,6 +574,7 @@ class BillReceiveController extends Controller
                 'unit_id' => $input->unit_id,
                 'supplier_id' => $input->supplier_id,
                 'supplier_name' => $input->supplier_name,
+                'season' => $input->season ?? null,
                 'iou_adjust' => $input->iou_adjust,
                 'iou_id' => $input->iou_id,
                 'iou_adjustment' => $input->iou_adjust == 2 ? 1 : 0,
@@ -1037,6 +1038,7 @@ class BillReceiveController extends Controller
                 'supplier_name' => $input->supplier_name ? $input->supplier_name : '',
                 'supplier_id' => $input->supplier_id ? $input->supplier_id : '',
                 'supplier_type' => $supplierType,
+                'season' => $input->season ?? null,
                 'transport_bill_type' => $input->bill_receive_type == 1 ? $input->transport_bill_type : '',
                 'tt_rtgs' => $input->tt_rtgs,
                 'is_draft' => $input->is_draft ? $input->is_draft : 2,
@@ -1669,12 +1671,12 @@ class BillReceiveController extends Controller
                 ->leftJoin('mbmcomm.setup_inco_term as i','im.inco_term_id','i.id')
                 ->leftJoin('mr_supplier as s','btb.mr_supplier_id','s.sup_id')
                 ->leftJoin(DB::raw('
-        (SELECT ic.import_id, pi.mr_buyer_b_id
-         FROM mbmcomm.import_child ic
-         JOIN cm_pi_master pi ON ic.cm_pi_master_id = pi.id
-         GROUP BY ic.import_id
-        ) as buyer_data
-    '), 'im.id', '=', 'buyer_data.import_id')
+                        (SELECT ic.import_id, pi.mr_buyer_b_id
+                        FROM mbmcomm.import_child ic
+                        JOIN cm_pi_master pi ON ic.cm_pi_master_id = pi.id
+                        GROUP BY ic.import_id
+                        ) as buyer_data
+                    '), 'im.id', '=', 'buyer_data.import_id')
                 ->select('im.id as source_id','im.transp_doc_date as invoice_date','f.hr_unit as unit_id','i.name as incoterm','s.sup_name','s.sup_id','im.ship_company_id')
                 ->selectRaw("'App\\\\Models\\\\Commercial\\\\ImportMaster' as source_type,null as bill_no,
                 CONCAT(CONCAT('MBL',': ',COALESCE(im.transp_doc_no1,'')),' | ',CONCAT('HBL',': ',COALESCE(im.transp_doc_no2,''))) as
@@ -1782,5 +1784,22 @@ class BillReceiveController extends Controller
         }
         // dd($history);
         return response()->json($history);
+    }
+
+    public function pi_season_list(Request $request)
+    {
+        $import_ids = collect($request->invoices)->where('source_type','App\Models\Commercial\ImportMaster')->pluck('source_id')->unique()->all();
+
+        $seasons = DB::table('mbmcomm.import_child as ic')
+        ->join('mbmcomm.import_child_pi as icp','ic.id','icp.import_child_id')
+        ->join('mr_order_entry as o','icp.order_id','o.order_id')
+        ->join('mr_season as s','o.mr_season_se_id','s.se_id')
+        ->whereIn('ic.import_id',$import_ids)
+        ->distinct()
+        ->pluck('s.se_name')
+        ->toArray();
+
+        $season_name = count($seasons) > 0 ? implode(', ',$seasons) : null;
+        return response()->json($season_name);
     }
 }

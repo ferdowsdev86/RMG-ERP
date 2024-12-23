@@ -429,7 +429,9 @@
                                         </tr>
                                         <tr v-if="parseInt(viewData.bill_receive_type) === 10">
                                             <td><b>Supplier</b></td>
-                                            <td colspan="5">{{ viewData.import_supplier }}</td>
+                                            <td colspan="2">{{ viewData.import_supplier }}</td>
+                                            <td><b>Season</b></td>
+                                            <td colspan="2">{{ viewData.season }}</td>
                                         </tr>
                                     </tbody>
                                 </table>

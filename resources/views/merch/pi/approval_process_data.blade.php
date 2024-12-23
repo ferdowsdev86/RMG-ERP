@@ -30,7 +30,7 @@
                     @php $i = 0; $checkerConut = 0; @endphp
                     @if(!empty($pi_list) && count($pi_list) > 0)
                         @foreach($pi_list as $pi)
-                        <tr id="row-{{ $pi->id }}">
+                        <tr id="row-{{ $pi->id }}" class="custom-data-row-mobile">
                             <td class="text-center">{{ ++$i }}</td>
                             <td class="associate-right text-center" style="white-space: nowrap;">
 
@@ -51,16 +51,16 @@
                             <td class="text-center" style="white-space: nowrap;">{{ $pi->total_pi_value }}</td>
                             <td class="text-center" style="white-space: nowrap;">{{ $pi->pi_date }}</td>
                             <td class="text-center" style="white-space: nowrap;">{{ $pi->tt_foc_type == '3'?'RTGS':'TT' }}</td>
-                            <td class="text-center" style="white-space: nowrap;"><h4>{!! $pi->tt_payment_type == 1 ? '<span class="badge badge-success">Yes</span>' : '<span class="badge badge-secondary">No</span>' !!}</h4></td>
-                            <td class="text-center">{{ $pi->label_name }}</td>
+                            <td class="text-center " style="white-space: nowrap;"><h4>{!! $pi->tt_payment_type == 1 ? '<span class="badge badge-success">Yes</span>' : '<span class="badge badge-secondary">No</span>' !!}</h4></td>
+                            <td class="text-center ">{{ $pi->label_name }}</td>
                             <td class="text-center" style="white-space: nowrap;">
                                 <div class="action-section" style="position: relative">
                                     <input type="hidden" id="assess_process_id_{{$pi->mca_id}}" value="{{ $pi->process_id }}">
                                     <input type="hidden" id="approval_id_{{$pi->mca_id}}" value="{{ $pi->approval_id }}">
                                     <input type="hidden" id="process_name_{{$pi->mca_id}}" value="{{ $pi->process_name }}">
-                                    <button type="button" class="btn btn-primary btn-sm audit-pass mr-3" onClick="changeApproveStatus(1,'{{$pi->mca_id}}',1)" data-status="1"  data-type="approval" data-toggle="tooltip" data-placement="top" title="" data-original-title='' style="font-size: 5px;"><i class="las la-check"></i></button>
-                                    <button type="button" class="btn btn-danger btn-sm audit-fail-btn mr-3" onClick="changeApproveStatus(2,'{{$pi->mca_id}}',1)" data-toggle="tooltip" data-placement="top" title="" data-original-title='' style="font-size: 5px;"><i class="las la-times"></i></button>
-                                    <button type="button" class="btn btn-warning btn-xs costing_card"  data-id="{{ $pi->id }}" style="font-size: 5px;" data-toggle="tooltip" data-placement="top" title="" data-original-title='view'><i class="las la-eye"></i></button>
+                                    <button type="button" class="custom-mobile-btn btn btn-primary btn-sm audit-pass mr-3" onClick="changeApproveStatus(1,'{{$pi->mca_id}}',1)" data-status="1"  data-type="approval" data-toggle="tooltip" data-placement="top" title="" data-original-title='' style="font-size: 5px;"><i class="las la-check"></i></button>
+                                    <button type="button" class="custom-mobile-btn btn btn-danger btn-sm audit-fail-btn mr-3" onClick="changeApproveStatus(2,'{{$pi->mca_id}}',1)" data-toggle="tooltip" data-placement="top" title="" data-original-title='' style="font-size: 5px;"><i class="las la-times"></i></button>
+                                    <button type="button" class="custom-mobile-btn btn btn-warning btn-xs costing_card"  data-id="{{ $pi->id }}" style="font-size: 5px;" data-toggle="tooltip" data-placement="top" title="" data-original-title='view'><i class="las la-eye"></i></button>
                                     <div class="popover bs-popover-left cancleAuditPopover popover-right" role="tooltip" id="popover-{{$pi->mca_id}}" x-placement="left" style="display:none;position:absolute;z-index:5;">
 
                                         <div class="arrow" style="top: 37px;"></div>
@@ -75,7 +75,7 @@
                                     </div>
                                 </div>
                             </td>
-                            <td class="text-center" style="white-space: nowrap;">
+                            <td class="text-center hide-mobile" style="white-space: nowrap;">
                                 <input type='checkbox' class="checkbox-inc style_chk" style="margin: 0 auto;" onclick="getSum()" value="{{ $pi->mca_id }}" id="check_{{$pi->mca_id}}" />
                             </td>
                         </tr>
@@ -86,18 +86,18 @@
                 </tbody>
 
                 <tfoot>
-                    <tr>
+                    <tr class="hide-mobile">
                         <td colspan="10" style="text-align: center;position: sticky;bottom: -1px; z-index: 4;" class="bg-primary text-white"><b>Total Receivable Amount: <span id="total_pi_value">${{$total_pi_value}}</span></b></td>
-                        <td colspan="2" style="text-align: center;position: sticky;bottom: -1px; z-index: 4;" class="bg-primary text-white"><b>Total Selected PI <span id="total_style">0</span></b></td>
-                        <td class="bg-primary text-white"></td>
+                        <td class="hide-mobile" colspan="2" style="text-align: center;position: sticky;bottom: -1px; z-index: 4;" class="bg-primary text-white"><b>Total Selected PI <span id="total_style">0</span></b></td>
+                        <td class="hide-mobile" class="bg-primary text-white"></td>
                     </tr>
-                    <tr>
-                        <td colspan="4"></td>
-                        <td colspan="5">
+                    <tr class="hide-mobile">
+                        <td class="hide-mobile" colspan="4"></td>
+                        <td class="hide-mobile" colspan="5">
                             <input type="text" id="comment" name="process_comment" class="form-control" placeholder="Enter comment...">
 
                         </td>
-                        <td colspan="3" class="text-right"  style="white-space: nowrap;">
+                        <td class="hide-mobile" colspan="3" class="text-right"  style="white-space: nowrap;">
                             @if($i > 0)
                                 <button type="button" class="btn btn-sm btn-danger reject-btn-process process-submit mr-3" disabled data-type="reject" onclick="bulkStatusChange(2)"><i class="fa fa-times-circle"></i> Reject</button>
                                 <button type="button" class="btn btn-sm btn-success approve-btn-process process-submit" disabled onclick="bulkStatusChange(1)" data-type="approval"><i class="fa fa-check-circle"></i> Approve</button>

@@ -69,6 +69,7 @@ class LaysheetController extends Controller
                 $o->where('ms.stl_no', 'like', "%{$request->search}%")
                 // ->orWhere('mmc.clr_name', 'like', "%{$request->search}%")
                 // ->orWhere('mb.b_name', 'like', "%{$request->search}%")
+                ->orWhere('l.id', 'like', "%".str_replace(['ls-', 'LS-'], '', $request->search)."%")
                 ->orWhere('mse.se_name', 'like', "%{$request->search}%")
                 ->orWhere('cpm.order_data', 'like', "%{$request->search}%")
                 ->orWhere('cpm.clr_data', 'like', "%{$request->search}%");
@@ -821,25 +822,46 @@ class LaysheetController extends Controller
 
             $cutPlanMarker = CutPlanMarker::find($request->cp_marker_id);
             $cutPlanMarkerStatement = CutPlanMarkerStatement::find($request->cpms_id);
-            $markerStatemtnData = [
-                'shrinkage' => max($shrinkage_group),
-                'shades' => json_encode($shades),
-                'st_shade' => implode(',',collect($rolls)->pluck('shade')->unique()->all()),
-                'st_total_plies' => $request->total_lay,
-                'st_date' => $request->laysheet_date,
-                'st_cut_date' => $request->laysheet_date,
-                'st_total_item_qty' => $cutPlanMarker->total_cut_qty * $request->total_lay,
-                'st_marker_cw' => $request->marker_width,
-                'st_yds' => $request->lay_length_yds,
-                'st_inches' => $request->lay_length_inch,
-                'st_net_yds' => $request->total_fabric_used_qty,
-                'st_net_yds_extra' => ceil($request->total_fabric_used_qty + ($request->total_fabric_used_qty * 0.02)),
-                'st_m_eff' => $request->marker_efficiency,
-                'st_pattern' => $request->pattern_group,
-                'st_sg' => implode('+',collect($request->sg_group)->sort()->all()),
-                'laysheet_status' => 1,
-                'st_remarks' => $request->remarks
-            ];
+            if($cutPlanMarkerStatement->lock_status == 1)
+            {
+                $markerStatemtnData = [
+                    'shrinkage' => max($shrinkage_group),
+                    'st_shade' => implode(',',collect($rolls)->pluck('shade')->unique()->all()),
+                    'st_date' => $request->laysheet_date,
+                    'st_cut_date' => $request->laysheet_date,
+                    'st_marker_cw' => $request->marker_width,
+                    'st_yds' => $request->lay_length_yds,
+                    'st_inches' => $request->lay_length_inch,
+                    'st_net_yds' => $request->total_fabric_used_qty,
+                    'st_net_yds_extra' => ceil($request->total_fabric_used_qty + ($request->total_fabric_used_qty * 0.02)),
+                    'st_m_eff' => $request->marker_efficiency,
+                    'st_pattern' => $request->pattern_group,
+                    'st_sg' => implode('+',collect($request->sg_group)->sort()->all()),
+                    'laysheet_status' => 1,
+                    'st_remarks' => $request->remarks
+                ];
+            }else{
+                $markerStatemtnData = [
+                    'shrinkage' => max($shrinkage_group),
+                    'shades' => json_encode($shades),
+                    'st_shade' => implode(',',collect($rolls)->pluck('shade')->unique()->all()),
+                    'st_total_plies' => $request->total_lay,
+                    'st_date' => $request->laysheet_date,
+                    'st_cut_date' => $request->laysheet_date,
+                    'st_total_item_qty' => $cutPlanMarker->total_cut_qty * $request->total_lay,
+                    'st_marker_cw' => $request->marker_width,
+                    'st_yds' => $request->lay_length_yds,
+                    'st_inches' => $request->lay_length_inch,
+                    'st_net_yds' => $request->total_fabric_used_qty,
+                    'st_net_yds_extra' => ceil($request->total_fabric_used_qty + ($request->total_fabric_used_qty * 0.02)),
+                    'st_m_eff' => $request->marker_efficiency,
+                    'st_pattern' => $request->pattern_group,
+                    'st_sg' => implode('+',collect($request->sg_group)->sort()->all()),
+                    'laysheet_status' => 1,
+                    'st_remarks' => $request->remarks
+                ];
+            }
+
 
             $cutPlanMarkerStatement->update($markerStatemtnData);
 

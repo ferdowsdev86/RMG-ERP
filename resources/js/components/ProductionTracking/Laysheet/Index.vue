@@ -152,7 +152,7 @@
                                                                         class="las la-cog icon-action action-icon-group"></i>
                                                                 </a>
                                                                 <div class="dropdown-menu dropdown-button-menu">
-                                                                    <a v-if="!([1,2]).includes(parseInt(row.status)) && parseInt(row.lock_status) !== 1"
+                                                                    <a v-if="!([1,2]).includes(parseInt(row.status))"
                                                                         type="button"
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="editItem(row,options.responseData.indexOf(row))"><i

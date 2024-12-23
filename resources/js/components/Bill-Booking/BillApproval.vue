@@ -3,7 +3,8 @@
         <div class="col-sm-12">
             <div class="panel panel-info">
                 <div class="panel-body">
-                    <div class="row">
+                    <div id="filter-button-div"></div>
+                    <div class="row" id="filter-form-custom">
                         <div class="col-md-3 pb-0">
                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                 <v-select v-model="options.filter.bill_type_id" :options="attributes.billType"

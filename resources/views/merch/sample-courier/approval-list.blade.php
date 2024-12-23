@@ -53,7 +53,7 @@ input::placeholder {
         </div>
         {{-- <sample-courier :attributes="{{ json_encode($data) }}" />  --}}
 
-        <div class="card">
+        <div class="card mb-3">
             <div class="card-header radius-top-5 d-flex align-items-center justify-content-between">
                 <h3 class="card-title mb-0"><i class="fa fa-list"></i> Courier Document Approval List</h3>
                 <div class="card-tools">
@@ -61,7 +61,7 @@ input::placeholder {
                 </div>
                 <div id="filter-button-div"></div>
             </div>
-            <div class="card-body py-4">
+            <div class="card-body py-4 filter-form-custom-container">
                 
                 <div id="filter-form-custom" class="form-group row mb-4">
                     <div class="col-lg-2 custom-mobile-filter-item">
@@ -98,9 +98,9 @@ input::placeholder {
                         <label class="custom-input-label">Way Bill Number</label>
                     </div>
                     <div class="col-lg-2 custom-mobile-filter-item">
-                        <button class="btn btn-primary border-0 search-terms"><i class="fa fa-search"></i></button>
+                        <button class="btn btn-primary border-0 search-terms custom-form-button-mobile"><i class="fa fa-search"></i></button>
                         @if($reset)
-                        <a href="{{ url('accounting/courier-document-approval') }}" class="btn btn-danger border-0">
+                        <a href="{{ url('accounting/courier-document-approval') }}" class="btn btn-danger border-0 custom-form-button-mobile">
                             <i class="fa fa-times"></i>
                         </a>
                         @endif
@@ -109,8 +109,9 @@ input::placeholder {
                 
                 <div class="row">
                     <div class="col-lg-12">
+                        
                         <div class="table-responsive">
-                            <table class="table table-bordered mb-0">
+                            <table class="table table-bordered mb-0 results-data-table">
                                 <thead>
                                     <tr class="text-center">
                                         <th>Sl</th>
@@ -142,11 +143,11 @@ input::placeholder {
                                         <td class="text-center">{{ date('d-m-Y h:i A', strtotime($ftc->created_at)) }}</td>
                                         <td class="text-center">
                                             @if($ftc->status == 1 && $ftc->mca_status == 0)
-                                            <a href="javascript:" class="btn btn-info btn-sm sacr-modal-view border-0" rid="{{ $ftc->mca_id }}">
+                                            <a href="javascript:" class="custom-btn-mobile btn btn-info btn-sm sacr-modal-view border-0" rid="{{ $ftc->mca_id }}">
                                                 <i class="fa fa-send"></i>
                                             </a>
                                             @endif
-                                            <a href="javascript:" rid="{{ $ftc->id }}" class="btn btn-success btn-sm border-0 courier-document-view">
+                                            <a href="javascript:" rid="{{ $ftc->id }}" class="custom-btn-mobile btn btn-success btn-sm border-0 courier-document-view">
                                                 <i class="fa fa-eye"></i>
                                             </a>
                                         </td>
@@ -163,6 +164,10 @@ input::placeholder {
                     </div>
                 </div>
             </div>
+        </div>
+
+        <div id="result-data-cards-mobile">
+
         </div>
     </div>
 </div>
@@ -444,54 +449,209 @@ $('#courier_document_details_view').on('hide.bs.modal', function (e) {
 	setTimeout( () => afterModalTransition(this), 200);
 });
 
+// Function to make card like elements from the table
+function customMobileTable(response) {
+
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(response, 'text/html');
+
+    const text = doc.body.textContent.trim();
+    
+    if (text.toLowerCase().includes('no data found')) {
+        const noDataNode = document.createElement('div');
+        noDataNode.className = 'text-center';
+        noDataNode.textContent = 'No data found';
+        return noDataNode;
+    }
+
+    const tables = doc.querySelectorAll('.results-data-table');
+    const tableContainer = doc.createElement('div');
+    tableContainer.className = 'table-container';
+
+    tables.forEach(table => {
+        table.classList.add('table-responsive');
+        const rows = table.querySelectorAll('tr');
+        const headers = rows[0].querySelectorAll('th');
+        const headings = Array.from(headers).map(th => th.textContent.trim());
+        rows[0].style.display = 'none'; // Hide the header row from the original table
+
+        rows.forEach(row => {
+            if (row.style.display !== 'none' && !row.classList.contains('hide-mobile')) {
+                const cells = row.querySelectorAll('td');
+                
+                const layoutContainer = doc.createElement('div');
+                layoutContainer.className = 'row-container iq-card iq-card-body mb-3';
+                
+                // Row 0: Shipper
+                const rowDate = doc.createElement('div');
+                rowDate.className = 'row';
+                const piDateDiv = createCellDiv('Shipper', cells[1]?.innerHTML.trim(), 'left');
+                rowDate.appendChild(piDateDiv);
+
+                // Row 1: Buyer and Destination
+                const row1 = doc.createElement('div');
+                row1.className = 'row';
+                const piNoDiv = createCellDiv('Byuer', cells[2]?.innerHTML.trim(), 'left');
+                const unitDiv = createCellDiv('Destination', cells[3]?.innerHTML.trim(), 'right');
+                row1.appendChild(piNoDiv);
+                row1.appendChild(unitDiv);
+
+                // Row 2: Order and WayBill
+                const row2 = doc.createElement('div');
+                row2.className = 'row';
+                const supplierDiv = createCellDiv('Order', cells[4]?.innerHTML.trim(), 'left');
+                const buyerDiv = createCellDiv('WayBill', cells[5]?.innerHTML.trim(), 'right');
+                row2.appendChild(supplierDiv);
+                row2.appendChild(buyerDiv);
+
+                // Row 3: Courier, Created
+                const row3 = doc.createElement('div');
+                row3.className = 'row';
+                const piQtyDiv = createCellDiv('Courier', cells[6]?.innerHTML.trim(), 'left');
+                const piValueDiv = createCellDiv('Date', cells[7]?.innerHTML.trim(), 'right');
+                row3.appendChild(piQtyDiv);
+                row3.appendChild(piValueDiv);
+                
+                // Row 4: Action Buttons
+                const row4 = doc.createElement('div');
+                row4.className = 'text-center d-flex p-0 m-0';
+                const actionButtons = cells[8]?.innerHTML.trim();
+                const actionDiv = createFullWidthDiv(actionButtons);
+                row4.appendChild(actionDiv);
+
+                // Change the class of buttons with 'custom-mobile-btn'
+                const buttons = row4.querySelectorAll('.custom-btn-mobile');
+                buttons.forEach(button => {
+                    button.classList.replace('btn-sm', 'btn-lg');
+                    // button.classList.remove('mr-3');
+                    button.classList.add('m-2');
+                    button.style.justifySelf = 'stretch';
+                    // button.classList.add('btn-block');
+                    // button.style.margin = '5px';
+                    button.style.padding = '10px';
+                    button.style.width = `calc(90% / ${buttons.length})`;
+                });
+
+                // const popovers = row4.querySelectorAll('.popover-right');
+                // popovers.forEach(item => {
+                //     item.classList.replace('popover-right', 'popover');
+                // });
+
+                // const actionSection = row4.querySelectorAll('.action-section');
+                // actionSection.forEach(item => {
+                //     item.style.width = '100%';
+                // });
+
+                layoutContainer.appendChild(rowDate);
+                layoutContainer.appendChild(row1);
+                layoutContainer.appendChild(row2);
+                layoutContainer.appendChild(row3);
+                layoutContainer.appendChild(row4);
+
+                tableContainer.appendChild(layoutContainer);
+            }
+        });
+    });
+
+    return tableContainer;
+
+    function createCellDiv(label, value, align) {
+        const div = doc.createElement('div');
+        div.className = `col text-${align}`;
+        div.innerHTML = `<strong>${label}:</strong> ${value || ''}`;
+        return div;
+    }
+
+    function createFullWidthDiv(content) {
+        const div = doc.createElement('div');
+        div.className = 'col-12';
+        div.innerHTML = content || '';
+        return div;
+    }
+}
+
 $(document).ready(function(){
     // Custom functions for mobile
     if (window.innerWidth <= 768){
         console.log('ready-mobile');
 
-        // Make card title smaller
+        // Make title smaller and add some margin below
         const cardTitle = document.querySelectorAll('.card-title');
         cardTitle.forEach(item => {
             item.style.fontSize = '16px';
         });
 
-        // Create a button for filtering menu
+        // convert the table to cards 
+        const cardContainer = customMobileTable(document.body.innerHTML);
+        document.querySelector('.results-data-table').style.display = 'none';
+        $("#result-data-cards-mobile").empty().html(cardContainer.innerHTML);
+        
+        // Hide the filter form
+        const filterForm = document.querySelector('.filter-form-custom-container');
+        filterForm.style.display = 'none';
+
+        // Add some styling to the filter form
+        filterForm.classList.add('mx-3', 'p-1');
+        const filterItems = filterForm.querySelectorAll('.custom-mobile-filter-item');
+        filterItems.forEach(item => {
+            item.classList.add('mb-4');
+        })
+        const filterButtons = filterForm.querySelectorAll('.custom-form-button-mobile');
+        filterButtons.forEach(item => {
+            item.classList.add('btn-lg','m-1');
+            item.style.width = `calc(50% / ${filterButtons.length})`;
+
+            // button.classList.replace('btn-sm', 'btn-lg');
+            //         // button.classList.remove('mr-3');
+            //         button.classList.add('m-2');
+            //         button.style.justifySelf = 'stretch';
+                    
+            //         // button.style.margin = '5px';
+            //         item.style.padding = '10px';
+            //         button.style.width = `calc(90% / ${buttons.length})`;
+        })
+
+        // Create a button for toggling the filter form
         const filterButton = document.createElement('button');
         filterButton.type = 'button';
         filterButton.className = 'btn btn-primary ml-0 mb-2';
         filterButton.innerHTML = '<i class="fa fa-filter"></i>';
         filterButton.setAttribute('data-toggle', 'modal');
         filterButton.setAttribute('data-target', '#filter-modal');
+        filterButton.addEventListener('click', () => {
+            const filterForm = document.querySelector('.filter-form-custom-container');
+            filterForm.style.display = filterForm.style.display === 'none' ? 'block' : 'none';
+        });
 
         const buttonDiv = document.getElementById('filter-button-div');
         buttonDiv.appendChild(filterButton);
 
-        // Create a modal for the filtering items
-        const filterItems = document.getElementById('filter-form-custom');
-        filterItems.classList.add('m-3', 'p-1');
-        filterItems.querySelectorAll('.custom-mobile-filter-item').forEach(item => {
-            item.classList.add('mb-4');
-        })
-        const modal = document.createElement('div');
-        modal.className = 'modal fade';
-        modal.id = 'filter-modal';
-        modal.innerHTML = `
-          <div class="modal-dialog modal-dialog-centered modal-lg navbar-modal" style="max-width: 95vw;">
-            <div class="modal-content">
-              <div class="modal-header">
-                <h5 class="modal-title">Filter</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                  <span aria-hidden="true" style="font-size: 20px;">x</span>
-                </button>
-              </div>
-              <div class="modal-body">
-                ${filterItems.outerHTML}
-              </div>
-            </div>
-          </div>
-        `;
-        document.body.appendChild(modal);
-        filterItems.style.display = 'none';
+        // // Create a modal for the filtering items
+        // const filterItems = document.getElementById('filter-form-custom');
+        // filterItems.classList.add('m-3', 'p-1');
+        // filterItems.querySelectorAll('.custom-mobile-filter-item').forEach(item => {
+        //     item.classList.add('mb-4');
+        // })
+        // const modal = document.createElement('div');
+        // modal.className = 'modal fade';
+        // modal.id = 'filter-modal';
+        // modal.innerHTML = `
+        //   <div class="modal-dialog modal-dialog-centered modal-lg navbar-modal" style="max-width: 95vw;">
+        //     <div class="modal-content">
+        //       <div class="modal-header">
+        //         <h5 class="modal-title">Filter</h5>
+        //         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+        //           <span aria-hidden="true" style="font-size: 20px;">x</span>
+        //         </button>
+        //       </div>
+        //       <div class="modal-body">
+        //         ${filterItems.outerHTML}
+        //       </div>
+        //     </div>
+        //   </div>
+        // `;
+        // document.body.appendChild(modal);
+        // filterItems.style.display = 'none';
     }
 });
 

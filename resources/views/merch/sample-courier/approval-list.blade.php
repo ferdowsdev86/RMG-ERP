@@ -59,9 +59,10 @@ input::placeholder {
                 <div class="card-tools">
                     
                 </div>
+                <div id="filter-button-div"></div>
             </div>
             <div class="card-body py-4">
-                <div id="filter-button-div"></div>
+                
                 <div id="filter-form-custom" class="form-group row mb-4">
                     <div class="col-lg-2 custom-mobile-filter-item">
                         <select class="form-control" name="spid" id="spid">
@@ -458,7 +459,7 @@ $(document).ready(function(){
         const filterButton = document.createElement('button');
         filterButton.type = 'button';
         filterButton.className = 'btn btn-primary ml-0 mb-2';
-        filterButton.innerHTML = '<i class="fa fa-filter"></i> Filter';
+        filterButton.innerHTML = '<i class="fa fa-filter"></i>';
         filterButton.setAttribute('data-toggle', 'modal');
         filterButton.setAttribute('data-target', '#filter-modal');
 
@@ -491,8 +492,6 @@ $(document).ready(function(){
         `;
         document.body.appendChild(modal);
         filterItems.style.display = 'none';
-
-        
     }
 });
 

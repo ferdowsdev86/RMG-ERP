@@ -79,7 +79,8 @@
                   @if($last_amend_lock_status == 0 || $last_amend_lock_status == 2 || $last_amend_lock_status == 3)
                   <a class="btn btn-sm btn-warning mr-3" data-toggle="tooltip" data-placement="top" title="Send last amendment to commercial"  onClick="sendToCommercial()"><i class="fa fa-paper-plane"></i></a>
                   @endif
-                  @if ($last_amend_lock_status == 1)
+                  <a class="btn btn-outline-primary" onClick="pdfDownload()"> <i class="fa fa-file-pdf-o"></i> Download</a>
+                  <!-- @if ($last_amend_lock_status == 1)
                     @if($sales->mr_buyer->b_name == 'H&M' && $sales->last_amend_no != 0)
                     <a class="btn btn-sm btn-success mr-3" data-toggle="tooltip" data-placement="top" title="Click To Download Amendment PDF" target="_blank" href="{{ url('merch/sales_contract/report_amend_pdf_download',$sales->id) }}"><i class="las la-file-medical"></i></a>
                     @endif
@@ -91,7 +92,7 @@
                     @endif
 
                     <a class="btn btn-sm btn-danger mr-3" data-toggle="tooltip" data-placement="top" title="Download Merch Contract Report" target="_blank" href="{{ url('merch/sales_contract/report_pdf_download',$sales->id) }}"><i class="las la-file-pdf"></i></a>
-                  @endif
+                  @endif -->
 
                   <a class="btn btn-sm btn-primary" href="{{ url('merch/sales_contract/sales_contract_list') }}"><i class="las la-list"></i></a>
               </li>
@@ -628,6 +629,68 @@
   </div>
 </div>
 
+<!-- modal -->
+<div class="modal fade apps-modal" id="pdf-details" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content" style="height:220px;width: 400px;left: 25%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 50px;">
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+            <div class="content-area pt-4 pl-4 pb-0">
+                <h4 class="font-weight-bold text-center">PDF Download <b id="po-total-qty"></b></h4>
+                <h5 class="text-center">SC No: <b id="priority-po-no">{{ $sales->lc_contract_no }}</b></h5>
+            </div>
+            <div id="po-priority" class="pb-1" style="overflow:auto">
+                <div class="panel">
+                    <div class="panel-body">
+                        <div class="row">
+                            <div class="col">
+                              @php
+                                if($sales->mr_buyer->b_name == 'H&M' && $sales->last_amend_no != 0){
+                                  $urlForm = url("merch/sales_contract/report_amend_pdf_download/$sales->id");
+                                }else{
+                                  $urlForm = url("merch/sales_contract/report_pdf_download/$sales->id");
+                                }
+                              @endphp
+                                <form role="form" method="get" action="{{ $urlForm }}" target="_blank">
+                                    <div class="form-group has-float-label has-required select-search-group">
+                                      <select name="amend_seclected_id" id="amend_sectect_id">
+                                        @php
+                                          $amendDataInfo = array_values($amendData->toArray());
+                                        @endphp
+                                        @if (!empty($amendDataInfo))
+                                          @foreach ($amendDataInfo as $key2 => $order)
+                                            <option value="{{ $order['id'] }}" @if($key2 == array_key_last($amendDataInfo)) selected="selected" @endif>
+                                              Amend No: {{ $order['amend_no'] }} 
+                                              @if ($order['lock_status'] == 1)
+                                                - Lock
+                                              @else
+                                                - Unlock
+                                              @endif
+                                            </option>
+                                          @endforeach
+                                        @endif
+                                      </select>
+                                      <label for="amend_sectect_id"> Amendment </label>
+                                  </div>
+                                  @if($sales->mr_buyer->b_name == 'H&M' && $sales->last_amend_no != 0)
+                                  <button type="submit" data-toggle="tooltip" data-placement="top" title="Click To Download Amendment PDF" class="btn btn-sm btn-success mr-3"><i class="las la-file-medical"></i></button>
+                                  @endif
+                                  @if($sales->mr_buyer_b_id == 44 || $sales->mr_buyer_b_id == 170)
+                                  <button name="type" value="comm_sales_contract" type="submit" data-toggle="tooltip" data-placement="top" title="Download GSL Contract Report" class="btn btn-sm btn-success mr-3"><i class="las la-file-medical"></i></button>
+                                  @endif
+                                  @if($sales->mr_buyer_b_id == 68 && $sales->lsa_status == 1)
+                                  <button name="type" value="lsa_sales_contract" type="submit" data-toggle="tooltip" data-placement="top" title="Download LSA Contract Report" class="btn btn-sm btn-success mr-3"><i class="las la-file-medical"></i></button>
+                                  @endif
+
+                                  <button type="submit" data-toggle="tooltip" data-placement="top" title="Download Merch Contract Report" class="btn btn-sm btn-danger mr-3"><i class="las la-file-pdf"></i></button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>  
+            </div>
+        </div>
+    </div>
+</div>
 @push('js')
 
 <script type="text/javascript">
@@ -1593,6 +1656,10 @@ function download_report()
   //           $.notify(data.message,data.type);
   //       }
   //   });
+}
+
+function pdfDownload() {
+  $('#pdf-details').modal('show');
 }
 </script>
 @endpush

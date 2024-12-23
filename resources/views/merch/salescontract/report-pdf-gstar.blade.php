@@ -186,6 +186,9 @@
         </table>
         <div style="border-right:1px solid black; border-left:1px solid black; padding:0px;">
             <h5 style="text-align: center;  margin-bottom: 1px; padding:0px; margin:0px;">SALES CONTRACT</h5>
+            @if(!empty($sales->last_amend) && $sales->last_amend->lock_status == 0)
+                <h3 class="text-center" style="padding:0px; margin:0px;"> <u>TEST Print</u></h3>
+            @endif
             <p
                 style="text-align: center; margin-top:0px;  margin-bottom:2px; padding:0px; font-size:9px; padding:0px; ">
                 THIS IRREVOCABLE CONTRACT HAS BEEN MADE UNDER THE FOLLOWING TERMS & CONDITIONS</p>

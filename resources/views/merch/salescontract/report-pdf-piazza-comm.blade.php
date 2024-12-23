@@ -158,6 +158,9 @@
     <div id="content" style="width:100%; margin-top: -50px !important;">
 
         <h6 style="text-align: center; margin-top:3px; margin-bottom:3px;"><u>Sales & Purchase Contract</u></h6>
+        @if(!empty($sales->last_amend) && $sales->last_amend->lock_status == 0)
+            <h3 class="text-center" style="padding:0px; margin:0px;"> <u>TEST Print</u></h3>
+        @endif
         <table class="table table-borderless "
             style="line-height: 1.0px;width:100%;  margin-top:0px; margin-bottom:0px; padding-bottom:0px; padding-top:0px; ">
             <tbody>

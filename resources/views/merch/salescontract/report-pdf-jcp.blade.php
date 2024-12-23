@@ -64,6 +64,9 @@
   </style>
 <body>
   <div id="header">
+   @if(!empty($sales->last_amend) && $sales->last_amend->lock_status == 0)
+        <h3 class="text-center" style="padding:0px; margin:0px;"> <u>TEST Print</u></h3>
+    @endif
    <h2 style="margin-bottom:3px;text-align: center;">JC PENNEY PURCHASING CORPORATION</h2>
    <h4 style="text-align: center;margin-top:1px;"><u>6501 LEGACY DRIVE,PLANO, TX, U.S.A. 75024-3698</u></h4>
   </div>

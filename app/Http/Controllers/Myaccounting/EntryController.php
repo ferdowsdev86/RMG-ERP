@@ -560,7 +560,7 @@ class EntryController extends Controller
         DB::beginTransaction();
         try{
             $items = [];
-            $json_data =  (object) [];
+            $json_data = [];
             if(isset($request->chart_of_account_id[0])){
                 foreach($request->chart_of_account_id as $key => $chart_of_account_id){
                     $uInfo = "";
@@ -573,23 +573,30 @@ class EntryController extends Controller
                                 // } else if($combine_supplier_type == 14){
                                 //     $uInfo = ReceivableLocalSupplier::find($request->combine_supplier_id[$fcc]);
                                 // }
-                                $json_data[] = (object) [
-                                    'Customer Name' => $uInfo ? $uInfo->name : ''
-                                ];
+                                if($uInfo){
+                                    $json_data[] = [
+                                        'Customer Name' => $uInfo['name']
+                                    ];    
+                                }                                
                             }
                         }
                     }
 
                     if(count($request->employee_id) > 0){
                         for($emp = 0; $emp < count($request->employee_id); $emp++) {
-                            if($request->employee_id[$emp]){
+                            if($request->employee_id[$emp]){                                
                                 $uInfo = User::find($request->employee_id[$emp]);
-                                $json_data[] = (object) [
-                                    'Employee Name' => $uInfo ? $uInfo->name : ''
-                                ];
+                                //dd($uInfo->name);
+                                if($uInfo){
+                                    $json_data[] = [
+                                        'Employee Name' => $uInfo['name']
+                                    ];    
+                                }
                             }
                         }
                     }
+
+                    //dd($json_data);
 
                     array_push($items, [
                         'cost_centre_id' => $request->cost_centre_id[$key],
@@ -605,8 +612,6 @@ class EntryController extends Controller
                     ]);
                 }
             }
-
-            //dd($items);
             
             $entryType = EntryType::where('label', request()->get('type'))->first();
             $unit = Unit::where('hr_unit_id', request()->get('unit'))->first();

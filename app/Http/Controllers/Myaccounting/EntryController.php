@@ -1218,6 +1218,7 @@ class EntryController extends Controller
             $entry->credit = $this->amount($request)['credit'];
             $entry->notes = @rtrim($notes, ', ');
             $entry->updated_by = auth()->user()->id;
+            $entry->unit_id = $request->unit_id;
             $entry->save();
             //reviewStatus($entry, true);
 
@@ -1227,7 +1228,7 @@ class EntryController extends Controller
                     $account = ChartOfAccount::find($chart_of_account_id);
                     EntryItem::create([
                         'entry_id' => $entry->id,
-                        'unit_id' => $entry->unit_id,
+                        'unit_id' => $request->unit_id,
                         'cost_centre_id' => $request->cost_centre_id[$key],
                         'sub_cost_center_id' => @$request->sub_cost_center_id[$key],
                         'chart_of_account_id' => $request->chart_of_account_id[$key],

@@ -403,7 +403,7 @@
                                             <td>{{ dateFormat(viewData.bill_of_date) }}</td>
                                         </tr>
                                         <tr>
-                                            <td><b>Supplier</b></td>
+                                            <td><b>{{ (viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Transport-TrVehicle' ? 'Vehicle No' : (parseInt(viewData.bill_receive_type) === 10 ? 'Shipping Company' : 'Supplier') }}</b></td>
                                             <td>
                                                 <span v-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Merch-Supplier'">{{ viewData.supplier?.sup_name }}</span>
                                                 <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Transport-TrSupplier'">{{ viewData.supplier?.name  }}</span>
@@ -413,17 +413,25 @@
                                                 <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-InsuranceCompanyName'">{{ viewData.supplier?.company_name }}</span>
                                                 <span v-else>{{ viewData.supplier_name }}</span>
                                             </td>
-                                            <td><b>Amount</b></td>
-                                            <td>{{ viewData.currency_data.currency_name }} {{ new Intl.NumberFormat('en-IN').format(viewData.amount) }}</td>
+
                                             <td><b>Unit</b></td>
                                             <td>{{ viewData.unit.hr_unit_name }}</td>
+                                            <td><b>Amount</b></td>
+                                            <td>{{ viewData.currency_data.currency_name }} {{ new Intl.NumberFormat('en-IN').format(viewData.amount) }}</td>
                                         </tr>
                                         <tr>
                                             <td><b>Bill Submitted By</b></td>
                                             <td>{{ viewData.submitted_by.name }}</td>
                                             <td><b>Submission Date</b></td>
                                             <td>{{ dateFormat(viewData.created_at) }}</td>
-                                            <td colspan="2"></td>
+                                            <td><b>Buyer</b></td>
+                                            <td>{{ viewData.buyer_id ? attributes.buyers[viewData.buyer_id]?.b_name : null }}</td>
+                                        </tr>
+                                        <tr v-if="parseInt(viewData.bill_receive_type) === 10">
+                                            <td><b>Supplier</b></td>
+                                            <td colspan="2">{{ viewData.import_supplier }}</td>
+                                            <td><b>Season</b></td>
+                                            <td colspan="2">{{ viewData.season }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -475,11 +483,25 @@
                                         <template v-if="viewData.com_invoice.length > 0">
                                             <tr>
                                                 <th class="text-center">Commercial Invoice</th>
+                                                <th class="text-center" v-if="viewData.com_invoice.filter(item => item.bill_no !== null).length > 0">Bill No</th>
                                                 <th class="text-center">Date</th>
+                                                <th class="text-center">Amount (BDT)</th>
+                                                <th class="text-center">Rate</th>
+                                                <th class="text-center">Amount (USD)</th>
                                             </tr>
                                             <tr v-for="(invoiceInformation,i) in viewData.com_invoice" :key="i">
                                                 <td class="text-center">{{invoiceInformation.invoice_no}}</td>
+                                                <td class="text-center" v-if="viewData.com_invoice.filter(item => item.bill_no !== null).length > 0">{{invoiceInformation.bill_no}}</td>
                                                 <td class="text-center">{{invoiceInformation.invoice_date}}</td>
+                                                <td class="text-right">{{invoiceInformation.amount}}</td>
+                                                <td class="text-right">{{invoiceInformation.rate}}</td>
+                                                <td class="text-right">{{invoiceInformation.dollar_amount}}</td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="3" class="text-right"><b>Total</b></td>
+                                                <td class="text-right"><b>{{ viewData.amount }}</b></td>
+                                                <td></td>
+                                                <td class="text-right"><b>{{ viewData.dollar_amount }}</b></td>
                                             </tr>
                                         </template>
                                         <template v-if="viewData.invoice.length > 0">

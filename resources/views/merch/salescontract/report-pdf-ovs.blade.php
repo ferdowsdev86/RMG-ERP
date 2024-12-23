@@ -72,6 +72,9 @@
   </div>
   <div id="content">
     <h4 style="margin-bottom:3px;"><u style="font-size:12px;">SALES CONTRACT NO. {{$sales->lc_contract_no }}</u></h4>
+    @if(!empty($sales->last_amend) && $sales->last_amend->lock_status == 0)
+        <h3 class="text-center" style="padding:0px; margin:0px;"> <u>TEST Print</u></h3>
+    @endif
       <table class="table table-bordered finish-goods " style="width:100%;">
                <tbody>
                   <tr>

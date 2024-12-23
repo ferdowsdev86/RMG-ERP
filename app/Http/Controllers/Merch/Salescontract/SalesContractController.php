@@ -2163,6 +2163,7 @@ class SalesContractController extends Controller
         if($sales->lsa_status == 1){
             $sales->lsa_value = $amend[$last_amend_id]['lsa_value']??0;
         }
+
         return view(
             "merch.salescontract.salescontract_amend",
             compact(
@@ -2973,11 +2974,20 @@ class SalesContractController extends Controller
         $amend = SalesContractAmend::where("cm_sales_contract_id", $id)
             ->get()
             ->keyBy("id");
+        $last_amend = collect($amend)->last();
+        
         $last_amend_id = collect($amend)->last()->id;
+        if (!empty($request->amend_seclected_id)) {
+            $last_amend = $amend->firstWhere('id', $request->amend_seclected_id);
+            if ($amend->firstWhere('id', $request->amend_seclected_id)) {
+                $last_amend_id = $last_amend->id;
+            }
+        }
+        
         $first_amend_id = collect($amend)->first()->id;
         $sales->total_qty = collect($amend)->last()->contract_qty;
         $sales->total_value = collect($amend)->last()->contract_value;
-
+        $sales->last_amend = $last_amend;
         $sales->buyer_address = $sales
             ? ($sales->mr_buyer_b_id
                 ? DB::table("buyer_addresses as a")
@@ -3634,7 +3644,7 @@ class SalesContractController extends Controller
                 $sales->mr_buyer->terms_conditions_three
             )
             : "";
-
+        
         if ($sales->mr_buyer->b_id == 47) {
             $pdf = PDF::loadView("merch.salescontract.report-pdf-hm",compact("sales", "sales_order"));
             return $pdf->stream("sales-contract-" . $sales->lc_contract_no . ".pdf");

@@ -2,6 +2,7 @@
 
 namespace App\Services\Merch;
 
+use App\Models\Hr\Unit;
 use App\Models\Merch\BomCosting;
 use App\Models\Merch\BomOtherCosting;
 use App\Models\Merch\MrCommonApproval;
@@ -1392,5 +1393,192 @@ class StyleService
             }
         }
 
+    }
+
+    public function orderDataSynUpdate()
+    {
+        $unit = Unit::orderBy('hr_unit_name','DESC')->get()->keyBy('hr_unit_id')->toArray();
+        try {
+            $oracleDB = oracle_db();
+            $getOrder = DB::table('mr_order_entry')
+                ->select('order_id as ERP_ID', 'mr_style_stl_id as stl_id', 'order_delivery_date as GDD', 'order_qty as QTY', 'order_code as MBM_ORDER', 'order_month as MON', 'order_year as YR', 'unit_id as COMPANY', 'prod_unit as COMPANY_PROD', 'pcd as PCD', 'res_id as RES_ID')
+                ->where('order_year', '>', 2022)
+                ->whereIn('order_type', [1,3,5])
+                ->get();
+
+            $getOrcOrder = $oracleDB
+                    ->table('mbm_order')
+                    // ->select('erp_id')
+                    ->whereNotNull('erp_id')
+                    ->get()
+                    ->keyBy('erp_id');
+
+            $getSty = $oracleDB
+                    ->table('style_information')
+                    ->whereNotNull('erp_id')
+                    ->get()
+                    ->keyBy('erp_id');
+            // dd($getSty);
+            if(count($getOrder) > 0){
+                $getStl = DB::table('mr_style')->select('stl_smv', 'stl_id')->whereIn('stl_id', array_unique(array_column($getOrder->toArray(), 'stl_id')))->where('stl_smv', '>', 0)->pluck('stl_smv', 'stl_id');
+                // $getStl = DB::table('mr_style')->select('stl_smv', 'stl_id')->where('stl_smv', '>', 0)->pluck('stl_smv', 'stl_id');
+            }else{
+                $getStl = DB::table('mr_style')->select('stl_smv', 'stl_id')->where('stl_smv', '>', 0)->pluck('stl_smv', 'stl_id');
+            }
+            $update = [];
+            $insert = [];
+            foreach ($getOrder as $key => $order) {
+                $stlId = $order->stl_id;
+                $getOrcSty = $getSty[$stlId]??null;
+                $getErpSty = $getStl[$stlId]??null;
+                if ($getOrcSty != null && $getErpSty != null) {
+                    $order->MON = date('M', strtotime('2022-' . $order->MON . '-01'));
+                    $order->YR = date('y', strtotime($order->YR . '-01-01'));
+                    $order->COMPANY = $unit[$order->COMPANY]['hr_unit_short_name'];
+                    $order->COMPANY_PROD = $unit[$order->COMPANY_PROD]['hr_unit_short_name']??$order->COMPANY;
+                    $order->BYR = $getOrcSty->byr;
+                    $order->BR1 = $getOrcSty->byr_style;
+                    $order->GDES = $getOrcSty->stl_dsc;
+                    $order->INPUTDT = date("Y-m-d");
+                    $order->AUTO_CODE = $getOrcSty->auto_code;
+                    unset($order->stl_id);
+                
+                    if (!isset($getOrcOrder[$order->ERP_ID])) {
+                        $insert[] = (array) $order;
+                    }elseif(isset($getOrcOrder[$order->ERP_ID])){
+                        $oraOrd = $getOrcOrder[$order->ERP_ID];
+                        
+                        if($order->BYR != $oraOrd->byr || $order->BR1 != $oraOrd->br1 || $order->QTY != $oraOrd->qty || $order->MBM_ORDER != $oraOrd->mbm_order || $order->MON != $oraOrd->mon || $order->YR != $oraOrd->yr || $order->COMPANY != $oraOrd->company || $order->COMPANY_PROD != $oraOrd->company_prod || $order->AUTO_CODE != $oraOrd->auto_code || date('Y-m-d', strtotime($order->PCD)) != date('Y-m-d', strtotime($oraOrd->pcd)) || date('Y-m-d', strtotime($order->GDD)) != date('Y-m-d', strtotime($oraOrd->gdd))){
+                            $update[] = $order;
+                        }
+                    }
+                }
+            }
+            // dd($insert);
+            if(count($insert) > 0){
+                $chunk = collect($insert)->chunk(50);
+                foreach ($chunk as $key => $n) {        
+                    $oracleDB->table('mbm_order')->insert(collect($n)->toArray());
+                }
+            }
+            $getUpdate = collect($update)->take(20);
+            // dd($getUpdate);
+            foreach ($getUpdate as $key => $value) {
+                $value = (array) $value;
+                $oracleDB
+                ->table('mbm_order')
+                ->where('erp_id', $value['ERP_ID'])
+                ->update($value);
+            }
+            return "success";
+        } catch (\Exception $e) {
+            DB::table('error_ora_syn')->insert(['msg'=> 'Oracle order Update auto issue  '.$e->getMessage()]);
+            return 'error';
+        }
+    }
+
+    public function poOrcMultiStoreUpd()
+    {
+        try {
+            $getColor = material_color_by_id();
+            $getCountry = country_by_id();
+            $getPurchase = DB::table('mr_purchase_order as p')
+                ->select('p.po_id as PO_ID', 'o.order_code as MR_ORDER_ENTRY_ORDER_ID', 'p.po_no as PO_NO', 'p.po_qty as PO_QTY', 'p.po_ex_fty as PO_EX_FTY', 'p.po_delivery_country as PO_DELIVERY_COUNTRY', 'p.clr_id as COLOR')
+                ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
+                ->where('o.order_delivery_date', '>=', '2022-07-01')
+                ->get();
+
+            $getOraPo = DB::connection('oracle')
+                ->table('PURCHASE_ORDER')
+                ->get()
+                ->keyBy('po_id');
+            
+            $insert = [];
+            $update = [];
+            $delete = [];
+            foreach ($getPurchase as $key => $value) {
+                if(!isset($getOraPo[$value->PO_ID])){
+                    $value->PO_DELIVERY_COUNTRY = $getCountry[$value->PO_DELIVERY_COUNTRY]->cnt_name??'';
+                    $color = $getColor[$value->COLOR]->clr_name??'';
+                    $value->COLOR = preg_replace( "/<br>|\n/", " ", $color);
+                    $po = (array)$value;
+                    $insert[] = $po;
+                }elseif(isset($getOraPo[$value->PO_ID])){
+                    $oraPo = $getOraPo[$value->PO_ID];
+                    $value->PO_DELIVERY_COUNTRY = $getCountry[$value->PO_DELIVERY_COUNTRY]->cnt_name??'';
+                    $color = $getColor[$value->COLOR]->clr_name??'';
+                    $value->COLOR = preg_replace( "/<br>|\n/", " ", $color);
+                    if($value->MR_ORDER_ENTRY_ORDER_ID != $oraPo->mr_order_entry_order_id || $value->PO_NO != $oraPo->po_no || $value->PO_QTY != $oraPo->po_qty || $value->PO_DELIVERY_COUNTRY != $oraPo->po_delivery_country || $value->COLOR != $oraPo->color || date('Y-m-d', strtotime($value->PO_EX_FTY)) != date('Y-m-d', strtotime($oraPo->po_ex_fty))){
+                        $update[] = $value;
+                    }
+                }
+            }
+            // dd($update, $insert);
+            if(count($insert) > 0){
+                $chunk = collect($insert)->chunk(50);
+                foreach ($chunk as $key => $n) {   
+                    DB::connection('oracle')
+                    ->table('PURCHASE_ORDER')->insert(collect($n)->toArray());
+                }
+            }
+
+            if(count($update) > 0){
+                foreach ($update as $n) {   
+                    $po = (array)$n; 
+                    DB::connection('oracle')
+                    ->table('PURCHASE_ORDER')
+                    ->where('po_id', $po['PO_ID'])
+                    ->update($po);
+                }
+            }
+            // delete po
+            $erpPo = collect($getPurchase)->pluck('PO_ID');
+            $oraPo = collect($getOraPo)->pluck('po_id');
+            $oraPoDiff = array_diff($oraPo->toArray(), $erpPo->toArray());
+            // dd($erpPo, $oraPo, $oraPoDiff);
+            $oraDeleOrd = [];
+            if(count($oraPoDiff) > 0){
+                $oraPoDelete = array_values($oraPoDiff);
+                $oraDeleOrd = DB::connection('oracle')
+                    ->table('PURCHASE_ORDER')
+                    ->whereIn('po_id', $oraPoDelete)
+                    ->pluck('mr_order_entry_order_id')->toArray();
+                $oraDeleOrd = array_unique($oraDeleOrd);
+                DB::connection('oracle')
+                    ->table('PURCHASE_ORDER')
+                    ->whereIn('po_id', $oraPoDelete)
+                    ->delete();
+            }
+            $mes = 'Time- '.date('Y-m-d H:i:s').' Insert - '.count($insert).' Update - '.count($update).' Delete - '.count($oraPoDiff);
+            if(count($oraPoDiff) > 0){
+                DB::table('error')->insert(['msg'=> $mes]);
+                $data['subject'] = 'Oracle purchase order Delete';
+                $data['body'] = 'This is to inform you that there is an Oracle Purchase Order Deleted - '. implode(', ', $oraDeleOrd);
+                $data['btn_link'] = url('/merch/po');
+                $users = User::whereIn('email',['ali.zinnah@mbm.group', 'ferdows.alam@mbm.group'])->get();
+                if(!$users->isEmpty())
+                {
+                    foreach ($users as $user) {
+                        $user->notify((new NotifyWithEmail($data))->delay(now()->addSeconds(2)));
+                    }
+                }    
+            }
+            
+            return 'success';
+        } catch (\Exception $e) {
+            // dd($e->getMessage());
+            $data['subject'] = 'Oracle purchase order Create/Update issue';
+            $data['body'] = 'This is to inform you that there is an Oracle Purchase Order Create/Update problem is - '.$e->getMessage();
+            $data['btn_link'] = url('/merch/po');
+            $users = User::whereIn('email',['ali.zinnah@mbm.group', 'ferdows.alam@mbm.group', 'kalam.azad@mbm.group', 'reyad@cuttingedgebd.com'])->get();
+            if(!$users->isEmpty())
+            {
+                foreach ($users as $user) {
+                    $user->notify((new NotifyWithEmail($data))->delay(now()->addSeconds(2)));
+                }
+            }
+            DB::table('error_ora_syn')->insert(['msg'=> 'Oracle purchase order Create/Update issue '.$e->getMessage()]);
+            return 'error';
+        }
     }
 }

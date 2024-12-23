@@ -398,10 +398,11 @@
                                 <div class="col-3" v-if="([2,4,5,6]).includes(parseInt(inputFields.payment_method))">
                                     <div class="form-group has-float-label has-required mb-0" style="margin-bottom: 0px;">
                                         <v-select v-model="inputFields.bank_id" @input="setBankLedger()"
-                                                    :options="attributes.banks.filter(item => parseInt(item.unit_id) === parseInt(inputFields.unit_id))"
+                                                    :options="attributes.banks"
                                                      label="bank" id="bank_id" :reduce="(bank) => bank.id"
                                                     placeholder="Select Please..."/>
                                         <label for="bank_id">Bank</label>
+                                        <!-- .filter(item => parseInt(item.unit_id) === parseInt(inputFields.unit_id)) -->
                                     </div>
                                     <label class="font-weight-bold mb-0" v-html="cheque_number"></label>
                                 </div>
@@ -765,9 +766,10 @@
                                         <div class="col-12">
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                 <v-select @input="calculateTotalBill" v-model="fieldsConfirm.cnf_bank_id"
-                                                            :options="attributes.banks.filter(item => parseInt(item.unit_id) === parseInt(fieldsConfirm.unit_id))" label="bank" id="cnf_bank_id" :reduce="(bank) => bank.id"
+                                                            :options="attributes.banks" label="bank" id="cnf_bank_id" :reduce="(bank) => bank.id"
                                                             placeholder="Select Please..."/>
                                                 <label for="cnf_bank_id">Bank</label>
+                                                <!-- .filter(item => parseInt(item.unit_id) === parseInt(fieldsConfirm.unit_id)) -->
                                             </div>
                                         </div>
 

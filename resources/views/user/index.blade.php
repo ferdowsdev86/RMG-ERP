@@ -196,7 +196,7 @@
                                         <div class="col-md-4 pr-0">
                                           <a href="{{ url('hr') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
-                                                <div class="feature-i iq-bg-success">
+                                                <div class="feature-i iq-bg-success custom-menu-item-mobile">
                                                   <i class="las la-users"></i>
                                                 </div>
                                                 <div class="feature-icon">
@@ -214,7 +214,7 @@
                                         <div class="col-md-4 pr-0">
                                           <a href="{{ url('merchandising') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
-                                                <div class="feature-i iq-bg-info">
+                                                <div class="feature-i iq-bg-info custom-menu-item-mobile">
                                                   <i class="las la-tshirt"></i>
                                                 </div>
                                                 <div class="feature-icon">
@@ -232,7 +232,7 @@
                                         <div class="col-md-4 pr-0">
                                           <a href="{{ url('commercial') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
-                                                <div class="feature-i iq-bg-warning">
+                                                <div class="feature-i iq-bg-warning custom-menu-item-mobile">
                                                   <i class="las la-ship"></i>
                                                 </div>
                                                 <div class="feature-icon">
@@ -251,7 +251,7 @@
                                         <div class="col-md-4 pr-0">
                                           <a href="{{ url('store_inventory') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
-                                                <div class="feature-i iq-bg-primary">
+                                                <div class="feature-i iq-bg-primary custom-menu-item-mobile">
                                                   <i class="las la-truck"></i>
                                                 </div>
                                                 <div class="feature-icon">
@@ -269,7 +269,7 @@
                                         <div class="col-md-4 pr-0">
                                           <a href="{{ url('/production') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
-                                                <div class="feature-i iq-bg-danger">
+                                                <div class="feature-i iq-bg-danger custom-menu-item-mobile">
                                                   <i class="las la-industry"></i>
                                                 </div>
                                                 <div class="feature-icon">
@@ -288,7 +288,7 @@
                                         <div class="col-md-4 pr-0">
                                           <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Document Management System" href="{{ url('/document-management') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
-                                                <div class="feature-i iq-bg-success">
+                                                <div class="feature-i iq-bg-success custom-menu-item-mobile">
                                                   <i class="las la-folder-open"></i>
                                                 </div>
                                                 <div class="feature-icon">
@@ -307,7 +307,7 @@
                                         <div class="col-md-4 pr-0">
                                           <a href="{{ url('bill-tracking') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
-                                                <div class="feature-i iq-bg-warning">
+                                                <div class="feature-i iq-bg-warning custom-menu-item-mobile">
                                                   <i class="las la-recycle"></i>
                                                 </div>
                                                 <div class="feature-icon">
@@ -325,7 +325,7 @@
                                         <div class="col-md-4 pr-0">
                                           <a href="{{ url('machine-inventory') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
-                                                <div class="feature-i iq-bg-success">
+                                                <div class="feature-i iq-bg-success custom-menu-item-mobile">
                                                   <i class="las la-sitemap"></i>
                                                 </div>
                                                 <div class="feature-icon">
@@ -356,7 +356,7 @@
                                                     <div class="col-sm-25 ml-4 mr-0">
                                                       <a href="{{ url('merch/approval-section') }}">
                                                         <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
-                                                          <div class="feature-i-small iq-bg-primary d-block mauto">
+                                                          <div class="feature-i-small iq-bg-primary d-block mauto custom-menu-item-mobile">
                                                             <i class="lab la-asymmetrik"></i>
                                                           </div>
                                                             <div class="feature-icon-small">
@@ -368,7 +368,7 @@
                                                     <div class="col-sm-25 ml-4 mr-0">
                                                       <a href="{{ url('hr/reports/builder?report_type=management_late') }}">
                                                         <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
-                                                          <div class="feature-i-small iq-bg-warning d-block mauto">
+                                                          <div class="feature-i-small iq-bg-warning d-block mauto custom-menu-item-mobile">
                                                             <i class="las la-id-card"></i>
                                                           </div>
                                                             <div class="feature-icon-small">
@@ -380,7 +380,7 @@
                                                     <div class="col-sm-25  ml-4 mr-0">
                                                       <a href="{{ url('merch/reports/builder?report_type=capacity_utilization_prod_unit_base') }}">
                                                         <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
-                                                          <div class="feature-i-small iq-bg-success d-block mauto">
+                                                          <div class="feature-i-small iq-bg-success d-block mauto custom-menu-item-mobile">
                                                             <i class="las la-balance-scale"></i>
                                                           </div>
                                                             <div class="feature-icon-small">
@@ -393,7 +393,7 @@
                                                     <div class="col-sm-25  ml-4 mr-0">
                                                       <a href="{{ url('production/reports/builder') }}">
                                                         <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
-                                                            <div class="feature-i-small iq-bg-info d-block mauto">
+                                                            <div class="feature-i-small iq-bg-info d-block mauto custom-menu-item-mobile">
                                                               <i class="las la-industry"></i>
                                                             </div>
                                                             <div class="feature-icon-small">
@@ -406,7 +406,7 @@
                                                     <div class="col-sm-25  ml-4 mr-0">
                                                       <a href="{{ url('hr/employee-search') }}">
                                                         <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
-                                                            <div class="feature-i-small iq-bg-secondary d-block mauto">
+                                                            <div class="feature-i-small iq-bg-secondary d-block mauto custom-menu-item-mobile">
                                                               <i class="las la-users-cog"></i>
                                                             </div>
                                                             <div class="feature-icon-small">
@@ -421,7 +421,7 @@
                                                         @endphp
                                                       <a href="{{ url($url) }}">
                                                         <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
-                                                          <div class="feature-i-small iq-bg-success d-block mauto">
+                                                          <div class="feature-i-small iq-bg-success d-block mauto custom-menu-item-mobile">
                                                             <i class="las la-balance-scale"></i>
                                                           </div>
                                                             <div class="feature-icon-small">
@@ -433,7 +433,7 @@
                                                     <div class="col-sm-25  ml-4 mr-0">
                                                       <a href="{{ url('/fabric-usage-dashboard') }}">
                                                         <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
-                                                          <div class="feature-i-small iq-bg-info d-block mauto">
+                                                          <div class="feature-i-small iq-bg-info d-block mauto custom-menu-item-mobile">
                                                             <i class="las la-file-invoice"></i>
                                                           </div>
                                                             <div class="feature-icon-small">
@@ -445,7 +445,7 @@
                                                     <div class="col-sm-25  ml-4 mr-0">
                                                       <a href="{{ url('hr/payroll/increment-approval') }}">
                                                         <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
-                                                            <div class="feature-i-small iq-bg-danger d-block mauto">
+                                                            <div class="feature-i-small iq-bg-danger d-block mauto custom-menu-item-mobile">
                                                               <i class="las la-dollar-sign"></i>
                                                             </div>
                                                             <div class="feature-icon-small">
@@ -457,7 +457,7 @@
                                                     <div class="col-sm-25  ml-4 mr-0">
                                                         <a href="{{ url('commercial/reports/builder?report_type=budgeting_and_forcasting') }}">
                                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
-                                                                <div class="feature-i-small iq-bg-info d-block mauto">
+                                                                <div class="feature-i-small iq-bg-info d-block mauto custom-menu-item-mobile">
                                                                 <i class="las la-hand-holding-usd"></i>
                                                                 </div>
                                                                 <div class="feature-icon-small">
@@ -469,7 +469,7 @@
                                                     <div class="col-sm-25 ml-4 mr-0">
                                                         <a href="{{ url('commercial/management-reports/builder') }}">
                                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
-                                                            <div class="feature-i-small iq-bg-primary d-block mauto">
+                                                            <div class="feature-i-small iq-bg-primary d-block mauto custom-menu-item-mobile">
                                                                 <i class="las la-file-invoice-dollar"></i>
                                                             </div>
                                                             <div class="feature-icon-small">
@@ -482,7 +482,7 @@
                                                     <div class="col-sm-25  ml-4 mr-0">
                                                         <a href="{{ url('mkt/style-sample/list') }}">
                                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
-                                                                <div class="feature-i-small iq-bg-warning d-block mauto">
+                                                                <div class="feature-i-small iq-bg-warning d-block mauto custom-menu-item-mobile">
                                                                 <i class="las la-tshirt"></i>
                                                                 </div>
                                                                 <div class="feature-icon-small">
@@ -494,7 +494,7 @@
                                                     <div class="col-sm-25 ml-4 mr-0">
                                                         <a href="{{ url('production/management-reports/builder') }}">
                                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
-                                                            <div class="feature-i-small iq-bg-primary d-block mauto">
+                                                            <div class="feature-i-small iq-bg-primary d-block mauto custom-menu-item-mobile">
                                                                 <i class="las la-file-invoice"></i>
                                                             </div>
                                                             <div class="feature-icon-small">
@@ -506,7 +506,7 @@
                                                     <div class="col-sm-25  ml-4 mr-0">
                                                         <a href="{{ url('production-tracking/reports/quality') }}">
                                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
-                                                                <div class="feature-i-small iq-bg-success d-block mauto">
+                                                                <div class="feature-i-small iq-bg-success d-block mauto custom-menu-item-mobile">
                                                                     <i class="lar la-chart-bar"></i>
                                                                 </div>
                                                                 <div class="feature-icon-small">
@@ -518,7 +518,7 @@
                                                     <div class="col-sm-25  ml-4 mr-0">
                                                         <a href="{{ url('pms/quotation/approval-list') }}">
                                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
-                                                                <div class="feature-i-small iq-bg-success d-block mauto">
+                                                                <div class="feature-i-small iq-bg-success d-block mauto custom-menu-item-mobile">
                                                                     <i class="lar la-check-circle"></i>
                                                                 </div>
                                                                 <div class="feature-icon-small">
@@ -530,7 +530,7 @@
                                                     <div class="col-sm-25  ml-4 mr-0">
                                                         <a href="{{ url('pms/iou-monitoring') }}">
                                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
-                                                                <div class="feature-i-small iq-bg-danger d-block mauto">
+                                                                <div class="feature-i-small iq-bg-danger d-block mauto custom-menu-item-mobile">
                                                                     <i class="las la-desktop"></i>
                                                                 </div>
                                                                 <div class="feature-icon-small">
@@ -542,7 +542,7 @@
                                                     <div class="col-sm-25 ml-4 mr-0">
                                                         <a href="{{ url('/bill-tracking-approval') }}">
                                                           <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
-                                                            <div class="feature-i-small iq-bg-primary d-block mauto">
+                                                            <div class="feature-i-small iq-bg-primary d-block mauto custom-menu-item-mobile">
                                                               <i class="lar la-check-square"></i>
                                                             </div>
                                                               <div class="feature-icon-small">
@@ -1469,13 +1469,17 @@
                   item.classList.add('text-center');
 
                   const parentWithMyClass = item.closest(".col-md-4");
-                  parentWithMyClass.classList.replace("col-md-4", "col-sm-25")
-                  parentWithMyClass.classList.add("m-1")
-                  parentWithMyClass.classList.add("text-center")
-
+                  if (parentWithMyClass){
+                    parentWithMyClass.classList.replace("col-md-4", "col-sm-25")
+                    parentWithMyClass.classList.add("m-1")
+                    parentWithMyClass.classList.add("text-center")
+                  }
+                  
                   const parentWithMyClass_card = item.closest(".iq-card");
-                  parentWithMyClass_card.classList.replace("m-0", "m-4");
-
+                  if (parentWithMyClass_card){
+                    parentWithMyClass_card.classList.replace("m-0", "m-4");
+                  }
+                  
                 });
 
                 const colElements = document.querySelectorAll('.col-sm-25');
@@ -1493,24 +1497,23 @@
 
                   item.style.minWidth = `${ItemDimension}px`;
                   item.style.maxWidth = `${ItemDimension}px`;
+                  
+                  item.querySelector('div').style.height = `100%`;
 
-                  // item.style.minHeight = `${ItemDimension}px`;
-                  // item.style.maxHeight = `${ItemDimension}px`;
+                  // item.querySelector('div').style.minHeight = `${item.offsetHeight}px`;
+                  // item.querySelector('div').style.maxHeight = `${item.offsetHeight}px`;
 
                   item.style.flex = '0 0 50%';
                   rowElement.style.justifyContent = 'space-evenly';
                 })
 
-                // const iconElement1 = document.querySelectorAll('.feature-i-small');
-                // iconElement1.forEach(item => {
-                //   item.classList.replace('feature-i-small', 'feature-i');
+                // // Adjust the height of the row to match the maximum box height
+                // colElements.forEach(item => {
+                //   item.querySelector('div').style.minHeight = `${maxBoxHeight}px`;
+                //   item.querySelector('div').style.maxHeight = `${maxBoxHeight}px`;
                 // })
-                
-                // const iconElement2 = document.querySelectorAll('.feature-icon-small');
-                // iconElement2.forEach(item => {
-                //   item.classList.replace('feature-icon-small', 'feature-i');
-                // })
-                
+
+                // Keep user details in the center
                 const profile_details = document.querySelectorAll(".user-details-block")
                 profile_details.forEach(item => {
                   item.classList.remove('user-details-block');

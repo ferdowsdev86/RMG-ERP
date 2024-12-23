@@ -84,7 +84,7 @@
                 <div class="row">
                     <div class="col-sm-12 text-center page-header" style="margin-bottom: 15px;position: relative;">
                         <div style="position: absolute;top:25px;left:15px;">
-                            <img src="{{ asset($pIMaster->first()->hr_unit_logo) }}" alt="{{ $pIMaster->first()->hr_unit_name }}" style="max-height:70px;" />
+                            <img class="hide-mobile" src="{{ asset($pIMaster->first()->hr_unit_logo) }}" alt="{{ $pIMaster->first()->hr_unit_name }}" style="max-height:70px;" />
                         </div>
                         <table class="table table-borderless" >
                             <tr>

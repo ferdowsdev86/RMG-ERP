@@ -55,7 +55,7 @@
                                                         class=""
                                                         :src="image_src"
                                                         alt="Image Not Found"
-                                                        style="height: 120px"
+                                                        style="height: 65px"
                                                     />
                                                 </div>
                                             </div>

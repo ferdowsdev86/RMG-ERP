@@ -206,7 +206,7 @@ class FabricInitialInventoryController extends Controller
             ->selectRaw("id, gi_id, fc_id,roll_no, sup_roll_no, cutable_width, inv_width,act_width, inv_yds, inv_mtr, lot_no,art_id,order_id,shrinkage_group,shade, CASE WHEN roll_type = 1 THEN 'Regular' WHEN roll_type = 2 THEN 'Claimed' WHEN roll_type = 3 THEN 'Replace' END as roll_type_name, CASE WHEN roll_type = 1 THEN 'badge-success' WHEN roll_type = 2 THEN 'badge-danger' WHEN roll_type = 3 THEN 'badge-info' END as roll_type_badge_color, roll_type")
             ->where('gi_id', $id)
             ->whereIn('unit_id', auth()->user()->unit_permissions())
-            ->whereIn('roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_REPLACE])
+            // ->whereIn('roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_REPLACE])
             ->orderBy('roll_type', 'asc')
             ->orderBy('id', 'asc')
             ->get()->groupBy('fc_id');
@@ -219,6 +219,7 @@ class FabricInitialInventoryController extends Controller
             ->orderBy('id', 'asc')
             ->get())->map(function ($q) use ($rolls) {
             $q->rolls = isset($rolls[$q->id]) ?  collect($rolls[$q->id])->values()->all() : [];
+            $q->claimed_roll_count = collect($q->rolls)->where('roll_type', FabricColorRoll::FABRIC_CLAIMED)->count();
             $filtered = array_filter($q->rolls, function ($item) {
                 return !is_null($item->order_id) || !is_null($item->shrinkage_group) || !is_null($item->shade);
             });
@@ -538,7 +539,6 @@ class FabricInitialInventoryController extends Controller
                 return $q->first();
             });
 
-            // dd($inspection_result_data);
             $inspection_result = [];
             foreach ($inspection_result_data as $value) {
                 $inspectionData = InspectionResult::updateOrCreate([
@@ -560,6 +560,7 @@ class FabricInitialInventoryController extends Controller
             }
             $colors = collect($request->colors)->where('deletable', true)->all();
             $total_color = count($colors);
+            
             foreach ($colors as $key => $value) {
                 $color = FabricColor::updateOrCreate(['id' => $value['id']], [
                     'gi_id' => $request->gi_id,
@@ -642,6 +643,7 @@ class FabricInitialInventoryController extends Controller
                         $order_store_received = DB::table('mbm_store_inventory.fabric_color_rolls')
                             ->whereIn('gi_order_id', collect($pi_wise_order_color)->pluck('order_id')->unique()->all())
                             ->whereIn('gi_pi_id', collect($pi_wise_order_color)->pluck('pi_id')->unique()->all())
+                            ->whereIn('roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_REPLACE])
                             ->selectRaw("gi_pi_id,gi_order_id,gi_clr_id,SUM(inv_yds) as received_qty,CONCAT_WS('_',gi_pi_id,gi_order_id,gi_clr_id) as order_color")
                             ->groupBy('gi_pi_id', 'gi_order_id', 'gi_clr_id')
                             ->get()
@@ -797,7 +799,6 @@ class FabricInitialInventoryController extends Controller
                     }
                 }
             }
-
             if ($count_color == $total_color) {
                 // $color_removed_rolls = array_diff($color_old_rolls,$color_new_rolls);
                 // if(count($color_removed_rolls) > 0)

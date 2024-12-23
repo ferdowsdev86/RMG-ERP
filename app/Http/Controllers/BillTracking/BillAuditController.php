@@ -261,7 +261,13 @@ class BillAuditController extends Controller
         ->whereIn('id', [1, 58])->get();
         //return $data['billType'];
         $data['units'] = Unit::get();
-        $data['coas'] = ChartOfAccount::with(['accountGroup'])->selectRaw("id,CONCAT('[',code,'] ',name) as name")->where('code', 'like', '50%')->orderBy('code', 'asc')->get();
+        $data['coas'] = ChartOfAccount::with(['accountGroup'])
+        ->selectRaw("id,CONCAT('[',code,'] ',name) as name")
+        ->where(function($q){
+            $q->where('code', 'like', '50%')->orWhere('code', '102061403');
+        })
+        ->orderBy('code', 'asc')
+        ->get();
         $data['liablities_coas'] = ChartOfAccount::with(['accountGroup'])->selectRaw("id,CONCAT('[',code,'] ',name) as name")->where('code', 'like', '30%')->orderBy('code', 'asc')->get();
         $data['departments'] = HrDepartment::get();
         $data['transport_bill_types'] = TrBillType::select('id','name','ledger_type')->get();

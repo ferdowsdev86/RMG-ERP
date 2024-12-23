@@ -308,6 +308,10 @@ class BillingAdjustmentController extends BaseController
                     $bill_list = [];
                     foreach ($unit_wise_bills as $key => $unit_bills) {
                         $cost_center_id = $billsData[collect($unit_bills)->first()['id']]->ijo->cost_centre_id;
+                        $unit_id = NULL;
+                        if($cost_center_id){
+                            $unit_id = CostCentre::find($cost_center_id)->hr_unit_id;
+                        }
 
                         foreach ($unit_bills as $bill) {
                             $billData = $billsData[$bill['id']] ?? [];
@@ -350,6 +354,7 @@ class BillingAdjustmentController extends BaseController
                                 ['key'=> 'EMPLOYEE','value'=> $employee->name.' ['.$employee->associate_id.']'],
                             ],
                             'subject_id' => $bill_adjustment->id,
+                            'unit_id' => $unit_id,
                             'subject_type' => 'bill_adjustment'
                         ];
 
@@ -361,6 +366,7 @@ class BillingAdjustmentController extends BaseController
                                 ['key'=> 'IJO NO.','value'=> $ijo_no],
                             ],
                             'subject_id' => $bill_adjustment->id,
+                            'unit_id' => $unit_id,
                             'subject_type' => 'bill_vat_tax'
                         ];
                         $billTotalAmount = collect($unit_bills)->sum('sub_total_amount');
@@ -517,6 +523,11 @@ class BillingAdjustmentController extends BaseController
 
                                     $cost_center_id = CostCentre::where(['hr_unit_id'=>$key,'hr_department_id'=>$department_id])->first()->id;
 
+                                    $unit_id = NULL;
+                                    if($cost_center_id){
+                                        $unit_id = CostCentre::find($cost_center_id)->hr_unit_id;
+                                    }
+
                                     foreach ($unit_bills as $bill) {
                                         $billData = $billsData[$bill['id']] ?? [];
                                         $history = json_decode($billData->history);
@@ -558,6 +569,7 @@ class BillingAdjustmentController extends BaseController
                                             ['key'=> 'EMPLOYEE','value'=> $employee->name.' ['.$employee->associate_id.']'],
                                         ],
                                         'subject_id' => $bill_adjustment->id,
+                                        'unit_id' => $unit_id,
                                         'subject_type' => 'bill_adjustment'
                                     ];
 
@@ -569,16 +581,17 @@ class BillingAdjustmentController extends BaseController
                                             // ['key'=> 'IJO NO.','value'=> $ijo_no],
                                         ],
                                         'subject_id' => $bill_adjustment->id,
+                                        'unit_id' => $unit_id,
                                         'subject_type' => 'bill_vat_tax'
                                     ];
                                     if($type > 0)
                                     {
                                         $bill_products = DB::table('pms.purchase_order_items as poi')
-                                                        ->join('pms.billing_master as bm','poi.po_id','bm.po_id')
-                                                        ->join('pms.products as p','poi.product_id','p.id')
-                                                        ->whereIn('bm.id',collect($unit_bills)->pluck('id')->all())
-                                                        ->select('poi.sub_total_price','poi.vat','poi.total_price','poi.service_account_id',
-                                                        'bm.id','p.sku','p.name')->get();
+                                            ->join('pms.billing_master as bm','poi.po_id','bm.po_id')
+                                            ->join('pms.products as p','poi.product_id','p.id')
+                                            ->whereIn('bm.id',collect($unit_bills)->pluck('id')->all())
+                                            ->select('poi.sub_total_price','poi.vat','poi.total_price','poi.service_account_id',
+                                            'bm.id','p.sku','p.name')->get();
                                         $serviceAmount = 0;
                                         $serviceTaxAmount = 0;
                                         $serviceVatAmount = 0;

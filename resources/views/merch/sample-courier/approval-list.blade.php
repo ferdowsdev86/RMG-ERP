@@ -600,15 +600,6 @@ $(document).ready(function(){
         filterButtons.forEach(item => {
             item.classList.add('btn-lg','m-1');
             item.style.width = `calc(50% / ${filterButtons.length})`;
-
-            // button.classList.replace('btn-sm', 'btn-lg');
-            //         // button.classList.remove('mr-3');
-            //         button.classList.add('m-2');
-            //         button.style.justifySelf = 'stretch';
-                    
-            //         // button.style.margin = '5px';
-            //         item.style.padding = '10px';
-            //         button.style.width = `calc(90% / ${buttons.length})`;
         })
 
         // Create a button for toggling the filter form
@@ -616,8 +607,6 @@ $(document).ready(function(){
         filterButton.type = 'button';
         filterButton.className = 'btn btn-primary ml-0 mb-2';
         filterButton.innerHTML = '<i class="fa fa-filter"></i>';
-        filterButton.setAttribute('data-toggle', 'modal');
-        filterButton.setAttribute('data-target', '#filter-modal');
         filterButton.addEventListener('click', () => {
             const filterForm = document.querySelector('.filter-form-custom-container');
             filterForm.style.display = filterForm.style.display === 'none' ? 'block' : 'none';
@@ -626,32 +615,6 @@ $(document).ready(function(){
         const buttonDiv = document.getElementById('filter-button-div');
         buttonDiv.appendChild(filterButton);
 
-        // // Create a modal for the filtering items
-        // const filterItems = document.getElementById('filter-form-custom');
-        // filterItems.classList.add('m-3', 'p-1');
-        // filterItems.querySelectorAll('.custom-mobile-filter-item').forEach(item => {
-        //     item.classList.add('mb-4');
-        // })
-        // const modal = document.createElement('div');
-        // modal.className = 'modal fade';
-        // modal.id = 'filter-modal';
-        // modal.innerHTML = `
-        //   <div class="modal-dialog modal-dialog-centered modal-lg navbar-modal" style="max-width: 95vw;">
-        //     <div class="modal-content">
-        //       <div class="modal-header">
-        //         <h5 class="modal-title">Filter</h5>
-        //         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-        //           <span aria-hidden="true" style="font-size: 20px;">x</span>
-        //         </button>
-        //       </div>
-        //       <div class="modal-body">
-        //         ${filterItems.outerHTML}
-        //       </div>
-        //     </div>
-        //   </div>
-        // `;
-        // document.body.appendChild(modal);
-        // filterItems.style.display = 'none';
     }
 });
 

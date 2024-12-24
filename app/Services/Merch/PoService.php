@@ -263,12 +263,12 @@ class PoService
                 $lsaFlag = 1;
             }
         }
-        if($lsaFlag == 1){
-            return [
-                'type' => 'error',
-                'message' => 'PO No - '.$summery['value']['po_no'].', Affiliate-'.$orderAffiliate.', Upload PO vs order Mismatch!',
-            ];
-        }
+        // if($lsaFlag == 1){
+        //     return [
+        //         'type' => 'error',
+        //         'message' => 'PO No - '.$summery['value']['po_no'].', Affiliate-'.$orderAffiliate.', Upload PO vs order Mismatch!',
+        //     ];
+        // }
         $getSeason = $request->season_code;
         if(!auth()->user()->hasRole('Super Admin')){
             if(strlen($getSeason) == 4){

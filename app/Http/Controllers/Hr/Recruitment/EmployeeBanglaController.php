@@ -84,7 +84,6 @@ class EmployeeBanglaController extends Controller
     public function getData(Request $request)
     {
 
-        
         $data = DB::table('hr_as_basic_info AS b')
             ->select([
                 DB::raw('b.as_id AS serial_no'),
@@ -120,6 +119,8 @@ class EmployeeBanglaController extends Controller
                 'adv.emp_adv_info_spouse',
                 'bn.hr_bn_mother_name',
                 'bn.hr_bn_spouse_name',
+                'adv.emp_adv_info_pres_dist',
+                'adv.emp_adv_info_pres_upz',
                 'bn.hr_bn_permanent_village',
                 'bn.hr_bn_permanent_po',
                 'bn.hr_bn_present_road',
@@ -187,10 +188,10 @@ class EmployeeBanglaController extends Controller
         ->pluck('education_degree_id_1', 'education_as_id');
         // dis
         $getDist = DB::table('hr_dist')
-        ->pluck('dis_name', 'dis_id');
+        ->pluck('dis_name_bn', 'dis_id');
         // dis
         $getUpa = DB::table('hr_upazilla')
-        ->pluck('upa_name', 'upa_id');
+        ->pluck('upa_name_bn', 'upa_id');
 
         return Datatables::of($data)
             ->addIndexColumn()
@@ -245,12 +246,24 @@ class EmployeeBanglaController extends Controller
                 return $user->emp_adv_info_per_vill.', '.$user->emp_adv_info_per_po;
                 
             })
+            ->addColumn('permanent_address', function($user){
+                return $user->emp_adv_info_per_vill.', '.$user->emp_adv_info_per_po;
+                
+            })
             ->addColumn('permanent_dist', function($user) use ($getDist){
                 return $getDist[$user->emp_adv_info_per_dist]??'';
                 
             })
             ->addColumn('permanent_upazila', function($user) use ($getUpa){
                 return $getUpa[$user->emp_adv_info_per_upz]??'';
+                
+            })
+            ->addColumn('present_dist', function($user) use ($getDist){
+                return $getDist[$user->emp_adv_info_pres_dist]??'';
+                
+            })
+            ->addColumn('present_upazila', function($user) use ($getUpa){
+                return $getUpa[$user->emp_adv_info_pres_upz]??'';
                 
             })
             ->addColumn('present_address', function($user){

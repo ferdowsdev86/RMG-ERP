@@ -192,8 +192,12 @@
 								<th>Father Name</th>
 								<th>Mother Name</th>
 								<th>Spouse Name</th>
+								<th>Permanent Zila</th>
+								<th>Permanent Upazila</th>
 								<th>Permanent Village</th>
 								<th>Permanent Po</th>
+								<th>Present Zila</th>
+								<th>Present Upazila</th>
 								<th>Present Road</th>
 								<th>Present House</th>
 								<th>Present Po</th>
@@ -257,8 +261,8 @@ $(document).ready(function()
 		});
 		
 		
-		var exportColName = ['','associate_id','as_name','as_name','hr_designation_name','as_oracle_code','as_rfid_code','Date of Join','Unit','Location','Floor','Line','Department','Section','Subsection','Employee Type','Gender','as_gender','OT Status','Grade','Shift', 'Education', 'Father Name', 'Mother Name', 'Spouse Name', 'Permanent Village', 'Permanent Po','hr_bn_present_road','Present House', 'hr_bn_present_po','Salary','Contuct No','Account No', 'Status Date'];
-     var exportCol = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33];
+		var exportColName = ['','associate_id','as_name','as_name','hr_designation_name','as_oracle_code','as_rfid_code','Date of Join','Unit','Location','Floor','Line','Department','Section','Subsection','Employee Type','Gender','as_gender','OT Status','Grade','Shift', 'Education', 'Father Name', 'Mother Name', 'Spouse Name', 'Permanent Upazila', 'Permanent Zila', 'Permanent Village', 'Permanent Po', 'Present Upazila', 'Present Zila','hr_bn_present_road','Present House', 'hr_bn_present_po','Salary','Contuct No','Account No', 'Status Date'];
+     var exportCol = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37];
  
 
 	    var dt = $('#dataTables').DataTable({
@@ -320,8 +324,12 @@ $(document).ready(function()
 		        {data:'hr_bn_father_name', name: 'hr_bn_father_name'},
 		        {data:'hr_bn_mother_name', name: 'hr_bn_mother_name'},
 		        {data:'hr_bn_spouse_name', name: 'hr_bn_spouse_name'},
+		        {data:'permanent_dist', name: 'permanent_dist'},
+		        {data:'permanent_upazila', name: 'permanent_upazila'},
 		        {data:'hr_bn_permanent_village', name: 'hr_bn_permanent_village'},
 		        {data:'hr_bn_permanent_po', name: 'hr_bn_permanent_po'},
+		        {data:'present_dist', name: 'present_dist'},
+		        {data:'present_upazila', name: 'present_upazila'},
 		        {data:'hr_bn_present_road', name: 'hr_bn_present_road'},
 		        {data:'hr_bn_present_house', name: 'hr_bn_present_house'},
 		        {data:'hr_bn_present_po', name: 'hr_bn_present_po'},

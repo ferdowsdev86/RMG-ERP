@@ -100,7 +100,7 @@ class EntryController extends Controller
         try {
 
             $this->unit2entries();
-            
+
             $title = 'Entries';
             $entries = Entry::with([
                 'purchaseOrder',
@@ -390,9 +390,12 @@ class EntryController extends Controller
             $export_forwarder = ExportForwarder::select('id', DB::raw("null as code"), 'name')->selectRaw("'5' AS supplier_type")->get()->toArray();
             $insurance_company = InsuranceCompany::select('id', 'company_name as name', DB::raw("null as code"))->selectRaw("'6' AS supplier_type")->get()->toArray();            
             $cnf_agent = CnfAgent::select('id', 'agent_name as name', DB::raw("null as code"))->selectRaw("'8' AS supplier_type")->get()->toArray();   
-            $mr_buyer = MrBuyer::select('b_id as id', DB::raw("null as code"), 'b_name as name')->selectRaw("'9' AS supplier_type")->get()->toArray();           
+            $mr_buyer = MrBuyer::select('b_id as id', DB::raw("null as code"), 'b_name as name')->selectRaw("'9' AS supplier_type")->get()->toArray();
+            $OfficeFactoryRentSupplier1 = OfficeFactoryRentSupplier::select('id', 'name', DB::raw("null as code"))->selectRaw("'13' AS supplier_type")->get()->toArray();
+            $subContractSuppliers1 = SubContractSupplier::select('id', 'sup_name as name', DB::raw("null as code"))->selectRaw("'10' AS supplier_type")->orderBy('sup_name', 'asc')->get()->toArray();
+            $combine_suppliers1 = FCLCustomer::select('id', 'name')->selectRaw("'11' AS supplier_type")->orderBy('name', 'asc')->get()->toArray();
 
-            $general_suppliers = array_merge($mr_suppliers, $pms_suppliers, $transport_supplier, $shipping_supplier, $export_forwarder, $insurance_company, $cnf_agent, $mr_buyer);
+            $general_suppliers = array_merge($mr_suppliers, $pms_suppliers, $transport_supplier, $shipping_supplier, $export_forwarder, $insurance_company, $cnf_agent, $mr_buyer, $OfficeFactoryRentSupplier1, $subContractSuppliers1, $combine_suppliers1);
             //return $general_suppliers;
 
             $OfficeFactoryRentSupplier = OfficeFactoryRentSupplier::select('id', 'name', DB::raw("null as code"))->selectRaw("'13' AS supplier_type")->get();
@@ -1191,13 +1194,12 @@ class EntryController extends Controller
         DB::beginTransaction();
         try{
             $entry = Entry::find($id);
-            $notes = $entry->notes ? $entry->notes.', '.$request->notes : $request->notes;
             $entry->tag_id = 1;
             $entry->number = $request->number;
             $entry->date = $request->date;
             $entry->debit = $this->amount($request)['debit'];
             $entry->credit = $this->amount($request)['credit'];
-            $entry->notes = @rtrim($notes, ', ');
+            $entry->notes = $request->notes;
             $entry->updated_by = auth()->user()->id;
             $entry->unit_id = $request->unit_id;
             $entry->save();
@@ -1215,7 +1217,7 @@ class EntryController extends Controller
                         'chart_of_account_id' => $request->chart_of_account_id[$key],
                         'amount' => ($request->debit[$key] > 0 ? $request->debit[$key] : $request->credit[$key]),
                         'debit_credit' => ($request->debit[$key] > 0 ? 'D' : 'C'),
-                        'narration' => @rtrim($notes, ', ')
+                        'narration' => $request->notes
                         // 'narration' => $request->narration[$key],
                     ]);
                 }

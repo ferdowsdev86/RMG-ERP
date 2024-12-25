@@ -47,12 +47,15 @@ class ShortLeadTimeOrder extends Command
             )
             ->whereIn('o.order_type', [1,3,5])
             ->where('o.mail_status', 0)
+            ->where('o.order_qty', '>', 0)
             ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
             ->leftJoin('mr_buyer as b', 'o.mr_buyer_b_id', 'b.b_id')
             ->leftJoin('users as u', 'o.created_by', 'u.id')
             ->leftJoin('hr_unit as unit', 'o.prod_unit', 'unit.hr_unit_id')
             ->where('order_delivery_date', '>=', date('Y-m-d', strtotime('-7 days')))
             ->whereRaw('DATEDIFF(order_delivery_date, pcd) < ?', [30])
+            ->orderBy('o.prod_unit', 'asc')
+            ->orderBy('o.mr_buyer_b_id', 'asc')
             ->get();
 
         if(count($getOrder) > 0){

@@ -47,6 +47,7 @@ class ShortLeadTimeOrder extends Command
             )
             ->whereIn('o.order_type', [1,3,5])
             ->where('o.mail_status', 0)
+            ->where('o.order_qty', '>', 0)
             ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
             ->leftJoin('mr_buyer as b', 'o.mr_buyer_b_id', 'b.b_id')
             ->leftJoin('users as u', 'o.created_by', 'u.id')

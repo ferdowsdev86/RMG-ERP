@@ -172,7 +172,8 @@ class FabricRelaxationController extends Controller
         
         $rollQuery = DB::table('mbm_store_inventory.relaxation_roll as rr')
             ->select('rr.id', 'rr.roll_no', 'rr.status', 'rr.qty', 'fcr.sup_roll_no', 'fcr.inv_width',
-                DB::raw('COALESCE(fcr.gi_order_id, fcr.order_id) as order_id'),
+                'fcr.order_id', 'fcr.gi_order_id',
+                // DB::raw('COALESCE(fcr.gi_order_id, fcr.order_id) as order_id'),
                 DB::raw('COALESCE(fcr.gi_clr_id, fcr.aw_clr_id) as clr_id')
             )
             ->join('mbm_store_inventory.fabric_color_rolls as fcr', 'rr.roll_no', 'fcr.roll_no');
@@ -183,6 +184,7 @@ class FabricRelaxationController extends Controller
         }
         $rollData = $rollQuery->get();
         $getOrdIds = collect($rollData)->pluck('order_id')->unique();
+        $getOrdIds = collect(array_merge($getOrdIds->toArray(), collect($rollData)->pluck('gi_order_id')->unique()->toArray()));
         if(count($getOrdIds) > 0){
             $getOrder = DB::table('mr_order_entry')
                 ->whereIn('order_id', $getOrdIds)
@@ -193,6 +195,7 @@ class FabricRelaxationController extends Controller
         $getColor = material_color_by_id();
         $rollData = collect($rollData)->map(function($q)use($getOrder, $getColor){
             $q->order_code = $getOrder[$q->order_id]??null;
+            $q->gi_order_code = $getOrder[$q->gi_order_id]??null;
             $clrName = $getColor[$q->clr_id]->clr_name??null;
             $clrAddtName = '-'.$getColor[$q->clr_id]->clr_addt_name??null;
             $q->clr_name = $clrName.$clrAddtName;

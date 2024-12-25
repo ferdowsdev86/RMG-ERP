@@ -3,7 +3,7 @@
 namespace App\Models\PmsModels\Accounts;
 
 use Illuminate\Database\Eloquent\Model;
-
+use App\Models\Hr\Unit;
 class EntryItem extends Model
 {
 	protected $table = 'pms.entry_items';
@@ -32,6 +32,11 @@ class EntryItem extends Model
     public function entry()
     {
         return $this->belongsTo(Entry::class);
+    }
+
+    public function unit()
+    {
+        return $this->belongsTo(Unit::class, 'unit_id', 'hr_unit_id');
     }
 
     public function costCentre()

@@ -46,6 +46,10 @@ use App\Models\Transport\TrSupplier;
 use App\Models\BillTracking\BillReceive;
 use App\Models\PmsModels\OfficeFactoryRentSupplier;
 use App\Models\Merch\SubContractSupplier;
+use App\Models\Commercial\Setup\CnfAgent;
+use App\Models\Inventory\MrSupplier;
+use App\Models\Commercial\Setup\ExportForwarder;
+use App\Models\Commercial\MrBuyer;
 
 class EntryController extends Controller
 {
@@ -64,10 +68,10 @@ class EntryController extends Controller
             ['debit_ledger', 'debit_ledger', 'text-center'],
             ['credit_ledger', 'credit_ledger', 'text-center'],
             ['source', 'source', 'text-center'],
-            ['currency', 'currency', 'text-center'],
+            //['currency', 'currency', 'text-center'],
             ['debit', 'debit', 'text-right'],
             ['credit', 'credit', 'text-right'],
-            ['options', 'options', 'text-center','width:15%']
+            //['options', 'options', 'text-center','width:15%']
         );
     }
 
@@ -94,6 +98,8 @@ class EntryController extends Controller
     public function index()
     {
         try {
+
+            $this->unit2entries();
 
             $title = 'Entries';
             $entries = Entry::with([
@@ -376,44 +382,22 @@ class EntryController extends Controller
 
     public function create()
     {
-        //344
-        // $ledger = ['JNL-240924-0822','JNL-240924-0823','JNL-240924-0824','JNL-240924-0825','JNL-240924-0826','JNL-240924-0827','JNL-240924-0828','JNL-240924-0829','JNL-240924-0830','JNL-240924-0831','JNL-240924-0832','JNL-240924-0833','JNL-240924-0834','JNL-240924-0835','JNL-240924-0836','JNL-240924-0837','JNL-240924-0838','JNL-240924-0839','JNL-240924-0840','JNL-240924-0841','JNL-240924-0842','JNL-240924-0843','JNL-240924-0844','JNL-240924-0845','JNL-240924-0846','JNL-240924-0847','JNL-240924-0848','JNL-240924-0849','JNL-240924-0850','JNL-240924-0851','JNL-240924-0852','JNL-240924-0853','JNL-241001-0304','JNL-241001-0305','JNL-241001-0306','JNL-241001-0308','JNL-241001-0309','JNL-241001-0310','JNL-241001-0311','JNL-241001-0312','JNL-241001-0313','JNL-241001-0314','JNL-241001-0315','JNL-241001-0316','JNL-241001-0317','JNL-241001-0318','JNL-241001-0319','JNL-241001-0320','JNL-241001-0321','JNL-241017-0248','JNL-241017-0249','JNL-241017-0250','JNL-241017-0251','JNL-241017-0252','JNL-241017-0253','JNL-241017-0254','JNL-241017-0255','JNL-241017-0256','JNL-241017-0257','JNL-241017-0258','JNL-241017-0264','JNL-241017-0259','JNL-241017-0265','JNL-241017-0260','JNL-241017-0266','JNL-241017-0261','JNL-241017-0267','JNL-241017-0268','JNL-241017-0269','JNL-241017-0270','JNL-241017-0271','JNL-241017-0272','JNL-241017-0273','JNL-241017-0274','JNL-241017-0275','JNL-241017-0276','JNL-241017-0277','JNL-241017-0278','JNL-241017-0279','JNL-241017-0280','JNL-241017-0262','JNL-241017-0281','JNL-241017-0282','JNL-241017-0283'];
-        // return count($ledger);
-        // $s = 0;
-        // for($i = 0; $i < count($ledger); $i++){
-        //     $entryId = Entry::where('code', $ledger[$i])->first()->id;
-        //     EntryItem::where('entry_id', $entryId)->where('debit_credit', 'D')->update([
-        //         'chart_of_account_id' => 344
-        //     ]);
-        //     Entry::where('code', $ledger[$i])->update([
-        //         'date' => '2024-11-01'
-        //     ]);
-        //     $s++;
-        // }  
-        // return $s;
-
-        // $suppliers = [];
-        // $s = 0;
-        // for($i = 0; $i < count($suppliers); $i++){
-        //     $qry = FCLCustomer::whereName($suppliers[$i]);
-        //     if(!$qry->exists()){
-        //         FCLCustomer::insert([
-        //             'name' => $suppliers[$i]
-        //         ]);
-        //         $s++;
-        //     }
-        // }        
-        // return $s;
-
-        //return 2;
-
         try{
+            $mr_suppliers = MrSupplier::select('sup_id as id', 'sup_code as code', 'sup_name as name')->selectRaw("'1' AS supplier_type")->get()->toArray();
             $pms_suppliers = Suppliers::where('status', 'Active')->select('id', 'name', 'code')->selectRaw("'2' AS supplier_type")->get()->toArray();
-            $shipping_supplier = ShippingCompany::select('id', 'short_name as name', DB::raw("null as code"))->selectRaw("'4' AS supplier_type")->get()->toArray();
-            $insurance_company = InsuranceCompany::select('id', 'company_name as name', DB::raw("null as code"))->selectRaw("'6' AS supplier_type")->get()->toArray();
             $transport_supplier = TrSupplier::where('status', 1)->select('id', 'name', 'code')->selectRaw("'3' AS supplier_type")->get()->toArray();
+            $shipping_supplier = ShippingCompany::select('id', 'short_name as name', DB::raw("null as code"))->selectRaw("'4' AS supplier_type")->get()->toArray();
+            $export_forwarder = ExportForwarder::select('id', DB::raw("null as code"), 'name')->selectRaw("'5' AS supplier_type")->get()->toArray();
+            $insurance_company = InsuranceCompany::select('id', 'company_name as name', DB::raw("null as code"))->selectRaw("'6' AS supplier_type")->get()->toArray();            
+            $cnf_agent = CnfAgent::select('id', 'agent_name as name', DB::raw("null as code"))->selectRaw("'8' AS supplier_type")->get()->toArray();   
+            $mr_buyer = MrBuyer::select('b_id as id', DB::raw("null as code"), 'b_name as name')->selectRaw("'9' AS supplier_type")->get()->toArray();
+            $OfficeFactoryRentSupplier1 = OfficeFactoryRentSupplier::select('id', 'name', DB::raw("null as code"))->selectRaw("'13' AS supplier_type")->get()->toArray();
+            $subContractSuppliers1 = SubContractSupplier::select('id', 'sup_name as name', DB::raw("null as code"))->selectRaw("'10' AS supplier_type")->orderBy('sup_name', 'asc')->get()->toArray();
+            $combine_suppliers1 = FCLCustomer::select('id', 'name', DB::raw("null as code"))->selectRaw("'11' AS supplier_type")->orderBy('name', 'asc')->get()->toArray();
 
-            $general_suppliers = array_merge($pms_suppliers, $shipping_supplier, $insurance_company, $transport_supplier);
+            $general_suppliers = array_merge($mr_suppliers, $pms_suppliers, $transport_supplier, $shipping_supplier, $export_forwarder, $insurance_company, $cnf_agent, $mr_buyer, $OfficeFactoryRentSupplier1, $subContractSuppliers1, $combine_suppliers1);
+            //return $general_suppliers;
+
             $OfficeFactoryRentSupplier = OfficeFactoryRentSupplier::select('id', 'name', DB::raw("null as code"))->selectRaw("'13' AS supplier_type")->get();
             $subContractSuppliers = SubContractSupplier::select('id', 'sup_name as name', DB::raw("null as code"))->selectRaw("'10' AS supplier_type")->orderBy('sup_name', 'asc')->get();
             $combine_suppliers = FCLCustomer::select('id', 'name')->selectRaw("'11' AS supplier_type")->orderBy('name', 'asc')->get();
@@ -1210,13 +1194,12 @@ class EntryController extends Controller
         DB::beginTransaction();
         try{
             $entry = Entry::find($id);
-            $notes = $entry->notes ? $entry->notes.', '.$request->notes : $request->notes;
             $entry->tag_id = 1;
             $entry->number = $request->number;
             $entry->date = $request->date;
             $entry->debit = $this->amount($request)['debit'];
             $entry->credit = $this->amount($request)['credit'];
-            $entry->notes = @rtrim($notes, ', ');
+            $entry->notes = $request->notes;
             $entry->updated_by = auth()->user()->id;
             $entry->unit_id = $request->unit_id;
             $entry->save();
@@ -1234,7 +1217,7 @@ class EntryController extends Controller
                         'chart_of_account_id' => $request->chart_of_account_id[$key],
                         'amount' => ($request->debit[$key] > 0 ? $request->debit[$key] : $request->credit[$key]),
                         'debit_credit' => ($request->debit[$key] > 0 ? 'D' : 'C'),
-                        'narration' => @rtrim($notes, ', ')
+                        'narration' => $request->notes
                         // 'narration' => $request->narration[$key],
                     ]);
                 }

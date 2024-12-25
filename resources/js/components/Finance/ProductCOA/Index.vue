@@ -6,18 +6,42 @@
                     <form>
                         <div class="row">
                             <div class="col-md-12 d-flex pb-3">
-                                <div class="col-md-6" style="display: flex;align-items: center;">
-                                    <b>Showing Products </b>
-                                                        <v-select v-model="per_page" style="z-index: 99999 !important;width:100px;"
-                                                                :options="Object.values(showing_per_page)" id="per_page"
-                                                                placeholder="Select Please...">
-                                                            </v-select>
+                                <div class="col-md-1">
+                                    <div class="form-group has-float-label">
+                                        <v-select v-model="per_page"
+                                                :options="Object.values(showing_per_page)" id="per_page"
+                                                placeholder="Select Please...">
+                                        </v-select>
+                                        <label class="per_page">Show</label>
+                                    </div>
                                 </div>
-                                <div class="col-md-6 text-right">
-                                    <button type="button" class="btn btn-sm btn-outline-primary" @click="save()" :disabled="btnDisable"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-save"></i>Save</button>
+                                <div class="col-md-2">
+                                    <div class="form-group has-float-label">
+                                        <input type="text" id="category" class="form-control" v-model="search_params.category_name">
+                                        <label for="category">Category</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="form-group has-float-label">
+                                        <input type="text" id="sub_category" class="form-control" v-model="search_params.sub_category_name">
+                                        <label for="sub_category">Sub Category</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="form-group has-float-label">
+                                        <input type="text" id="product_name" class="form-control" v-model="search_params.name">
+                                        <label for="product_name">Product</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+
+                                </div>
+                                <div class="col-md-2 text-right">
+                                    <button type="button" class="btn btn-sm btn-outline-danger" @click="refresh()"><i class="fa fa-undo"></i>Refresh</button>
+                                    <button type="button" v-if="productList.flatMap(chunk => chunk).filter(item => item.status === true).length > 0" class="btn btn-sm btn-outline-primary ml-3" @click="save()" :disabled="btnDisable"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-save"></i>Save</button>
                                 </div>
                             </div>
-                            <div class="col-md-12 table-responsive" style="height:70vh;overflow-y:scroll;">
+                            <div class="col-md-12 table-responsive p-0" style="height:70vh;overflow-y:scroll;">
                                 <table class="table table-bordered table-sm m-0 p-0">
                                     <thead>
                                         <tr>
@@ -25,41 +49,24 @@
                                             <th class="sticky-head bg-primary text-center" style="width: 130px;">Category</th>
                                             <th class="sticky-head bg-primary text-center" style="width: 130px;">Sub Category</th>
                                             <th class="sticky-head bg-primary text-center">Product</th>
-                                            <th class="sticky-head bg-primary text-center">Stock UOM</th>
-                                            <th class="sticky-head bg-primary text-center">Inventory Acc. Head</th>
-                                            <th class="sticky-head bg-primary text-center">CWIP Acc. Head</th>
+                                            <th class="sticky-head bg-primary text-center">UOM</th>
+                                            <th class="sticky-head bg-primary text-center">Inventory Ledger</th>
+                                            <th class="sticky-head bg-primary text-center">Expense Ledger</th>
+                                            <th class="sticky-head bg-primary text-center">CWIP Ledger</th>
+                                            <th class="sticky-head bg-primary text-center">Asset Ledger</th>
+                                            <th class="sticky-head bg-primary text-center">Asset Dep. Ledger</th>
+                                            <th class="sticky-head bg-primary text-center">Asset Dep. Expense Ledger</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr class="sticky-head2">
-                                            <td style="width:20px;"></td>
-                                            <td><input type="text" style="height: 25px !important;width: 130px;" class="form-control" v-model="search_params.category_name"></td>
-                                            <td><input type="text" style="height: 25px !important;width: 130px;" class="form-control" v-model="search_params.sub_category_name"></td>
-                                            <td><input type="text" style="height: 25px !important;" class="form-control" v-model="search_params.name"></td>
-                                            <td></td>
-                                            <td>
-                                                <v-select v-model="inventory_account_id"
-                                                    :options="Object.values(attributes.coa_list)" id="inventory_account_id" label="value"
-                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
-                                                    placeholder="Select Please...">
-                                                </v-select>
-                                            </td>
-                                            <td>
-                                                <v-select v-model="cwip_asset_account_id"
-                                                    :options="Object.values(attributes.coa_list)" id="cwip_asset_account_id" label="value"
-                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
-                                                    placeholder="Select Please...">
-                                                </v-select>
-                                            </td>
 
-                                        </tr>
                                         <template v-if="searchBtnLoader">
-                                            <tr><td colspan="7" class="text-center"><i class="fa fa-spinner fa-spin fa-3x text-primary"></i></td></tr>
+                                            <tr><td colspan="11" class="text-center"><i class="fa fa-spinner fa-spin fa-3x text-primary"></i></td></tr>
                                         </template>
                                         <template v-else>
                                             <template v-if="productList.length > 0">
                                                 <template v-for="(item,i) in productList">
-                                                    <tr :key="i">
+                                                    <tr :key="i" :class="!item.inventory_account_id && !item.expense_account_id && !item.cwip_asset_account_id ? 'table-danger' : ''">
                                                         <td class="text-center" style="font-size: 10px;width:20px;">{{ parseInt(current_page*per_page)+parseInt(i+1) }}</td>
                                                         <!-- <td class="text-center" style="font-size: 10px;">{{ (i*100)+(j+1) }}</td> -->
                                                         <td style="font-size: 10px;width: 130px;" class="text-center">{{ item.category_name }}</td>
@@ -69,14 +76,42 @@
                                                         <td class="text-center">
                                                             <v-select v-model="item.inventory_account_id"
                                                                 :options="Object.values(attributes.coa_list)" :id="`inventory_account_id_${i}`" label="value"
-                                                                :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                :reduce="(acc) => acc.id" :selectable="acc => acc.selectable" @input="() => item.status = true"
+                                                                placeholder="Select Please...">
+                                                            </v-select>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <v-select v-model="item.expense_account_id"
+                                                                :options="Object.values(attributes.coa_list)" :id="`expense_account_id_${i}`" label="value"
+                                                                :reduce="(acc) => acc.id" :selectable="acc => acc.selectable" @input="() => item.status = true"
                                                                 placeholder="Select Please...">
                                                             </v-select>
                                                         </td>
                                                         <td class="text-center">
                                                             <v-select v-model="item.cwip_asset_account_id"
                                                                 :options="Object.values(attributes.coa_list)" :id="`cwip_asset_account_id_${i}`" label="value"
-                                                                :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                :reduce="(acc) => acc.id" :selectable="acc => acc.selectable" @input="() => item.status = true"
+                                                                placeholder="Select Please...">
+                                                            </v-select>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <v-select v-model="item.asset_account_id"
+                                                                :options="Object.values(attributes.coa_list)" :id="`asset_account_id_${i}`" label="value"
+                                                                :reduce="(acc) => acc.id" :selectable="acc => acc.selectable" @input="() => item.status = true"
+                                                                placeholder="Select Please...">
+                                                            </v-select>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <v-select v-model="item.asset_acc_dep_account_id"
+                                                                :options="Object.values(attributes.coa_list)" :id="`asset_acc_dep_account_id_${i}`" label="value"
+                                                                :reduce="(acc) => acc.id" :selectable="acc => acc.selectable" @input="() => item.status = true"
+                                                                placeholder="Select Please...">
+                                                            </v-select>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <v-select v-model="item.asset_dep_exp_account_id"
+                                                                :options="Object.values(attributes.coa_list)" :id="`asset_dep_exp_account_id_${i}`" label="value"
+                                                                :reduce="(acc) => acc.id" :selectable="acc => acc.selectable" @input="() => item.status = true"
                                                                 placeholder="Select Please...">
                                                             </v-select>
                                                         </td>
@@ -84,25 +119,24 @@
                                                 </template>
                                             </template>
                                             <template v-else>
-                                                <tr><td colspan="7"></td></tr>
+                                                <tr><td colspan="11"></td></tr>
                                             </template>
-                                            <tr v-if="productList.length > 0" class="sticky-footer">
-                                                <td colspan="3">
-                                                    <b style="text-align: left;">Total Products {{ total_products }}</b>
 
-
-                                                </td>
-                                                <td colspan="4" class="text-right">
-                                                    <b style="text-align: left;margin-right: 5px;">Total Page {{ total_page }}</b>
-                                                    <button type="button" class="btn btn-sm" :class="current_page === 0 ? 'btn-outline-secondary' : 'btn-outline-warning'"  @click="current_page--" :disabled="current_page === 0"><i class="fa fa-arrow-circle-left" aria-hidden="true"></i> Prev</button>
-                                                    <button type="button" class="btn btn-sm" :class="total_page !== 0 && current_page === (parseInt(total_page) - 1) ? 'btn-outline-secondary' : 'btn-outline-warning'" @click="current_page++" :disabled="total_page !== 0 && current_page === (parseInt(total_page) - 1)">Next <i class="fa fa-arrow-circle-right" aria-hidden="true"></i></button>
-                                                    <b style="text-align: right;margin-left: 5px;">Showing Page {{ parseInt(current_page) + 1 }}</b>
-                                                </td>
-                                            </tr>
                                         </template>
                                     </tbody>
                                 </table>
 
+                            </div>
+                            <div class="col-md-12 d-flex justify-content-between pt-3" v-if="productList.length > 0">
+                                <div class="col-md-6">
+                                    <b>Total Products: {{ total_products }}</b>
+                                </div>
+                                <div class="col-md-6 text-right">
+                                    <b style="text-align: left;margin-right: 5px;">Total Page: {{ total_page }}</b>
+                                    <button type="button" class="btn btn-sm" :class="current_page === 0 ? 'btn-outline-secondary' : 'btn-outline-success'"  @click="current_page--" :disabled="current_page === 0"><i class="fa fa-arrow-circle-left" aria-hidden="true"></i> Prev</button>
+                                    <button type="button" class="btn btn-sm" :class="total_page !== 0 && current_page === (parseInt(total_page) - 1) ? 'btn-outline-secondary' : 'btn-outline-success'" @click="current_page++" :disabled="total_page !== 0 && current_page === (parseInt(total_page) - 1)">Next <i class="fa fa-arrow-circle-right" aria-hidden="true"></i></button>
+                                    <b style="text-align: right;margin-left: 5px;">Showing Page: {{ parseInt(current_page) + 1 }}</b>
+                                </div>
                             </div>
 
                         </div>
@@ -134,8 +168,8 @@ export default {
             total_page:0,
             current_page:0,
             total_products:0,
-            showing_per_page:[100,200,500],
-            per_page:100
+            showing_per_page:[50,100,200,300,400,500,600,700,800,900,1000,'All'],
+            per_page:50
         };
     },
     props: ['attributes'],
@@ -143,47 +177,39 @@ export default {
         this.fetchProducts();
     },
     computed:{
-        productList()
-        {
-
-            if (this.product_list.length > 0) {
-                let products = this.product_list.filter((item) => {
-                    const anyConditionNonEmpty = Object.values(this.search_params).some(value => {
-                        if (value) {
-                            return value.trim() !== ''
-                        }
-                        return false;
-                    });
-                    if (!anyConditionNonEmpty) {
-                        // If all conditions are empty, return true for all items
-                        return true;
-                    }
-                    return Object.entries(this.search_params).every(([key, conditionValue]) => {
-                        const itemValue = (item[key] || '').toString().toLowerCase(); // Ensure item[key] is a string
-                        // Check if condition is non-empty before filtering
-                        if (conditionValue && conditionValue.trim() === '') {
-                            return true;
-                        }
-                        return conditionValue ? itemValue.includes(conditionValue.toLowerCase().trim()) : true;
-                    });
+        filteredProducts() {
+            return this.product_list.filter(item => {
+                return Object.entries(this.search_params).every(([key, conditionValue]) => {
+                    if (!conditionValue || conditionValue.trim() === '') return true;
+                    return (item[key] || '').toString().toLowerCase().includes(conditionValue.toLowerCase().trim());
                 });
+            });
+        },
+        productList() {
+            const products = this.filteredProducts;
+            this.total_products = products.length;
 
-                const product_data = products.length > 0 ?  (this.per_page !== 'All' ? _.chunk(products,this.per_page) : products) : [];
-                this.total_products = products.length;
-                this.total_page = product_data.length;
-                this.current_page = this.total_page === 1 ? 0 : ((this.total_page - 1) < this.current_page ? 0 : this.current_page);
-                return products.length > 0 ? (this.per_page !== 'All' ? product_data[this.current_page] : product_data) : [];
-            }
-            return [];
+            if (this.per_page === 'All') return products;
+
+            const paginatedProducts = _.chunk(products, this.per_page);
+            this.total_page = paginatedProducts.length;
+            if (this.current_page >= this.total_page) this.current_page = 0;
+
+            return paginatedProducts[this.current_page] || [];
         }
+
     },
 
 
     methods: {
-        setValue(item)
-        {
-            item.status = true;
+        refresh() {
+            this.search_params = {
+                category_name:null,
+                sub_category_name:null,
+                name:null,
+            };
         },
+
         async fetchProducts() {
             this.product_list      = [];
             this.searchBtnLoader   = true;

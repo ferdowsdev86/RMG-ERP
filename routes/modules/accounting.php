@@ -345,6 +345,9 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     //Profit Loss Report
     Route::get('profit-loss-report','Myaccounting\ProfitLossReportController@index');
     Route::post('profit-loss-report-data','Myaccounting\ProfitLossReportController@report_data');
+
+    Route::resource('monthly-dollar-rate','Myaccounting\MonthlyDollarRateController');
+    Route::get('monthly-dollar-rate-datatable','Myaccounting\MonthlyDollarRateController@dataTable');
 });
 Route::get('all-supplier-list', 'Myaccounting\VatTaxPaymentController@supplierList');
 

@@ -69,6 +69,9 @@
                 <tr><td class="text-center"><h4 class="font-weight-bolder">SALES CONTRACT</h4></td></tr>
             </tbody>
         </table>
+        @if(!empty($sales->last_amend) && $sales->last_amend->lock_status == 0)
+            <h3 class="text-center" style="padding:0px; margin:0px;"> <u>TEST Print</u></h3>
+        @endif
         <br>
         <table class="table table-borderless table-heading" style="width:100%;">
             <tbody>

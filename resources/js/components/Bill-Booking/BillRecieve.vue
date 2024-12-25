@@ -371,7 +371,7 @@
                             </div>
                         </div>
                         <div class="row">
-                            <div class="col-3 pb-0">
+                            <div class="col-4 pb-0">
                                 <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                     <v-select v-model="fields.bill_receive_type" id="bill_receive_type" :options="billTypeList" @input="set_bill_type()"
                                                 label="bill_type" :reduce="(bill_type) => bill_type.id"
@@ -495,7 +495,7 @@
                             <template v-else>
                                 <template v-if="fields.bill_receive_type">
                                     <template v-if="fields.transport_bill_type && parseInt(attributes.transport_bill_types.find(item => parseInt(item.id) === parseInt(fields.transport_bill_type)).ledger_type) === 1">
-                                        <div class="col-2 pb-0">
+                                        <div class="col-3 pb-0">
                                             <div class="form-group has-float-label has-required" >
                                                 <v-select v-model="fields.supplier_id" :options="attributes.vehicles" id="vehicle_id"
                                                         label="vehicle_no" :reduce="(vehicle) => parseInt(vehicle.id)"
@@ -533,7 +533,7 @@
                             </template>
 
                             <template v-if="fields.bill_receive_type && parseInt(fields.bill_receive_type) !== 1">
-                                <div class="col-md-1 pb-0 " v-if="parseInt(billTypeList.find(item => parseInt(item.id) === parseInt(fields.bill_receive_type)).section_type) !== 3">
+                                <div class="col-md-3 pb-0 " v-if="parseInt(billTypeList.find(item => parseInt(item.id) === parseInt(fields.bill_receive_type)).section_type) !== 3">
                                     <div class="form-group has-float-label">
                                         <v-select v-model="fields.is_draft" :options="drafts" label="key"
                                             :reduce="(dr) =>dr.value" id="is_draft" placeholder="Search ...">
@@ -590,7 +590,7 @@
                                 </div>
                             </div>
 
-                            <div class="col-2 pb-0" style="margin-bottom: 0px;">
+                            <div class="col-3 pb-0" style="margin-bottom: 0px;">
                                 <div class="form-group has-float-label">
                                     <input type="file" class="form-control"
                                             style="line-height: 17px; margin-bottom: 0px;"
@@ -1203,6 +1203,7 @@
                                             <td colspan="2">{{ viewData.import_supplier }}</td>
                                             <td><b>Season</b></td>
                                             <td colspan="2">{{ viewData.season }}</td>
+                                            <td colspan="5">{{ viewData.import_supplier }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -1765,6 +1766,10 @@ export default {
             console.log(this.fields.unit_id);
             this.cost_center_list = [];
             this.sub_cost_center_list = [];
+            this.costCenterToggle = false;
+            this.subCostCenterToggle = false;
+            this.fields.cost_center_id = "";
+            this.fields.sub_cost_center_id = "";
             if(this.fields.unit_id){
                 await axios.get('/get-cost-centers/'+this.fields.unit_id)
                 .then((rsp) => {
@@ -1776,18 +1781,15 @@ export default {
                 .catch((error) => {
                     console.log(error);
                 });
-            } else {
-                this.costCenterToggle = false;
-                this.subCostCenterToggle = false;
             }
         },
         getSubCostCenter(event){
-            var key = event;
-            console.log(key);
-            if(this.fields.cost_center_id){
+            var subCostCenterToggle2 = this.cost_center_list.find(item => parseInt(item.id) == parseInt(this.fields.cost_center_id)).account_group_id;
+            if(subCostCenterToggle2 == null){
                 this.subCostCenterToggle = true;
             } else {
                 this.subCostCenterToggle = false;
+                this.fields.sub_cost_center_id = "";
             }
         },
         getDataLoad(url) {
@@ -1930,7 +1932,9 @@ export default {
                 buyer_id:'',
                 rate:null,
                 import_supplier:'',
-                season:''
+                season:'',
+                cost_center_id:'',
+                sub_cost_center_id:''
             };
             this.rate = "";
             this.truck_no = [];

@@ -1181,7 +1181,7 @@ class StyleService
                 }
             }
             // dd($update);
-            $getUpdate = collect($update)->take(20);
+            $getUpdate = collect($update)->take(70);
             foreach ($getUpdate as $key => $value) {
                 $value = (array) $value;
                 $oracleStyle = $oracleDB

@@ -472,6 +472,7 @@
                         $.notify(response.data.message, response.data.type);
                         if(response.data.type == 'success'){
                             this.$emit('hideModal');
+                            location.reload();
                         }
                     })
                     .finally(error => {

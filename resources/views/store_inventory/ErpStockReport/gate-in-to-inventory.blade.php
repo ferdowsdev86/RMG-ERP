@@ -28,6 +28,9 @@
                         style="vertical-align: middle; text-align: right; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">
                         Serial</th>
                     <th
+                        style="vertical-align: middle; text-align: right; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">
+                        Stock</th>
+                    <th
                         style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">
                         Buyer</th>
                     <th
@@ -121,6 +124,9 @@
                             <td
                                 style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9;">
                                 {{ $row->serial ?? '' }}</td>
+                            <td
+                                style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9;">
+                                {{ $row->stock_id ?? '' }}</td>
                             <td
                                 style="border: 1px solid black; vertical-align: middle; text-align: left; background-color: #fde9d9;">
                                 {{ $row->buyer ?? '' }}</td>

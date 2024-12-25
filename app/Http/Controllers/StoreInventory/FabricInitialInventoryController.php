@@ -203,7 +203,7 @@ class FabricInitialInventoryController extends Controller
     public function package_roll_list(int $id)
     {
         $rolls = DB::table('mbm_store_inventory.fabric_color_rolls')
-            ->selectRaw("id, gi_id, fc_id,roll_no, sup_roll_no, cutable_width, inv_width,act_width, inv_yds, inv_mtr, lot_no,art_id,order_id,shrinkage_group,shade, CASE WHEN roll_type = 1 THEN 'Regular' WHEN roll_type = 2 THEN 'Claimed' WHEN roll_type = 3 THEN 'Replace' END as roll_type_name, CASE WHEN roll_type = 1 THEN 'badge-success' WHEN roll_type = 2 THEN 'badge-danger' WHEN roll_type = 3 THEN 'badge-info' END as roll_type_badge_color, roll_type")
+            ->selectRaw("id, gi_id, fc_id,roll_no, sup_roll_no, cutable_width, inv_width,act_width, inv_yds, inv_mtr, lot_no,art_id,order_id,shrinkage_group,shade, CASE WHEN roll_type = 1 THEN 'Regular' WHEN roll_type = 2 THEN 'Claimed' WHEN roll_type = 3 THEN 'Replace' WHEN roll_type = 4 THEN 'Delete' END as roll_type_name, CASE WHEN roll_type = 1 THEN 'badge-success' WHEN roll_type = 2 THEN 'badge border border-danger text-danger' WHEN roll_type = 3 THEN 'badge-info' WHEN roll_type = 4 THEN 'badge-danger' END as roll_type_badge_color, roll_type")
             ->where('gi_id', $id)
             ->whereIn('unit_id', auth()->user()->unit_permissions())
             // ->whereIn('roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_REPLACE])
@@ -220,6 +220,7 @@ class FabricInitialInventoryController extends Controller
             ->get())->map(function ($q) use ($rolls) {
             $q->rolls = isset($rolls[$q->id]) ?  collect($rolls[$q->id])->values()->all() : [];
             $q->claimed_roll_count = collect($q->rolls)->where('roll_type', FabricColorRoll::FABRIC_CLAIMED)->count();
+            $q->deleted_roll_count = collect($q->rolls)->where('roll_type', FabricColorRoll::FABRIC_DELETE)->count();
             $filtered = array_filter($q->rolls, function ($item) {
                 return !is_null($item->order_id) || !is_null($item->shrinkage_group) || !is_null($item->shade);
             });

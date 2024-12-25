@@ -360,7 +360,7 @@
                 </span>
             </a>
         </li>
-        @if (auth()->user()->canany(['Store Wash Challan', 'Order Wise Req. Iss Rolls', 'Claim Roll View']))
+        @if (auth()->user()->canany(['Store Wash Challan', 'Order Wise Req. Iss Rolls', 'Claim Roll View', 'Delete Roll View']))
         <li class="@if($segment2 == 'final_inventory') active @endif">
             <a href="#store_reports" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-file-invoice"></i><span>Reports</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="store_reports" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
@@ -390,6 +390,13 @@
                 <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'claimed-rolls' ? 'active' : '' }}">
                     <a href="{{ url('/store_inventory/claimed-rolls') }}" class="iq-waves-effect">
                         <i class="las la-list-ol"></i> Claimed Rolls
+                    </a>
+                </li>
+                @endif
+                @if (auth()->user()->canany(['Delete Roll View']))
+                <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'deleted-rolls' ? 'active' : '' }}">
+                    <a href="{{ url('/store_inventory/deleted-rolls') }}" class="iq-waves-effect">
+                        <i class="las la-list-ol"></i> Deleted Rolls
                     </a>
                 </li>
                 @endif

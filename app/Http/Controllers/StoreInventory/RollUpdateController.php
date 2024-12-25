@@ -501,7 +501,7 @@ class RollUpdateController extends Controller
                     'f.binable',
                     'f.art_id',
                     'f.roll_type',
-                    DB::raw("CASE WHEN f.roll_type = 1 THEN 'Regular' WHEN f.roll_type = 2 THEN 'Claimed' WHEN f.roll_type = 3 THEN 'Replaced' END as roll_type_name")
+                    DB::raw("CASE WHEN f.roll_type = 1 THEN 'Regular' WHEN f.roll_type = 2 THEN 'Claimed' WHEN f.roll_type = 3 THEN 'Replaced' WHEN f.roll_type = 4 THEN 'Deleted' END as roll_type_name")
                 )
                 ->where('f.roll_no', 'LIKE', '%' . $request->roll_no . '%')
                 // ->leftJoin('mbm_store_inventory.st_inspection_master as m', 'm.id', 'f.inspection_id')

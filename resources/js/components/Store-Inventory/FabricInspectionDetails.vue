@@ -162,14 +162,20 @@
                             </div>
 
                             <div class="col-md-2 pb-0">
-                                <button type="button" class="btn btn-danger btn-sm" :disabled="loader" @click="save" tabindex="0">
+                                <button type="button" class="btn btn-outline-danger btn-sm" :disabled="loader" @click="save" tabindex="0">
                                     <i v-if="btnLoader === true" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-times"></i> Clear Inprocess
                                 </button>
                             </div>
 
                             <div class="col-md-2 pb-0" v-if="canAny(['Claim Roll'])">
                                 <button type="button" class="btn btn-warning btn-sm" :disabled="loader" @click="claim" tabindex="0">
-                                    <i v-if="btnLoader === true" class="fa fa-spinner fa-spin"></i><i v-else class="las la-undo-alt"></i> Claim Rolls
+                                    <i v-if="btnLoaderClaim === true" class="fa fa-spinner fa-spin"></i><i v-else class="las la-undo-alt"></i> Claim Rolls
+                                </button>
+                            </div>
+
+                            <div class="col-md-2 pb-0" v-if="canAny(['Delete Roll'])">
+                                <button type="button" class="btn btn-danger btn-sm" :disabled="loader" @click="deleteRoll" tabindex="0">
+                                    <i v-if="btnLoaderDelete === true" class="fa fa-spinner fa-spin"></i><i v-else class="las la-times"></i> Delete Rolls
                                 </button>
                             </div>
                             
@@ -181,13 +187,18 @@
                                     <ul>
                                         <li style="line-height: 40px;">By clicking on <button type="button" class="btn btn-sm btn-primary" disabled>Transfer</button> upon selection of inprocess roll your selected roll will be transfered to respective unit.</li>
                                         <li style="line-height: 40px;">By clicking on 
-                                            <button type="button" class="btn btn-danger btn-sm" disabled>
+                                            <button type="button" class="btn btn-outline-danger btn-sm" disabled>
                                                 <i class="fa fa-times"></i> Clear Inprocess
                                             </button> the selected inprocess roll will be marked as bin without hit the stock.</li>
                                         <li v-if="canAny(['Claim Roll'])" style="line-height: 40px;">By clicking on the 
                                             <button type="button" class="btn btn-warning btn-sm" disabled>
                                                 <i class="las la-undo-alt"></i> Claim Rolls
                                             </button> upon selection of inprocess rolls will be returned as claim to the supplier.
+                                        </li>
+                                        <li v-if="canAny(['Delete Roll'])" style="line-height: 40px;">By clicking on the 
+                                            <button type="button" class="btn btn-danger btn-sm" disabled>
+                                                <i class="las la-times"></i> Delete Rolls
+                                            </button> upon selection of inprocess rolls will be deleted.
                                         </li>
                                     </ul>
                                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
@@ -240,6 +251,8 @@ export default {
             ],
             loader: true,
             btnLoader: false,
+            btnLoaderClaim: false,
+            btnLoaderDelete: false,
             inspection_data: null,
             invoice_no: null,
             clr_name: null,
@@ -370,6 +383,7 @@ export default {
                 let concent = confirm("Are you sure you want to claimed the checked rolls?");
 
                 if (concent) {
+                    this.btnLoaderClaim = true;
                     await http.post("/store_inventory/claim-rolls", {
                         rolls: checkedRolls,
                         unit: this.fields.unit
@@ -387,6 +401,43 @@ export default {
                         if (err && err.response && err.response.data && err.response.data.status == 400) {
                             $.notify(err.response.data.message, err.response.data.status);
                         }
+                    })
+                    .finaly(() => {
+                        this.btnLoaderClaim = false;
+                    });
+                }
+            }
+        },
+        async deleteRoll () {
+            let checkedRolls = this.inspection_data.filter(data => data.checked).map(d => d.roll_no);
+
+            if (checkedRolls == 0) {
+                $.notify("Please select at least one roll", 'error');
+            } else {
+                let concent = confirm("Are you sure you want to delete the checked rolls?");
+
+                if (concent) {
+                    this.btnLoaderDelete = true;
+                    await http.post("/store_inventory/delete-rolls", {
+                        rolls: checkedRolls,
+                        unit: this.fields.unit
+                    })
+                    .then(res => {
+                        if (res.status == 200) {
+                            $.notify(res.data.message, res.data.status);
+
+                            setTimeout(() => {
+                                this.$emit('hideModal');
+                            }, 500);
+                        }
+                    })
+                    .catch(err => {
+                        if (err && err.response && err.response.data && err.response.data.status == 400) {
+                            $.notify(err.response.data.message, err.response.data.status);
+                        }
+                    })
+                    .finaly(() => {
+                        this.btnLoaderDelete = false;
                     });
                 }
             }

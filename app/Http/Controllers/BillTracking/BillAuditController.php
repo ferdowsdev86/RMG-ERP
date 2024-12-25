@@ -151,7 +151,14 @@ class BillAuditController extends Controller
                     ];
 
                     $item_data = [];
-                    $cost_center = $qry->cost_center ? $qry->cost_center : $this->financeService->cost_center_by_unit_dept($qry->unit_id,$qry->department_id);
+                    
+                    if($qry->cost_center){
+                        $cost_center = $qry->cost_center;
+                    } else {
+                        $cost_center = $this->financeService->cost_center_by_unit_dept($qry->unit_id,$qry->department_id);
+                        $cost_center = $cost_center ? $cost_center->id : null;
+                    }
+
                     $sub_cost_center_id = $qry->sub_cost_center_id;
                     array_push($item_data, [
                         'cost_centre_id' => $cost_center,

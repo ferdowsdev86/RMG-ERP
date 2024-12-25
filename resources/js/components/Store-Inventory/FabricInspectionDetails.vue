@@ -402,7 +402,7 @@ export default {
                             $.notify(err.response.data.message, err.response.data.status);
                         }
                     })
-                    .finaly(() => {
+                    .finally(() => {
                         this.btnLoaderClaim = false;
                     });
                 }
@@ -436,7 +436,7 @@ export default {
                             $.notify(err.response.data.message, err.response.data.status);
                         }
                     })
-                    .finaly(() => {
+                    .finally(() => {
                         this.btnLoaderDelete = false;
                     });
                 }

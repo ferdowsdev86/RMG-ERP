@@ -92,6 +92,35 @@ body {
 </style>
 
 @endpush
+@push('js')
+<script type="text/javascript">
+$(document).ready(function(){
+    if(window.innerWidth < 768){
+        console.log('mobile');
+
+        // Rearrange the menu items
+        const menuItems = document.querySelectorAll('.cusotm-tabs-mobile');
+        menuItems.forEach(item => {
+            const LiItems = item.querySelectorAll('li');
+            LiItems.forEach(LiItem => {
+                LiItem.style.width = '100%';
+            });
+        });
+
+        const filterItems = document.querySelectorAll('.filter-items-mobile');
+        filterItems.forEach(item => {
+            item.removeAttribute('style');
+            // item.style.marginBottom = '10px';
+            const eachColumns = item.querySelectorAll('.col');
+            eachColumns.forEach(column => {
+                column.style.minWidth = '100%';
+            })
+            item.querySelector('.custom-btn-mobile').style.minWidth = '100%';
+        });
+    }
+});
+</script>
+@endpush
 @section('main-content')
 
 <div class="main-content">

@@ -1,18 +1,28 @@
 <template>
     <div>
         <div class="panel m-0 border-bottom" v-if="filterSection">
-            <div class="panel-body py-1">
+            <div class="panel-body py-1 cusotm-tabs-mobile">
                 <ul class="nav nav-pills mb-2 mt-2" id="pills-tab" role="tablist">
-                    <li v-for="(item, k) in getType" :key="k" class="nav-item" style="position:relative;margin-right: 20px;margin-bottom: 10px;">
-                        <a @click="reportChange(item.value)" data-toggle="tab" class="amend-active-tav nav-link" role="tab" aria-controls="home" aria-selected="true"
-                            :href="'#tab_' + item.value" :class="item.value === fields.report_type ? 'active' : ''">
+                    <li v-for="(item, k) in getType" 
+                        :key="k" class="nav-item" 
+                        style="
+                            position:relative;
+                            margin-right: 20px;
+                            margin-bottom: 10px;"
+                    >
+                        <a @click="reportChange(item.value)" 
+                            data-toggle="tab" 
+                            class="amend-active-tav nav-link" 
+                            role="tab" aria-controls="home" aria-selected="true"
+                            :href="'#tab_' + item.value" :class="item.value === fields.report_type ? 'active' : ''"
+                        >
                            {{ item.key }}
                         </a>
                     </li>
                 </ul>
             </div>
 
-            <div class="row px-3 pb-4" style="display: grid; grid-template-columns: repeat(6, 1fr);">
+            <div class="row px-3 pb-4 filter-items-mobile" style="display: grid; grid-template-columns: repeat(6, 1fr);">
                 <div class="col pb-0">
                     <div v-if="productionDateSection" class="form-group mb-0 has-float-label has-required">
                         <input type="date" v-model="fields.production_date" @input="getFloorsData" class="form-control" id="incentive-date" required />
@@ -124,7 +134,7 @@
                     </div>
                 </div>
                 <div class="col pb-0" style="grid-column: 6/6;">
-                    <div class="form-group mb-0 text-center pull-right">
+                    <div class="form-group mb-0 text-center pull-right custom-btn-mobile">
                         <button type="button" class="btn btn-primary" @click="filter()">
                             <i class="fa fa-search"></i> Generate
                         </button>
@@ -799,5 +809,15 @@ body {
     color: white;
     border-radius: 3px;
     z-index: 9999;
+}
+
+@media (max-width: 768px) {
+    .filter-items-mobile {
+        all: unset;
+    }
+
+    .filter-items-mobile .col .custom-btn-mobile{
+        min-width: 100%;
+    }
 }
 </style>

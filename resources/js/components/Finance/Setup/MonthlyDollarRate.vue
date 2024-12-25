@@ -269,7 +269,6 @@ export default {
             },
         };
     },
-    props: ['attributes'],
     mounted() {
         this.getListData();
     },
